@@ -78,6 +78,7 @@ fn parse_script_setup_with_exports_capture<const BUILTIN_TYPES: bool>(
             occurrences,
             exports,
             force_value_origins,
+            false,
         )
     })
 }
@@ -112,6 +113,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
     occurrences: bool,
     mut exports: Option<&mut ModuleExportCapture>,
     force_value_origins: bool,
+    initializers: bool,
 ) -> ScriptParseResult {
     ModuleExportCapture::observe_if(exports.as_deref_mut(), ret);
     if ret.panicked {
@@ -130,6 +132,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
         exports,
         !ret.panicked && ret.diagnostics.is_empty(),
         force_value_origins,
+        initializers,
     );
     if ret.diagnostics.is_empty()
         && let Some(origins) = result.value_binding_origins.as_mut()
@@ -142,6 +145,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
         }
         result.setup_context.clear_ssr_facts();
         result.occurrence_capture = None;
+        result.binding_initializers = None;
         if BUILTIN_TYPES {
             result.types.clear_builtin_reactive_types();
         }
@@ -224,6 +228,7 @@ pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
         exports,
         render_admitted,
         false,
+        false,
     )
 }
 
@@ -240,12 +245,14 @@ fn analyze_script_setup_program_demand_capture<const BUILTIN_TYPES: bool>(
     mut exports: Option<&mut ModuleExportCapture>,
     render_admitted: bool,
     force_value_origins: bool,
+    initializers: bool,
 ) -> ScriptParseResult {
     vize_carton::micro_count!("croquis.setup.analysis_requests.bytes", source.len());
     let source_len = source.len() as u32;
 
     let mut result = ScriptParseResult {
         source_program_count: 1,
+        binding_initializers: initializers.then(Default::default),
         occurrence_capture: occurrences.then(Default::default),
         bindings: BindingMetadata::script_setup(),
         // The builtin-specialized variable fast path does not run the common

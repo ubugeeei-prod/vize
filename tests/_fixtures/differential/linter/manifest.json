@@ -26000,6 +26000,38 @@
       }
     },
     {
+      "id": "linter/plugin-binding-initializers-14657",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "plugin-binding-initializers-14657",
+        "files": [
+          {
+            "path": "QueryTabs.vue.txt",
+            "role": "reported-setup-initializer-and-model-binding-reproduction",
+            "sha256": "0e0b46e8834a8923035ae42519e32874fb800973ab5029b9d91174c0457d4785"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/plugin-model-expression-14652",
       "state": "active",
       "targets": [

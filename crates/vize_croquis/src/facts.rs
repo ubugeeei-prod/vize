@@ -50,6 +50,7 @@
 //! assert!(!bindings.is_script_setup());
 //! ```
 
+pub mod binding_initializers;
 pub mod bindings;
 pub mod components;
 pub mod provide_inject;
@@ -59,6 +60,7 @@ pub mod spec;
 pub mod undefined_refs;
 pub mod unused_bindings;
 
+pub use binding_initializers::{BindingInitializerFact, BindingInitializers};
 pub use bindings::{BindingFact, BindingKey, Bindings, BindingsTable};
 pub use components::{ComponentIdentity, ComponentUsages, GroupedComponentUse, component_identity};
 pub use provide_inject::{
@@ -112,6 +114,7 @@ use crate::Croquis;
 /// Every Croquis fact group, stratified at compile time.
 pub const CROQUIS_FACTS: AnalysisRegistry<Croquis> = AnalysisRegistry::new(&[
     ProducerEntry::of::<Bindings>(),
+    ProducerEntry::of::<BindingInitializers>(),
     ProducerEntry::of::<UndefinedRefs>(),
     ProducerEntry::of::<UnusedBindings>(),
     ProducerEntry::of::<ComponentUsages>(),

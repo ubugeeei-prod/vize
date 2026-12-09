@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const tab = useQueryRef('tab')
+const count = ref(0)
+</script>
+<template><UTabs :model-value="tab" /></template>

@@ -111,6 +111,7 @@ pub const JS_VISIBLE: &[&str] = &[
     "slot-types",
     "reactivity-classes",
     "component-references",
+    "binding-initializers",
 ];
 
 /// The host reads facts on the plugins' behalf; its demand is every

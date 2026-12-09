@@ -8,6 +8,8 @@
 mod alpha;
 #[cfg(test)]
 mod alpha_tests;
+#[cfg(test)]
+mod binding_initializers_tests;
 mod components;
 mod flow;
 mod reactivity;
@@ -26,8 +28,9 @@ use vize_croquis::sfc::{SfcDescriptor, SfcParseOptions};
 use vize_croquis::{
     Croquis,
     facts::{
-        Analysis, AnalysisConsumer, AnalysisManager, BindingKey, Bindings, CROQUIS_FACTS,
-        ComponentUsages, ProvideInject, RaceConditions, Reactivity, UndefinedRefs, UnusedBindings,
+        Analysis, AnalysisConsumer, AnalysisManager, BindingInitializers, BindingKey, Bindings,
+        CROQUIS_FACTS, ComponentUsages, ProvideInject, RaceConditions, Reactivity, UndefinedRefs,
+        UnusedBindings,
     },
 };
 use vize_l0::Allocator;
@@ -37,6 +40,7 @@ use vize_l2::summary::{AlphaPages, Facet};
 /// Production (Croquis) fact groups a plugin may demand.
 pub const GROUPS: &[&str] = &[
     Bindings::NAME,
+    BindingInitializers::NAME,
     UndefinedRefs::NAME,
     ComponentUsages::NAME,
     Reactivity::NAME,
@@ -141,7 +145,9 @@ impl ProductionDocument {
                 let context = analyze_sfc_descriptor_with_context(
                     &descriptor,
                     root.as_ref(),
-                    SfcCroquisOptions::full().with_unused_bindings(),
+                    SfcCroquisOptions::full()
+                        .with_unused_bindings()
+                        .with_binding_initializers(),
                 );
                 Ok(ProductionAnalysis {
                     context,
@@ -159,6 +165,7 @@ impl AnalysisConsumer for PluginFacts {
     const NAME: &'static str = "js-plugin-production-facts";
     const DEMAND: Demand = Demand::NONE
         .with(Bindings::ID)
+        .with(BindingInitializers::ID)
         .with(UndefinedRefs::ID)
         .with(ComponentUsages::ID)
         .with(Reactivity::ID)
@@ -233,6 +240,10 @@ pub fn project(
             }
         };
     }
+    group!(
+        BindingInitializers,
+        |(name, fact)| json!([name.as_str(), {"callee": fact.callee.as_str(), "span": authored_span(fact.span)}])
+    );
     group!(Bindings, |(key, value)| match key {
         BindingKey::ScriptSetup => json!(["@script-setup", {"scriptSetup": true}]),
         BindingKey::Name(name) =>

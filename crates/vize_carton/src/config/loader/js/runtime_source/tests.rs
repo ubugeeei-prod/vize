@@ -25,7 +25,7 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "54533f26e396fac7fd90db0fe22ffffcde13a35189d94b2a117a42c4199ae720"
+        "e913b539851d5e16027f376f47a53b197c4edf05a75e91c2226837f7b013d6ac"
     );
 }
 

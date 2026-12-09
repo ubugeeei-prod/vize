@@ -147,6 +147,15 @@ a fix replaces that whole range. `applyFixes` preserves other source,
 deduplicates identical suggestions and refuses conflicting edits atomically.
 Apply suggestions deliberately, then rerun the compiler and linter.
 
+`binding-initializers` maps top-level setup binding names to `{ callee, span }`
+for direct, non-optional identifier calls such as `const tab = useQueryRef('tab')`.
+The callee is its authored spelling; it does not resolve aliases or imports and
+is not a reactivity or current-value proof. The span is the call's authored SFC
+UTF-8 byte range. Nested declarations, destructuring, member calls, optional calls
+and non-call initializers contribute no row. A document with multiple script
+Programs contributes no rows. The existing `bindings` packet is unchanged. Rules must account for template-local
+shadowing before joining expression text to these binding names.
+
 Rules receive immutable batches. `ctx.facts(name)` requires the group in the
 static `demands` list; no undeclared table crosses the boundary. Native groups
 include `templateScopes` and the registered Croquis producers `bindings`,

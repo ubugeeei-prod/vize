@@ -4,7 +4,7 @@
 // (`build:native:test`, which `test:scripts` runs first).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -234,7 +234,7 @@ test("demands are static: unknown groups refuse, undeclared reads throw", () => 
   const unknown = definePlugin({ ...team, demands: ["future-facts"] });
   assert.throws(() => lint(TODO_LIST, [unknown]), {
     message:
-      "team-conventions: fact group `future-facts` is not available to JS plugins (available: templateScopes, bindings, undefined-refs, component-usages, reactivity, provide-inject, race-conditions, unused-bindings, component-signature, prop-types, emit-types, slot-types, reactivity-classes, component-references)",
+      "team-conventions: fact group `future-facts` is not available to JS plugins (available: templateScopes, bindings, undefined-refs, component-usages, reactivity, provide-inject, race-conditions, unused-bindings, component-signature, prop-types, emit-types, slot-types, reactivity-classes, component-references, binding-initializers)",
   });
   const undeclared = definePlugin({ ...team, demands: [] });
   assert.throws(() => lint(TODO_LIST, [undeclared]), {
@@ -289,3 +289,52 @@ function batchOf(handle) {
   }
   return { schema: 1, parents, nodes, facts: { templateScopes: facts } };
 }
+
+await test("a real SDK rule joins model bindings to native lexical initializer facts", () => {
+  const source = readFileSync(
+    new URL(
+      "../_fixtures/differential/linter/plugin-binding-initializers-14657/QueryTabs.vue.txt",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  let initializers: unknown;
+  const plugin = definePlugin({
+    name: "url-tabs",
+    version: "1",
+    visit: ["ui.bind"],
+    demands: ["bindings", "binding-initializers"],
+    cacheInputs: [],
+    rules: {
+      "no-query-ref-model"(ctx) {
+        initializers = [...ctx.facts("binding-initializers")];
+        for (const node of ctx.nodes) {
+          if (
+            node.name === "model-value" &&
+            ctx.facts("binding-initializers").get(node.value ?? "")?.callee === "useQueryRef"
+          )
+            ctx.report(node, "URL-backed tab state requires links.");
+        }
+      },
+    },
+  });
+  const output = native.lintWithPlugins(source, [plugin], { filename: "QueryTabs.vue" });
+  assert.deepEqual(initializers, [
+    ["count", { callee: "ref", span: [70, 76] }],
+    ["tab", { callee: "useQueryRef", span: [37, 55] }],
+  ]);
+  assert.deepEqual(output.diagnostics, [
+    {
+      ruleId: "url-tabs/no-query-ref-model",
+      plugin: "url-tabs",
+      severity: "warning",
+      message: "URL-backed tab state requires links.",
+      start: 104,
+      end: 122,
+      line: 5,
+      column: 18,
+      endLine: 5,
+      endColumn: 36,
+    },
+  ]);
+});
