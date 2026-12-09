@@ -114,6 +114,41 @@ These options come from the TypeScript project that owns the source file, includ
 
 `optionsWrapper` is unsupported. In Vue tooling it describes code prefix/suffix wrapping, not an Options API switch. Vize's existing Options API checking is controlled separately by `vue.typeChecker.optionsApi`. The mapping above is bounded support, not complete `vue-tsc` option parity.
 
+### Component attributes under strict templates
+
+Vize's `strictTemplates` keeps a compatibility allowance for every real native
+HTML attribute on components. For example, `inert`, `title` and `href` can pass
+on both an imported SFC and a library component, even when they are not declared
+props. This differs from vue-tsc's standard strict component-attribute checking;
+using both tools with only `strictTemplates` can produce different diagnostics.
+
+To check declared props and Vue public component attributes without this HTML
+allowance or implicit root-attribute inference, set both options explicitly:
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "strictComponentAttrs": true,
+    "fallthroughAttributes": false
+  }
+}
+```
+
+`strictComponentAttrs: true` removes the global HTML allowance. If
+`fallthroughAttributes` is omitted, this option still infers attributes from an
+SFC's root; explicitly setting it to `false` disables that inference. Setting it
+to `true` retains the root surface the component actually forwards. Vue public
+attributes (`key`, `ref`, `class`, `style`) and declared `ComponentCustomProps`
+augmentations remain available. An explicit `checkUnknownProps: false` disables
+unknown-prop checking, including this opt-in.
+
+With the two explicit options above, the #14677 reproduction reports all six
+undeclared attributes on `Foo` and `Panel`. Diagnostic suggestion codes and text
+can still differ between TypeScript engines; this setting addresses which
+attribute names are accepted, rather than promising whole-checker parity.
+
+
 ### Options API and legacy Vue
 
 `vue.typeChecker.optionsApi` resolves Vue 3 Options API template bindings from `data`, `computed`, `methods`, `inject`, `setup`, and `props` in ordinary `<script> export default { ... }` components. It is enabled by default in the standard build, matching `vue-tsc`. Script-setup components skip this path. Set `optionsApi: false` to disable it.
