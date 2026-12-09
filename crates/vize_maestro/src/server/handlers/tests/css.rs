@@ -196,12 +196,15 @@ fn css_language_server_handlers_complete_hover_and_resolve_without_starting_miss
 
 #[test]
 fn jsx_style_elements_keep_completion_and_hover_opt_in_precedence() {
-    crate::runtime::block_on(async {
+    eprintln!("CSS before future");
+    let task = async {
+        eprintln!("CSS async entered");
         let source = r#"export default () => <style>{".a { color: red }"}</style>;"#;
         let offset = source.find("color").unwrap() + 3;
         let (line, character) = crate::ide::offset_to_position(source, offset);
         for extension in ["jsx", "tsx"] {
             let uri = Url::parse(&["file:///Styled.", extension].concat()).unwrap();
+            eprintln!("CSS before service");
             let (service, _socket) = LspService::new(MaestroServer::new);
             let server = service.inner();
             server
@@ -219,8 +222,10 @@ fn jsx_style_elements_keep_completion_and_hover_opt_in_precedence() {
                 .open(uri.clone(), source.into(), 1, "typescriptreact".into());
             // The existing resident SFC parser recognizes the literal style
             // element. File-kind opt-in routing must still take precedence.
+            eprintln!("CSS before context");
             let ctx = crate::ide::IdeContext::new(&server.state, &uri, offset).unwrap();
             assert!(ctx.is_in_style());
+            eprintln!("CSS before completion");
             let position = TextDocumentPositionParams {
                 text_document: TextDocumentIdentifier { uri },
                 position: Position::new(line, character),
@@ -235,6 +240,7 @@ fn jsx_style_elements_keep_completion_and_hover_opt_in_precedence() {
                 .await
                 .unwrap();
             assert!(completion.is_none());
+            eprintln!("CSS before hover");
             let hover = server
                 .hover(HoverParams {
                     text_document_position_params: position,
@@ -243,7 +249,10 @@ fn jsx_style_elements_keep_completion_and_hover_opt_in_precedence() {
                 .await
                 .unwrap();
             assert!(hover.is_none());
+            eprintln!("CSS done");
             unstarted(server);
         }
-    });
+    };
+    eprintln!("CSS frame bytes {}", std::mem::size_of_val(&task));
+    crate::runtime::block_on(task);
 }
