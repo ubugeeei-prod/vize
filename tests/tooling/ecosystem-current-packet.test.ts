@@ -343,58 +343,6 @@ const mutations: Array<[string, (packet: any) => void]> = [
     },
   ],
   [
-    "bound instance literal byte",
-    (p) => {
-      const instance = p.files[0].virtualTs.indexOf("const __vize_check_bound_0_instance = new (");
-      const value = p.files[0].virtualTs.indexOf('"label": "label",', instance);
-      assert.ok(instance > 0 && value > instance);
-      assert.ok(value < p.files[0].virtualTs.indexOf("__VSelect_Check_0_bound)("));
-      p.files[0].virtualTs =
-        p.files[0].virtualTs.slice(0, value) +
-        '"label": "Label",' +
-        p.files[0].virtualTs.slice(value + '"label": "label",'.length);
-    },
-  ],
-  [
-    "bound instance ARIA contract",
-    (p) => {
-      const row = p.files.find(({ file }: { file: string }) => file === "src/UiLibraries.vue");
-      const raw = '"aria-label", "ariaLabel", "PrimeVue input"),';
-      assert.equal(row.virtualTs.split(raw).length - 1, 1);
-      row.virtualTs = row.virtualTs.replace(
-        raw,
-        '"aria-label", "ariaLabel", "PrimeVue input", (undefined as unknown as __InputText_16_prop_aria_label)),',
-      );
-    },
-  ],
-  [
-    "unbound whole-props checker",
-    (p) => {
-      p.files[0].virtualTs = p.files[0].virtualTs.replace(
-        "(undefined as unknown as __VSelect_Check_0_bound)(",
-        "(undefined as unknown as __VSelect_Check_0)(",
-      );
-    },
-  ],
-  [
-    "retained identity read",
-    (p) => {
-      p.files[0].virtualTs = p.files[0].virtualTs.replace(
-        "(undefined as unknown as __vize_binding_read)(",
-        "(<__V,>(__v: __V) => __v)(",
-      );
-    },
-  ],
-  [
-    "missing binding read declaration",
-    (p) => {
-      p.files[0].virtualTs = p.files[0].virtualTs.replace(
-        / {2}type __vize_binding_read = .*\n/u,
-        "",
-      );
-    },
-  ],
-  [
     "opaque field",
     (p) => {
       p.extra = { expectedCacheRoot: "ignored?" };
@@ -419,6 +367,22 @@ const mutations: Array<[string, (packet: any) => void]> = [
     },
   ],
 ];
+// Generated-transition regions: the first label is the bound instance's inert copy.
+for (const [name, file, from, to] of [
+  ["bound instance literal byte", 0, '"label": "label",', '"label": "Label",'],
+  ["bound instance ARIA contract", 5, '"PrimeVue input"),', '"PrimeVue input", 0),'],
+  ["unbound whole-props checker", 0, "__VSelect_Check_0_bound)(", "__VSelect_Check_0)("],
+  ["retained identity read", 0, "as __vize_binding_read)(", "as <__V>(__v: __V) => __V)("],
+  ["missing binding read declaration", 0, /\n {2}type __vize_binding_read = .*/u, ""],
+] as const)
+  mutations.push([
+    name,
+    (p) => {
+      const changed = p.files[file].virtualTs.replace(from, to);
+      assert.notEqual(changed, p.files[file].virtualTs);
+      p.files[file].virtualTs = changed;
+    },
+  ]);
 for (const [name, mutate] of mutations) {
   test(`ecosystem rejects whole actual ${name} mutation`, () =>
     sandbox((s) => {
