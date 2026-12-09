@@ -26,6 +26,48 @@ fn fixture() -> (tempfile::TempDir, Arc<ServerState>, std::path::PathBuf, Url) {
     (fixture, state, leaf, uri)
 }
 
+// Compare the complete selection namespace. The host separately owns imported
+// modules and checker inputs; none of those paths are used as policy candidates.
+fn assert_policy_candidates(observed: &ObservedLspConfig, directories: &[(&Path, bool)]) {
+    let mut expected = directories
+        .iter()
+        .flat_map(|(directory, package)| {
+            VITE.iter()
+                .chain(RETIRED.iter())
+                .copied()
+                .chain(package.then_some("package.json"))
+                .map(move |name| directory.join(name))
+        })
+        .collect::<Vec<_>>();
+    expected.sort();
+    expected.dedup();
+    let project = |paths: Vec<std::path::PathBuf>| {
+        let mut selected = paths
+            .into_iter()
+            .filter(|path| {
+                directories
+                    .iter()
+                    .any(|(directory, _)| path.parent() == Some(*directory))
+                    && path.file_name().is_some_and(|name| {
+                        VITE.iter()
+                            .chain(RETIRED.iter())
+                            .copied()
+                            .chain(std::iter::once("package.json"))
+                            .any(|candidate| name == candidate)
+                    })
+            })
+            .collect::<Vec<_>>();
+        selected.sort();
+        selected.dedup();
+        selected
+    };
+    assert_eq!(project(observed.before.paths()), expected);
+    assert_eq!(
+        project(observed.loaded.watch_dependencies.clone()),
+        expected
+    );
+}
+
 #[test]
 fn nested_tsconfig_uses_workspace_policy_and_keeps_its_checker_boundary() {
     let (fixture, state, leaf, uri) = fixture();
@@ -96,15 +138,11 @@ fn unconfigured_packages_and_separate_workspace_folders_do_not_adopt_parent_poli
 fn missing_parent_config_and_package_markers_are_observed_before_selection() {
     let (fixture, state, leaf, _) = fixture();
     let observed = state.load_observed_context_config(&leaf);
-    let paths = observed.before.paths();
-    for path in [
-        fixture.path().join("vite.config.mjs"),
-        leaf.join("package.json"),
-        leaf.join("vite.config.ts"),
-    ] {
-        assert!(paths.contains(&path));
-        assert!(observed.loaded.watch_dependencies.contains(&path));
-    }
+    let middle = fixture.path().join("packages");
+    assert_policy_candidates(
+        &observed,
+        &[(&leaf, true), (&middle, true), (fixture.path(), true)],
+    );
     assert_eq!(observed.loaded.source_path, None);
 }
 
@@ -203,11 +241,9 @@ fn a_policy_evaluation_cannot_admit_a_package_boundary_created_after_selection()
     let (fixture, state, leaf, _) = fixture();
     std::fs::write(fixture.path().join("vite.config.mjs"), "import {writeFileSync} from 'node:fs'; writeFileSync(new URL('./packages/app/package.json', import.meta.url), '{}'); export default {vue:{linter:{preset:'all'}}}").unwrap();
     let observed = state.load_observed_context_config(&leaf);
-    assert!(
-        observed
-            .before
-            .changed_paths()
-            .contains(&leaf.join("package.json"))
+    assert_eq!(
+        observed.before.changed_paths(),
+        vec![leaf.join("package.json")]
     );
     let key = super::super::ProjectContextKey::from(leaf);
     let (prepared, _) = ServerState::prepare_configuration_attempt(
@@ -218,4 +254,48 @@ fn a_policy_evaluation_cannot_admit_a_package_boundary_created_after_selection()
         None,
     );
     assert!(prepared.is_err());
+}
+
+#[test]
+fn retired_child_and_intermediate_configs_keep_migration_errors_and_repair_dependencies() {
+    let (fixture, state, leaf, _) = fixture();
+    std::fs::write(
+        fixture.path().join("vite.config.mjs"),
+        "export default {vue:{linter:{preset:'all'}}}",
+    )
+    .unwrap();
+    let middle = fixture.path().join("packages");
+    for (directory, traversed) in [
+        (&leaf, vec![(leaf.as_path(), false)]),
+        (
+            &middle,
+            vec![(leaf.as_path(), true), (middle.as_path(), false)],
+        ),
+    ] {
+        for name in RETIRED {
+            let path = directory.join(name);
+            let missing = state.load_observed_context_config(&leaf);
+            assert!(missing.loaded.valid);
+            assert_policy_candidates(
+                &missing,
+                &[(&leaf, true), (&middle, true), (fixture.path(), false)],
+            );
+            std::fs::write(&path, "retired configuration must never evaluate").unwrap();
+            assert_eq!(missing.before.changed_paths(), vec![path.clone()]);
+            let rejected = state.load_observed_context_config(&leaf);
+            assert!(!rejected.loaded.valid);
+            assert_eq!(
+                rejected.loaded.error.as_deref(),
+                Some(
+                    "vize.config.* is no longer supported; move Vue settings to vue: in vite.config.* and TypeScript settings to tsconfig.json"
+                )
+            );
+            assert_policy_candidates(&rejected, &traversed);
+            std::fs::remove_file(&path).unwrap();
+            assert_eq!(rejected.before.changed_paths(), vec![path]);
+            let repaired = state.load_observed_context_config(&leaf);
+            assert!(repaired.loaded.valid);
+            assert_eq!(repaired.loaded.linter.preset.as_deref(), Some("all"));
+        }
+    }
 }

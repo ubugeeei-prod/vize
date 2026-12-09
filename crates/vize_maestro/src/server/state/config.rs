@@ -379,7 +379,14 @@ impl ServerState {
             loaded.features,
         );
         #[cfg(feature = "native")]
-        self.apply_project_path_identity(dir, Some(&checker_root));
+        self.apply_project_path_identity(
+            dir,
+            loaded
+                .project
+                .project_root
+                .as_ref()
+                .map(|_| checker_root.as_path()),
+        );
         self.apply_project_formatting_default(loaded.source_path.as_deref());
         if loaded.source_path.is_none() {
             self.apply_config_features(loaded.features);
