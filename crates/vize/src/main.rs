@@ -1,8 +1,8 @@
 //! Native CLI binary for Vize.
 
-mod process_allocator;
+vize::native_cli_allocator!();
 
 fn main() {
-    process_allocator::configure();
+    configure_cli_allocator();
     vize::cli::run_from_env();
 }

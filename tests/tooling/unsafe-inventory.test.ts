@@ -113,12 +113,7 @@ function productFiles(): Map<string, string> {
       if (!declared || verificationOnly(rawLines, line)) return;
       const flat = path.join(childDir, `${declared[1]!}.rs`);
       const nested = path.join(childDir, declared[1]!, "mod.rs");
-      const explicit = /^\s*#\[path\s*=\s*"([^"]+)"\]\s*$/u.exec(rawLines[line - 1] ?? "")?.[1];
-      const target = explicit
-        ? path.resolve(path.dirname(file), explicit)
-        : fs.existsSync(flat)
-          ? flat
-          : nested;
+      const target = fs.existsSync(flat) ? flat : nested;
       assert.ok(fs.existsSync(target), `${file} declares missing module ${declared[1]}`);
       const isDirOwner = path.basename(target) === "mod.rs";
       visit(target, isDirOwner ? path.dirname(target) : target.slice(0, -3));

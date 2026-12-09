@@ -4,6 +4,7 @@ use clap::{Parser, Subcommand};
 
 #[cfg(feature = "glyph")]
 mod fmt_bool_args;
+mod process_allocator;
 
 fn parse_from(args: impl IntoIterator<Item = std::ffi::OsString>) -> Cli {
     #[cfg(feature = "glyph")]
