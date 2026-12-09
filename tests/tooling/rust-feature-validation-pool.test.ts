@@ -19,6 +19,7 @@ import {
 } from "../../tools/support/ci/rust-feature-tests.ts";
 import { rustFeatureJobRows } from "../../tools/support/ci/rust-feature-batches.ts";
 import { withoutDeclarationEvidence } from "./support/declaration-evidence-successor.ts";
+import { withoutReceiptRetention } from "./support/receipt-retention-successor.ts";
 
 const owner = ".github/workflows/pr-rust-products.yml";
 const read = (file: string) => readFileSync(new URL("../../" + file, import.meta.url));
@@ -63,7 +64,9 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
   );
   requireResultOutputs(parse(source), "rust-products");
   assert.equal(/^  rust-product-report:/m.test(source), false, "report is composed in Check");
-  const live = withoutDeclarationEvidence(withoutResultOutputs(source, "rust-products"));
+  const live = withoutReceiptRetention(
+    withoutDeclarationEvidence(withoutResultOutputs(source, "rust-products")),
+  );
   const start = featureStart(live);
   const job = live.slice(start);
   assert.equal(job.split(after).length, 2, "one exact source-only execution mapping");

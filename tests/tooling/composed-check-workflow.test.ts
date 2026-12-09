@@ -11,6 +11,7 @@ import { parse } from "yaml";
 import { declarationEvidenceBefore } from "./support/declaration-evidence-successor.ts";
 import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
 import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
+import { receiptRetentionBefore } from "./support/receipt-retention-successor.ts";
 
 const root = new URL("../../", import.meta.url);
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -72,7 +73,11 @@ test("report consolidation retains every complete producer and workflow input co
     assert.equal(Object.hasOwn(jobs, snapshot.retired), false, snapshot.retired);
     assert.deepEqual(Object.keys(jobs).sort(), Object.keys(snapshot.producers).sort(), name);
     for (const [id, digest] of Object.entries(snapshot.producers))
-      assert.equal(hash(producerBefore(name, id, jobs[id])), digest, `${name}/${id}`);
+      assert.equal(
+        hash(producerBefore(name, id, receiptRetentionBefore(jobs[id]))),
+        digest,
+        `${name}/${id}`,
+      );
     const currentCall = header.on.workflow_call;
     assert.ok(currentCall.outputs);
     delete currentCall.outputs;
