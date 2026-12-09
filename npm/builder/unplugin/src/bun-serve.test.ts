@@ -20,7 +20,11 @@ function serve(
   development: boolean,
 ): { html: Fetched; js: Fetched[]; css: Fetched[] } {
   const root = prepareOutputDir(name);
-  const report = path.join(root, "report.json");
+  // The report lives outside the app directory, which the dev server watches.
+  // Writing it there queues a hot-reload event right before `server.stop`,
+  // and Bun 1.3 frees that event with the server, then runs it (segfault in
+  // the dev server's hot-reload task; Bun 1.4 drops an orphaned event).
+  const report = path.join(prepareOutputDir(`${name}-report`), "report.json");
   const plugin = path.join(import.meta.dirname, "bun-serve.ts");
   // Bun.serve names production assets relative to the working directory, so
   // the app lives in the project, with the `vue` the package tests use.
@@ -42,19 +46,14 @@ function serve(
       REPORT: JSON.stringify(report),
     }),
   );
-  const run = () =>
-    spawnSync("bun", ["run", "./serve.ts"], {
-      cwd: root,
-      env: { ...process.env, NODE_ENV: development ? "development" : "production" },
-      encoding: "utf8",
-      maxBuffer: 16 * 1024 * 1024,
-      timeout: 120_000,
-    });
-  let result = run();
-  // Bun 1.3 intermittently segfaults while starting its dev server on Linux
-  // ("Bun has crashed"); that is Bun's own fault, so start it once more.
-  if (result.status === null && result.stderr.includes("Bun has crashed")) result = run();
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const result = spawnSync("bun", ["run", "./serve.ts"], {
+    cwd: root,
+    env: { ...process.env, NODE_ENV: development ? "development" : "production" },
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+    timeout: 120_000,
+  });
+  assert.equal(result.status, 0, `${result.signal}\n${result.stdout}\n${result.stderr}`);
   return JSON.parse(fs.readFileSync(report, "utf8"));
 }
 
