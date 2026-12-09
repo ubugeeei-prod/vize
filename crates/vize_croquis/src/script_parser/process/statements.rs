@@ -200,7 +200,6 @@ fn process_variable_declaration(
     source: &str,
 ) {
     for declarator in decl.declarations.iter() {
-        result.note_binding_initializer(declarator);
         result.note_value_declaration(declarator, decl.kind);
         super::super::ssr_functions::note_initializer(
             result,

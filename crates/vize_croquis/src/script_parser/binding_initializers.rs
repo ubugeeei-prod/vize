@@ -2,16 +2,18 @@
 use super::ScriptParseResult;
 use crate::facts::BindingInitializerFact;
 use crate::scope::ScopeData;
-use oxc_ast::ast::{BindingPattern, Expression, VariableDeclarator};
+use oxc_ast::ast::{BindingPattern, Expression, Statement, VariableDeclarator};
 use vize_carton::CompactString;
 
 impl ScriptParseResult {
-    // The ordinary declaration walk only pays this demand guard. Keep the
-    // optional AST classification outside its inline hot path.
-    #[inline(always)]
-    pub(crate) fn note_binding_initializer(&mut self, declaration: &VariableDeclarator<'_>) {
-        if self.binding_initializers.is_some() {
-            self.note_demanded_initializer(declaration);
+    /// Observe direct declarations during the demanded top-level statement
+    /// fold. Ordinary analysis never calls this optional classifier.
+    pub(crate) fn note_statement_initializers(&mut self, statement: &Statement<'_>) {
+        let Statement::VariableDeclaration(declaration) = statement else {
+            return;
+        };
+        for binding in &declaration.declarations {
+            self.note_demanded_initializer(binding);
         }
     }
 

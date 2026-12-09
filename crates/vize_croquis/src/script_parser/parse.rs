@@ -310,12 +310,24 @@ fn analyze_script_setup_program_demand_capture<const BUILTIN_TYPES: bool>(
 
     // Process all statements
     profile!("croquis.script_setup.walk_statements", {
-        for stmt in program.body.iter() {
+        let mut visit = |result: &mut ScriptParseResult, stmt| {
             ModuleExportCapture::observe_statement_if(exports.as_deref_mut(), stmt, true);
             if BUILTIN_TYPES {
-                process::process_statement_with_builtin(&mut result, stmt, source);
+                process::process_statement_with_builtin(result, stmt, source);
             } else {
-                process::process_statement(&mut result, stmt, source);
+                process::process_statement(result, stmt, source);
+            }
+        };
+        // Select the demand profile once. Both profiles use the existing
+        // statement fold; the ordinary declaration path has no new guard.
+        if initializers {
+            for stmt in &program.body {
+                result.note_statement_initializers(stmt);
+                visit(&mut result, stmt);
+            }
+        } else {
+            for stmt in &program.body {
+                visit(&mut result, stmt);
             }
         }
     });
