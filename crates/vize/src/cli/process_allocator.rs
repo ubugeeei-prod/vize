@@ -1,10 +1,10 @@
 //! The same allocator policy in both executable crates, with no library-load hook.
 
-/// Expand the native executable allocator and its process-start configuration.
+/// Define the native executable entrypoint and its process-start allocator policy.
 #[doc(hidden)]
 #[macro_export]
-macro_rules! native_cli_allocator {
-    () => {
+macro_rules! native_cli_entry {
+    ($entry:path) => {
         #[cfg(not(feature = "profiling"))]
         #[global_allocator]
         static GLOBAL_ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -41,7 +41,7 @@ macro_rules! native_cli_allocator {
         /// `mi_option_destroy_on_exit` in mimalloc v3 (`mimalloc.h`, 0.1.52).
         const DESTROY_ON_EXIT: std::ffi::c_int = 22;
 
-        fn configure_cli_allocator() {
+        fn main() {
             // mimalloc's exit hook (`mi_process_done`) collects the main thread's heap
             // and purges every arena with `madvise` while the process is ending: 1.8 %
             // of a content-mapper session's CPU samples on macOS and 0.7 % on Linux,
@@ -50,6 +50,7 @@ macro_rules! native_cli_allocator {
             // `MIMALLOC_DESTROY_ON_EXIT` still wins.
             // SAFETY: an option store before any other thread exists.
             unsafe { mi_option_set_default(DESTROY_ON_EXIT, 2) };
+            $entry();
         }
     };
 }
