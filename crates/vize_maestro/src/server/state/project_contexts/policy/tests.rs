@@ -38,6 +38,7 @@ fn nested_tsconfig_uses_workspace_policy_and_keeps_its_checker_boundary() {
     state.load_workspace_config(root);
     let context = state.document_project_state(&uri).unwrap();
     assert_eq!(context.get_linter_config().preset.as_deref(), Some("all"));
+    assert_eq!(context.get_workspace_root(), Some(leaf.clone()));
     assert_eq!(
         context.project_contexts.key.read().as_ref().unwrap().root,
         leaf
