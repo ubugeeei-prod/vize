@@ -23,7 +23,7 @@ pub(in crate::virtual_ts::scope) fn append_checked_listener_keys(
 ) {
     vize_l0::emit_ts!(
         ts,
-        "  type {CHECKED_LISTENER_KEYS}<E, C> = keyof E extends never ? [C extends {{ readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions?: never }} ? "
+        "  type {CHECKED_LISTENER_KEYS}<E, C> = keyof E extends never ? [C extends {{ readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions?: never; readonly __vizeNormalScriptEmits?: never }} ? "
     );
     if fallthrough_listener_events {
         // A root whose own attributes are open (a component root without a

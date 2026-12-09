@@ -29,6 +29,10 @@ const aliasStart = capture(keys, /"(  type \{CHECKED_LISTENER_KEYS\}<E, C> = [^\
 const openRoot = capture(keys, /"(string extends keyof \{fallthrough_props\}<C> \? 0 : )"/u);
 const surfaceKeys = capture(keys, /ts\.push_str\("(keyof \()"\)/u);
 const aliasEnd = capture(keys, /ts\.push_str\(\s*"(\) : 0\][^\n]+)"/u);
+const normalScriptMarker = capture(
+  read("../generator/component_export.rs"),
+  /push_str\("( readonly __vizeNormalScriptEmits: true;)"\)/u,
+);
 const unescape = (text: string) => JSON.parse(`"${text}"`) as string;
 const fill = (text: string, component: string) =>
   unescape(text)
@@ -65,8 +69,10 @@ declare const Loose: Component;
 declare const Typed: { __vizeRawEmits: { save: (value: number) => void }; __vizeEventMap: {} };
 declare const Root: { readonly __vizeComponentMarker: true; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { onClick?: () => void } };
 declare const Emitless: { readonly __vizeComponentMarker: true };
+declare const NormalScript: { readonly __vizeComponentMarker: true; ${unescape(normalScriptMarker)} };
 ${relation(fallthrough)}
 ${declaration("Loose", fallthrough)} "onClick": undefined as never, "onAnything": undefined as never };
+${declaration("NormalScript", fallthrough)} "onFoo": undefined as never };
 ${declaration("Emitless", fallthrough)} "onVnodeMounted": undefined as never, "onGlobalSave": undefined as never };
 ${declaration("Emitless", fallthrough).replaceAll("keys_Emitless", "keys_invalid_emitless")} "onFoo": undefined as never }; // error 2353
 ${declaration("Typed", fallthrough)} "onSave": undefined as never, "onGlobalSave": undefined as never };
