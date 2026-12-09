@@ -1,10 +1,8 @@
 //! Which static attributes and directives `vue/no-bare-strings-in-template`
 //! checks, following eslint-plugin-vue's `attributes` and `directives` options.
 
-use std::collections::BTreeMap;
-
 use regex::Regex;
-use vize_l0::String;
+use vize_l0::{FxHashMap, String};
 
 use crate::markup::{MarkupBinding, MarkupBindingKind};
 use crate::rules::name_patterns::compile_pattern;
@@ -50,7 +48,7 @@ pub(super) enum TargetDirectives {
 
 impl TargetAttributes {
     /// An authored `attributes` map keyed by element name or `/pattern/flags`.
-    pub(super) fn custom(attributes: &BTreeMap<String, Vec<String>>) -> Self {
+    pub(super) fn custom(attributes: &FxHashMap<String, Vec<String>>) -> Self {
         Self::Custom(
             attributes
                 .iter()

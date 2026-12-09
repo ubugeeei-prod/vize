@@ -4,6 +4,11 @@ use sha2::{Digest, Sha256};
 const CONTROLS: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/attribute-hyphenation-ignore-6097/runtime-controls.original.json"
 );
+/// The product runtime before the `vue/no-bare-strings-in-template` target
+/// options, frozen with the custody procedure.
+const HISTORICAL_RUNTIME: &str = include_str!(
+    "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/vite-runtime.mjs"
+);
 
 fn digest(bytes: &[u8]) -> vize_l0::String {
     let mut hex = vize_l0::String::with_capacity(64);
@@ -21,10 +26,26 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
+        "f1cd339f42832f44ca19704995beeaade70b0e02d07d4c97f43beaf212e74e13"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
+        "a0416d20f1134fd573fe13f2c6f453090cf4ee3b873225eb59c23583ed118b97"
+    );
+}
+
+#[test]
+fn historical_product_runtime_keeps_its_frozen_source_and_assembly() {
+    assert_eq!(
+        digest(HISTORICAL_RUNTIME.as_bytes()),
+        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
+    );
+    assert_eq!(
+        digest(
+            super::assemble(HISTORICAL_RUNTIME, false)
+                .unwrap()
+                .as_bytes()
+        ),
         "54533f26e396fac7fd90db0fe22ffffcde13a35189d94b2a117a42c4199ae720"
     );
 }
@@ -170,4 +191,43 @@ process.stdout.write(JSON.stringify(modes));
 "#,
     );
     assert_eq!(run(&source), serde_json::json!([false, true, "error"]));
+}
+
+#[test]
+fn bare_string_target_options_reach_the_actual_private_config_runtime() {
+    let mut source = vite_runtime().unwrap();
+    source.push_str(
+        r#"
+const rows = [];
+const project = (options) => projectViteConfigSource({
+  vue: {linter: {ruleOptions: {"vue/no-bare-strings-in-template": options}}},
+});
+const authored = {
+  allowlist: ["OK"],
+  attributes: {"/.+/": ["title"], input: ["placeholder"]},
+  directives: ["v-text", "v-if"],
+};
+rows.push((await project(authored)).linter.ruleOptions["vue/no-bare-strings-in-template"]);
+rows.push((await project({attributes: {}, directives: []})).linter.ruleOptions["vue/no-bare-strings-in-template"]);
+for (const invalid of [{attributes: {img: "alt"}}, {directives: "v-text"}, {elements: []}]) {
+  try { await project(invalid); rows.push("accepted"); }
+  catch (error) { rows.push(error.message); }
+}
+process.stdout.write(JSON.stringify(rows));
+"#,
+    );
+    assert_eq!(
+        run(&source),
+        serde_json::json!([
+            {
+                "allowlist": ["OK"],
+                "attributes": {"/.+/": ["title"], "input": ["placeholder"]},
+                "directives": ["v-text", "v-if"]
+            },
+            {"attributes": {}, "directives": []},
+            "vue.linter.ruleOptions.vue/no-bare-strings-in-template.attributes.img: must be array",
+            "vue.linter.ruleOptions.vue/no-bare-strings-in-template.directives: must be array",
+            "vue.linter.ruleOptions.vue/no-bare-strings-in-template: unknown option \"elements\""
+        ])
+    );
 }

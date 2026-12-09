@@ -1,10 +1,8 @@
 //! Typed allowances for real-project Vue and accessibility conventions.
 
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 
-use crate::String;
+use crate::{FxHashMap, String};
 
 /// Options for `vue/warn-custom-directive`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,7 +25,7 @@ pub struct NoBareStringsInTemplateOptions {
     /// defaults (`title` and the `aria-*` text attributes on every element,
     /// `input[placeholder]` and `img[alt]`); an authored map replaces them.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub attributes: Option<BTreeMap<String, Vec<String>>>,
+    pub attributes: Option<FxHashMap<String, Vec<String>>>,
     /// Directives, with their `v-` prefix, whose string-literal value is
     /// checked. `None` preserves eslint-plugin-vue's default `["v-text"]`; an
     /// authored empty list checks no directive.

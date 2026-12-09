@@ -80,6 +80,7 @@ mod native_template_element_callbacks;
 mod native_template_lint;
 mod native_textarea_mustache;
 mod next_tick_history;
+mod no_bare_strings_target_options;
 mod no_dupe_keys_447;
 mod no_dupe_keys_eslint_suppression;
 mod operational_diagnostic_docs;
