@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { forwardEcosystemVirtualTs } from "./ecosystem-packet-transition.ts";
 
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
 const manifestSha256 = "f4d0de04a177bc28064dc555c99f65e4fda5de62c64e260b907bf1c060c712ec";
@@ -107,7 +108,9 @@ function inputIdentities(root: string, appRoot: string, manifest: Manifest): Ide
 }
 
 /** Build a complete expectation from pinned bytes and independent filesystem context.
- * No actual output is an input, and only five complete import statements change.
+ * No actual output is an input. Five complete import statements move to the
+ * context cache, and the SFC virtual sources follow the reviewed generated
+ * transitions of `ecosystem-packet-transition.ts`; diagnostics never change.
  */
 export function buildCurrentEcosystemExpected<T extends Receipt>(
   repoRoot: string,
@@ -177,6 +180,9 @@ export function buildCurrentEcosystemExpected<T extends Receipt>(
     assert.equal(count, slots.includes(file.file) ? 1 : 0, `closed cache slot: ${file.file}`);
     const { virtualTs: _code, ...rest } = file;
     assert.equal(JSON.stringify(rest).includes(manifest.cache.literalTarget), false);
+    if (file.virtualTs !== undefined) {
+      file.virtualTs = forwardEcosystemVirtualTs(file.file, file.virtualTs);
+    }
     if (slots.includes(file.file)) {
       assert.equal(file.virtualTs!.split(oldStatement).length - 1, 1, file.file);
       file.virtualTs = file.virtualTs!.replace(oldStatement, newStatement);

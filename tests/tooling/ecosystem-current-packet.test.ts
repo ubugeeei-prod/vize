@@ -10,6 +10,7 @@ import {
   ecosystemProjectKey,
   withCurrentEcosystemPacket,
 } from "../_helpers/ecosystem-current-packet.ts";
+import { forwardEcosystemVirtualTs } from "../_helpers/ecosystem-packet-transition.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
@@ -177,7 +178,13 @@ test("ecosystem old/current whole packets and complete profile are independently
         assert.equal(row.virtualTs.split(current.target).length - 1, 1);
         row.virtualTs = row.virtualTs.replace(current.target, manifest.cache.literalTarget);
       }
-      assert.deepEqual(row, old, "every byte outside the five exact import targets is preserved");
+      assert.deepEqual(
+        row,
+        { ...old, virtualTs: forwardEcosystemVirtualTs(old.file, old.virtualTs) },
+        "every byte outside the five exact import targets follows the generated transitions",
+      );
+      assert.equal(row.virtualTs === old.virtualTs, !row.file.endsWith(".vue"));
+      old.virtualTs = row.virtualTs;
     }
     assert.deepEqual(complete, source);
   });
@@ -360,6 +367,22 @@ const mutations: Array<[string, (packet: any) => void]> = [
     },
   ],
 ];
+// Generated-transition regions: the first label is the bound instance's inert copy.
+for (const [name, file, from, to] of [
+  ["bound instance literal byte", 0, '"label": "label",', '"label": "Label",'],
+  ["bound instance ARIA contract", 5, '"PrimeVue input"),', '"PrimeVue input", 0),'],
+  ["unbound whole-props checker", 0, "__VSelect_Check_0_bound)(", "__VSelect_Check_0)("],
+  ["retained identity read", 0, "as __vize_binding_read)(", "as <__V>(__v: __V) => __V)("],
+  ["missing binding read declaration", 0, /\n {2}type __vize_binding_read = .*/u, ""],
+] as const)
+  mutations.push([
+    name,
+    (p) => {
+      const changed = p.files[file].virtualTs.replace(from, to);
+      assert.notEqual(changed, p.files[file].virtualTs);
+      p.files[file].virtualTs = changed;
+    },
+  ]);
 for (const [name, mutate] of mutations) {
   test(`ecosystem rejects whole actual ${name} mutation`, () =>
     sandbox((s) => {
