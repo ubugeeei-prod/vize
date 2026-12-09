@@ -30,7 +30,7 @@ surfaces and are not routine CI-refactor targets.
 | 01    | [Pull request orchestration](#01-pull-request-orchestration)                           | 17        |
 | 02    | [Release and public acceptance](#02-release-and-public-acceptance)                     | 14        |
 | 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 25        |
-| 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 5         |
+| 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 6         |
 | 05    | [Language services and editors](#05-language-services-and-editors)                     | 9         |
 | 06    | [SFC, JSX, and compiler correctness](#06-sfc-jsx-and-compiler-correctness)             | 6         |
 | 07    | [Davinci, Canon, and Level](#07-davinci-canon-and-level)                               | 20        |
@@ -130,11 +130,12 @@ Typechecker, content-mapper, Corsa, and TypeScript-provider qualification.
 
 | ID    | Workflow                           | File                                                                       |
 | ----- | ---------------------------------- | -------------------------------------------------------------------------- |
-| 04.01 | Content Mapper Cold Start          | [`04-content-mapper-cold-start.yml`](./04-content-mapper-cold-start.yml)   |
-| 04.02 | Content Mapper Conformance         | [`04-content-mapper-conformance.yml`](./04-content-mapper-conformance.yml) |
-| 04.03 | WSL2 type-check qualification      | [`04-typecheck-wsl2.yml`](./04-typecheck-wsl2.yml)                         |
-| 04.04 | Type checker native backend phases | [`04-typechecker-native-phases.yml`](./04-typechecker-native-phases.yml)   |
-| 04.05 | Platform VSIX native projection    | [`typescript-provider-vsix.yml`](./typescript-provider-vsix.yml)           |
+| 04.01 | Content Mapper v1 bindings         | [`04-content-mapper-bindings.yml`](./04-content-mapper-bindings.yml)       |
+| 04.02 | Content Mapper Cold Start          | [`04-content-mapper-cold-start.yml`](./04-content-mapper-cold-start.yml)   |
+| 04.03 | Content Mapper Conformance         | [`04-content-mapper-conformance.yml`](./04-content-mapper-conformance.yml) |
+| 04.04 | WSL2 type-check qualification      | [`04-typecheck-wsl2.yml`](./04-typecheck-wsl2.yml)                         |
+| 04.05 | Type checker native backend phases | [`04-typechecker-native-phases.yml`](./04-typechecker-native-phases.yml)   |
+| 04.06 | Platform VSIX native projection    | [`typescript-provider-vsix.yml`](./typescript-provider-vsix.yml)           |
 
 ## 05 Language services and editors
 

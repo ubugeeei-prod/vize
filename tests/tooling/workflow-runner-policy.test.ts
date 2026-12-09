@@ -47,6 +47,7 @@ const hostedZeroComputeRunner = "ubuntu-24.04";
 // finish in seconds, and a 32-vCPU slot spent on them delays a build job at
 // the pool's concurrency cap. No Rust toolchain, sticky disk or build cache.
 const smallRunnerJobs: Readonly<Record<string, readonly string[]>> = {
+  "04-content-mapper-bindings.yml": ["verify"],
   "07-level-dependencies.yml": ["level-dependencies"],
   "08-nuxt-styles.yml": ["plan"],
   "08-vite-plus-types.yml": ["real-vite-plugin-types"],
