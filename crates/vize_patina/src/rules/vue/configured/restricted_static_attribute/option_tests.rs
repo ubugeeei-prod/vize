@@ -105,3 +105,21 @@ fn reported_configuration_is_accepted_and_only_the_date_input_is_reported() {
         source.find("type").unwrap()
     );
 }
+
+#[test]
+fn jsx_attribute_entities_are_decoded_exactly_once_and_empty_messages_use_the_default() {
+    let lint = linter(json!([{"key":"type","value":"date","message":""}]));
+    for (source, expected) in [
+        (r#"const App = () => <input type="d&#97;te" />;"#, 1),
+        (r#"const App = () => <input type="d&amp;#97;te" />;"#, 0),
+    ] {
+        let found = lint.lint_jsx(source, "Input.jsx", vize_atelier_jsx::JsxLang::Jsx);
+        assert_eq!(found.diagnostics.len(), expected, "{found:?}");
+        if expected == 1 {
+            assert_eq!(
+                found.diagnostics[0].message,
+                "Using `type=\"date\"` is not allowed."
+            );
+        }
+    }
+}

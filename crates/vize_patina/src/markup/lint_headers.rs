@@ -100,10 +100,11 @@ impl<'a> LintHeader<'a> {
             HeaderInner::Markup(element) => element.walk_attributes(&mut |attribute| {
                 let name_range = attribute.name_range();
                 let name = attribute.lint_header_name(markup_source, name_range);
+                let (value, value_is_decoded) = attribute.lint_header_value(markup_source);
                 visitor(LintHeaderAttribute {
                     name,
-                    value: attribute.value(),
-                    value_is_decoded: true,
+                    value,
+                    value_is_decoded,
                     name_range,
                     range: attribute.range(),
                 });

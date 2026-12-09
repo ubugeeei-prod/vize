@@ -344,7 +344,7 @@ class TailwindLineWrappingOptions {
 /// `vue/no-restricted-static-attribute` predicates, following eslint-plugin-vue.
 class RestrictedStaticAttributeSpec {
   key: String
-  value: (String | true)? = null
+  value: (String | Boolean(this == true))? = null
   element: String? = null
   message: String? = null
 }

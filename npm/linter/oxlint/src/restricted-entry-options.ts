@@ -127,7 +127,7 @@ export function restrictedStaticAttributeSchema(): Record<string, unknown> {
             key: name,
             value: { oneOf: [name, { enum: [true] }] },
             element: name,
-            message: { type: "string", minLength: 1 },
+            message: { type: "string" },
           },
           required: ["key"],
           additionalProperties: false,

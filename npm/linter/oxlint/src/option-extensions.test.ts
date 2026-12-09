@@ -154,6 +154,7 @@ it("carries static attribute object predicates and refuses malformed options", (
   const validate = new Ajv().compile(restrictedStaticAttributeSchema());
   for (const options of [
     ["legacy"],
+    [{ key: "type", message: "" }],
     [{ key: "type", value: "/^(date|month)$/", message: "Use a picker." }],
     [{ key: "disabled", value: true }],
     [{ key: "/^data-/", element: "input" }],

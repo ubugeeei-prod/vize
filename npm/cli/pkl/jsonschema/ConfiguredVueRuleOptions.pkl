@@ -247,7 +247,7 @@ restrictedStaticAttributesDef: JsonSchema = new JsonSchema {
                 new JsonSchema { enum = new Listing { true } }
               } }
               ["element"] = new JsonSchema { type = "string" }
-              ["message"] = new JsonSchema { type = "string"; minLength = 1 }
+              ["message"] = new JsonSchema { type = "string" }
             }
             required = new Listing { "key" }
             additionalProperties = false

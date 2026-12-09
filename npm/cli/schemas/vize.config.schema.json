@@ -1146,8 +1146,7 @@
                         "type": "string"
                       },
                       "message": {
-                        "type": "string",
-                        "minLength": 1
+                        "type": "string"
                       }
                     },
                     "additionalProperties": false,
