@@ -26359,6 +26359,42 @@
       }
     },
     {
+      "id": "linter/public-rule-reference-14660",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "public-rule-reference-14660",
+        "files": [
+          {
+            "path": "Reference.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "2c79f4730a311231b7441ce656d9a4a408efd0fcb2cec010e612508b9867a91a"
+          },
+          {
+            "path": "references.json",
+            "role": "public-documentation-contract",
+            "sha256": "652c092a42e4d8701bd68348913cdc9d356fd7334af13df38c95151a9440b055"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/pug-refusal-10428",
       "state": "active",
       "targets": [

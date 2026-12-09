@@ -1,0 +1,10 @@
+{
+  "rule": "vue/no-v-html",
+  "url": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/rules/reference/vue-no-v-html.md",
+  "formats": [
+    "plain",
+    "stylish",
+    "text"
+  ],
+  "jsonRuleDocsPath": "docs/content/rules/reference/vue-no-v-html.md"
+}
