@@ -148,6 +148,7 @@ impl Drawer {
                 self.occurrence_capture.is_some(),
                 None,
                 false,
+                self.binding_initializers,
             )
         );
 

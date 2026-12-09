@@ -7,6 +7,8 @@ const SOURCE: &str = include_str!(
 fn setup_initializers_are_lexical_and_do_not_change_the_existing_binding_packet() {
     let document = PluginDocument::build(SOURCE, "QueryTabs.vue").unwrap();
     let original = project(&document, &["bindings".to_owned()]).unwrap();
+    assert!(document.production.croquis.get().is_some());
+    assert!(document.production.initializer_croquis.get().is_none());
     let combined = project(
         &document,
         &["bindings".to_owned(), "binding-initializers".to_owned()],
@@ -52,4 +54,25 @@ fn split_and_plain_programs_do_not_claim_one_setup_initializer_owner() {
             Map::from_iter([("binding-initializers".to_owned(), json!([]))])
         );
     }
+}
+
+#[test]
+fn initializer_first_and_interface_only_requests_keep_their_demand_profiles() {
+    let rich = PluginDocument::build(SOURCE, "QueryTabs.vue").unwrap();
+    let initializers = project(&rich, &["binding-initializers".to_owned()]).unwrap();
+    let bindings = project(&rich, &["bindings".to_owned()]).unwrap();
+    assert!(rich.production.croquis.get().is_none());
+    assert!(rich.production.initializer_croquis.get().is_some());
+    let ordinary = PluginDocument::build(SOURCE, "QueryTabs.vue").unwrap();
+    project(&ordinary, &[Facet::Signature.group().to_owned()]).unwrap();
+    assert!(ordinary.production.croquis.get().is_some());
+    assert!(ordinary.production.initializer_croquis.get().is_none());
+    assert_eq!(
+        project(&ordinary, &["bindings".to_owned()]).unwrap(),
+        bindings
+    );
+    assert_eq!(
+        project(&ordinary, &["binding-initializers".to_owned()]).unwrap(),
+        initializers
+    );
 }

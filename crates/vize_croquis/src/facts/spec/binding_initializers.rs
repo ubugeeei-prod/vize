@@ -8,10 +8,11 @@ use oxc_span::SourceType;
 use vize_carton::CompactString;
 
 /// Rules over a single setup Program's top-level declaration relation.
-pub const RULES: [&str; 3] = [
+pub const RULES: [&str; 4] = [
     "Only a top-level variable declarator with one identifier binds an initializer row.",
     "An unwrapped non-optional call with an identifier callee contributes its authored spelling and call span.",
     "No alias, import, factory, reactivity, nested scope or destructuring inference is performed.",
+    "Rows are keyed by binding name; a later matching declaration replaces an earlier row.",
 ];
 
 /// Independently parse declarations; malformed Programs contribute no syntax proof.
@@ -21,7 +22,7 @@ pub fn evaluate(source: &str) -> Vec<(CompactString, BindingInitializerFact)> {
     if parsed.panicked || !parsed.diagnostics.is_empty() {
         return Vec::new();
     }
-    let mut rows = Vec::new();
+    let mut rows = std::collections::BTreeMap::new();
     for statement in &parsed.program.body {
         let Statement::VariableDeclaration(declaration) = statement else {
             continue;
@@ -41,15 +42,14 @@ pub fn evaluate(source: &str) -> Vec<(CompactString, BindingInitializerFact)> {
             let Expression::Identifier(callee) = call.callee.get_inner_expression() else {
                 continue;
             };
-            rows.push((
+            rows.insert(
                 CompactString::new(name.name.as_str()),
                 BindingInitializerFact {
                     callee: CompactString::new(callee.name.as_str()),
                     span: (call.span.start, call.span.end),
                 },
-            ));
+            );
         }
     }
-    rows.sort_by(|a, b| a.0.cmp(&b.0));
-    rows
+    rows.into_iter().collect()
 }

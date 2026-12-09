@@ -16,6 +16,7 @@ import { corpus, measure } from "./fixtures/davinci-plugin-sdk/bench.mjs";
 import { definePlugin, runProxy } from "./fixtures/davinci-plugin-sdk/sdk.mjs";
 import team from "./fixtures/davinci-plugin-sdk/team-conventions.mjs";
 import { TODO_LIST } from "./fixtures/davinci-plugin-sdk/sources.mjs";
+import { applyFixes } from "../../npm/plugin-sdk/fixes.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const native = createRequire(import.meta.url)(path.join(root, "npm/native/index.js"));

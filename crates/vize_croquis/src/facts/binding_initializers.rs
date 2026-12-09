@@ -52,9 +52,9 @@ mod tests {
     }
     #[test]
     fn existing_walk_agrees_with_the_independent_declaration_spec_in_both_parser_modes() {
-        let source = "// 🦀 Unicode byte offsets\nconst tab = useQueryRef('tab'); const count = ref(0); const typed = (useTableView<number>()) as unknown; let changed = factory(); changed = null; const alias = tab; const { destructured } = factory(); const member = api.factory(); const optional = factory?.(); function f() { const nested = useQueryRef(); } { const blocked = useTableView(); }";
+        let source = "// 🦀 Unicode byte offsets\nvar repeated = a(); var repeated = b(); const tab = useQueryRef('tab'); const count = ref(0); const typed = (useTableView<number>()) as unknown; let changed = factory(); changed = null; const alias = tab; const { destructured } = factory(); const member = api.factory(); const optional = factory?.(); function f() { const nested = useQueryRef(); } { const blocked = useTableView(); }";
         let expected = crate::facts::spec::binding_initializers::evaluate(source);
-        assert_eq!(expected.len(), 4);
+        assert_eq!(expected.len(), 5);
         for builtin in [false, true] {
             let mut drawer =
                 Drawer::with_options(crate::DrawerOptions::full()).with_binding_initializers();
@@ -106,5 +106,38 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+    #[test]
+    fn caller_owned_programs_honor_the_same_initializer_demand() {
+        let source = "const tab = useQueryRef('tab'); const count = ref(0);";
+        let allocator = oxc_allocator::Allocator::default();
+        let parsed =
+            oxc_parser::Parser::new(&allocator, source, oxc_span::SourceType::ts()).parse();
+        assert!(parsed.diagnostics.is_empty());
+        for demanded in [false, true] {
+            let mut drawer = Drawer::with_options(crate::DrawerOptions::full());
+            if demanded {
+                drawer = drawer.with_binding_initializers();
+            }
+            drawer.draw_script_setup_program(&parsed.program, source, None);
+            let croquis = drawer.finish();
+            let mut facts = CroquisFacts::new(&croquis);
+            let table = facts
+                .prepare::<Reader>()
+                .get::<BindingInitializers>()
+                .unwrap();
+            let actual = table
+                .iter()
+                .map(|(name, fact)| (name.clone(), fact.clone()))
+                .collect::<Vec<_>>();
+            assert_eq!(
+                actual,
+                if demanded {
+                    crate::facts::spec::binding_initializers::evaluate(source)
+                } else {
+                    Vec::new()
+                }
+            );
+        }
     }
 }

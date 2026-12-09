@@ -207,9 +207,14 @@ pub(crate) fn analyze_script_setup_program_skipping<const BUILTIN_TYPES: bool>(
         false,
         None,
         false,
+        false,
     )
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "internal demand carrier follows the source-based setup entrypoint"
+)]
 pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
     program: &Program<'_>,
     source: &str,
@@ -218,6 +223,7 @@ pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
     occurrences: bool,
     exports: Option<&mut ModuleExportCapture>,
     render_admitted: bool,
+    initializers: bool,
 ) -> ScriptParseResult {
     analyze_script_setup_program_demand_capture::<BUILTIN_TYPES>(
         program,
@@ -228,7 +234,7 @@ pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
         exports,
         render_admitted,
         false,
-        false,
+        initializers,
     )
 }
 
