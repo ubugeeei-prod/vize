@@ -66,7 +66,8 @@ void test("Bun dev-server HMR code self-accepts through the literal import.meta.
   t.assert.match(code, /typeof __VUE_HMR_RUNTIME__ !== "undefined"/);
   t.assert.match(code, /if \(import\.meta\.hot\)/);
   t.assert.match(code, /import\.meta\.hot\.accept\(\)/);
-  t.assert.match(code, /import\.meta\.hot\.dispose\(/);
+  t.assert.match(code, /import\.meta\.hot\.data\.vize = current/);
+  t.assert.doesNotMatch(code, /\.dispose\(/);
   t.assert.match(code, /api\.createRecord\('0123abcd', _sfc_main\)/);
   t.assert.doesNotMatch(code, /module\.hot/);
 });

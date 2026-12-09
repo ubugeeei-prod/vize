@@ -20,9 +20,17 @@ export function isBunHotReload(options: VizeUnpluginOptions | undefined): boolea
  * Self-accepting HMR boilerplate for a compiled SFC. Bun re-evaluates the
  * module on change; the second `createRecord` fails and the component is
  * reloaded in place. Bun requires the literal `import.meta.hot.<api>` form,
- * and a production Vue build installs no `__VUE_HMR_RUNTIME__`.
+ * and a production Vue build installs no `__VUE_HMR_RUNTIME__`. The record is
+ * kept in `import.meta.hot.data` rather than a dispose callback.
  */
 export function bunHotReloadCode(scopeId: string): string {
-  const record = genHotReloadCode(scopeId, undefined, "null", "import.meta.hot");
+  const record = genHotReloadCode(
+    scopeId,
+    undefined,
+    "null",
+    "import.meta.hot",
+    "_sfc_main",
+    "data",
+  );
   return `\nif (typeof __VUE_HMR_RUNTIME__ !== "undefined") {${record}\n}\n`;
 }
