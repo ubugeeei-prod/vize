@@ -1,0 +1,252 @@
+[
+  {
+    "cli": [
+      {
+        "errorCount": 1,
+        "file": "packages/app/src/Widget.vue",
+        "messages": [
+          {
+            "column": 1,
+            "endColumn": 1,
+            "endLine": 1,
+            "help": "Rename the component to use multiple words (e.g., \"TodoItem\" instead of \"Item\")",
+            "line": 1,
+            "message": "[vize:vue/multi-word-component-names] Component name \"Widget\" should be multi-word to avoid conflicts with HTML elements",
+            "ruleDocsPath": "docs/content/rules/reference/vue-multi-word-component-names.md",
+            "ruleId": "vue/multi-word-component-names",
+            "severity": 2
+          },
+          {
+            "column": 15,
+            "endColumn": 24,
+            "endLine": 1,
+            "line": 1,
+            "message": "[vize:vue/block-lang] Do not specify the 'lang' attribute of '<script>'.",
+            "ruleDocsPath": "docs/content/rules/reference/vue-block-lang.md",
+            "ruleId": "vue/block-lang",
+            "severity": 1
+          },
+          {
+            "column": 1,
+            "endColumn": 8,
+            "endLine": 9,
+            "help": "Add scoped or module to the style block: <style scoped> or <style module>",
+            "line": 9,
+            "message": "[vize:vue/require-scoped-style] Style blocks should use `scoped` or `module` attribute to prevent CSS leaking",
+            "ruleDocsPath": "docs/content/rules/reference/vue-require-scoped-style.md",
+            "ruleId": "vue/require-scoped-style",
+            "severity": 1
+          },
+          {
+            "column": 1,
+            "endColumn": 9,
+            "endLine": 11,
+            "help": "Use one of the style modes allowed by this rule's configuration",
+            "line": 9,
+            "message": "[vize:vue/enforce-style-attribute] This style block uses a disallowed style attribute mode",
+            "ruleDocsPath": "docs/content/rules/reference/vue-enforce-style-attribute.md",
+            "ruleId": "vue/enforce-style-attribute",
+            "severity": 1
+          },
+          {
+            "column": 7,
+            "endColumn": 12,
+            "endLine": 10,
+            "help": "Use var(--color-name) for consistent theming",
+            "line": 10,
+            "message": "[vize:css/no-hardcoded-values] Consider using a CSS variable for this color value",
+            "ruleDocsPath": "docs/content/rules/reference/css-no-hardcoded-values.md",
+            "ruleId": "css/no-hardcoded-values",
+            "severity": 1
+          }
+        ],
+        "warningCount": 4
+      }
+    ],
+    "lspDiagnostics": [
+      {
+        "code": "vue/multi-word-component-names",
+        "codeDescription": {
+          "href": "https://eslint.vuejs.org/rules/multi-word-component-names.html"
+        },
+        "message": "Component name \"Widget\" should be multi-word to avoid conflicts with HTML elements\n\nHelp: Rename the component to use multiple words (e.g., \"TodoItem\" instead of \"Item\")",
+        "range": {
+          "end": {
+            "character": 0,
+            "line": 0
+          },
+          "start": {
+            "character": 0,
+            "line": 0
+          }
+        },
+        "severity": 1,
+        "source": "vize/lint"
+      },
+      {
+        "code": "vue/require-scoped-style",
+        "codeDescription": {
+          "href": "https://eslint.vuejs.org/rules/require-scoped-style.html"
+        },
+        "message": "Style blocks should use `scoped` or `module` attribute to prevent CSS leaking\n\nHelp: Add scoped or module to the style block: <style scoped> or <style module>",
+        "range": {
+          "end": {
+            "character": 7,
+            "line": 8
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        },
+        "severity": 2,
+        "source": "vize/lint"
+      },
+      {
+        "code": "css/no-hardcoded-values",
+        "codeDescription": {
+          "href": "https://eslint.vuejs.org/rules/css/no-hardcoded-values.html"
+        },
+        "message": "Consider using a CSS variable for this color value\n\nHelp: Use var(--color-name) for consistent theming",
+        "range": {
+          "end": {
+            "character": 11,
+            "line": 9
+          },
+          "start": {
+            "character": 6,
+            "line": 9
+          }
+        },
+        "severity": 2,
+        "source": "vize/lint"
+      }
+    ],
+    "nestedTsconfig": true
+  },
+  {
+    "cli": [
+      {
+        "errorCount": 1,
+        "file": "packages/app/src/Widget.vue",
+        "messages": [
+          {
+            "column": 1,
+            "endColumn": 1,
+            "endLine": 1,
+            "help": "Rename the component to use multiple words (e.g., \"TodoItem\" instead of \"Item\")",
+            "line": 1,
+            "message": "[vize:vue/multi-word-component-names] Component name \"Widget\" should be multi-word to avoid conflicts with HTML elements",
+            "ruleDocsPath": "docs/content/rules/reference/vue-multi-word-component-names.md",
+            "ruleId": "vue/multi-word-component-names",
+            "severity": 2
+          },
+          {
+            "column": 15,
+            "endColumn": 24,
+            "endLine": 1,
+            "line": 1,
+            "message": "[vize:vue/block-lang] Do not specify the 'lang' attribute of '<script>'.",
+            "ruleDocsPath": "docs/content/rules/reference/vue-block-lang.md",
+            "ruleId": "vue/block-lang",
+            "severity": 1
+          },
+          {
+            "column": 1,
+            "endColumn": 8,
+            "endLine": 9,
+            "help": "Add scoped or module to the style block: <style scoped> or <style module>",
+            "line": 9,
+            "message": "[vize:vue/require-scoped-style] Style blocks should use `scoped` or `module` attribute to prevent CSS leaking",
+            "ruleDocsPath": "docs/content/rules/reference/vue-require-scoped-style.md",
+            "ruleId": "vue/require-scoped-style",
+            "severity": 1
+          },
+          {
+            "column": 1,
+            "endColumn": 9,
+            "endLine": 11,
+            "help": "Use one of the style modes allowed by this rule's configuration",
+            "line": 9,
+            "message": "[vize:vue/enforce-style-attribute] This style block uses a disallowed style attribute mode",
+            "ruleDocsPath": "docs/content/rules/reference/vue-enforce-style-attribute.md",
+            "ruleId": "vue/enforce-style-attribute",
+            "severity": 1
+          },
+          {
+            "column": 7,
+            "endColumn": 12,
+            "endLine": 10,
+            "help": "Use var(--color-name) for consistent theming",
+            "line": 10,
+            "message": "[vize:css/no-hardcoded-values] Consider using a CSS variable for this color value",
+            "ruleDocsPath": "docs/content/rules/reference/css-no-hardcoded-values.md",
+            "ruleId": "css/no-hardcoded-values",
+            "severity": 1
+          }
+        ],
+        "warningCount": 4
+      }
+    ],
+    "lspDiagnostics": [
+      {
+        "code": "vue/multi-word-component-names",
+        "codeDescription": {
+          "href": "https://eslint.vuejs.org/rules/multi-word-component-names.html"
+        },
+        "message": "Component name \"Widget\" should be multi-word to avoid conflicts with HTML elements\n\nHelp: Rename the component to use multiple words (e.g., \"TodoItem\" instead of \"Item\")",
+        "range": {
+          "end": {
+            "character": 0,
+            "line": 0
+          },
+          "start": {
+            "character": 0,
+            "line": 0
+          }
+        },
+        "severity": 1,
+        "source": "vize/lint"
+      },
+      {
+        "code": "vue/require-scoped-style",
+        "codeDescription": {
+          "href": "https://eslint.vuejs.org/rules/require-scoped-style.html"
+        },
+        "message": "Style blocks should use `scoped` or `module` attribute to prevent CSS leaking\n\nHelp: Add scoped or module to the style block: <style scoped> or <style module>",
+        "range": {
+          "end": {
+            "character": 7,
+            "line": 8
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        },
+        "severity": 2,
+        "source": "vize/lint"
+      },
+      {
+        "code": "css/no-hardcoded-values",
+        "codeDescription": {
+          "href": "https://eslint.vuejs.org/rules/css/no-hardcoded-values.html"
+        },
+        "message": "Consider using a CSS variable for this color value\n\nHelp: Use var(--color-name) for consistent theming",
+        "range": {
+          "end": {
+            "character": 11,
+            "line": 9
+          },
+          "start": {
+            "character": 6,
+            "line": 9
+          }
+        },
+        "severity": 2,
+        "source": "vize/lint"
+      }
+    ],
+    "nestedTsconfig": false
+  }
+]

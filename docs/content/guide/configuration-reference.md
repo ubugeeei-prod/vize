@@ -18,6 +18,12 @@ Dedicated `vize.config.*` files are no longer supported. A leftover dedicated
 file beside a Vite configuration is an error, the same migration error as a
 dedicated-only project.
 
+Inside an opened editor workspace, a nested `tsconfig.json` or `jsconfig.json`
+keeps its own TypeScript project and inherits the nearest containing Vite policy.
+This search stops at the workspace boundary or an intervening `package.json`;
+a package with no Vite config keeps its own defaults. A nested Vite config takes
+precedence. Lint entries keep the selected Vite policy's relative path base.
+
 Vite-owned relative paths use the selected Vite `root`, which resolves from the
 configuration directory. Explicit CLI inputs and `--tsconfig` use the command's
 working directory. Direct plugin options and explicit editor feature switches

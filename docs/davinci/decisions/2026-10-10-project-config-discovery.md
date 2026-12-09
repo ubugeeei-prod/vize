@@ -181,3 +181,24 @@ Protected core candidate `55b31b19c6cfff9db87fb3ef4a6552edd6b4f7da` failed the u
 The owning prerequisite originally included `setup-rust-script` because CLI `build` runs workspace `generate:rule-types` before `vp pack`. That generator now runs directly under stable Node as `node tools/commands/generate/rule-types.ts`; the filtered Vite dependency closure still includes CLI build dependencies and reads the same committed Patina rule snapshot. No native test command or job budget changes.
 
 The actual merged Musea service branch is composed with the existing single-evaluation configuration aggregate. The unchanged `serve` registration, session protocol, and complete error/return branch are retained; its VRT options come from that same loaded snapshot before dispatch, while preview and file scanning retain their existing command order. The complete pure worker-count parser moves to the existing CLI utility owner without changing its body so both source files remain within the existing 350-line limit.
+
+## Nested TypeScript policy inheritance (2026-12-10, #14635)
+
+A TypeScript-only child context retains its original project-context key,
+nearest checker root, references and compiler-configuration authority. Within
+its explicitly opened workspace it may load the containing Vite policy, stopping
+at an intervening package manifest or the workspace boundary. Its own Vite
+configuration wins. An unconfigured package still keeps its defaults.
+
+The policy selection observes both present and absent Vite candidates and package
+markers before evaluating JavaScript. Those same dependencies participate in
+last-good retention and freshness admission, including creation, deletion,
+malformed policy repair and mutations made during evaluation. Root-relative lint
+entries retain their containing policy base. This does not merge TypeScript
+projects or infer a workspace from a parent outside the opened roots.
+
+The four original files from #14635 and complete CLI/editor report packets are
+pinned in `nested-tsconfig-policy-14635`. The native public-process test compares
+both the original nested-tsconfig project and the control without that child
+config. The generic single-document differential adapter remains explicitly
+unsupported for this source unit; no adapter parity or capture credit is implied.

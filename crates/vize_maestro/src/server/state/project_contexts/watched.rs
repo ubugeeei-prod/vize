@@ -239,10 +239,7 @@ impl ServerState {
                 let mut before = vize_canon::ConfigurationObservations::capture(
                     &self.configuration_vite_paths_for_root(&key.root),
                 );
-                let loaded = super::load_observed_lsp_config_snapshot(
-                    Some(&key.root),
-                    &self.configuration_evaluation_session(),
-                );
+                let loaded = self.load_observed_context_config(&key.root);
                 before.extend(&loaded.before);
                 let post_read = super::config_reload::ConfigurationPostRead::new(
                     &loaded.loaded.watch_dependencies,

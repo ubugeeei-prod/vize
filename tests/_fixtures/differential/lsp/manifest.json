@@ -4772,6 +4772,59 @@
       }
     },
     {
+      "id": "lsp/regression/nested-tsconfig-policy-14635",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "nested-tsconfig-policy-14635",
+        "files": [
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "73dce63e9c962f5ea05146f97d84b62433681083fd4b033d0c0b21f466c0045c"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "sha256": "5c909cf9de71c22fd07e4ae50d232375453878941b39e4cce5c7e9299116da4e"
+          },
+          {
+            "path": "packages/app/tsconfig.json.txt",
+            "sha256": "3eaece88abf7eca5d2cdefe21b1dc8e64bfffb808ffdc8b2fd5e3570eea033cc"
+          },
+          {
+            "path": "packages/app/src/Widget.vue.txt",
+            "sha256": "87839e8f0f6def0c2a4e39c1fc069a6e4a9f5b09bb4730e8f7ea205e8db8c422"
+          }
+        ]
+      },
+      "case": {
+        "path": "nested-tsconfig-policy-14635/case.json",
+        "sha256": "74102d4d6e470880bf0c6d4e9144951dfa2bb75ffe079b4f52c5d12dd5aabcc2"
+      },
+      "requestCount": 0,
+      "initializationOptions": {
+        "editor": true,
+        "lint": true,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/nested-vite-project-9856",
       "state": "active",
       "targets": [
