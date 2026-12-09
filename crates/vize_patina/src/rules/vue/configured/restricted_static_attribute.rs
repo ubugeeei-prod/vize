@@ -5,11 +5,13 @@ use crate::diagnostic::Severity;
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::RestrictedNames;
+use vize_l0::config::{RestrictedStaticAttributes, RestrictedStaticValue};
+use crate::rules::name_patterns::NameMatcher;
+use crate::markup::surface_source::DecodedSource;
 use vize_l0::{String, cstr};
 use vize_relief::RootNode;
 
-use super::{hits, listed, report_template};
+use super::report_template;
 
 mod native;
 
@@ -24,15 +26,33 @@ static META: RuleMeta = RuleMeta {
 /// `vue/no-restricted-static-attribute`.
 #[derive(Default)]
 pub struct NoRestrictedStaticAttribute {
-    names: Vec<String>,
+    restrictions: Vec<Restriction>,
+    needs_value: bool,
 }
 
+struct Restriction {
+    key: NameMatcher,
+    value: Option<ValueRestriction>,
+    element: Option<NameMatcher>,
+    message: Option<String>,
+}
+
+enum ValueRestriction { Boolean, Pattern(NameMatcher) }
+
 impl NoRestrictedStaticAttribute {
-    /// Build the rule from `linter.ruleOptions["vue/no-restricted-static-attribute"]`.
-    pub(crate) fn from_options(options: &RestrictedNames) -> Self {
-        Self {
-            names: listed(options),
-        }
+    pub(crate) fn from_options(options: &RestrictedStaticAttributes) -> Self {
+        let restrictions: Vec<_> = options.restrictions().into_iter().map(|spec| Restriction {
+            key: NameMatcher::new(&[spec.key]),
+            value: spec.value.and_then(|value| match value {
+                RestrictedStaticValue::Boolean(true) => Some(ValueRestriction::Boolean),
+                RestrictedStaticValue::Pattern(pattern) if !pattern.is_empty() => Some(ValueRestriction::Pattern(NameMatcher::new(&[pattern]))),
+                _ => None,
+            }),
+            element: spec.element.filter(|tag| !tag.is_empty()).map(|tag| NameMatcher::new(&[tag])),
+            message: spec.message.filter(|message| !message.is_empty()),
+        }).collect();
+        let needs_value = restrictions.iter().any(|restriction| restriction.value.is_some());
+        Self { restrictions, needs_value }
     }
 }
 
@@ -59,18 +79,33 @@ impl Rule for NoRestrictedStaticAttribute {
 }
 
 impl NoRestrictedStaticAttribute {
-    fn message_for(&self, name: &str) -> Option<String> {
-        hits(&self.names, name).then(|| cstr!("Using `{name}` is not allowed."))
+    fn message_for(&self, name: &str, value: Option<&str>, tag: &str) -> Option<String> {
+        let decoded = self.needs_value.then(|| value.map(DecodedSource::attribute_text)).flatten();
+        let value = decoded.as_ref().map(DecodedSource::text);
+        let restriction = self.restrictions.iter().find(|restriction| {
+            restriction.key.matches(name)
+                && restriction.element.as_ref().is_none_or(|element| element.matches(tag))
+                && restriction.value.as_ref().is_none_or(|wanted| match wanted {
+                    ValueRestriction::Boolean => value.is_none_or(|value| value == name),
+                    ValueRestriction::Pattern(pattern) => value.is_some_and(|value| pattern.matches(value)),
+                })
+        })?;
+        if let Some(message) = &restriction.message { return Some(message.clone()); }
+        let value = if restriction.value.is_some() {
+            value.map_or_else(|| String::from("` set to `true"), |value| cstr!("=\"{value}\""))
+        } else { String::default() };
+        let element = if restriction.element.is_some() { cstr!(" on `<{tag}>`") } else { String::default() };
+        Some(cstr!("Using `{name}{value}`{element} is not allowed."))
     }
 
     fn check_document(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
-        if self.names.is_empty() {
+        if self.restrictions.is_empty() {
             return;
         }
         let mut findings = Vec::new();
         document.walk_lint_headers(&mut |element| {
             element.walk_static_attributes(ctx.source, &mut |attribute| {
-                let Some(message) = self.message_for(attribute.name) else {
+                let Some(message) = self.message_for(attribute.name, attribute.value, element.tag()) else {
                     return;
                 };
                 let span = if attribute.name_range.end > attribute.name_range.start {

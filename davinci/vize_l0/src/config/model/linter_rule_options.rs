@@ -59,7 +59,8 @@ pub use casing::{
 pub use configured_vue::{
     CallAfterAwaitOptions, CallAfterAwaitSpec, ConfiguredVueRuleOptions,
     ConsistentTypeImportsOptions, MaxPropsOptions, MaxTemplateDepthOptions, RestrictedHtmlElement,
-    RestrictedHtmlElementSpec, RestrictedHtmlElements, RestrictedNames, RestrictedVOn,
+    RestrictedHtmlElementSpec, RestrictedHtmlElements, RestrictedNames, RestrictedStaticAttribute,
+    RestrictedStaticAttributeSpec, RestrictedStaticAttributes, RestrictedStaticValue, RestrictedVOn,
     RestrictedVOnEntry, RestrictedVOnSpec, TypeImportFixStyle, TypeImportPreference,
     UnsupportedFeaturesOptions,
 };
