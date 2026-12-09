@@ -62,7 +62,7 @@ void test("the compile stage, not the pre stage, inlines a virtual SFC module's 
     null,
   );
 
-  for (const id of [toVirtualId(ENV_FLAGS), `${ENV_FLAGS}?vue&vize`]) {
+  for (const id of [ENV_FLAGS, toVirtualId(ENV_FLAGS), `${ENV_FLAGS}?vue&vize`]) {
     const compiled = await transformCachedSfcModule(state, id, { ssr: false });
     assert.doesNotMatch(
       compiled.code,
@@ -161,4 +161,19 @@ export default _sfc_main`,
     false,
     "watching must preserve absent discovery candidates",
   );
+});
+
+void test("plain and legacy SFCs keep environment defaults and authored define overrides", async () => {
+  for (const id of [ENV_FLAGS, toVirtualId(ENV_FLAGS), `${ENV_FLAGS}?vue&vize`]) {
+    const state = stateWithEnvFlags();
+    state.clientViteDefine = {};
+    const defaults = await transformCachedSfcModule(state, id, { ssr: false });
+    assert.match(defaults.code, /flags = \[true, false, true, import\.meta\.hot\]/u);
+    state.clientViteDefine = { "import.meta.client": "false", "import.meta.dev": "false" };
+    const overridden = await transformCachedSfcModule(state, id, { ssr: false });
+    assert.match(overridden.code, /flags = \[false, false, false, import\.meta\.hot\]/u);
+    state.ssrCache.set(ENV_FLAGS, state.cache.get(ENV_FLAGS)!);
+    const server = await transformCachedSfcModule(state, id, { ssr: true });
+    assert.match(server.code, /flags = \[false, true, true, import\.meta\.hot\]/u);
+  }
 });
