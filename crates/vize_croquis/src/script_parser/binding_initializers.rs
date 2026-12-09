@@ -6,13 +6,21 @@ use oxc_ast::ast::{BindingPattern, Expression, VariableDeclarator};
 use vize_carton::CompactString;
 
 impl ScriptParseResult {
+    // The ordinary declaration walk only pays this demand guard. Keep the
+    // optional AST classification outside its inline hot path.
+    #[inline(always)]
     pub(crate) fn note_binding_initializer(&mut self, declaration: &VariableDeclarator<'_>) {
-        if self.binding_initializers.is_none()
-            || !matches!(
-                self.scopes.current_scope().data(),
-                ScopeData::ScriptSetup(_)
-            )
-        {
+        if self.binding_initializers.is_some() {
+            self.note_demanded_initializer(declaration);
+        }
+    }
+
+    #[inline(never)]
+    fn note_demanded_initializer(&mut self, declaration: &VariableDeclarator<'_>) {
+        if !matches!(
+            self.scopes.current_scope().data(),
+            ScopeData::ScriptSetup(_)
+        ) {
             return;
         }
         let BindingPattern::BindingIdentifier(binding) = &declaration.id else {
