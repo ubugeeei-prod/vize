@@ -164,12 +164,14 @@ pub fn for_template_type_diagnostic(code: Option<u32>, message: &str) -> Option<
         return None;
     }
     let (key, target) = excess_property(message)?;
-    let id = if vize_canon::component_check_display::names_component_props(target) {
+    // A component without props or events prints both checks as Vue's public
+    // attrs alone; the listener key tells the event check apart.
+    let id = if is_listener_key(key) && (is_event_keys_type(target) || target == VUE_PUBLIC_PROPS) {
+        ids::UNDECLARED_COMPONENT_EVENT
+    } else if vize_canon::component_check_display::names_component_props(target) {
         ids::UNDECLARED_COMPONENT_ATTR
     } else if target.contains("ReservedProps>") {
         ids::UNKNOWN_ELEMENT_ATTR
-    } else if is_listener_key(key) && (is_event_keys_type(target) || target == VUE_PUBLIC_PROPS) {
-        ids::UNDECLARED_COMPONENT_EVENT
     } else {
         return None;
     };
@@ -253,6 +255,15 @@ mod tests {
             ),
             Some(ids::UNDECLARED_COMPONENT_ATTR)
         );
+        // A child without props prints its attribute check as the public
+        // attrs alone, like the listener check of a child without events.
+        assert_eq!(
+            id(
+                2353,
+                "Object literal may only specify known properties, and '\"depressed\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+            ),
+            Some(ids::UNDECLARED_COMPONENT_ATTR)
+        );
         assert_eq!(
             id(
                 2353,
@@ -297,10 +308,6 @@ mod tests {
             (
                 2353,
                 "Object literal may only specify known properties, and '\"onClick\"' does not exist in type '{}'.",
-            ),
-            (
-                2353,
-                "Object literal may only specify known properties, and '\"key\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps'.",
             ),
             (
                 2322,
