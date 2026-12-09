@@ -37,7 +37,7 @@ const props = defineProps<SomeGenericType<typeof someDefinition>>();
         output.code
     );
     assert!(
-        setup_and_after.contains("type $SetupProps = SomeGenericType<typeof someDefinition>;"),
+        setup_and_after.contains("const __vize_setup_props_type = undefined as unknown as SomeGenericType<typeof someDefinition>;"),
         "setup-local props artifact should preserve the concrete props type:\n{}",
         output.code
     );
@@ -126,7 +126,8 @@ defineProps<WidgetProps>();
         output.code
     );
     assert!(
-        setup_and_after.contains("type $SetupProps = WidgetProps;"),
+        setup_and_after
+            .contains("const __vize_setup_props_type = undefined as unknown as WidgetProps;"),
         "setup-local props artifact should reference the non-hoisted type:\n{}",
         output.code
     );
@@ -225,7 +226,7 @@ const props = defineProps<Props>();
         output.code
     );
     assert!(
-        setup_and_after.contains("type $SetupProps = Props;"),
+        setup_and_after.contains("const __vize_setup_props_type = undefined as unknown as Props;"),
         "defineProps<Props>() must resolve through the setup-local Props artifact:\n{}",
         output.code
     );

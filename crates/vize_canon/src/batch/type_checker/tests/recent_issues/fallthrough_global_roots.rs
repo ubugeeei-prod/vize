@@ -9,7 +9,7 @@ type Diagnostic = (vize_carton::String, Option<u32>, vize_carton::String);
 
 /// The attributes `Bar` forwards from `Foo`'s `<input>` root, as the strict
 /// attribute check prints them.
-const INPUT_ROOT_ATTRS: &str = "{ about?: unknown; accept?: unknown; accesskey?: unknown; alt?: unknown; \"aria-activedescendant\"?: unknown; \"aria-atomic\"?: unknown; \"aria-autocomplete\"?: unknown; \"aria-busy\"?: unknown; \"aria-checked\"?: unknown; ... 208 more ...; width?: unknown; }";
+const INPUT_ROOT_ATTRS: &str = "{ about?: unknown; accept?: unknown; accesskey?: unknown; alt?: unknown; \"aria-activedescendant\"?: unknown; ... 212 more ...; width?: unknown; }";
 
 macro_rules! reported {
     ($file:literal) => {
@@ -83,7 +83,7 @@ fn reported_projects_forward_through_a_global_component_root() {
                 "App.vue".into(),
                 Some(2353),
                 vize_carton::cstr!(
-                    "6:8:error Object literal may only specify known properties, and '\"nope\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & {INPUT_ROOT_ATTRS}>'."
+                    "6:8:error Object literal may only specify known properties, and '\"nope\"' does not exist in type '{{}} & VNodeProps & AllowedComponentProps & ComponentCustomProps & {INPUT_ROOT_ATTRS}'."
                 ),
             )],
         ),

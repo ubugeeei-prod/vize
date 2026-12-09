@@ -55,6 +55,7 @@ const receipt = {
       "npm/volar/test/listener-wrapper-reference.js",
       "npm/volar/test/listener-wrapper-reference.test.js",
       "npm/volar/test/listener-wrapper-reference.provenance.json",
+      "npm/volar/test/authored-prop-types-reference.js",
       "npm/volar/test/reference-fixtures/listener-wrapper.vue.txt",
       "npm/volar/test/expected-packets.provenance.json",
       ...fs

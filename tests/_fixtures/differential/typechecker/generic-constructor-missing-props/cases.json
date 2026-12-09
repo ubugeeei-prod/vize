@@ -33,7 +33,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '{ readonly value: unknown; } & Record<string, unknown>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
         },
         {
           "file": "src/App.vue",
@@ -41,7 +41,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: unknown; }'."
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly value: unknown; } & Record<string, unknown>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: unknown; }'."
         },
         {
           "file": "src/App.vue",
@@ -49,7 +49,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: unknown; }'."
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly value: unknown; } & Record<string, unknown>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: unknown; }'."
         },
         {
           "file": "src/App.vue",
@@ -57,7 +57,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '{ readonly value: unknown; } & Record<string, unknown>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
         },
         {
           "file": "src/App.vue",
@@ -65,7 +65,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: string | number; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: string | number; }'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '{ readonly value: string | number; } & Record<string, unknown>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: string | number; }'."
         },
         {
           "file": "src/App.vue",
@@ -73,7 +73,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ value: string; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: string; }'."
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly value: string; } & Record<string, unknown>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: string; }'."
         },
         {
           "file": "src/App.vue",
@@ -81,7 +81,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{}' is not assignable to parameter of type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'value' is missing in type '{}' but required in type '$SetupProps'."
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ value: unknown; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; ... 678 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'value' is missing in type '{}' but required in type '{ value: unknown; }'."
         },
         {
           "file": "src/App.vue",
@@ -89,7 +89,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onPick: never; }' is not assignable to parameter of type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'value' is missing in type '{ onPick: never; }' but required in type '$SetupProps'."
+          "message": "Argument of type '{ onPick: never; }' is not assignable to parameter of type '{ value: unknown; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; ... 678 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'value' is missing in type '{ onPick: never; }' but required in type '{ value: unknown; }'."
         },
         {
           "file": "src/App.vue",
@@ -105,7 +105,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ value: string; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: string; other: string; }, Record<string, unknown>>'.\nProperty 'other' is missing in type '{ value: string; }' but required in type '{ readonly value: string; readonly other: string; }'."
+          "message": "Argument of type '{ value: string; }' is not assignable to parameter of type '{ readonly value: string; readonly other: string; } & Record<string, unknown>'.\nProperty 'other' is missing in type '{ value: string; }' but required in type '{ readonly value: string; readonly other: string; }'."
         },
         {
           "file": "src/App.vue",
@@ -121,7 +121,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ value: number; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: number; other: number; }, Record<string, unknown>>'.\nProperty 'other' is missing in type '{ value: number; }' but required in type '{ readonly value: number; readonly other: number; }'."
+          "message": "Argument of type '{ value: number; }' is not assignable to parameter of type '{ readonly value: number; readonly other: number; } & Record<string, unknown>'.\nProperty 'other' is missing in type '{ value: number; }' but required in type '{ readonly value: number; readonly other: number; }'."
         },
         {
           "file": "src/App.vue",

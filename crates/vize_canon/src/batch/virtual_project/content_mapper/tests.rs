@@ -84,7 +84,7 @@ const café = ref(<span />)
 }
 
 #[test]
-fn component_input_diagnostics_use_public_display_names() {
+fn component_input_checks_print_props_without_generated_aliases() {
     let source = r#"<script setup lang="ts">
 import Child from './Child.vue'
 const $ComponentCheckProps = 1
@@ -93,41 +93,23 @@ const $ComponentCheckProps = 1
 "#;
     let result = generate_vue_content_mapper_transform(Path::new("App.vue"), source)
         .expect("content mapper transform");
-
-    assert_eq!(
-        result
-            .text
-            .matches("const $ComponentCheckProps = 1")
-            .count(),
-        1,
-        "authored identifiers must remain byte-identical:\n{}",
-        result.text
-    );
+    let count = |needle: &str| result.text.matches(needle).count();
+    // Authored identifiers stay byte-identical. The checked parameter is
+    // written inline and the public attrs are an intersection of Vue's own
+    // types, so TypeScript prints them instead of a generated alias name.
     assert_eq!(
         (
-            result
-                .text
-                .matches("type ComponentPropsForTemplate<")
-                .count(),
-            result
-                .text
-                .matches("interface VueTemplatePublicAttrsType")
-                .count(),
+            count("const $ComponentCheckProps = 1"),
+            count("type $ComponentCheckProps<"),
+            count("type ComponentPropsForTemplate<"),
+            count("interface $PublicComponentAttrs"),
+            count("interface VueTemplatePublicAttrsType"),
+            count(
+                " = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);"
+            ),
         ),
-        (1, 1),
-        "generated diagnostic types need public display names:\n{}",
-        result.text
-    );
-    assert_eq!(
-        (
-            result.text.matches("type $ComponentCheckProps<").count(),
-            result
-                .text
-                .matches("interface $PublicComponentAttrs")
-                .count(),
-        ),
-        (0, 0),
-        "internal helper names must not reach TypeScript diagnostics:\n{}",
+        (1, 0, 0, 0, 0, 1),
+        "no generated alias may name a component's checked props:\n{}",
         result.text
     );
 }

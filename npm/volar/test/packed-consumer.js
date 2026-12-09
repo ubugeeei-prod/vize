@@ -159,6 +159,7 @@ for (const file of [
   "public-instance-reference.js",
   "listener-wrapper-reference.js",
   "listener-wrapper-reference.test.js",
+  "authored-prop-types-reference.js",
   "reference-fixtures",
   "listener-wrapper-reference.provenance.json",
 ])

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "lsp/regression/generic-setup-props-hover",
+  "provenance": {
+    "fixCommit": "feda6714ce9bd11682a78fb422ae17d62f3e1e58",
+    "inputOrigin": "script setup generic whose setup-scoped props combine an inline props literal and a model",
+    "contractOrigin": "Authored TypeScript type-parameter quick info without the canonical setup function or its structurally printed props"
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "8224681b92e4a7aa92cd66659c34b82a52e285dd56128ead709d647a4c1f27b5"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "8f4cc08b465ddf6df35387e36be46136f6b6f7f5f19085ca9d6a3fcc1cda9b31"
+    }
+  ],
+  "entry": "App.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "383091f5451030e225ca74034e50a89c437dd556f0c8b45b30395bfdf4e80de3"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "scope": "Complete native-backed hovers for one authored generic parameter in its declaration, setup body and template, when the setup-scoped props print structurally"
+}

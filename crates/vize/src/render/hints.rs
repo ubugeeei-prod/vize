@@ -148,7 +148,9 @@ pub fn hint(id: &str) -> Option<&'static Hint> {
 /// TS2353 is TypeScript's excess-property error. In a template it is reported
 /// on the props object Vize's projection builds for one element, so its key
 /// is an authored attribute or listener and its type says whose props were
-/// checked: `$ComponentCheckProps<…>` for a component, Vue's
+/// checked: the component's props joined with Vue's public attrs
+/// (`vize_canon::component_check_display::names_component_props`) for a
+/// component, Vue's
 /// `…Attributes & ReservedProps` for a native element, and for a listener the
 /// event-key object Vize projects from the component's emits
 /// (`{ [K in keyof ComponentEvents<…> as `on${…}`]?: unknown }`, printed as
@@ -161,7 +163,7 @@ pub fn for_template_type_diagnostic(code: Option<u32>, message: &str) -> Option<
         return None;
     }
     let (key, target) = excess_property(message)?;
-    let id = if target.contains("$ComponentCheckProps<") {
+    let id = if vize_canon::component_check_display::names_component_props(target) {
         ids::UNDECLARED_COMPONENT_ATTR
     } else if target.contains("ReservedProps>") {
         ids::UNKNOWN_ELEMENT_ATTR
@@ -236,9 +238,23 @@ mod tests {
         assert_eq!(
             id(
                 2353,
-                "Object literal may only specify known properties, and '\"behavior\"' does not exist in type '$ComponentCheckProps<{}, $PublicComponentAttrs & { abbr?: unknown; }>'."
+                "Object literal may only specify known properties, and '\"behavior\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; }'."
             ),
             Some(ids::UNDECLARED_COMPONENT_ATTR)
+        );
+        assert_eq!(
+            id(
+                2353,
+                "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '{ readonly title: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 679 more ...; zoomAndPan?: unknown; }'."
+            ),
+            Some(ids::UNDECLARED_COMPONENT_ATTR)
+        );
+        assert_eq!(
+            id(
+                2353,
+                "Object literal may only specify known properties, and '\"depressed\"' does not exist in type 'MyVNodeProps & AllowedComponentProps & ComponentCustomProps'."
+            ),
+            None
         );
         assert_eq!(
             id(

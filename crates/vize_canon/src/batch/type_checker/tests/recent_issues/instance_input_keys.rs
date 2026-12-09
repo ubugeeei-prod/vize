@@ -201,7 +201,7 @@ fn component_unions_keep_prop_checks() {
             row(
                 "src/UnionHost.vue",
                 2345,
-                "25:4:error Argument of type '{ h: number; }' is not assignable to parameter of type '$ComponentCheckProps<__pair_CheckProps_1, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ h: number; }' is not assignable to type '{ readonly block: { id: string; type: string; }; readonly h: number; } & $PublicComponentAttrs & Record<string, unknown>'.\nProperty 'block' is missing in type '{ h: number; }' but required in type '{ readonly block: { id: string; type: string; }; readonly h: number; }'.",
+                "25:4:error Argument of type '{ h: number; }' is not assignable to parameter of type '({ readonly block: { id: string; type: string; }; readonly h: number; } | { readonly block: { id: string; type: string; }; readonly h: number; }) & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ h: number; }' is not assignable to type '{ readonly block: { id: string; type: string; }; readonly h: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'block' is missing in type '{ h: number; }' but required in type '{ readonly block: { id: string; type: string; }; readonly h: number; }'.",
             ),
         ]
     );

@@ -1,4 +1,4 @@
-use vize_carton::{String, append, cstr};
+use vize_carton::{String, cstr};
 use vize_croquis::Croquis;
 
 use super::append_model_props_type_literal;
@@ -72,15 +72,21 @@ pub(crate) fn generate_setup_scoped_props_artifact(
         .unwrap_or(type_args.as_str());
     let models = summary.macros.models();
 
+    // The authored type is written in a value's type assertion and the alias
+    // reads it through `typeof`. TypeScript names a type written directly as
+    // an alias body by that alias, so a diagnostic against the props of a
+    // generic child would print the generated `$SetupProps`. Read through
+    // `typeof`, the type keeps no alias and prints as authored, either
+    // structurally (`{ value: "a"; count: number; }`) or by the authored name.
     ts.push_str("\n  // Setup-scoped props type artifact\n");
+    ts.push_str("  const __vize_setup_props_type = undefined as unknown as ");
     if models.is_empty() {
-        append!(*ts, "  type $SetupProps = {inner_type};\n");
+        ts.push_str(inner_type);
     } else {
-        ts.push_str("  type $SetupProps = ");
         append_model_base(ts, inner_type);
         append_model_props_type_literal(ts, summary, script, models, generic_parameters);
-        ts.push_str(";\n");
     }
+    ts.push_str(";\n  type $SetupProps = typeof __vize_setup_props_type;\n");
     ts.push_str("  const __vize_setup_props = undefined as unknown as $SetupProps;\n");
 }
 

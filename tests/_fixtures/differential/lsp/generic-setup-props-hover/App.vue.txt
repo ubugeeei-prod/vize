@@ -1,0 +1,6 @@
+<script setup lang="ts" generic="T extends string">
+const props = defineProps<{ value: T; label?: string }>();
+const model = defineModel<T>();
+const current: T = props.value;
+</script>
+<template>{{ (props.value as T).toUpperCase() }} {{ current }} {{ model }}</template>

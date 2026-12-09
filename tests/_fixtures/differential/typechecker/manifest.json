@@ -63596,6 +63596,81 @@
       }
     },
     {
+      "id": "typechecker/authored-prop-types/checked-props-print-in-authored-terms",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::authored_prop_types::checked_props_print_in_authored_terms",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "authored-prop-types/tsconfig.json.txt",
+          "sha256": "c0efc46ec2beeaf07e33a624211b4c53d9ad2e31f996df3fe6940e6cd4000e10"
+        },
+        {
+          "file": "tsconfig.strict.json",
+          "path": "authored-prop-types/tsconfig.strict.json.txt",
+          "sha256": "4555ece874f758d2a10e15efa4969c3e3bb18aa7c9db48981f435da812296957"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "authored-prop-types/Child.vue.txt",
+          "sha256": "7967fe9324da155d77daf6db2eed88493371843ac288528f04f1f9f0f05e3e95"
+        },
+        {
+          "file": "src/EmitsChild.vue",
+          "path": "authored-prop-types/EmitsChild.vue.txt",
+          "sha256": "54e4c56cd577b8976cca3eebfba61e5b46a35981104f85401a7504f57b3c4f59"
+        },
+        {
+          "file": "src/ModelChild.vue",
+          "path": "authored-prop-types/ModelChild.vue.txt",
+          "sha256": "b7c8b6f8856965a83a552d1f2a036a2942c84ff2efa7a9a60e949084ee8ef1f0"
+        },
+        {
+          "file": "src/SlotChild.vue",
+          "path": "authored-prop-types/SlotChild.vue.txt",
+          "sha256": "40c4022c2d42356c90e1a8e2c80a54b7b86f378e04274e8e734f4f313b5d8256"
+        },
+        {
+          "file": "src/GenericChild.vue",
+          "path": "authored-prop-types/GenericChild.vue.txt",
+          "sha256": "22c41a8a2e233d11f7f9afc84b70a59563d81d8b46ecf6423dbd0ac9c9d2fd7f"
+        },
+        {
+          "file": "src/InterfaceChild.vue",
+          "path": "authored-prop-types/InterfaceChild.vue.txt",
+          "sha256": "9e602f681f4ff2cd2b6620e469ba8706df86bbcaac01005d4aeb77b0e6498883"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "authored-prop-types/Parent.vue.txt",
+          "sha256": "55629760dfd6af369b46bd66cad2fb096ea5d50d1c01041b1e0f47d7af51ca14"
+        },
+        {
+          "file": "cases.json",
+          "path": "authored-prop-types/cases.json",
+          "sha256": "63d1ab81f6e258d3e137dc684ce498f32d9596885fee9dbfed51b2314412e896"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::authored_prop_types::checked_props_print_in_authored_terms; a component's whole-props check prints the child's props and Vue's public attrs (VNodeProps & AllowedComponentProps & ComponentCustomProps) in authored terms, never a generated alias, for props, emits, models, slots, a generic child and an authored props interface, under the open and the closed attribute tail. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/check-nuxt-manifest-ambient-13093/reported-project",
       "state": "active",
       "targets": [
@@ -65303,7 +65378,7 @@
         {
           "file": "cases.json",
           "path": "generic-constructor-missing-props/cases.json",
-          "sha256": "112d63020778f9ac97a54198a21af90d1c8f02c3b92fe564122fa1084000f476"
+          "sha256": "7ca12590eba7796892e7e46c43516cea0c92f1c35cc5d2c449960b38586ffbb0"
         }
       ],
       "dialectCoverage": {

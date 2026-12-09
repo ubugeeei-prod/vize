@@ -1,0 +1,10 @@
+<script setup lang="ts">
+interface Props {
+  count: number;
+}
+defineProps<Props>();
+</script>
+
+<template>
+  <div>{{ count }}</div>
+</template>

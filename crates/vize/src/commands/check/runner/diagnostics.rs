@@ -17,19 +17,11 @@ mod suppressions;
 pub(super) use source_filter::is_reported;
 pub(super) use suppressions::is_suppressed_false_positive;
 
-/// Replace TypeScript's implementation-shaped missing-prop error with the
-/// component-facing information that the author can act on.
+/// Replace TypeScript's missing-prop error on a component's whole-props check
+/// with the component-facing information that the author can act on.
 pub(super) fn user_facing_type_message(is_ts2345: bool, message: &str) -> CompactString {
-    const PROPERTY_PREFIX: &str = "Property '";
-    const MISSING_PROPERTY_SUFFIX: &str = "' is missing in type ";
-
-    let exposes_internal_component_type = message.contains("$ComponentCheckProps")
-        || message.contains("$SetupProps")
-        || message.contains("$PublicComponentAttrs");
     if is_ts2345
-        && exposes_internal_component_type
-        && let Some((_, property_and_rest)) = message.split_once(PROPERTY_PREFIX)
-        && let Some((property, _)) = property_and_rest.split_once(MISSING_PROPERTY_SUFFIX)
+        && let Some(property) = vize_canon::component_check_display::missing_component_prop(message)
     {
         return cstr!("Missing required prop `{property}`.");
     }

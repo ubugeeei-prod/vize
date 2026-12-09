@@ -79,17 +79,15 @@ const pick = (_value: string, _index: number) => {}
     // middle members instead of overflowing.
     let authored = "{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }";
     let flattened = "{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; }";
-    // The isolated stub's `NativeElements` is `Record<string, …>`, so the
-    // #4966 global-attr surface renders as its open index-map form here.
-    // `strictTemplates` closes the fallthrough tail, so no record follows.
-    let native_tail = "$PublicComponentAttrs & { [x: string]: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }";
+    // The checked parameter leads with those props; its tail (Vue's public
+    // attrs, then the closed fallthrough surface) is elided after them.
     assert_eq!(
         snapshot,
         vec![(
             String::from("src/Parent.vue"),
             Some(2345),
             cstr!(
-                "7:4:error Argument of type '{authored}' is not assignable to parameter of type '$ComponentCheckProps<__Wide_CheckProps_0, {native_tail}>'.\nProperty 'title' is missing in type '{authored}' but required in type '{flattened}'."
+                "7:4:error Argument of type '{authored}' is not assignable to parameter of type '{flattened} & ... 4 more ... & {{ ...; }}'.\nProperty 'title' is missing in type '{authored}' but required in type '{flattened}'."
             ),
         )],
         "a 121-prop child reports exactly its missing required prop, with no complexity error"

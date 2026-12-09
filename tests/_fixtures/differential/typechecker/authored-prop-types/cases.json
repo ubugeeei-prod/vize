@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics, ordered by file, code and message",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "open-attribute-tail",
+      "diagnostics": [
+        {
+          "file": "src/Parent.vue",
+          "line": 11,
+          "column": 11,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 13,
+          "column": 16,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 15,
+          "column": 16,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 17,
+          "column": 15,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 19,
+          "column": 28,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 21,
+          "column": 20,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 12,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 14,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 16,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty '\"modelValue\"' is missing in type '{}' but required in type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 18,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 20,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'count' is missing in type '{ value: \"a\"; }' but required in type '{ value: \"a\"; count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 22,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        }
+      ]
+    },
+    {
+      "id": "strict-templates",
+      "diagnostics": [
+        {
+          "file": "src/Parent.vue",
+          "line": 11,
+          "column": 11,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 13,
+          "column": 16,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 15,
+          "column": 16,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 17,
+          "column": 15,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 19,
+          "column": 28,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 21,
+          "column": 20,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 12,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 14,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 16,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; } & ... 4 more ... & { ...; }'.\nProperty '\"modelValue\"' is missing in type '{}' but required in type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 18,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 20,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & { ...; }'.\nProperty 'count' is missing in type '{ value: \"a\"; }' but required in type '{ value: \"a\"; count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 22,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "file": "src/Parent.vue",
+          "line": 23,
+          "column": 21,
+          "severity": 1,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"bogus\"' does not exist in type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        }
+      ]
+    }
+  ]
+}
