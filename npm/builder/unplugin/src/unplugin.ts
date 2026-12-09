@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import type { Compiler as WebpackCompiler } from "webpack";
 import { createUnplugin } from "unplugin";
-import { bunHotReloadCode, isBunHotReload } from "./bun-hot-reload.ts";
+import { bunHotReloadCode, bunServeInjectsCss, isBunHotReload } from "./bun-hot-reload.ts";
 import { createFilter } from "./filter.ts";
 import { compileJsxModule, compileVueModule } from "./compiler.ts";
 import {
@@ -320,7 +320,8 @@ export const vizeUnplugin = createUnplugin<VizeUnpluginInput>((rawOptions = {}, 
       }
 
       const generated = generateOutput(compiled, {
-        hostCss: hostCss(this, meta.framework),
+        hostCss:
+          hotReload && bunServeInjectsCss(compiled, id) ? "none" : hostCss(this, meta.framework),
         filePath: id,
         styleRequest: webpackStyleFiles
           ? (block, scoped) =>
@@ -339,7 +340,9 @@ export const vizeUnplugin = createUnplugin<VizeUnpluginInput>((rawOptions = {}, 
 
       const transformed = await stripTypeScript(id, generated, options.sourceMap);
       return {
-        code: hotReload ? transformed.code + bunHotReloadCode(compiled.scopeId) : transformed.code,
+        code: hotReload
+          ? transformed.code + bunHotReloadCode(compiled, transformed.code)
+          : transformed.code,
         map: transformed.map,
       };
     },

@@ -113,7 +113,11 @@ Bun.serve({
 });
 ```
 
-In development, compiled SFCs carry Vue HMR records: Bun re-evaluates the edited component through `import.meta.hot`, and Vue reloads its instances in place. Components without an SFC module, such as `.jsx`/`.tsx` and `.tsrx` modules, fall back to Bun's full page reload. Production bundles (`development: false`) carry no HMR code.
+In development, compiled SFCs carry Vue HMR records: Bun re-evaluates the edited component through `import.meta.hot`, and Vue rerenders it in place when only its template changed, keeping component state, or reloads its instances when its script changed. Style edits update the page without a reload. Components without an SFC module, such as `.jsx`/`.tsx` and `.tsrx` modules, fall back to Bun's full page reload. Production bundles (`development: false`) carry no HMR code.
+
+Bun's dev server cannot import CSS Modules (a default import of a `.module.css` stylesheet fails at run time), so in development a component with `<style module>` injects its compiled CSS as a `<style>` element instead; its blocks must then be plain CSS, without a preprocessor or `@import`. Production bundles keep CSS Modules in Bun's CSS output.
+
+Use Bun 1.4 or later for the dev server. Bun 1.3 lists the Vue runtime among the changed modules of every SFC update and reloads the whole page.
 
 Bun's dev server does not apply plugin `define` values, so Vue's esm-bundler build sets its own feature-flag defaults at startup and logs a development-only notice about them; production `Bun.build` output is not affected. As of Bun 1.3, `bun build` on the command line does not load `[serve.static]` plugins; use `Bun.build` in a script for production builds.
 

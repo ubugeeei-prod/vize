@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BUN_LOAD_FILTER, BUN_RESOLVE_FILTER } from "./bun-filters.ts";
 import { BUN_RUNTIME_FILTER, createBunRuntimeCompiler, uncompiledModule } from "./bun-runtime.ts";
-import { bunHotReloadCode } from "./bun-hot-reload.ts";
+import { bunHotReloadCode, bunServeInjectsCss } from "./bun-hot-reload.ts";
 import { normalizeOptions } from "./unplugin.ts";
 import { resolveFixturePath } from "./test/helpers.ts";
 
@@ -62,11 +62,64 @@ void test("the Bun runtime compiler leaves excluded modules to Bun", (t) => {
 });
 
 void test("Bun dev-server HMR code self-accepts through the literal import.meta.hot form", (t) => {
-  const code = bunHotReloadCode("0123abcd");
+  const code = bunHotReloadCode(
+    {
+      code: "",
+      scopeId: "0123abcd",
+      hasScoped: true,
+      scriptHash: "s1",
+      templateHash: "t1",
+      styles: [],
+      hmr: {
+        source: "src",
+        options: "opts",
+        canRerender: true,
+        moduleShape: { imports: [{ source: "./Child.vue", local: "Child", namespace: false }] },
+      },
+    },
+    "const _sfc_main = {}",
+  );
   t.assert.match(code, /typeof __VUE_HMR_RUNTIME__ !== "undefined"/);
   t.assert.match(code, /if \(import\.meta\.hot\)/);
   t.assert.match(code, /import\.meta\.hot\.accept\(\)/);
-  t.assert.match(code, /import\.meta\.hot\.dispose\(/);
+  t.assert.match(code, /import\.meta\.hot\.data\.vize = current/);
+  t.assert.doesNotMatch(code, /\.dispose\(/);
   t.assert.match(code, /api\.createRecord\('0123abcd', _sfc_main\)/);
   t.assert.doesNotMatch(code, /module\.hot/);
+  // A template-only edit can rerender: the record carries the fingerprints
+  // and an import snapshot instead of null metadata.
+  t.assert.match(code, /"canRerender":true/);
+  t.assert.match(code, /"template":"t1"/);
+  t.assert.match(code, /\["\.\/Child\.vue:Child", Child\]/);
+  // Bun renumbers import bindings between the page bundle and a hot update.
+  const normalize = /setup\.toString\(\)\.replace\((\/.*\/g), '\$1'\)/.exec(code);
+  t.assert.ok(normalize, "the setup fingerprint ignores Bun's binding numbers");
+  const pattern = new RegExp(normalize[1].slice(1, -2), "g");
+  t.assert.equal(
+    "import_vue2.ref(0); import_App13.default".replace(pattern, "$1"),
+    "import_vue.ref(0); import_App.default",
+  );
+});
+
+void test("Bun's dev server injects the CSS of a component with CSS Modules", (t) => {
+  const block = (lang: string | null, module: boolean) => ({
+    content: ".a { color: red; }",
+    src: null,
+    lang,
+    scoped: false,
+    module,
+    index: 0,
+  });
+  const compiled = (styles: ReturnType<typeof block>[]) => ({
+    code: "",
+    scopeId: "0123abcd",
+    hasScoped: false,
+    styles,
+  });
+  t.assert.equal(bunServeInjectsCss(compiled([block(null, false)]), "/p/A.vue"), false);
+  t.assert.equal(bunServeInjectsCss(compiled([block(null, true)]), "/p/A.vue"), true);
+  t.assert.throws(
+    () => bunServeInjectsCss(compiled([block("scss", true)]), "/p/A.vue"),
+    /Bun's dev server cannot import CSS Modules/,
+  );
 });

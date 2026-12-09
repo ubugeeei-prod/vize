@@ -1,3 +1,5 @@
+import type { HmrModuleShape } from "../../shared/module-output.ts";
+
 /** Native SFC compiler options forwarded by the bundler adapters. */
 export interface SfcCompileOptionsNapi {
   filename?: string;
@@ -222,6 +224,17 @@ export interface CompiledModule {
   scriptHash?: string;
   macroArtifacts?: MacroArtifact[];
   styles: StyleBlockInfo[];
+  /** Facts a dev-server HMR record compares to choose rerender over reload. */
+  hmr?: {
+    /** Hash of the compiled (src-inlined) SFC source. */
+    source: string;
+    /** Hash of the option signature the module was compiled with. */
+    options: string;
+    /** No Vapor, SSR or custom block output, so a template edit can rerender. */
+    canRerender: boolean;
+    /** Native import facts for the state-preservation snapshot. */
+    moduleShape?: HmrModuleShape;
+  };
 }
 
 /** Cached compiled module bound to its source hash and option signature. */
