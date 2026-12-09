@@ -1,0 +1,57 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/03-mapper-startup/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Benchmark - Content Mapper startup
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - .github/workflows/03-mapper-startup.yml
+      - tools/ci/workflows/03-mapper-startup/**
+      - tools/benchmarks/scripts/content-mapper-startup.ts
+      - crates/vize/src/content_mapper_main.rs
+      - crates/vize/src/process_allocator.rs
+      - crates/vize/src/main.rs
+      - crates/vize/src/lib.rs
+      - crates/vize/src/commands/content_mapper.rs
+      - crates/vize/Cargo.toml
+permissions:
+  contents: read
+concurrency:
+  group: mapper-startup-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  compare:
+    runs-on: blacksmith-12vcpu-macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: stable
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: mapper-startup
+          cache-workspace-crates: true
+      - name: Build both entrypoints with the shipping release profile
+        run: cargo build --locked --release -p vize --features legacy --bin vize --bin vize-content-mapper
+      - name: Compare complete protocol packets and first-launch samples
+        env:
+          VIZE_MAPPER_STARTUP_OUTPUT: ${{ runner.temp }}/mapper-startup
+        run: node tools/benchmarks/scripts/content-mapper-startup.ts target/release/vize target/release/vize-content-mapper
+      - name: Retain binaries and full startup receipts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: mapper-startup-${{ github.sha }}
+          path: |-
+            ${{ runner.temp }}/mapper-startup
+            target/release/vize
+            target/release/vize-content-mapper
+          if-no-files-found: error
+          retention-days: 90
