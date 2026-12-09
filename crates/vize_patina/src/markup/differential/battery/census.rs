@@ -282,8 +282,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Slot fallbacks in template loops lint through one loop-driven call
         // and one helper-driven call in place of their literal call.
         + 1
-        // Structural bare-string directives lint their SFC cases through one
-        // loop-driven call.
+        // The bare-string target option tests lint through one helper-driven
+        // call.
         + 1,
     rule_fixture_skipped: 87
         + 4
@@ -362,7 +362,7 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         + 1
         // The slot fallback loop and helper remain explicit scanner skips.
         + 2
-        // The structural bare-string directive loop is one scanner skip.
+        // The bare-string target option helper is one scanner skip.
         + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
