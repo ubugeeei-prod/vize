@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import MixinEmits from './MixinEmits.vue';
+import NoEmits from './NoEmits.vue';
+import OptionsEmits from './OptionsEmits.vue';
+import TemplateOnly from './TemplateOnly.vue';
+</script>
+
+<template>
+  <NoEmits @foo="console.log($event)" />
+  <NoEmits @click="(e) => e" />
+  <NoEmits @vue:mounted="() => 1" />
+  <TemplateOnly @foo="(e) => e" />
+  <OptionsEmits @foo="(e) => e" />
+  <OptionsEmits @bar="(e) => e" />
+  <MixinEmits @foo="(e) => e" />
+</template>

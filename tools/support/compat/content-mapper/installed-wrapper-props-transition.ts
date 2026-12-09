@@ -1,3 +1,4 @@
+import { beforeNormalScriptEmits } from "./normal-script-emits-transition.ts";
 /** Authenticate the installed wrapper-props correction before frozen custody. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -37,6 +38,7 @@ const identity = (text: string): Identity => ({
 });
 
 export function beforeInstalledWrapperProps(path: string, current: string): string {
+  current = beforeNormalScriptEmits(path, current);
   current = beforeNativeContentMapperLaunch(path, current);
   current = beforeExtraFallthroughKeys(path, current);
   const entry = record.files.find((entry) => entry.path === path);

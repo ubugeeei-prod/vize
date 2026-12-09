@@ -76244,6 +76244,26 @@
           "path": "undeclared-component-listener/Usage.vue.txt",
           "sha256": "57fc127e86294bc90a64b6bd6055f781df0c63ccc7c4d1d9e83056fba9caeb3b",
           "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/OptionsEmits.vue.txt",
+          "sha256": "9c971f4aafb77dadfc72b9f92cac898e7f8e7eed96f7783bef0ce4fdabbf21f1",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/MixinEmits.vue.txt",
+          "sha256": "872d0dc10a0343e6829b1ec8c9c2282a6b401e163b9ee805ae7e6114691482e7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/TemplateOnly.vue.txt",
+          "sha256": "ccef15a5cd45d0360cd4f4a85ee39733c480558ed04e3efb929345a7b38ae927",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/EmitlessParent.vue.txt",
+          "sha256": "632d4453e1df81618ed9ed302c0cc371bcc839148c8ff02623faa178ee72917c",
+          "role": "regression-reproduction"
         }
       ],
       "dialectCoverage": {
@@ -76257,7 +76277,62 @@
               "html-template",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any and content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_follows_the_child_declaration; standard tsgo through the Content Mapper, with inline helpers and with the installed SDK, reports vue-tsc's TS7006 rows (and TS2353 under strictTemplates) for the undeclared listeners, and a declared listener goes clean, broken when the child stops declaring the event, and clean again when it is restored. Input-only registration; no native parity claim."
+            "selector": "content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any, content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_follows_the_child_declaration and content_mapper_tsgo_cli::undeclared_component_listener::unknown_listener_follows_an_emitless_child_under_strict_templates; standard tsgo through the Content Mapper, with inline helpers and with the installed SDK, reports vue-tsc's TS7006 rows (and TS2353 under strictTemplates, also for a child that declares no emits or has no script) for the undeclared listeners, and a declared listener goes clean, broken when the child stops declaring the event (or every emit under strictTemplates), and clean again when it is restored. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/undeclared-component-listener/emitless-children",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::undeclared_component_listener::emitless_children_report_unknown_listeners_under_strict_templates",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "undeclared-component-listener/tsconfig-strict-templates.json.txt",
+          "sha256": "95a149fd5a25d557ca496025afa8bbfda12adde41d498e88ca672719ebd15752"
+        },
+        {
+          "file": "src/NoEmits.vue",
+          "path": "undeclared-component-listener/NoEmits.vue.txt",
+          "sha256": "1e8da05e793464393675a886f967e5e38fc4fbdfc86423bd8f397ec042d5f85e"
+        },
+        {
+          "file": "src/TemplateOnly.vue",
+          "path": "undeclared-component-listener/TemplateOnly.vue.txt",
+          "sha256": "ccef15a5cd45d0360cd4f4a85ee39733c480558ed04e3efb929345a7b38ae927"
+        },
+        {
+          "file": "src/OptionsEmits.vue",
+          "path": "undeclared-component-listener/OptionsEmits.vue.txt",
+          "sha256": "9c971f4aafb77dadfc72b9f92cac898e7f8e7eed96f7783bef0ce4fdabbf21f1"
+        },
+        {
+          "file": "src/MixinEmits.vue",
+          "path": "undeclared-component-listener/MixinEmits.vue.txt",
+          "sha256": "872d0dc10a0343e6829b1ec8c9c2282a6b401e163b9ee805ae7e6114691482e7"
+        },
+        {
+          "file": "src/EmitlessParent.vue",
+          "path": "undeclared-component-listener/EmitlessParent.vue.txt",
+          "sha256": "632d4453e1df81618ed9ed302c0cc371bcc839148c8ff02623faa178ee72917c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_component_listener::emitless_children_report_unknown_listeners_under_strict_templates; with vueCompilerOptions.strictTemplates and the Options API surface on, a listener on a child that declares no emits (in its script setup, or by having no script) is reported TS2353 at vue-tsc 3.3.14's anchor, a statement handler and a native event name included, while a vnode hook and Options API emits (also from a mixin) stay accepted; the untyped handlers keep vue-tsc's TS7006, and without strictTemplates only those TS7006 are reported. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -76323,6 +76398,61 @@
       }
     },
     {
+      "id": "typechecker/undeclared-component-listener/options-api-surface-off",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::undeclared_component_listener::options_api_children_stay_open_without_the_options_api_surface",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "undeclared-component-listener/tsconfig-strict-templates.json.txt",
+          "sha256": "95a149fd5a25d557ca496025afa8bbfda12adde41d498e88ca672719ebd15752"
+        },
+        {
+          "file": "src/NoEmits.vue",
+          "path": "undeclared-component-listener/NoEmits.vue.txt",
+          "sha256": "1e8da05e793464393675a886f967e5e38fc4fbdfc86423bd8f397ec042d5f85e"
+        },
+        {
+          "file": "src/TemplateOnly.vue",
+          "path": "undeclared-component-listener/TemplateOnly.vue.txt",
+          "sha256": "ccef15a5cd45d0360cd4f4a85ee39733c480558ed04e3efb929345a7b38ae927"
+        },
+        {
+          "file": "src/OptionsEmits.vue",
+          "path": "undeclared-component-listener/OptionsEmits.vue.txt",
+          "sha256": "9c971f4aafb77dadfc72b9f92cac898e7f8e7eed96f7783bef0ce4fdabbf21f1"
+        },
+        {
+          "file": "src/MixinEmits.vue",
+          "path": "undeclared-component-listener/MixinEmits.vue.txt",
+          "sha256": "872d0dc10a0343e6829b1ec8c9c2282a6b401e163b9ee805ae7e6114691482e7"
+        },
+        {
+          "file": "src/EmitlessParent.vue",
+          "path": "undeclared-component-listener/EmitlessParent.vue.txt",
+          "sha256": "632d4453e1df81618ed9ed302c0cc371bcc839148c8ff02623faa178ee72917c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_component_listener::options_api_children_stay_open_without_the_options_api_surface; without the Options API surface an Options API child's emits are not read, so its listeners stay open instead of being reported as unknown, while the children without emits still report TS2353. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/undeclared-component-listener/strict-templates",
       "state": "active",
       "targets": [
@@ -76377,7 +76507,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::undeclared_component_listener::undeclared_component_listener_reports_under_strict_templates; with vueCompilerOptions.strictTemplates the unknown listener itself reports TS2353 and its untyped handler keeps vue-tsc's TS7006. Input-only registration; no native parity claim."
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_component_listener::undeclared_component_listener_reports_under_strict_templates; with vueCompilerOptions.strictTemplates the unknown listener itself reports TS2353 and its untyped handler keeps vue-tsc's TS7006, also on the child without emits. Input-only registration; no native parity claim."
           }
         ]
       }

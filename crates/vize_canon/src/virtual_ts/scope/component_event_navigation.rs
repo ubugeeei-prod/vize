@@ -14,8 +14,13 @@ use super::component_navigation::{is_ts_identifier, push_ts_single_quoted_litera
 use super::context::{ComponentPropsContext, VForPropsContext};
 use super::event_handler::event_name_source_range;
 use super::vif_guard_chain::{append_chained_vif_guard_close, append_chained_vif_guard_open};
+
 use crate::virtual_ts::expressions::callback_parameters_on_ignored_line;
 use crate::virtual_ts::expressions::generated_prop_value;
+
+mod listener_keys;
+pub(in crate::virtual_ts::scope) use listener_keys::append_checked_listener_keys;
+use listener_keys::{CHECKED_LISTENER_KEYS, push_event_surface};
 
 pub(super) fn emit_event_references(
     ts: &mut crate::virtual_ts::TextBuf,
@@ -336,34 +341,21 @@ fn emit_event_name_checks(
         return;
     }
     let declared_event = |event: &&EventListener| !super::event_scope::is_vnode_hook(&event.name);
-    let listener_keys = crate::virtual_ts::helpers::shared_types::COMPONENT_LISTENER_KEYS
-        .select(ctx.hoist_shared_preamble);
     // Handler values are checked separately. The listener keys come from the
     // canonical event surface, so raw emits, listener props and kebab aliases
     // all share the same names.
     vize_l0::emit_ts!(
         ts,
-        "{indent}const __vize_event_keys_{idx}: ({listener_keys}<typeof {component_ref}>"
+        "{indent}const __vize_event_keys_{idx}: {CHECKED_LISTENER_KEYS}<"
     );
-    if ctx.fallthrough_listener_events {
-        // The listeners of the root the component passes its attributes to
-        // are its events too, from the same surface the prop check reads.
-        let fallthrough_props = if ctx.hoist_shared_preamble {
-            "import(\"vize:virtual-ts\").$FallthroughProps"
-        } else {
-            "$FallthroughProps"
-        };
-        vize_l0::emit_ts!(
-            ts,
-            " & {{ [K in keyof {fallthrough_props}<typeof {component_ref}> & string as K extends `on${{string}}` ? $ComponentAttrCamel<K> : never]?: unknown }}"
-        );
-    }
-    // An empty event surface has no known names to reject a listener against.
-    // Keep it open when a project augments unrelated ComponentCustomProps;
-    // typed emits and inherited listeners still enforce their known keys.
-    ts.push_str(
-        ") extends infer __Events ? keyof __Events extends never ? unknown : keyof import('vue').ComponentCustomProps extends never ? __Events : __Events & { [K in keyof import('vue').ComponentCustomProps]?: unknown } : never = {\n",
+    let component = cstr!("typeof {component_ref}");
+    push_event_surface(
+        ts,
+        ctx.hoist_shared_preamble,
+        ctx.fallthrough_listener_events,
+        &component,
     );
+    vize_l0::emit_ts!(ts, ", {component}> = {{\n");
     let mut emitted_names = FxHashSet::default();
     for event in usage.events.iter().filter(declared_event) {
         let Some(source_range) = event_navigation_source_range(ctx, event) else {
