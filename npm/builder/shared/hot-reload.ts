@@ -110,15 +110,7 @@ export function genCSSModuleHotReloadCode(
   bindingName: string,
   hot = "module.hot",
   component = "_sfc_main",
-  handoff: "dispose" | "data" = "dispose",
 ): string {
-  // Bun's dev server can dispose one module twice in an update that touches an
-  // SFC and its style request, and then fails on the cleared dispose list.
-  // `hot.data` survives re-evaluation, so the record is stored there directly.
-  const keep =
-    handoff === "data"
-      ? `${hot}.data.vize = current`
-      : `${hot}.dispose(data => { data.vize = current })`;
   return `
 if (${hot}) {
   ${hot}.accept(${request}, () => {
