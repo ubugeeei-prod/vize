@@ -229,3 +229,31 @@ vOnHandlerStyleDef: JsonSchema = new JsonSchema {
     }
   }
 }
+
+restrictedStaticAttributesDef: JsonSchema = new JsonSchema {
+  oneOf = new Listing {
+    new JsonSchema { type = "string" }
+    new JsonSchema {
+      type = "array"
+      items = new JsonSchema {
+        oneOf = new Listing {
+          new JsonSchema { type = "string" }
+          new JsonSchema {
+            type = "object"
+            properties {
+              ["key"] = new JsonSchema { type = "string" }
+              ["value"] = new JsonSchema { oneOf = new Listing {
+                new JsonSchema { type = "string" }
+                new JsonSchema { enum = new Listing { true } }
+              } }
+              ["element"] = new JsonSchema { type = "string" }
+              ["message"] = new JsonSchema { type = "string"; minLength = 1 }
+            }
+            required = new Listing { "key" }
+            additionalProperties = false
+          }
+        }
+      }
+    }
+  }
+}

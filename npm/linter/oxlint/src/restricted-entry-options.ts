@@ -1,5 +1,10 @@
 import { hasOnlyKeys, isRecord, isString } from "./plugin-option-guards.js";
-import type { PatinaRuleOptions, RestrictedHtmlElementEntry, RestrictedVOnEntry } from "./model.js";
+import type {
+  PatinaRuleOptions,
+  RestrictedHtmlElementEntry,
+  RestrictedStaticAttributeEntry,
+  RestrictedVOnEntry,
+} from "./model.js";
 
 const HTML_ELEMENTS = "vue/no-restricted-html-elements";
 const V_ON = "vue/no-restricted-v-on";
@@ -83,6 +88,48 @@ export function restrictedVOnSchema(): Record<string, unknown> {
           type: "object",
           properties: { argument: name, modifiers: names, element: name, message: name },
           required: ["argument"],
+          additionalProperties: false,
+        },
+      ],
+    },
+  };
+}
+
+function isRestrictedStaticAttributeEntry(value: unknown): value is RestrictedStaticAttributeEntry {
+  return (
+    isString(value) ||
+    (isRecord(value) &&
+      hasOnlyKeys(value, ["key", "value", "element", "message"]) &&
+      isString(value.key) &&
+      (value.value === undefined || value.value === true || isString(value.value)) &&
+      isOptionalString(value.element) &&
+      isOptionalString(value.message))
+  );
+}
+
+export function getRestrictedStaticAttributeOptions(
+  options: readonly unknown[],
+): PatinaRuleOptions | undefined {
+  return options.length > 0 && options.every(isRestrictedStaticAttributeEntry)
+    ? { ruleOptions: { "vue/no-restricted-static-attribute": structuredClone([...options]) } }
+    : undefined;
+}
+
+export function restrictedStaticAttributeSchema(): Record<string, unknown> {
+  return {
+    type: "array",
+    items: {
+      oneOf: [
+        name,
+        {
+          type: "object",
+          properties: {
+            key: name,
+            value: { oneOf: [name, { enum: [true] }] },
+            element: name,
+            message: { type: "string", minLength: 1 },
+          },
+          required: ["key"],
           additionalProperties: false,
         },
       ],

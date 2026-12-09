@@ -1,6 +1,6 @@
 //! Name, value and element restrictions for static Vue attributes.
-use serde::{Deserialize, Deserializer, Serialize, de::Error};
 use crate::String;
+use serde::{Deserialize, Deserializer, Serialize, de::Error};
 
 /// One static attribute name or an ordered list of restrictions.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -60,7 +60,9 @@ impl<'de> Deserialize<'de> for RestrictedStaticValue {
         match serde_json::Value::deserialize(deserializer)? {
             serde_json::Value::String(value) => Ok(Self::Pattern(value.into())),
             serde_json::Value::Bool(true) => Ok(Self::Boolean(true)),
-            _ => Err(D::Error::custom("restricted static value must be a string or true")),
+            _ => Err(D::Error::custom(
+                "restricted static value must be a string or true",
+            )),
         }
     }
 }
@@ -69,14 +71,20 @@ impl RestrictedStaticAttributes {
     /// Every restriction, retaining first-match order and the name-only API.
     pub fn restrictions(&self) -> Vec<RestrictedStaticAttributeSpec> {
         let one = |key: &String| RestrictedStaticAttributeSpec {
-            key: key.clone(), value: None, element: None, message: None,
+            key: key.clone(),
+            value: None,
+            element: None,
+            message: None,
         };
         match self {
             Self::One(key) => vec![one(key)],
-            Self::Many(entries) => entries.iter().map(|entry| match entry {
-                RestrictedStaticAttribute::Name(key) => one(key),
-                RestrictedStaticAttribute::Spec(spec) => spec.clone(),
-            }).collect(),
+            Self::Many(entries) => entries
+                .iter()
+                .map(|entry| match entry {
+                    RestrictedStaticAttribute::Name(key) => one(key),
+                    RestrictedStaticAttribute::Spec(spec) => spec.clone(),
+                })
+                .collect(),
         }
     }
 }
@@ -88,11 +96,22 @@ mod tests {
 
     #[test]
     fn object_entries_round_trip_and_invalid_shapes_are_rejected() {
-        for options in [json!("legacy"), json!(["legacy", {"key":"type","value":"/^(date|month)$/","element":"input","message":"Use a picker."}]), json!([{"key":"disabled","value":true}])] {
-            let parsed: RestrictedStaticAttributes = serde_json::from_value(options.clone()).unwrap();
+        for options in [
+            json!("legacy"),
+            json!(["legacy", {"key":"type","value":"/^(date|month)$/","element":"input","message":"Use a picker."}]),
+            json!([{"key":"disabled","value":true}]),
+        ] {
+            let parsed: RestrictedStaticAttributes =
+                serde_json::from_value(options.clone()).unwrap();
             assert_eq!(serde_json::to_value(parsed).unwrap(), options);
         }
-        for invalid in [json!([{"key":"type","value":false}]), json!([{"message":"No key"}]), json!([{"key":"type","unknown":1}]), json!([["type"]]), json!([{"key":null}])] {
+        for invalid in [
+            json!([{"key":"type","value":false}]),
+            json!([{"message":"No key"}]),
+            json!([{"key":"type","unknown":1}]),
+            json!([["type"]]),
+            json!([{"key":null}]),
+        ] {
             assert!(serde_json::from_value::<RestrictedStaticAttributes>(invalid).is_err());
         }
     }

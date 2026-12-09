@@ -6,7 +6,11 @@ import { it } from "vite-plus/test";
 import { withHostGlobals } from "./binding.ts";
 import { getRuleOptions } from "./rule-options.ts";
 import { parseRuleSelection } from "./rule-selection.ts";
-import { restrictedHtmlElementsSchema, restrictedVOnSchema } from "./restricted-entry-options.ts";
+import {
+  restrictedHtmlElementsSchema,
+  restrictedStaticAttributeSchema,
+  restrictedVOnSchema,
+} from "./restricted-entry-options.ts";
 
 const require = createRequire(import.meta.url);
 const Ajv: typeof import("ajv").default = require("ajv");
@@ -143,4 +147,30 @@ it("carries undefined-refs globals and joins the names the host defines", () => 
   assert.equal(withHostGlobals(rule, undefined, undefined), undefined);
   const other = getRuleOptions("vue/valid-v-on", [{ modifiers: ["custom"] }]);
   assert.equal(withHostGlobals("vue/valid-v-on", other, host), other);
+});
+
+it("carries static attribute object predicates and refuses malformed options", () => {
+  const rule = "vue/no-restricted-static-attribute";
+  const validate = new Ajv().compile(restrictedStaticAttributeSchema());
+  for (const options of [
+    ["legacy"],
+    [{ key: "type", value: "/^(date|month)$/", message: "Use a picker." }],
+    [{ key: "disabled", value: true }],
+    [{ key: "/^data-/", element: "input" }],
+  ]) {
+    const projected = getRuleOptions(rule, options);
+    assert.deepEqual(projected, { ruleOptions: { [rule]: options } });
+    assert.notEqual(projected?.ruleOptions?.[rule], options);
+    assert(validate(options), JSON.stringify(options));
+  }
+  for (const options of [
+    [{ key: "type", value: false }],
+    [{ message: "Missing key" }],
+    [{ key: 1 }],
+    [{ key: "type", other: true }],
+    [["type"]],
+  ]) {
+    assert.equal(getRuleOptions(rule, options), undefined);
+    assert(!validate(options), JSON.stringify(options));
+  }
 });

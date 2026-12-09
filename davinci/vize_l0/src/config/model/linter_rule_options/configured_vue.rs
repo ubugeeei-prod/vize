@@ -15,7 +15,10 @@ use crate::String;
 
 mod restricted_entries;
 mod restricted_static;
-pub use restricted_static::{RestrictedStaticAttribute, RestrictedStaticAttributeSpec, RestrictedStaticAttributes, RestrictedStaticValue};
+pub use restricted_static::{
+    RestrictedStaticAttribute, RestrictedStaticAttributeSpec, RestrictedStaticAttributes,
+    RestrictedStaticValue,
+};
 
 pub use restricted_entries::{
     RestrictedHtmlElement, RestrictedHtmlElementSpec, RestrictedHtmlElements, RestrictedVOn,

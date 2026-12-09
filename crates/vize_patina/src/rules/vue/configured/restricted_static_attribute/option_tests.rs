@@ -1,0 +1,78 @@
+use super::NoRestrictedStaticAttribute;
+use crate::{Linter, rule::RuleRegistry};
+use serde_json::json;
+use vize_l0::config::RestrictedStaticAttributes;
+
+fn linter(options: serde_json::Value) -> Linter {
+    let options: RestrictedStaticAttributes = serde_json::from_value(options).unwrap();
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(NoRestrictedStaticAttribute::from_options(
+        &options,
+    )));
+    Linter::with_registry(registry)
+}
+
+#[test]
+fn value_patterns_boolean_values_and_custom_messages_match_the_report() {
+    let lint = linter(json!([
+        {"key":"type","value":"/^(date|month)$/","message":"Use a date picker component."},
+        {"key":"disabled","value":true}
+    ]));
+    let source = r#"<input type="date"/><input type="text"/><input type="month"/><input :type="'date'"/><input type/><input disabled/><input disabled="disabled"/><input disabled=""/><input type="d&#97;te"/>"#;
+    let result = lint.lint_template(source, "Inputs.vue");
+    assert_eq!(result.diagnostics.len(), 5, "{result:?}");
+    assert_eq!(
+        result
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.message == "Use a date picker component.")
+            .count(),
+        3
+    );
+    let native = lint.lint_native_template(source, "Inputs.vue").unwrap();
+    assert_eq!(format!("{native:?}"), format!("{result:?}"));
+    let twice = r#"<input type="d&amp;#97;te"/>"#;
+    assert!(
+        lint.lint_template(twice, "Inputs.vue")
+            .diagnostics
+            .is_empty()
+    );
+    assert!(
+        lint.lint_native_template(twice, "Inputs.vue")
+            .unwrap()
+            .diagnostics
+            .is_empty()
+    );
+}
+
+#[test]
+fn name_and_element_patterns_first_match_and_empty_values_follow_upstream() {
+    let lint = linter(json!([
+        {"key":"/^data-/i","element":"/^input$/","message":"First."},
+        {"key":"data-old","message":"Second."}
+    ]));
+    let source = r#"<input data-old="x"/><div data-old="x"/><input :data-old="'x'"/>"#;
+    let result = lint.lint_template(source, "Inputs.vue");
+    assert_eq!(
+        result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.message.as_str())
+            .collect::<Vec<_>>(),
+        ["First.", "Second."]
+    );
+    let empty = linter(json!([{"key":"type","value":""}]));
+    assert_eq!(
+        empty
+            .lint_template(r#"<input type="text"/><input type/>"#, "Inputs.vue")
+            .diagnostics
+            .len(),
+        2
+    );
+    assert!(
+        linter(json!([]))
+            .lint_template(source, "Inputs.vue")
+            .diagnostics
+            .is_empty()
+    );
+}
