@@ -1,0 +1,1 @@
+<template><UDashboardNavbar title="x"/><marquee>hi</marquee></template>

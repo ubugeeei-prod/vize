@@ -57,12 +57,10 @@ export function enableConfigCompileCache(directory) {
 // Failure identity is host metadata; never attach it to authored exports/errors.
 const configFailureArtifacts = new WeakMap();
 const configEvaluationTimings = new WeakMap();
-
 // Private host diagnostics, never attached to authored values or exceptions.
 export function configModuleEvaluationTimings(value) {
   return configEvaluationTimings.get(value)?.map((row) => ({ ...row }));
 }
-
 function beginConfigTiming(rows, phase, boundary) {
   const start = rows ? performance.now() : undefined;
   let finished = false;
@@ -92,7 +90,6 @@ function beginConfigTiming(rows, phase, boundary) {
     }
   };
 }
-
 // Diagnostic only: retain the complete sampling packet, never an evaluated value.
 // Setup/stop costs are separate; samples also include the adjacent host call edges.
 async function beginPublicLoadProfile() {
@@ -126,26 +123,21 @@ async function beginPublicLoadProfile() {
     return async () => ({ status: "unavailable", reason: String(error) });
   }
 }
-
 export function configModuleFailureArtifacts(error) {
   return configFailureArtifacts.get(error)?.map(([owned, source]) => [owned, source]) ?? [];
 }
-
 export function configModuleImportPath(configURL, windows = process.platform === "win32") {
   return fileURLToPath(configURL, { windows });
 }
-
 export async function importConfigModule(configPath, withoutVite) {
   return (
     await importConfigModuleWithDependencies(configPath, nodeModule.registerHooks, withoutVite)
   ).namespace;
 }
-
 /** Observe real failed requests, without choosing a replacement resolution. */
 export function failedConfigModuleRequests(error) {
   return failedConfigModuleObservation(error).paths;
 }
-
 function failedConfigModuleObservation(error) {
   const paths = new Set();
   let complete = false;
@@ -198,7 +190,6 @@ function failedConfigModuleObservation(error) {
   }
   return { paths: [...paths], complete };
 }
-
 /** Keep runtime imports observable until the optional export evaluator settles. */
 async function captureConfigEvaluation(
   load,
@@ -308,7 +299,6 @@ async function captureConfigEvaluation(
     observeDependencies?.([...files, ...requestedFiles], complete);
   }
 }
-
 /** Await evaluate(namespace) once before sealing its graph; retain the namespace unchanged. */
 export async function importConfigModuleWithDependencies(
   configPath,
@@ -337,7 +327,17 @@ export async function importConfigModuleWithDependencies(
     let candidate;
     for (const engineName of engineNames) {
       const searchPaths = require.resolve.paths(engineName) ?? [];
-      for (const directory of searchPaths.filter((path) => !globalPaths.includes(path))) {
+      for (const directory of searchPaths.filter((path) => {
+        if (!globalPaths.includes(path)) return true;
+        // NODE_PATH can repeat a real project node_modules (pnpm global store).
+        const route = relative(moduleConfigDirectory(path), configPath);
+        return (
+          path.endsWith(`${sep}node_modules`) &&
+          route !== ".." &&
+          !route.startsWith(`..${sep}`) &&
+          !isAbsolute(route)
+        );
+      })) {
         const requested = join(directory, engineName);
         watchInputs.add(requested);
         await beforeRead?.([requested]);

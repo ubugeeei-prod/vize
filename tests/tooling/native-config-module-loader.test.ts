@@ -487,3 +487,5 @@ await test("installed Vite cannot replace runtime import tracking on older Node"
     assert.equal(evaluated, false);
   });
 });
+
+await import("./native-config-node-path.test.ts");

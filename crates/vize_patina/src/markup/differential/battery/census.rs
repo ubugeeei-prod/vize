@@ -285,7 +285,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // and one helper-driven call in place of their literal call.
         + 1
         // Static attribute option tests add five source lint calls.
-        + 5,
+        + 5
+        // Restricted component tags add three fixture/loop-driven source calls.
+        + 3,
     rule_fixture_skipped: 87
         + 4
         + 3
@@ -364,7 +366,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The slot fallback loop and helper remain explicit scanner skips.
         + 2
         // Four static attribute calls use composed or pinned inputs covered by their units.
-        + 4,
+        + 4
+        // Restricted component tag inputs are asserted by their dedicated units.
+        + 3,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
         + 31

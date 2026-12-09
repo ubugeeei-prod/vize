@@ -74,33 +74,33 @@ fn resolve_tsrs_package(package_dir: &Path) -> Result<PathBuf, InvalidNativePack
     {
         return Err(invalid());
     }
-    let binary = platform_dir.join("tsrs");
-    binary.is_file().then_some(binary).ok_or_else(invalid)
+    existing_executable(&platform_dir, "tsrs").ok_or_else(invalid)
 }
 
 pub(super) fn tsrs_platform_package() -> Option<&'static str> {
-    if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
-        Some("@tsrs/darwin-arm64")
-    } else if cfg!(all(
-        target_os = "linux",
-        target_arch = "aarch64",
-        target_env = "musl"
-    )) {
-        Some("@tsrs/linux-arm64-musl")
-    } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
-        Some("@tsrs/linux-arm64-gnu")
-    } else if cfg!(all(
-        target_os = "linux",
-        target_arch = "x86_64",
-        target_env = "musl"
-    )) {
-        Some("@tsrs/linux-x64-musl")
-    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
-        Some("@tsrs/linux-x64-gnu")
-    } else {
-        None
+    tsrs_package_for_target(
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        cfg!(target_env = "musl"),
+    )
+}
+
+fn tsrs_package_for_target(os: &str, arch: &str, musl: bool) -> Option<&'static str> {
+    match (os, arch, musl) {
+        ("macos", "aarch64", _) => Some("@tsrs/darwin-arm64"),
+        ("macos", "x86_64", _) => Some("@tsrs/darwin-x64"),
+        ("windows", "aarch64", _) => Some("@tsrs/win32-arm64"),
+        ("windows", "x86_64", _) => Some("@tsrs/win32-x64"),
+        ("linux", "aarch64", true) => Some("@tsrs/linux-arm64-musl"),
+        ("linux", "aarch64", false) => Some("@tsrs/linux-arm64-gnu"),
+        ("linux", "x86_64", true) => Some("@tsrs/linux-x64-musl"),
+        ("linux", "x86_64", false) => Some("@tsrs/linux-x64-gnu"),
+        _ => None,
     }
 }
+
+#[cfg(test)]
+mod tsrs_tests;
 
 fn find_stable_typescript_native(
     dir: &Path,
