@@ -13,10 +13,6 @@ autotests = false
 name = "vize"
 path = "src/main.rs"
 
-[[bin]]
-name = "vize-content-mapper"
-path = "src/content_mapper_main.rs"
-
 [lib]
 name = "vize"
 path = "src/lib.rs"

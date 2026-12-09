@@ -100,6 +100,12 @@ enum Commands {
     Ready(crate::commands::ready::ReadyArgs),
 }
 
+/// Native Content Mapper entrypoint without the unrelated CLI command graph.
+#[doc(hidden)]
+pub fn run_content_mapper_from_env() {
+    crate::commands::content_mapper::run_from_env();
+}
+
 pub fn run_from_env() {
     run(parse_from(std::env::args_os()));
 }

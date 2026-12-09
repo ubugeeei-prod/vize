@@ -34,12 +34,6 @@ mod commands;
 mod config;
 mod profile_support;
 
-/// Native content-mapper executable entrypoint using the shared protocol server.
-#[doc(hidden)]
-pub fn run_content_mapper_from_env() {
-    commands::content_mapper::run_from_env();
-}
-
 /// Ordered lint-plan resolution and provenance for inspector consumers.
 pub mod lint_plan;
 

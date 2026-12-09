@@ -137,7 +137,9 @@ async function session(executable: string, args: string[], name: string) {
     assert.deepEqual(status, { code: 0, signal: null });
     assert.equal(pending.length, 0);
     assert.equal(packets.length, requests.length);
-    assert.equal((packets[0]?.result as { positionEncoding: string }).positionEncoding, "utf-8");
+    const first = packets[0];
+    assert.ok(first);
+    assert.equal((first.result as { positionEncoding: string }).positionEncoding, "utf-8");
     for (const reply of packets.slice(0, 8)) assert.equal(reply.error, undefined);
     assert.ok(packets[8]?.error, "closed-project negative control must fail");
     const timing = Buffer.concat(stderr).toString();

@@ -8,12 +8,11 @@ on {
       ".github/workflows/03-mapper-startup.yml"
       "tools/ci/workflows/03-mapper-startup/**"
       "tools/benchmarks/scripts/content-mapper-startup.ts"
-      "crates/vize/src/content_mapper_main.rs"
+      "crates/vize/src/bin/vize-content-mapper.rs"
       "crates/vize/src/process_allocator.rs"
       "crates/vize/src/main.rs"
-      "crates/vize/src/lib.rs"
+      "crates/vize/src/cli.rs"
       "crates/vize/src/commands/content_mapper.rs"
-      "crates/vize/Cargo.toml"
     }
   }
 }
