@@ -1,0 +1,130 @@
+{
+  "schema": "vize.editorNormalScriptEmitsProjection.v1",
+  "nativeAcceptanceCredit": false,
+  "marker": " readonly __vizeNormalScriptEmits: true;",
+  "records": [
+    {
+      "case": "dual-scripts-emits",
+      "before": {
+        "bytes": 2253,
+        "sha256": "edbc27d145601966fa64e1983dfb5319aab1cd519136d49523a6403ad4bc591c"
+      },
+      "after": {
+        "bytes": 2253,
+        "sha256": "a5a0c900a6fd4e216411270a6f7a728ec8f6571d80e8cdcb0606f50619f8925a"
+      }
+    },
+    {
+      "case": "options-api-slots",
+      "before": {
+        "bytes": 2234,
+        "sha256": "f1123e7558d39b422d18f3ec4dccc501498d08097189d382717eb716a899f076"
+      },
+      "after": {
+        "bytes": 2234,
+        "sha256": "90eacd6a695315e7e782db2959cd0367d05a598f4d339ac6fe8e7002777685a2"
+      }
+    },
+    {
+      "case": "vue2-native-event",
+      "before": {
+        "bytes": 2326,
+        "sha256": "a370c443e19069e7ea6dbe050e75c554bb01041abe84ae923035b6fd6620cac9"
+      },
+      "after": {
+        "bytes": 2326,
+        "sha256": "1cbb8e5d69a06a7f667459b37951e0fa0f74d3b6c653d0941a5e61abc7342e85"
+      }
+    }
+  ],
+  "texts": [
+    {
+      "path": "dual-scripts-emits-canon-text.txt",
+      "before": {
+        "bytes": 24084,
+        "sha256": "84d649b236681289a63ea27ab2926fbecc0564e49c79db2c75a16ea6e82d1b00"
+      },
+      "after": {
+        "bytes": 24124,
+        "sha256": "838450ea3c5143c632b6aa9aa845bfdc85b87da0bce9f75a90bd0d9df8f62000"
+      }
+    },
+    {
+      "path": "dual-scripts-emits-canon-pre-rewrite-text.txt",
+      "before": {
+        "bytes": 24084,
+        "sha256": "84d649b236681289a63ea27ab2926fbecc0564e49c79db2c75a16ea6e82d1b00"
+      },
+      "after": {
+        "bytes": 24124,
+        "sha256": "838450ea3c5143c632b6aa9aa845bfdc85b87da0bce9f75a90bd0d9df8f62000"
+      }
+    },
+    {
+      "path": "dual-scripts-emits-maestro-document-0.txt",
+      "before": {
+        "bytes": 23884,
+        "sha256": "43c3d129b9c37006a26af0e02e1e0e1271760c7441609a6882a1c11eec8f581d"
+      },
+      "after": {
+        "bytes": 23924,
+        "sha256": "e817854d1a073055e7cb0544f46caa25c4e9880b56d094f9df0c0ca265e7eff4"
+      }
+    },
+    {
+      "path": "options-api-slots-canon-text.txt",
+      "before": {
+        "bytes": 20993,
+        "sha256": "4e0a4e51c0a9f6c26be63feafce556ebaab88c49963fbd951cda192c0520958d"
+      },
+      "after": {
+        "bytes": 21033,
+        "sha256": "dcb96c55a2a963459d2ed4e4a84f8db8e14e57da1c16365b74bb5147dd08b059"
+      }
+    },
+    {
+      "path": "options-api-slots-canon-pre-rewrite-text.txt",
+      "before": {
+        "bytes": 20993,
+        "sha256": "4e0a4e51c0a9f6c26be63feafce556ebaab88c49963fbd951cda192c0520958d"
+      },
+      "after": {
+        "bytes": 21033,
+        "sha256": "dcb96c55a2a963459d2ed4e4a84f8db8e14e57da1c16365b74bb5147dd08b059"
+      }
+    },
+    {
+      "path": "options-api-slots-maestro-document-0.txt",
+      "before": {
+        "bytes": 19988,
+        "sha256": "5c66aeb7edb7a919954bacf36acbb766db113b486391cf6f36ef102a6ce75555"
+      },
+      "after": {
+        "bytes": 20028,
+        "sha256": "53434f2490481d5204e11a8b761e9f2738144009a0965cff58fc3ecc61ff6eb6"
+      }
+    },
+    {
+      "path": "vue2-native-event-maestro-document-0.txt",
+      "before": {
+        "bytes": 19940,
+        "sha256": "89f67cd0ce7b8cd20f67cc63d347b16f0bb0a5f21fd107edad020ca4870f62c6"
+      },
+      "after": {
+        "bytes": 19980,
+        "sha256": "25ca71e03649932144778c38f308946fad44e9d82937d97fab89beb2d16669e5"
+      }
+    },
+    {
+      "path": "split-script.after.txt",
+      "before": {
+        "bytes": 19807,
+        "sha256": "49820f08db11225cc9e624cc5b2d938069978aed90f33c1c4ddc581426688ca0"
+      },
+      "after": {
+        "bytes": 19847,
+        "sha256": "6dc9db55fe298942ab1a1edefe515bc3cf7bbf77f80944b9488756ff7e4f54b9"
+      }
+    }
+  ]
+}

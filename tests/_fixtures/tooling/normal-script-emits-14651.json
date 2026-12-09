@@ -14,12 +14,12 @@
       },
       "after": {
         "bytes": 19076,
-        "sha256": "543fa789e83c9a9b3b862f6ed5b6d2ed742bfb56a84ba4d7cf8a6bc7147b6b1c"
+        "sha256": "e57552b148b3d82e124c5b9e93cd145c76dd535623a2a927226118dc40f647ae"
       },
       "hunks": [
         {
-          "before": "    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    authored_default: AuthoredDefaultKind,\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n    (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (\n",
-          "after": "    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    authored_default: AuthoredDefaultKind,\n    has_normal_script_default: bool,\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n    (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (\n"
+          "before": "    ts: &mut crate::virtual_ts::TextBuf,\n    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    authored_default: AuthoredDefaultKind,\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n    (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (\n",
+          "after": "    ts: &mut crate::virtual_ts::TextBuf,\n    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n    (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (\n"
         },
         {
           "before": "        // component contributes props of its own.\n        if authored_default != AuthoredDefaultKind::None {\n            component_contract_fields.push_str(\" readonly __vizeAuthoredOptions: true;\");\n        }\n    }\n    if let Some(props_ref) = static_raw_props_ref {\n",

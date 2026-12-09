@@ -9,7 +9,7 @@ fn record() -> Value {
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "cf98bc0b2e03755d8631456b9f89d6f3854bef8e9ddec1ba42d9365890def137"
+        "e0dbae590c760dfb956184fd8203de0aa046223d03e71db388e63f9f5deb3478"
     );
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.normalScriptEmitsSource.v1");

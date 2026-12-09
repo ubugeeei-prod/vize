@@ -140,8 +140,7 @@ pub(super) fn emit_default_export_declaration(
     ts: &mut crate::virtual_ts::TextBuf,
     emits_info: &EmitsInfo,
     generic_component_params: Option<GenericComponentContract<'_>>,
-    authored_default: AuthoredDefaultKind,
-    has_normal_script_default: bool,
+    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),
     static_raw_props_ref: Option<&str>,
     static_slots: bool,
     (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (

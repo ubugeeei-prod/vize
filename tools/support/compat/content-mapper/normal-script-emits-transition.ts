@@ -6,7 +6,7 @@ const raw = readFileSync(
   new URL("../../../../tests/_fixtures/tooling/normal-script-emits-14651.json", import.meta.url),
 );
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
-assert.equal(sha(raw), "cf98bc0b2e03755d8631456b9f89d6f3854bef8e9ddec1ba42d9365890def137");
+assert.equal(sha(raw), "e0dbae590c760dfb956184fd8203de0aa046223d03e71db388e63f9f5deb3478");
 export const normalScriptEmitsRecord = JSON.parse(raw.toString()) as {
   schema: string;
   credit: { compiled: boolean; native: boolean; performance: boolean };
