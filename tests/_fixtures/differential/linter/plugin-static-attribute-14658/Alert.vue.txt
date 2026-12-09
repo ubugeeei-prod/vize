@@ -1,0 +1,2 @@
+<!-- head -->
+<template><Alert title="🙂" variant="subtle" disabled :tone="tone" /></template>

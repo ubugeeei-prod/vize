@@ -4,7 +4,7 @@
 // (`build:native:test`, which `test:scripts` runs first).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -16,6 +16,7 @@ import { corpus, measure } from "./fixtures/davinci-plugin-sdk/bench.mjs";
 import { definePlugin, runProxy } from "./fixtures/davinci-plugin-sdk/sdk.mjs";
 import team from "./fixtures/davinci-plugin-sdk/team-conventions.mjs";
 import { TODO_LIST } from "./fixtures/davinci-plugin-sdk/sources.mjs";
+import { applyFixes } from "../../npm/plugin-sdk/fixes.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const native = createRequire(import.meta.url)(path.join(root, "npm/native/index.js"));
@@ -289,3 +290,59 @@ function batchOf(handle) {
   }
   return { schema: 1, parents, nodes, facts: { templateScopes: facts } };
 }
+
+test("static attribute reports keep exact native ranges, fixes and cached diagnostics", () => {
+  const source = readFileSync(
+    new URL(
+      "../_fixtures/differential/linter/plugin-static-attribute-14658/Alert.vue.txt",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const rule = definePlugin({
+    name: "attribute-team",
+    version: "1",
+    visit: ["ui.component"],
+    demands: [],
+    cacheInputs: [],
+    rules: {
+      remove(ctx) {
+        for (const node of ctx.nodes)
+          if (node.name === "Alert")
+            ctx.report(node, "Remove variant.", { attribute: "variant", fix: 'variant="solid"' });
+      },
+    },
+  });
+  const output = lint(source, [rule], { cache: true, validateDeterminism: true });
+  assert.deepEqual(output.diagnostics, [
+    {
+      ruleId: "attribute-team/remove",
+      plugin: "attribute-team",
+      severity: "warning",
+      message: "Remove variant.",
+      start: 44,
+      end: 60,
+      line: 2,
+      column: 29,
+      endLine: 2,
+      endColumn: 45,
+    },
+  ]);
+  assert.deepEqual(output.fixes, [
+    {
+      ruleId: "attribute-team/remove",
+      plugin: "attribute-team",
+      start: 44,
+      end: 60,
+      text: 'variant="solid"',
+    },
+  ]);
+  assert.equal(
+    applyFixes(source, output.fixes),
+    '<!-- head -->\n<template><Alert title="🙂" variant="solid" disabled :tone="tone" /></template>\n',
+  );
+  const hit = lint(source, [rule], { cache: true, validateDeterminism: true });
+  assert.equal(hit.plugins[0].cached, true);
+  assert.deepEqual(hit.diagnostics, output.diagnostics);
+  assert.deepEqual(hit.fixes, output.fixes);
+});

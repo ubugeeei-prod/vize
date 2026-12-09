@@ -51,10 +51,12 @@ export type PluginFactGroup = keyof FactGroups | "templateScopes";
 /** One report from a v2 rule; the host owns ranges, severity and rendering. */
 export interface PluginLintReport<MessageId extends string = string> {
   node: PluginNode;
+  /** Target one named static attribute instead of the whole node. */
+  attribute?: string;
   messageId: MessageId;
   /** Interpolation values for `{name}` placeholders. Defaults to none. */
   data?: Readonly<Record<string, string | number | boolean>>;
-  /** Replacement text for the reported node's authored span. Defaults to no fix. */
+  /** Replacement text for the reported node or attribute's authored span. Defaults to no fix. */
   fix?: string;
 }
 

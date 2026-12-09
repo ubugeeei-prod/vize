@@ -103,6 +103,16 @@ function runRule(run, plugin, rule, batch) {
           where,
           `undeclared message id \`${report.messageId}\``,
         );
+      const attribute = report.attribute;
+      if (
+        attribute !== undefined &&
+        (typeof attribute !== "string" || !node.attrs?.some(([name]) => name === attribute))
+      )
+        throw new VizePluginPlanError(
+          "report-invalid",
+          where,
+          "attribute must name a static attribute of the reported node",
+        );
       const data = report.data ?? undefined;
       if (
         data !== undefined &&
@@ -133,6 +143,7 @@ function runRule(run, plugin, rule, batch) {
         ...(data === undefined ? {} : { data: { ...data } }),
         ...(report.fix === undefined ? {} : { fix: report.fix }),
         messageId: report.messageId,
+        ...(attribute === undefined ? {} : { attribute }),
         node: node.id,
       });
     },
