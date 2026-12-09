@@ -1,0 +1,6 @@
+{
+  "restrictedHtmlElements": [
+    "UDashboardNavbar",
+    "marquee"
+  ]
+}

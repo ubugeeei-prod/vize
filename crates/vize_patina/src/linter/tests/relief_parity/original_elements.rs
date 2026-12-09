@@ -9,15 +9,18 @@ use vize_l0::config::ConfigLintRuleOptions;
 mod custody;
 mod original;
 
+// Component, slot and template restrictions now follow upstream raw tag names
+// (#14654); the frozen oracle remains authoritative for unchanged intrinsic rules.
 pub(super) fn family(original: bool) -> Vec<Box<dyn Rule>> {
     let parsed: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({
         "vue/max-template-depth": { "maxDepth": 1 },
         "vue/no-restricted-html-elements": [
-            "div", "component",
-            { "element": ["span", "Comp", "slot", "template"], "message": "Use a supported element." },
+            "div",
+            { "element": ["span"], "message": "Use a supported element." },
             { "element": "div", "message": "Never reached." }
         ],
-    })).unwrap();
+    }))
+    .unwrap();
     let options = parsed.configured_vue();
     if original {
         vec![
@@ -61,7 +64,7 @@ const JSX: &[&str] = &[
 ];
 
 #[test]
-fn whole_vue_sfc_jsx_and_tsx_results_match_the_frozen_original_rules() {
+fn unchanged_intrinsic_restrictions_match_the_frozen_original_rules() {
     for (rule, baseline) in family(false).into_iter().zip(family(true)) {
         let name = rule.meta().name;
         let actual = linter(rule);
