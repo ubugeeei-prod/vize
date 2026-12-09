@@ -323,6 +323,11 @@ await test("helper custody admits only seven enforced additions and preserves ev
     [...header, ...[legacy, newerRow, ...additions].sort(), ""].join("\n"),
   );
   assertRegistryExtension(owning, owning, files);
+  const generated = Buffer.from(owning.toString().replace("path\tdigests\tclass\towners\n", ""));
+  assertRegistryExtension(generated, generated, files);
+  assertRegistryRows(generated, files);
+  assert.throws(() => assertRegistryExtension(generated, owning, files));
+  assert.throws(() => assertRegistryExtension(owning, generated, files));
   assert.throws(() => assertRegistryExtension(owning, valid, files));
   assert.throws(() =>
     assertRegistryExtension(owning, Buffer.from(owning.toString() + "\n"), files),
