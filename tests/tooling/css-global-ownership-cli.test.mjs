@@ -1,3 +1,4 @@
+import { cliPublicRuleReferences } from "./support/cli-public-rule-references.ts";
 import { currentCssCases } from "./support/current-css-documentation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -73,6 +74,7 @@ await test("source CLI preserves foreign and potentially local global ownership 
         const raw = run(row, `${row.id}-json-${pass}`, args, config, row.expectedCli);
         assert.deepEqual(JSON.parse(raw.stdout), row.expectedCli, row.id);
       }
+      const expectedPlain = cliPublicRuleReferences(row.expectedPlain);
       const plainArgs = [
         "lint",
         "-f",
@@ -84,8 +86,8 @@ await test("source CLI preserves foreign and potentially local global ownership 
         row.filename,
       ];
       assert.equal(
-        run(row, row.id + "-plain", plainArgs, config, row.expectedPlain).stdout,
-        row.expectedPlain,
+        run(row, row.id + "-plain", plainArgs, config, expectedPlain).stdout,
+        expectedPlain,
         row.id,
       );
       const off = JSON.stringify({
