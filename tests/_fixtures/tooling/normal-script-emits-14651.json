@@ -1,0 +1,48 @@
+{
+  "schema": "vize.normalScriptEmitsSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+      "before": {
+        "bytes": 18614,
+        "sha256": "93eda9b2b829c96eb971f41f12e6f357418b9184444ae93c2948bea2edfc10b8"
+      },
+      "after": {
+        "bytes": 19076,
+        "sha256": "543fa789e83c9a9b3b862f6ed5b6d2ed742bfb56a84ba4d7cf8a6bc7147b6b1c"
+      },
+      "hunks": [
+        {
+          "before": "    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    authored_default: AuthoredDefaultKind,\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n    (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (\n",
+          "after": "    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    authored_default: AuthoredDefaultKind,\n    has_normal_script_default: bool,\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n    (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (\n"
+        },
+        {
+          "before": "        // component contributes props of its own.\n        if authored_default != AuthoredDefaultKind::None {\n            component_contract_fields.push_str(\" readonly __vizeAuthoredOptions: true;\");\n        }\n    }\n    if let Some(props_ref) = static_raw_props_ref {\n",
+          "after": "        // component contributes props of its own.\n        if authored_default != AuthoredDefaultKind::None {\n            component_contract_fields.push_str(\" readonly __vizeAuthoredOptions: true;\");\n        }\n        // Editor projections omit the authored options value, but a normal\n        // script can still declare emits through imports the collector cannot\n        // resolve. Keep that surface open independently of value preservation.\n        if has_normal_script_default && authored_default == AuthoredDefaultKind::None {\n            component_contract_fields.push_str(\" readonly __vizeNormalScriptEmits: true;\");\n        }\n    }\n    if let Some(props_ref) = static_raw_props_ref {\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/executor/declaration_outputs/fields.rs",
+      "before": {
+        "bytes": 3600,
+        "sha256": "172d9911966c39b1f8b47bb2ffeb2b627d1c2be2000f49796e2ea4c531bba012"
+      },
+      "after": {
+        "bytes": 3656,
+        "sha256": "e77accaa17415d4158c59edbcc401d6416c7f6cf89a48d487250e571da8f1074"
+      },
+      "hunks": [
+        {
+          "before": "                        key.name.as_str(),\n                        \"__vizeComponentMarker\"\n                            | \"__vizeAuthoredOptions\"\n                            | \"__vizeNativeFallthroughRoot\"\n                            | \"__vizeFallthroughSource\"\n                            | \"__vizeHasFallthroughProps\"\n",
+          "after": "                        key.name.as_str(),\n                        \"__vizeComponentMarker\"\n                            | \"__vizeAuthoredOptions\"\n                            | \"__vizeNormalScriptEmits\"\n                            | \"__vizeNativeFallthroughRoot\"\n                            | \"__vizeFallthroughSource\"\n                            | \"__vizeHasFallthroughProps\"\n"
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,7 @@ fn restore(mut current: String, file: &Value) -> String {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::normal_script_emits::source_before(path, current);
     let current = super::native_content_mapper_launch::source_before(path, current);
     let current = super::extra_fallthrough_keys::source_before(path, current);
     let record = record();
