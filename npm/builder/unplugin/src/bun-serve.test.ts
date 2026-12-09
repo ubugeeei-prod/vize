@@ -67,6 +67,13 @@ void test("Bun's dev server bundles an HTML entry's SFC with HMR records", { ski
   assert.match(script, /from the Bun dev server/);
   assert.doesNotMatch(script, /<template>/);
   assert.match(script, /createRecord/);
+  // The record lives in hot data: Bun 1.3 can dispose one module twice.
+  assert.match(script, /\.data\.vize = current/);
+  assert.doesNotMatch(script, /\.dispose\(\(?data/);
+  // The dev server drops a CSS Module's default import, so the component
+  // injects its compiled CSS instead of reading an import binding Bun removed.
+  assert.doesNotMatch(script, /vue_type_style_index_\d+_module/);
+  assert.match(script, /__vize_css__/);
   const styles = css.map((asset) => asset.text).join("\n") + script;
   assert.match(styles, /\.shell\[data-v-[0-9a-f]{8}\]/u);
   assert.match(styles, /letter-spacing/u);
@@ -80,4 +87,7 @@ void test("Bun.serve production bundles carry no HMR records", { skip }, () => {
   assert.doesNotMatch(script, /createRecord|__VUE_HMR_RUNTIME__/);
   const styles = css.map((asset) => asset.text).join("\n");
   assert.match(styles, /\.shell\[data-v-[0-9a-f]{8}\]/u);
+  // Production bundles keep the CSS Module import and Bun's CSS output.
+  assert.match(styles, /letter-spacing/u);
+  assert.doesNotMatch(script, /__vize_css__/);
 });

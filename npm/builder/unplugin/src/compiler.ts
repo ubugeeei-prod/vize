@@ -118,6 +118,12 @@ export function compileVueModule(
       ...toStyleBlockInfo(style),
       srcFile: styleSrcs.get(style.index) ?? null,
     })),
+    hmr: {
+      source: sourceHash,
+      options: buildSourceHash(signature),
+      canRerender: !options.vapor && !options.ssr && result.customBlocks.length === 0,
+      moduleShape: result.moduleShape,
+    },
   };
 
   cache.set(filePath, {

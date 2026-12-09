@@ -37,7 +37,15 @@ export function genHotReloadCode(
   imports = "null",
   hot = "module.hot",
   component = "_sfc_main",
+  handoff: "dispose" | "data" = "dispose",
 ): string {
+  // Bun's dev server can dispose one module twice in an update that touches an
+  // SFC and its style request, and then fails on the cleared dispose list.
+  // `hot.data` survives re-evaluation, so the record is stored there directly.
+  const keep =
+    handoff === "data"
+      ? `${hot}.data.vize = current`
+      : `${hot}.dispose(data => { data.vize = current })`;
   return `
 /* hot reload */
 if (${hot}) {
@@ -60,7 +68,7 @@ if (${hot}) {
     component: ${component},
     setup: ${component}.setup && ${component}.setup.toString()
   }
-  ${hot}.dispose(data => { data.vize = current })
+  ${keep}
   ${hot}.accept()
   if (!api.createRecord('${id}', ${component})) {
     const before = previous && previous.metadata
