@@ -44,14 +44,25 @@ import {
   runtimeTests,
 } from "./protocol.ts";
 import { cases } from "./inputs.ts";
-import { helperGuard, sourceGuard, verifyLocks } from "./source-guard.ts";
+import { locks } from "./literal-style-pins.ts";
+import { frozenObserverReplay, helperGuard, sourceGuard, verifyLocks } from "./source-guard.ts";
 import { registryContext } from "./registry-context.ts";
 import { hostedReference } from "./reference-contract.ts";
 import { assertStderrBytes, compareNative } from "./native-comparison.ts";
 import { assertDocSourceNames, docSummary, selectedSummary } from "./runtime-summary.ts";
 
-async function execute(source: string, artifacts: string): Promise<Json> {
-  const sourceState = sourceGuard(source, artifacts);
+type FinalContext = {
+  readonly sourceSha: string;
+  readonly sourceTree: string;
+  expectedLocks: Readonly<Record<string, string>>;
+};
+
+async function execute(source: string, artifacts: string, final: FinalContext): Promise<Json> {
+  const guard = sourceGuard(source, artifacts);
+  // Final-source retention holds the run to the locks of the selected contract.
+  final.expectedLocks = guard.locks;
+  const frozen = guard.contract === frozenObserverReplay;
+  const sourceState = guard.evidence;
   const helpers = helperGuard(source, artifacts);
   const docSource = readFileSync(join(source, "crates/vize/src/upstream_style.rs"));
   writeFileSync(join(artifacts, "public-doc-source.bin"), docSource);
@@ -117,7 +128,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 19", "# pass 19", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 22", "# pass 22", "# fail 0", "# skipped 0"])
     assert(guards.split("\n").includes(line));
   const ownerControls = decode(
     run(
@@ -141,7 +152,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
   };
   mkdirSync(env.TMPDIR, { recursive: true });
   const graphs: Json[] = [];
-  for (const [lock, count] of Object.entries(metadataCounts)) {
+  for (const [lock, pinned] of Object.entries(metadataCounts)) {
     const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
     const patch =
       lock === "tests/formal/creusot/Cargo.lock"
@@ -155,12 +166,22 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       "metadata-" + manifest.replaceAll("/", "-"),
       env,
     );
+    const metadata = parse(raw);
+    // A pinned count belongs to the pinned lock bytes. A current source with
+    // its own lock bytes is held to its observed, internally complete graph.
+    const pinnedBytes = guard.locks[lock] === locks[lock as keyof typeof locks];
+    if (frozen) assert(pinnedBytes, "frozen contract keeps every pinned lock");
+    const count = pinnedBytes
+      ? pinned
+      : array(object(metadata, "full locked metadata").packages, "complete packages").length;
     graphs.push({
       lock,
-      metadata: validateMetadata(parse(raw), count, patch.length === 0 ? undefined : standard),
+      lockSha256: guard.locks[lock] ?? null,
+      pinnedCount: pinnedBytes,
+      metadata: validateMetadata(metadata, count, patch.length === 0 ? undefined : standard),
     });
   }
-  verifyLocks(source);
+  verifyLocks(source, guard.locks);
   const installation = await registryContext(source, artifacts, bundle);
   const domainControls = decode(
     run(
@@ -322,6 +343,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
   const docs = docSummary(docRaw, docNames);
   return {
     schema: "vize-upstream-style-result-correctness-v1",
+    sourceContract: guard.contract,
     source: sourceState,
     helpers,
     frozenBundleSha256: bundleSha256,
@@ -333,7 +355,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docs,
     comparison,
     pureProviderNodeControls: 5,
-    controllerControls: 19,
+    controllerControls: 22,
     processOwnerControls: 6,
     providerDomainControls: 6,
     planned: json(planned),
@@ -363,10 +385,18 @@ async function main(): Promise<void> {
     run("git", ["rev-parse", "HEAD^{tree}"], source, artifacts, "expected-source-tree"),
   ).trim();
   assert(/^[a-f0-9]{40}$/.test(sourceTree));
-  const result = await withFinalSource(() => execute(source, artifacts), source, artifacts, {
+  // Until a contract is selected, final retention compares the frozen pins.
+  const final: FinalContext = {
     sourceSha: process.env.VIZE_UPSTREAM_RESULT_SOURCE_SHA ?? "",
     sourceTree,
-  });
+    expectedLocks: locks,
+  };
+  const result = await withFinalSource(
+    () => execute(source, artifacts, final),
+    source,
+    artifacts,
+    final,
+  );
   writeJson(join(artifacts, "result.json"), result);
 }
 if (import.meta.main) await main();

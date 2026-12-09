@@ -16,7 +16,7 @@ import {
   runtimeTests,
 } from "./protocol.ts";
 import { assertDocSourceNames, docSummary, selectedSummary } from "./runtime-summary.ts";
-import { assertRegistryExtension } from "./source-guard.ts";
+import { assertRegistryExtension, assertRegistryRows } from "./source-guard.ts";
 const source =
   process.env.VIZE_UPSTREAM_PROTOCOL_SOURCE ??
   resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
@@ -346,6 +346,50 @@ await test("helper custody admits only seven enforced additions and preserves ev
   ])
     assert.throws(() => assertRegistryExtension(base, changed, files));
   assert.throws(() => assertRegistryExtension(base, valid, files.slice(1)));
+});
+await test("current-source registry keeps unrelated rows yet requires each exact helper row once", () => {
+  const header = ["# one", "# two", "# three", "# four", "path\tdigests\tclass\towners"];
+  const table = (rows: readonly string[]): Buffer =>
+    Buffer.from([...header, ...[...rows].sort(), ""].join("\n"));
+  const files = Array.from({ length: 7 }, (_, index) => ({
+    name: "helper-" + String.fromCharCode(97 + index) + ".ts",
+    sha256: "2".repeat(64),
+  }));
+  const additions = files.map(
+    (row) =>
+      "tools/ci/workflows/07-upstream-style-products/scripts/" +
+      row.name +
+      "\tsha256:" +
+      row.sha256 +
+      "\tenforced\ttools/ci/workflows/07-upstream-style-products/scripts/helper-origin.json",
+  );
+  // Later main sources add and change their own unrelated rows.
+  const unrelated = [
+    "old/source.ts\tsha256:" + "4".repeat(64) + "\tenforced\told/pin.json",
+    "new/source.ts\tsha256:" + "3".repeat(64) + "\trecord-only\tnew/pin.json",
+  ];
+  assertRegistryRows(table([...unrelated, ...additions]), files);
+  const first = additions.at(0);
+  assert(typeof first === "string");
+  assert.throws(
+    () => assertRegistryRows(table([...unrelated, ...additions.slice(1)]), files),
+    /registers each helper once/,
+  );
+  assert.throws(
+    () => assertRegistryRows(table([...unrelated, ...additions, first]), files),
+    /registers each helper once/,
+  );
+  for (const changed of [
+    first.replace("\tenforced\t", "\trecord-only\t"),
+    first.replace("2".repeat(64), "5".repeat(64)),
+    first + " extra/owner.json",
+  ])
+    assert.throws(
+      () => assertRegistryRows(table([...unrelated, changed, ...additions.slice(1)]), files),
+      /registration changed/,
+    );
+  assert.throws(() => assertRegistryRows(table([...unrelated, ...additions]), files.slice(1)));
+  assert.throws(() => assertRegistryRows(Buffer.from([...additions, ""].join("\n")), files));
 });
 await test("original valueless attribute spans keep the owning scanner's separator bytes", () => {
   for (const fixture of input) {

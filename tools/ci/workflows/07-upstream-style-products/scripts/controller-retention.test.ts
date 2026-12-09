@@ -5,7 +5,18 @@ import { dirname, join } from "node:path";
 import test, { type TestContext } from "node:test";
 import { runWithRetainedCapture } from "./capture-retention.ts";
 import { decode, object, parse, run, sha } from "./literal-style-io.ts";
-import { assertExecutedHelpers, assertObserverChanges, observerChanges } from "./source-guard.ts";
+import { productPaths } from "./protocol.ts";
+import {
+  assertCurrentSourceChanges,
+  assertExecutedHelpers,
+  assertObserverChanges,
+  currentSourceQualification,
+  frozenObserverReplay,
+  observerChanges,
+  productListing,
+  productPath,
+  selectSourceContract,
+} from "./source-guard.ts";
 
 function root(context: TestContext): string {
   const folder = process.env.VIZE_UPSTREAM_FINAL_CONTROLS ?? tmpdir();
@@ -189,4 +200,109 @@ await test("observer boundary checks the forbidden old path of an actual identic
   assert.deepEqual([...changed].sort(), ["production.ts", target].sort());
   assertObserverChanges([target]);
   assert.throws(() => assertObserverChanges(changed), /owning source changed production.ts/);
+});
+await test("only an observer-only candidate is the frozen replay and current sources keep product paths", () => {
+  const observer = [
+    "tools/ci/workflows/07-upstream-style-products/scripts/source-guard.ts",
+    "tools/config/byte-custody.tsv",
+    "crates/vize/tests/fixtures/upstream_style/bundle.json",
+  ];
+  assert.equal(selectSourceContract([]), frozenObserverReplay);
+  assert.equal(selectSourceContract(observer), frozenObserverReplay);
+  assertObserverChanges(observer);
+  // Ordinary later main changes make a different source, never the observer patch.
+  const later = [...observer.slice(0, 2), ".gitattributes", "Cargo.lock"];
+  assert.equal(selectSourceContract(later), currentSourceQualification);
+  assert.throws(() => assertObserverChanges(later), /owning source changed .gitattributes/);
+  assertCurrentSourceChanges(later);
+  for (const product of [
+    "crates/vize/Cargo.toml",
+    "crates/vize/src/upstream_style.rs",
+    "crates/vize/src/upstream_style/process.rs",
+    "crates/vize/tests/fixtures/upstream_style/bundle.json",
+    "davinci/vize_l1_to_l2/src/style/preprocess_inputs.rs",
+  ]) {
+    assert.equal(productPath(product), true, product);
+    assert.equal(selectSourceContract([...later, product]), currentSourceQualification);
+    assert.throws(
+      () => assertCurrentSourceChanges([...later, product]),
+      /changed reviewed product path .*frozen observer rebind/,
+    );
+  }
+  for (const near of [
+    "crates/vize/src/upstream_style_other.rs",
+    "crates/vize/src/upstream_styles/process.rs",
+    "davinci/vize_l1_to_l2/src/styles.rs",
+    "crates/vize/src/lib.rs.orig",
+  ])
+    assert.equal(productPath(near), false, near);
+});
+await test("actual later sources select their contract and product bytes name the reviewed source", (context) => {
+  const directory = root(context);
+  const source = join(directory, "source");
+  mkdirSync(source);
+  let stage = 0;
+  const artifacts = (): string => join(directory, "artifacts-" + String(stage++));
+  const git = (args: readonly string[], name: string): Buffer =>
+    run("git", args, source, artifacts(), name, process.env, { childTimeoutMs: 15000 });
+  const write = (path: string, body: string): void => {
+    mkdirSync(dirname(join(source, path)), { recursive: true });
+    writeFileSync(join(source, path), body);
+  };
+  const commit = (name: string): string => {
+    git(["add", "--all", "."], "add-" + name);
+    git(
+      [
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "user.name=Source control",
+        "-c",
+        "commit.gpgSign=false",
+        "-c",
+        "user.email=source-control@example.invalid",
+        "commit",
+        "-m",
+        name,
+      ],
+      "commit-" + name,
+    );
+    return decode(git(["rev-parse", "HEAD"], "head-" + name)).trim();
+  };
+  git(["init", "--initial-branch=main"], "init");
+  for (const owned of productPaths)
+    write(owned.endsWith("/") ? owned + "owned.rs" : owned, "reviewed " + owned + "\n");
+  write("README.md", "reviewed\n");
+  const reviewed = commit("reviewed");
+  const reviewedListing = productListing(source, artifacts(), reviewed);
+  const changes = (): string[] => observerChanges(source, artifacts(), reviewed);
+
+  write("tools/ci/workflows/07-upstream-style-products/scripts/protocol.ts", "rebind\n");
+  commit("observer");
+  assert.equal(selectSourceContract(changes()), frozenObserverReplay);
+
+  write(".gitattributes", "* text=auto\n");
+  write("README.md", "later main\n");
+  commit("later-main");
+  const later = changes();
+  assert.equal(selectSourceContract(later), currentSourceQualification);
+  assertCurrentSourceChanges(later);
+  assert.deepEqual(productListing(source, artifacts(), "HEAD"), reviewedListing);
+
+  write("crates/vize/src/upstream_style/owned.rs", "unreviewed producer\n");
+  commit("producer");
+  const producer = changes();
+  assert.equal(selectSourceContract(producer), currentSourceQualification);
+  assert.throws(
+    () => assertCurrentSourceChanges(producer),
+    /reviewed product path crates\/vize\/src\/upstream_style\/owned\.rs/,
+  );
+  assert.notDeepEqual(productListing(source, artifacts(), "HEAD"), reviewedListing);
+
+  rmSync(join(source, "davinci/vize_l1_to_l2/src/style.rs"));
+  commit("missing-product");
+  assert.throws(
+    () => productListing(source, artifacts(), "HEAD"),
+    /reviewed product path is absent: davinci\/vize_l1_to_l2\/src\/style\.rs/,
+  );
 });
