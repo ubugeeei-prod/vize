@@ -13,8 +13,8 @@
         "sha256": "e709c26433cd5689b4033fcc291b4c17ddc12f9a9717f16977ecd495a6fef188"
       },
       "after": {
-        "bytes": 13088,
-        "sha256": "62d6d819e48d7adc66ae4ca21cc54a4d3284e080ff83173b81284e9e2d68025c"
+        "bytes": 13159,
+        "sha256": "9aa519911b32ec261db136a3bc743d6d9701a255f2ebf0b29ad527f8efb5e38b"
       },
       "hunks": [
         {
@@ -24,6 +24,14 @@
         {
           "before": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;\n",
           "after": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n",
+          "after": "type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.\nexport type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: { readonly [K in keyof P]: P[K] } & T) => void : unknown extends __F ? (props: { readonly [K in keyof P]: P[K] } & T) => void : __F extends (...args: any[]) => any ? __F : (props: { readonly [K in keyof P]: P[K] } & T) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: { readonly [K in keyof P]: P[K] } & T) => void;\n"
         }
       ]
     },
@@ -222,8 +230,8 @@
         "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
       },
       "after": {
-        "bytes": 18987,
-        "sha256": "1d5477236292d3ea9a1cd44f1da834fcc8a81d544a7eaf08f86a1481fd4ece29"
+        "bytes": 19131,
+        "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
       },
       "hunks": [
         {
@@ -233,6 +241,26 @@
         {
           "before": "export type $NavigationSlots<C> =\n  $IsAny<C> extends true\n    ? any\n    : C extends { readonly __vizeSlots?: infer __S }\n      ? $IsAny<__S> extends true\n        ? __S\n        : unknown extends __S\n          ? [keyof NonNullable<__S>] extends [never]\n            ? $NativeNavigationSlots<C>\n            : NonNullable<__S>\n          : NonNullable<__S>\n      : $NativeNavigationSlots<C>;\n",
           "after": "// prettier-ignore\nexport type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> =\n",
+          "after": "// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.\nexport type $PropChecker<C, P, T> =\n"
+        },
+        {
+          "before": "        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n",
+          "after": "        ? (props: { readonly [K in keyof P]: P[K] } & T) => void\n        : unknown extends __F\n"
+        },
+        {
+          "before": "          ? (props: $ComponentCheckProps<P, T>) => void\n",
+          "after": "          ? (props: { readonly [K in keyof P]: P[K] } & T) => void\n"
+        },
+        {
+          "before": "            : (props: $ComponentCheckProps<P, T>) => void\n",
+          "after": "            : (props: { readonly [K in keyof P]: P[K] } & T) => void\n"
+        },
+        {
+          "before": "        : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "        : (props: { readonly [K in keyof P]: P[K] } & T) => void;\n"
         }
       ]
     },
@@ -243,8 +271,8 @@
         "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
       },
       "after": {
-        "bytes": 18987,
-        "sha256": "1d5477236292d3ea9a1cd44f1da834fcc8a81d544a7eaf08f86a1481fd4ece29"
+        "bytes": 19131,
+        "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
       },
       "hunks": [
         {
@@ -254,6 +282,26 @@
         {
           "before": "export type $NavigationSlots<C> =\n  $IsAny<C> extends true\n    ? any\n    : C extends { readonly __vizeSlots?: infer __S }\n      ? $IsAny<__S> extends true\n        ? __S\n        : unknown extends __S\n          ? [keyof NonNullable<__S>] extends [never]\n            ? $NativeNavigationSlots<C>\n            : NonNullable<__S>\n          : NonNullable<__S>\n      : $NativeNavigationSlots<C>;\n",
           "after": "// prettier-ignore\nexport type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> =\n",
+          "after": "// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.\nexport type $PropChecker<C, P, T> =\n"
+        },
+        {
+          "before": "        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n",
+          "after": "        ? (props: { readonly [K in keyof P]: P[K] } & T) => void\n        : unknown extends __F\n"
+        },
+        {
+          "before": "          ? (props: $ComponentCheckProps<P, T>) => void\n",
+          "after": "          ? (props: { readonly [K in keyof P]: P[K] } & T) => void\n"
+        },
+        {
+          "before": "            : (props: $ComponentCheckProps<P, T>) => void\n",
+          "after": "            : (props: { readonly [K in keyof P]: P[K] } & T) => void\n"
+        },
+        {
+          "before": "        : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "        : (props: { readonly [K in keyof P]: P[K] } & T) => void;\n"
         }
       ]
     },
@@ -264,8 +312,8 @@
         "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
       },
       "after": {
-        "bytes": 18987,
-        "sha256": "1d5477236292d3ea9a1cd44f1da834fcc8a81d544a7eaf08f86a1481fd4ece29"
+        "bytes": 19131,
+        "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
       },
       "hunks": [
         {
@@ -275,6 +323,26 @@
         {
           "before": "export type $NavigationSlots<C> =\n  $IsAny<C> extends true\n    ? any\n    : C extends { readonly __vizeSlots?: infer __S }\n      ? $IsAny<__S> extends true\n        ? __S\n        : unknown extends __S\n          ? [keyof NonNullable<__S>] extends [never]\n            ? $NativeNavigationSlots<C>\n            : NonNullable<__S>\n          : NonNullable<__S>\n      : $NativeNavigationSlots<C>;\n",
           "after": "// prettier-ignore\nexport type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> =\n",
+          "after": "// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.\nexport type $PropChecker<C, P, T> =\n"
+        },
+        {
+          "before": "        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n",
+          "after": "        ? (props: { readonly [K in keyof P]: P[K] } & T) => void\n        : unknown extends __F\n"
+        },
+        {
+          "before": "          ? (props: $ComponentCheckProps<P, T>) => void\n",
+          "after": "          ? (props: { readonly [K in keyof P]: P[K] } & T) => void\n"
+        },
+        {
+          "before": "            : (props: $ComponentCheckProps<P, T>) => void\n",
+          "after": "            : (props: { readonly [K in keyof P]: P[K] } & T) => void\n"
+        },
+        {
+          "before": "        : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "        : (props: { readonly [K in keyof P]: P[K] } & T) => void;\n"
         }
       ]
     }
@@ -287,8 +355,8 @@
         "sha256": "14b61453adc9bca9d38ebacfa505667660bed7ac25a243b17e5f908f2ea3f22e"
       },
       "after": {
-        "bytes": 63814,
-        "sha256": "483d3ffcc0c06446ae71bdbcbee426823deb538e3fc9dc95811b38b55537589b"
+        "bytes": 63885,
+        "sha256": "b41686dcdbc932eba4427121f78a9ca87ea02a34b4104add1ac9581e943ffaf1"
       },
       "hunks": [
         {
@@ -306,6 +374,14 @@
         {
           "before": "  type $ListenerShape<__Args, __Return, __Arrays, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? ((...args: any[]) => any) : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n",
           "after": "  // An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.\n  type $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;\n  type $ListenerUntypedHandler<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends $ListenerOwner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;\n  type $ListenerShape<__Args, __Return, __Arrays, __Untyped, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? __Untyped : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__L, __PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>, $ListenerUntypedHandler<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, __Prop, __L, __Loose, __PB, __K | __Raw>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__L, __PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n"
+        },
+        {
+          "before": "type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n",
+          "after": "type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.\nexport type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: { readonly [K in keyof P]: P[K] } & T) => void : unknown extends __F ? (props: { readonly [K in keyof P]: P[K] } & T) => void : __F extends (...args: any[]) => any ? __F : (props: { readonly [K in keyof P]: P[K] } & T) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: { readonly [K in keyof P]: P[K] } & T) => void;\n"
         }
       ]
     },
@@ -316,8 +392,8 @@
         "sha256": "189ffa989175f6623e415a45a51b3fa0b6d45a937724db94988187f1bf6a42bb"
       },
       "after": {
-        "bytes": 63605,
-        "sha256": "9337c2bb1d703f8600b5f1d56e861dedf53ede89b6ff41ae00a2fafeb2885e0d"
+        "bytes": 63676,
+        "sha256": "dafce923807d04046505bfb7178c187477710a13534bb7450b350175582f362f"
       },
       "hunks": [
         {
@@ -335,6 +411,14 @@
         {
           "before": "  type $ListenerShape<__Args, __Return, __Arrays, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? ((...args: any[]) => any) : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n",
           "after": "  // An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.\n  type $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;\n  type $ListenerUntypedHandler<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends $ListenerOwner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;\n  type $ListenerShape<__Args, __Return, __Arrays, __Untyped, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? __Untyped : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__L, __PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>, $ListenerUntypedHandler<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, __Prop, __L, __Loose, __PB, __K | __Raw>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__L, __PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n"
+        },
+        {
+          "before": "type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n",
+          "after": "type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.\nexport type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: { readonly [K in keyof P]: P[K] } & T) => void : unknown extends __F ? (props: { readonly [K in keyof P]: P[K] } & T) => void : __F extends (...args: any[]) => any ? __F : (props: { readonly [K in keyof P]: P[K] } & T) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: { readonly [K in keyof P]: P[K] } & T) => void;\n"
         }
       ]
     }
