@@ -51,6 +51,7 @@ pub(super) enum ResolvedLintPreset {
 }
 
 pub fn run(mut args: LintArgs) {
+    vize_patina::use_public_rule_docs();
     let start = Instant::now();
     let (format, rich) = rich::parse_format(args.format.as_str());
     let locale = rich::parse_locale(args.locale.as_str());

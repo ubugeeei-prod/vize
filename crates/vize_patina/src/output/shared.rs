@@ -32,7 +32,32 @@ pub fn register_plugin_rule_docs(docs: FxHashMap<&'static str, String>) {
 /// The slug matches `ruleSlug`: non-alphanumeric runs become a single `-`,
 /// ASCII letters are lowercased, and leading or trailing hyphens are dropped.
 /// `vue/require-v-for-key` is `docs/content/rules/reference/vue-require-v-for-key.md`.
+static PUBLIC_RULE_DOCS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Use public repository URLs for documentation emitted by this CLI process.
+/// Library callers retain repository paths unless they opt in explicitly.
+pub fn use_public_rule_docs() {
+    PUBLIC_RULE_DOCS.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
 pub fn rule_docs_path(rule_name: &str) -> String {
+    let page = rule_docs_reference(rule_name);
+    if PUBLIC_RULE_DOCS.load(std::sync::atomic::Ordering::Relaxed) {
+        public_rule_docs_reference(&page)
+    } else {
+        page
+    }
+}
+
+fn public_rule_docs_reference(page: &str) -> String {
+    if page.starts_with("docs/") {
+        cstr!("https://github.com/ubugeeei-prod/vize/blob/main/{page}")
+    } else {
+        String::from(page)
+    }
+}
+
+fn rule_docs_reference(rule_name: &str) -> String {
     if let Some(page) = PLUGIN_RULE_DOCS.get().and_then(|docs| docs.get(rule_name)) {
         return page.clone();
     }
@@ -340,5 +365,25 @@ impl SourceLineIndex {
             .and_then(|index| self.utf16_adjustments.get(index))
             .map(|&(_, extra)| extra)
             .unwrap_or(0)
+    }
+}
+
+#[cfg(test)]
+mod public_reference_tests {
+    use super::public_rule_docs_reference;
+
+    #[test]
+    fn repository_pages_become_urls_and_plugin_urls_keep_their_authority() {
+        for page in [
+            "docs/content/rules/reference/vue-no-v-html.md",
+            "docs/release/integrated-plugin-incubation.md#plugin-lint-rules",
+        ] {
+            assert_eq!(
+                public_rule_docs_reference(page).as_str(),
+                format!("https://github.com/ubugeeei-prod/vize/blob/main/{page}")
+            );
+        }
+        let external = "https://example.com/team-rules/no-ualert#usage";
+        assert_eq!(public_rule_docs_reference(external).as_str(), external);
     }
 }
