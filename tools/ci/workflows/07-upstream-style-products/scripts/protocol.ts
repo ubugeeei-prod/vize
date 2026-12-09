@@ -4,6 +4,20 @@ export const coreTree = "c78ea57bf74735c2875a84988fc131a18e0e12a1";
 export const registryBaseSource = coreSource;
 export const nodeVersion = "v24.14.0";
 export const dataPrefix = "crates/vize/tests/fixtures/upstream_style";
+// The reviewed product: every non-lock, non-observer path the workflow is
+// triggered by. A current source qualifies only while these keep the exact
+// bytes of `coreSource`; a directory entry ends with "/".
+export const productPaths = [
+  "crates/vize/Cargo.toml",
+  "crates/vize/src/lib.rs",
+  "crates/vize/src/upstream_style.rs",
+  "crates/vize/src/upstream_style/",
+  "crates/vize/examples/upstream_style_capture.rs",
+  dataPrefix + "/",
+  "davinci/vize_l1/src/container/vue/descriptor.rs",
+  "davinci/vize_l1_to_l2/src/style.rs",
+  "davinci/vize_l1_to_l2/src/style/",
+] as const;
 export const bundleSha256 = "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0";
 export const inputsSha256 = "c8f2461d48f0c9608349ecf8ad4e1229ff287bef08815100fbcdc0a9b91acfe7";
 export const npmLockSha256 = "64b27c8f414239bbdc6d34261a27b113b335535c34d1afcb8fefe0726bc984ee";
@@ -138,7 +152,7 @@ export const planned = {
   independentProviderDomainCompiledCases: 8,
   independentProviderDomainNativeErrorCases: 1,
   failedProviderEntryControls: 1,
-  pureControllerNodeControls: 19,
+  pureControllerNodeControls: 22,
   originalRequestTests: 5,
   independentProviderRows: 36,
   defaultFeaturesRetained: ["glyph", "maestro"],

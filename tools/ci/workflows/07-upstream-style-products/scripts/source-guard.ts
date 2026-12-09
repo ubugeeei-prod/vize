@@ -12,9 +12,17 @@ import {
   run,
   sha,
   string,
+  writeJson,
   type Json,
 } from "./literal-style-io.ts";
-import { coreSource, coreTree, dataPrefix, locks, registryBaseSource } from "./protocol.ts";
+import {
+  coreSource,
+  coreTree,
+  dataPrefix,
+  locks,
+  productPaths,
+  registryBaseSource,
+} from "./protocol.ts";
 const prefix = "tools/ci/workflows/07-upstream-style-products/";
 const finalizer = "literal-style-final-source.ts";
 const modifiedHelpers = new Set([
@@ -36,28 +44,53 @@ function helper(value: unknown): Record<string, unknown> {
     "helper pin",
   );
 }
-export function assertObserverChanges(paths: readonly string[]): void {
-  const data = new Set(
-    [
-      "bundle.json",
-      "inputs.json",
-      "package.json",
-      "package-lock.json",
-      "independent-reference-source.ts.txt",
-      "independent-fixture-source.ts.txt",
-      "reference-audit.json",
-    ].map((name) => dataPrefix + "/" + name),
+const observerData = new Set(
+  [
+    "bundle.json",
+    "inputs.json",
+    "package.json",
+    "package-lock.json",
+    "independent-reference-source.ts.txt",
+    "independent-fixture-source.ts.txt",
+    "reference-audit.json",
+  ].map((name) => dataPrefix + "/" + name),
+);
+function observerPath(path: string): boolean {
+  return (
+    path.startsWith(prefix) ||
+    observerData.has(path) ||
+    path === ".github/workflows/07-upstream-style-products.yml" ||
+    path === ".github/workflows/README.md" ||
+    path === "tools/config/byte-custody.tsv" ||
+    [...modifiedHelpers].some((name) => path === historicalHelper(name)) ||
+    path === "docs/davinci/decisions/2026-12-04-upstream-style-products.md"
   );
-  for (const path of paths)
+}
+export function assertObserverChanges(paths: readonly string[]): void {
+  for (const path of paths) assert(observerPath(path), "owning source changed " + path);
+}
+export function productPath(path: string): boolean {
+  return productPaths.some((owned) =>
+    owned.endsWith("/") ? path.startsWith(owned) : path === owned,
+  );
+}
+// The frozen contract replays the reviewed product source plus the observer
+// patch alone. Any other change makes the candidate a different source, which
+// only the current-source contract may qualify, and only while every reviewed
+// product path keeps the frozen bytes.
+export const frozenObserverReplay = "frozen-observer-replay";
+export const currentSourceQualification = "current-source-qualification";
+export type SourceContract = typeof frozenObserverReplay | typeof currentSourceQualification;
+export function selectSourceContract(changes: readonly string[]): SourceContract {
+  return changes.every(observerPath) ? frozenObserverReplay : currentSourceQualification;
+}
+export function assertCurrentSourceChanges(changes: readonly string[]): void {
+  for (const path of changes)
     assert(
-      path.startsWith(prefix) ||
-        data.has(path) ||
-        path === ".github/workflows/07-upstream-style-products.yml" ||
-        path === ".github/workflows/README.md" ||
-        path === "tools/config/byte-custody.tsv" ||
-        [...modifiedHelpers].some((name) => path === historicalHelper(name)) ||
-        path === "docs/davinci/decisions/2026-12-04-upstream-style-products.md",
-      "owning source changed " + path,
+      !productPath(path),
+      "current source changed reviewed product path " +
+        path +
+        "; a producer change needs a frozen observer rebind",
     );
 }
 export function observerChanges(
@@ -98,11 +131,7 @@ export function assertExecutedHelpers(
   });
   return json({ directory: executed, files: checked });
 }
-export function assertRegistryExtension(base: Buffer, current: Buffer, files: unknown): void {
-  const lines = decode(base).split("\n");
-  assert.equal(lines.pop(), "");
-  const headers = lines.splice(0, 5);
-  assert.equal(headers.at(4), "path\tdigests\tclass\towners");
+function helperRegistrations(files: unknown): string[] {
   const added = array(files, "all seven qualified helpers").map((value) => {
     const row = helper(value);
     const name = string(row.name, "helper name");
@@ -113,6 +142,18 @@ export function assertRegistryExtension(base: Buffer, current: Buffer, files: un
   });
   assert.equal(added.length, 7);
   assert.equal(new Set(added).size, 7);
+  return added;
+}
+function registryRows(table: Buffer): { headers: string[]; lines: string[] } {
+  const lines = decode(table).split("\n");
+  assert.equal(lines.pop(), "");
+  const headers = lines.splice(0, 5);
+  assert.equal(headers.at(4), "path\tdigests\tclass\towners");
+  return { headers, lines };
+}
+export function assertRegistryExtension(base: Buffer, current: Buffer, files: unknown): void {
+  const { headers, lines } = registryRows(base);
+  const added = helperRegistrations(files);
   const registered = added.filter((row) => {
     const path = row.slice(0, row.indexOf("\t"));
     const existing = lines.filter((line) => line.startsWith(path + "\t"));
@@ -132,11 +173,70 @@ export function assertRegistryExtension(base: Buffer, current: Buffer, files: un
     : Buffer.from([...headers, ...[...lines, ...added].sort(), ""].join("\n"));
   assert.deepEqual(current, expected, "only seven new or unchanged enforced registrations");
 }
-export function verifyLocks(source: string): void {
-  for (const [path, expected] of Object.entries(locks))
-    assert.equal(sha(readFileSync(join(source, path))), expected, path);
+// A current source keeps its own unrelated registry rows; each of the seven
+// helper registrations must still appear exactly once with its exact bytes.
+export function assertRegistryRows(current: Buffer, files: unknown): void {
+  const { lines } = registryRows(current);
+  for (const row of helperRegistrations(files)) {
+    const path = row.slice(0, row.indexOf("\t"));
+    const existing = lines.filter((line) => line.startsWith(path + "\t"));
+    assert.equal(existing.length, 1, "current source registers each helper once: " + path);
+    assert.equal(existing[0], row, "owning helper registration changed");
+  }
 }
-export function sourceGuard(source: string, artifacts: string): Json {
+export function verifyLocks(
+  source: string,
+  expected: Readonly<Record<string, string>> = locks,
+): void {
+  assert.deepEqual(Object.keys(expected), Object.keys(locks), "all four owning locks");
+  for (const [path, digest] of Object.entries(expected))
+    assert.equal(sha(readFileSync(join(source, path))), digest, path);
+}
+// Records the current source's own lock bytes. The frozen pins stay the
+// authority for the frozen contract; a current source is held to these bytes
+// for the rest of its run, including final-source retention.
+export function currentLocks(source: string, artifacts: string): Record<string, string> {
+  const digests: Record<string, string> = {};
+  for (const path of Object.keys(locks)) {
+    const bytes = readFileSync(join(source, path));
+    writeFileSync(join(artifacts, "initial-lock-" + path.replaceAll("/", "-") + ".bin"), bytes);
+    digests[path] = sha(bytes);
+  }
+  return digests;
+}
+export function productListing(source: string, artifacts: string, revision: string): Buffer {
+  const listing = run(
+    "git",
+    [
+      "ls-tree",
+      "-r",
+      "-z",
+      "--full-tree",
+      revision,
+      "--",
+      ...productPaths.map((path) => path.replace(/\/$/, "")),
+    ],
+    source,
+    artifacts,
+    revision === "HEAD" ? "current-product-listing" : "reviewed-product-listing",
+  );
+  const names = decode(listing)
+    .split("\0")
+    .filter((entry) => entry !== "")
+    .map((entry) => entry.slice(entry.indexOf("\t") + 1));
+  for (const owned of productPaths)
+    assert(
+      names.some((name) => (owned.endsWith("/") ? name.startsWith(owned) : name === owned)),
+      "reviewed product path is absent: " + owned,
+    );
+  return listing;
+}
+export type SourceGuard = {
+  readonly contract: SourceContract;
+  readonly locks: Readonly<Record<string, string>>;
+  readonly evidence: Json;
+};
+export function sourceGuard(source: string, artifacts: string): SourceGuard {
   const sourceSha = process.env.VIZE_UPSTREAM_RESULT_SOURCE_SHA;
   const driver = process.env.VIZE_UPSTREAM_RESULT_DRIVER_SHA;
   for (const value of [sourceSha, driver])
@@ -171,6 +271,64 @@ export function sourceGuard(source: string, artifacts: string): Json {
     "owning-source-fetch",
   );
   const changes = observerChanges(source, artifacts);
+  const contract = selectSourceContract(changes);
+  // The disposition names the exact candidate and the contract it is held to
+  // before either contract's checks run, so a refusal keeps its own receipt.
+  writeJson(
+    join(artifacts, "source-contract.json"),
+    json({
+      contract,
+      sourceSha,
+      sourceTree,
+      driver,
+      reviewedProductSource: coreSource,
+      reviewedProductTree: coreTree,
+      changedPaths: changes.length,
+      nonObserverPaths: changes.filter((path) => !observerPath(path)),
+      productPaths: changes.filter(productPath),
+    }),
+  );
+  const helperOrigin = keys(
+    readJson(join(source, prefix, "scripts/helper-origin.json")),
+    [
+      "schema",
+      "source",
+      "sourceRun",
+      "sourceArtifactSha256",
+      "files",
+      "byteIdentical",
+      "finalizerRetainerPrefixUnchanged",
+    ],
+    "qualified helper origin",
+  );
+  if (contract === currentSourceQualification) {
+    assertCurrentSourceChanges(changes);
+    const reviewed = productListing(source, artifacts, coreSource);
+    const current = productListing(source, artifacts, "HEAD");
+    assert.deepEqual(current, reviewed, "current product bytes equal the reviewed product source");
+    assertRegistryRows(
+      readFileSync(join(source, "tools/config/byte-custody.tsv")),
+      helperOrigin.files,
+    );
+    const owned = currentLocks(source, artifacts);
+    verifyLocks(source, owned);
+    return {
+      contract,
+      locks: owned,
+      evidence: json({
+        contract,
+        sourceSha,
+        sourceTree,
+        driver,
+        reviewedProductSource: coreSource,
+        reviewedProductTree: coreTree,
+        productListingSha256: sha(current),
+        changes,
+        locks: owned,
+        frozenLockPins: locks,
+      }),
+    };
+  }
   assertObserverChanges(changes);
   const inverse = run(
     "git",
@@ -207,34 +365,26 @@ export function sourceGuard(source: string, artifacts: string): Json {
     artifacts,
     "core-byte-custody",
   );
-  const helperOrigin = keys(
-    readJson(join(source, prefix, "scripts/helper-origin.json")),
-    [
-      "schema",
-      "source",
-      "sourceRun",
-      "sourceArtifactSha256",
-      "files",
-      "byteIdentical",
-      "finalizerRetainerPrefixUnchanged",
-    ],
-    "qualified helper origin",
-  );
   assertRegistryExtension(
     baselineRegistry,
     readFileSync(join(source, "tools/config/byte-custody.tsv")),
     helperOrigin.files,
   );
   verifyLocks(source);
-  return json({
-    sourceSha,
-    sourceTree,
-    driver,
-    coreSource,
-    coreTree,
-    changes,
-    inverseSha256: sha(inverse),
-  });
+  return {
+    contract,
+    locks,
+    evidence: json({
+      contract,
+      sourceSha,
+      sourceTree,
+      driver,
+      coreSource,
+      coreTree,
+      changes,
+      inverseSha256: sha(inverse),
+    }),
+  };
 }
 export function helperGuard(source: string, artifacts: string): Json {
   const directory = join(source, prefix, "scripts");
