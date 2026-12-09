@@ -1,5 +1,6 @@
 [package]
 name = "vize"
+default-run = "vize"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

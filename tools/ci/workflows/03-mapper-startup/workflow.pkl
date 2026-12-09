@@ -8,6 +8,9 @@ on {
       ".github/workflows/03-mapper-startup.yml"
       "tools/ci/workflows/03-mapper-startup/**"
       "tools/benchmarks/scripts/content-mapper-startup.ts"
+      "tools/benchmarks/scripts/content-mapper-startup-session.ts"
+      "tests/tooling/content-mapper-startup-session.test.ts"
+      "crates/vize/Cargo.toml"
       "crates/vize/src/bin/vize-content-mapper.rs"
       "crates/vize/src/cli/process_allocator.rs"
       "crates/vize/src/main.rs"
@@ -44,6 +47,10 @@ jobs {
         }
       }
       new Dynamic {
+        name = "Require deadline cleanup of the wrapper and mapper"
+        run = "node --test tests/tooling/content-mapper-startup-session.test.ts"
+      }
+      new Dynamic {
         name = "Build both entrypoints with the shipping release profile"
         run = "cargo build --locked --release -p vize --features legacy --bin vize --bin vize-content-mapper"
       }
@@ -51,6 +58,10 @@ jobs {
         name = "Compare complete protocol packets and first-launch samples"
         env { VIZE_MAPPER_STARTUP_OUTPUT = "${{ runner.temp }}/mapper-startup" }
         run = "node tools/benchmarks/scripts/content-mapper-startup.ts target/release/vize target/release/vize-content-mapper"
+      }
+      new Dynamic {
+        name = "Require the existing default cargo run entrypoint"
+        run = "cargo run --locked --release -p vize --features legacy -- --version"
       }
       new Dynamic {
         name = "Retain binaries and full startup receipts"
