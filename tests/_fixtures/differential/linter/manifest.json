@@ -26000,6 +26000,37 @@
       }
     },
     {
+      "id": "linter/plugin-static-attribute-14658",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "plugin-static-attribute-14658",
+        "files": [
+          {
+            "path": "Alert.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "a92e213c3ee2852b535f8fd7ca1295cc5dd89cca3e82832e8820eca9e323a488"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/precise-suppression-12022",
       "state": "active",
       "targets": [

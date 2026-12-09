@@ -80,12 +80,30 @@ function context(plugin, rule, { nodes, byId, facts, parent }, reports) {
         if (found && found.kind === kind) yield found;
       }
     },
-    report(node, message, fix) {
-      if (!byId.has(node.id)) throw new Error(`${where}: report needs a visited node`);
+    report(node, message, target) {
+      const owned = byId.get(node.id);
+      if (!owned) throw new Error(`${where}: report needs a visited node`);
+      const attribute =
+        target !== null && typeof target === "object" ? target.attribute : undefined;
+      const fix = target !== null && typeof target === "object" ? target.fix : target;
+      if (
+        target !== null &&
+        typeof target === "object" &&
+        (typeof attribute !== "string" || !owned.attrs?.some(([name]) => name === attribute))
+      )
+        throw new TypeError(
+          `${where}: attribute must name a static attribute of the reported node`,
+        );
       if (typeof message !== "string" || (fix !== undefined && typeof fix !== "string")) {
         throw new TypeError(`${where}: message and optional fix must be strings`);
       }
-      reports.push({ rule, node: node.id, message, ...(fix === undefined ? {} : { fix }) });
+      reports.push({
+        rule,
+        node: node.id,
+        message,
+        ...(attribute === undefined ? {} : { attribute }),
+        ...(fix === undefined ? {} : { fix }),
+      });
     },
   });
 }

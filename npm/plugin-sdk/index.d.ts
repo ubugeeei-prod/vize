@@ -28,8 +28,12 @@ export interface RuleContext {
   facts<K extends keyof FactGroups>(name: K): FactGroups[K];
   facts<T = unknown>(name: string): ReadonlyMap<string | number, T>;
   ancestors(node: PluginNode, kind: string): IterableIterator<PluginNode>;
-  /** Replace the whole reported node span; ranges are assigned by the host. */
-  report(node: PluginNode, message: string, fix?: string): void;
+  /** Report a node or one named static attribute; the host assigns its exact range. */
+  report(
+    node: PluginNode,
+    message: string,
+    target?: string | { attribute: string; fix?: string },
+  ): void;
 }
 /** Authored rule-plugin definition before normalization and fingerprinting. */
 export interface PluginDefinition {
@@ -64,7 +68,7 @@ export declare function definePlugin(definition: PluginDefinition): Plugin;
 export declare function runBatch(
   plugin: Plugin,
   batch: VisitBatch,
-): Array<{ rule: string; node: number; message: string; fix?: string }>;
+): Array<{ rule: string; node: number; message: string; fix?: string; attribute?: string }>;
 
 /** Run every rule against an already decoded host source. */
 export declare function runRules(
@@ -75,7 +79,7 @@ export declare function runRules(
     facts(name: string): ReadonlyMap<string | number, unknown>;
     parent(id: number): number;
   },
-): Array<{ rule: string; node: number; message: string; fix?: string }>;
+): Array<{ rule: string; node: number; message: string; fix?: string; attribute?: string }>;
 
 export { defineFactProvider, defineOutputPlugin, defineTransformPlugin } from "./stages.js";
 export { applyFixes } from "./fixes.js";

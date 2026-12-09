@@ -153,7 +153,18 @@ impl Rules {
                         .ok_or_else(|| invalid("a report names an undeclared message"))?;
                     let message = render(template, field(report, "data"))
                         .map_err(|detail| invalid(&detail))?;
-                    let diagnostic = diagnostic(id, *severity, &message, node.start, node.end);
+                    let attribute = report
+                        .get("attribute")
+                        .map(|value| {
+                            value
+                                .as_str()
+                                .ok_or_else(|| invalid("attribute must be a string"))
+                        })
+                        .transpose()?;
+                    let span = node.report_span(attribute).ok_or_else(|| {
+                        invalid("a report names a static attribute the node lacks")
+                    })?;
+                    let diagnostic = diagnostic(id, *severity, &message, span.start, span.end);
                     let diagnostic = match docs {
                         Some(docs) => diagnostic.with_help(docs.as_str()),
                         None => diagnostic,
@@ -161,7 +172,7 @@ impl Rules {
                     mapped.push(match field(report, "fix").as_str() {
                         Some(text) => diagnostic.with_fix(Fix::new(
                             cstr!("Apply the {id} fix"),
-                            TextEdit::replace(node.start, node.end, text),
+                            TextEdit::replace(span.start, span.end, text),
                         )),
                         None => diagnostic,
                     });
@@ -263,3 +274,6 @@ fn intern(id: &str) -> &'static str {
     ids.insert(String::from(id), leaked);
     leaked
 }
+
+#[cfg(test)]
+mod attribute_report_tests;

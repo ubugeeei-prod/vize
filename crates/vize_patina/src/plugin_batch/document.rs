@@ -56,6 +56,9 @@ pub struct PluginNode {
     /// Static attributes, as authored.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub attrs: Vec<(String, Option<String>)>,
+    /// Authored attribute ranges in `attrs` order. Host-side only.
+    #[serde(skip)]
+    pub attribute_spans: Vec<Span>,
     /// A `ui.for`'s alias positions.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub alias: Option<ForAlias>,
@@ -63,6 +66,20 @@ pub struct PluginNode {
     /// frozen batch packets are unchanged.
     #[serde(skip)]
     pub modifiers: Vec<String>,
+}
+
+impl PluginNode {
+    /// Resolve a report target using the host's authored node/attribute geometry.
+    pub fn report_span(&self, attribute: Option<&str>) -> Option<Span> {
+        match attribute {
+            None => Some(Span::new(self.start, self.end)),
+            Some(name) => self
+                .attrs
+                .iter()
+                .zip(&self.attribute_spans)
+                .find_map(|((key, _), span)| (key == name).then_some(*span)),
+        }
+    }
 }
 
 /// The authored text of a `ui.for`'s three alias positions.
@@ -181,6 +198,7 @@ impl Walk {
             name: None,
             value: None,
             attrs: Vec::new(),
+            attribute_spans: Vec::new(),
             alias: None,
             modifiers: Vec::new(),
         };
@@ -201,6 +219,8 @@ impl Walk {
                 let at = self.push(parent, op.mnemonic(), element.span, |node| {
                     node.name = Some(element.tag.to_owned());
                     node.attrs = attrs(&element.attributes);
+                    node.attribute_spans =
+                        element.attributes.iter().map(|attr| attr.span).collect();
                 });
                 self.bindings(&element.bindings, at as u32);
                 self.region(&element.children, Some(at as u32));
@@ -209,6 +229,8 @@ impl Walk {
                 let at = self.push(parent, op.mnemonic(), component.span, |node| {
                     node.name = Some(component.name.to_owned());
                     node.attrs = attrs(&component.attributes);
+                    node.attribute_spans =
+                        component.attributes.iter().map(|attr| attr.span).collect();
                 });
                 self.bindings(&component.bindings, at as u32);
                 self.region(&component.children, Some(at as u32));
@@ -265,6 +287,7 @@ impl Walk {
                 let at = self.push(parent, op.mnemonic(), slot.span, |node| {
                     node.name = static_name(Some(&slot.name));
                     node.attrs = attrs(&slot.attributes);
+                    node.attribute_spans = slot.attributes.iter().map(|attr| attr.span).collect();
                 });
                 self.bindings(&slot.bindings, at as u32);
                 self.region(&slot.fallback, Some(at as u32));
