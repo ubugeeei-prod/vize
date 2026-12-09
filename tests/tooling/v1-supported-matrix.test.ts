@@ -153,8 +153,8 @@ void test("the Content Mapper v1 obligation inventory is complete, owned and fai
   assert.equal(qualification.counts.lifecycle, 1);
   assert.equal(qualification.counts.performance, 1);
   assert.equal(qualification.counts.runtimeAndCorpus, 2);
-  assert.equal(qualification.counts.unbound, 12);
-  assert.equal(qualification.counts.bound, 32);
+  assert.equal(qualification.counts.unbound, 8);
+  assert.equal(qualification.counts.bound, 36);
   assert.equal(qualification.counts.complete, 0);
 
   const obligations = [
