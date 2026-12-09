@@ -1,5 +1,6 @@
 //! Preserve real in-package install scopes inside workspace shadow copies.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
 use vize_carton::{FxHashMap, FxHashSet, String};
@@ -8,10 +9,22 @@ use super::{PackageShadowTopology, PackageShadowTraversal, VirtualProject};
 
 type PackageIdentity = (PathBuf, PathBuf);
 
+/// A workspace dependency install a shadow copy keeps: its shadow directory,
+/// the binding whose route it installs, and the shared target it aliases.
+type WorkspaceDependency = (
+    PathBuf,
+    crate::package_route::PackageRouteKey,
+    Option<PathBuf>,
+);
+
 pub(super) struct WorkspaceShadowPlan {
     incoming: FxHashMap<PathBuf, FxHashSet<PackageIdentity>>,
     divergent: FxHashSet<String>,
     pub(super) json_modules: super::json_modules::PackageJsonModules,
+    /// Dependency installs per `(package root, shadow root)`. They read only
+    /// this plan and route state that installing shadow owners never changes,
+    /// so one rebuild finds them once for every binding of the package.
+    dependencies: RefCell<FxHashMap<(PathBuf, PathBuf), Vec<WorkspaceDependency>>>,
 }
 
 fn identity(route: &crate::PackageRoute) -> PackageIdentity {
@@ -103,6 +116,7 @@ impl VirtualProject {
                 .filter_map(|(name, roots)| (roots.len() > 1).then_some(name))
                 .collect(),
             json_modules: Default::default(),
+            dependencies: Default::default(),
         };
         for binding in self.package_routes.values() {
             if binding.specifier.starts_with('#') {
@@ -155,20 +169,16 @@ impl VirtualProject {
         routes
     }
 
-    pub(super) fn collect_workspace_dependency_shadows(
+    /// The installs below `shadow_root` that sources of the workspace package at
+    /// `root` import, sorted and deduplicated as the topology consumes them.
+    fn workspace_dependencies(
         &self,
-        route: &crate::PackageRoute,
+        root: &Path,
         shadow_root: &Path,
-        traversal: &mut PackageShadowTraversal,
-        topology: &mut PackageShadowTopology,
         plan: &WorkspaceShadowPlan,
-    ) {
-        if !route.workspace_source {
-            return;
-        }
-        let root = super::super::canonical_paths::canonical_path(&route.package_root);
-        let Some(sources) = self.package_source_index.get(&root) else {
-            return;
+    ) -> Vec<WorkspaceDependency> {
+        let Some(sources) = self.package_source_index.get(root) else {
+            return Vec::new();
         };
         let mut dependencies = Vec::new();
         for (source, (source_relative, _)) in sources {
@@ -189,7 +199,7 @@ impl VirtualProject {
                 let Some(name) = dependency.package_name.as_deref() else {
                     continue;
                 };
-                let Ok(relative) = dependency.package_link_root.strip_prefix(&root) else {
+                let Ok(relative) = dependency.package_link_root.strip_prefix(root) else {
                     // A root/shared install already uses the common shadow
                     // scope. Inventing deeper copies splits class identity.
                     continue;
@@ -209,13 +219,54 @@ impl VirtualProject {
                         )
                     })
                     .flatten();
-                dependencies.push((shadow, dependency, target));
+                dependencies.push((shadow, dependency, target, key));
             }
         }
-        dependencies.sort_by(|(left, left_route, _), (right, right_route, _)| {
+        dependencies.sort_by(|(left, left_route, _, _), (right, right_route, _, _)| {
             (left, &left_route.manifest_path).cmp(&(right, &right_route.manifest_path))
         });
-        dependencies.dedup();
+        dependencies.dedup_by(
+            |(left, left_route, left_target, _), (right, right_route, right_target, _)| {
+                left == right && left_route == right_route && left_target == right_target
+            },
+        );
+        dependencies
+            .into_iter()
+            .map(|(shadow, _, target, key)| (shadow, key.clone(), target))
+            .collect()
+    }
+
+    pub(super) fn collect_workspace_dependency_shadows(
+        &self,
+        route: &crate::PackageRoute,
+        shadow_root: &Path,
+        traversal: &mut PackageShadowTraversal,
+        topology: &mut PackageShadowTopology,
+        plan: &WorkspaceShadowPlan,
+    ) {
+        if !route.workspace_source {
+            return;
+        }
+        let root = super::super::canonical_paths::canonical_path(&route.package_root);
+        let memo_key = (root, shadow_root.to_path_buf());
+        let known = plan.dependencies.borrow().get(&memo_key).cloned();
+        let entries = match known {
+            Some(entries) => entries,
+            None => {
+                let entries = self.workspace_dependencies(&memo_key.0, shadow_root, plan);
+                plan.dependencies
+                    .borrow_mut()
+                    .insert(memo_key, entries.clone());
+                entries
+            }
+        };
+        let dependencies = entries
+            .into_iter()
+            .filter_map(|(shadow, key, target)| {
+                let dependency = self.package_routes.get(&key)?.route.as_ref()?;
+                Some((shadow, dependency, target))
+            })
+            .collect::<Vec<_>>();
         let mut remaining = dependencies.as_slice();
         while let Some((shadow, dependency, target)) = remaining.first() {
             let count = remaining.partition_point(|entry| entry.0 == *shadow);
