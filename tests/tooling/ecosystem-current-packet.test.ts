@@ -10,6 +10,7 @@ import {
   ecosystemProjectKey,
   withCurrentEcosystemPacket,
 } from "../_helpers/ecosystem-current-packet.ts";
+import { forwardEcosystemVirtualTs } from "../_helpers/ecosystem-packet-transition.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
@@ -177,7 +178,13 @@ test("ecosystem old/current whole packets and complete profile are independently
         assert.equal(row.virtualTs.split(current.target).length - 1, 1);
         row.virtualTs = row.virtualTs.replace(current.target, manifest.cache.literalTarget);
       }
-      assert.deepEqual(row, old, "every byte outside the five exact import targets is preserved");
+      assert.deepEqual(
+        row,
+        { ...old, virtualTs: forwardEcosystemVirtualTs(old.file, old.virtualTs) },
+        "every byte outside the five exact import targets follows the generated transitions",
+      );
+      assert.equal(row.virtualTs === old.virtualTs, !row.file.endsWith(".vue"));
+      old.virtualTs = row.virtualTs;
     }
     assert.deepEqual(complete, source);
   });
@@ -333,6 +340,58 @@ const mutations: Array<[string, (packet: any) => void]> = [
     "unaffected source",
     (p) => {
       p.files[6].virtualTs += " ";
+    },
+  ],
+  [
+    "bound instance literal byte",
+    (p) => {
+      const instance = p.files[0].virtualTs.indexOf("const __vize_check_bound_0_instance = new (");
+      const value = p.files[0].virtualTs.indexOf('"label": "label",', instance);
+      assert.ok(instance > 0 && value > instance);
+      assert.ok(value < p.files[0].virtualTs.indexOf("__VSelect_Check_0_bound)("));
+      p.files[0].virtualTs =
+        p.files[0].virtualTs.slice(0, value) +
+        '"label": "Label",' +
+        p.files[0].virtualTs.slice(value + '"label": "label",'.length);
+    },
+  ],
+  [
+    "bound instance ARIA contract",
+    (p) => {
+      const row = p.files.find(({ file }: { file: string }) => file === "src/UiLibraries.vue");
+      const raw = '"aria-label", "ariaLabel", "PrimeVue input"),';
+      assert.equal(row.virtualTs.split(raw).length - 1, 1);
+      row.virtualTs = row.virtualTs.replace(
+        raw,
+        '"aria-label", "ariaLabel", "PrimeVue input", (undefined as unknown as __InputText_16_prop_aria_label)),',
+      );
+    },
+  ],
+  [
+    "unbound whole-props checker",
+    (p) => {
+      p.files[0].virtualTs = p.files[0].virtualTs.replace(
+        "(undefined as unknown as __VSelect_Check_0_bound)(",
+        "(undefined as unknown as __VSelect_Check_0)(",
+      );
+    },
+  ],
+  [
+    "retained identity read",
+    (p) => {
+      p.files[0].virtualTs = p.files[0].virtualTs.replace(
+        "(undefined as unknown as __vize_binding_read)(",
+        "(<__V,>(__v: __V) => __v)(",
+      );
+    },
+  ],
+  [
+    "missing binding read declaration",
+    (p) => {
+      p.files[0].virtualTs = p.files[0].virtualTs.replace(
+        / {2}type __vize_binding_read = .*\n/u,
+        "",
+      );
     },
   ],
   [
