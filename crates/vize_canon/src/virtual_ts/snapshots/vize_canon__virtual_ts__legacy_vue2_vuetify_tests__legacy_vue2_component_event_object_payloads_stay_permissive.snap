@@ -119,7 +119,7 @@ function moveToDetail(item: Manager) {
   type __DataTable_7_click_row_args = unknown[] extends __DataTable_7_click_row_prop_args ? (unknown[] extends __DataTable_7_click_row_emit_args ? unknown[] : __DataTable_7_click_row_emit_args) : __DataTable_7_click_row_prop_args;
   type __DataTable_7_click_row_event = __DataTable_7_click_row_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __DataTable_7_click_row_legacy_args = __DataTable_7_click_row_args extends [] ? any[] : unknown[] extends __DataTable_7_click_row_args ? any[] : $Vue2LooseEmitArgs<__DataTable_7_click_row_args>;
-  type __DataTable_7_click_row_listener = (...args: __DataTable_7_click_row_legacy_args) => unknown;
+  type __DataTable_7_click_row_listener = ((...args: __DataTable_7_click_row_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__DataTable_7_click_row_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __DataTable_7_click_row_event; void __vize_event;
     const __vize_handler_7_23: __DataTable_7_click_row_listener | null | undefined = (moveToDetail);

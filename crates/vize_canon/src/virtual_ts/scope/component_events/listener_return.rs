@@ -31,7 +31,10 @@ pub(super) fn emit(ts: &mut crate::virtual_ts::TextBuf, ctx: Context<'_>) -> Str
         prop_key,
     } = ctx;
     if legacy_vue2 {
-        return cstr!("(...args: {listener_args_type}) => unknown");
+        // A function type written as an alias body prints by the generated
+        // alias name. Intersected with `unknown`, it is the same type without
+        // that name, so a mismatch prints the listener's own signature.
+        return cstr!("((...args: {listener_args_type}) => unknown) & unknown");
     }
     if first_contract {
         let unresolved_return = if native_fallthrough_only {

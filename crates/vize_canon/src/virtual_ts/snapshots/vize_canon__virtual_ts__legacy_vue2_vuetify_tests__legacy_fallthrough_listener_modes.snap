@@ -119,7 +119,7 @@ function onClick(event: string) {
   type __MyItem_8_click_args = unknown[] extends __MyItem_8_click_prop_args ? (unknown[] extends __MyItem_8_click_emit_args ? unknown[] : __MyItem_8_click_emit_args) : __MyItem_8_click_prop_args;
   type __MyItem_8_click_event = __MyItem_8_click_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __MyItem_8_click_legacy_args = __MyItem_8_click_args extends [] ? any[] : unknown[] extends __MyItem_8_click_args ? any[] : $Vue2LooseEmitArgs<__MyItem_8_click_args>;
-  type __MyItem_8_click_listener = (...args: __MyItem_8_click_legacy_args) => unknown;
+  type __MyItem_8_click_listener = ((...args: __MyItem_8_click_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__MyItem_8_click_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __MyItem_8_click_event; void __vize_event;
     const __vize_handler_8_16: __MyItem_8_click_listener | null | undefined = (onClick);
@@ -424,7 +424,7 @@ function onClick(event: string) {
   type __MyItem_8_click_args = unknown[] extends __MyItem_8_click_prop_args ? (unknown[] extends __MyItem_8_click_emit_args ? unknown[] : __MyItem_8_click_emit_args) : __MyItem_8_click_prop_args;
   type __MyItem_8_click_event = __MyItem_8_click_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __MyItem_8_click_legacy_args = __MyItem_8_click_args extends [] ? any[] : unknown[] extends __MyItem_8_click_args ? any[] : $Vue2LooseEmitArgs<__MyItem_8_click_args>;
-  type __MyItem_8_click_listener = (...args: __MyItem_8_click_legacy_args) => unknown;
+  type __MyItem_8_click_listener = ((...args: __MyItem_8_click_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__MyItem_8_click_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __MyItem_8_click_event; void __vize_event;
     const __vize_handler_8_16: __MyItem_8_click_listener | null | undefined = (onClick);
@@ -731,7 +731,7 @@ function onClick(event: string) {
   type __MyItem_8_click_args = unknown[] extends __MyItem_8_click_prop_args ? (unknown[] extends __MyItem_8_click_emit_args ? __MyItem_8_click_fallthrough_args : __MyItem_8_click_emit_args) : __MyItem_8_click_prop_args;
   type __MyItem_8_click_event = __MyItem_8_click_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __MyItem_8_click_legacy_args = __MyItem_8_click_args extends [] ? any[] : unknown[] extends __MyItem_8_click_args ? any[] : $Vue2LooseEmitArgs<__MyItem_8_click_args>;
-  type __MyItem_8_click_listener = (...args: __MyItem_8_click_legacy_args) => unknown;
+  type __MyItem_8_click_listener = ((...args: __MyItem_8_click_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__MyItem_8_click_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __MyItem_8_click_event; void __vize_event;
     const __vize_handler_8_16: __MyItem_8_click_listener | null | undefined = (onClick);

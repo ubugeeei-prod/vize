@@ -63596,6 +63596,51 @@
       }
     },
     {
+      "id": "typechecker/authored-listener-types/legacy-listener-mismatches-print-the-listener-signature",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::authored_listener_types::legacy_listener_mismatches_print_the_listener_signature",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "authored-listener-types/tsconfig.json.txt",
+          "sha256": "c0efc46ec2beeaf07e33a624211b4c53d9ad2e31f996df3fe6940e6cd4000e10"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "authored-listener-types/Child.vue.txt",
+          "sha256": "46151a3941738cb783f0810f268365fd02a016baee7358561a53803d59df53c2"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "authored-listener-types/Parent.vue.txt",
+          "sha256": "837717122cc06d707054c939e100482398c6080131f26b5f1426ac5e99f03ca3"
+        },
+        {
+          "file": "cases.json",
+          "path": "authored-listener-types/cases.json",
+          "sha256": "19a3def234a8147976cd0ad29291059c101d0bba6559f4dec1c5bff52a4de343"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue2-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::authored_listener_types::legacy_listener_mismatches_print_the_listener_signature; a Vue 2.7 listener that does not accept the emitted payload prints the listener's own signature, for one and for several payload arguments, never a generated alias. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/authored-prop-types/checked-props-print-in-authored-terms",
       "state": "active",
       "targets": [

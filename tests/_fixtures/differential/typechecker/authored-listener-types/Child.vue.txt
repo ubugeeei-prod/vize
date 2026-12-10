@@ -1,0 +1,10 @@
+<script setup lang="ts">
+defineProps<{ label: string }>();
+defineEmits<{
+  (event: "pick", id: number): void;
+  (event: "move", from: number, to: string): void;
+}>();
+</script>
+<template>
+  <button>{{ label }}</button>
+</template>
