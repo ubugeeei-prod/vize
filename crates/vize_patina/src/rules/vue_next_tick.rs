@@ -4,7 +4,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{ImportDeclarationSpecifier, Program, Statement},
+    ast::{BindingIdentifier, ImportDeclarationSpecifier, Program, Statement},
 };
 use oxc_semantic::{AstNodes, Semantic};
 use oxc_syntax::{node::NodeId, symbol::SymbolId};
@@ -12,6 +12,24 @@ use oxc_syntax::{node::NodeId, symbol::SymbolId};
 /// The symbols of the non-type `nextTick` imports from `vue`, and of its
 /// namespace imports.
 pub(crate) fn vue_imports(program: &Program<'_>) -> (Vec<SymbolId>, Vec<SymbolId>) {
+    let (named, namespaces) = vue_import_bindings(program);
+    let symbols = |bindings: Vec<&BindingIdentifier<'_>>| {
+        bindings
+            .into_iter()
+            .filter_map(|binding| binding.symbol_id.get())
+            .collect()
+    };
+    (symbols(named), symbols(namespaces))
+}
+
+/// The local bindings of the non-type `nextTick` imports from `vue`, and of
+/// its namespace imports. Their names need no semantic pass.
+pub(crate) fn vue_import_bindings<'p, 'a>(
+    program: &'p Program<'a>,
+) -> (
+    Vec<&'p BindingIdentifier<'a>>,
+    Vec<&'p BindingIdentifier<'a>>,
+) {
     let mut named = Vec::new();
     let mut namespaces = Vec::new();
     for statement in &program.body {
@@ -27,10 +45,10 @@ pub(crate) fn vue_imports(program: &Program<'_>) -> (Vec<SymbolId>, Vec<SymbolId
                     if !specifier.import_kind.is_type()
                         && specifier.imported.name() == "nextTick" =>
                 {
-                    named.extend(specifier.local.symbol_id.get());
+                    named.push(&specifier.local);
                 }
                 ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier) => {
-                    namespaces.extend(specifier.local.symbol_id.get());
+                    namespaces.push(&specifier.local);
                 }
                 _ => {}
             }
