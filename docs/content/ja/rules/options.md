@@ -337,12 +337,12 @@ defineOptions({ name: "my-component" });
 
 ## `vue/no-use-v-if-with-v-for`
 
-同じ要素の `v-if` が `v-for` の反復変数を参照する場合にこの警告を出さないようにするには、
-`allowUsingIterationVar` を `true` にします。この設定は lint にのみ影響します。Vue 3 では、
-同じ要素の `v-if` は引き続き `v-for` より先に評価されます。ループ項目で絞り込むには、
-外側の `<template>` に `v-for`、子要素に `v-if` を指定するか、算出リストを使います。
-反復変数を参照しない条件は引き続き報告されます。このオプションはルールを有効にせず、
-自動修正も行いません。
+`allowUsingIterationVar` を `true` にすると、`<li v-for="item in items" v-if="item.visible">` のように
+同じ要素の `v-if` が `v-for` の反復変数を参照しても警告しません。変わるのは lint だけで、Vue 3 では
+同じ要素の `v-if` が `v-for` より先に評価されるため、そこでは `item` を参照できません。ループ項目で
+絞り込むには、外側の `<template>` に `v-for`、子要素に `v-if` を指定するか、算出リストを使います。
+反復変数を参照しない条件は引き続き報告されます。このオプションはルールを有効にせず、自動修正も
+行いません。
 
 ```ts
 import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
@@ -363,12 +363,6 @@ export default defineConfig({}).withVue({
 
 ```vue
 <li v-for="item in items" v-if="showAll">{{ item.name }}</li>
-```
-
-この設定ではこのルールの警告は出ませんが、Vue 3 の `v-if` から反復変数を参照することはできません：
-
-```vue
-<li v-for="item in items" v-if="item.visible">{{ item.name }}</li>
 ```
 
 Vue 3 で動く良い例（このオプションは不要です）：

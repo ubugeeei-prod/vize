@@ -335,12 +335,10 @@ names the converted spelling. Options configure the rule without enabling it.
 
 ## `vue/no-use-v-if-with-v-for`
 
-Set `allowUsingIterationVar` to `true` to suppress this lint warning when a same-element
-`v-if` references a `v-for` variable. This changes linting only. In Vue 3, `v-if` still runs
-before `v-for` on the same element. To filter by the loop item, put `v-for` on a wrapping
-`<template>` and `v-if` on its child, or use a computed list.
-Conditions that do not reference a loop variable are still reported. This option does not enable
-the rule or apply an automatic fix.
+`allowUsingIterationVar: true` silences this warning for a same-element `v-if` that reads a
+`v-for` variable. Linting only: Vue 3 still runs that `v-if` first, so the variable is unavailable;
+use a wrapping `<template v-for>` with a child `v-if`, or a computed list. Other conditions are
+still reported. The option neither enables the rule nor fixes code.
 
 ```ts
 import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
@@ -361,13 +359,6 @@ Bad with this policy:
 
 ```vue
 <li v-for="item in items" v-if="showAll">{{ item.name }}</li>
-```
-
-Not reported by this lint rule with the option enabled, but the loop variable is still
-unavailable to `v-if` in Vue 3:
-
-```vue
-<li v-for="item in items" v-if="item.visible">{{ item.name }}</li>
 ```
 
 Good in Vue 3, with or without this option:
