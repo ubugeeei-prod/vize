@@ -87,6 +87,18 @@ body:not(.entry-page) summary.nav-title:focus-visible {
 }
 
 @media (max-width: 768px) {
+  .content table {
+    --octc-table-cell-pad-block: 0.375rem;
+    --octc-table-cell-pad-inline: 0.5rem;
+
+    overscroll-behavior-inline: contain;
+  }
+
+  .content table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    min-inline-size: 5rem;
+    overflow-wrap: anywhere;
+  }
+
   body:not(.entry-page) .sidebar {
     transition:
       transform 0.18s ease,

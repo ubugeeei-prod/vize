@@ -627,7 +627,7 @@ body::after {
 .content table {
   border: 1px solid var(--octc-color-border);
   border-radius: 0;
-  overflow-x: auto;
+  overflow: hidden;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -641,20 +641,6 @@ body::after {
 
 .content td {
   border-color: var(--octc-color-border);
-}
-
-@media (max-width: 768px) {
-  .content table {
-    --octc-table-cell-pad-block: 0.375rem;
-    --octc-table-cell-pad-inline: 0.5rem;
-
-    overscroll-behavior-inline: contain;
-  }
-
-  .content table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
-    min-inline-size: 5rem;
-    overflow-wrap: anywhere;
-  }
 }
 
 /* UI elements */
