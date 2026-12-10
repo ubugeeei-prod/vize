@@ -5,7 +5,12 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { artifactName, LAUNCHER_NAME, platformOf } from "../../tools/support/github/native-cli.ts";
+import {
+  artifactName,
+  mapperArtifactName,
+  LAUNCHER_NAME,
+  platformOf,
+} from "../../tools/support/github/native-cli.ts";
 import {
   assertPackageOutput,
   checkBuildReceipt,
@@ -96,11 +101,11 @@ void test("all eight controlled native artifacts retain one exact provider inven
     }
     fs.mkdirSync(path.join(artifacts, "cli"));
     fs.mkdirSync(path.join(artifacts, "launcher"));
-    for (const target of Object.keys(targets))
-      fs.writeFileSync(
-        path.join(artifacts, "cli", artifactName(platformOf(target))),
-        "controlled executable",
-      );
+    for (const target of Object.keys(targets)) {
+      const platform = platformOf(target);
+      for (const name of [artifactName(platform), mapperArtifactName(platform)])
+        fs.writeFileSync(path.join(artifacts, "cli", name), "controlled executable");
+    }
     fs.writeFileSync(path.join(artifacts, "launcher", LAUNCHER_NAME), "controlled launcher");
     for (const target of Object.keys(targets)) {
       const stage = path.join(temporary, `${target}-current`);
@@ -143,6 +148,9 @@ void test("release executable companions reject foreign names, directories and l
     ["cli", "file", /physical directory/],
     ["launcher", "file", /physical directory/],
     ["cli/foreign", "file", /Unexpected native companion artifact/],
+    ["cli/vize-content-mapper-foreign", "file", /Unexpected native companion artifact/],
+    ["cli/vize-content-mapper-linux-x64-gnu", "directory", /physical regular file/],
+    ["cli/vize-content-mapper-linux-x64-gnu", "link", /physical regular file/],
     ["launcher/foreign.exe", "file", /Unexpected native companion artifact/],
     ["launcher/foreign.pdb", "file", /Unexpected native companion artifact/],
     ["launcher/vize-content-mapper.pdb", "directory", /physical regular file/],
