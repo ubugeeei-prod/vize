@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
 import { beforeLazyConstructorReturn } from "../_helpers/lazy-constructor-return-output-transition.ts";
 import { custody, generatedGolden } from "./support/lsp/experimental-router-goldens.ts";
-import { tsxPropValuesPredecessor } from "./support/lsp/experimental-router-tsx-prop-values-14166.ts";
+import { tsxPropValuesPredecessor } from "./support/lsp/experimental-router-tsx-prop-values.ts";
 import path from "node:path";
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");

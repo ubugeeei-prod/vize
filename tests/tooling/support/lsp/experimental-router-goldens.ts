@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { root } from "./paths.ts";
 import { legacyRouterMetadataPredecessor } from "./experimental-router-legacy-metadata.ts";
 import { lazyConstructorReturnPredecessor } from "./experimental-router-lazy-constructor-return.ts";
-import { tsxPropValuesPredecessor } from "./experimental-router-tsx-prop-values-14166.ts";
+import { tsxPropValuesPredecessor } from "./experimental-router-tsx-prop-values.ts";
 import { publicInstancePropsPredecessor } from "./experimental-router-public-instance-props.ts";
 import { assertCanonLeftoversGolden } from "./experimental-router-canon-leftovers.ts";
 import { constructorNoInferPredecessor } from "./experimental-router-constructor-noinfer.ts";
@@ -25,7 +25,7 @@ export function generatedGolden(
   const golden = expected.generated[kind];
   assert.match(
     golden.file,
-    /^(?:lf|crlf|explicit)\.(?:valid|invalid)(?:\.canon-leftovers|\.instance-input-keys|\.unowned-owned-keys|\.constructor-noinfer|\.shared-usage-gates|\.with-defaults-undefined|\.jsx-union-spread|\.jsx-required-keys|\.public-instance-props|\.lazy-constructor-return|\.tsx-prop-values-14166)?\.virtual\.ts\.txt$/u,
+    /^(?:lf|crlf|explicit)\.(?:valid|invalid)(?:\.canon-leftovers|\.instance-input-keys|\.unowned-owned-keys|\.constructor-noinfer|\.shared-usage-gates|\.with-defaults-undefined|\.jsx-union-spread|\.jsx-required-keys|\.public-instance-props|\.lazy-constructor-return|\.tsx-prop-values)?\.virtual\.ts\.txt$/u,
   );
   const goldenBytes = fs.readFileSync(path.join(custody, golden.file));
   assert.equal(createHash("sha256").update(goldenBytes).digest("hex"), golden.sha256);

@@ -8,7 +8,7 @@ import {
   applyTsxPropValues,
   tsxPropValuesExpectedPredecessor,
   tsxPropValuesPredecessor,
-} from "./support/lsp/experimental-router-tsx-prop-values-14166.ts";
+} from "./support/lsp/experimental-router-tsx-prop-values.ts";
 import { componentPropHelperEdits } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
 
 test("all six TSX helper successors retain their complete older router output", () => {
