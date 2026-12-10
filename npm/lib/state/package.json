@@ -1,6 +1,6 @@
 {
   "name": "@vizejs/lib-state",
-  "version": "0.474.0",
+  "version": "0.878.0",
   "description": "Isolated atom state and derived values for Vue",
   "license": "MIT",
   "repository": {
