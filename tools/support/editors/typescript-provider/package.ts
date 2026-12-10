@@ -7,6 +7,7 @@ import {
   assertPackageOutput,
   digest,
   pinnedReleaseCandidate,
+  providerSizeSummary,
   stageProvider,
   targets,
 } from "./artifacts.ts";
@@ -57,6 +58,20 @@ try {
     "inject",
     output,
   ]);
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) {
+    const image = receipt.files.find((file) => file.path === receipt.nodeFile);
+    assert(image, "Missing native image size in the producer receipt");
+    // Write before validation so the package size remains visible if it exceeds the budget.
+    try {
+      fs.appendFileSync(
+        summary,
+        providerSizeSummary(receipt.targetPlatform, image.bytes, fs.statSync(output).size),
+      );
+    } catch {
+      console.warn("Could not write the platform VSIX size summary");
+    }
+  }
   assertPlatformVsix(root, output, receipt, pinned);
   fs.writeFileSync(
     `${output}.receipt.json`,

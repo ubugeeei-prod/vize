@@ -18,6 +18,7 @@ import {
   nativeImageLimit,
   pinnedReleaseCandidate,
   providerFiles,
+  providerSizeSummary,
   regularBytes,
   stageProvider,
   targets,
@@ -62,6 +63,22 @@ void test("the packager and the shipped loader accept the same largest native im
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
   }
+});
+void test("platform size summary distinguishes raw provider and archive headroom", () => {
+  const summary = providerSizeSummary("win32-x64", 199_000_000, 51_000_000);
+  assert.equal(
+    summary,
+    [
+      "### Platform VSIX sizes (win32-x64)",
+      "",
+      "| Artifact | Bytes | Limit (bytes) | Remaining (bytes) |",
+      "| --- | ---: | ---: | ---: |",
+      "| Native add-on (uncompressed; loader limit) | 199000000 | 200000000 | 1000000 |",
+      "| Platform VSIX (compressed; package budget) | 51000000 | 50000000 | -1000000 |",
+      "",
+      "",
+    ].join("\n"),
+  );
 });
 void test("platform outputs survive the next prepublish and cannot enter another target archive", () => {
   assertPackageOutput(root, path.join(root, ".artifacts/vscode/vize-linux-x64.vsix"));

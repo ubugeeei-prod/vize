@@ -8,6 +8,7 @@ import {
   compareNames,
   digest,
   nativeImageLimit,
+  platformVsixLimit,
   providerFiles,
   providerPrefix,
   providerSchema,
@@ -40,7 +41,7 @@ export function assertPlatformVsix(
   const source = providerSource(head, pinnedSource);
   const version = readJson(path.join(root, "npm/typescript-plugin/package.json")).version;
   assert(
-    fs.statSync(vsix).size <= 50_000_000,
+    fs.statSync(vsix).size <= platformVsixLimit,
     "Platform VSIX exceeds 50MB (measured released add-ons compress to 24–28MB)",
   );
   const entries = execFileSync("unzip", ["-Z1", vsix], { encoding: "utf8" }).trim().split(/\r?\n/);
