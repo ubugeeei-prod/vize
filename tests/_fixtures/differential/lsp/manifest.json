@@ -4015,7 +4015,7 @@
       },
       "case": {
         "path": "instance-hover-lazy-return-14325/case.json",
-        "sha256": "73c8049f471303db27b888f9cfcaa5d219e8b55026746c39bf6a3edc5677b8f1"
+        "sha256": "e936f4ff5737c261aa705c7c29ced85fed51a6f1ad7a8e51b7d0791ace1f5cc4"
       },
       "requestCount": 2,
       "initializationOptions": {

@@ -1,0 +1,121 @@
+//! The names a component's generated types print under.
+//!
+//! TypeScript prints a type by the alias that declares it, so a diagnostic
+//! that reaches a component's instance or its component value names that
+//! alias. Both are named after the component as its user knows it, its file:
+//! `Child.vue` declares `ChildInstance` and `ChildComponent`, and a message
+//! reads "Property 'hide' does not exist on type 'ChildInstance'".
+//!
+//! A projection without a file keeps the historical spelling. A name the
+//! projection already spells anywhere, authored or generated, would shadow
+//! that binding, so the next candidate is taken instead.
+
+use vize_carton::{String, cstr};
+
+/// The instance alias spelling of a projection without a file.
+pub(crate) const UNNAMED_INSTANCE: &str = "$ComponentInstance";
+
+/// `Child.vue` → `Child`; `my-button.vue` → `MyButton`; `[id].vue` → `Id`.
+/// ASCII letters and digits only, so every result is a plain identifier; a
+/// stem with none reads as `Vue`, and one that starts with a digit gets
+/// `Vue` before it.
+pub(crate) fn component_base(stem: &str) -> String {
+    let mut base = String::with_capacity(stem.len() + 3);
+    let mut word_start = true;
+    for byte in stem.bytes() {
+        if byte.is_ascii_alphanumeric() {
+            if base.is_empty() && byte.is_ascii_digit() {
+                base.push_str("Vue");
+            }
+            base.push(char::from(if word_start {
+                byte.to_ascii_uppercase()
+            } else {
+                byte
+            }));
+            word_start = false;
+        } else {
+            word_start = true;
+        }
+    }
+    if base.is_empty() {
+        base.push_str("Vue");
+    }
+    base
+}
+
+/// The first of `{base}{suffix}`, `{base}Vue{suffix}` and then
+/// `{base}{suffix}_…` that `source` does not spell as a whole identifier.
+pub(crate) fn fresh_display_name(source: &str, base: &str, suffix: &str) -> String {
+    let mut name = cstr!("{base}{suffix}");
+    if !spells_identifier(source, &name) {
+        return name;
+    }
+    name = cstr!("{base}Vue{suffix}");
+    while spells_identifier(source, &name) {
+        name.push('_');
+    }
+    name
+}
+
+/// The instance alias for a projection of `stem`'s file.
+pub(crate) fn instance_name(source: &str, stem: Option<&str>) -> String {
+    match stem {
+        Some(stem) => fresh_display_name(source, &component_base(stem), "Instance"),
+        None => String::const_new(UNNAMED_INSTANCE),
+    }
+}
+
+/// `name` as a whole identifier. A projection is long, so the scan uses
+/// memchr's SIMD finder.
+pub(crate) fn spells_identifier(source: &str, name: &str) -> bool {
+    let bytes = source.as_bytes();
+    let boundary = |byte: &u8| !byte.is_ascii_alphanumeric() && !matches!(byte, b'_' | b'$');
+    memchr::memmem::find_iter(bytes, name.as_bytes()).any(|start| {
+        start
+            .checked_sub(1)
+            .and_then(|before| bytes.get(before))
+            .is_none_or(boundary)
+            && bytes.get(start + name.len()).is_none_or(boundary)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{component_base, fresh_display_name, instance_name};
+
+    #[test]
+    fn the_base_is_the_file_stem_in_pascal_case() {
+        for (stem, base) in [
+            ("Child", "Child"),
+            ("my-button", "MyButton"),
+            ("my_button", "MyButton"),
+            ("myButton", "MyButton"),
+            ("[id]", "Id"),
+            ("[...slug]", "Slug"),
+            ("index", "Index"),
+            ("404", "Vue404"),
+            ("日本語", "Vue"),
+            ("", "Vue"),
+        ] {
+            assert_eq!(component_base(stem), base, "{stem}");
+        }
+    }
+
+    #[test]
+    fn a_spelled_name_takes_the_next_candidate() {
+        assert_eq!(instance_name("type X = 1;", Some("Child")), "ChildInstance");
+        assert_eq!(
+            instance_name("const ChildInstance = 1;", Some("Child")),
+            "ChildVueInstance"
+        );
+        assert_eq!(
+            fresh_display_name("ChildInstance ChildVueInstance", "Child", "Instance"),
+            "ChildVueInstance_"
+        );
+        assert_eq!(
+            instance_name("type MyChildInstance = $ChildInstance;", Some("Child")),
+            "ChildInstance"
+        );
+        assert_eq!(instance_name("", None), "$ComponentInstance");
+    }
+}

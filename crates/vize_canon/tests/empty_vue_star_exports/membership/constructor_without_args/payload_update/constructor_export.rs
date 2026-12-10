@@ -44,11 +44,12 @@ pub(super) fn source_before(path: &str, current: String) -> String {
     previous
 }
 
-fn before_lazy_public_return(path: &str, mut current: String) -> String {
+fn before_lazy_public_return(path: &str, current: String) -> String {
     if path != SOURCE {
         return current;
     }
     let root = support::repository();
+    let mut current = super::component_display_source::before(&root, path, current);
     let raw =
         fs::read(root.join("tests/_fixtures/tooling/lazy-constructor-return-public-props.json"))
             .unwrap();

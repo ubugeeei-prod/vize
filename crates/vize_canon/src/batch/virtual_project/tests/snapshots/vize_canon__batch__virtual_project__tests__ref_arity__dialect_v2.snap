@@ -164,7 +164,7 @@ type $Vue2ComponentInstance = {
   $createElement: (...args: any[]) => any;
   _c: (...args: any[]) => any;
 };
-type $ComponentInstance = {
+type AppInstance = {
   $props: $ComponentProps<Props>;
   readonly __vizeRawProps?: Props;
   $emit: __EmitFn<Emits>;
@@ -188,9 +188,9 @@ type $Vue2ComponentConstructorStatics = {
 };
 type $ComponentConstructor = {
   new (...args: any[]): any;
-  new (...args: any[]): $ComponentInstance;
+  new (...args: any[]): AppInstance;
 } & $Vue2ComponentConstructorStatics;
-type $VueComponentOptions = {
+type AppComponent = $ComponentConstructor & {
   [key: string]: any;
   name?: string;
   __name?: string;
@@ -215,5 +215,5 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: AppComponent;
 export default __vize_component__;

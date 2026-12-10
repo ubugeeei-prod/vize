@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPinnedArtifact, sha256 } from "./harness.mjs";
+import { beforeComponentDisplayNames } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
 import type { Artifact, Diagnostic, TypecheckerCase } from "./typechecker.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -61,10 +62,21 @@ export function selectFixHistoryAuthorities(
   assert.equal(record.sourceIssue, 14325);
   assert.equal(record.qualificationCredit, false);
   assert.equal(record.cases.length, 7);
-  readPinnedArtifact(authorityRoot, {
-    path: "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
-    sha256: record.sourceProducerSha256,
-  });
+  // The producer has since been renamed by the component display-name edit;
+  // the record authenticates its exact predecessor.
+  const producer = "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
+  assert.equal(
+    sha256(
+      Buffer.from(
+        beforeComponentDisplayNames(
+          producer,
+          fs.readFileSync(path.join(authorityRoot, producer), "utf8"),
+        ),
+      ),
+    ),
+    record.sourceProducerSha256,
+    `immutable artifact SHA256 mismatch: ${producer}`,
+  );
   // #14472 already owns the complete h() successor. Keep that qualified
   // authority, and verify it agrees with the existing lazy-return history.
   const hPropsPack = "component-render-h-props-9855";

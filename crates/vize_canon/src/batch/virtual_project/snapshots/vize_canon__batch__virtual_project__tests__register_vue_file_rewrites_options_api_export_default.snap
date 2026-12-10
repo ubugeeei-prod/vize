@@ -71,19 +71,19 @@ type $Slots = {};
 export type { $Slots as Slots };
 
 // ========== Default Export ==========
-type $ComponentInstance = Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & {
+type OptionsApiInstance = Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
 } & Readonly<Props> & $ComponentPublicBase;
-type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => NoInfer<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
+type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => NoInfer<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? OptionsApiInstance : NoInfer<$ComponentInstanceFor<OptionsApiInstance, {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
 }, Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & Readonly<Props> & $ComponentPublicBase, Props, {}, $AuthoredProps, $JsxProps, $JsxSource>>>;
-type $VueComponentOptions = {
+type OptionsApiComponent = $AuthoredComponent extends infer A extends object ? { readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions: true; readonly __vizeRawProps?: Props; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<$NativeElement<"div">>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Partial<$NativeElement<"div">>, Props, {}>; } & A & $ComponentConstructor & {
   [key: string]: any;
   name?: string;
   __name?: string;
@@ -107,6 +107,6 @@ type $VueComponentOptions = {
   __multiRoot?: boolean;
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
-};
-declare const __vize_component__: $AuthoredComponent extends infer A extends object ? { readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions: true; readonly __vizeRawProps?: Props; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<$NativeElement<"div">>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Partial<$NativeElement<"div">>, Props, {}>; } & A & $ComponentConstructor & $VueComponentOptions : $AuthoredComponent;
+} : $AuthoredComponent;
+declare const __vize_component__: OptionsApiComponent;
 export default __vize_component__;

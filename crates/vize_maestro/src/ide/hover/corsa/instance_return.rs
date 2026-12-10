@@ -13,14 +13,13 @@ pub(in crate::ide::hover) fn present(
         return;
     };
     if content.kind != "markdown"
-        || !content.value.contains("NoInfer<$ComponentInstance>")
+        || !content.value.contains(WRAPPER_OPEN)
         || authored.contains("NoInfer")
-        || authored.contains("$ComponentInstance")
         || !generated()
     {
         return;
     }
-    if let Some(value) = signature(&content.value) {
+    if let Some(value) = signature(&content.value, authored) {
         content.value = value;
     }
 }
@@ -34,9 +33,35 @@ pub(in crate::ide::hover) fn has_generated_return(code: &str) -> bool {
     })
 }
 
-fn signature(value: &str) -> Option<String> {
+const WRAPPER_OPEN: &str = "NoInfer<";
+
+/// The generated instance alias `NoInfer<…>` wraps at `tail`, with the
+/// wrapper's length: the projection names it after the component's file
+/// (`ChildInstance`, `ChildVueInstance_`), or `$ComponentInstance` without
+/// one. The caller has already proved the constructor return generated; an
+/// authored `$ComponentInstance` stays wrapped. A file-named alias may share
+/// its spelling with an authored `type ChildInstance = InstanceType<…>`,
+/// which names the same instance.
+fn generated_instance<'a>(tail: &'a [u8], authored: &str) -> Option<(&'a str, usize)> {
+    let inner = tail.strip_prefix(WRAPPER_OPEN.as_bytes())?;
+    let length = inner
+        .iter()
+        .position(|byte| !(byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$')))?;
+    let (name, rest) = inner.split_at(length);
+    if rest.first() != Some(&b'>') {
+        return None;
+    }
+    let name = core::str::from_utf8(name).ok()?;
+    let generated = name == "$ComponentInstance"
+        || (name.starts_with(|first: char| first.is_ascii_uppercase())
+            && !name.contains('$')
+            && name.trim_end_matches('_').ends_with("Instance"));
+    let authored_generated_spelling = name == "$ComponentInstance" && authored.contains(name);
+    (generated && !authored_generated_spelling).then_some((name, WRAPPER_OPEN.len() + length + 1))
+}
+
+fn signature(value: &str, authored: &str) -> Option<String> {
     const FENCE: &str = "```typescript\n";
-    const WRAPPER: &str = "NoInfer<$ComponentInstance>";
     let (code, documentation) = value.strip_prefix(FENCE)?.split_once("\n```")?;
     let bytes = code.as_bytes();
     let mut ranges = Vec::new();
@@ -71,16 +96,16 @@ fn signature(value: &str) -> Option<String> {
         } else if bytes.get(offset..offset + 2) == Some(b"/*") {
             comment = Some(true);
             offset += 1;
-        } else if bytes
+        } else if let Some((name, length)) = bytes
             .get(offset..)
-            .is_some_and(|tail| tail.starts_with(WRAPPER.as_bytes()))
+            .and_then(|tail| generated_instance(tail, authored))
             && offset
                 .checked_sub(1)
                 .and_then(|index| bytes.get(index))
                 .is_none_or(|byte| !is_identifier_or_member(*byte))
         {
-            ranges.push(offset..offset + WRAPPER.len());
-            offset += WRAPPER.len() - 1;
+            ranges.push((offset..offset + length, name));
+            offset += length - 1;
         }
         offset += 1;
     }
@@ -90,9 +115,9 @@ fn signature(value: &str) -> Option<String> {
     let mut result = String::with_capacity(value.len());
     result.push_str(FENCE);
     let mut start = 0;
-    for range in ranges {
+    for (range, name) in ranges {
         result.push_str(code.get(start..range.start)?);
-        result.push_str("$ComponentInstance");
+        result.push_str(name);
         start = range.end;
     }
     result.push_str(code.get(start..)?);
@@ -138,6 +163,39 @@ mod tests {
         assert_eq!(
             value(result),
             "```typescript\nconst 雪: Readonly<ShallowRef<$ComponentInstance | null>>\n```\n\nKeep NoInfer<$ComponentInstance> in documentation."
+        );
+    }
+
+    #[test]
+    fn a_file_named_instance_loses_its_barrier_too() {
+        let raw =
+            "```typescript\nconst child: Readonly<ShallowRef<NoInfer<ChildInstance> | null>>\n```";
+        let mut result = hover(raw);
+        present(&mut result, "const child = useTemplateRef('child')", || {
+            true
+        });
+        assert_eq!(
+            value(result),
+            "```typescript\nconst child: Readonly<ShallowRef<ChildInstance | null>>\n```"
+        );
+        for raw in [
+            "```typescript\nconst value: NoInfer<Child>\n```",
+            "```typescript\nconst value: NoInfer<childInstance>\n```",
+            "```typescript\nconst value: NoInfer<ChildInstance<T>>\n```",
+        ] {
+            let mut result = hover(raw);
+            present(&mut result, "const value = 1", || true);
+            assert_eq!(value(result), raw);
+        }
+        let mut result = hover("```typescript\nconst value: NoInfer<ChildInstance>\n```");
+        present(
+            &mut result,
+            "type ChildInstance = InstanceType<typeof Child>",
+            || true,
+        );
+        assert_eq!(
+            value(result),
+            "```typescript\nconst value: ChildInstance\n```"
         );
     }
 

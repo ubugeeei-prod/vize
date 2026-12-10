@@ -183,7 +183,7 @@ fn style_binding_navigation_keeps_canon_project_types() {
         let project = Project::open(tsgo).await;
         let expected = [
             "```typescript\nconst count: number\n```",
-            "```typescript\nconst child: $ComponentInstance | null\n```",
+            "```typescript\nconst child: ChildInstance | null\n```",
             "```typescript\n(property) focus: () => void | undefined\n```",
         ];
         assert_eq!(project.hovers().await, expected, "before navigation");

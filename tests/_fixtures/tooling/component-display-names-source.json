@@ -1,0 +1,157 @@
+{
+  "schema": "vize.componentDisplayNamesSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+      "before": {
+        "bytes": 13512,
+        "sha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d"
+      },
+      "after": {
+        "bytes": 13952,
+        "sha256": "ea054b11042ee5fff5cd2e930254213d85d811b23cb715573fcc4d756a74e7d6"
+      },
+      "hunks": [
+        {
+          "before": "    pub(super) named_component_export: bool,\n",
+          "after": "    /// The projection's file names the instance; the Content Mapper also\n    /// names the component export.\n    pub(super) generation: crate::virtual_ts::types::VirtualTsGenerationOptions<'a>,\n"
+        },
+        {
+          "before": "    if aliases.has_authored_default && legacy_component {\n",
+          "after": "    // Diagnostics print the instance by this alias.\n    let instance = crate::virtual_ts::generated_names::display::instance_name(\n        ts.as_str(),\n        aliases.generation.self_component_name,\n    );\n    if aliases.has_authored_default && legacy_component {\n"
+        },
+        {
+          "before": "        append!(*ts, \"type $ComponentInstance = {authored_instance} & \");\n",
+          "after": "        append!(*ts, \"type {instance} = {authored_instance} & \");\n"
+        },
+        {
+          "before": "            \"type $ComponentInstance = {omit}<{authored_instance}, '$props' | '$emit' | '$slots'> & \"\n",
+          "after": "            \"type {instance} = {omit}<{authored_instance}, '$props' | '$emit' | '$slots'> & \"\n"
+        },
+        {
+          "before": "        ts.push_str(\"type $ComponentInstance = \");\n",
+          "after": "        append!(*ts, \"type {instance} = \");\n"
+        },
+        {
+          "before": "        ts.push_str(\n            \"type $ComponentConstructor = {\\n  new (...args: any[]): any;\\n  new (...args: any[]): $ComponentInstance;\\n} & $Vue2ComponentConstructorStatics;\\n\",\n",
+          "after": "        append!(\n            *ts,\n            \"type $ComponentConstructor = {{\\n  new (...args: any[]): any;\\n  new (...args: any[]): {instance};\\n}} & $Vue2ComponentConstructorStatics;\\n\",\n"
+        },
+        {
+          "before": "        let public_instance = if aliases.named_component_export {\n            \" & ({ [key: string]: $ComponentInstance } & { input: unknown })[unknown extends $AuthoredProps ? unknown extends $JsxProps ? string : 'input' : 'input']\"\n",
+          "after": "        let named_component_export = aliases.generation.component_name.is_some();\n        let public_instance = if named_component_export {\n            cstr!(\n                \" & ({{ [key: string]: {instance} }} & {{ input: unknown }})[unknown extends $AuthoredProps ? unknown extends $JsxProps ? string : 'input' : 'input']\"\n            )\n"
+        },
+        {
+          "before": "            \"\"\n",
+          "after": "            String::default()\n"
+        },
+        {
+          "before": "            && !aliases.named_component_export\n",
+          "after": "            && !named_component_export\n"
+        },
+        {
+          "before": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => {no_infer}<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance}>;\\n\"\n",
+          "after": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => {no_infer}<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? {instance} : {no_infer}<$ComponentInstanceFor<{instance}, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance}>;\\n\"\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+      "before": {
+        "bytes": 19076,
+        "sha256": "e57552b148b3d82e124c5b9e93cd145c76dd535623a2a927226118dc40f647ae"
+      },
+      "after": {
+        "bytes": 20408,
+        "sha256": "1af885d1f0b71e6fa573ae9426cbdc2d01ca6e4dad89a9253be56a31cfc27ee2"
+      },
+      "hunks": [
+        {
+          "before": "};\n\";\n",
+          "after": "}\";\n"
+        },
+        {
+          "before": "/// Emit the `$VueComponentOptions` alias the default export references.\n",
+          "after": "/// The alias an unnamed default export reaches its options through.\nconst VUE_COMPONENT_OPTIONS: &str = \"$VueComponentOptions\";\n\n/// Emit the options object type the default export is intersected with.\n"
+        },
+        {
+          "before": "    ts.push_str(\"type $VueComponentOptions = {\\n\");\n",
+          "after": "    ts.push_str(\"{\\n\");\n"
+        },
+        {
+          "before": "    emit_vue_component_options_type(ts, generic_component_params.is_some(), static_raw_props_ref);\n",
+          "after": "    // A checked component prints by its own name, so its options join it\n    // inline instead of through one more module alias.\n    let inline_options = matches!(export, named::DefaultExport::Checked(_))\n        && generic_component_params\n            .as_ref()\n            .is_none_or(|contract| !contract.public_type.contains(VUE_COMPONENT_OPTIONS));\n    let mut options = crate::virtual_ts::TextBuf::default();\n    emit_vue_component_options_type(\n        &mut options,\n        generic_component_params.is_some(),\n        static_raw_props_ref,\n    );\n    if !inline_options {\n        append!(*ts, \"type {VUE_COMPONENT_OPTIONS} = {options};\\n\");\n    }\n    let options = if inline_options {\n        options.as_str()\n    } else {\n        VUE_COMPONENT_OPTIONS\n    };\n"
+        },
+        {
+          "before": "        (named::DefaultExport::Type(name), _) => append!(*ts, \"type {name} = \"),\n",
+          "after": "        (named::DefaultExport::Type(name) | named::DefaultExport::Checked(name), _) => {\n            append!(*ts, \"type {name} = \");\n        }\n"
+        },
+        {
+          "before": "            \"{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$ComponentConstructor & $VueComponentOptions\",\n",
+          "after": "            \"{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$ComponentConstructor & {options}\",\n"
+        },
+        {
+          "before": "            \"{{ {component_contract_fields} }} & {authored_component}$ComponentConstructor & $VueComponentOptions\",\n",
+          "after": "            \"{{ {component_contract_fields} }} & {authored_component}$ComponentConstructor & {options}\",\n"
+        },
+        {
+          "before": "        append!(\n            *ts,\n            \"{authored_component}$ComponentConstructor & $VueComponentOptions\",\n        );\n",
+          "after": "        append!(*ts, \"{authored_component}$ComponentConstructor & {options}\",);\n"
+        },
+        {
+          "before": "    } else if let named::DefaultExport::Type(name) = export {\n",
+          "after": "    } else if let named::DefaultExport::Type(name) | named::DefaultExport::Checked(name) = export {\n"
+        },
+        {
+          "before": "/// The public names of a Content Mapper component, from its file: the\n/// exported value and its type. `export default` carries every meaning of\n/// the value's name, so the type takes its own.\n",
+          "after": "/// The public names of a component, from its file: its type and, for the\n/// Content Mapper, the exported value. `export default` carries every\n/// meaning of the value's name, so the type takes its own. Diagnostics print\n/// the component value by its type name instead of its generated members.\n"
+        },
+        {
+          "before": "    pub(super) value: String,\n",
+          "after": "    pub(super) value: Option<String>,\n"
+        },
+        {
+          "before": "    let component_name = generation.component_name?;\n",
+          "after": "    let Some(component_name) = generation.component_name else {\n        // A checking projection exports no named value; only its type is named.\n        let stem = generation.self_component_name?;\n        use crate::virtual_ts::generated_names::display;\n        return Some(ComponentNames {\n            value: None,\n            type_name: display::fresh_display_name(ts, &display::component_base(stem), \"Component\"),\n        });\n    };\n"
+        },
+        {
+          "before": "        value: public_name(\n",
+          "after": "        value: Some(public_name(\n"
+        },
+        {
+          "before": "        ),\n",
+          "after": "        )),\n"
+        },
+        {
+          "before": "    let Some(ComponentNames { value, .. }) = names else {\n",
+          "after": "    let Some(ComponentNames {\n        value: Some(value), ..\n    }) = names\n    else {\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_export/named.rs",
+      "before": {
+        "bytes": 3742,
+        "sha256": "a68e66400dccc3bbb0320c2600c3d202b36944779ab2eaa9779671ffc7b88e9d"
+      },
+      "after": {
+        "bytes": 3966,
+        "sha256": "6b62eaaa1cbb1805bf343b603dec30d4bf9a19b3de8361699fa3f173c197e01d"
+      },
+      "hunks": [
+        {
+          "before": "    /// Declarations will be emitted: name the component so a declaration\n",
+          "after": "    /// A checked component's type, named after its file, prints as the\n    /// component; its options join it inline.\n    Checked(&'a str),\n    /// Declarations will be emitted: name the component so a declaration\n"
+        },
+        {
+          "before": "            Some(names) => Self::Type(names.type_name()),\n            None if checks.component_declaration_names => Self::Declaration,\n",
+          "after": "            Some(names) if names.value.is_some() => Self::Type(names.type_name()),\n            _ if checks.component_declaration_names => Self::Declaration,\n            Some(names) => Self::Checked(names.type_name()),\n"
+        }
+      ]
+    }
+  ]
+}

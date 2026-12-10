@@ -1,0 +1,12 @@
+<script setup lang="ts">
+defineProps<{ title: string }>()
+defineSlots<{ default(props: { open: boolean }): any }>()
+defineExpose({ open: () => {} })
+</script>
+
+<template>
+  <section>
+    <h1>{{ title }}</h1>
+    <slot :open="true" />
+  </section>
+</template>

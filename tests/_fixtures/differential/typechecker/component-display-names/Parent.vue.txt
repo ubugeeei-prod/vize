@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import MyDialog from './MyDialog.vue'
+import Panel from './Panel.vue'
+
+const dialog = useTemplateRef('dialog')
+const panel = useTemplateRef('panel')
+
+function close() {
+  dialog.value?.close()
+  panel.value?.collapse()
+}
+</script>
+
+<template>
+  <MyDialog ref="dialog" title="Settings" @click="close" />
+  <Panel ref="panel" />
+</template>

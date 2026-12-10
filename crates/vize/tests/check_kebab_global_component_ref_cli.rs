@@ -103,11 +103,11 @@ fn check_types_kebab_global_component_refs_as_the_component() {
     assert_eq!(
         check_rows(&project_root, &corsa_path),
         vec![
-            "src/forms.vue error:7:20 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.".to_owned(),
+            "src/forms.vue error:7:20 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<ChildInstance>'.".to_owned(),
             "src/forms.vue error:8:16 [TS2339] Property 'focus' does not exist on type 'Element'.".to_owned(),
-            "src/options.vue error:10:55 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'. (source: <button @click=\"$refs.pascal?.focus(); $refs.kebab?.__vizeMissing\" />; binding: @click)".to_owned(),
-            "src/parent.vue error:8:14 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.".to_owned(),
-            "src/pug.vue error:6:14 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.".to_owned(),
+            "src/options.vue error:10:55 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<ChildInstance>'. (source: <button @click=\"$refs.pascal?.focus(); $refs.kebab?.__vizeMissing\" />; binding: @click)".to_owned(),
+            "src/parent.vue error:8:14 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<ChildInstance>'.".to_owned(),
+            "src/pug.vue error:6:14 [TS2339] Property '__vizeMissing' does not exist on type 'NoInfer<ChildInstance>'.".to_owned(),
         ]
     );
 

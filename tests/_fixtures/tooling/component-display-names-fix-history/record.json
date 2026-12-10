@@ -1,0 +1,192 @@
+{
+  "schema": "vize.componentDisplayNamesFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "component-option-statics-1615",
+      "case": "storybook-like-meta-component",
+      "frozenPackSha256": "f1130a65910f8e140c0f246197243c01a898784ff2000e0420d2f0d189b0a523",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...' does not satisfy the constraint 'ConcreteComponent<{}, any, any, ComputedOptions, MethodOptions, {}, any>'.\nType '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...' is not assignable to type 'FunctionalComponent<{}, {}, any, {}>'.\nType '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...' provides no match for the signature '(props: {}, ctx: Omit<{ attrs: Attrs; slots: Readonly<InternalSlots>; emit: (event: string, ...args: any[]) => void; expose: <Exposed extends Record<string, any> = Record<string, any>>(exposed?: Exposed | undefined) => void; }, \"expose\">): any'.",
+          "after": "Type 'AppComponent' does not satisfy the constraint 'ConcreteComponent<{}, any, any, ComputedOptions, MethodOptions, {}, any>'.\nType 'AppComponent' is not assignable to type 'FunctionalComponent<{}, {}, any, {}>'.\nType 'AppComponent' provides no match for the signature '(props: {}, ctx: Omit<{ attrs: Attrs; slots: Readonly<InternalSlots>; emit: (event: string, ...args: any[]) => void; expose: <Exposed extends Record<string, any> = Record<string, any>>(exposed?: Exposed | undefined) => void; }, \"expose\">): any'."
+        }
+      ]
+    },
+    {
+      "pack": "component-option-statics-1615",
+      "case": "storybook-like-meta-wrong-component",
+      "frozenPackSha256": "f1130a65910f8e140c0f246197243c01a898784ff2000e0420d2f0d189b0a523",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type 'string' is not assignable to type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...'.\nType 'string' is not assignable to type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; }'.",
+          "after": "Type 'string' is not assignable to type 'AppComponent'.\nType 'string' is not assignable to type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; }'."
+        },
+        {
+          "index": 1,
+          "before": "Type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...' does not satisfy the constraint 'ConcreteComponent<{}, any, any, ComputedOptions, MethodOptions, {}, any>'.\nType '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...' is not assignable to type 'FunctionalComponent<{}, {}, any, {}>'.\nType '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } ...' provides no match for the signature '(props: {}, ctx: Omit<{ attrs: Attrs; slots: Readonly<InternalSlots>; emit: (event: string, ...args: any[]) => void; expose: <Exposed extends Record<string, any> = Record<string, any>>(exposed?: Exposed | undefined) => void; }, \"expose\">): any'.",
+          "after": "Type 'AppComponent' does not satisfy the constraint 'ConcreteComponent<{}, any, any, ComputedOptions, MethodOptions, {}, any>'.\nType 'AppComponent' is not assignable to type 'FunctionalComponent<{}, {}, any, {}>'.\nType 'AppComponent' provides no match for the signature '(props: {}, ctx: Omit<{ attrs: Attrs; slots: Readonly<InternalSlots>; emit: (event: string, ...args: any[]) => void; expose: <Exposed extends Record<string, any> = Record<string, any>>(exposed?: Exposed | undefined) => void; }, \"expose\">): any'."
+        }
+      ]
+    },
+    {
+      "pack": "component-render-h-props-9855",
+      "case": "missing-and-wrong-props",
+      "frozenPackSha256": "9e5bb91fd64abba40ee30ad3555af02d3b06c521f5ae09eee780f67f0caa4819",
+      "changes": [
+        {
+          "index": 0,
+          "before": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<$ComponentInstance>'.\nType '{}' is not assignable to type '$ComponentInstance'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<CounterInstance>'.\nType '{}' is not assignable to type 'CounterInstance'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ]
+    },
+    {
+      "pack": "component-template-ref-expose-4489",
+      "case": "unexposed-member-through-use-template-ref",
+      "frozenPackSha256": "c07d0552183b843a124c8e9369b2767b8bd73fdce3a17d6389d03cde2d1a0cc1",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'hide' does not exist on type 'NoInfer<$ComponentInstance>'.",
+          "after": "Property 'hide' does not exist on type 'NoInfer<ChildInstance>'."
+        }
+      ]
+    },
+    {
+      "pack": "exposed-component-instance-1144",
+      "case": "non-exposed-member",
+      "frozenPackSha256": "1bf31b5bcc6b3a4a067b6294192dd477b7b640f49bbbc89b487f447fee9944e2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'show' does not exist on type 'NoInfer<$ComponentInstance>'.",
+          "after": "Property 'show' does not exist on type 'NoInfer<ChildInstance>'."
+        }
+      ]
+    },
+    {
+      "pack": "imported-component-ref-expose-4250",
+      "case": "absent-and-private-members-and-prop-controls",
+      "frozenPackSha256": "e93dde95aa3509e2d55cb39527e35648e1f0ecd1704f91c6f5db7644705136e9",
+      "changes": [
+        {
+          "index": 3,
+          "before": "Property 'secret' does not exist on type '$ComponentInstance'.",
+          "after": "Property 'secret' does not exist on type 'MkModalWindowInstance'."
+        },
+        {
+          "index": 4,
+          "before": "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          "after": "Property 'absentMember' does not exist on type 'MkModalWindowInstance'."
+        },
+        {
+          "index": 5,
+          "before": "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          "after": "Property 'absentMember' does not exist on type 'TypedExposeInstance'."
+        },
+        {
+          "index": 6,
+          "before": "Property 'absentMember' does not exist on type 'NoInfer<$ComponentInstance>'.",
+          "after": "Property 'absentMember' does not exist on type 'NoInfer<MkModalWindowInstance>'."
+        }
+      ]
+    },
+    {
+      "pack": "normalized-public-instance-refs-4111",
+      "case": "template-ref-historical-generic-instance-consumer",
+      "frozenPackSha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type 'GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType 'GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "pack": "public-instance-contract-alignment-6027",
+      "case": "public-instance-exact-emit-and-constraint-controls",
+      "frozenPackSha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '$ComponentInstance' does not satisfy the constraint 'ComponentPublicInstance'.\nType '$ComponentInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\nTypes of property '$slots' are incompatible.\nType '$Slots' is not assignable to type 'Readonly<InternalSlots>'.\nProperty 'default' is incompatible with index signature.\nType '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\nType 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'.",
+          "after": "Type 'PublicInstance' does not satisfy the constraint 'ComponentPublicInstance'.\nType 'PublicInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\nTypes of property '$slots' are incompatible.\nType '$Slots' is not assignable to type 'Readonly<InternalSlots>'.\nProperty 'default' is incompatible with index signature.\nType '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\nType 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'."
+        },
+        {
+          "index": 1,
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type 'GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType 'GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "pack": "public-instance-contract-alignment-6027",
+      "case": "public-instance-satisfies-component-public-instance",
+      "frozenPackSha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '$ComponentInstance' does not satisfy the constraint 'ComponentPublicInstance'.\nType '$ComponentInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\nTypes of property '$slots' are incompatible.\nType '$Slots' is not assignable to type 'Readonly<InternalSlots>'.\nProperty 'default' is incompatible with index signature.\nType '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\nType 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'.",
+          "after": "Type 'PublicInstance' does not satisfy the constraint 'ComponentPublicInstance'.\nType 'PublicInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\nTypes of property '$slots' are incompatible.\nType '$Slots' is not assignable to type 'Readonly<InternalSlots>'.\nProperty 'default' is incompatible with index signature.\nType '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\nType 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'."
+        },
+        {
+          "index": 1,
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type 'GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType 'GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "pack": "recent-type-canon-regressions-2495",
+      "case": "generic-sfc-value-rejects-extra-type-argument",
+      "frozenPackSha256": "588a1a606bacd0cc3fd565fc017315f4ac608a331fef70c821c408ff1f24866c",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ __vizeCheck: <T = string>(props: { modelValue?: T | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 7 more ...; readonly __vizeFallthroughProps?: Partial<...> | undefined; } & $GenericComponent' has no signatures for which the type argument list is applicable.",
+          "after": "Type 'ChildComponent' has no signatures for which the type argument list is applicable."
+        }
+      ]
+    },
+    {
+      "pack": "recent-type-regressions-2651",
+      "case": "issue-2650-exposed-instance-missing-member",
+      "frozenPackSha256": "6cbf4872769ea028a76de54382315e57c82dc8dc224e3955cebc206e0a11f482",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'syncModelValu' does not exist on type 'NoInfer<$ComponentInstance>'. Did you mean 'syncModelValue'?",
+          "after": "Property 'syncModelValu' does not exist on type 'NoInfer<BaseInstance>'. Did you mean 'syncModelValue'?"
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-on-sfc",
+      "frozenPackSha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<$ComponentInstance> | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<ChildInstance> | null'.\nType 'Element' is not assignable to type 'ChildInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-wrong-label-type",
+      "frozenPackSha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<$ComponentInstance> | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<ChildInstance> | null'.\nType 'Element' is not assignable to type 'ChildInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ]
+    }
+  ]
+}

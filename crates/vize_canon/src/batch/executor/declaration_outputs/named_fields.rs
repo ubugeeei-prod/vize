@@ -1,4 +1,5 @@
-//! Strip owned metadata through the exact generated equality-guard reference.
+//! Strip owned metadata through the exact generated equality-guard reference,
+//! or through the component type a checked default export is named by.
 
 use std::ops::Range;
 
@@ -31,8 +32,15 @@ pub(super) fn internal_field_ranges(program: &Program<'_>) -> Vec<Range<usize>> 
         let Some(annotation) = &declarator.type_annotation else {
             continue;
         };
-        let Some(name) = original_name(&annotation.type_annotation) else {
-            continue;
+        // A checked component's type is named after its file
+        // (`declare const __vize_component__: AppComponent;`); its metadata
+        // literal is the same one an anonymous export carries.
+        let (name, named_type) = match original_name(&annotation.type_annotation) {
+            Some(name) => (name, false),
+            None => match reference_name(&annotation.type_annotation) {
+                Some(name) => (name, true),
+                None => continue,
+            },
         };
         let literal = program.body.iter().find_map(|statement| {
             let Statement::TSTypeAliasDeclaration(alias) = statement else {
@@ -52,17 +60,19 @@ pub(super) fn internal_field_ranges(program: &Program<'_>) -> Vec<Range<usize>> 
             let PropertyKey::StaticIdentifier(key) = &property.key else {
                 continue;
             };
-            if property.readonly
-                && !property.computed
+            let owned = matches!(
+                key.name.as_str(),
+                "__vizeComponentMarker"
+                    | "__vizeNativeFallthroughRoot"
+                    | "__vizeFallthroughSource"
+                    | "__vizeHasFallthroughProps"
+                    | "__vizeFallthroughProps"
+            ) || named_type
                 && matches!(
                     key.name.as_str(),
-                    "__vizeComponentMarker"
-                        | "__vizeNativeFallthroughRoot"
-                        | "__vizeFallthroughSource"
-                        | "__vizeHasFallthroughProps"
-                        | "__vizeFallthroughProps"
-                )
-            {
+                    "__vizeAuthoredOptions" | "__vizeNormalScriptEmits"
+                );
+            if property.readonly && !property.computed && owned {
                 ranges.push(property.span.start as usize..property.span.end as usize);
             }
         }

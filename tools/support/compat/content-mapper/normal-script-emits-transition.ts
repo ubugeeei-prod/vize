@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 const raw = readFileSync(
   new URL("../../../../tests/_fixtures/tooling/normal-script-emits-14651.json", import.meta.url),
 );
@@ -24,6 +25,7 @@ assert.deepEqual(normalScriptEmitsRecord.credit, {
   performance: false,
 });
 export function beforeNormalScriptEmits(path: string, current: string): string {
+  current = beforeComponentDisplayNames(path, current);
   const entry = normalScriptEmitsRecord.files.find((row) => row.path === path);
   if (!entry || sha(current) !== entry.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), entry.after.bytes);

@@ -96,6 +96,7 @@ fn project(source: &str) -> (GeneratedVueFile, GeneratedVueFile, serde_json::Val
             split_script_setup_offsets: analysis.split_script_setup_offsets(&descriptor),
             script_syntax_boundaries: &retained.boundaries,
             generic_parameters: generic_parameters.as_ref().filter(|_| analyzed_setup),
+            self_component_name: path.file_stem().and_then(|stem| stem.to_str()),
             ..Default::default()
         },
     );

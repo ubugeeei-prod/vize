@@ -41,7 +41,7 @@ fn a_direct_vue_constructor_keeps_its_public_instance_hover() {
             project.request_file_with("textDocument/hover", &uri, source, needle, json!({}));
         assert_eq!(
             result["contents"]["value"],
-            "```typescript\nconst instance: $ComponentInstance\n```"
+            "```typescript\nconst instance: ChildInstance\n```"
         );
     }
     project.shutdown();

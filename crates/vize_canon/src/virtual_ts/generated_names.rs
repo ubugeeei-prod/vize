@@ -28,6 +28,7 @@ use vize_l0::ts_emit::{EmitHole, EmitLen, TsBuf};
 use super::generic_parameters::GenericParameters;
 use vize_croquis::Croquis;
 
+pub(crate) mod display;
 mod emits_contract;
 pub(crate) use emits_contract::ModuleEmits;
 
