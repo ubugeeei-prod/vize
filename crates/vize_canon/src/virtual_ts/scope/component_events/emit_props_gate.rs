@@ -56,7 +56,8 @@ const CLOSED_EMIT_ALIASES: &str = "type __vize_emit_closed<C, A = C> = [C] exten
 pub(crate) fn emit_gate_aliases(
     ts: &mut crate::virtual_ts::TextBuf,
     summary: &Croquis,
-    (generic_component, legacy_vue2): (bool, bool),
+    generic_component: bool,
+    legacy_vue2: bool,
     hoist_shared_preamble: bool,
     strict_models: bool,
 ) {

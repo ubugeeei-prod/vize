@@ -82,7 +82,8 @@ impl EmitsInfo {
         crate::virtual_ts::scope::emit_gate_aliases(
             ts,
             summary,
-            (self.generic_component, legacy_vue2),
+            self.generic_component,
+            legacy_vue2,
             hoist_shared_preamble,
             strict_models,
         );
