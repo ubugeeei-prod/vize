@@ -5,10 +5,10 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use crate::rules::vue_next_tick::{parent, vue_imports};
+use crate::rules::vue_next_tick::{parent, vue_import_bindings, vue_imports};
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, CallExpression, Expression, IdentifierReference},
+    ast::{BindingIdentifier, BindingPattern, CallExpression, Expression, IdentifierReference},
 };
 use oxc_semantic::Semantic;
 use oxc_span::Span;
@@ -36,13 +36,11 @@ impl Rule for NextTickStyle {
         // block are kept by name for the references a block leaves unresolved.
         let mut imported = ImportedNames::default();
         collect_script_programs(ctx, |program, _, _| {
-            let built = BlockSemantic::of(ctx.script_semantic_of(program), program, true);
-            let scoping = built.semantic.scoping();
-            let (named, namespaces) = vue_imports(program);
-            let names = |symbols: Vec<SymbolId>| {
-                symbols
+            let (named, namespaces) = vue_import_bindings(program);
+            let names = |bindings: Vec<&BindingIdentifier<'_>>| {
+                bindings
                     .into_iter()
-                    .map(|symbol| CompactString::from(scoping.symbol_name(symbol)))
+                    .map(|binding| CompactString::from(binding.name.as_str()))
                     .collect::<Vec<_>>()
             };
             imported.named.extend(names(named));
