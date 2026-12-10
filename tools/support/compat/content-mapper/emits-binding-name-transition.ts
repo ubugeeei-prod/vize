@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 export const emitsBindingNameRecord = "tests/_fixtures/tooling/emits-binding-name.json";
-const recordSha256 = "95c532be41e1cec5e4900a3e7bc0b2d30a8d6c676e5a5fe40d084b55fa2e420c";
+const recordSha256 = "624e358e3bc656521f13a4d19a4d3b0367588e27c5a734a81f84c74633e1876e";
 
 type Identity = { bytes: number; sha256: string };
 interface Transition {

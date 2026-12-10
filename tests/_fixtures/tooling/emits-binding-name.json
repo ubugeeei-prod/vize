@@ -13,10 +13,18 @@
         "sha256": "df5d93bdbd6261b6ce720c2295fca6d03031183a62111ee0660c77cd2da3ffc3"
       },
       "after": {
-        "bytes": 15290,
-        "sha256": "8bcdb5c47f8875f2611f98a8a37e0af6c0e9ca17c3b6128f9c5d6e2e59b4fd82"
+        "bytes": 15342,
+        "sha256": "e4e3bc5de064a5b32167e47893d3c60b3e24087aa36a9eee5ae87344b24ecb79"
       },
       "hunks": [
+        {
+          "before": "        forwards_roots: bool,\n",
+          "after": "        (forwards_roots, strict_models): (bool, bool),\n"
+        },
+        {
+          "before": "",
+          "after": "            strict_models,\n"
+        },
         {
           "before": "use vize_carton::{String, cstr};\nuse vize_croquis::Croquis;",
           "after": "use vize_carton::{String, append, cstr};\nuse vize_croquis::Croquis;"
