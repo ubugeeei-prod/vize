@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
 
 // These pinned CommonJS oracles do not publish declarations. Keep their API
 // boundary narrow while retaining the exact parser and plugin used before.
@@ -22,11 +23,13 @@ const { parseSync } = require("@babel/core") as {
   ): unknown;
 };
 const tsSyntax: unknown = require("@babel/plugin-syntax-typescript");
+import * as Vue from "vue-computed-inlay-oracle";
 import {
   parse as parseSfc,
   compileScript,
   compileTemplate,
 } from "vue-computed-inlay-oracle/compiler-sfc";
+import { renderToString } from "vue-computed-inlay-oracle/server-renderer";
 import { crossMetadata } from "../../docs/scripts/rules/project-metadata.ts";
 import { verifyRuleSources } from "../../docs/scripts/rule-render-assertions.ts";
 import { ruleGroups } from "../../docs/scripts/rules/rule-groups.ts";
@@ -211,7 +214,7 @@ function validatedExamples() {
   );
 }
 
-await test("the documented v-if inside v-for reads the Vue 3 loop binding", () => {
+await test("the documented v-if inside v-for renders only visible items", async () => {
   const file = "vue-no-use-v-if-with-v-for.md";
   const page = read(`docs/content/rules/reference/${file}`);
   const example = page.split("## Good\n")[1]?.match(/```vue[^\n]*\n([\s\S]*?)\n```/u)?.[1];
@@ -220,10 +223,22 @@ await test("the documented v-if inside v-for reads the Vue 3 loop binding", () =
   const { descriptor, errors } = parseSfc(example, { filename });
   assert.deepEqual(errors, []);
   assert.ok(descriptor.template);
-  const compiled = compileTemplate({ source: descriptor.template.content, filename, id: filename });
+  const compiled = compileTemplate({
+    source: descriptor.template.content,
+    filename,
+    id: filename,
+    compilerOptions: { mode: "function" },
+  });
   assert.deepEqual(compiled.errors, []);
-  assert.match(compiled.code, /\(item\) => \{[\s\S]*?\(item\.visible\)/u);
-  assert.doesNotMatch(compiled.code, /_ctx\.item\b/u);
+  // Execute the pinned Vue compiler's render function for this repository-owned example.
+  const render = runInNewContext(`(() => { ${compiled.code} })()`, { Vue }) as Vue.RenderFunction;
+  const items = [
+    { id: 1, visible: true, name: "Visible item" },
+    { id: 2, visible: false, name: "Hidden item" },
+  ];
+  const html = await renderToString(Vue.createSSRApp({ setup: () => ({ items }), render }));
+  assert.match(html, /<li>Visible item<\/li>/u);
+  assert.doesNotMatch(html, /Hidden item/u);
 });
 
 await test("migration retains all mapped, divergent and unsupported ESLint identities", () => {
