@@ -12,10 +12,15 @@ use crate::virtual_ts::{
 // `new`) bind `Authored` and TSX binds `Jsx` through `$props`; `Src` is the TSX
 // attribute type, whose union members may also each meet the declared props.
 // `$ComponentInputGuard` is the TSX check: a required prop needs its camel or
-// kebab key, not only as an optional one, and a props union TypeScript cannot
-// discriminate (`$JsxStrict` is `never`) admits another member's keys with the
-// types of the members declaring them. Its `{ [K in 0 as ..]: .. }[0]` wrapper
-// keeps inference from instantiating the check before the keys are known.
+// kebab key, not only as an optional one, and its camel value is checked against
+// the declared type, so `undefined` is rejected unless the type admits it. Extra
+// keys go through `$JsxExtras`, instantiated only when there are some: a props
+// union without a discriminant (`K` is `never`) admits another member's keys with
+// the types of the members declaring them, and a discriminated union admits the
+// keys of every member whose discriminants the element's values can match. The
+// `{ [K in 0 as ..]: .. }[0]` wrapper keeps inference from instantiating the
+// check before the keys are known. Helpers inline `$IsAny` checks: each copy of
+// this text is type-checked per embedded file, and an alias reference costs more.
 const OWNER_SENSITIVE_COMPONENT_INSTANCE_HELPERS: &str = concat!(
     include_str!("../helpers/declarations/core-types.d.ts.txt"),
     include_str!("../helpers/declarations/vue3-types.d.ts.txt"),
