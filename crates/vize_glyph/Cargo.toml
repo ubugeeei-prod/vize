@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "Glyph - The beautiful letterforms for Vize code formatting"
+metadata.vize.stability = "experimental"
 
 [features]
 # Share a formatting result for an observed program and immutable settings.

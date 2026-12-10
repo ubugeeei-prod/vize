@@ -14,6 +14,8 @@ const UPSTREAM_FORK_DIRECTORIES: Readonly<Record<string, string>> = {
   vize_oxc_parser: "oxc_parser",
   vize_parcel_sourcemap: "parcel_sourcemap",
   vize_lightningcss: "lightningcss",
+  vize_oxc_formatter_core: "oxc_formatter_core",
+  vize_oxc_formatter: "oxc_formatter",
 };
 
 export function crateManifestPath(crateName: string): string {

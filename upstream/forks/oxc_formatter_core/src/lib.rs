@@ -4,6 +4,9 @@
 // - `broken_intra_doc_links`: Inherited from biome docs;
 //   - Many stale references to types that no longer exist or were renamed during the oxc port.
 #![allow(clippy::inline_always, clippy::must_use_candidate, rustdoc::broken_intra_doc_links)]
+// The vendored formatter core retains upstream implementation style. Upstream's
+// `expect` sites target Oxc's clippy configuration, which Vize does not share.
+#![allow(clippy::all, unfulfilled_lint_expectations)]
 
 //! Language-agnostic formatting infrastructure.
 //!

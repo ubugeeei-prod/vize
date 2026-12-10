@@ -52,6 +52,9 @@ export const publishedCrates: readonly string[] = [
   "vize_doctor",
   "vize_canon",
   "vize_patina",
+  "vize_incremental",
+  "vize_oxc_formatter_core",
+  "vize_oxc_formatter",
   "vize_glyph",
   "vize_maestro",
 ];

@@ -124,23 +124,26 @@ implementação não são superfícies de compatibilidade.
 
 <!-- rust-crate-support:start -->
 
-| Caixa                | Tier                      | Público-alvo                                             | Ponto de entrada pública                        | Remoção / depreciação                      |
-| -------------------- | ------------------------- | -------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
-| `vize_carton`        | Suporte Alpha             | Autores do compilador e biblioteca Vize                  | `vize_carton::{Allocator, Bump, FxHashMap}`     | Um minor com `#[deprecated]`               |
-| `vize_relief`        | Suporte Alpha             | Autores do AST e integração de compiladores              | `vize_relief::{RootNode, CompilerOptions}`      | Um minor com `#[deprecated]`               |
-| `vize_armature`      | Suporte Alpha             | Ferramentas que analisam templates do Vue                | `vize_armature::{parse, Parser, Tokenizer}`     | Uma menor com `#[deprecated]`              |
-| `vize_croquis`       | Prévia de compatibilidade | Autores de ferramentas semânticas e com perfil de tipos  | `vize_croquis::{Croquis, Drawer}`               | Um minor com `#[deprecated]`               |
-| `vize_croquis_cf`    | Experimental              | Experimentos de análise de projeto inteiro com opt-in    | `vize_croquis_cf::CrossFileAnalyzer`            | Sem mínimo; Quebras de nota quando prático |
-| `vize_atelier_core`  | Suporte Alpha             | Autores de backend de compiladores personalizados do Vue | `vize_atelier_core::{transform, generate}`      | Um menor com `#[deprecated]`               |
-| `vize_atelier_dom`   | Suporte Alpha             | Integrações com compiladores e bundlers VDOM             | `vize_atelier_dom::compile_template`            | Um minor com `#[deprecated]`               |
-| `vize_atelier_vapor` | Experimental              | Integrações com compiladores Opt-in com Vapor            | `vize_atelier_vapor::compile_vapor`             | Sem mínimo; Quebras de nota quando prático |
-| `vize_atelier_ssr`   | Prévia de compatibilidade | Autores de SSR e integração de frameworks                | `vize_atelier_ssr::compile_ssr`                 | Um menor com `#[deprecated]`               |
-| `vize_atelier_sfc`   | Suporte Alpha             | Autores de ferramentas e bundlers SFC                    | `vize_atelier_sfc::{parse_sfc, compile_sfc}`    | Um minor com `#[deprecated]`               |
-| `vize_atelier_jsx`   | Prévia de compatibilidade | Autores do compilador e ferramentas JSX/TSX              | `vize_atelier_jsx::{compile_jsx, lower_source}` | Um minor com `#[deprecated]`               |
-| `vize_musea`         | Experimental              | Galeria de Musea e ferramentas de documentação           | `vize_musea::{parse_art, transform_to_csf}`     | Sem mínimo; Quebras de nota quando prático |
-| `vize_fresco`        | Incubação                 | Experimentos TUI                                         | `vize_fresco::{RenderTree, LayoutEngine}`       | Sem mínimo                                 |
-| `vize_canon`         | Prévia de compatibilidade | Integrações com verificador de tipos e editor            | `vize_canon::{type_check_sfc, TypeChecker}`     | Uma menor com `#[deprecated]`              |
-| `vize_patina`        | Prévia de compatibilidade | Integrações Linter e Oxlint                              | `vize_patina::{lint, Linter}`                   | Um minor com `#[deprecated]`               |
+| Caixa                | Tier                      | Público-alvo                                             | Ponto de entrada pública                                  | Remoção / depreciação                      |
+| -------------------- | ------------------------- | -------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
+| `vize_carton`        | Suporte Alpha             | Autores do compilador e biblioteca Vize                  | `vize_carton::{Allocator, Bump, FxHashMap}`               | Um minor com `#[deprecated]`               |
+| `vize_relief`        | Suporte Alpha             | Autores do AST e integração de compiladores              | `vize_relief::{RootNode, CompilerOptions}`                | Um minor com `#[deprecated]`               |
+| `vize_armature`      | Suporte Alpha             | Ferramentas que analisam templates do Vue                | `vize_armature::{parse, Parser, Tokenizer}`               | Uma menor com `#[deprecated]`              |
+| `vize_croquis`       | Prévia de compatibilidade | Autores de ferramentas semânticas e com perfil de tipos  | `vize_croquis::{Croquis, Drawer}`                         | Um minor com `#[deprecated]`               |
+| `vize_croquis_cf`    | Experimental              | Experimentos de análise de projeto inteiro com opt-in    | `vize_croquis_cf::CrossFileAnalyzer`                      | Sem mínimo; Quebras de nota quando prático |
+| `vize_atelier_core`  | Suporte Alpha             | Autores de backend de compiladores personalizados do Vue | `vize_atelier_core::{transform, generate}`                | Um menor com `#[deprecated]`               |
+| `vize_atelier_dom`   | Suporte Alpha             | Integrações com compiladores e bundlers VDOM             | `vize_atelier_dom::compile_template`                      | Um minor com `#[deprecated]`               |
+| `vize_atelier_vapor` | Experimental              | Integrações com compiladores Opt-in com Vapor            | `vize_atelier_vapor::compile_vapor`                       | Sem mínimo; Quebras de nota quando prático |
+| `vize_atelier_ssr`   | Prévia de compatibilidade | Autores de SSR e integração de frameworks                | `vize_atelier_ssr::compile_ssr`                           | Um menor com `#[deprecated]`               |
+| `vize_atelier_sfc`   | Suporte Alpha             | Autores de ferramentas e bundlers SFC                    | `vize_atelier_sfc::{parse_sfc, compile_sfc}`              | Um minor com `#[deprecated]`               |
+| `vize_atelier_jsx`   | Prévia de compatibilidade | Autores do compilador e ferramentas JSX/TSX              | `vize_atelier_jsx::{compile_jsx, lower_source}`           | Um minor com `#[deprecated]`               |
+| `vize_musea`         | Experimental              | Galeria de Musea e ferramentas de documentação           | `vize_musea::{parse_art, transform_to_csf}`               | Sem mínimo; Quebras de nota quando prático |
+| `vize_fresco`        | Incubação                 | Experimentos TUI                                         | `vize_fresco::{RenderTree, LayoutEngine}`                 | Sem mínimo                                 |
+| `vize_canon`         | Prévia de compatibilidade | Integrações com verificador de tipos e editor            | `vize_canon::{type_check_sfc, TypeChecker}`               | Uma menor com `#[deprecated]`              |
+| `vize_patina`        | Prévia de compatibilidade | Integrações Linter e Oxlint                              | `vize_patina::{lint, Linter}`                             | Um minor com `#[deprecated]`               |
+| `vize_incremental`   | Experimental              | Ferramentas residentes de editor e modo watch            | `vize_incremental::{ResidentDatabase, ResidentDocuments}` | Sem mínimo; Quebras de nota quando prático |
+| `vize_glyph`         | Experimental              | Integrações do formatador Vue                            | `vize_glyph::{format_sfc, FormatOptions}`                 | Sem mínimo; Quebras de nota quando prático |
+| `vize_maestro`       | Experimental              | Integrações de servidor de linguagem e editor            | `vize_maestro::{serve, MaestroServer}`                    | Sem mínimo; Quebras de nota quando prático |
 
 <!-- rust-crate-support:end -->
 

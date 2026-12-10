@@ -122,23 +122,26 @@ Tarball 在 NPM 包发布前安装烟雾。运行时烟雾检查`vize --version`
 
 <!-- rust-crate-support:start -->
 
-| 箱子                 | 等级       | 目标观众                  | 公共入口                                        | 移除/废弃                 |
-| -------------------- | ---------- | ------------------------- | ----------------------------------------------- | ------------------------- |
-| `vize_carton`        | Alpha支持  | Vize 编译器和库作者       | `vize_carton::{Allocator, Box, FxHashMap}`      | 一个辅修`#[deprecated]`   |
-| `vize_relief`        | Alpha支持  | AST 与编译器集成作者      | `vize_relief::{RootNode, CompilerOptions}`      | 一个辅修`#[deprecated]`   |
-| `vize_armature`      | Alpha支持  | 解析 Vue 模板的工具       | `vize_armature::{parse, Parser, Tokenizer}`     | 一个辅修`#[deprecated]`   |
-| `vize_croquis`       | 兼容性预览 | 语义与类型感知工具作者    | `vize_croquis::{Croquis, Drawer}`               | 一个小调，`#[deprecated]` |
-| `vize_croquis_cf`    | 实验       | 自愿参与的全项目分析实验  | `vize_croquis_cf::CrossFileAnalyzer`            | 没有最低要求;实用时会断音 |
-| `vize_atelier_core`  | Alpha支持  | Custom Vue 编译器后端作者 | `vize_atelier_core::{transform, generate}`      | 一个辅修`#[deprecated]`   |
-| `vize_atelier_dom`   | Alpha支持  | VDOM编译器和捆绑器集成    | `vize_atelier_dom::compile_template`            | 一个辅修`#[deprecated]`   |
-| `vize_atelier_vapor` | 实验       | 选择加入的蒸汽编译器集成  | `vize_atelier_vapor::compile_vapor`             | 没有最低要求;实用时会断音 |
-| `vize_atelier_ssr`   | 兼容性预览 | SSR与框架集成作者         | `vize_atelier_ssr::compile_ssr`                 | 一个辅修`#[deprecated]`   |
-| `vize_atelier_sfc`   | Alpha支持  | SFC工具与捆绑器作者       | `vize_atelier_sfc::{parse_sfc, compile_sfc}`    | 一个辅修`#[deprecated]`   |
-| `vize_atelier_jsx`   | 兼容性预览 | JSX/TSX 编译器及工具作者  | `vize_atelier_jsx::{compile_jsx, lower_source}` | 一个辅修`#[deprecated]`   |
-| `vize_musea`         | 实验       | 博物馆画廊与文档工具      | `vize_musea::{parse_art, transform_to_csf}`     | 没有最低要求;实用时会断音 |
-| `vize_fresco`        | 孵化       | TUI实验                   | `vize_fresco::{RenderTree, LayoutEngine}`       | 没有最低限度              |
-| `vize_canon`         | 兼容性预览 | 类型检查与编辑器集成      | `vize_canon::{type_check_sfc, TypeChecker}`     | 一个辅修`#[deprecated]`   |
-| `vize_patina`        | 兼容性预览 | Linter 和 Oxlint 积分     | `vize_patina::{lint, Linter}`                   | 一个辅修`#[deprecated]`   |
+| 箱子                 | 等级       | 目标观众                  | 公共入口                                                  | 移除/废弃                 |
+| -------------------- | ---------- | ------------------------- | --------------------------------------------------------- | ------------------------- |
+| `vize_carton`        | Alpha支持  | Vize 编译器和库作者       | `vize_carton::{Allocator, Box, FxHashMap}`                | 一个辅修`#[deprecated]`   |
+| `vize_relief`        | Alpha支持  | AST 与编译器集成作者      | `vize_relief::{RootNode, CompilerOptions}`                | 一个辅修`#[deprecated]`   |
+| `vize_armature`      | Alpha支持  | 解析 Vue 模板的工具       | `vize_armature::{parse, Parser, Tokenizer}`               | 一个辅修`#[deprecated]`   |
+| `vize_croquis`       | 兼容性预览 | 语义与类型感知工具作者    | `vize_croquis::{Croquis, Drawer}`                         | 一个小调，`#[deprecated]` |
+| `vize_croquis_cf`    | 实验       | 自愿参与的全项目分析实验  | `vize_croquis_cf::CrossFileAnalyzer`                      | 没有最低要求;实用时会断音 |
+| `vize_atelier_core`  | Alpha支持  | Custom Vue 编译器后端作者 | `vize_atelier_core::{transform, generate}`                | 一个辅修`#[deprecated]`   |
+| `vize_atelier_dom`   | Alpha支持  | VDOM编译器和捆绑器集成    | `vize_atelier_dom::compile_template`                      | 一个辅修`#[deprecated]`   |
+| `vize_atelier_vapor` | 实验       | 选择加入的蒸汽编译器集成  | `vize_atelier_vapor::compile_vapor`                       | 没有最低要求;实用时会断音 |
+| `vize_atelier_ssr`   | 兼容性预览 | SSR与框架集成作者         | `vize_atelier_ssr::compile_ssr`                           | 一个辅修`#[deprecated]`   |
+| `vize_atelier_sfc`   | Alpha支持  | SFC工具与捆绑器作者       | `vize_atelier_sfc::{parse_sfc, compile_sfc}`              | 一个辅修`#[deprecated]`   |
+| `vize_atelier_jsx`   | 兼容性预览 | JSX/TSX 编译器及工具作者  | `vize_atelier_jsx::{compile_jsx, lower_source}`           | 一个辅修`#[deprecated]`   |
+| `vize_musea`         | 实验       | 博物馆画廊与文档工具      | `vize_musea::{parse_art, transform_to_csf}`               | 没有最低要求;实用时会断音 |
+| `vize_fresco`        | 孵化       | TUI实验                   | `vize_fresco::{RenderTree, LayoutEngine}`                 | 没有最低限度              |
+| `vize_canon`         | 兼容性预览 | 类型检查与编辑器集成      | `vize_canon::{type_check_sfc, TypeChecker}`               | 一个辅修`#[deprecated]`   |
+| `vize_patina`        | 兼容性预览 | Linter 和 Oxlint 积分     | `vize_patina::{lint, Linter}`                             | 一个辅修`#[deprecated]`   |
+| `vize_incremental`   | 实验       | 常驻编辑器与监听模式工具  | `vize_incremental::{ResidentDatabase, ResidentDocuments}` | 没有最低要求;实用时会断音 |
+| `vize_glyph`         | 实验       | Vue 格式化器集成          | `vize_glyph::{format_sfc, FormatOptions}`                 | 没有最低要求;实用时会断音 |
+| `vize_maestro`       | 实验       | 语言服务器与编辑器集成    | `vize_maestro::{serve, MaestroServer}`                    | 没有最低要求;实用时会断音 |
 
 <!-- rust-crate-support:end -->
 

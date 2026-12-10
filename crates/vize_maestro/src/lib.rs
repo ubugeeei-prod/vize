@@ -2,6 +2,9 @@
 //!
 //! Maestro - Language Server Protocol implementation for Vize.
 //!
+//! **Experimental.** Public APIs may change or disappear in any release. See the
+//! [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+//!
 //! ## Name Origin
 //!
 //! **Maestro** is a master conductor who coordinates an orchestra,
