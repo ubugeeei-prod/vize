@@ -77,7 +77,7 @@
     "column": 91,
     "file": "src/LoopEvent.vue",
     "line": 3,
-    "message": "Type '(value: string) => void' is not assignable to type '__EventControl_8_known_listener'.\nTypes of parameters 'value' and 'value' are incompatible.\nType 'number' is not assignable to type 'string'.",
+    "message": "Type '(value: string) => void' is not assignable to type '(value: number) => unknown'.\nTypes of parameters 'value' and 'value' are incompatible.\nType 'number' is not assignable to type 'string'.",
     "severity": 1
   },
   {

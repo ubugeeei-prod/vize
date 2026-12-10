@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "file": "src/Parent.vue",
+      "line": 8,
+      "column": 21,
+      "code": 2322,
+      "message": "Type '(id: string) => string' is not assignable to type '(id: number) => unknown'.\nTypes of parameters 'id' and 'id' are incompatible.\nType 'number' is not assignable to type 'string'."
+    },
+    {
+      "file": "src/Parent.vue",
+      "line": 9,
+      "column": 21,
+      "code": 2322,
+      "message": "Type '(from: string, to: string) => string' is not assignable to type '(from: number, to: string) => unknown'.\nTypes of parameters 'from' and 'from' are incompatible.\nType 'number' is not assignable to type 'string'."
+    }
+  ]
+}

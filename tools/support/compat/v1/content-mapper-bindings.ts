@@ -74,10 +74,37 @@ const CONFORMANCE = {
   digest: "sha256:c1669414cd32261acae20aa636abc94592bd9c7f21a347b4c5b6efe3123f252b",
 } as const;
 
+/**
+ * A later commit on main that contains the undeclared-listener tests, with a
+ * green Content Mapper Conformance run dispatched at it. Its receipts need no
+ * Check run.
+ */
+const LISTENER_CANDIDATE = "7eddafbe4ba15ec468f9670189afaa17b0238bd1";
+const LISTENER_CONFORMANCE = {
+  workflow: ".github/workflows/04-content-mapper-conformance.yml",
+  runId: 48512373271,
+  runAttempt: 1,
+  job: "exact-tsgo-project",
+  artifact: "content-mapper-owner-48512373271-1",
+  digest: "sha256:118db03b6ab48a9cab6d27567f4775cf28500ac1f3c83836ab6df9defb00b544",
+} as const;
+
 /** Cases run through the exact pinned tsgo Content Mapper host. */
 function host(...cases: string[]): ContentMapperV1Receipt {
+  return hostRun(CONFORMANCE, cases);
+}
+
+/** Cases run through the exact pinned tsgo host at the listener candidate. */
+function listenerHost(...cases: string[]): ContentMapperV1Receipt {
+  return hostRun(LISTENER_CONFORMANCE, cases);
+}
+
+function hostRun(
+  run: typeof CONFORMANCE | typeof LISTENER_CONFORMANCE,
+  cases: string[],
+): ContentMapperV1Receipt {
   return {
-    ...CONFORMANCE,
+    ...run,
     steps: ["Run standard project and declaration conformance"],
     cases: [],
     log: {
@@ -379,6 +406,26 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
         `${CLI}sfc_failure_isolation::a_failing_sfc_never_hides_an_unrelated_project_diagnostic`,
         `${CLI}sfc_failure_isolation::an_sfc_script_syntax_error_hides_only_what_a_module_syntax_error_hides`,
         `${CLI}directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding`,
+      ),
+    ],
+  },
+  {
+    // Declared, open, computed and model event payloads keep their contracts.
+    // A listener for an event the child does not declare leaves its handler
+    // untyped (TS7006) and, under `strictTemplates`, is itself TS2353, also on
+    // a child with no emits. Dropping and restoring the declaration is the
+    // malformed edit and the repair.
+    obligations: ["emits"],
+    candidateSource: LISTENER_CANDIDATE,
+    receipts: [
+      listenerHost(
+        `${CLI}setup_local_public_types::setup_local_emits_and_expose_types_keep_only_authored_errors`,
+        `${CLI}reported_model_events_11390_11391::original_model_event_maps_preserve_boundaries_and_payload_errors`,
+        `${CLI}dynamic_component_event_names::standard_tsgo_accepts_computed_component_event_names`,
+        `${CLI}shared_helpers_performance::open_component_event_contracts::standard_tsgo_keeps_undeclared_component_events_open`,
+        `${CLI}undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any`,
+        `${CLI}undeclared_component_listener::undeclared_component_listener_follows_the_child_declaration`,
+        `${CLI}undeclared_component_listener::unknown_listener_follows_an_emitless_child_under_strict_templates`,
       ),
     ],
   },

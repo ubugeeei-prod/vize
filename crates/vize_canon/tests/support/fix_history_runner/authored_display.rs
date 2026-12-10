@@ -1,0 +1,77 @@
+//! Authored-display successors; authored packs and diagnostics stay frozen.
+//!
+//! A component's whole-props check prints the child's props and Vue's public
+//! attrs instead of the generated aliases it used to name, a Vue 2.7 listener
+//! mismatch prints the listener's own signature, and a required TSX prop's
+//! wrong value names its declared type without the optional `undefined`. Each
+//! record lists every message that changed, by pack, case and diagnostic
+//! index, with its text before and after, applied in order. Files, positions,
+//! codes and order stay frozen.
+use super::super::fix_history_contract::{Case, Diagnostic};
+use super::super::fix_history_observation::digest;
+use std::path::Path;
+
+/// Path, digest and schema of each record, in the order they apply.
+const RECORDS: [(&str, &str, &str); 3] = [
+    (
+        "tests/_fixtures/tooling/authored-prop-types-fix-history/record.json",
+        "cf476bae1ad41e249500ebec4026d91d5be57271f3e15badf25baf9d895418c4",
+        "vize.authoredPropTypesFixHistory.v1",
+    ),
+    (
+        "tests/_fixtures/tooling/authored-listener-types-fix-history/record.json",
+        "063cd4a2b2e37feeeda22dd071b1357a2083fdf0bf866831ec3f585a3b2460fd",
+        "vize.authoredListenerTypesFixHistory.v1",
+    ),
+    (
+        "tests/_fixtures/tooling/tsx-prop-values-fix-history/record.json",
+        "81f836ed025c0d28da53e269fa852c71d84f191d0b7f227e9326314304f0533a",
+        "vize.tsxPropValuesFixHistory.v1",
+    ),
+];
+
+pub(super) fn expected(
+    root: &Path,
+    name: &str,
+    frozen_pack: &[u8],
+    case: &Case,
+    previous: Vec<Diagnostic>,
+) -> Vec<Diagnostic> {
+    let mut current = previous;
+    for (path, sha256, schema) in RECORDS {
+        let bytes = std::fs::read(root.join(path)).unwrap();
+        assert_eq!(digest(&bytes), sha256);
+        let record: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(record["schema"], schema);
+        assert_eq!(record["qualificationCredit"], false);
+        if let Some(row) = record["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["pack"] == name && row["case"] == case.id)
+        {
+            assert_eq!(
+                digest(frozen_pack),
+                row["frozenPackSha256"].as_str().unwrap()
+            );
+            apply(name, case, row, &mut current);
+        }
+    }
+    current
+}
+
+fn apply(name: &str, case: &Case, row: &serde_json::Value, current: &mut [Diagnostic]) {
+    for change in row["changes"].as_array().unwrap() {
+        let index = usize::try_from(change["index"].as_u64().unwrap()).unwrap();
+        assert_eq!(
+            current[index].message,
+            change["before"].as_str().unwrap(),
+            "{name}/{}: only a recorded generated display may change",
+            case.id
+        );
+        change["after"]
+            .as_str()
+            .unwrap()
+            .clone_into(&mut current[index].message);
+    }
+}

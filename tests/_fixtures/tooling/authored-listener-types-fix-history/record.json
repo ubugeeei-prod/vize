@@ -1,0 +1,18 @@
+{
+  "schema": "vize.authoredListenerTypesFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "legacy-vue2-nuxt2-context-loose-events-2330",
+      "case": "matched-number-event-payload-still-checked",
+      "frozenPackSha256": "9cbd54a6b13fe33ab52d3edd6794e31f173cc8aa22599bcba541043af3f455f2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(item: Manager) => void' is not assignable to type '__DataTable_7_click_row_listener'.\nTypes of parameters 'item' and 'item' are incompatible.\nType 'number' is not assignable to type 'Manager'.",
+          "after": "Type '(item: Manager) => void' is not assignable to type '(item: number) => unknown'.\nTypes of parameters 'item' and 'item' are incompatible.\nType 'number' is not assignable to type 'Manager'."
+        }
+      ]
+    }
+  ]
+}

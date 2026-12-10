@@ -450,7 +450,7 @@ function updateDate(newDate: string) {
   type __VDatePicker_8_input_args = unknown[] extends __VDatePicker_8_input_prop_args ? (unknown[] extends __VDatePicker_8_input_emit_args ? unknown[] : __VDatePicker_8_input_emit_args) : __VDatePicker_8_input_prop_args;
   type __VDatePicker_8_input_event = __VDatePicker_8_input_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __VDatePicker_8_input_legacy_args = __VDatePicker_8_input_args extends [] ? any[] : unknown[] extends __VDatePicker_8_input_args ? any[] : $Vue2LooseEmitArgs<__VDatePicker_8_input_args>;
-  type __VDatePicker_8_input_listener = (...args: __VDatePicker_8_input_legacy_args) => unknown;
+  type __VDatePicker_8_input_listener = ((...args: __VDatePicker_8_input_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__VDatePicker_8_input_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __VDatePicker_8_input_event; void __vize_event;
     const __vize_handler_8_21: __VDatePicker_8_input_listener | null | undefined = (updateDate);

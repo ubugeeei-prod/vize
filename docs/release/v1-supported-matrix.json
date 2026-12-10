@@ -24933,10 +24933,42 @@
           "crates/vize/tests/content_mapper_tsgo_cli/reported_model_events_11390_11391.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "7eddafbe4ba15ec468f9670189afaa17b0238bd1",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48512373271,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48512373271,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-48512373271-1",
+            "digest": "sha256:118db03b6ab48a9cab6d27567f4775cf28500ac1f3c83836ab6df9defb00b544",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::setup_local_public_types::setup_local_emits_and_expose_types_keep_only_authored_errors",
+                "content_mapper_tsgo_cli::reported_model_events_11390_11391::original_model_event_maps_preserve_boundaries_and_payload_errors",
+                "content_mapper_tsgo_cli::dynamic_component_event_names::standard_tsgo_accepts_computed_component_event_names",
+                "content_mapper_tsgo_cli::shared_helpers_performance::open_component_event_contracts::standard_tsgo_keeps_undeclared_component_events_open",
+                "content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any",
+                "content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_follows_the_child_declaration",
+                "content_mapper_tsgo_cli::undeclared_component_listener::unknown_listener_follows_an_emitless_child_under_strict_templates"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "v-model",
@@ -26333,8 +26365,8 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 8,
-      "bound": 36,
+      "unbound": 7,
+      "bound": 37,
       "complete": 0
     }
   },
