@@ -24,7 +24,7 @@ void test(
       JSON.stringify({
         private: true,
         type: "module",
-        devDependencies: { vize: version, tsrs: "7.1.0-rc.2", vue: "3.5.47" },
+        devDependencies: { vize: version, [enginePackage]: "7.0.2", vue: "3.5.47" },
       }) + "\n",
     );
     const install = spawnSync("npm install --no-audit --no-fund", {
@@ -50,7 +50,13 @@ void test(
       );
     fs.writeFileSync(path.join(root, "tsconfig.json"), fixture("tsconfig.json.txt"));
     const cli = path.join(root, "node_modules/vize/bin/vize");
-    const engine = path.join(root, "node_modules/@tsrs", `win32-${process.arch}`, "tsrs.exe");
+    const engine = path.join(root, "node_modules", enginePackage, "lib/tsc.exe");
+    assert.equal(
+      JSON.parse(
+        fs.readFileSync(path.join(root, "node_modules", enginePackage, "package.json"), "utf8"),
+      ).version,
+      "7.0.2",
+    );
     assert.ok(fs.statSync(engine).isFile());
     const cacheBase = fs.realpathSync.native(
       fs.mkdtempSync(path.join(os.tmpdir(), "vize-long-cache-owner-14459-")),
