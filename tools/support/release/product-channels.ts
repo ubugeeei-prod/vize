@@ -179,7 +179,7 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "LSP 与编辑器扩展",
     },
     npm: ["@vizejs/lsp", "@vizejs/typescript-vue-plugin"],
-    crates: ["vize_maestro"],
+    crates: ["vize_maestro", "vize_incremental"],
     vscode: [{ name: "vize", openVsx: true }],
     githubReleases: [
       "vize.vsix",

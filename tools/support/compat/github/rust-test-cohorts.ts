@@ -76,7 +76,13 @@ const definitions: Record<RustTestCohortId, Definition> = {
   },
   "lint-and-format": {
     name: "Lint and format",
-    packages: ["vize_patina", "vize_glyph", "vize_oxc_formatter", "oxlint_html_renderer186"],
+    packages: [
+      "vize_patina",
+      "vize_glyph",
+      "vize_oxc_formatter",
+      "vize_oxc_formatter_core",
+      "oxlint_html_renderer186",
+    ],
     cliPrefixes: ["lint_", "fmt_", "format_"],
   },
   "cli-and-integrations": {

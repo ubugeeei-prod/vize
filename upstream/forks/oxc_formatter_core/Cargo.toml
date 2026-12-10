@@ -18,7 +18,9 @@ doctest = false
 
 [dependencies]
 oxc_allocator.workspace = true
-oxc_data_structures = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f", features = ["code_buffer"] }
+oxc_data_structures = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f", features = [
+  "code_buffer",
+] }
 oxc_span.workspace = true
 
 cow-utils = "0.1.3"
