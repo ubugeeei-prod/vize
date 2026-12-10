@@ -1,0 +1,108 @@
+[
+  {
+    "cli": [
+      {
+        "errorCount": 0,
+        "file": "packages/pkg/src/components/Probe.test.vue",
+        "messages": [],
+        "warningCount": 0
+      },
+      {
+        "errorCount": 1,
+        "file": "packages/pkg/src/components/probe_control.vue",
+        "messages": [
+          {
+            "column": 11,
+            "endColumn": 11,
+            "endLine": 1,
+            "help": "Rename the file to PascalCase or kebab-case:\n  myComponent.vue  -> MyComponent.vue\n  my-Component.vue -> my-component.vue",
+            "line": 1,
+            "message": "[vize:vue/component-file-name-casing] Component file name 'probe_control' should be PascalCase or kebab-case",
+            "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
+            "ruleId": "vue/component-file-name-casing",
+            "severity": 2
+          }
+        ],
+        "warningCount": 0
+      }
+    ],
+    "lspDiagnostics": [
+      [],
+      [
+        {
+          "code": "vue/component-file-name-casing",
+          "codeDescription": {
+            "href": "https://eslint.vuejs.org/rules/component-file-name-casing.html"
+          },
+          "message": "Component file name 'probe_control' should be PascalCase or kebab-case\n\nHelp: Rename the file to PascalCase or kebab-case:\n  myComponent.vue  -> MyComponent.vue\n  my-Component.vue -> my-component.vue",
+          "range": {
+            "end": {
+              "character": 10,
+              "line": 0
+            },
+            "start": {
+              "character": 10,
+              "line": 0
+            }
+          },
+          "severity": 1,
+          "source": "vize/lint"
+        }
+      ]
+    ],
+    "nestedPackage": true
+  },
+  {
+    "cli": [
+      {
+        "errorCount": 0,
+        "file": "packages/pkg/src/components/Probe.test.vue",
+        "messages": [],
+        "warningCount": 0
+      },
+      {
+        "errorCount": 1,
+        "file": "packages/pkg/src/components/probe_control.vue",
+        "messages": [
+          {
+            "column": 11,
+            "endColumn": 11,
+            "endLine": 1,
+            "help": "Rename the file to PascalCase or kebab-case:\n  myComponent.vue  -> MyComponent.vue\n  my-Component.vue -> my-component.vue",
+            "line": 1,
+            "message": "[vize:vue/component-file-name-casing] Component file name 'probe_control' should be PascalCase or kebab-case",
+            "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
+            "ruleId": "vue/component-file-name-casing",
+            "severity": 2
+          }
+        ],
+        "warningCount": 0
+      }
+    ],
+    "lspDiagnostics": [
+      [],
+      [
+        {
+          "code": "vue/component-file-name-casing",
+          "codeDescription": {
+            "href": "https://eslint.vuejs.org/rules/component-file-name-casing.html"
+          },
+          "message": "Component file name 'probe_control' should be PascalCase or kebab-case\n\nHelp: Rename the file to PascalCase or kebab-case:\n  myComponent.vue  -> MyComponent.vue\n  my-Component.vue -> my-component.vue",
+          "range": {
+            "end": {
+              "character": 10,
+              "line": 0
+            },
+            "start": {
+              "character": 10,
+              "line": 0
+            }
+          },
+          "severity": 1,
+          "source": "vize/lint"
+        }
+      ]
+    ],
+    "nestedPackage": false
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "lsp/regression/nested-package-policy",
+  "provenance": {
+    "fixCommit": "584ba9ecaeffa5508d3b58ffea21a9a60a2be36b",
+    "witness": {
+      "path": "crates/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
+      "sha256": "7f4ccf0fb89182e4acc1cef3d8982463426d4284b6a2c96cfbb9a1454ae66505"
+    }
+  },
+  "documentVersion": 1,
+  "openDocument": false,
+  "initializationOptions": {
+    "editor": true,
+    "lint": true,
+    "typecheck": false
+  },
+  "files": [
+    {
+      "source": "package.json.txt",
+      "runtimePath": "package.json",
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8"
+    },
+    {
+      "source": "vite.config.ts.txt",
+      "runtimePath": "vite.config.ts",
+      "sha256": "4dfac6a9887471e99030e795d1d0d36a7bbbaacf5b91bbe57ea03a306a44a500"
+    },
+    {
+      "source": "packages/pkg/package.json.txt",
+      "runtimePath": "packages/pkg/package.json",
+      "sha256": "10fb64718c51a8213c4e04769a0c0184fd80b70a2e566fd9c50d007b92a5fb9b"
+    },
+    {
+      "source": "packages/pkg/src/components/Probe.test.vue.txt",
+      "runtimePath": "packages/pkg/src/components/Probe.test.vue",
+      "sha256": "acc43dd168ab619a55bc1ef7fc708c685a2e2eed9474d6bf4e27261fafbb1c75"
+    },
+    {
+      "source": "packages/pkg/src/components/probe_control.vue.txt",
+      "runtimePath": "packages/pkg/src/components/probe_control.vue",
+      "sha256": "acc43dd168ab619a55bc1ef7fc708c685a2e2eed9474d6bf4e27261fafbb1c75"
+    }
+  ],
+  "entry": "packages/pkg/src/components/Probe.test.vue",
+  "expected": {
+    "source": "reports.expected.json",
+    "sha256": "4366724b9e0527070e120ed9c4d4514afb8fba0eb449596960f53a6b80a07edf"
+  },
+  "method": "source-session/reported-nested-package-policy-unit",
+  "sourceSession": {
+    "kind": "reported-nested-package-policy-source-unit-v1",
+    "state": "source-inspected",
+    "executor": "crates/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
+    "test": "project_config_cli::nested_lsp::package_policy::nested_package_preserves_complete_cli_and_editor_lint_reports",
+    "sourceVariants": 2,
+    "plannedClientRpcCount": 0,
+    "nativeParityChecked": 0,
+    "capturedSessions": 0,
+    "qualified": false
+  }
+}

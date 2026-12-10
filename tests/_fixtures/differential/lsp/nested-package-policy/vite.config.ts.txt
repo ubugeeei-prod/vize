@@ -1,0 +1,6 @@
+export default {
+  vue: {
+    linter: { rules: { "vue/component-file-name-casing": "error" } },
+    entries: [{ files: ["**/*.test.vue"], linter: { rules: { "vue/component-file-name-casing": "off" } } }],
+  },
+};

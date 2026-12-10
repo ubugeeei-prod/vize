@@ -1,4 +1,5 @@
 import { validateNestedPolicySourceUnit } from "./lsp-nested-tsconfig-policy.ts";
+import { validateNestedPackagePolicySourceUnit } from "./lsp-nested-package-policy.ts";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -139,19 +140,21 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
     let requests: LspFixture["requests"];
     if (data.sourceSession) {
       const validate =
-        data.sourceSession.kind === "reported-nested-tsconfig-policy-source-unit-v1"
-          ? validateNestedPolicySourceUnit
-          : data.sourceSession.kind === "pending-virtual-source-v1"
-            ? validatePendingVirtualSourceSession
-            : data.sourceSession.kind === "admitted-linked-editing-v1"
-              ? validateAdmittedLinkedSession
-              : data.sourceSession.kind === "first-file-workspace-v1"
-                ? validateFirstFileWorkspaceSession
-                : data.sourceSession.kind === "reported-model-binding-source-unit-v1"
-                  ? validateModelBindingSourceUnit
-                  : data.sourceSession.kind === "native-diagnostic-capacity-v1"
-                    ? validateNativeCapacitySourceSession
-                    : validateLocalResolveSourceSession;
+        data.sourceSession.kind === "reported-nested-package-policy-source-unit-v1"
+          ? validateNestedPackagePolicySourceUnit
+          : data.sourceSession.kind === "reported-nested-tsconfig-policy-source-unit-v1"
+            ? validateNestedPolicySourceUnit
+            : data.sourceSession.kind === "pending-virtual-source-v1"
+              ? validatePendingVirtualSourceSession
+              : data.sourceSession.kind === "admitted-linked-editing-v1"
+                ? validateAdmittedLinkedSession
+                : data.sourceSession.kind === "first-file-workspace-v1"
+                  ? validateFirstFileWorkspaceSession
+                  : data.sourceSession.kind === "reported-model-binding-source-unit-v1"
+                    ? validateModelBindingSourceUnit
+                    : data.sourceSession.kind === "native-diagnostic-capacity-v1"
+                      ? validateNativeCapacitySourceSession
+                      : validateLocalResolveSourceSession;
       validate(data, new Map(files.map((file) => [file.runtimePath, file.bytes])), expected);
       requests = [];
     } else if (JSX_STYLE_OPT_OUT_IDS.has(data.id)) {
