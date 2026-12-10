@@ -1,0 +1,24 @@
+import { ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+import { mergeProps as _mergeProps } from "vue"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<!--[--><div${_ssrRenderAttrs(_mergeProps({ class: "static" }, $setup.attrs, { class: $setup.enabled }))}></div><section><div${_ssrRenderAttrs(_mergeProps({ class: $setup.enabled }, $setup.attrs))}></div></section><!--]-->`)
+}
+
+const enabled = true
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const attrs = { id: 'kept', class: 'spread' }
+
+const __returned__ = { attrs, enabled }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
