@@ -34,5 +34,9 @@ void test("the published router navigation example runs as shown without browser
   );
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trimEnd().split(/\r?\n/u), ["cancelled", "User profile", "success"]);
+  assert.deepEqual(result.stdout.trimEnd().split(/\r?\n/u), [
+    "cancelled",
+    "User profile",
+    "success",
+  ]);
 });
