@@ -26,7 +26,7 @@ Vize是基于实际应用者的实际反馈而形成的
 - [naitokosuke](https://github.com/naitokosuke) 报告了几乎覆盖整个工具链的问题——编译器的 SSR 与 Vapor 输出、linter 规则、Nuxt 的 SSR 与生产构建、语言服务器、VS Code 扩展、content mapper 和 Musea——并为 VS Code 扩展、安装指南和开发环境提交了修复。
 - [FLPPPPPP](https://github.com/FLPPPPPP) 精确报告了 Windows 上的 `oxlint-vize` 与带类型的 `vize lint`、导入的 `defineProps` / `defineEmits` 类型，以及 Vize 规则与 eslint-plugin-vue 的差异——无障碍角色、插槽名、自定义指令、裸字符串 allowlist，以及没有文件匹配时的 lint 退出码。
 - [warflash](https://github.com/warflash) 精确报告了 `defineProps<Props>()` 解析到导入模块里的 `interface Props`，而不是本地的 `type Props`。
-- wattax 在自己的项目中推进引入 Vize，并反馈了过程中遇到的问题。
+- [wattanx](https://github.com/wattanx) 在自己的项目中推进引入 Vize，并报告了遇到的问题：Nuxt SSR 中未应用样式的闪烁、Vite 7 支持、Nuxt 路由类型，以及测试中的组件实例类型。
 - [miyaoka](https://github.com/miyaoka) 在自己的项目中推进引入 Vize，并就类型检查与 content mapper（Options API 组件、运行时 props、pnpm 工作区导入、嵌套 `v-if` 中的类型收窄）以及 linter 规则提交了精确的报告。
 - [Hal](https://github.com/Hal-Spidernight) 在生产环境的 Nuxt 应用上试用 Vize，并报告了 `vize check`、content mapper、`vize fmt`、linter 规则和 `nuxt generate` 中的不足。
 - [naokihaba](https://github.com/naokihaba) 在自己的项目中推进引入 Vize，并报告了发现的问题，包括从 `#imports` 导入的 `useTemplateRef` 被推断为 `{}`。

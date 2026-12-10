@@ -294,7 +294,9 @@ Special thanks to:
   reports, and for precise gaps between Vize rules and eslint-plugin-vue.
 - [warflash](https://github.com/warflash) for a precise report where `defineProps<Props>()`
   resolved an imported `interface Props` instead of the local `type Props`.
-- wattax for bringing Vize into their projects and feeding back what they ran into along the way.
+- [wattanx](https://github.com/wattanx) for bringing Vize into their projects and reporting what they
+  ran into: unstyled flashes in Nuxt SSR, Vite 7 support, Nuxt route typing, and component instance
+  types in tests.
 - [miyaoka](https://github.com/miyaoka) for bringing Vize into their projects and sending precise
   reports on type checking and the content mapper — Options API components, runtime props, pnpm
   workspace imports, and narrowing in nested `v-if` — and on linter rules.
