@@ -13,6 +13,8 @@ pub(crate) struct ComponentPropCheckContext<'a, 'b> {
     pub(crate) source_context: ComponentPropSource<'a>,
     pub(crate) indent: &'b str,
     pub(crate) strict_v_model: bool,
+    /// Strict models infer their payload through the emit gate resolver.
+    pub(crate) gated_model_inference: bool,
     pub(crate) typed_fallthrough_values: bool,
     /// The usage forwards its required props to the parent, so its whole-props
     /// literal checks a relaxed target rather than requiring every key.
@@ -38,6 +40,7 @@ impl<'a, 'b> ComponentPropCheckContext<'a, 'b> {
             source_context,
             indent,
             strict_v_model: false,
+            gated_model_inference: false,
             typed_fallthrough_values: false,
             relaxed_required: false,
             hoist_shared_preamble: false,
@@ -48,6 +51,13 @@ impl<'a, 'b> ComponentPropCheckContext<'a, 'b> {
     /// Also check what a `v-model` writes back (`strictVModel`).
     pub(crate) fn strict_v_model(mut self, enabled: bool) -> Self {
         self.strict_v_model = enabled;
+        self
+    }
+
+    /// The template's component types are closed, so a strict model's payload
+    /// inference may skip the props input of a non-generic Vize SFC.
+    pub(crate) fn gated_model_inference(mut self, enabled: bool) -> Self {
+        self.gated_model_inference = enabled;
         self
     }
 

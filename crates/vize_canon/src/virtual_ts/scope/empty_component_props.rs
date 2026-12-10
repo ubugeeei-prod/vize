@@ -256,6 +256,7 @@ pub(super) fn generate_scope_checks(
                 indent,
             )
             .strict_v_model(ctx.strict_v_model)
+            .gated_model_inference(ctx.gated_model_inference)
             .typed_fallthrough_values(ctx.typed_fallthrough_values)
             .hoist_shared_preamble(ctx.hoist_shared_preamble);
             generate_component_prop_checks(&mut check_context, usage, idx, component_ref.as_str());
