@@ -294,6 +294,15 @@ Special thanks to:
   reports, and for precise gaps between Vize rules and eslint-plugin-vue.
 - [warflash](https://github.com/warflash) for a precise report where `defineProps<Props>()`
   resolved an imported `interface Props` instead of the local `type Props`.
+- wattax for bringing Vize into their projects and feeding back what they ran into along the way.
+- [miyaoka](https://github.com/miyaoka) for bringing Vize into their projects and sending precise
+  reports on type checking and the content mapper — Options API components, runtime props, pnpm
+  workspace imports, and narrowing in nested `v-if` — and on linter rules.
+- [Hal Spider](https://github.com/Hal-Spidernight) for trialling Vize on a production Nuxt app and
+  reporting gaps across `vize check`, the content mapper, `vize fmt`, linter rules, and
+  `nuxt generate`.
+- [naokihaba](https://github.com/naokihaba) for bringing Vize into their projects and reporting what
+  they found, including `useTemplateRef` imported from `#imports` being typed `{}`.
 - Everyone who has mentioned, shared, tested, or amplified Vize across the community.
 
 Vize is a personal project by ubugeeei, licensed under the MIT License and maintained as a

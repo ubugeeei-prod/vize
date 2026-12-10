@@ -28,6 +28,10 @@ Vize の改善は、実際のアプリケーションや関連ツールで使い
 - [naitokosuke](https://github.com/naitokosuke): コンパイラの SSR・Vapor 出力、リンタールール、Nuxt の SSR と本番ビルド、言語サーバー、VS Code 拡張、content mapper、Musea と、ツールチェーンのほぼ全域にわたる不具合報告。VS Code 拡張、インストールガイド、開発環境の修正も送ってくださいました。
 - [FLPPPPPP](https://github.com/FLPPPPPP): Windows 上の `oxlint-vize` と型情報付き `vize lint`、インポートした `defineProps` / `defineEmits` 型、eslint-plugin-vue との差分（アクセシビリティ、スロット名、カスタムディレクティブ、bare string の allowlist、対象ファイルがないときの終了コード）まで、再現付きの不具合報告。
 - [warflash](https://github.com/warflash): `defineProps<Props>()` がローカルの `type Props` ではなく、インポート先モジュールの `interface Props` を実行時 props にしてしまう不具合の再現付き報告。
+- wattax: プロジェクトへの Vize 導入を進め、その過程で見つかった問題をフィードバック。
+- [miyaoka](https://github.com/miyaoka): プロジェクトへの Vize 導入を進め、型チェックと content mapper（Options API コンポーネント、実行時 props、pnpm ワークスペースからのインポート、入れ子の `v-if` での型の絞り込み）やリンタールールについて、精度の高い報告。
+- [Hal Spider](https://github.com/Hal-Spidernight): 本番の Nuxt アプリで Vize を試し、`vize check`、content mapper、`vize fmt`、リンタールール、`nuxt generate` にわたる不足を報告。
+- [naokihaba](https://github.com/naokihaba): プロジェクトへの Vize 導入を進め、`#imports` からインポートした `useTemplateRef` が `{}` と型付けされる問題などを報告。
 
 Vize を紹介し、情報を共有し、試してくださった皆様と、その活動に関わった方々にも感謝します。
 こうした声が、ツールチェーンの役立つ場面や問題点を知り、次に改善する機能を考える助けになっています。
