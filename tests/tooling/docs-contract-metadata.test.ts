@@ -95,10 +95,7 @@ void test("Rust installation claims follow the crate release inventory", () => {
   );
   assert.deepEqual(installations, {
     vize_patina: { distribution: "registry", package: "cargo add vize_patina" },
-    vize_glyph: {
-      distribution: "workspace",
-      package: "cargo add vize_glyph --path ../vize/crates/vize_glyph",
-    },
+    vize_glyph: { distribution: "registry", package: "cargo add vize_glyph" },
   });
   assert.ok(read("docs/content/guide/formatter.md").includes(installations.vize_glyph!.package));
 });

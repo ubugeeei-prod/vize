@@ -179,6 +179,7 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "LSP 与编辑器扩展",
     },
     npm: ["@vizejs/lsp", "@vizejs/typescript-vue-plugin"],
+    crates: ["vize_maestro"],
     vscode: [{ name: "vize", openVsx: true }],
     githubReleases: [
       "vize.vsix",
@@ -213,6 +214,7 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "Glyph 格式化器",
     },
     npm: ["@vizejs/fmt"],
+    crates: ["vize_glyph"],
   },
   musea: {
     channel: "v0",

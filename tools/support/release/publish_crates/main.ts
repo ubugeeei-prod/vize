@@ -52,6 +52,8 @@ export const publishedCrates: readonly string[] = [
   "vize_doctor",
   "vize_canon",
   "vize_patina",
+  "vize_glyph",
+  "vize_maestro",
 ];
 
 /** Crates without a completed Trusted Publishing handoff. */
