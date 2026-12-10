@@ -1942,6 +1942,52 @@
       }
     },
     {
+      "id": "lsp/regression/component-display-names-hover",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "component-display-names-hover",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "d024be31b7d6d80f8992ea7b0db3865dbd0b57a61f3ae115325a34ebf676d9a7"
+          },
+          {
+            "path": "MyDialog.vue.txt",
+            "sha256": "742636fbcda3dc1705e810b0104e8ac2ad817e78f35e86c9b9d288df7886758d"
+          }
+        ]
+      },
+      "case": {
+        "path": "component-display-names-hover/case.json",
+        "sha256": "ba2fe29419d4d217de9293bdbacefa5a6be06f6c1880d946782aa9f53e21efe8"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": true,
+        "hover": true,
+        "crossFile": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-hover-readability",
       "state": "active",
       "targets": [
