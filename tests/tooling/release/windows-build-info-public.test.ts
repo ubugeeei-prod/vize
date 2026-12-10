@@ -59,11 +59,9 @@ void test(
       "7.0.2",
     );
     assert.ok(fs.statSync(engine).isFile());
-    const cacheBase = fs.realpathSync.native(
-      fs.mkdtempSync(path.join(os.tmpdir(), "vize-long-cache-owner-14459-")),
-    );
+    const cacheBase = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "vzc-")));
     t.after(() => fs.rmSync(cacheBase, { recursive: true, force: true }));
-    const cache = path.join(cacheBase, "AppData/Local/vize-reporter-long-cache-directory");
+    const cache = cacheBase;
     const reports: { step: string; report: unknown }[] = [];
     const authored = path.join(base, "authored");
     fs.mkdirSync(authored);
@@ -102,6 +100,7 @@ void test(
         if (entry.isDirectory()) directories.push(filename);
         else if (entry.name.endsWith(".receipt.tsbuildinfo")) {
           assert.ok(filename.length > 260);
+          assert.ok(path.dirname(path.dirname(filename)).length < 260);
           assert.ok(filename.split(path.sep).includes("private-batch-v1"));
           assert.equal(typeof JSON.parse(fs.readFileSync(filename, "utf8")).key, "string");
           receipts.push(filename);
