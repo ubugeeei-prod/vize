@@ -13,6 +13,25 @@ use super::super::{
     v_for::generate_for, v_if::generate_if,
 };
 
+/// A Babel-style spread with an authored dynamic class must reach Vue's
+/// normalizing vnode factory after JavaScript has resolved prop precedence.
+pub(super) fn needs_babel_class_normalization(ctx: &CodegenContext, el: &ElementNode<'_>) -> bool {
+    if ctx.merge_props || !ctx.jsx_class || ctx.vnode_factory.is_some() {
+        return false;
+    }
+    let mut spread = false;
+    let mut class = false;
+    for prop in &el.props {
+        if let PropNode::Directive(dir) = prop
+            && dir.name == "bind"
+        {
+            spread |= dir.arg.is_none();
+            class |= matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "class");
+        }
+    }
+    spread && class
+}
+
 /// Check if element has v-once directive
 pub fn has_v_once(el: &ElementNode<'_>) -> bool {
     el.props.iter().any(|prop| {

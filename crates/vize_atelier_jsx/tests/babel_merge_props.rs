@@ -133,6 +133,25 @@ fn false_uses_object_spread_and_javascript_overwrite_order() {
 }
 
 #[test]
+fn dynamic_class_normalizes_after_spreads_on_roots_and_nested_elements() {
+    for source in [
+        r#"const A = () => <div class="a" {...p} class={c}/>;"#,
+        r#"const A = () => <main><div class={c} {...p}/></main>;"#,
+    ] {
+        let (out, diagnostics) =
+            compile_with_merge_props(source, JsxCompatMode::Babel, JsxOutputMode::Vdom, false);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        assert!(
+            out.contains("_createBlock(\"div\", {") || out.contains("_createVNode(\"div\", {"),
+            "{out}"
+        );
+        assert!(!out.contains("_mergeProps"), "{out}");
+        assert!(!out.contains("_normalizeClass"), "{out}");
+        assert_parseable(&out);
+    }
+}
+
+#[test]
 fn option_is_inert_by_default_in_native_vapor_and_ssr() {
     let source = "const A = () => <div class=\"a\" {...p} class={c}/>;";
 

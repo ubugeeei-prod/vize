@@ -91,7 +91,7 @@ a reviewed update to the executable verdict inventory.
 | `options/on-object-value`                        | equivalent | value-sensitive pair agrees                                                     |
 | `options/transform-on-value`                     | equivalent | value-sensitive pair agrees                                                     |
 | `options/merge-props-class-value`                | equivalent | value-sensitive pair agrees                                                     |
-| `options/merge-props-false-value`                | divergent  | value-sensitive pair records a divergence                                       |
+| `options/merge-props-false-value`                | equivalent | each backend preserves its reference's class semantics                          |
 | `options/object-slots-value`                     | divergent  | value-sensitive pair records a divergence                                       |
 | `options/object-slots-false-value`               | divergent  | value-sensitive pair records a divergence                                       |
 | `tsx/child-value`                                | equivalent | value-sensitive pair agrees                                                     |

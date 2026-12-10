@@ -106,11 +106,11 @@ const A = () => _createVNode("div", {
   "class": c
 }, null);
 ### vize (vdom, babel compat)
-import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+import { openBlock as _openBlock, createBlock as _createBlock } from "vue"
 
 const A = () => (() => {
 return ((_ctx, _cache) => {
-  return (_openBlock(), _createElementBlock("div", {
+  return (_openBlock(), _createBlock("div", {
     class: "a",
     ...p,
     class: c
