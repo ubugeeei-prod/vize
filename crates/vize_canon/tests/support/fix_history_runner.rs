@@ -24,6 +24,7 @@ mod lazy_constructor_return;
 mod package_routes;
 mod public_instance_props;
 mod required_listener_events;
+mod tsx_prop_values;
 pub(crate) use capture::WorkspaceCapturePolicy;
 use package_routes::install_package_routes;
 
@@ -476,6 +477,8 @@ pub(crate) fn check_pack_with_capture_policy(
             lazy_constructor_return::expected(&root, name, &fixture_pack, &case, compared_expected);
         let compared_expected =
             authored_prop_types::expected(&root, name, &fixture_pack, &case, compared_expected);
+        let compared_expected =
+            tsx_prop_values::expected(&root, name, &fixture_pack, &case, compared_expected);
         assert_eq!(
             compared_actual, compared_expected,
             "complete diagnostic list for {}",

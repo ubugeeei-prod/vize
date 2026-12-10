@@ -7,7 +7,7 @@ import { applyTsxPropValues } from "../../../../tools/support/compat/content-map
 export { applyTsxPropValues };
 
 type Entry = { file: string; sha256: string; bytes?: number };
-const RECEIPT_SHA256 = "14950c6f09b3af56e0ac51df14563d22b3336dc63539df21baaf442f5c70048b";
+const RECEIPT_SHA256 = "f5acbedf9d13fc1987e9f0f79d57683662182e837b6bbd3b66d32ea917e21dc5";
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 function receipt(custody: string) {
   const raw = fs.readFileSync(path.join(custody, "tsx-prop-values-14166.json"));
