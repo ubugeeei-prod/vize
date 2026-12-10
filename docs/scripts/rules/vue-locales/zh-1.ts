@@ -126,8 +126,8 @@ export const chineseVue1: Record<string, readonly [purpose: string, bad: string,
   ],
   "vue/no-use-v-if-with-v-for": [
     "禁止在同一元素上使用 `v-if` 与 `v-for`",
-    "同一个列表元素同时使用 v-if 和 v-for，但条件没有引用循环变量。",
-    "启用 allowUsingIterationVar 后，条件可以引用同一个 v-for 中的 item。",
+    "同一个元素同时使用 v-if 和 v-for。在 Vue 3 中，v-if 先执行，无法访问同一元素声明的循环变量。",
+    "将 v-for 放在外层 template 上，子元素的 v-if 就能引用 item，无需更改 lint 选项。",
   ],
   "vue/no-useless-mustaches": [
     "禁止表达式为常量字符串字面量的双花括号插值",
