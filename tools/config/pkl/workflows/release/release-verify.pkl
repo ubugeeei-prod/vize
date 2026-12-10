@@ -216,6 +216,11 @@ jobs {
         env { VIZE_PUBLIC_VERSION = "${{ inputs.version }}" }
         run = "node --test tests/tooling/release/windows-js-config-public.test.ts"
       }
+      new Dynamic {
+        name = "Verify public Windows long-cache repair"
+        env { VIZE_PUBLIC_VERSION = "${{ inputs.version }}" }
+        run = "node --test tests/tooling/release/windows-build-info-public.test.ts"
+      }
     }
   }
 

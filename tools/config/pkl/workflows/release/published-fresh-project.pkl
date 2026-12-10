@@ -151,6 +151,13 @@ jobs {
         run = "node --test tests/tooling/release/windows-js-config-public.test.ts"
       }
       new Dynamic {
+        name = "Verify public Windows long-cache repair"
+        // PRs exercise the preceding public release; the source regression runs in the Windows Rust lane.
+        `if` = "runner.os == 'Windows' && github.event_name != 'pull_request'"
+        env { VIZE_PUBLIC_VERSION = "${{ needs.resolve.outputs.version }}" }
+        run = "node --test tests/tooling/release/windows-build-info-public.test.ts"
+      }
+      new Dynamic {
         name = "Verify reported component augmentations from public npm"
         // PRs exercise the preceding public release; these regressions are
         // accepted against the newly published version after merge.
