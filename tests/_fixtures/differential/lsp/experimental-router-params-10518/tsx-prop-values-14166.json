@@ -1,0 +1,125 @@
+{
+  "schema": "vize.experimental-router-tsx-prop-values.v1",
+  "sourceIssue": 14166,
+  "qualificationCredit": false,
+  "scope": "Canonical TSX helper definitions and following generated mapping addresses only. Five local LSP source observations match this edit; explicit-invalid is derived, not a native qualification.",
+  "entries": [
+    {
+      "previous": {
+        "file": "lf.valid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15811,
+        "sha256": "d372a8d52bc3e1fec05547efa389833cb52811fa288a88dca1a2db02a2b88982"
+      },
+      "current": {
+        "file": "lf.valid.tsx-prop-values-14166.virtual.ts.txt",
+        "bytes": 17158,
+        "sha256": "514998cfa849f09c0a40075a8a637b2af32750d4322befcd8a54cb5af3b11671"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "lf.invalid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15815,
+        "sha256": "fb4efc85a6a010db050b515e1062414776879ead233efcb8abb0ee8c4ca560d1"
+      },
+      "current": {
+        "file": "lf.invalid.tsx-prop-values-14166.virtual.ts.txt",
+        "bytes": 17162,
+        "sha256": "64a4f98db722d923955a4b901493aba8eb5534e3908a8c6e8e19fe1c450455ae"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "crlf.valid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15811,
+        "sha256": "c4e3e85333fda036293eeb4e06e9c81732f12f4c760297732a7be47b0f3c3b52"
+      },
+      "current": {
+        "file": "crlf.valid.tsx-prop-values-14166.virtual.ts.txt",
+        "bytes": 17158,
+        "sha256": "3fc93aff097483a09d20c16dcfe4c07faf8ac91bec38ebd9cfa094ec5d489d7b"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "crlf.invalid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15815,
+        "sha256": "4f60fdaa5f5e613f2eed6c1d58f6009b01f10fdcabb3e5461197b32599ef139c"
+      },
+      "current": {
+        "file": "crlf.invalid.tsx-prop-values-14166.virtual.ts.txt",
+        "bytes": 17162,
+        "sha256": "a5efc58d2da1ab8f222afc28f0f6ec49c81e154745c3660d5432ccbb7bf565e0"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "explicit.valid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15739,
+        "sha256": "16191b4718ebf10775764dee0b0f49a00c1a4e50cf2106684efd9d0a4c893274"
+      },
+      "current": {
+        "file": "explicit.valid.tsx-prop-values-14166.virtual.ts.txt",
+        "bytes": 17086,
+        "sha256": "cfb60e820b3b7a664c4d73032b0bef323e7d03a0bc02933ec08b1d20567ae6ef"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "explicit.invalid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15739,
+        "sha256": "16191b4718ebf10775764dee0b0f49a00c1a4e50cf2106684efd9d0a4c893274"
+      },
+      "current": {
+        "file": "explicit.invalid.tsx-prop-values-14166.virtual.ts.txt",
+        "bytes": 17086,
+        "sha256": "cfb60e820b3b7a664c4d73032b0bef323e7d03a0bc02933ec08b1d20567ae6ef"
+      },
+      "observation": "derived-from-the-same-verified-edit"
+    }
+  ],
+  "expectedPackets": [
+    {
+      "previous": {
+        "file": "lf.before-tsx-prop-values-14166.expected.json",
+        "bytes": 12835,
+        "sha256": "805eda6ee608c1f9bb94e3196b6328c2f7262e44987e6e9819433ee6c863491c"
+      },
+      "current": {
+        "file": "lf.expected.json",
+        "bytes": 12831,
+        "sha256": "78b4a6c9e85179bc17e3a0de3a09156529b02cebfa32fb6559d1e55e102e47c2"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.before-tsx-prop-values-14166.expected.json",
+        "bytes": 12875,
+        "sha256": "a685657bb5792ec0792675875e0f2c02e9b20fc2ab5dff48b9439204607d7a20"
+      },
+      "current": {
+        "file": "crlf.expected.json",
+        "bytes": 12871,
+        "sha256": "f7787637368a1ed376c902ac34db659ade75ad765f65adbed2bdf911f50b6154"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.before-tsx-prop-values-14166.expected.json",
+        "bytes": 12867,
+        "sha256": "f56009ee35e708904a3fdf20650acc69827b9aa64380cdc28ac8a5a28b441b2c"
+      },
+      "current": {
+        "file": "explicit.expected.json",
+        "bytes": 12863,
+        "sha256": "a9654dc63e04d2fe6fcd6c665e4766fe8ee9bd929ecbc2bf3a1de9c68ffd0186"
+      }
+    }
+  ],
+  "completionDataPositions": {}
+}

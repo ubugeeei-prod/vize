@@ -1,0 +1,35 @@
+import Count from './Count.vue'
+import Kind from './Kind.vue'
+import Tag from './Tag.vue'
+import Tri from './Tri.vue'
+
+declare const maybe: number | undefined
+declare const optional: { count?: number; total: number }
+declare const c: boolean
+
+export const literal = <Count count={undefined} total={1} />
+export const voided = <Count count={void 0} total={1} />
+export const variable = <Count count={maybe} total={1} />
+export const spread = <Count {...{ count: maybe, total: 1 }} />
+export const optionalSpread = <Count {...optional} />
+export const declared = <Count count={1} total={undefined} />
+export const optionalValue = <Count count={1} total={1} label={undefined} />
+export const missing = <Count total={1} />
+export const wrong = <Count count="x" total={1} />
+export const unknownKey = <Count count={1} total={1} zzz={1} />
+export const clean = <Count count={1} total={maybe} label="x" />
+
+export const overlap = <Tag kind="x" a={1} b={2} />
+export const overlapOne = <Tag kind="x" a={1} />
+export const overlapOther = <Tag kind="x" b={2} />
+export const wide = <Tag kind="z" b={2} />
+export const wideExtra = <Tag kind="z" a={1} b={2} />
+export const overlapWrong = <Tag kind="x" a={1} b="s" />
+export const overlapUnknown = <Tag kind="x" a={1} b={2} c={3} />
+export const overlapEither = <Tag kind={c ? 'x' : 'z'} a={1} b={2} />
+export const overlapSpread = <Tag {...{ kind: 'x' as const, a: 1, b: 2 }} />
+export const three = <Tri kind="x" a={1} b={2} />
+export const threeWrong = <Tri kind="x" a={1} b="s" />
+export const threeOther = <Tri kind="y" a={1} b="s" />
+export const strict = <Kind kind="x" a={1} b={2} />
+export const strictOne = <Kind kind="x" a={1} />

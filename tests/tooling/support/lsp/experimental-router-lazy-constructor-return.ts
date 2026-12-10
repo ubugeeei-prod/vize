@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { addLazyConstructorReturn } from "../../../_helpers/lazy-constructor-return-output-transition.ts";
+import { tsxPropValuesExpectedPredecessor } from "./experimental-router-tsx-prop-values-14166.ts";
 
 type Entry = { file: string; sha256: string };
 const RECEIPT_SHA256 = "f3a73d52597c778b4d0b5106e22e112329e7fcbb461d374a44016fd8ceb3fa8c";
@@ -38,7 +39,10 @@ export function lazyConstructorReturnExpectedPredecessor(custody: string, varian
   );
   assert.ok(packet);
   for (const entry of [packet.previous, packet.current]) {
-    const bytes = fs.readFileSync(path.join(custody, entry.file));
+    const bytes =
+      entry === packet.current
+        ? tsxPropValuesExpectedPredecessor(custody, variant)
+        : fs.readFileSync(path.join(custody, entry.file));
     assert.equal(bytes.length, entry.bytes);
     assert.equal(sha(bytes), entry.sha256);
   }

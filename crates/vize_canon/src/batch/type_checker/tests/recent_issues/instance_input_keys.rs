@@ -146,7 +146,7 @@ fn tsx_input_keys_keep_exact_attribute_checks() {
             row(
                 "src/Probe.tsx",
                 2322,
-                "10:43:error Type '{ someValue: string; unknownProp: string; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ someValue: unknown; }>, \"someValue\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & ComponentCustomProps'.\nProperty 'unknownProp' does not exist on type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ someValue: unknown; }>, \"someValue\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & ComponentCustomProps'.",
+                "10:43:error Type '{ someValue: string; unknownProp: string; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ someValue: unknown; }>, \"someValue\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 8 more ... & Props'.\nProperty 'unknownProp' does not exist on type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ someValue: unknown; }>, \"someValue\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 8 more ... & Props'.",
             ),
             row(
                 "src/Probe.tsx",
@@ -166,7 +166,7 @@ fn tsx_input_keys_keep_exact_attribute_checks() {
             row(
                 "src/Probe.tsx",
                 2322,
-                "15:45:error Type '{ label: string; anything: number; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ label: unknown; }>, \"label\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & ComponentCustomProps'.\nProperty 'anything' does not exist on type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ label: unknown; }>, \"label\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & ComponentCustomProps'.",
+                "15:45:error Type '{ label: string; anything: number; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ label: unknown; }>, \"label\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 8 more ... & Props'.\nProperty 'anything' does not exist on type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ label: unknown; }>, \"label\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 8 more ... & Props'.",
             ),
             row(
                 "src/Probe.tsx",

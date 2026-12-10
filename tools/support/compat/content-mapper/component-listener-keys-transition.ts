@@ -15,7 +15,7 @@ const raw = readFileSync(
 );
 assert.equal(
   createHash("sha256").update(raw).digest("hex"),
-  "77e5088af1966ea43d8e2131ed2848692775267bbc2972180153eb2208babb01",
+  "eff5885fda014e8e1bf2bd3c8e606284dd2951c4bc3f7a80b0b2eb58a1bdfb2a",
 );
 const record = JSON.parse(raw.toString("utf8")) as {
   schema: string;
@@ -45,4 +45,13 @@ export function beforeComponentListenerKeys(path: string, current: string): stri
 }
 export function beforeComponentListenerKeysIn(current: string): string {
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
+}
+
+/** The authenticated, complete TSX helper edit used by the router successor. */
+export function componentPropHelperEdits(): readonly { before: string; after: string }[] {
+  const entries = record.files.filter(
+    (entry) => entry.path === "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt",
+  );
+  assert.equal(entries.length, 1);
+  return entries[0]!.hunks.map((hunk) => ({ ...hunk }));
 }
