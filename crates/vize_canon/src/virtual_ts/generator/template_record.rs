@@ -73,6 +73,11 @@ impl TemplateRecord {
         self.forwarded.emit_helpers(ts) || self.infer_model_emits
     }
 
+    /// Whether a strict model infers its payload through the emit factory.
+    pub(super) const fn infers_model_emits(&self) -> bool {
+        self.infer_model_emits
+    }
+
     /// A record that instantiates the component refs at `ref_starts`.
     #[cfg(test)]
     pub(super) fn instantiating(ref_starts: Vec<u32>) -> Self {

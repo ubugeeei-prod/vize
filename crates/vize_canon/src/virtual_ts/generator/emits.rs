@@ -69,7 +69,7 @@ impl EmitsInfo {
         &self,
         ts: &mut crate::virtual_ts::TextBuf,
         summary: &Croquis,
-        forwards_roots: bool,
+        (forwards_roots, strict_models): (bool, bool),
         (legacy_vue2, hoist_shared_preamble): (bool, bool),
     ) {
         let event_inference = crate::virtual_ts::scope::emit_event_inference_helpers(
@@ -82,9 +82,9 @@ impl EmitsInfo {
         crate::virtual_ts::scope::emit_gate_aliases(
             ts,
             summary,
-            self.generic_component,
-            legacy_vue2,
+            (self.generic_component, legacy_vue2),
             hoist_shared_preamble,
+            strict_models,
         );
         emit_emit_props_helper(ts, summary, self, hoist_shared_preamble, event_inference);
     }

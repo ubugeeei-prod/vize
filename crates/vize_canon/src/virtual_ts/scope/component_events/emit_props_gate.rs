@@ -51,17 +51,18 @@ const CLOSED_EMIT_ALIASES: &str = "type __vize_emit_closed<C, A = C> = [C] exten
 
 /// Declares the gate aliases once per module that can reach a gated call. A
 /// hoisted module names the shared `$EmitGateResolver`/`$EmitGateInput`
-/// instead, so each component resolves its gate once per program.
+/// instead, so each component resolves its gate once per program. A strict
+/// model's payload inference calls the resolver too (`strict_models`).
 pub(crate) fn emit_gate_aliases(
     ts: &mut crate::virtual_ts::TextBuf,
     summary: &Croquis,
-    generic_component: bool,
-    legacy_vue2: bool,
+    (generic_component, legacy_vue2): (bool, bool),
     hoist_shared_preamble: bool,
+    strict_models: bool,
 ) {
     if hoist_shared_preamble
         || !gates_inference(generic_component, legacy_vue2)
-        || !has_gated_candidate(summary)
+        || !(strict_models || has_gated_candidate(summary))
     {
         return;
     }

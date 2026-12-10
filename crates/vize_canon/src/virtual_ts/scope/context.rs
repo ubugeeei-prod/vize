@@ -255,6 +255,7 @@ pub(crate) struct VForPropsContext<'a, 'template> {
     pub(crate) event_navigation_element_access: bool,
     pub(crate) fallthrough_listener_events: bool,
     pub(crate) strict_v_model: bool,
+    pub(crate) gated_model_inference: bool,
     pub(crate) typed_fallthrough_values: bool,
     pub(crate) hoist_shared_preamble: bool,
     pub(crate) experimental_strict_slot_children: bool,
@@ -334,6 +335,9 @@ pub(super) struct ComponentPropsContext<'a, 'template> {
     /// component (`VirtualTsCheckOptions::infers_fallthrough_attributes`).
     pub(super) fallthrough_listener_events: bool,
     pub(super) strict_v_model: bool,
+    /// The template's component types are closed (no generic setup scope and
+    /// no Vue 2 factory), so strict models may take the emit gate.
+    pub(super) gated_model_inference: bool,
     pub(super) component_binding_check: ComponentBindingCheck<'a>,
     pub(super) legacy_vue2: bool,
     pub(super) check_unknown_props: bool,
