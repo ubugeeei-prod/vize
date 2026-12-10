@@ -13,7 +13,7 @@ nextTick を Promise 形式で使います。
 
 適用範囲：Vue SFC のテンプレートと各ブロック。ルールに必要な script の文脈も例に含めています。
 
-既定の "promise" は、`nextTick` が返す Promise を await するか `.then` でつなぐことを要求します。eslint-plugin-vue と同じく、"callback" は引数をちょうど 1 つ渡すことを要求します。`nextTick(() => focusInput())` は報告されません。`await nextTick(focusInput)` や `nextTick(focusInput).then(done)` のように Promise を await するか `.then` でつなぐ呼び出しは、引数が 1 つでも報告されます。ルールは引数の数だけを数え、引数が関数かどうかは検査しません。どちらのスタイルにも自動修正はありません。オプションだけではルールは有効になりません。
+既定の "promise" は、`nextTick` を引数なしで呼び、返る Promise を await するか `.then` でつなぐことを要求します。eslint-plugin-vue と同じく、"callback" は引数をちょうど 1 つ渡すことを要求します。`nextTick(() => focusInput())` は報告されません。`await nextTick(focusInput)` や `nextTick(focusInput).then(done)` のように Promise を await するか `.then` でつなぐ呼び出しは、引数が 1 つでも報告されます。ルールは引数の数だけを数え、引数が関数かどうかは検査しません。どちらのスタイルにも自動修正はありません。オプションだけではルールは有効になりません。
 
 ## 悪い例
 
