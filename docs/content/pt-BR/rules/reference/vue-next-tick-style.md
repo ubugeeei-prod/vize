@@ -55,6 +55,10 @@ export default defineConfig({}).withVue({
 
 Depois, execute `vp run lint`.
 
+## Diferenças em relação ao eslint-plugin-vue
+
+O Vize reporta mais. Ele verifica todos os blocos de script, inclusive `<script setup>` e chamadas fora de uma definição de componente, e também `nextTick` em um import de namespace de `vue`; o eslint-plugin-vue verifica apenas as chamadas dentro de um objeto de opções de componente. O Vize também reporta chamadas que chegam ao import em tempo de execução e que a análise de escopo do eslint-plugin-vue esconde: o valor padrão de um parâmetro ou o discriminante de um `switch` quando o corpo declara o mesmo nome, um nome compartilhado apenas com um alias de tipo, uma interface ou um parâmetro de tipo, e `import { "nextTick" as tick }`. O Vize reporta menos em dois casos: um callee computado, como `this[$nextTick](cb)` ou `Vue[nextTick](cb)`, e um import somente de tipo. O eslint-plugin-vue corrige automaticamente as chamadas reportadas; o Vize reporta sem correção.
+
 ## Páginas relacionadas
 
 - [Regras Vue](../vue.md)

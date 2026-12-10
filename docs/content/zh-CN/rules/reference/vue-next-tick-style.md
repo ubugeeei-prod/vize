@@ -55,6 +55,10 @@ export default defineConfig({}).withVue({
 
 然后运行 `vp run lint`。
 
+## 与 eslint-plugin-vue 的差异
+
+Vize 报告得更多。它检查所有 script 块，包括 `<script setup>` 和组件定义之外的调用，也会匹配 `vue` 命名空间导入上的 `nextTick`；eslint-plugin-vue 只检查组件选项对象内的调用。Vize 还会报告运行时确实调用了该导入、但被 eslint-plugin-vue 的作用域分析隐藏的调用：函数体或 `switch` 块声明了同名变量时的参数默认值和 `switch` 判别式，仅与类型别名、接口或类型参数同名的情况，以及 `import { "nextTick" as tick }`。Vize 在两种情况下报告得更少：`this[$nextTick](cb)` 或 `Vue[nextTick](cb)` 这样的计算成员调用，以及仅类型导入。eslint-plugin-vue 会自动修复所报告的调用；Vize 只报告，不提供修复。
+
 ## 相关页面
 
 - [Vue 规则](../vue.md)

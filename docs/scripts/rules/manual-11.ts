@@ -93,10 +93,21 @@ export const manual11: Record<string, RuleExample> = {
     "<template><div /></template>\n<style scoped>.card { color: red }</style>",
     { allow: ["scoped"] },
   ),
-  "vue/next-tick-style": sfc(
-    '<script setup>\nimport { nextTick } from "vue"\nnextTick(() => focusInput())\n</script>\n<template />',
-    '<script setup>\nimport { nextTick } from "vue"\nawait nextTick()\nfocusInput()\n</script>\n<template />',
-  ),
+  "vue/next-tick-style": {
+    ...sfc(
+      '<script setup>\nimport { nextTick } from "vue"\nnextTick(() => focusInput())\n</script>\n<template />',
+      '<script setup>\nimport { nextTick } from "vue"\nawait nextTick()\nfocusInput()\n</script>\n<template />',
+    ),
+    eslintDifference: {
+      en: 'Vize reports more. It checks every script block, including `<script setup>` and calls outside a component definition, and `nextTick` on a namespace import of `vue`; eslint-plugin-vue checks only calls inside a component options object. It also reports calls that reach the import at run time and that the scope analysis of eslint-plugin-vue hides: a parameter default or a `switch` discriminant when the body declares the same name, a name shared only with a type alias, an interface or a type parameter, and `import { "nextTick" as tick }`. Vize reports less in two cases: a computed callee such as `this[$nextTick](cb)` or `Vue[nextTick](cb)`, and a type-only import. eslint-plugin-vue fixes the reported calls automatically; Vize reports without a fix.',
+      ja: 'Vize のほうが多く報告します。`<script setup>` やコンポーネント定義の外にある呼び出しを含め、すべての script ブロックを検査し、`vue` の名前空間インポートに対する `nextTick` も対象にします。eslint-plugin-vue はコンポーネントのオプションオブジェクト内の呼び出しだけを検査します。また、実行時にはインポートを呼び出すのに eslint-plugin-vue のスコープ解析では隠れる呼び出しも報告します。関数本体や `switch` ブロックが同じ名前を宣言している場合の引数の既定値と `switch` の判別式、型エイリアス・インターフェース・型パラメーターとだけ名前が重なる場合、`import { "nextTick" as tick }` です。逆に、`this[$nextTick](cb)` や `Vue[nextTick](cb)` のような計算されたメンバーの呼び出しと、型のみのインポートは Vize では報告しません。eslint-plugin-vue は報告した呼び出しを自動修正しますが、Vize は修正せずに報告します。',
+      "zh-CN":
+        'Vize 报告得更多。它检查所有 script 块，包括 `<script setup>` 和组件定义之外的调用，也会匹配 `vue` 命名空间导入上的 `nextTick`；eslint-plugin-vue 只检查组件选项对象内的调用。Vize 还会报告运行时确实调用了该导入、但被 eslint-plugin-vue 的作用域分析隐藏的调用：函数体或 `switch` 块声明了同名变量时的参数默认值和 `switch` 判别式，仅与类型别名、接口或类型参数同名的情况，以及 `import { "nextTick" as tick }`。Vize 在两种情况下报告得更少：`this[$nextTick](cb)` 或 `Vue[nextTick](cb)` 这样的计算成员调用，以及仅类型导入。eslint-plugin-vue 会自动修复所报告的调用；Vize 只报告，不提供修复。',
+      "pt-BR":
+        'O Vize reporta mais. Ele verifica todos os blocos de script, inclusive `<script setup>` e chamadas fora de uma definição de componente, e também `nextTick` em um import de namespace de `vue`; o eslint-plugin-vue verifica apenas as chamadas dentro de um objeto de opções de componente. O Vize também reporta chamadas que chegam ao import em tempo de execução e que a análise de escopo do eslint-plugin-vue esconde: o valor padrão de um parâmetro ou o discriminante de um `switch` quando o corpo declara o mesmo nome, um nome compartilhado apenas com um alias de tipo, uma interface ou um parâmetro de tipo, e `import { "nextTick" as tick }`. O Vize reporta menos em dois casos: um callee computado, como `this[$nextTick](cb)` ou `Vue[nextTick](cb)`, e um import somente de tipo. O eslint-plugin-vue corrige automaticamente as chamadas reportadas; o Vize reporta sem correção.',
+      fr: "Vize signale davantage. Il vérifie tous les blocs script, y compris `<script setup>` et les appels hors d'une définition de composant, ainsi que `nextTick` sur un import d'espace de noms de `vue` ; eslint-plugin-vue ne vérifie que les appels situés dans un objet d'options de composant. Vize signale aussi les appels qui atteignent l'import à l'exécution et que l'analyse de portée d'eslint-plugin-vue masque : la valeur par défaut d'un paramètre ou le discriminant d'un `switch` lorsque le corps déclare le même nom, un nom partagé seulement avec un alias de type, une interface ou un paramètre de type, et `import { \"nextTick\" as tick }`. Vize signale moins dans deux cas : un appel par membre calculé, comme `this[$nextTick](cb)` ou `Vue[nextTick](cb)`, et un import de type. eslint-plugin-vue corrige automatiquement les appels signalés ; Vize signale sans corriger.",
+    },
+  },
   "vue/no-content-outside-block": sfc(
     "unexpected\n<template><div /></template>",
     "<template><div>expected</div></template>",
