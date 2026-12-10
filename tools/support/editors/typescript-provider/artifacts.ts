@@ -94,6 +94,24 @@ export function assertPackageOutput(root: string, output: string): void {
  * a larger image would package here and then be refused there.
  */
 export const nativeImageLimit = 200_000_000;
+export const platformVsixLimit = 50_000_000;
+
+export function providerSizeSummary(
+  platform: string,
+  imageBytes: number,
+  vsixBytes: number,
+): string {
+  return [
+    `### Platform VSIX sizes (${platform})`,
+    "",
+    "| Artifact | Bytes | Limit (bytes) | Remaining (bytes) |",
+    "| --- | ---: | ---: | ---: |",
+    `| Native add-on (uncompressed; loader limit) | ${imageBytes} | ${nativeImageLimit} | ${nativeImageLimit - imageBytes} |`,
+    `| Platform VSIX (compressed; package budget) | ${vsixBytes} | ${platformVsixLimit} | ${platformVsixLimit - vsixBytes} |`,
+    "",
+    "",
+  ].join("\n");
+}
 
 export function regularBytes(file: string, maximum = nativeImageLimit): Buffer {
   const stat = fs.lstatSync(file);
