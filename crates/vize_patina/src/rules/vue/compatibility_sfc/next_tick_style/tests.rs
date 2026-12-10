@@ -1,11 +1,15 @@
-use super::NextTickStyle;
+use super::{NextTickCallbackStyle, NextTickStyle};
 use crate::linter::Linter;
-use crate::rule::RuleRegistry;
+use crate::rule::{Rule, RuleRegistry};
 
 /// Source text of every reported range, in source order.
 fn reported(source: &str) -> Vec<&str> {
+    reported_by(Box::new(NextTickStyle), source)
+}
+
+fn reported_by(rule: Box<dyn Rule>, source: &str) -> Vec<&str> {
     let mut registry = RuleRegistry::new();
-    registry.register(Box::new(NextTickStyle));
+    registry.register(rule);
     let mut diagnostics = Linter::with_registry(registry)
         .lint_sfc(source, "Component.vue")
         .diagnostics;
@@ -185,4 +189,87 @@ export default {
 }
 </script><template />";
     assert_eq!(reported_lines(source), [6]);
+}
+
+#[test]
+fn callback_style_reports_every_call_without_exactly_one_argument() {
+    let source = "<script>
+import Vue, { nextTick as tick } from 'vue'
+export default {
+  mounted() {
+    const vm = this
+    this.$nextTick(() => this.measure())
+    vm.$nextTick(this.measure)
+    Vue.nextTick(this.measure)
+    tick(() => undefined)
+    this.$nextTick()
+    vm.$nextTick(this.measure, this)
+    Vue.nextTick()
+    tick()
+  },
+}
+</script><template />";
+    assert_eq!(
+        reported_by(Box::new(NextTickCallbackStyle), source),
+        ["$nextTick", "$nextTick", "nextTick", "tick"]
+    );
+}
+
+#[test]
+fn callback_style_reports_a_consumed_promise_even_with_a_callback() {
+    let source = "<script>
+export default {
+  async mounted() {
+    await this.$nextTick(() => undefined)
+    await (this.$nextTick(() => undefined))
+    this.$nextTick(() => undefined).then(() => undefined)
+    this.$nextTick(() => undefined)?.then(() => undefined)
+    this.$nextTick(() => undefined).thenable
+    this.$nextTick(() => undefined).catch(() => undefined)
+    other.$nextTick()
+  },
+}
+</script><template />";
+    assert_eq!(
+        reported_by(Box::new(NextTickCallbackStyle), source),
+        ["$nextTick", "$nextTick", "$nextTick", "$nextTick"]
+    );
+}
+
+#[test]
+fn each_style_names_its_own_preference() {
+    let source = "<script>
+export default {
+  async mounted() {
+    this.$nextTick(() => undefined)
+    await this.$nextTick()
+  },
+}
+</script><template />";
+    for (rule, message) in [
+        (
+            Box::new(NextTickStyle) as Box<dyn Rule>,
+            "Use the Promise returned by `nextTick`",
+        ),
+        (
+            Box::new(NextTickCallbackStyle),
+            "Pass a callback function to `nextTick`",
+        ),
+    ] {
+        let mut registry = RuleRegistry::new();
+        registry.register(rule);
+        let diagnostics = Linter::with_registry(registry)
+            .lint_sfc(source, "Component.vue")
+            .diagnostics;
+        let messages = diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.message.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(messages, [message]);
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.fix.is_none())
+        );
+    }
 }

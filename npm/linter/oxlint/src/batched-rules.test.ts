@@ -268,6 +268,16 @@ it("projects mustache interpolation spacing into the typed option map", () => {
   assert.equal(getRuleOptions("vue/mustache-interpolation-spacing", ["sometimes"]), undefined);
 });
 
+it("projects the nextTick style into the typed option map", () => {
+  assert.deepEqual(getRuleOptions("vue/next-tick-style", ["callback"]), {
+    ruleOptions: { "vue/next-tick-style": "callback" },
+  });
+  assert.deepEqual(getRuleOptions("vue/next-tick-style", ["promise"]), {
+    ruleOptions: { "vue/next-tick-style": "promise" },
+  });
+  assert.equal(getRuleOptions("vue/next-tick-style", ["sometimes"]), undefined);
+});
+
 it("projects the component definition name casing into the typed option map", () => {
   for (const casing of ["PascalCase", "kebab-case"]) {
     assert.deepEqual(getRuleOptions("vue/component-definition-name-casing", [casing]), {

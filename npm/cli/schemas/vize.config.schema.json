@@ -953,6 +953,10 @@
           },
           "additionalProperties": false
         },
+        "vue/next-tick-style": {
+          "type": "string",
+          "enum": ["promise", "callback"]
+        },
         "vue/no-restricted-block": {
           "oneOf": [
             {

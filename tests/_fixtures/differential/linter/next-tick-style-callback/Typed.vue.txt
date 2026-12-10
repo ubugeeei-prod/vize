@@ -1,0 +1,41 @@
+<script lang="ts">
+import { nextTick } from 'vue'
+
+type Done = () => void
+
+export default {
+  methods: {
+    typed() {
+      const onDone: () => void = this.done
+      const table: Record<string, () => void> = {}
+      nextTick(onDone)
+    },
+    after(): Done {
+      nextTick(this.done)
+      return this.done
+    },
+    shadowed(nextTick: unknown) {
+      return nextTick
+    },
+    called(nextTick: Done) {
+      nextTick()
+    },
+    alias() {
+      const vm = this
+      vm.$nextTick(this.done)
+    },
+    async consumed(done: Done) {
+      const typed: Done = done
+      await nextTick(typed)
+      nextTick().then(typed)
+    },
+    wrapped() {
+      ;(nextTick as Done)()
+      nextTick!()
+      ;(this.$nextTick as Done)()
+    },
+  },
+}
+</script>
+
+<template><div /></template>

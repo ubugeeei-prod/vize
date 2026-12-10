@@ -1,4 +1,4 @@
-//! Promise-style `nextTick` usage.
+//! Promise-style or callback-style `nextTick` usage.
 
 use super::{absolute_range, collect_script_programs};
 use crate::context::LintContext;
@@ -26,12 +26,45 @@ static META: RuleMeta = RuleMeta {
 /// `vue/next-tick-style`; the upstream default is Promise style.
 pub struct NextTickStyle;
 
+/// `vue/next-tick-style` with eslint-plugin-vue's `"callback"` option.
+pub struct NextTickCallbackStyle;
+
 impl Rule for NextTickStyle {
     fn meta(&self) -> &'static RuleMeta {
         &META
     }
 
     fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
+        Style::Promise.check(ctx);
+    }
+}
+
+impl Rule for NextTickCallbackStyle {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
+        Style::Callback.check(ctx);
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Style {
+    Promise,
+    Callback,
+}
+
+impl Style {
+    /// Whether eslint-plugin-vue reports a call for this style.
+    fn rejects(self, arguments: usize, promise_is_consumed: bool) -> bool {
+        match self {
+            Self::Promise => arguments > 0 || !promise_is_consumed,
+            Self::Callback => arguments != 1 || promise_is_consumed,
+        }
+    }
+
+    fn check(self, ctx: &mut LintContext<'_>) {
         // One block may call what the other imports, so the imports of every
         // block are kept by name for the references a block leaves unresolved.
         let mut imported = ImportedNames::default();
@@ -61,18 +94,24 @@ impl Rule for NextTickStyle {
             for node in built.semantic.nodes().iter() {
                 if let AstKind::CallExpression(call) = node.kind()
                     && let Some(name) = block.next_tick_name(call)
-                    && (!call.arguments.is_empty() || !block.promise_is_consumed(node.id()))
+                    && self.rejects(call.arguments.len(), block.promise_is_consumed(node.id()))
                 {
                     findings.push(absolute_range(offset, name));
                 }
             }
         });
-        for finding in findings {
-            ctx.warn_at_with_help(
+        let (message, help) = match self {
+            Self::Promise => (
                 "Use the Promise returned by `nextTick`",
-                finding,
                 "Await `nextTick()` or chain `.then(...)` instead of passing a callback",
-            );
+            ),
+            Self::Callback => (
+                "Pass a callback function to `nextTick`",
+                "Pass one callback instead of awaiting or chaining the returned Promise",
+            ),
+        };
+        for finding in findings {
+            ctx.warn_at_with_help(message, finding, help);
         }
     }
 }

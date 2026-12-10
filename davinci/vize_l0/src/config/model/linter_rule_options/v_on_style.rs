@@ -9,3 +9,11 @@ pub enum VOnStyle {
     /// Prefer `v-on:click`.
     Longform,
 }
+
+impl super::ConfigLintRuleOptions {
+    /// Configured spelling for `vue/v-on-style`.
+    #[inline]
+    pub fn v_on_style(&self) -> Option<VOnStyle> {
+        self.v_on_style
+    }
+}

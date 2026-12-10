@@ -123,6 +123,9 @@ impl Linter {
         if let Some(value) = options.block_lang() {
             self = block_lang::apply(self, value);
         }
+        if let Some(style) = options.next_tick_style() {
+            self = next_tick_style::apply(self, style);
+        }
         if let Some(value) = options.max_lines() {
             self = max_lines::apply(self, value);
         }
@@ -310,6 +313,7 @@ mod configured_vue;
 mod macro_order;
 mod max_lines;
 mod max_lines_per_block;
+mod next_tick_style;
 mod template_rules;
 mod v_bind_style;
 

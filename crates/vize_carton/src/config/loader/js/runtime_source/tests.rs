@@ -18,6 +18,10 @@ const HISTORICAL_REGISTRY: &str = include_str!(
 const BEFORE_INITIALIZER_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/vite-runtime.before-initializers.mjs.txt"
 );
+/// The product runtime before the `vue/next-tick-style` option.
+const BEFORE_NEXT_TICK_STYLE_RUNTIME: &str = include_str!(
+    "../../../../../../../tests/_fixtures/differential/linter/next-tick-style-callback/vite-runtime.before-next-tick-style.mjs.txt"
+);
 
 fn digest(bytes: &[u8]) -> vize_l0::String {
     let mut hex = vize_l0::String::with_capacity(64);
@@ -35,11 +39,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "1279aea74c08a8879cdb595aecf973e67f403cd04b9445acc0782d619b7af22b"
+        "80980491a12163a07a84b8a0b3c83a8c351f991bff79e0a44db1b44634f5082f"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "803398ffaf42d9513e3fe320e92ded582353b76923105e0ccd9da8e09e75e89a"
+        "135fc51066e35e81f312034f55f4fc41cbd8187515b50741612e04e1ff618b43"
     );
 }
 
@@ -242,6 +246,38 @@ process.stdout.write(JSON.stringify(rows));
 }
 
 #[test]
+fn next_tick_style_reaches_the_actual_private_config_runtime() {
+    let mut source = vite_runtime().unwrap();
+    source.push_str(
+        r#"
+const rows = [];
+const project = (style) => projectViteConfigSource({
+  vue: {linter: {ruleOptions: {"vue/next-tick-style": style}}},
+});
+for (const style of ["promise", "callback"]) {
+  rows.push((await project(style)).linter.ruleOptions["vue/next-tick-style"]);
+}
+for (const invalid of ["sometimes", {style: "callback"}, ["callback"], null]) {
+  try { await project(invalid); rows.push("accepted"); }
+  catch (error) { rows.push(error.message); }
+}
+process.stdout.write(JSON.stringify(rows));
+"#,
+    );
+    assert_eq!(
+        run(&source),
+        serde_json::json!([
+            "promise",
+            "callback",
+            "vue.linter.ruleOptions.vue/next-tick-style: unsupported native option value",
+            "vue.linter.ruleOptions.vue/next-tick-style: unsupported native option value",
+            "vue.linter.ruleOptions.vue/next-tick-style: unsupported native option value",
+            "vue.linter.ruleOptions.vue/next-tick-style: unsupported native option value"
+        ])
+    );
+}
+
+#[test]
 fn restricted_static_options_reach_the_actual_private_runtime() {
     const ORIGINAL: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -300,5 +336,21 @@ fn pre_initializer_runtime_keeps_its_whole_target_option_postimage() {
                 .as_bytes()
         ),
         "c4f8a06391725b6bd3009a907bd63dec823ebbc1a57a2fc3b2aeefabfd4058b0"
+    );
+}
+
+#[test]
+fn pre_next_tick_style_runtime_keeps_its_whole_postimage() {
+    assert_eq!(
+        digest(BEFORE_NEXT_TICK_STYLE_RUNTIME.as_bytes()),
+        "1279aea74c08a8879cdb595aecf973e67f403cd04b9445acc0782d619b7af22b"
+    );
+    assert_eq!(
+        digest(
+            super::assemble(BEFORE_NEXT_TICK_STYLE_RUNTIME, false)
+                .unwrap()
+                .as_bytes()
+        ),
+        "803398ffaf42d9513e3fe320e92ded582353b76923105e0ccd9da8e09e75e89a"
     );
 }

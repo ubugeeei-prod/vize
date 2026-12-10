@@ -69,7 +69,7 @@ pub use linter_rule_options::{
     HtmlSelfClosingHtmlOptions, HtmlSelfClosingOptions, HtmlSelfClosingStyle, HyphenationStyle,
     LabelHasForOptions, LintRuleOptions, MaxLinesOptions, MaxLinesPerBlockOptions, MaxPropsOptions,
     MaxTemplateDepthOptions, MultiWordComponentNamesOptions, MuseaDesignToken,
-    MuseaPreferDesignTokensOptions, MustacheInterpolationSpacingStyle,
+    MuseaPreferDesignTokensOptions, MustacheInterpolationSpacingStyle, NextTickStyleOption,
     NoBareStringsInTemplateOptions, NoMutatingPropsOptions, NoRestrictedGlobalsOptions,
     NoRestrictedMembersOptions, NoRestrictedSyntaxOptions, NoUnusedScriptVarsOptions,
     NoUseVIfWithVForOptions, PreferConstDestructuring, PreferConstOptions, PropNameCasingOptions,

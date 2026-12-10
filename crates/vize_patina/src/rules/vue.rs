@@ -187,9 +187,9 @@ pub use attribute_hyphenation::{AttributeHyphenation, HyphenationStyle};
 pub use block_lang::BlockLang;
 pub use comment_directive::CommentDirective;
 pub use compatibility_sfc::{
-    EnforceStyleAttribute, NextTickStyle, NoContentOutsideBlock, NoDefineModelDefault,
-    NoPropsShadow, NoShadowNativeEvents, PreferSingleEventPayload, RequireMacroVariableName,
-    SortKeys, StyleAttribute,
+    EnforceStyleAttribute, NextTickCallbackStyle, NextTickStyle, NoContentOutsideBlock,
+    NoDefineModelDefault, NoPropsShadow, NoShadowNativeEvents, PreferSingleEventPayload,
+    RequireMacroVariableName, SortKeys, StyleAttribute,
 };
 pub use compatibility_template::{
     Camelcase, DotNotation, Eqeqeq, NoConsole, NoConstantCondition, NoEmptyPattern,

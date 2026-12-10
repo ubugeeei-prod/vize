@@ -217,6 +217,7 @@ export interface VizeRuleOptions {
   "vue/html-quotes"?: HtmlQuotesConfig;
   "vue/component-definition-name-casing"?: "PascalCase" | "kebab-case";
   "vue/mustache-interpolation-spacing"?: MustacheInterpolationSpacingStyle;
+  "vue/next-tick-style"?: NextTickStyle;
   "vue/v-on-event-hyphenation"?: HyphenationStyle | VOnEventHyphenationOptions;
   "vue/v-bind-style"?: VBindStyleConfig;
   "vue/v-on-style"?: VOnStyle;
@@ -270,6 +271,7 @@ export interface HtmlSelfClosingOption {
 export type HtmlQuoteStyle = "double" | "single";
 export type HtmlQuotesConfig = HtmlQuoteStyle | { style?: HtmlQuoteStyle; avoidEscape?: boolean };
 export type MustacheInterpolationSpacingStyle = "always" | "never";
+export type NextTickStyle = "promise" | "callback";
 export type HyphenationStyle = "always" | "never";
 export type VBindStyle = "shorthand" | "longform";
 export interface VBindStyleOptions {

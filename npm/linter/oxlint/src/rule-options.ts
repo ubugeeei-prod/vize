@@ -102,6 +102,11 @@ export function getRuleOptions(
         return { ruleOptions: { "vue/mustache-interpolation-spacing": firstOption } };
       }
       break;
+    case "vue/next-tick-style":
+      if (firstOption === "promise" || firstOption === "callback") {
+        return { ruleOptions: { "vue/next-tick-style": firstOption } };
+      }
+      break;
     case "vue/v-on-event-hyphenation":
       return getVOnEventHyphenationOptions(options);
     case "vue/v-on-style":

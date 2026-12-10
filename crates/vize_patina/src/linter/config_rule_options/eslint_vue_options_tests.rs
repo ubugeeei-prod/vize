@@ -41,3 +41,51 @@ export default { z: 1, a: 2 }
         result.diagnostics
     );
 }
+
+#[test]
+fn next_tick_style_option_selects_the_reported_style() {
+    let source = "<script>
+export default {
+  mounted() {
+    this.$nextTick(() => this.measure())
+    this.$nextTick().then(() => this.measure())
+  },
+}
+</script><template />";
+    for (option, reported) in [
+        (None, "$nextTick(() => this.measure())"),
+        (Some("promise"), "$nextTick(() => this.measure())"),
+        (Some("callback"), "$nextTick().then(() => this.measure())"),
+    ] {
+        let options: ConfigLintRuleOptions = match option {
+            Some(style) => {
+                serde_json::from_value(serde_json::json!({ "vue/next-tick-style": style })).unwrap()
+            }
+            None => ConfigLintRuleOptions::default(),
+        };
+        let result = Linter::with_preset(LintPreset::Incremental)
+            .with_enabled_rules(Some(vec!["vue/next-tick-style".into()]))
+            .with_config_rule_options(&options)
+            .lint_sfc(source, "App.vue");
+        let starts = result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.start as usize)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            starts,
+            [source.find(reported).unwrap()],
+            "{option:?}: {:#?}",
+            result.diagnostics
+        );
+    }
+
+    // Options alone do not enable the rule.
+    let options: ConfigLintRuleOptions =
+        serde_json::from_value(serde_json::json!({ "vue/next-tick-style": "callback" })).unwrap();
+    let result = Linter::with_preset(LintPreset::Incremental)
+        .with_enabled_rules(Some(vec!["vue/sort-keys".into()]))
+        .with_config_rule_options(&options)
+        .lint_sfc(source, "App.vue");
+    assert_eq!(result.diagnostics.len(), 0, "{:#?}", result.diagnostics);
+}
