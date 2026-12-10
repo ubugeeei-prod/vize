@@ -1,0 +1,19 @@
+{
+  "schema": "vize.patina.sfc-rule-options",
+  "version": 1,
+  "reference": "eslint-plugin-vue.original.json",
+  "cases": [
+    {
+      "id": "next-tick-style/default",
+      "file": "Styles.vue.txt",
+      "rule": "vue/next-tick-style",
+      "options": null
+    },
+    {
+      "id": "next-tick-style/typed-default",
+      "file": "Typed.vue.txt",
+      "rule": "vue/next-tick-style",
+      "options": null
+    }
+  ]
+}

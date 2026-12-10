@@ -1,0 +1,50 @@
+<script>
+import Vue, { nextTick as tick } from 'vue'
+
+export default {
+  async mounted() {
+    const vm = this
+    this.$nextTick(() => this.measure())
+    vm.$nextTick(this.measure)
+    Vue.nextTick(this.measure)
+    tick(() => this.measure())
+    this.$nextTick()
+    this.$nextTick(this.measure, this)
+    Vue.nextTick()
+    tick()
+    await this.$nextTick()
+    await (tick())
+    this.$nextTick().then(() => this.measure())
+    tick()?.then(() => this.measure())
+    await this.$nextTick(() => this.measure())
+    this.$nextTick(() => this.measure()).then(() => this.measure())
+    tick(() => this.measure()).catch(() => undefined)
+    this.$nextTick().thenable
+    this.$refs.child.$nextTick()
+    other.nextTick()
+    ;(this.$nextTick()).then(() => this.measure())
+    ;(this.$nextTick(() => this.measure())).then(() => this.measure())
+    await /* soon */ this.$nextTick()
+    await /* soon */ this.$nextTick(() => this.measure())
+    this.$nextTick() /* soon */ .then(() => this.measure())
+    this.$nextTick(() => this.measure()) /* soon */ .then(() => this.measure())
+    helper.await(this.$nextTick())
+    helper.await(this.$nextTick(() => this.measure()))
+    this.$nextTick(() => this.measure()).thenable
+    this.$nextTick().th\u0065n(() => this.measure())
+    function later(tick) { tick() }
+    const soon = (tick) => tick(() => undefined, 1)
+    later(soon)
+    this.$nextTick()[then](() => this.measure())
+    this.$nextTick(() => this.measure())[then](() => this.measure())
+    this.$nextTick()['then'](() => this.measure())
+    await tick?.()
+    ;(tick?.()).then(() => this.measure())
+    tick?.().then(() => this.measure())
+    const Local = class tick { method() { tick() } }
+    function hoisted() { tick(); { var { tick } = other } tick() }
+  },
+}
+</script>
+
+<template><div /></template>
