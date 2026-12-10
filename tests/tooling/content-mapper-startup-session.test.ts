@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { startupSession } from "../../tools/benchmarks/scripts/content-mapper-startup-session.ts";
+import { toolingProgram } from "./support/program-path.ts";
 
 for (const reply of [false, true]) {
   test(
@@ -13,13 +14,10 @@ for (const reply of [false, true]) {
       const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-startup-deadline-"));
       t.after(() => fs.rmSync(root, { recursive: true, force: true }));
       const pidFile = path.join(root, "mapper.pid");
-      const script = `const fs = require('node:fs'); fs.writeFileSync(process.argv[1], String(process.pid));
-const body = JSON.stringify({jsonrpc:'2.0', id:1, result:{positionEncoding:'utf-8'}});
-${reply ? "process.stdout.write('Content-Length: '+Buffer.byteLength(body)+'\\r\\n\\r\\n'+body);" : ""}
-process.stdin.resume(); setInterval(() => {}, 1000);`;
+      const mapper = toolingProgram("commands/content-mapper-startup-session/hanging-mapper.cjs");
       const started = Date.now();
       await assert.rejects(
-        startupSession(process.execPath, ["-e", script, pidFile], "hang", {
+        startupSession(process.execPath, [mapper, pidFile, reply ? "reply" : "silent"], "hang", {
           workspace: root,
           output: root,
           requests: [{ jsonrpc: "2.0", id: 1, method: "initialize" }],

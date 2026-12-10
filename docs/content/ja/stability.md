@@ -88,9 +88,9 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | v1 アルファ | Nuxt 統合 | `integrations/@vizejs/nuxt` | npm: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config`; JSR: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config` |
 | v1 アルファ | ネイティブリンター | `linter/vize_patina` | npm: `oxlint-plugin-vize`, `@vizejs/lint`; crates.io: `vize_patina`; JSR: `@vizejs/oxlint-plugin-vize` |
 | v1 アルファ | 型チェッカーと Content Mapper | `typechecker/vize_canon` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_canon` |
-| v1 アルファ | LSP とエディタ拡張 | `lsp/vize_maestro` | npm: `@vizejs/lsp`, `@vizejs/typescript-vue-plugin`; VS Code Marketplace: `vize`; Open VSX: `vize`; GitHub Releases: `vize.vsix`, `vize-<platform>.vsix`, `zed-vize-extension.tar.gz`, `nvim-vize-extension.tar.gz`, `vim-vize-extension.tar.gz`, `helix-vize-extension.tar.gz`, `emacs-vize-extension.tar.gz` |
+| v1 アルファ | LSP とエディタ拡張 | `lsp/vize_maestro` | npm: `@vizejs/lsp`, `@vizejs/typescript-vue-plugin`; crates.io: `vize_maestro`, `vize_incremental`; VS Code Marketplace: `vize`; Open VSX: `vize`; GitHub Releases: `vize.vsix`, `vize-<platform>.vsix`, `zed-vize-extension.tar.gz`, `nvim-vize-extension.tar.gz`, `vim-vize-extension.tar.gz`, `helix-vize-extension.tar.gz`, `emacs-vize-extension.tar.gz` |
 | v1 アルファ | プラグイン SDK | `plugins/@vizejs/plugin-sdk` | npm: `@vizejs/plugin-sdk`; JSR: `@vizejs/plugin-sdk` |
-| v0 | Glyph フォーマッタ | `formatter/vize_glyph` | npm: `@vizejs/fmt` |
+| v0 | Glyph フォーマッタ | `formatter/vize_glyph` | npm: `@vizejs/fmt`; crates.io: `vize_glyph` |
 | v0 | Musea | `musea/vize_musea` | npm: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; crates.io: `vize_musea`; JSR: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; VS Code Marketplace: `vize-art` |
 | 開発初期 | UI | `ui/@vizejs/ui` | npm: `@vizejs/ui`; JSR: `@vizejs/ui` |
 | 開発初期 | Fresco | `fresco/vize_fresco` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_fresco`; JSR: `@vizejs/fresco` |
@@ -124,32 +124,35 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 
 <!-- rust-crate-support:start -->
 
-| クレート             | 区分             | 対象                                          | 公開 API                                               | 削除・非推奨                                      |
-| -------------------- | ---------------- | --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- |
-| `vize_carton`        | アルファ版対応   | Vize のコンパイラ・ライブラリ開発者           | `vize_carton::{Allocator, Box, FxHashMap}`             | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_relief`        | アルファ版対応   | AST・コンパイラ統合の開発者                   | `vize_relief::{RootNode, CompilerOptions}`             | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_armature`      | アルファ版対応   | Vue テンプレートを解析するツール              | `vize_armature::{parse, Parser, Tokenizer}`            | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_croquis`       | 互換性プレビュー | 意味解析・型情報を使うツールの開発者          | `vize_croquis::{Croquis, Drawer}`                      | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_croquis_cf`    | 実験的           | プロジェクト全体の解析を評価する開発者        | `vize_croquis_cf::CrossFileAnalyzer`                   | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l0_derive`     | 実験的           | Davinci のダンプ形式の開発者                  | `vize_l0_derive::Dump`                                 | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_doctor`        | 実験的           | アプリの状態を解析するツールの開発者          | `vize_doctor::{DoctorFinding, FindingEvidence}`        | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l3`            | 実験的           | Davinci のバックエンド実行計画の開発者        | `vize_l3::{dump::Page, op, verify}`                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l4`            | 実験的           | ネイティブコード生成を評価する開発者          | `vize_l4::{targets::dom::emit_file, module::assemble}` | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_atelier_core`  | アルファ版対応   | Vue コンパイラのバックエンド開発者            | `vize_atelier_core::{transform, generate}`             | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_atelier_dom`   | アルファ版対応   | VDOM コンパイラ・バンドラー統合               | `vize_atelier_dom::compile_template`                   | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_atelier_vapor` | 実験的           | Vapor コンパイラ統合の評価                    | `vize_atelier_vapor::compile_vapor`                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_atelier_ssr`   | 互換性プレビュー | SSR・フレームワーク統合の開発者               | `vize_atelier_ssr::compile_ssr`                        | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_atelier_sfc`   | アルファ版対応   | SFC ツール・バンドラーの開発者                | `vize_atelier_sfc::{parse_sfc, compile_sfc}`           | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_atelier_jsx`   | 互換性プレビュー | JSX/TSX コンパイラ・ツールの開発者            | `vize_atelier_jsx::{compile_jsx, lower_source}`        | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_musea`         | 実験的           | Musea ギャラリー・ドキュメントツール          | `vize_musea::{parse_art, transform_to_csf}`            | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_fresco`        | 開発初期         | TUI の評価                                    | `vize_fresco::{RenderTree, LayoutEngine}`              | 最低期間の保証なし                                |
-| `vize_canon`         | 互換性プレビュー | 型チェッカー・エディター統合                  | `vize_canon::{type_check_sfc, TypeChecker}`            | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_patina`        | 互換性プレビュー | リンター・Oxlint 統合                         | `vize_patina::{lint, Linter}`                          | `#[deprecated]` を付けて 1 minor release の間保持 |
-| `vize_l1`            | 実験的           | 情報を保持する Vue テンプレートツールの開発者 | `vize_l1::{parse, SurfaceTree}`                        | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l1_to_l2`      | 実験的           | Vue の変換・コンパイラバックエンド開発者      | `vize_l1_to_l2::{lower, emit_dom}`                     | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l2`            | 実験的           | 方言に依存しないコンパイラ IR の開発者        | `vize_l2::{dump::Page, op, verify}`                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l0`            | 実験的           | Davinci の各層・パスの開発者                  | `vize_l0::{id::NodeId, side_table::SideTable}`         | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_l2_to_l3`      | 実験的           | L2 から L3 への変換・バックエンド開発者       | `vize_l2_to_l3::{lower, PartitionAnalysis}`            | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| クレート             | 区分             | 対象                                          | 公開 API                                                  | 削除・非推奨                                      |
+| -------------------- | ---------------- | --------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| `vize_carton`        | アルファ版対応   | Vize のコンパイラ・ライブラリ開発者           | `vize_carton::{Allocator, Box, FxHashMap}`                | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_relief`        | アルファ版対応   | AST・コンパイラ統合の開発者                   | `vize_relief::{RootNode, CompilerOptions}`                | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_armature`      | アルファ版対応   | Vue テンプレートを解析するツール              | `vize_armature::{parse, Parser, Tokenizer}`               | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_croquis`       | 互換性プレビュー | 意味解析・型情報を使うツールの開発者          | `vize_croquis::{Croquis, Drawer}`                         | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_croquis_cf`    | 実験的           | プロジェクト全体の解析を評価する開発者        | `vize_croquis_cf::CrossFileAnalyzer`                      | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l0_derive`     | 実験的           | Davinci のダンプ形式の開発者                  | `vize_l0_derive::Dump`                                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_doctor`        | 実験的           | アプリの状態を解析するツールの開発者          | `vize_doctor::{DoctorFinding, FindingEvidence}`           | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l3`            | 実験的           | Davinci のバックエンド実行計画の開発者        | `vize_l3::{dump::Page, op, verify}`                       | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l4`            | 実験的           | ネイティブコード生成を評価する開発者          | `vize_l4::{targets::dom::emit_file, module::assemble}`    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_atelier_core`  | アルファ版対応   | Vue コンパイラのバックエンド開発者            | `vize_atelier_core::{transform, generate}`                | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_atelier_dom`   | アルファ版対応   | VDOM コンパイラ・バンドラー統合               | `vize_atelier_dom::compile_template`                      | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_atelier_vapor` | 実験的           | Vapor コンパイラ統合の評価                    | `vize_atelier_vapor::compile_vapor`                       | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_atelier_ssr`   | 互換性プレビュー | SSR・フレームワーク統合の開発者               | `vize_atelier_ssr::compile_ssr`                           | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_atelier_sfc`   | アルファ版対応   | SFC ツール・バンドラーの開発者                | `vize_atelier_sfc::{parse_sfc, compile_sfc}`              | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_atelier_jsx`   | 互換性プレビュー | JSX/TSX コンパイラ・ツールの開発者            | `vize_atelier_jsx::{compile_jsx, lower_source}`           | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_musea`         | 実験的           | Musea ギャラリー・ドキュメントツール          | `vize_musea::{parse_art, transform_to_csf}`               | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_fresco`        | 開発初期         | TUI の評価                                    | `vize_fresco::{RenderTree, LayoutEngine}`                 | 最低期間の保証なし                                |
+| `vize_canon`         | 互換性プレビュー | 型チェッカー・エディター統合                  | `vize_canon::{type_check_sfc, TypeChecker}`               | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_patina`        | 互換性プレビュー | リンター・Oxlint 統合                         | `vize_patina::{lint, Linter}`                             | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_incremental`   | 実験的           | 常駐エディタ・ウォッチモードのツール          | `vize_incremental::{ResidentDatabase, ResidentDocuments}` | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_glyph`         | 実験的           | Vue フォーマッタ統合                          | `vize_glyph::{format_sfc, FormatOptions}`                 | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_maestro`       | 実験的           | 言語サーバー・エディタ統合                    | `vize_maestro::{serve, MaestroServer}`                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l1`            | 実験的           | 情報を保持する Vue テンプレートツールの開発者 | `vize_l1::{parse, SurfaceTree}`                           | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l1_to_l2`      | 実験的           | Vue の変換・コンパイラバックエンド開発者      | `vize_l1_to_l2::{lower, emit_dom}`                        | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l2`            | 実験的           | 方言に依存しないコンパイラ IR の開発者        | `vize_l2::{dump::Page, op, verify}`                       | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l0`            | 実験的           | Davinci の各層・パスの開発者                  | `vize_l0::{id::NodeId, side_table::SideTable}`            | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_l2_to_l3`      | 実験的           | L2 から L3 への変換・バックエンド開発者       | `vize_l2_to_l3::{lower, PartitionAnalysis}`               | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
 
 <!-- rust-crate-support:end -->
 

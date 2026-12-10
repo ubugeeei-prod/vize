@@ -54,7 +54,7 @@ test("the salsa check fails on an injected edge in vize_atelier_sfc", () => {
   assert.deepEqual(outsideResidentTier(injected), ["vize_atelier_sfc"]);
 });
 
-test("salsa is pinned exactly with rayon off, and the resident crate is unpublished", () => {
+test("salsa is pinned exactly with rayon off, also in the published resident crate", () => {
   const manifest = parseToml(readRepoFile("Cargo.toml")) as {
     workspace: { dependencies: Record<string, Record<string, unknown>> };
   };
@@ -65,7 +65,8 @@ test("salsa is pinned exactly with rayon off, and the resident crate is unpublis
     features: ["macros", "inventory"],
   });
   assert.equal(dependency(metadata, "vize_incremental", "salsa", null).req, "=0.28.5");
-  assert.deepEqual(workspacePackage(metadata, "vize_incremental").publish, []);
+  // vize_maestro is published to crates.io and depends on the resident tier.
+  assert.equal(workspacePackage(metadata, "vize_incremental").publish, null);
 });
 
 test("the one-shot vize binary has no salsa in its build graph", () => {
