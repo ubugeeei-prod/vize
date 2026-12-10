@@ -42,6 +42,19 @@ pub struct ContentMapperArgs {
     reply_when_ready: bool,
 }
 
+pub(crate) fn run_from_env() {
+    use clap::Parser;
+
+    #[derive(Parser)]
+    #[command(name = "vize-content-mapper")]
+    struct Cli {
+        #[command(flatten)]
+        args: ContentMapperArgs,
+    }
+
+    run(Cli::parse().args);
+}
+
 pub fn run(args: ContentMapperArgs) {
     let stdin = io::stdin();
     let mut reader = BufReader::new(stdin.lock());

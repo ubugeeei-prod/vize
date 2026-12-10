@@ -3,7 +3,8 @@
 //! TypeScript hosts start `./bin/vize-content-mapper` from the `vize`
 //! package. On Windows, Rust's `Command` and Go's `exec.LookPath` both find
 //! this `.exe` next to the extension-less shell script. It runs the `vize.exe`
-//! shipped in the installed `@vizejs/native-<platform>` package, so the mapper
+//! shipped in the installed `@vizejs/native-<platform>` package, preferring its
+//! smaller protocol-only executable when present. The mapper
 //! answers `initialize` without starting Node first. Any layout it cannot
 //! prove goes to the Node launcher (`node bin/vize content-mapper`), which
 //! serves the same protocol.
@@ -34,10 +35,10 @@ fn main() {
     if env::var_os("NAPI_RS_NATIVE_LIBRARY_PATH").is_none_or(|path| path.is_empty()) {
         for executable in native_executables(&bin_dir) {
             let mut command = Command::new(&executable);
-            command
-                .arg("content-mapper")
-                .arg("--reply-when-ready")
-                .args(&args);
+            if executable.file_name() != Some(std::ffi::OsStr::new(MAPPER_EXECUTABLE)) {
+                command.arg("content-mapper");
+            }
+            command.arg("--reply-when-ready").args(&args);
             // A candidate that cannot start (another architecture) leaves
             // stdin untouched, so the next one still serves the whole stream.
             if let Some(code) = run(command) {
@@ -107,11 +108,17 @@ fn native_executables(bin_dir: &Path) -> Vec<PathBuf> {
             if package_version(&dir).as_deref() != Some(version.as_str()) {
                 return None;
             }
-            let executable = dir.join(EXECUTABLE);
-            executable.is_file().then_some(executable)
+            Some(dir)
         })
+        .flat_map(|dir| [dir.join(MAPPER_EXECUTABLE), dir.join(EXECUTABLE)])
+        .filter(|executable| executable.is_file())
         .collect()
 }
+
+#[cfg(windows)]
+const MAPPER_EXECUTABLE: &str = "vize-content-mapper.exe";
+#[cfg(not(windows))]
+const MAPPER_EXECUTABLE: &str = "vize-content-mapper";
 
 #[cfg(windows)]
 const EXECUTABLE: &str = "vize.exe";
