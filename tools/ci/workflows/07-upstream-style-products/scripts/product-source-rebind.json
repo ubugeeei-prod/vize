@@ -1,0 +1,45 @@
+{
+  "schema": "vize.upstream-style.product-source-rebind.v1",
+  "previous": {
+    "source": "4b47a9ff7a09fa2a6c00c073c28cdbc5ea053dcc",
+    "tree": "c78ea57bf74735c2875a84988fc131a18e0e12a1",
+    "protocolSha256": "fcdcf345181375bcb1ca51ebe0f9f586c22742099b87b3be86a23473a8b1b461",
+    "locks": {
+      "Cargo.lock": "357fb00609639f418bad57e10b4b1c3a9010ee0eca9a7a804ea399e60f0e5b18",
+      "crates/vize_incremental/providers/graph/Cargo.lock": "ffbef9597339d30929f1b2e4092010c432e54004822efe5e2769bb4f8332dbea",
+      "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  },
+  "candidate": {
+    "source": "77bab46731c4ca904836e02b3e12f0af9162f90b",
+    "tree": "654f0bcb79c7bb3da8fd4ca1ea6cbecd79e2a6d7",
+    "locks": {
+      "Cargo.lock": "f5e32ec84d6a26e639c71ed848aacf5eebfe68d78b54513b55fcd1cf40751a0a",
+      "crates/vize_incremental/providers/graph/Cargo.lock": "7a77a529969c0fc5f4b955b13e6341a9f369a5eaa7f2ebb10e25bcf2f7de2a6a",
+      "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  },
+  "productChanges": [
+    {
+      "path": "crates/vize/Cargo.toml",
+      "beforeSha256": "c1117904f12e6a298f7c6632de3f733c6667b42c5da20b8cc145f82fdda78c2f",
+      "afterSha256": "f5ee3908b744550e300a3d0651f9fca27e4b5a02fef1407b3371bcf7fa958873",
+      "exactInsertion": "default-run = \"vize\"\n",
+      "purpose": "Keep cargo run -p vize selecting the existing full CLI after adding a dedicated content mapper binary."
+    }
+  ],
+  "unchangedProductPaths": [
+    "crates/vize/src/lib.rs",
+    "crates/vize/src/upstream_style.rs",
+    "crates/vize/src/upstream_style",
+    "crates/vize/examples/upstream_style_capture.rs",
+    "crates/vize/tests/fixtures/upstream_style",
+    "davinci/vize_l1/src/container/vue/descriptor.rs",
+    "davinci/vize_l1_to_l2/src/style.rs",
+    "davinci/vize_l1_to_l2/src/style"
+  ],
+  "preservedHelperOriginSha256": "e92d9147ddb531e7b562fc9dc823e5a11f8639f6de17a1d01ec022358b69b2d1",
+  "qualification": "Requires a fresh hosted frozen-observer replay; this record is not a passing receipt."
+}

@@ -9,6 +9,8 @@ import {
   LAUNCHER_NAME,
   artifactName,
   launcherArguments,
+  mapperArtifactName,
+  mapperExecutableName,
   platformOf,
   stage,
   stageHost,
@@ -39,6 +41,10 @@ function layout() {
     const artifact = path.join(artifacts, `bindings-${target}`, "cli", artifactName(platform));
     fs.mkdirSync(path.dirname(artifact), { recursive: true });
     fs.writeFileSync(artifact, `executable for ${platform}`);
+    fs.writeFileSync(
+      path.join(path.dirname(artifact), mapperArtifactName(platform)),
+      `mapper for ${platform}`,
+    );
   }
   const launcher = path.join(artifacts, "bindings-x86_64-pc-windows-msvc", "launcher");
   fs.mkdirSync(launcher, { recursive: true });
@@ -55,7 +61,7 @@ test("every napi target names a published platform package", () => {
   assert.throws(() => platformOf("riscv64gc-unknown-linux-gnu"), /No native platform/);
 });
 
-test("release staging ships one executable per platform package and the Windows entry", () => {
+test("release staging ships both executables per platform package and the Windows entry", () => {
   const { dir, native, artifacts, cli } = layout();
   try {
     assert.deepEqual(stage(native, artifacts, cli, true), []);
@@ -68,7 +74,11 @@ test("release staging ships one executable per platform package and the Windows 
       const manifest = JSON.parse(
         fs.readFileSync(path.join(native, "npm", platform, "package.json"), "utf8"),
       ) as { files: string[] };
-      assert.deepEqual(manifest.files, [`vize-vitrine.${platform}.node`, name]);
+      const mapperName = mapperExecutableName(platform);
+      const mapper = path.join(native, "npm", platform, mapperName);
+      assert.equal(fs.readFileSync(mapper, "utf8"), `mapper for ${platform}`);
+      if (process.platform !== "win32") assert.equal(fs.statSync(mapper).mode & 0o777, 0o755);
+      assert.deepEqual(manifest.files, [`vize-vitrine.${platform}.node`, name, mapperName]);
     }
     assert.equal(fs.readFileSync(path.join(cli, "bin", LAUNCHER_NAME), "utf8"), "launcher");
     if (process.platform !== "win32")
@@ -78,7 +88,11 @@ test("release staging ships one executable per platform package and the Windows 
     const manifest = JSON.parse(
       fs.readFileSync(path.join(native, "npm/linux-x64-gnu/package.json"), "utf8"),
     ) as { files: string[] };
-    assert.deepEqual(manifest.files, ["vize-vitrine.linux-x64-gnu.node", "vize"]);
+    assert.deepEqual(manifest.files, [
+      "vize-vitrine.linux-x64-gnu.node",
+      "vize",
+      "vize-content-mapper",
+    ]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -93,12 +107,36 @@ test("a release missing any executable refuses to stage", () => {
     });
     assert.throws(
       () => stage(native, artifacts, cli, true),
-      /Missing native CLI artifacts: vize-linux-arm64-musl, vize-content-mapper\.exe/,
+      /Missing native CLI artifacts: vize-linux-arm64-musl, vize-content-mapper-linux-arm64-musl, vize-content-mapper\.exe/,
     );
     assert.deepEqual(stage(native, artifacts, cli, false), [
       "vize-linux-arm64-musl",
+      "vize-content-mapper-linux-arm64-musl",
       LAUNCHER_NAME,
     ]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a release with its full CLI but no dedicated mapper refuses to stage", () => {
+  const { dir, native, artifacts, cli } = layout();
+  try {
+    fs.rmSync(
+      path.join(
+        artifacts,
+        "bindings-aarch64-unknown-linux-musl",
+        "cli",
+        mapperArtifactName("linux-arm64-musl"),
+      ),
+    );
+    assert.deepEqual(stage(native, artifacts, cli, false), [
+      "vize-content-mapper-linux-arm64-musl",
+    ]);
+    assert.throws(
+      () => stage(native, artifacts, cli, true),
+      /Missing native CLI artifacts: vize-content-mapper-linux-arm64-musl/,
+    );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

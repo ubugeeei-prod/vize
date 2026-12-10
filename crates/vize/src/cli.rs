@@ -4,6 +4,7 @@ use clap::{Parser, Subcommand};
 
 #[cfg(feature = "glyph")]
 mod fmt_bool_args;
+mod process_allocator;
 
 fn parse_from(args: impl IntoIterator<Item = std::ffi::OsString>) -> Cli {
     #[cfg(feature = "glyph")]
@@ -98,6 +99,12 @@ enum Commands {
     /// Run fmt, lint, check, and build
     #[cfg(feature = "glyph")]
     Ready(crate::commands::ready::ReadyArgs),
+}
+
+/// Native Content Mapper entrypoint without the unrelated CLI command graph.
+#[doc(hidden)]
+pub fn run_content_mapper_from_env() {
+    crate::commands::content_mapper::run_from_env();
 }
 
 pub fn run_from_env() {
