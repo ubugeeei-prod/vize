@@ -148,10 +148,15 @@ invalidating a plan that is valid today.
   byte-identical batches.
 - **Severity.** The root `vue.linter.rules` sets each plugin rule ID
   (`<plugin>/<rule>`) to `off`, `warn` or `error`. Otherwise a v2 rule uses
-  `meta.defaultLevel` (default `off`) and a v1 rule warns. Plugin rules cannot
-  be configured in `entries[]`. Rules that are off add no work.
-- **One crossing.** Every enabled job and every Vue document travel in one
-  request to a trusted Node sidecar. The sidecar starts as soon as a plugin rule
+  `meta.defaultLevel` (default `off`) and a v1 rule warns.
+  The CLI applies matching `entries[].linter.rules` in declaration order,
+  using the same `files` and `ignores` policy as built-in rules. An entry can
+  enable a root-disabled rule or disable it for selected files. Distinct
+  effective rule policies share one sidecar process, including fix passes;
+  disabled jobs do not lower documents or cross into JavaScript.
+
+- **Shared sidecar.** Enabled jobs and Vue documents with the same effective
+  policy travel in one request to a trusted Node sidecar. The sidecar starts as soon as a plugin rule
   is enabled, so Node startup and its own `vite.config.*` evaluation overlap the
   built-in pass. One process serves every pass of the run. It refuses a plan
   whose digest differs (`plan-stale`). Each rule runs once per document.
@@ -167,7 +172,7 @@ invalidating a plan that is valid today.
   declared `fixable: "safe"`. It never applies unsafe fixes or v1 suggestions.
   Each pass fixes, re-lints (built-in rules and their fixes) and writes the
   changed files in parallel, one write per file. The plugins then see only
-  those files, at one more crossing per pass, for at most five passes. A file
+  those files, at one more crossing per active policy and pass, for at most five passes. A file
   whose plugin fix the built-in fixes revert is left unwritten.
 - **Editor.** The language server runs the same jobs on every Vue document it
   lints. A config generation that enables plugin rules owns one sidecar,

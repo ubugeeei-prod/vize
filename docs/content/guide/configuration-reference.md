@@ -18,6 +18,12 @@ Dedicated `vize.config.*` files are no longer supported. A leftover dedicated
 file beside a Vite configuration is an error, the same migration error as a
 dedicated-only project.
 
+Inside an opened editor workspace, a nested `package.json`, `tsconfig.json` or
+`jsconfig.json` keeps its own TypeScript project and inherits the nearest
+containing Vite policy, as `vize lint` run from the workspace root does. This
+search stops at the workspace boundary. A nested Vite config takes precedence.
+Lint entries keep the selected Vite policy's relative path base.
+
 Vite-owned relative paths use the selected Vite `root`, which resolves from the
 configuration directory. Explicit CLI inputs and `--tsconfig` use the command's
 working directory. Direct plugin options and explicit editor feature switches
@@ -107,6 +113,41 @@ These options come from the TypeScript project that owns the source file, includ
 | `plugins`                                                                                                                                                        | Recognize `vue-router/volar/sfc-typed-router`; arbitrary Vue language plugins are not loaded.                               |
 
 `optionsWrapper` is unsupported. In Vue tooling it describes code prefix/suffix wrapping, not an Options API switch. Vize's existing Options API checking is controlled separately by `vue.typeChecker.optionsApi`. The mapping above is bounded support, not complete `vue-tsc` option parity.
+
+### Component attributes under strict templates
+
+Vize's `strictTemplates` keeps a compatibility allowance for every real native
+HTML attribute on components. For example, `inert`, `title` and `href` can pass
+on both an imported SFC and a library component, even when they are not declared
+props. This differs from vue-tsc's standard strict component-attribute checking;
+using both tools with only `strictTemplates` can produce different diagnostics.
+
+To check declared props and Vue public component attributes without this HTML
+allowance or implicit root-attribute inference, set both options explicitly:
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "strictComponentAttrs": true,
+    "fallthroughAttributes": false
+  }
+}
+```
+
+`strictComponentAttrs: true` removes the global HTML allowance. If
+`fallthroughAttributes` is omitted, this option still infers attributes from an
+SFC's root; explicitly setting it to `false` disables that inference. Setting it
+to `true` retains the root surface the component actually forwards. Vue public
+attributes (`key`, `ref`, `class`, `style`) and declared `ComponentCustomProps`
+augmentations remain available. An explicit `checkUnknownProps: false` disables
+unknown-prop checking, including this opt-in.
+
+With the two explicit options above, the #14677 reproduction reports all six
+undeclared attributes on `Foo` and `Panel`. Diagnostic suggestion codes and text
+can still differ between TypeScript engines; this setting addresses which
+attribute names are accepted, rather than promising whole-checker parity.
+
 
 ### Options API and legacy Vue
 

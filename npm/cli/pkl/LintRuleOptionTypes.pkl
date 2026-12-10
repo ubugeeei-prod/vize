@@ -340,3 +340,13 @@ class TailwindLineWrappingOptions {
   printWidth: Int(isPositive)? = null
   classesPerLine: Int(isBetween(0, 9007199254740991))? = null
 }
+
+/// `vue/no-restricted-static-attribute` predicates, following eslint-plugin-vue.
+class RestrictedStaticAttributeSpec {
+  key: String
+  value: (String | Boolean(this == true))? = null
+  element: String? = null
+  message: String? = null
+}
+
+typealias RestrictedStaticAttributes = String | Listing<String | RestrictedStaticAttributeSpec>

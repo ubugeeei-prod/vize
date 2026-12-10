@@ -755,7 +755,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         &mut ts,
         &emits_info,
         public_component_type,
-        authored_default,
+        (authored_default, declared_default_alias),
         setup_props_plan
             .component_value_props_type_ref(generic_component_params.as_ref(), legacy_vue2)
             .as_deref(),

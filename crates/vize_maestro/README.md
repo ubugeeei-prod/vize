@@ -3,6 +3,9 @@
   vize_maestro
 </h1>
 
+Support and deprecation guarantees are defined in the
+[Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
 `vize_maestro` is the Language Server Protocol implementation for Vize.
 
 ## Highlights

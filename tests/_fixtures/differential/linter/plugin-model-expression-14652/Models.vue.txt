@@ -1,0 +1,7 @@
+<script setup>const tab = ref('a')</script>
+<template>
+  <UTabs v-model="tab" />
+  <UTabs v-model:model-value="tab" />
+  <UTabs :model-value="tab" />
+  <input v-model.trim="state['名前']" />
+</template>

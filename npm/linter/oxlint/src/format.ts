@@ -6,6 +6,7 @@ interface FormatPatinaMessageOptions {
   hasMappedLocation: boolean;
   blockLabel: string;
   helpLevel: HelpLevel;
+  preserveMessage?: boolean;
 }
 
 export function formatPatinaMessage(
@@ -13,7 +14,9 @@ export function formatPatinaMessage(
   options: FormatPatinaMessageOptions,
 ): string {
   const sections: string[] = [];
-  const summaryLine = createSummaryLine(diagnostic.message);
+  const summaryLine = options.preserveMessage
+    ? diagnostic.message
+    : createSummaryLine(diagnostic.message);
   const details = createDetailsBody(diagnostic.message, summaryLine);
   const summary = options.hasMappedLocation
     ? summaryLine

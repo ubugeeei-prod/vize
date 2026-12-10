@@ -1,0 +1,9 @@
+<script lang="ts">
+import { defineComponent } from 'vue';
+
+export default defineComponent({ props: { label: String }, emits: ['foo'] });
+</script>
+
+<template>
+  <span>{{ label }}</span>
+</template>

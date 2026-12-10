@@ -30,11 +30,20 @@ pub(crate) struct LintHeader<'a> {
 /// The raw static attribute name and both established report ranges.
 pub(crate) struct LintHeaderAttribute<'a> {
     pub(crate) name: &'a str,
+    pub(crate) value: Option<&'a str>,
+    pub(crate) value_is_decoded: bool,
     pub(crate) name_range: ByteRange,
     pub(crate) range: ByteRange,
 }
 
 impl<'a> LintHeader<'a> {
+    pub(crate) fn tag(&self) -> &str {
+        match &self.inner {
+            HeaderInner::Surface { element, .. } => element.tag(),
+            HeaderInner::Markup(element) => element.tag(),
+        }
+    }
+
     pub(crate) fn walk_listeners(&self, visitor: &mut impl FnMut(LintListener<'a>)) {
         match self.inner {
             HeaderInner::Surface {
@@ -81,6 +90,8 @@ impl<'a> LintHeader<'a> {
                     }
                     visitor(LintHeaderAttribute {
                         name: attribute.name.text,
+                        value: attribute.value.as_ref().map(|value| value.content.text),
+                        value_is_decoded: false,
                         name_range: token_range(source, &attribute.name),
                         range: attribute_range(source, attribute),
                     });
@@ -89,8 +100,11 @@ impl<'a> LintHeader<'a> {
             HeaderInner::Markup(element) => element.walk_attributes(&mut |attribute| {
                 let name_range = attribute.name_range();
                 let name = attribute.lint_header_name(markup_source, name_range);
+                let (value, value_is_decoded) = attribute.lint_header_value(markup_source);
                 visitor(LintHeaderAttribute {
                     name,
+                    value,
+                    value_is_decoded,
                     name_range,
                     range: attribute.range(),
                 });

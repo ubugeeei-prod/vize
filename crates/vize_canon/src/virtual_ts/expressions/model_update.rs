@@ -7,7 +7,7 @@
 
 use std::ops::Range;
 
-use vize_carton::{append, camelize};
+use vize_carton::{String, append, camelize};
 use vize_croquis::croquis::{ComponentUsage, PassedProp};
 
 use crate::virtual_ts::helpers::{push_ts_string_literal, to_safe_identifier_fragment};
@@ -39,17 +39,16 @@ pub(super) fn append_model_update_check(
     ),
     target: &str,
     target_source: Range<usize>,
-    (indent, hoist_shared_preamble): (&str, bool),
+    (indent, hoist_shared_preamble, gated): (&str, bool, bool),
 ) {
     let safe_prop_name = to_safe_identifier_fragment(prop.name.as_str());
     let payload = vize_carton::cstr!("__{component_type_name}_{idx}_model_{safe_prop_name}");
     // A real call keeps generic parameters open until every authored prop is
     // available. A type-level ReturnType would select the default/constraint.
-    let factory =
-        crate::virtual_ts::helpers::shared_types::EMIT_PROPS_FACTORY.select(hoist_shared_preamble);
+    let factory = model_emit_factory(hoist_shared_preamble, gated);
     append!(
         *ts,
-        "{indent}// @ts-ignore Inference-only call; mapped prop checks own input diagnostics.\n{indent}const {payload}_props = (undefined as unknown as {factory}<__{component_type_name}_Component_{idx}>)(undefined as unknown as __{component_type_name}_Component_{idx})(",
+        "{indent}// @ts-ignore Inference-only call; mapped prop checks own input diagnostics.\n{indent}const {payload}_props = (undefined as unknown as {factory}__{component_type_name}_Component_{idx}>)(undefined as unknown as __{component_type_name}_Component_{idx})(",
     );
     super::props_literal::append_inference_props_literal(
         ts,
@@ -92,6 +91,23 @@ pub(super) fn append_model_update_check(
     });
 }
 
+/// The callee type of the inference call, open before its component argument.
+///
+/// Where the template's component types are closed, the call goes through the
+/// emit gate resolver with no library route. For a single non-generic Vize
+/// SFC that is `(component: unknown) => (props: any) => __EmitProps<E>`: the
+/// emit factory's own route for it returns the same `__EmitProps<E>` and never
+/// reads its props, but it still infers its props input against the whole
+/// literal. Every other component resolves to the emit factory itself.
+fn model_emit_factory(hoisted: bool, gated: bool) -> String {
+    use crate::virtual_ts::helpers::shared_types::{EMIT_GATE_RESOLVER, EMIT_PROPS_FACTORY};
+    if gated {
+        vize_carton::cstr!("{}<false, ", EMIT_GATE_RESOLVER.select(hoisted))
+    } else {
+        vize_carton::cstr!("{}<", EMIT_PROPS_FACTORY.select(hoisted))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::virtual_ts::{
@@ -99,8 +115,7 @@ mod tests {
         types::{VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions},
     };
 
-    #[test]
-    fn strict_model_inference_has_inline_and_shared_factory_helpers() {
+    fn model_projection(hoisted: bool, generic: Option<&str>) -> vize_carton::String {
         let script = "import Child from './Child.vue'; let value = 'a';";
         let allocator = vize_carton::Allocator::new();
         let (root, errors) = vize_armature::parse(&allocator, "<Child v-model=\"value\" />");
@@ -110,46 +125,70 @@ mod tests {
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
-        for hoisted in [false, true] {
-            let output = generate_virtual_ts_with_offsets_and_checks(
-                &summary,
-                Some(script),
-                Some(&root),
-                0,
-                0,
-                &VirtualTsOptions::default(),
-                VirtualTsGenerationOptions {
-                    check_options: VirtualTsCheckOptions {
-                        strict_v_model: true,
-                        check_emits: true,
-                        ..Default::default()
-                    },
-                    hoist_shared_preamble: hoisted,
+        let generic = generic.map(crate::virtual_ts::generic_parameters::GenericParameters::parse);
+        generate_virtual_ts_with_offsets_and_checks(
+            &summary,
+            Some(script),
+            Some(&root),
+            0,
+            0,
+            &VirtualTsOptions::default(),
+            VirtualTsGenerationOptions {
+                check_options: VirtualTsCheckOptions {
+                    strict_v_model: true,
+                    check_emits: true,
                     ..Default::default()
                 },
+                hoist_shared_preamble: hoisted,
+                generic_parameters: generic.as_ref(),
+                ..Default::default()
+            },
+        )
+        .code
+    }
+
+    fn model_calls(code: &str) -> Vec<&str> {
+        code.lines()
+            .filter(|line| {
+                line.trim_start()
+                    .starts_with("const __Child_0_model_modelValue_props =")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn strict_model_inference_has_inline_and_shared_factory_helpers() {
+        for hoisted in [false, true] {
+            let code = model_projection(hoisted, None);
+            let factory = super::model_emit_factory(hoisted, true);
+            let expected = vize_carton::cstr!(
+                "  const __Child_0_model_modelValue_props = (undefined as unknown as {factory}__Child_Component_0>)(undefined as unknown as __Child_Component_0)({{"
             );
+            assert_eq!(model_calls(&code), [expected.as_str()], "{code}");
+            assert_eq!(
+                code.matches("type $EmitPropsFactory<C>").count(),
+                usize::from(!hoisted)
+            );
+            // A standalone module declares the gate resolver it calls.
+            assert_eq!(
+                code.matches("type __vize_emit_resolver<L, C>").count(),
+                usize::from(!hoisted)
+            );
+            assert_eq!(code.matches("value = __vize_model_value;").count(), 1);
+        }
+    }
+
+    #[test]
+    fn strict_model_inference_in_generic_scope_calls_the_factory() {
+        for hoisted in [false, true] {
+            let code = model_projection(hoisted, Some("T"));
             let factory =
                 crate::virtual_ts::helpers::shared_types::EMIT_PROPS_FACTORY.select(hoisted);
             let expected = vize_carton::cstr!(
                 "  const __Child_0_model_modelValue_props = (undefined as unknown as {factory}<__Child_Component_0>)(undefined as unknown as __Child_Component_0)({{"
             );
-            let calls = output
-                .code
-                .lines()
-                .filter(|line| {
-                    line.trim_start()
-                        .starts_with("const __Child_0_model_modelValue_props =")
-                })
-                .collect::<Vec<_>>();
-            assert_eq!(calls, [expected.as_str()], "{}", output.code);
-            assert_eq!(
-                output.code.matches("type $EmitPropsFactory<C>").count(),
-                usize::from(!hoisted)
-            );
-            assert_eq!(
-                output.code.matches("value = __vize_model_value;").count(),
-                1
-            );
+            assert_eq!(model_calls(&code), [expected.as_str()], "{code}");
+            assert_eq!(code.matches("type __vize_emit_resolver<L, C>").count(), 0);
         }
     }
 }

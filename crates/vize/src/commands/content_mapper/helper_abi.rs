@@ -23,6 +23,7 @@ pub(super) struct HelperCapability {
     pub virtual_module: bool,
     pub watched_files: Vec<CompactString>,
     pub fingerprint: CompactString,
+    pub resolution_error: Option<CompactString>,
     /// Where a source file's own lookups reach both admitted packages.
     pub scope: Option<HelperScope>,
 }
@@ -267,15 +268,14 @@ pub(super) fn installed_helpers(
     );
     let same_vue = project_vue
         .as_ref()
-        .zip(helper_vue)
-        .is_some_and(|((_, project_vue), helper_vue)| *project_vue == helper_vue);
+        .zip(helper_vue.as_ref())
+        .is_some_and(|((_, project_vue), helper_vue)| project_vue == helper_vue);
     let manifest =
         manifest_bytes.and_then(|contents| serde_json::from_slice::<Value>(&contents).ok());
     let qualified = |subpath: &str| {
-        same_vue
-            && manifest
-                .as_ref()
-                .is_some_and(|manifest| manifest.get("typesVersions").is_none())
+        manifest
+            .as_ref()
+            .is_some_and(|manifest| manifest.get("typesVersions").is_none())
             && contract.modules.iter().any(|module| {
                 module.subpath == subpath
                     && manifest.as_ref().and_then(|manifest| {
@@ -289,7 +289,13 @@ pub(super) fn installed_helpers(
                         .all(|file| declarations.get(file.path.as_str()) == Some(&true))
             })
     };
-    capability.core_types = qualified("./content-mapper-helpers");
+    if project_vue.is_some() && helper_vue.is_none() && qualified("./content-mapper-helpers") {
+        capability.resolution_error = Some(vize_l0::cstr!(
+            "Cannot resolve vue from the installed Vize SDK at {}. Install vue alongside vize, or install vize in the project being checked. The Vize SDK declarations cannot be loaded safely from this installation.",
+            helper_root.display()
+        ));
+    }
+    capability.core_types = same_vue && qualified("./content-mapper-helpers");
     capability.virtual_module = capability.core_types
         && qualified("./virtual-ts")
         && qualified("./virtual-ts-checker")

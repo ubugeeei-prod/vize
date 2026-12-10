@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const label: number = 'wrong';
+</script>
+<template>{{ label }}</template>

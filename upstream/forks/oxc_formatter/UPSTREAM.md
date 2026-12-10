@@ -10,8 +10,9 @@ The source-only import is a separate commit. Reproduce it with:
 
 The standalone manifest gives this unofficial fork the package name
 `vize_oxc_formatter` and retains the Rust library name `oxc_formatter`.
-Like the original formatter, its formatter core and Vize's glyph crate, it is
-unpublished. Official CLI/native releases build it as a workspace dependency.
+Upstream does not publish the formatter to crates.io, so Vize publishes this
+fork, with its formatter core as `vize_oxc_formatter_core`, so that `vize_glyph`
+and `vize_maestro` can be published.
 It depends directly on the existing Vize parser; every supporting OXC crate
 retains the original revision and shared AST/allocator/span identity.
 The adjacent LICENSE retains the complete original MIT notice. The local

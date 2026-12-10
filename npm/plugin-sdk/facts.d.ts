@@ -30,6 +30,12 @@ export type BindingFact =
       span: readonly [number, number] | null;
       propKey: string | null;
     }>;
+/** Direct lexical initializer call, without import or reactivity inference. */
+export interface BindingInitializerFact {
+  readonly callee: string;
+  /** Half-open UTF-8 call span in the authored SFC. */
+  readonly span: readonly [number, number];
+}
 /** Unresolved template reference and its authored byte offset. */
 export interface UndefinedRefFact {
   readonly name: string;
@@ -358,6 +364,7 @@ export interface ComponentContract {
 export interface FactGroups {
   readonly templateScopes: ReadonlyMap<number, readonly TemplateScopeEntry[]>;
   readonly bindings: ReadonlyMap<string, BindingFact>;
+  readonly "binding-initializers": ReadonlyMap<string, BindingInitializerFact>;
   readonly "undefined-refs": ReadonlyMap<number, UndefinedRefFact>;
   readonly "unused-bindings": ReadonlyMap<string, UnusedBindingFact>;
   /** Keys are serialized JSON tuples [module | null, export]. */

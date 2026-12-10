@@ -64,14 +64,16 @@ function onChange(_value: boolean) {}
         vec![(Some(2322), "declared")],
         "a prop with no listener reports the declared type once: {snapshot:#?}"
     );
+    // The child declares no `change` event, so `strictTemplates` reports the
+    // listener itself (TS2353), as vue-tsc does; that is the only other row.
     assert_eq!(
         rows("7"),
-        vec![(Some(2322), "declared")],
+        vec![(Some(2322), "declared"), (Some(2353), "other")],
         "a listener must not add a widened twin: {snapshot:#?}"
     );
     assert_eq!(
         rows("8"),
-        Vec::<(Option<u32>, &str)>::new(),
+        vec![(Some(2353), "other")],
         "a valid prop next to a listener stays clean: {snapshot:#?}"
     );
 }

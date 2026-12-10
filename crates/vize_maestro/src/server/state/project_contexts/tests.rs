@@ -213,7 +213,8 @@ fn tsconfig_files_inside_source_folders_select_the_nearest_owner() {
     std::fs::write(source.join("tsconfig.json"), "{}").unwrap();
     let context = state.document_project_state(&a).unwrap();
     assert_eq!(context.get_workspace_root(), Some(source));
-    assert!(context.lsp_features().hover);
+    // The child keeps its checker owner and adopts the containing Vite policy.
+    assert!(!context.lsp_features().hover);
 }
 
 #[test]

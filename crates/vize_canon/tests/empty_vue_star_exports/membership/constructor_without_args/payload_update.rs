@@ -59,6 +59,7 @@ mod named_component;
 mod native_attribute_names;
 mod native_content_mapper_launch;
 mod native_fallthrough_keys;
+mod normal_script_emits;
 mod private_emit_sdk;
 mod projection_text_buffer;
 mod prop_value_or;

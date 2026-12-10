@@ -21,6 +21,7 @@
 //! nothing fails instead of passing.
 
 pub mod agreement;
+pub mod binding_initializers;
 pub mod bindings;
 pub mod bindings_extract;
 pub mod provide_inject;

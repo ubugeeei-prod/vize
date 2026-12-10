@@ -385,8 +385,8 @@ Format Selection also applies the selected profile to the contents of Musea `<ar
 
 ## Use the Rust library
 
-`vize_glyph` is not published to crates.io. With a Vize checkout at `../vize`, add it from the checkout and build with the Rust toolchain pinned there:
+`vize_glyph` is published to crates.io with every Vize release, at the same version as the other Vize crates:
 
 ```bash
-cargo add vize_glyph --path ../vize/crates/vize_glyph
+cargo add vize_glyph
 ```

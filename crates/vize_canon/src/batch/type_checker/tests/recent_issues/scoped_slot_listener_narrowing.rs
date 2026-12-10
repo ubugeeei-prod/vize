@@ -32,7 +32,25 @@ fn scoped_slot_alias_stays_narrowed_in_listener_callback() {
             ("src/repro.vue", REPRO),
         ],
     );
-    let actual = snapshot_project_diagnostics(&project);
+    let actual = snapshot_project_diagnostics(&project).map(|rows| {
+        rows.into_iter()
+            .map(|(file, code, message)| {
+                let position = message
+                    .split_once(":error ")
+                    .map_or("", |(position, _)| position);
+                (file.to_string(), code, position.to_string())
+            })
+            .collect::<Vec<_>>()
+    });
     let _ = std::fs::remove_dir_all(project);
-    assert_eq!(actual, Some(Vec::new()));
+    // `select(item)` keeps the narrowed `File`. The child declares no `click`
+    // event, so `strictTemplates` reports the listener itself, as vue-tsc does.
+    assert_eq!(
+        actual,
+        Some(vec![(
+            "src/repro.vue".to_string(),
+            Some(2353),
+            "17:35".to_string()
+        )])
+    );
 }

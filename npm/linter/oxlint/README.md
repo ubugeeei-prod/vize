@@ -47,6 +47,24 @@ vp install -D oxlint oxlint-plugin-vize
 
 ## Usage
 
+### Project rule plugins
+
+To run the lint rules registered by `vue.plugins` in the nearest `vite.config.*`,
+enable the two carrier rules and opt in explicitly:
+
+```json
+{
+  "jsPlugins": ["oxlint-plugin-vize"],
+  "settings": { "vize": { "pluginRules": true } },
+  "rules": { "vize/plugin-errors": "error", "vize/plugin-warnings": "warn" }
+}
+```
+
+Use `oxlint-vize` for original source locations, including scriptless SFCs.
+Configuration discovery and per-file policies use each original source path.
+Rule messages are preserved in full; each names its plugin rule. A failed
+plugin session is reported as an error instead of being silently skipped.
+
 ### With ESLint
 
 Use the independent `oxlint-plugin-vize/eslint` entry with the project's Vue parser:

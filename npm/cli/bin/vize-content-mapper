@@ -1,7 +1,8 @@
 #!/bin/sh
 # TypeScript hosts start the Vize content mapper with this file
 # (package.json `typescript.contentMapper.exec`). It runs the `vize`
-# executable shipped in the installed @vizejs/native-<platform> package, so
+# executable shipped in the installed @vizejs/native-<platform> package.
+# Prefer the smaller protocol-only executable when present, so
 # the mapper answers `initialize` without starting Node first. Any layout it
 # cannot prove, it hands to the Node launcher, which serves the same protocol.
 # bin/vize-content-mapper.exe does the same on Windows
@@ -138,6 +139,12 @@ resolve_native() {
   cd -P -- "$found" 2>/dev/null || return 1
   reason="@vizejs/native-$platform is not vize@$cli_version"
   read_version "$PWD/package.json" && [ "$version" = "$cli_version" ] || return 1
+  dedicated=0
+  executable=$PWD/vize-content-mapper
+  if [ -f "$executable" ] && [ -x "$executable" ]; then
+    dedicated=1
+    return 0
+  fi
   reason="@vizejs/native-$platform has no executable vize"
   executable=$PWD/vize
   [ -f "$executable" ] && [ -x "$executable" ]
@@ -145,6 +152,9 @@ resolve_native() {
 
 if resolve_native; then
   cd -- "$here" 2>/dev/null || true
+  if [ "$dedicated" = 1 ]; then
+    exec "$executable" --reply-when-ready "$@"
+  fi
   exec "$executable" content-mapper --reply-when-ready "$@"
 fi
 cd -- "$here" 2>/dev/null || true

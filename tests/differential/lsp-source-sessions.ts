@@ -1,3 +1,11 @@
+import {
+  NESTED_POLICY_UNIT_REASON,
+  type NestedPolicySourceUnit,
+} from "./lsp-nested-tsconfig-policy.ts";
+import {
+  NESTED_PACKAGE_POLICY_REASON,
+  type NestedPackagePolicySourceUnit,
+} from "./lsp-nested-package-policy.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -52,7 +60,9 @@ export type LspSourceSession =
   | LocalResolveSourceSession
   | NativeCapacitySourceSession
   | PendingVirtualSourceSession
-  | ModelBindingSourceUnit;
+  | ModelBindingSourceUnit
+  | NestedPolicySourceUnit
+  | NestedPackagePolicySourceUnit;
 
 export function sourceSessionUnsupportedLegacy(session?: LspSourceSession): LspRow["legacy"] {
   if (session?.kind === "pending-virtual-source-v1") {
@@ -77,6 +87,22 @@ export function sourceSessionUnsupportedLegacy(session?: LspSourceSession): LspR
       verdict: "unsupported-transition",
       comparator: "source-inspected-session",
       reason: FIRST_FILE_WORKSPACE_REASON,
+    };
+  }
+  if (session?.kind === "reported-nested-package-policy-source-unit-v1") {
+    return {
+      state: "unsupported",
+      verdict: "unsupported-source-unit",
+      comparator: "source-inspected-unit",
+      reason: NESTED_PACKAGE_POLICY_REASON,
+    };
+  }
+  if (session?.kind === "reported-nested-tsconfig-policy-source-unit-v1") {
+    return {
+      state: "unsupported",
+      verdict: "unsupported-source-unit",
+      comparator: "source-inspected-unit",
+      reason: NESTED_POLICY_UNIT_REASON,
     };
   }
   if (session?.kind === "reported-model-binding-source-unit-v1") {

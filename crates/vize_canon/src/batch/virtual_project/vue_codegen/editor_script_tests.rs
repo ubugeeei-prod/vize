@@ -264,3 +264,38 @@ fn editor_documents_retain_diagnostic_only_inference_owners_through_jsx_prefixes
         );
     }
 }
+
+#[test]
+fn normal_script_emits_openness_survives_editor_value_projection() {
+    let source = r#"<script lang="ts">
+import { events } from './events';
+export default { emits: events };
+</script>
+<script setup lang="ts">
+defineProps<{ label?: string }>();
+</script>
+<template><div /></template>"#;
+    for editor in [false, true] {
+        let generated = generate(source, editor);
+        assert_eq!(
+            generated
+                .code
+                .matches(" readonly __vizeNormalScriptEmits: true;")
+                .count(),
+            1,
+            "normal-script event ownership must survive omitted authored options"
+        );
+    }
+    for source in [
+        "<script setup lang=\"ts\">defineProps<{ label?: string }>();</script><template><div /></template>",
+        "<template><div /></template>",
+    ] {
+        assert_eq!(
+            generate(source, true)
+                .code
+                .matches(" readonly __vizeNormalScriptEmits: true;")
+                .count(),
+            0
+        );
+    }
+}

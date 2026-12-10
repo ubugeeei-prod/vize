@@ -75,3 +75,51 @@ fn allowances_validate_and_replace_by_config_layer() {
         );
     }
 }
+
+#[test]
+fn bare_string_target_options_keep_upstream_shape_and_replace_by_layer() {
+    let mut options: ConfigLintRuleOptions = serde_json::from_str(
+        r#"{
+            "vue/no-bare-strings-in-template": {
+                "attributes": { "/.+/": ["title"], "input": ["placeholder"] },
+                "directives": ["v-text", "v-html"]
+            }
+        }"#,
+    )
+    .unwrap();
+    let configured = options.no_bare_strings_in_template().unwrap();
+    assert_eq!(configured.allowlist, None);
+    let attributes = configured.attributes.as_ref().unwrap();
+    assert_eq!(
+        attributes
+            .keys()
+            .map(|key| key.as_str())
+            .collect::<Vec<_>>(),
+        ["/.+/", "input"]
+    );
+    assert_eq!(attributes["/.+/"], ["title"]);
+    assert_eq!(attributes["input"], ["placeholder"]);
+    assert_eq!(
+        configured.directives.as_deref().unwrap(),
+        ["v-text", "v-html"]
+    );
+
+    let overlay: ConfigLintRuleOptions =
+        serde_json::from_str(r#"{ "vue/no-bare-strings-in-template": { "directives": [] } }"#)
+            .unwrap();
+    options.merge_from(&overlay);
+    let merged = options.no_bare_strings_in_template().unwrap();
+    assert_eq!(merged.attributes, None);
+    assert_eq!(merged.directives.as_deref(), Some(&[][..]));
+
+    for invalid in [
+        r#"{"vue/no-bare-strings-in-template":{"attributes":["title"]}}"#,
+        r#"{"vue/no-bare-strings-in-template":{"attributes":{"img":"alt"}}}"#,
+        r#"{"vue/no-bare-strings-in-template":{"directives":"v-text"}}"#,
+    ] {
+        assert!(
+            serde_json::from_str::<ConfigLintRuleOptions>(invalid).is_err(),
+            "accepted invalid options: {invalid}"
+        );
+    }
+}

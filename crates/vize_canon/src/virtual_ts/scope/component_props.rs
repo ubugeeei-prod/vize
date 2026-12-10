@@ -85,15 +85,7 @@ pub(super) fn generate_component_props(
     if !original_usages.is_empty() {
         // Generic children expose `__vizeCheck<T>(props)`; fallback contextual
         // typing is limited to inline function props to avoid duplicate errors.
-        append_prop_check_helpers(
-            ts,
-            original_usages,
-            ctx.check_unknown_props,
-            ctx.check_unknown_events,
-            ctx.check_unknown_fallthrough_props,
-            ctx.strict_component_attrs,
-            (ctx.typed_fallthrough_values, ctx.hoist_shared_preamble),
-        );
+        append_prop_check_helpers(ts, original_usages, ctx);
         append_component_slot_check_helpers(
             ts,
             ctx.experimental_strict_slot_children,
@@ -241,6 +233,7 @@ pub(super) fn generate_component_props(
             event_navigation_element_access: ctx.event_navigation_element_access,
             fallthrough_listener_events: ctx.fallthrough_listener_events,
             strict_v_model: ctx.strict_v_model,
+            gated_model_inference: ctx.gated_model_inference,
             typed_fallthrough_values: ctx.typed_fallthrough_values,
             hoist_shared_preamble: ctx.hoist_shared_preamble,
             experimental_strict_slot_children: ctx.experimental_strict_slot_children,
@@ -474,6 +467,7 @@ pub(super) fn generate_root_usage_checks(
             "  ",
         )
         .strict_v_model(ctx.strict_v_model)
+        .gated_model_inference(ctx.gated_model_inference)
         .typed_fallthrough_values(ctx.typed_fallthrough_values)
         .relaxed_required(ctx.relaxed_required_usage_starts.contains(&usage.start))
         .hoist_shared_preamble(ctx.hoist_shared_preamble);

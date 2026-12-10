@@ -39,10 +39,10 @@ const sessions = new Map<string, PluginLintSession | Error>();
 const answers = new WeakMap<FileState, Answer>();
 const reportedFailures = new WeakSet<FileState>();
 
-function pluginConfigFile(context: Context): string | undefined {
+function pluginConfigFile(context: Context, filename: string): string | undefined {
   const settings = context.settings as { vize?: { pluginRules?: unknown } };
   if (settings.vize?.pluginRules !== true) return undefined;
-  return nearestViteConfig(path.dirname(path.resolve(context.cwd, context.physicalFilename)));
+  return nearestViteConfig(path.dirname(path.resolve(context.cwd, filename)));
 }
 
 function nearestViteConfig(directory: string): string | undefined {
@@ -105,9 +105,11 @@ function createPluginRule(severity: PatinaDiagnostic["severity"]) {
     createOnce(context) {
       return {
         "Program:exit"(program) {
-          const configFile = pluginConfigFile(context);
-          if (configFile === undefined || !context.filename.endsWith(".vue")) return;
+          const settings = context.settings as { vize?: { pluginRules?: unknown } };
+          if (settings.vize?.pluginRules !== true || !context.filename.endsWith(".vue")) return;
           const state = getFileState(context);
+          const configFile = pluginConfigFile(context, state.filename);
+          if (configFile === undefined) return;
           const found = answer(state, configFile);
           if (found instanceof Error) {
             // One visible failure per file, on the error rule.
@@ -125,7 +127,9 @@ function createPluginRule(severity: PatinaDiagnostic["severity"]) {
             if (!markDiagnosticAsReported(state, diagnostic)) continue;
             // One Oxlint rule carries every plugin rule, so the message names it.
             const named = { ...diagnostic, message: `[${diagnostic.rule}] ${diagnostic.message}` };
-            context.report(createOxlintDiagnostic(named, state, scriptMap, helpLevel, program));
+            context.report(
+              createOxlintDiagnostic(named, state, scriptMap, helpLevel, program, true),
+            );
           }
         },
       };

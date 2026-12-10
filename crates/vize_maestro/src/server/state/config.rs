@@ -259,13 +259,8 @@ impl ServerState {
     /// Load workspace options from the shared Vite/TypeScript project snapshot.
     pub fn load_workspace_config(&self, dir: &Path) {
         #[cfg(feature = "native")]
-        let _ = self.apply_observed_workspace_config_snapshot(
-            dir,
-            host::load_observed_lsp_config_snapshot(
-                Some(dir),
-                &self.configuration_evaluation_session(),
-            ),
-        );
+        let _ = self
+            .apply_observed_workspace_config_snapshot(dir, self.load_observed_context_config(dir));
         #[cfg(not(feature = "native"))]
         let _ = self.apply_workspace_config_snapshot(dir, load_lsp_config_snapshot(Some(dir)));
     }
@@ -375,6 +370,7 @@ impl ServerState {
         }
         #[cfg(not(feature = "native"))]
         let _ = refresh_tsconfig;
+        let checker_root = Self::checker_project_root(dir, &loaded);
         self.install_project_linter_context(
             dir,
             &loaded.project.document,
@@ -383,14 +379,21 @@ impl ServerState {
             loaded.features,
         );
         #[cfg(feature = "native")]
-        self.apply_project_path_identity(dir, loaded.project.project_root.as_deref());
+        self.apply_project_path_identity(
+            dir,
+            loaded
+                .project
+                .project_root
+                .as_ref()
+                .map(|_| checker_root.as_path()),
+        );
         self.apply_project_formatting_default(loaded.source_path.as_deref());
         if loaded.source_path.is_none() {
             self.apply_config_features(loaded.features);
             #[cfg(feature = "native")]
             if loaded.config.type_checker.tsconfig.is_some() {
                 self.apply_type_checker_config(
-                    loaded.project.project_root.as_deref().unwrap_or(dir),
+                    &checker_root,
                     loaded.config.type_checker.clone(),
                     loaded.request_timeout_ms,
                     None,
@@ -414,7 +417,7 @@ impl ServerState {
             *self.linter_rule_options.write() = loaded.lint_rule_options;
             self.apply_global_types_config(config.global_types, &source);
             self.apply_type_checker_config(
-                loaded.project.project_root.as_deref().unwrap_or(dir),
+                &checker_root,
                 config.type_checker,
                 loaded.request_timeout_ms,
                 Some(&source_path),
@@ -435,10 +438,7 @@ impl ServerState {
     /// Load LSP options from the shared Vite/TypeScript project snapshot.
     pub fn load_lsp_config(&self, dir: &Path) {
         #[cfg(feature = "native")]
-        let observed = host::load_observed_lsp_config_snapshot(
-            Some(dir),
-            &self.configuration_evaluation_session(),
-        );
+        let observed = self.load_observed_context_config(dir);
         #[cfg(feature = "native")]
         let mut loaded = observed.loaded;
         #[cfg(not(feature = "native"))]
@@ -458,6 +458,7 @@ impl ServerState {
             }
             return;
         }
+        let checker_root = Self::checker_project_root(dir, &loaded);
         self.apply_project_formatting_default(loaded.source_path.as_deref());
         if loaded.source_path.is_none() {
             self.apply_config_features(loaded.features);
@@ -469,7 +470,7 @@ impl ServerState {
             *self.linter_rule_options.write() = loaded.lint_rule_options;
             self.apply_global_types_config(config.global_types, &source);
             self.apply_type_checker_config(
-                loaded.project.project_root.as_deref().unwrap_or(dir),
+                &checker_root,
                 config.type_checker,
                 loaded.request_timeout_ms,
                 Some(&source_path),

@@ -1,6 +1,8 @@
 //! A listener for an event the child does not declare has no contextual
 //! type, so standard tsgo reports its untyped handler parameters (TS7006)
 //! exactly where vue-tsc does, with inline helpers and with the shared SDK.
+//! Under `strictTemplates` the listener itself is TS2353, also on a child
+//! that declares no emits at all.
 
 use std::path::{Path, PathBuf};
 
@@ -20,17 +22,24 @@ macro_rules! fixture {
     };
 }
 
-const COMPONENTS: [(&str, &str); 4] = [
+const COMPONENTS: [(&str, &str); 7] = [
     ("src/Child.vue", fixture!("Child.vue.txt")),
     ("src/NoAttrs.vue", fixture!("NoAttrs.vue.txt")),
     ("src/NoEmits.vue", fixture!("NoEmits.vue.txt")),
     ("src/Open.vue", fixture!("Open.vue.txt")),
+    ("src/OptionsEmits.vue", fixture!("OptionsEmits.vue.txt")),
+    ("src/MixinEmits.vue", fixture!("MixinEmits.vue.txt")),
+    ("src/TemplateOnly.vue", fixture!("TemplateOnly.vue.txt")),
 ];
 
-/// Untyped parameters of the undeclared listeners in `Parent.vue` and
-/// `GenericParent.vue`; every declared, open, annotated, method, statement
-/// and native listener there stays clean.
-const UNDECLARED_PARAMETERS: [(&str, u32, u32, &str); 8] = [
+/// Untyped parameters of the undeclared listeners in `Parent.vue`,
+/// `GenericParent.vue` and `EmitlessParent.vue`; every declared, open,
+/// Options API, annotated, method, statement, vnode-hook and native listener
+/// there stays clean.
+const UNDECLARED_PARAMETERS: [(&str, u32, u32, &str); 11] = [
+    ("src/EmitlessParent.vue", 10, 21, "e"),
+    ("src/EmitlessParent.vue", 12, 24, "e"),
+    ("src/EmitlessParent.vue", 14, 24, "e"),
     ("src/GenericParent.vue", 8, 17, "e"),
     ("src/Parent.vue", 11, 17, "e"),
     ("src/Parent.vue", 12, 26, "e"),
@@ -40,9 +49,13 @@ const UNDECLARED_PARAMETERS: [(&str, u32, u32, &str); 8] = [
     ("src/Parent.vue", 22, 21, "e"),
     ("src/Parent.vue", 23, 19, "e"),
 ];
-/// `strictTemplates` also reports each unknown listener of a child that
-/// declares emits.
-const UNKNOWN_LISTENERS: [(&str, u32, u32); 10] = [
+/// `strictTemplates` also reports each unknown listener, whether the child
+/// declares other emits, no emits at all or has no script.
+const UNKNOWN_LISTENERS: [(&str, u32, u32); 15] = [
+    ("src/EmitlessParent.vue", 9, 13),
+    ("src/EmitlessParent.vue", 10, 13),
+    ("src/EmitlessParent.vue", 12, 18),
+    ("src/EmitlessParent.vue", 14, 18),
     ("src/GenericParent.vue", 8, 11),
     ("src/Parent.vue", 11, 11),
     ("src/Parent.vue", 12, 11),
@@ -53,6 +66,7 @@ const UNKNOWN_LISTENERS: [(&str, u32, u32); 10] = [
     ("src/Parent.vue", 20, 11),
     ("src/Parent.vue", 21, 13),
     ("src/Parent.vue", 22, 13),
+    ("src/Parent.vue", 23, 13),
 ];
 
 #[derive(Clone, Copy, Debug)]
@@ -175,6 +189,7 @@ fn parent_rows(
     let project = Project::new(tsgo.to_path_buf(), helpers, strict_templates);
     project.write("src/Parent.vue", fixture!("Parent.vue.txt"));
     project.write("src/GenericParent.vue", fixture!("GenericParent.vue.txt"));
+    project.write("src/EmitlessParent.vue", fixture!("EmitlessParent.vue.txt"));
     // A TS2353 message prints the child's props type, which these cases do
     // not pin; its code and anchor are exact.
     let mut rows: Vec<_> = project
@@ -235,6 +250,46 @@ fn undeclared_component_listener_follows_the_child_declaration() {
             project.check(),
             [implicit_any("src/Usage.vue", 6, 17, "value")],
             "undeclared {helpers:?}"
+        );
+        project.write("src/Child.vue", declared);
+        assert_eq!(project.check(), [], "repaired {helpers:?}");
+    }
+}
+
+/// The same sequence under `strictTemplates`, where the malformed edit drops
+/// every emit of the child: the listener becomes an unknown event (TS2353)
+/// with an untyped handler, and restoring the declaration clears both.
+#[test]
+fn unknown_listener_follows_an_emitless_child_under_strict_templates() {
+    let Some(tsgo) = tsgo() else {
+        return;
+    };
+    let declared = fixture!("Child.vue.txt");
+    let emitless = declared.replace(
+        "defineEmits<{ bar: [value: number]; none: []; 'foo-bar': [count: number] }>();\n",
+        "",
+    );
+    assert_ne!(emitless, declared);
+    for helpers in [Helpers::Inline, Helpers::Sdk] {
+        let project = Project::new(tsgo.clone(), helpers, true);
+        project.write("src/Usage.vue", fixture!("Usage.vue.txt"));
+        assert_eq!(project.check(), [], "clean {helpers:?}");
+        project.write("src/Child.vue", &emitless);
+        let rows: Vec<_> = project
+            .check()
+            .into_iter()
+            .map(|(file, line, column, code, message)| {
+                let message = if code == 2353 { String::new() } else { message };
+                (file, line, column, code, message)
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("src/Usage.vue".to_owned(), 6, 11, 2353, String::new()),
+                implicit_any("src/Usage.vue", 6, 17, "value"),
+            ],
+            "emitless {helpers:?}"
         );
         project.write("src/Child.vue", declared);
         assert_eq!(project.check(), [], "repaired {helpers:?}");

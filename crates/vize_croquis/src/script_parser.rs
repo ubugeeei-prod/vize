@@ -18,6 +18,7 @@
 
 mod art_target;
 mod async_components;
+mod binding_initializers;
 mod define_art;
 mod execution_facts;
 mod expose;

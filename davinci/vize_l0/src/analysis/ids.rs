@@ -53,11 +53,14 @@ pub const ORIGINAL_DIRECT_INTERPOLATIONS: AnalysisId = AnalysisId::new(19);
 /// Textarea counterexamples derived from genuine header and marker facts.
 pub const ORIGINAL_TEXTAREA_MUSTACHE: AnalysisId = AnalysisId::new(20);
 
+/// Direct lexical setup initializer calls.
+pub const BINDING_INITIALIZERS: AnalysisId = AnalysisId::new(21);
+
 /// The first id tests and bench fixtures may use.
 pub const FIXTURE_BASE: u8 = 32;
 
 /// Every allocated production id, in id order.
-pub const PRODUCTION: [AnalysisId; 20] = [
+pub const PRODUCTION: [AnalysisId; 21] = [
     BINDINGS,
     UNDEFINED_REFS,
     UNUSED_BINDINGS,
@@ -78,6 +81,7 @@ pub const PRODUCTION: [AnalysisId; 20] = [
     ORIGINAL_UNSUPPORTED_ARIA,
     ORIGINAL_DIRECT_INTERPOLATIONS,
     ORIGINAL_TEXTAREA_MUSTACHE,
+    BINDING_INITIALIZERS,
 ];
 
 // Unique, ascending, and below the fixture range.

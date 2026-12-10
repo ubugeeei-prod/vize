@@ -190,7 +190,11 @@ export interface VizeRuleOptions {
   "script/custom-event-name-casing"?: { casing?: CustomEventNameCasingOption };
   "vue/no-mutating-props"?: NoMutatingPropsOption;
   "vue/warn-custom-directive"?: { ignore?: string[] };
-  "vue/no-bare-strings-in-template"?: { allowlist?: string[] };
+  "vue/no-bare-strings-in-template"?: {
+    allowlist?: string[];
+    attributes?: Record<string, string[]>;
+    directives?: string[];
+  };
   "a11y/anchor-has-content"?: { accessibleChildren?: string[] };
   "a11y/label-has-for"?: { controlComponents?: string[] };
   "vue/enforce-style-attribute"?: { allow?: Array<"plain" | "scoped" | "module"> };
@@ -198,6 +202,7 @@ export interface VizeRuleOptions {
     selectors?: Array<string | { selector: string; message?: string }>;
   };
   "vue/no-restricted-html-elements"?: string | RestrictedHtmlElementEntry[];
+  "vue/no-restricted-static-attribute"?: string | RestrictedStaticAttributeEntry[];
   "vue/no-restricted-v-on"?: string | RestrictedVOnEntry[];
   "vue/quote-props"?: "as-needed";
   "vue/sort-keys"?: {
@@ -306,3 +311,7 @@ export interface SingleScriptMap {
    */
   scriptStart: LineColumn;
 }
+
+export type RestrictedStaticAttributeEntry =
+  | string
+  | { key: string; value?: string | true; element?: string; message?: string };

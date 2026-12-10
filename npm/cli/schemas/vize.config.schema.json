@@ -719,6 +719,22 @@
               "items": {
                 "type": "string"
               }
+            },
+            "attributes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "directives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^v-"
+              }
             }
           },
           "additionalProperties": false
@@ -1122,7 +1138,37 @@
             {
               "type": "array",
               "items": {
-                "type": "string"
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "oneOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "enum": [true]
+                          }
+                        ]
+                      },
+                      "element": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": ["key"]
+                  }
+                ]
               }
             }
           ]

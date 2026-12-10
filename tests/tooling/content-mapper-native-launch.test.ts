@@ -244,6 +244,44 @@ for (const entry of entries) {
     },
   );
 
+  test(
+    `${entry}: the dedicated mapper keeps every layout, frame and working directory`,
+    options,
+    () => {
+      for (const layout of [hoisted(), nested(), pnpm()]) {
+        writeExecutable(
+          path.join(layout.platformPackage, "vize-content-mapper"),
+          reporter("dedicated"),
+        );
+        for (const exactEnv of [undefined, {}]) {
+          const result = start(layout, entry, undefined, exactEnv);
+          assert.deepEqual(result, {
+            via: "dedicated",
+            args: ["--reply-when-ready", "extra"],
+            cwd: fs.realpathSync(layout.cli),
+            stdin: "frames",
+          });
+        }
+        fs.rmSync(path.join(layout.platformPackage, "vize"));
+        assert.equal(start(layout, entry).via, "dedicated");
+      }
+    },
+  );
+
+  test(`${entry}: the dedicated mapper preserves version and executable admission`, options, () => {
+    const stale = hoisted();
+    writeExecutable(path.join(stale.platformPackage, "vize-content-mapper"), reporter("dedicated"));
+    writePackage(stale.platformPackage, `@vizejs/native-${platform}`, "1.2.2");
+    assertNode(stale, entry);
+    const denied = hoisted();
+    writeExecutable(
+      path.join(denied.platformPackage, "vize-content-mapper"),
+      reporter("dedicated"),
+    );
+    fs.chmodSync(path.join(denied.platformPackage, "vize-content-mapper"), 0o644);
+    assertNative(denied, entry);
+  });
+
   test(`${entry}: a missing platform package falls back to the Node launcher`, options, () => {
     for (const layout of [hoisted(), pnpm()]) {
       fs.rmSync(layout.platformPackage, { recursive: true });

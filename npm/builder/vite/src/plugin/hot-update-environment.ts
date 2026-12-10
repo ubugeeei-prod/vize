@@ -34,6 +34,22 @@ export async function handleHotUpdateEnvironmentHook(
         : undefined,
       requireAcceptingClientModule: isClient,
       recompileVueFile: isClient,
+      compileTransformedSfc: isClient
+        ? async (file, modules) => {
+            const module = modules.values().next().value;
+            if (!module) throw new Error(`Missing client SFC module for ${file}`);
+            state.pendingHmrUpdateTypes.delete(file);
+            environment.moduleGraph.invalidateModule(module);
+            // Execute the real plugin contexts, filters and ordering, including host pre transforms.
+            // The hook invalidates this generated module again after classifying the actual compile,
+            // so the browser receives the resulting HMR type without compiling the SFC twice.
+            const result = await environment.transformRequest(module.url);
+            const compiled = state.cache.get(file);
+            if (!result || !compiled)
+              throw new Error(`Failed to transform the updated SFC ${file}`);
+            return compiled;
+          }
+        : undefined,
       resolve: (request, importer) => environment.pluginContainer.resolveId(request, importer),
       onRecompileError: () => {
         recompileFailed = true;

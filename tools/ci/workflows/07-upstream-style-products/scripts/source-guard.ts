@@ -147,8 +147,19 @@ function helperRegistrations(files: unknown): string[] {
 function registryRows(table: Buffer): { headers: string[]; lines: string[] } {
   const lines = decode(table).split("\n");
   assert.equal(lines.pop(), "");
-  const headers = lines.splice(0, 5);
-  assert.equal(headers.at(4), "path\tdigests\tclass\towners");
+  const headers = lines.splice(0, 4);
+  assert(
+    headers.every((line) => line.startsWith("# ")),
+    "four registry comments",
+  );
+  // Historical tables have a column-label row; the current generated table
+  // begins its data immediately after the same four comments. Never discard
+  // the first registration while reading either complete format.
+  if (lines.at(0) === "path\tdigests\tclass\towners") headers.push(lines.shift()!);
+  assert(
+    lines.every((line) => line.split("\t").length === 4),
+    "complete registry rows",
+  );
   return { headers, lines };
 }
 export function assertRegistryExtension(base: Buffer, current: Buffer, files: unknown): void {

@@ -140,7 +140,7 @@ pub(super) fn emit_default_export_declaration(
     ts: &mut crate::virtual_ts::TextBuf,
     emits_info: &EmitsInfo,
     generic_component_params: Option<GenericComponentContract<'_>>,
-    authored_default: AuthoredDefaultKind,
+    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),
     static_raw_props_ref: Option<&str>,
     static_slots: bool,
     (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (
@@ -189,6 +189,12 @@ pub(super) fn emit_default_export_declaration(
         // component contributes props of its own.
         if authored_default != AuthoredDefaultKind::None {
             component_contract_fields.push_str(" readonly __vizeAuthoredOptions: true;");
+        }
+        // Editor projections omit the authored options value, but a normal
+        // script can still declare emits through imports the collector cannot
+        // resolve. Keep that surface open independently of value preservation.
+        if has_normal_script_default && authored_default == AuthoredDefaultKind::None {
+            component_contract_fields.push_str(" readonly __vizeNormalScriptEmits: true;");
         }
     }
     if let Some(props_ref) = static_raw_props_ref {

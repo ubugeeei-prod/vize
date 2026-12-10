@@ -31,7 +31,14 @@ export const TEST_AREAS: ReadonlyArray<{
     area: "Linter",
     paths: ["crates/vize_patina", "upstream/forks/oxlint_html_renderer186", "npm/linter/oxlint"],
   },
-  { area: "Formatter", paths: ["crates/vize_glyph", "upstream/forks/oxc_formatter"] },
+  {
+    area: "Formatter",
+    paths: [
+      "crates/vize_glyph",
+      "upstream/forks/oxc_formatter",
+      "upstream/forks/oxc_formatter_core",
+    ],
+  },
   { area: "LSP", paths: ["crates/vize_maestro", "editors"] },
   { area: "CLI", paths: ["crates/vize", "crates/vize_doctor", "crates/vize_curator", "npm/cli"] },
   {

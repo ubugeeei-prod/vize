@@ -178,6 +178,10 @@ jobs:
         env:
           VIZE_PUBLIC_VERSION: ${{ inputs.version }}
         run: node --test tests/tooling/release/windows-js-config-public.test.ts
+      - name: Verify public Windows long-cache repair
+        env:
+          VIZE_PUBLIC_VERSION: ${{ inputs.version }}
+        run: node --test tests/tooling/release/windows-build-info-public.test.ts
 
   # Gates nothing: Musea VRT from the published plugin in Chromium on Linux.
   verify-musea-vrt:

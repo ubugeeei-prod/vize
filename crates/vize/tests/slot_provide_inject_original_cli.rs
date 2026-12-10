@@ -143,7 +143,14 @@ fn complete_slot_projects_match_plain_json_and_requested_tree() {
                 );
                 assert_eq!(
                     String::from_utf8_lossy(&output.stdout),
-                    String::from_utf8_lossy(&expected_stdout),
+                    if format == "plain" {
+                        crate::support::terminal_rule_references::expected(
+                            &String::from_utf8_lossy(&expected_stdout),
+                        )
+                        .into()
+                    } else {
+                        String::from_utf8_lossy(&expected_stdout)
+                    },
                     "{} {format}: complete stdout",
                     case.name
                 );

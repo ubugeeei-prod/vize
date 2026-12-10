@@ -81,6 +81,8 @@ pub struct ScriptParseResult {
     pub(crate) source_program_count: u8,
     pub(crate) value_binding_origins:
         Option<Box<super::value_binding_origins::ValueBindingOrigins>>,
+    pub(crate) binding_initializers:
+        Option<Box<FxHashMap<CompactString, crate::facts::BindingInitializerFact>>>,
     pub bindings: BindingMetadata,
     /// Private demand-only facts, never serialized in Croquis.
     pub(crate) occurrence_capture: Option<Box<super::occurrences::ScriptOccurrenceCapture>>,
@@ -383,6 +385,7 @@ impl ScriptParseResult {
             origins.refuse();
         }
         summary.value_binding_origins = origins;
+        summary.binding_initializers = self.binding_initializers;
         summary.bindings = self.bindings;
         summary.unused_bindings = self.unused_bindings;
         summary.template_ref_handles = self.template_ref_handles;

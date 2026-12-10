@@ -532,6 +532,23 @@ const ruleOptions = { "vue/no-bare-strings-in-template": { allowlist: ["Cancel",
 報告される：`<span>Submit</span>`
 許可される：`<span>Cancel</span>`
 
+`attributes` は要素名または `/pattern/flags` のセレクターを、その要素で検査する静的属性の一覧に対応付けます。kebab-case の要素は PascalCase の項目も参照します。指定すると上流の既定値 `{ "/.+/": ["title", "aria-label", "aria-placeholder", "aria-roledescription", "aria-valuetext"], input: ["placeholder"], img: ["alt"] }` を置き換えます。`directives` は文字列リテラルの値を検査するディレクティブを `v-` 接頭辞付きで列挙し、既定の `["v-text"]` を置き換えます。`[]` はどのディレクティブも検査しません。
+
+```ts
+const ruleOptions = {
+  "vue/no-bare-strings-in-template": {
+    attributes: {
+      "/.+/": ["title", "aria-label", "aria-placeholder", "aria-roledescription", "aria-valuetext"],
+      input: ["placeholder"],
+    },
+    directives: ["v-text"],
+  },
+};
+```
+
+報告される：`<input placeholder="Search">`
+許可される：`<img alt="Company logo">`
+
 <span id="a11y-anchor-has-content"></span>
 
 `a11y/anchor-has-content` と `a11y/heading-has-content` の内容のオプションは

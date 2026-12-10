@@ -47,6 +47,8 @@ pub struct SfcCroquisOptions {
     /// Merge `<script>` into the synthetic script used by downstream tools when
     /// a component also has `<script setup>`.
     pub merge_scripts: bool,
+    /// Capture direct lexical setup initializer calls for a demanding consumer.
+    pub binding_initializers: bool,
     /// Populate unused bindings only for a consumer that demands them.
     pub unused_bindings: bool,
     /// Record the script names the template and `<style>` `v-bind()` read,
@@ -67,6 +69,7 @@ impl SfcCroquisOptions {
             analyzer_options: DrawerOptions::full(),
             merge_scripts: true,
             unused_bindings: false,
+            binding_initializers: false,
             template_binding_reads: false,
             template_is_derived: false,
             legacy_template_scopes: false,
@@ -81,6 +84,7 @@ impl SfcCroquisOptions {
             analyzer_options: DrawerOptions::for_lint(),
             merge_scripts: true,
             unused_bindings: false,
+            binding_initializers: false,
             template_binding_reads: false,
             template_is_derived: false,
             legacy_template_scopes: true,
@@ -100,6 +104,7 @@ impl SfcCroquisOptions {
             analyzer_options: DrawerOptions::compile_demand(),
             merge_scripts: true,
             unused_bindings: false,
+            binding_initializers: false,
             template_binding_reads: false,
             template_is_derived: false,
             legacy_template_scopes: false,
@@ -121,10 +126,17 @@ impl SfcCroquisOptions {
             },
             merge_scripts: true,
             unused_bindings: false,
+            binding_initializers: false,
             template_binding_reads: false,
             template_is_derived: false,
             legacy_template_scopes: false,
         }
+    }
+
+    /// Demand lexical setup initializer syntax without reparsing the script.
+    pub const fn with_binding_initializers(mut self) -> Self {
+        self.binding_initializers = true;
+        self
     }
 
     /// Demand setup binding usage; ordinary compiler routes leave it off.

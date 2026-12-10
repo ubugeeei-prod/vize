@@ -3,6 +3,9 @@
 //! Glyph - The beautiful letterforms for Vize.
 //! High-performance formatter for Vue.js Single File Components.
 //!
+//! **Experimental.** Public APIs may change or disappear in any release. See the
+//! [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+//!
 //! ## Name Origin
 //!
 //! **Glyph** (/ɡlɪf/) refers to the visual representation of a character -

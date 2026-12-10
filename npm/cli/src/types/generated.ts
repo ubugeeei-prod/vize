@@ -337,6 +337,10 @@ export interface LintRuleOptions {
   };
   "vue/no-bare-strings-in-template"?: {
     allowlist?: string[];
+    attributes?: {
+      [k: string]: string[];
+    };
+    directives?: string[];
   };
   "a11y/anchor-has-content"?: {
     components?: string[];
@@ -413,7 +417,17 @@ export interface LintRuleOptions {
           }
       )[];
   "vue/no-restricted-props"?: string | string[];
-  "vue/no-restricted-static-attribute"?: string | string[];
+  "vue/no-restricted-static-attribute"?:
+    | string
+    | (
+        | string
+        | {
+            key: string;
+            value?: string | true;
+            element?: string;
+            message?: string;
+          }
+      )[];
   "vue/no-restricted-v-on"?:
     | string
     | (

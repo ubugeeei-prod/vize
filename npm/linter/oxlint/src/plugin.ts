@@ -4,7 +4,11 @@ import { vOnEventHyphenationRuleSchema } from "./v-on-event-options.js";
 import { attributeHyphenationSchema } from "./attribute-options.js";
 import { propNameCasingSchema } from "./prop-name-options.js";
 import { componentNameCasingSchema } from "./component-name-options.js";
-import { restrictedHtmlElementsSchema, restrictedVOnSchema } from "./restricted-entry-options.js";
+import {
+  restrictedHtmlElementsSchema,
+  restrictedStaticAttributeSchema,
+  restrictedVOnSchema,
+} from "./restricted-entry-options.js";
 import { blockLangSchema, maxLinesPerBlockSchema, maxLinesSchema } from "./block-limit-options.js";
 import { collectActiveRule, getActiveRuleDiagnostics } from "./active-rule-collection.js";
 
@@ -126,7 +130,13 @@ function ruleOptionsSchema(ruleName: string): unknown[] | Record<string, unknown
     case "vue/warn-custom-directive":
       return [objectSchema({ ignore: stringArraySchema() })];
     case "vue/no-bare-strings-in-template":
-      return [objectSchema({ allowlist: stringArraySchema() })];
+      return [
+        objectSchema({
+          allowlist: stringArraySchema(),
+          attributes: { type: "object", additionalProperties: stringArraySchema() },
+          directives: { type: "array", items: { type: "string", pattern: "^v-" } },
+        }),
+      ];
     case "a11y/anchor-has-content":
       return [objectSchema({ accessibleChildren: stringArraySchema() })];
     case "a11y/label-has-for":
@@ -207,6 +217,8 @@ function ruleOptionsSchema(ruleName: string): unknown[] | Record<string, unknown
       return restrictedHtmlElementsSchema();
     case "vue/no-restricted-v-on":
       return restrictedVOnSchema();
+    case "vue/no-restricted-static-attribute":
+      return restrictedStaticAttributeSchema();
     case "vue/require-component-registration":
     case "vue/no-undefined-refs":
       return [objectSchema({ globals: stringArraySchema() })];

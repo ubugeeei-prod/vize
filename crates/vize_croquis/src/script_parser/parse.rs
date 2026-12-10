@@ -78,6 +78,7 @@ fn parse_script_setup_with_exports_capture<const BUILTIN_TYPES: bool>(
             occurrences,
             exports,
             force_value_origins,
+            false,
         )
     })
 }
@@ -112,6 +113,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
     occurrences: bool,
     mut exports: Option<&mut ModuleExportCapture>,
     force_value_origins: bool,
+    initializers: bool,
 ) -> ScriptParseResult {
     ModuleExportCapture::observe_if(exports.as_deref_mut(), ret);
     if ret.panicked {
@@ -130,6 +132,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
         exports,
         !ret.panicked && ret.diagnostics.is_empty(),
         force_value_origins,
+        initializers,
     );
     if ret.diagnostics.is_empty()
         && let Some(origins) = result.value_binding_origins.as_mut()
@@ -142,6 +145,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
         }
         result.setup_context.clear_ssr_facts();
         result.occurrence_capture = None;
+        result.binding_initializers = None;
         if BUILTIN_TYPES {
             result.types.clear_builtin_reactive_types();
         }
@@ -203,9 +207,14 @@ pub(crate) fn analyze_script_setup_program_skipping<const BUILTIN_TYPES: bool>(
         false,
         None,
         false,
+        false,
     )
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "internal demand carrier follows the source-based setup entrypoint"
+)]
 pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
     program: &Program<'_>,
     source: &str,
@@ -214,6 +223,7 @@ pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
     occurrences: bool,
     exports: Option<&mut ModuleExportCapture>,
     render_admitted: bool,
+    initializers: bool,
 ) -> ScriptParseResult {
     analyze_script_setup_program_demand_capture::<BUILTIN_TYPES>(
         program,
@@ -224,6 +234,7 @@ pub(crate) fn analyze_script_setup_program_demand<const BUILTIN_TYPES: bool>(
         exports,
         render_admitted,
         false,
+        initializers,
     )
 }
 
@@ -240,12 +251,14 @@ fn analyze_script_setup_program_demand_capture<const BUILTIN_TYPES: bool>(
     mut exports: Option<&mut ModuleExportCapture>,
     render_admitted: bool,
     force_value_origins: bool,
+    initializers: bool,
 ) -> ScriptParseResult {
     vize_carton::micro_count!("croquis.setup.analysis_requests.bytes", source.len());
     let source_len = source.len() as u32;
 
     let mut result = ScriptParseResult {
         source_program_count: 1,
+        binding_initializers: initializers.then(Default::default),
         occurrence_capture: occurrences.then(Default::default),
         bindings: BindingMetadata::script_setup(),
         // The builtin-specialized variable fast path does not run the common
@@ -297,12 +310,24 @@ fn analyze_script_setup_program_demand_capture<const BUILTIN_TYPES: bool>(
 
     // Process all statements
     profile!("croquis.script_setup.walk_statements", {
-        for stmt in program.body.iter() {
+        let mut visit = |result: &mut ScriptParseResult, stmt| {
             ModuleExportCapture::observe_statement_if(exports.as_deref_mut(), stmt, true);
             if BUILTIN_TYPES {
-                process::process_statement_with_builtin(&mut result, stmt, source);
+                process::process_statement_with_builtin(result, stmt, source);
             } else {
-                process::process_statement(&mut result, stmt, source);
+                process::process_statement(result, stmt, source);
+            }
+        };
+        // Select the demand profile once. Both profiles use the existing
+        // statement fold; the ordinary declaration path has no new guard.
+        if initializers {
+            for stmt in &program.body {
+                result.note_statement_initializers(stmt);
+                visit(&mut result, stmt);
+            }
+        } else {
+            for stmt in &program.body {
+                visit(&mut result, stmt);
             }
         }
     });

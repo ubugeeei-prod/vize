@@ -100,6 +100,10 @@ pub struct Croquis {
     #[doc(hidden)]
     pub(crate) value_binding_origins: Option<Box<crate::script_parser::ValueBindingOrigins>>,
 
+    /// Demand-only lexical initializer metadata, excluded from semantic DTOs.
+    pub(crate) binding_initializers:
+        Option<Box<FxHashMap<CompactString, crate::facts::BindingInitializerFact>>>,
+
     /// Scope chain for template expressions
     pub scopes: ScopeChain,
 
