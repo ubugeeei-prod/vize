@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { artifactName, LAUNCHER_NAME, platformOf } from "../../github/native-cli.ts";
+import {
+  artifactName,
+  mapperArtifactName,
+  LAUNCHER_NAME,
+  platformOf,
+} from "../../github/native-cli.ts";
 
 export const targets: Record<string, { platform: string; node: string }> = {
   "x86_64-apple-darwin": { platform: "darwin-x64", node: "vize-vitrine.darwin-x64.node" },
@@ -157,7 +162,15 @@ export function stageProvider(
     Object.entries(targets).flatMap(([rust, spec]) => [spec.node, `build-receipt.${rust}.json`]),
   );
   const companions = new Map([
-    ["cli", new Set(Object.keys(targets).map((rust) => artifactName(platformOf(rust))))],
+    [
+      "cli",
+      new Set(
+        Object.keys(targets).flatMap((rust) => {
+          const platform = platformOf(rust);
+          return [artifactName(platform), mapperArtifactName(platform)];
+        }),
+      ),
+    ],
     // MSVC may emit the launcher's PDB beside its executable. Neither enters the VSIX.
     ["launcher", new Set([LAUNCHER_NAME, `${path.parse(LAUNCHER_NAME).name}.pdb`])],
   ]);
