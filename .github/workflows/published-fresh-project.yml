@@ -114,6 +114,11 @@ jobs:
         env:
           VIZE_PUBLIC_VERSION: ${{ needs.resolve.outputs.version }}
         run: node --test tests/tooling/release/windows-js-config-public.test.ts
+      - name: Verify public Windows long-cache repair
+        if: runner.os == 'Windows' && github.event_name != 'pull_request'
+        env:
+          VIZE_PUBLIC_VERSION: ${{ needs.resolve.outputs.version }}
+        run: node --test tests/tooling/release/windows-build-info-public.test.ts
       - name: Verify reported component augmentations from public npm
         if: github.event_name != 'pull_request' && contains(fromJSON('["linux-x64-gnu","darwin-arm64","win32-x64-msvc"]'), matrix.platform)
         env:
