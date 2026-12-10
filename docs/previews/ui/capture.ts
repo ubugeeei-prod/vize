@@ -2,11 +2,38 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { saveScreenshot } from "./screenshot-file.ts";
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
 
 import { featuredExamples } from "../../../npm/ui/scripts/reference-docs/examples.ts";
 import { themePresets } from "../../../npm/ui/src/families/foundations/theme/theme-constants.ts";
 import { previewExamples } from "./build-config.ts";
+
+async function checkTabs(page: Page) {
+  const overview = page.getByRole("tab", { name: "Overview" });
+  const specs = page.getByRole("tab", { name: "Specifications" });
+  const reviews = page.getByRole("tab", { name: "Reviews" });
+  const panel = page.getByRole("tabpanel");
+
+  await overview.click();
+  await overview.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await specs.evaluate((tab) => tab === document.activeElement), true);
+  assert.equal(await overview.getAttribute("aria-selected"), "true");
+  assert.equal(await panel.textContent(), "A lightweight jacket for everyday wear.");
+
+  await page.keyboard.press("Enter");
+  assert.equal(await specs.getAttribute("aria-selected"), "true");
+  assert.equal(await panel.textContent(), "Water resistant, 320 g, machine washable.");
+
+  assert.equal(await reviews.isDisabled(), true);
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await overview.evaluate((tab) => tab === document.activeElement), true);
+  assert.equal(await specs.getAttribute("aria-selected"), "true");
+  await page.keyboard.press("Space");
+  assert.equal(await overview.getAttribute("aria-selected"), "true");
+  await specs.click();
+  assert.equal(await panel.textContent(), "Water resistant, 320 g, machine washable.");
+}
 
 /** Browser evidence is generated from the same SFC source shown in the docs. */
 export async function captureUiPreviews(browser: Browser, baseUrl: string, outputRoot: string) {
@@ -58,17 +85,7 @@ export async function captureUiPreviews(browser: Browser, baseUrl: string, outpu
         await page.getByRole("switch", { name: "Email notifications" }).click();
         assert.equal(await page.locator("output").textContent(), "on");
       } else if (family === "tabs") {
-        await page.getByRole("tab", { name: "Overview" }).focus();
-        await page.keyboard.press("ArrowRight");
-        await page.keyboard.press("Enter");
-        assert.equal(
-          await page.getByRole("tab", { name: "Specifications" }).getAttribute("aria-selected"),
-          "true",
-        );
-        assert.equal(
-          await page.getByRole("tabpanel").textContent(),
-          "Water resistant, 320 g, machine washable.",
-        );
+        await checkTabs(page);
       } else if (family === "dialog") {
         await page.getByRole("button", { name: "Edit profile" }).click();
         await page.getByRole("dialog", { name: "Edit profile" }).waitFor();
@@ -98,6 +115,7 @@ export async function captureUiPreviews(browser: Browser, baseUrl: string, outpu
         );
       }
       await page.setViewportSize({ width: 360, height: 440 });
+      if (family === "tabs") await checkTabs(page);
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         true,

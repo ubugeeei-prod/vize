@@ -1,10 +1,11 @@
-<!-- Uncontrolled tabs with a labelled tab list and matching panels. -->
+<!-- Product tabs with manual keyboard activation and a disabled tab. -->
 <script setup lang="ts">
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "../tabs.ts";
 </script>
 
 <template>
-  <TabsRoot default-value="overview">
+  <p>Use the arrow keys to move between tabs, then press Enter or Space to show a panel.</p>
+  <TabsRoot default-value="overview" activation-mode="manual">
     <TabsList aria-label="Product sections">
       <TabsTrigger value="overview">Overview</TabsTrigger>
       <TabsTrigger value="specs">Specifications</TabsTrigger>
