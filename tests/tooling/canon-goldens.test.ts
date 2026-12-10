@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { refreshAll } from "../../tools/commands/fixtures/canon-goldens.ts";
+import { compiledSourceHunks, refreshAll } from "../../tools/commands/fixtures/canon-goldens.ts";
 import { embeddedHunk, lineHunks, replayHunks } from "../../tools/support/fixtures/hunks.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -46,4 +46,22 @@ test("line hunks are unique on both sides and replay exactly", () => {
     before: "b\nc\n",
     after: "x\nc\ny\n",
   });
+});
+
+test("a shared resolver capture reverses its exported source exactly once", () => {
+  const prefix = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
+  const shared = {
+    before: "export type Resolver<T> = T;\n",
+    after: "export type Resolver<T> = T | undefined;\n",
+  };
+  const local = { before: "type Resolver<T> = T;\n", after: "type Resolver<T> = T | undefined;\n" };
+  const files = [
+    { path: `${prefix}shared-slot-resolver.d.ts.txt`, hunks: [shared] },
+    { path: `${prefix}slot-resolver.d.ts.txt`, hunks: [local] },
+  ];
+  const read = (file: string) => (file === files[0]!.path ? shared.after : local.after);
+  const capture = `// shared program\n${shared.after}`;
+  const hunks = compiledSourceHunks(files, read, [capture]);
+  assert.equal(replayHunks(capture, hunks, "after"), `// shared program\n${shared.before}`);
+  assert.equal(replayHunks(capture.replace("undefined", "null"), hunks, "after"), undefined);
 });

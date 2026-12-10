@@ -9,7 +9,7 @@ pub(super) fn slots(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-options-api-slots/successor-normal-script-emits-14651/receipt.json"
         ),
-        "239c3a60791a02f8bb1745cba75aa2273761afb0417cfecc8409925b8e7edb31",
+        "6ef77d442806d6b80055431729e72cf2addb8121401466ade7d8b81cf8fd0ec8",
         14651,
         predecessor,
         successor,
@@ -25,7 +25,7 @@ pub(super) fn mixed_vue2(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-mixed-vue2/successor-normal-script-emits-14651/receipt.json"
         ),
-        "cc6c615255ae03dcca7841999875203b23699b9557e84dad30b096541468a05b",
+        "39a82892c3f37de67ec37eab12df1f3bb5c467f619772630f8b8fd5ea9341054",
         14651,
         predecessor,
         successor,

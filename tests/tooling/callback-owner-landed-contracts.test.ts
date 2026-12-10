@@ -12,6 +12,7 @@ import {
   closedEmitGatePath,
   renderedGateBlock,
 } from "../../tools/support/compat/content-mapper/callback-owner-closed-emit.ts";
+import { beforeComponentListenerKeys } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
 import { beforeClosedEmitFactory } from "../../tools/support/compat/content-mapper/closed-emit-factory-transition.ts";
 import { beforeInstanceInputKeys } from "../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
 import { beforeJsxRequiredKeys } from "../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
@@ -73,26 +74,15 @@ test("a gated line never overlaps another certified edit", () => {
 test("each landed helper predecessor is certified once, before the current image", () => {
   const path = "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt";
   const current = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-  const inputKeys = beforeInstanceInputKeys(path, current);
-  const ownedKeys = beforeUnownedOwnedKeys(path, current);
-  const unionSpread = beforeJsxUnionSpread(path, current);
-  const requiredKeys = beforeJsxRequiredKeys(path, current);
-  assert.equal(new Set([inputKeys, ownedKeys, unionSpread, requiredKeys, current]).size, 5);
-  assert.deepEqual(certifiedHelperImages(path, current, ["older"]), [
-    "older",
-    inputKeys,
-    ownedKeys,
-    unionSpread,
-    requiredKeys,
-    current,
-  ]);
-  assert.deepEqual(certifiedHelperImages(path, current, [inputKeys]), [
-    inputKeys,
-    ownedKeys,
-    unionSpread,
-    requiredKeys,
-    current,
-  ]);
+  const propValues = beforeComponentListenerKeys(path, current);
+  const inputKeys = beforeInstanceInputKeys(path, propValues);
+  const ownedKeys = beforeUnownedOwnedKeys(path, propValues);
+  const unionSpread = beforeJsxUnionSpread(path, propValues);
+  const requiredKeys = beforeJsxRequiredKeys(path, propValues);
+  const images = [inputKeys, ownedKeys, unionSpread, requiredKeys, propValues, current];
+  assert.equal(new Set(images).size, 6);
+  assert.deepEqual(certifiedHelperImages(path, current, ["older"]), ["older", ...images]);
+  assert.deepEqual(certifiedHelperImages(path, current, [inputKeys]), images);
 });
 
 test("navigation keys move onto one ignored line around their unchanged names", () => {

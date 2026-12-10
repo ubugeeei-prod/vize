@@ -1,6 +1,7 @@
 /** Certified component-contract edits that already landed, so their packets audit exactly. */
 import assert from "node:assert/strict";
 import { closedEmitGateEdits } from "./callback-owner-closed-emit.ts";
+import { beforeComponentListenerKeys } from "./component-listener-keys-transition.ts";
 import { beforeInstanceInputKeys } from "./instance-input-keys-transition.ts";
 import { beforeJsxRequiredKeys } from "./jsx-required-keys-transition.ts";
 import { beforeJsxUnionSpread } from "./jsx-union-spread-transition.ts";
@@ -14,12 +15,14 @@ type Edit = { start: number; end: number; replacement: Buffer };
 export function certifiedHelperImages(path: string, current: string, older: string[]): string[] {
   // #12446 rewrote the TSX instance input-key set; #12467 hoisted the owned key set.
   // A TSX union-spread source then joined `$ComponentInstanceFor`, and its
-  // required-key guard followed.
+  // required-key guard followed, and then the TSX prop-value check.
+  const propValues = beforeComponentListenerKeys(path, current);
   const landed = [
-    beforeInstanceInputKeys(path, current),
-    beforeUnownedOwnedKeys(path, current),
-    beforeJsxUnionSpread(path, current),
-    beforeJsxRequiredKeys(path, current),
+    beforeInstanceInputKeys(path, propValues),
+    beforeUnownedOwnedKeys(path, propValues),
+    beforeJsxUnionSpread(path, propValues),
+    beforeJsxRequiredKeys(path, propValues),
+    propValues,
   ];
   const known = new Set([...older, current]);
   return [...older, ...new Set(landed.filter((image) => !known.has(image))), current];

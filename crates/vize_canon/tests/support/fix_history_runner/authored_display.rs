@@ -1,17 +1,18 @@
 //! Authored-display successors; authored packs and diagnostics stay frozen.
 //!
 //! A component's whole-props check prints the child's props and Vue's public
-//! attrs instead of the generated aliases it used to name, and a Vue 2.7
-//! listener mismatch prints the listener's own signature. Each record lists
-//! every message that changed, by pack, case and diagnostic index, with its
-//! text before and after, applied in order. Files, positions, codes and
-//! order stay frozen.
+//! attrs instead of the generated aliases it used to name, a Vue 2.7 listener
+//! mismatch prints the listener's own signature, and a required TSX prop's
+//! wrong value names its declared type without the optional `undefined`. Each
+//! record lists every message that changed, by pack, case and diagnostic
+//! index, with its text before and after, applied in order. Files, positions,
+//! codes and order stay frozen.
 use super::super::fix_history_contract::{Case, Diagnostic};
 use super::super::fix_history_observation::digest;
 use std::path::Path;
 
 /// Path, digest and schema of each record, in the order they apply.
-const RECORDS: [(&str, &str, &str); 2] = [
+const RECORDS: [(&str, &str, &str); 3] = [
     (
         "tests/_fixtures/tooling/authored-prop-types-fix-history/record.json",
         "cf476bae1ad41e249500ebec4026d91d5be57271f3e15badf25baf9d895418c4",
@@ -21,6 +22,11 @@ const RECORDS: [(&str, &str, &str); 2] = [
         "tests/_fixtures/tooling/authored-listener-types-fix-history/record.json",
         "063cd4a2b2e37feeeda22dd071b1357a2083fdf0bf866831ec3f585a3b2460fd",
         "vize.authoredListenerTypesFixHistory.v1",
+    ),
+    (
+        "tests/_fixtures/tooling/tsx-prop-values-fix-history/record.json",
+        "81f836ed025c0d28da53e269fa852c71d84f191d0b7f227e9326314304f0533a",
+        "vize.tsxPropValuesFixHistory.v1",
     ),
 ];
 

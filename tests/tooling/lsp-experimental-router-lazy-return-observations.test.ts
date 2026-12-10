@@ -6,6 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
 import { beforeLazyConstructorReturn } from "../_helpers/lazy-constructor-return-output-transition.ts";
 import { custody, generatedGolden } from "./support/lsp/experimental-router-goldens.ts";
+import { tsxPropValuesPredecessor } from "./support/lsp/experimental-router-tsx-prop-values-14166.ts";
 import path from "node:path";
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -27,6 +28,13 @@ for (const file of record.files) {
 }
 const packet = (folder: string, variant: string, kind: string) =>
   JSON.parse(files[`${folder}/router.${variant}.${kind}.json`].body);
+/** The observed lazy-return image: the golden before the TSX prop-value helper edit. */
+const observedGolden = (expected: any, kind: "valid" | "invalid") =>
+  tsxPropValuesPredecessor(
+    custody,
+    expected.generated[kind],
+    Buffer.from(generatedGolden(expected, kind)),
+  ).bytes.toString();
 
 test("five actual source/public pairs retain complete generated and protocol bytes", () => {
   assert.equal(record.qualificationCredit, false);
@@ -45,7 +53,7 @@ test("five actual source/public pairs retain complete generated and protocol byt
     const expected = JSON.parse(
       fs.readFileSync(path.join(custody, `${variant}.expected.json`), "utf8"),
     );
-    assert.equal(generatedGolden(expected, kind), source.generated);
+    assert.equal(observedGolden(expected, kind), source.generated);
   }
 });
 
@@ -65,7 +73,7 @@ test("the legacy explicit.invalid label has a separately qualified public metada
     fs.readFileSync(path.join(custody, "explicit.expected.json"), "utf8"),
   );
   const source = packet("router14325-actual", "explicit", "valid");
-  assert.equal(generatedGolden(expected, "invalid"), source.generated);
+  assert.equal(observedGolden(expected, "invalid"), source.generated);
   const extraInvalid = packet("router14325-actual", "explicit", "invalid");
-  assert.notEqual(extraInvalid.generated, generatedGolden(expected, "invalid"));
+  assert.notEqual(extraInvalid.generated, observedGolden(expected, "invalid"));
 });

@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ count: number; label?: string; total: number | undefined }>()
+</script>
+
+<template>
+  <div />
+</template>

@@ -7,6 +7,10 @@ import { test } from "node:test";
 import { custody, generatedGolden } from "./support/lsp/experimental-router-goldens.ts";
 import { beforeLazyConstructorReturn } from "../_helpers/lazy-constructor-return-output-transition.ts";
 import { lazyConstructorReturnPredecessor } from "./support/lsp/experimental-router-lazy-constructor-return.ts";
+import {
+  tsxPropValuesExpectedPredecessor,
+  tsxPropValuesPredecessor,
+} from "./support/lsp/experimental-router-tsx-prop-values-14166.ts";
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const raw = fs.readFileSync(path.join(custody, "lazy-constructor-return.json"));
@@ -22,11 +26,16 @@ test("all six complete router outputs retain their authenticated historical ance
     for (const kind of ["valid", "invalid"] as const) {
       const entry = expected.generated[kind];
       const bytes = fs.readFileSync(path.join(custody, entry.file));
-      const previous = lazyConstructorReturnPredecessor(custody, entry, bytes);
-      assert.equal(beforeLazyConstructorReturn(bytes.toString()), previous.bytes.toString());
+      const tsx = tsxPropValuesPredecessor(custody, entry, bytes);
+      const previous = lazyConstructorReturnPredecessor(custody, tsx.entry, tsx.bytes);
+      assert.equal(beforeLazyConstructorReturn(tsx.bytes.toString()), previous.bytes.toString());
       assert.equal(generatedGolden(expected, kind), bytes.toString());
       assert.throws(() =>
-        lazyConstructorReturnPredecessor(custody, entry, Buffer.concat([bytes, Buffer.from("\n")])),
+        lazyConstructorReturnPredecessor(
+          custody,
+          tsx.entry,
+          Buffer.concat([tsx.bytes, Buffer.from("\n")]),
+        ),
       );
     }
   }
@@ -36,7 +45,10 @@ test("every complete router request, response and diagnostic packet remains unch
   assert.equal(receipt.expectedPackets.length, 3);
   for (const packet of receipt.expectedPackets) {
     const read = (entry: { file: string; bytes: number; sha256: string }) => {
-      const bytes = fs.readFileSync(path.join(custody, entry.file));
+      const bytes =
+        entry === packet.current
+          ? tsxPropValuesExpectedPredecessor(custody, entry.file.split(".")[0]!)
+          : fs.readFileSync(path.join(custody, entry.file));
       assert.equal(bytes.length, entry.bytes);
       assert.equal(sha(bytes), entry.sha256);
       return JSON.parse(bytes.toString());

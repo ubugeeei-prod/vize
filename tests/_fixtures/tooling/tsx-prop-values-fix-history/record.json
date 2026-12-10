@@ -1,0 +1,43 @@
+{
+  "schema": "vize.tsxPropValuesFixHistory.v1",
+  "qualificationCredit": false,
+  "note": "A required TSX prop's value is checked against its declared type, so its message names the type without the optional `undefined`, and the printed props intersection names the value check.",
+  "cases": [
+    {
+      "pack": "component-slot-event-kebab-false-positives-2134",
+      "case": "tsx-kebab-prop-wrong-type",
+      "frozenPackSha256": "41d67e55a95c5f9f9cd24675dfb744dfb115b6f9e1dbe64c997eb929fc8e06b3",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ class: string; style: string; color: \"primary\"; \"is-opened\": string; onClick: (event: MouseEvent) => void; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ class: unknown; style: unknown; color: unknown; \"is-opened\": unknown; onClick: unknown; }>, \"class\" | \"color\" | \"is-opened\" | \"onClick\" | \"style\"> & ... 9 more ... & ComponentCustomProps'.\nType '{ class: string; style: string; color: \"primary\"; \"is-opened\": string; onClick: (event: MouseEvent) => void; }' is not assignable to type 'Partial<$KebabProps<Props>>'.\nTypes of property '\"is-opened\"' are incompatible.\nType 'string' is not assignable to type 'boolean | undefined'.",
+          "after": "Type '{ class: string; style: string; color: \"primary\"; \"is-opened\": string; onClick: (event: MouseEvent) => void; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ class: unknown; style: unknown; color: unknown; \"is-opened\": unknown; onClick: unknown; }>, \"class\" | \"color\" | \"is-opened\" | \"onClick\" | \"style\"> & ... 10 more ... & Pick<...>'.\nType '{ class: string; style: string; color: \"primary\"; \"is-opened\": string; onClick: (event: MouseEvent) => void; }' is not assignable to type 'Partial<$KebabProps<Props>>'.\nTypes of property '\"is-opened\"' are incompatible.\nType 'string' is not assignable to type 'boolean | undefined'."
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-union-component-wrong-alpha-type",
+      "frozenPackSha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & ((Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, \"alpha\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 6 more ... & ComponentCustomProps) | (Pick<...> & ... 9 more ... & { ...; }))'.\nType '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, never> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & { ...; }'.\nProperty '__vizeInvalidComponentProps' is missing in type '{ alpha: number; beta: number; }' but required in type '{ readonly __vizeInvalidComponentProps: { readonly missing: \"beta\"; readonly extra: \"alpha\"; }; }'.",
+          "after": "Type '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & ((Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, \"alpha\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & Props) | (Pick<...> & ... 9 more ... & { ...; }))'.\nType '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, never> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & { ...; }'.\nProperty '__vizeInvalidComponentProps' is missing in type '{ alpha: number; beta: number; }' but required in type '{ readonly __vizeInvalidComponentProps: { readonly missing: \"beta\"; readonly extra: \"alpha\"; }; }'."
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-fallthrough-attrs-2086",
+      "case": "declared-prop-wrong-literal",
+      "frozenPackSha256": "892335aa3387839c1c5554ec170c155af6953b8e0742951911116e6faf1e61a1",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '\"tertiary\"' is not assignable to type '\"primary\" | \"secondary\" | undefined'.",
+          "after": "Type '\"tertiary\"' is not assignable to type '\"primary\" | \"secondary\"'."
+        }
+      ]
+    }
+  ]
+}

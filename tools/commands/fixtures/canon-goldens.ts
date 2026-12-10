@@ -273,7 +273,6 @@ function refreshSourceRecord(
       entry,
       text: produced(entry.path.split("::").at(-1)!),
     }));
-    const embedded: Hunk[] = [];
     for (const entry of value.files) {
       const after = tree.read(entry.path);
       const inverse = replayHunks(after, entry.hunks, "after");
@@ -287,10 +286,14 @@ function refreshSourceRecord(
       // Compiled preambles embed the canonical texts whole, as one edit each.
       const whole = compiled.some(({ text }) => text?.includes(after.trimEnd()));
       if (!current) entry.hunks = whole ? [embeddedHunk(before, after)] : lineHunks(before, after);
-      if (whole || isCanonicalHelper(entry.path)) embedded.push(...entry.hunks);
       if (entry.path === helperImports && value.generatedEdits)
         value.generatedEdits = exportListEdits(value.generatedEdits, before, after);
     }
+    const embedded = compiledSourceHunks(
+      value.files,
+      (file) => tree.read(file),
+      compiled.flatMap(({ text }) => (text === undefined ? [] : [text])),
+    );
     for (const { entry, text } of compiled) {
       if (text === undefined) continue;
       const before = replayHunks(text, embedded, "after");
@@ -311,6 +314,23 @@ function refreshSourceRecord(
 
 const isCanonicalHelper = (file: string) =>
   file.endsWith(".txt") && file !== helperImports && file.includes("/virtual_ts/");
+
+/** Shared preambles embed the exported resolver, not its private per-SFC twin. */
+export function compiledSourceHunks(
+  files: readonly { path: string; hunks: Hunk[] }[],
+  read: (file: string) => string,
+  preambles: readonly string[],
+): Hunk[] {
+  const privateResolver =
+    "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
+  return files.flatMap((entry) => {
+    // Its declaration is also a suffix of `export type ...`; applying both
+    // source edits would reverse the same compiled declaration twice.
+    if (entry.path === privateResolver || entry.path === helperImports) return [];
+    const whole = preambles.some((text) => text.includes(read(entry.path).trimEnd()));
+    return whole || isCanonicalHelper(entry.path) ? entry.hunks : [];
+  });
+}
 
 /** The helper names a declaration module re-exports, as one contiguous edit. */
 function exportListEdits(recorded: Hunk[], before: string, after: string): Hunk[] {
@@ -379,6 +399,17 @@ async function refreshRouter(tree: Tree, capture: string | undefined): Promise<v
       const text = tree.read(expected(key.split(":")[0]!));
       const positions = new Set([...text.matchAll(/"position": (\d+)/gu)].map(([, at]) => +at!));
       moved.after = only([...positions], `${key}: completion data position`);
+    }
+    for (const packet of value.expectedPackets ?? []) {
+      assert.deepEqual(
+        identity(tree.read(path.join(router, packet.previous.file))),
+        {
+          bytes: packet.previous.bytes,
+          sha256: packet.previous.sha256,
+        },
+        "retain the complete previous expected packet",
+      );
+      Object.assign(packet.current, identity(tree.read(path.join(router, packet.current.file))));
     }
   });
   tree.pin(receipt, support);

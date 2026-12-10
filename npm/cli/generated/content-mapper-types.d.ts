@@ -131,22 +131,24 @@ type $FallthroughAttrs<Owned = {}> = { class?: unknown; style?: unknown } & {
 type $PublicComponentInputProps = import("vue").VNodeProps &
   import("vue").AllowedComponentProps &
   import("vue").ComponentCustomProps;
-type $ComponentMetadataKeys<T> =
-  $IsAny<T> extends true ? never : T extends unknown ? keyof NonNullable<T> : never;
+type $ComponentMetadataKeys<T> = 0 extends 1 & T
+  ? never
+  : T extends unknown
+    ? keyof NonNullable<T>
+    : never;
 type $ComponentOwnKeys<P = {}, E = {}> =
   | keyof $PublicComponentInputProps
   | $ComponentMetadataKeys<P>
   | $ComponentMetadataKeys<E>;
-type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> =
-  $IsAny<F> extends true
+type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = 0 extends 1 & F
+  ? F
+  : unknown extends F
     ? F
-    : unknown extends F
-      ? F
-      : F extends unknown
-        ? F extends null | undefined
-          ? F
-          : { [K in keyof F as K extends __O ? never : K]: F[K] }
-        : never;
+    : F extends unknown
+      ? F extends null | undefined
+        ? F
+        : { [K in keyof F as K extends __O ? never : K]: F[K] }
+      : never;
 type $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};
 type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $props: infer __P } }
   ? __P
@@ -154,7 +156,7 @@ type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $pro
     ? __P
     : Record<string, unknown>) &
   (C extends { readonly __vizeFallthroughProps?: infer __F }
-    ? $IsAny<__F> extends true
+    ? 0 extends 1 & __F
       ? {}
       : NonNullable<__F>
     : {});
@@ -176,7 +178,6 @@ type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string
       : K
   : never;
 type $IsPropKeyUnion<T, U = T> = T extends unknown ? (U extends T ? false : true) : false;
-type $ExtraInputKeys<_T, _Declared, Authored, Allowed> = Exclude<keyof Authored, keyof Allowed>;
 type $ComponentMissingInputGuard<T, Authored> = T extends unknown
   ? [$MissingRequiredInputKeys<T, Authored>] extends [never]
     ? {}
@@ -189,11 +190,11 @@ type $ComponentMissingInputGuard<T, Authored> = T extends unknown
   : never;
 type $ComponentInputGuardFor<
   T,
-  D,
+  _D,
   A,
   B,
   M = $MissingRequiredInputKeys<T, A>,
-  X = $ExtraInputKeys<T, D, A, B>,
+  X = Exclude<keyof A, keyof B>,
 > = [M | X] extends [never]
   ? {}
   : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } };
@@ -205,44 +206,82 @@ type $ComponentInput<T, Declared, Authored> =
       ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
       : never;
 type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
-type $JsxWeakKeys<T, A, K = $RequiredKeys<T>> = K extends string
-  ? A extends { [P in K]: unknown }
-    ? never
-    : A extends { [P in $KebabCase<K>]: unknown }
-      ? never
-      : K
-  : never;
 type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined]
-  ? [Extract<string | number | bigint | symbol, T>] extends [never]
-    ? true
-    : false
+  ? string extends T
+    ? false
+    : number extends T
+      ? false
+      : bigint extends T
+        ? false
+        : symbol extends T
+          ? false
+          : true
   : false;
-type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never)
-  ? unknown
-  : K extends keyof T
-    ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never>
-      ? true extends (T extends unknown ? $IsUnit<T[K]> : never)
-        ? unknown
+type $JsxExtras<
+  T,
+  X,
+  U,
+  S,
+  W,
+  Q = keyof U,
+  K = string extends (U extends unknown ? keyof U : never)
+    ? unknown
+    : Q extends keyof U
+      ? true extends $IsPropKeyUnion<U extends unknown ? [U[Q]] : never>
+        ? true extends (U extends unknown ? $IsUnit<U[Q]> : never)
+          ? Q
+          : never
         : never
+      : never,
+  V = [K] extends [never]
+    ? U extends unknown
+      ? U & $KebabProps<U>
       : never
-    : never;
+    : unknown extends S
+      ? never
+      : unknown extends K
+        ? never
+        : [
+              K extends keyof S
+                ? [Extract<S[K], T[K & keyof T]>] extends [never]
+                  ? K
+                  : never
+                : never,
+            ] extends [never]
+          ? U extends unknown
+            ? [
+                K extends keyof S
+                  ? [Extract<S[K], U[K & keyof U]>] extends [never]
+                    ? K
+                    : never
+                  : never,
+              ] extends [never]
+              ? U & $KebabProps<U>
+              : never
+            : never
+          : never,
+> = [[K] extends [never] ? never : Exclude<X, V extends unknown ? keyof V : never>] extends [never]
+  ? {
+      [P in X & string]?:
+        | (V extends unknown ? (P extends keyof V ? V[P] : never) : never)
+        | undefined;
+    } & W
+  : { readonly __vizeInvalidComponentProps: { readonly missing: never; readonly extra: X } };
 type $ComponentInputGuard<
   T,
   D,
   A,
   U,
+  S,
   X = Exclude<keyof A, keyof $ComponentInputProps<T, D>>,
-  M = $MissingRequiredInputKeys<T, A>,
-  O = $JsxWeakKeys<T, A>,
-  W = U extends unknown ? U & $KebabProps<U> : never,
-> = [M | (X extends $JsxStrict<U> ? X : never)] extends [never]
-  ? [X | O] extends [never]
-    ? {}
-    : {
-        [P in X & string]?:
-          | (W extends unknown ? (P extends keyof W ? W[P] : never) : never)
-          | undefined;
-      } & Pick<T, O & keyof T>
+  N = Exclude<$RequiredKeys<T>, keyof A>,
+  M = N extends string ? (A extends { [P in $KebabCase<N>]: unknown } ? never : N) : never,
+> = [M] extends [never]
+  ? [X] extends [never]
+    ? [N] extends [never]
+      ? T
+      : Pick<T, Exclude<keyof T, N>>
+    : $JsxExtras<T, X, U, S, [N] extends [never] ? T : Pick<T, Exclude<keyof T, N>>>
   : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } };
 type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> =
   $IsAny<Authored> extends true
@@ -270,7 +309,8 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U
                                 T,
                                 Declared,
                                 Jsx,
-                                U
+                                U,
+                                Src
                               >;
                             }[0]
                         : never))
@@ -288,7 +328,7 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U
         > &
           B;
 type $IsUnknown<T> = unknown extends T ? ([keyof T] extends [never] ? true : false) : false;
-type $UsePublicInstance<T> = $IsAny<T> extends true ? true : $IsUnknown<T>;
+type $UsePublicInstance<T> = 0 extends 1 & T ? true : $IsUnknown<T>;
 type $LiteralKeys<T> = keyof {
   [
     K in keyof T as K extends string
@@ -384,15 +424,13 @@ export type {
   $ComponentInputProps,
   $MissingRequiredInputKeys,
   $IsPropKeyUnion,
-  $ExtraInputKeys,
   $ComponentMissingInputGuard,
   $ComponentInputGuardFor,
   $ComponentInputFor,
   $ComponentInput,
   $AuthoredKeyWitness,
-  $JsxWeakKeys,
   $IsUnit,
-  $JsxStrict,
+  $JsxExtras,
   $ComponentInputGuard,
   $ComponentInstanceFor,
   $IsUnknown,

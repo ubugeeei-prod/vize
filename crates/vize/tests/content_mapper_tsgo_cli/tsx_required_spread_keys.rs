@@ -46,10 +46,12 @@ const FILES: [(&str, &str); 13] = [
     ("src/use.tsx", reported!("src/use.tsx.txt")),
 ];
 
-/// vue-tsc 3.3.14 also reports the valid kebab keys at (18,29), (19,27) and
-/// (42,35) and accepts the wrong spread values at (27,29) and (33,34). It points
-/// the other three union errors at (26,28), (35,52) and (36,48).
-const EXPECTED: [&str; 14] = [
+/// vue-tsc 3.3.14 also reports the valid kebab keys at (18,29) and (19,27) and
+/// accepts the wrong spread values at (27,29) and (33,34). It points the other
+/// three union errors at (26,28), (35,52) and (36,48). At (42,35) a definite
+/// kebab key meets the required prop, but the spread's optional camel key may
+/// still set it to `undefined`, so its value is rejected, as vue-tsc rejects it.
+const EXPECTED: [&str; 15] = [
     "src/use.tsx(16,32) TS2322",
     "src/use.tsx(17,32) TS2322",
     "src/use.tsx(20,25) TS2322",
@@ -64,6 +66,7 @@ const EXPECTED: [&str; 14] = [
     "src/use.tsx(35,27) TS2322",
     "src/use.tsx(36,29) TS2322",
     "src/use.tsx(38,53) TS2322",
+    "src/use.tsx(42,35) TS2322",
 ];
 
 /// Unique-symbol and bigint discriminants keep the per-member check, and an
