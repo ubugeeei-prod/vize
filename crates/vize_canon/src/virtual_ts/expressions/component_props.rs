@@ -426,7 +426,11 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
                     (usage, prop, template_binding_access, source_context),
                     generated_value.text.as_str(),
                     target_source,
-                    (expr_indent.as_str(), ctx.hoist_shared_preamble),
+                    (
+                        expr_indent.as_str(),
+                        ctx.hoist_shared_preamble,
+                        ctx.gated_model_inference,
+                    ),
                 );
             }
 

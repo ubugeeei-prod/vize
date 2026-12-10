@@ -61,3 +61,17 @@ test("the release plan no longer defers existing publishable crates", () => {
   assert.deepEqual(getManualPublishCrates(), []);
   assert.deepEqual(getBlockedByManualPublishCrates(), []);
 });
+
+test("published crates pin every workspace dependency to a version", () => {
+  const packages = new Map(getMetadata().packages.map((pkg) => [pkg.name, pkg]));
+  const unversioned = getPublishedCrates().flatMap((crateName) =>
+    packages
+      .get(crateName)!
+      .dependencies.filter(
+        (dependency) =>
+          dependency.kind !== "dev" && packages.has(dependency.name) && dependency.req === "*",
+      )
+      .map((dependency) => `${crateName} -> ${dependency.name}`),
+  );
+  assert.deepEqual(unversioned, [], "cargo publish refuses a path dependency without a version");
+});

@@ -202,3 +202,18 @@ pinned in `nested-tsconfig-policy-14635`. The native public-process test compare
 both the original nested-tsconfig project and the control without that child
 config. The generic single-document differential adapter remains explicitly
 unsupported for this source unit; no adapter parity or capture credit is implied.
+
+## Nested package policy inheritance (2026-12-10)
+
+The editor no longer treats an intervening `package.json` as a policy boundary
+inside an opened workspace. `vize lint` run from the workspace root applies that
+root's Vite policy, including `entries`, to files in nested packages; the editor
+now selects the same policy for a package context without its own Vite config.
+This supersedes "an unconfigured package still keeps its defaults" above for the
+editor only. CLI discovery from a package directory still stops at that package,
+and a separately opened workspace folder still keeps its own defaults.
+
+The package context keeps its key, checker root and compiler configuration. A
+nested Vite config still wins. Package manifests no longer take part in policy
+selection, so they are no longer observed as policy candidates. The walk remains
+bounded by the deepest opened workspace root.

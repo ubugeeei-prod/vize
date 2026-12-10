@@ -6,6 +6,7 @@ members = [
   "upstream/forks/lightningcss",
   "upstream/forks/oxc_parser",
   "upstream/forks/oxc_formatter",
+  "upstream/forks/oxc_formatter_core",
   "upstream/forks/oxlint_html_renderer186",
   "crates/vize_carton",
   "crates/vize_relief",
@@ -77,15 +78,15 @@ vize_patina = { path = "crates/vize_patina", version = "=0.474.0" }
 vize_canon = { path = "crates/vize_canon", version = "=0.474.0", default-features = false }
 vize_fresco = { path = "crates/vize_fresco", version = "=0.474.0", default-features = false }
 vize_doctor = { path = "crates/vize_doctor", version = "=0.474.0" }
+vize_incremental = { path = "crates/vize_incremental", version = "=0.474.0" }
+vize_glyph = { path = "crates/vize_glyph", version = "=0.474.0" }
+vize_maestro = { path = "crates/vize_maestro", version = "=0.474.0" }
 
 # Workspace-only internal crates (always use the local path)
 davinci_harness = { path = "tools/benchmarks/crates/davinci_harness" }
 davinci_test_support = { path = "tests/davinci_test_support" }
 vize_vitrine = { path = "crates/vize_vitrine", default-features = false }
-vize_glyph = { path = "crates/vize_glyph" }
-vize_maestro = { path = "crates/vize_maestro" }
 vize_curator = { path = "crates/vize_curator" }
-vize_incremental = { path = "crates/vize_incremental" }
 
 # Publishable Davinci stage infrastructure. Stage crates keep their physical
 # names and version fallbacks so a publishable consumer can resolve the same
@@ -118,12 +119,13 @@ oxc_sourcemap = "8.1.2"
 oxc_semantic = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_transformer = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_codegen = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-# oxc_formatter is not yet on crates.io, so vize_glyph is excluded from crates.io publish.
+# Upstream does not publish oxc_formatter or oxc_formatter_core to crates.io, so Vize
+# publishes pinned copies of both so that vize_glyph and vize_maestro can be published.
 # `oxc_formatter_core` carries the language-agnostic option types (`IndentStyle`,
 # `IndentWidth`, `LineEnding`, `LineWidth`) that `oxc_formatter` takes but does not
-# re-export; it is `publish = false` upstream for the same reason.
+# re-export.
 oxc_formatter = { package = "vize_oxc_formatter", version = "=0.474.0", path = "upstream/forks/oxc_formatter" }
-oxc_formatter_core = { version = "0.60.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
+oxc_formatter_core = { package = "vize_oxc_formatter_core", version = "=0.474.0", path = "upstream/forks/oxc_formatter_core" }
 
 # Serialization and schema formats
 serde = { version = "1.0.229", features = ["derive"] }

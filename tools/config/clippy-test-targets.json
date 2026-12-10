@@ -23,6 +23,7 @@
     "vize_maestro",
     "vize_musea",
     "vize_oxc_formatter",
+    "vize_oxc_formatter_core",
     "vize_relief"
   ]
 }

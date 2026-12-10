@@ -62,10 +62,22 @@
         "sha256": "228f341b2bcacbb9a9f6e5b715f86b803d6a977a12392bbaa29f0123b285471f"
       },
       "after": {
-        "bytes": 10384,
-        "sha256": "06becf74d35ef217b2811b77b30573ed9b4c7aa54c33670ea0521026ebeaf65f"
+        "bytes": 10509,
+        "sha256": "9ede513db0d5b96748e3b279560a6277bcb0596f27655c356a13af1ad12b523e"
       },
       "hunks": [
+        {
+          "before": "/// instead, so each component resolves its gate once per program.\n",
+          "after": "/// instead, so each component resolves its gate once per program. A strict\n/// model's payload inference calls the resolver too (`strict_models`).\n"
+        },
+        {
+          "before": "",
+          "after": "    strict_models: bool,\n"
+        },
+        {
+          "before": "        || !has_gated_candidate(summary)\n",
+          "after": "        || !(strict_models || has_gated_candidate(summary))\n"
+        },
         {
           "before": "            ),\n    );\n}\n\n",
           "after": "            ),\n    );\n    super::generic_inference::bound_instance::append_module_aliases(ts, summary);\n}\n\n"

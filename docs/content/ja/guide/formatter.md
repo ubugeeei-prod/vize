@@ -382,8 +382,8 @@ const result = formatSfc(source, {
 
 ## Rust ライブラリを使う
 
-`vize_glyph` は crates.io に公開されていません。Vize のチェックアウトを `../vize` に置き、そこから追加して、チェックアウトで固定された Rust ツールチェーンでビルドします。
+`vize_glyph` は Vize のリリースごとに、他の Vize crate と同じバージョンで crates.io に公開されます。
 
 ```bash
-cargo add vize_glyph --path ../vize/crates/vize_glyph
+cargo add vize_glyph
 ```

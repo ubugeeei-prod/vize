@@ -5,6 +5,8 @@ if (args[0] === "publish") {
     vize_oxc_parser: "oxc_parser",
     vize_parcel_sourcemap: "parcel_sourcemap",
     vize_lightningcss: "lightningcss",
+    vize_oxc_formatter_core: "oxc_formatter_core",
+    vize_oxc_formatter: "oxc_formatter",
   }[crateName];
   const manifestPath = upstreamFork
     ? path.join(process.cwd(), "upstream", "forks", upstreamFork, "Cargo.toml")
