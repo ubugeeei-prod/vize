@@ -18,6 +18,7 @@ pub mod type_aware;
 pub(crate) mod url;
 pub mod vapor;
 pub mod vue;
+pub(crate) mod vue_next_tick;
 
 pub use opinionated::vue::{
     ComponentCasing, HtmlSelfClosingHtmlOptions, HtmlSelfClosingOptions, HtmlSelfClosingStyle,
