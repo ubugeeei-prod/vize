@@ -17,6 +17,7 @@ void test(
       fs.mkdtempSync(path.join(os.tmpdir(), "vize-long-cache-14459-")),
     );
     t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+    const enginePackage = `@typescript/typescript-win32-${process.arch}`;
     const root = path.join(base, "project");
     fs.mkdirSync(root);
     fs.writeFileSync(
