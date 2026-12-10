@@ -68,14 +68,14 @@ impl TemplateRecord {
         }
     }
 
-    /// Emit root-forwarding helpers, and request emit inference for strict models.
-    pub(super) fn emit_helpers(&self, ts: &mut crate::virtual_ts::TextBuf) -> bool {
-        self.forwarded.emit_helpers(ts) || self.infer_model_emits
-    }
-
-    /// Whether a strict model infers its payload through the emit factory.
-    pub(super) const fn infers_model_emits(&self) -> bool {
-        self.infer_model_emits
+    /// Emit root-forwarding helpers. Returns whether emit inference is
+    /// needed (root forwarding or a strict model), and whether a strict model
+    /// infers its payload through the emit gate resolver.
+    pub(super) fn emit_helpers(&self, ts: &mut crate::virtual_ts::TextBuf) -> (bool, bool) {
+        (
+            self.forwarded.emit_helpers(ts) || self.infer_model_emits,
+            self.infer_model_emits,
+        )
     }
 
     /// A record that instantiates the component refs at `ref_starts`.
