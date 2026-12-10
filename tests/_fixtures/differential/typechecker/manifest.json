@@ -73908,6 +73908,49 @@
       }
     },
     {
+      "id": "typechecker/regression/windows-long-build-info-14459",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_removed_node_modules_package_cli::long_build_info_cache_survives_cold_warm_and_edited_checks",
+      "inputs": [
+        {
+          "file": "authored/App.vue",
+          "path": "windows-long-build-info-14459/App.broken.vue.txt",
+          "role": "App.broken.vue",
+          "sha256": "1840e99b93d9eaaccf4fdfbd35c6a47578ddd628305f7a632cb18bc463064dac"
+        },
+        {
+          "file": "authored/App.vue",
+          "path": "windows-long-build-info-14459/App.clean.vue.txt",
+          "role": "App.clean.vue",
+          "sha256": "733f30d51ee8c69a450f70fdbdf876b55cf0ac43c883b9f04b42c265c6e1f239"
+        },
+        {
+          "file": "project/tsconfig.json",
+          "path": "windows-long-build-info-14459/tsconfig.json.txt",
+          "role": "tsconfig.json",
+          "sha256": "e89431ca8828b58f72a9317c46acf17a16619501c215e58c2c328b3b4a144181"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Real Windows CLI with explicit Corsa path, a source selected outside the owner config, and a separate long cache root; cold/warm/edited/warm-error/repaired checks, complete warm JSON identity and actual private receipt paths longer than 260 UTF-16 units."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/windows-verbatim-overlay-11145",
       "state": "active",
       "targets": [
