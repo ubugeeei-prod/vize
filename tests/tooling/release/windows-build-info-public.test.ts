@@ -5,6 +5,31 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+// A private runtime adds 168 units; reserve an explicit budget for its base.
+function shortTemporaryDirectory(): string {
+  const system = process.env.SystemRoot;
+  const candidates = [
+    process.env.RUNNER_TEMP,
+    os.tmpdir(),
+    system ? path.join(system, "Temp") : undefined,
+  ];
+  for (const base of candidates) {
+    if (!base || !path.isAbsolute(base)) continue;
+    let directory: string | undefined;
+    try {
+      directory = fs.mkdtempSync(path.join(base, "vzc-"));
+      const physical = fs.realpathSync.native(directory);
+      if (physical.length <= 80) return physical;
+    } catch {
+      // Try another existing temporary base without relaxing the path budget.
+    }
+    if (directory !== undefined) fs.rmSync(directory, { recursive: true, force: true });
+  }
+  throw new Error(
+    "long-receipt regression needs a writable temp path within 80 UTF-16 units; set RUNNER_TEMP to a short writable base",
+  );
+}
+
 void test(
   "public Windows checks repair long private-cache build info",
   {
@@ -13,9 +38,7 @@ void test(
   (t) => {
     const version = process.env.VIZE_PUBLIC_VERSION;
     assert.match(version ?? "", /^\d+\.\d+\.\d+$/u);
-    const base = fs.realpathSync.native(
-      fs.mkdtempSync(path.join(os.tmpdir(), "vize-long-cache-14459-")),
-    );
+    const base = shortTemporaryDirectory();
     t.after(() => fs.rmSync(base, { recursive: true, force: true }));
     const enginePackage = `@typescript/typescript-win32-${process.arch}`;
     const root = path.join(base, "project");
@@ -59,7 +82,7 @@ void test(
       "7.0.2",
     );
     assert.ok(fs.statSync(engine).isFile());
-    const cacheBase = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "vzc-")));
+    const cacheBase = shortTemporaryDirectory();
     t.after(() => fs.rmSync(cacheBase, { recursive: true, force: true }));
     const cache = cacheBase;
     const reports: { step: string; report: unknown }[] = [];
