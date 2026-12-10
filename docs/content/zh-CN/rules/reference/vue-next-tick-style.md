@@ -13,7 +13,7 @@ description: "要求以 Promise 方式使用 nextTick。"
 
 适用范围：Vue SFC 模板和代码块，包括规则所需的脚本上下文。
 
-默认的 "promise" 要求不带参数调用 `nextTick`，并 await 它返回的 Promise，或用 `.then` 链式调用。与 eslint-plugin-vue 一样，"callback" 要求恰好传入一个参数：`nextTick(() => focusInput())` 通过；而 `await nextTick(focusInput)` 或 `nextTick(focusInput).then(done)` 这样 await 或链式调用 Promise 的调用，即使只有一个参数也会被报告。规则只统计参数个数，不检查该参数是否为函数。两种风格都没有自动修复。选项不会启用规则。
+默认的 "promise" 要求不带参数调用 `nextTick`，并 await 它返回的 Promise，或用 `.then` 链式调用。与 eslint-plugin-vue 一样，"callback" 要求恰好传入一个参数：`nextTick(() => focusInput())` 通过；而 `await nextTick(focusInput)` 或 `nextTick(focusInput).then(done)` 这样 await Promise 或调用 `.then` 的调用，即使只有一个参数也会被报告。规则只统计参数个数，不检查该参数是否为函数。两种风格都没有自动修复。选项不会启用规则。
 
 ## 错误示例
 

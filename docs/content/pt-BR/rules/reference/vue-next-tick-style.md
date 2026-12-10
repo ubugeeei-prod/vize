@@ -13,7 +13,7 @@ Exige o estilo Promise no uso de nextTick.
 
 Aplicável a: Templates e blocos de SFC Vue, com o contexto do script quando exigido pela regra.
 
-O estilo padrão "promise" exige chamar `nextTick` sem argumentos e aguardar com await ou encadear a Promise retornada. Como no eslint-plugin-vue, "callback" exige exatamente um argumento: `nextTick(() => focusInput())` é aceito, e a regra reporta chamadas cuja Promise é aguardada ou encadeada, como `await nextTick(focusInput)` ou `nextTick(focusInput).then(done)`, mesmo com um argumento. A regra conta os argumentos e não verifica se o argumento é uma função. Nenhum dos estilos tem correção automática. As opções não ativam a regra.
+O estilo padrão "promise" exige chamar `nextTick` sem argumentos e aguardar a Promise retornada com await ou chamar `.then` nela. Como no eslint-plugin-vue, "callback" exige exatamente um argumento: `nextTick(() => focusInput())` é aceito, e a regra reporta chamadas cuja Promise é aguardada ou seguida de `.then`, como `await nextTick(focusInput)` ou `nextTick(focusInput).then(done)`, mesmo com um argumento. A regra conta os argumentos e não verifica se o argumento é uma função. Nenhum dos estilos tem correção automática. As opções não ativam a regra.
 
 ## Incorreto
 
