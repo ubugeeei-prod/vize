@@ -50,7 +50,7 @@
       "severity": 1,
       "code": 2345,
       "source": "vize/types",
-      "message": "Argument of type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeFallthroughSource?: Record<string, unknown> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } & $ComponentConstructor & $VueComponentOptions' is not assignable to parameter of type '(props: any, ctx: any) => unknown'.\n  Type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeFallthroughSource?: Record<string, unknown> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; } & $ComponentConstructor & $VueComponentOptions' provides no match for the signature '(props: any, ctx: any): unknown'."
+      "message": "Argument of type 'OptionsComponent' is not assignable to parameter of type '(props: any, ctx: any) => unknown'.\n  Type 'OptionsComponent' provides no match for the signature '(props: any, ctx: any): unknown'."
     }
   ],
   "method": "textDocument/foldingRange",

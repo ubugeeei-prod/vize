@@ -8,7 +8,6 @@ mod canon_leftovers;
 mod check_mode_generator;
 mod checker_augmentations;
 mod closed_emit_factory;
-#[path = "../../../support/component_display_source.rs"]
 mod component_display_source;
 mod component_export_memmem;
 mod component_hover_gaps;

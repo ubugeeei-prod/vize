@@ -19,7 +19,6 @@ pub(crate) fn native_fixture_runtime_disabled() -> bool {
 mod art_native_display;
 mod authored_display;
 mod capture;
-#[path = "component_display_source.rs"]
 mod component_display_source;
 mod component_reserved_keys;
 mod generated_display;

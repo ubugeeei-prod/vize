@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  componentDisplayNamesExpectedPredecessor,
+  componentDisplayNamesPredecessor,
+} from "./experimental-router-component-display-names.ts";
 import { applyTsxPropValues } from "../../../../tools/support/compat/content-mapper/tsx-prop-values-transition.ts";
 export { applyTsxPropValues };
 
@@ -25,6 +29,8 @@ function read(custody: string, entry: Entry): Buffer {
   return bytes;
 }
 export function tsxPropValuesPredecessor(custody: string, entry: Entry, bytes: Buffer) {
+  // The display-name layer followed this one; peel it first.
+  ({ entry, bytes } = componentDisplayNamesPredecessor(custody, entry, bytes));
   if (!entry.file.includes(".tsx-prop-values-14166.")) return { entry, bytes };
   const row = receipt(custody).entries.find(
     (row: { current: Entry }) => row.current.file === entry.file,
@@ -41,6 +47,9 @@ export function tsxPropValuesExpectedPredecessor(custody: string, variant: strin
     (packet: { current: Entry }) => packet.current.file === `${variant}.expected.json`,
   );
   assert.ok(packet);
-  read(custody, packet.current);
+  // The display-name layer moved the live packet on; it retains this one.
+  const current = componentDisplayNamesExpectedPredecessor(custody, variant);
+  assert.equal(current.length, packet.current.bytes);
+  assert.equal(sha(current), packet.current.sha256);
   return read(custody, packet.previous);
 }

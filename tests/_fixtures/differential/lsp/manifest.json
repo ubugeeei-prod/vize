@@ -6884,7 +6884,7 @@
       },
       "case": {
         "path": "vapor-sfc-component-type/case.json",
-        "sha256": "49e2a62404c9b8fecbe544dff99849f66ee51a41ac4666b10661b0116853ad39"
+        "sha256": "2319f0e70d055473805b8c595cd9275c626d45d89e009b3b4ed37e6a4c4f7713"
       },
       "requestCount": 1,
       "initializationOptions": {
