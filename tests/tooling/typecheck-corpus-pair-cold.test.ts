@@ -140,7 +140,7 @@ void test(
     assert.equal(result.status, 0);
     const tree = sampler.take("sampled");
     assert.ok(tree, "no record for the tagged tree");
-    // Linux comm is 15 bytes, so Node 24 may appear as the truncated "node-MainThread".
+    // Node names its main thread, and so /proc/<pid>/status: "MainThread" up to 25, "node-MainThread" from 26.
     assert.ok(["node", "MainThread", "node-MainThread"].includes(tree.hostName), tree.hostName);
     assert.equal(tree.mappers, 1);
     assert.ok(tree.mapperKb > 64 * 1024, `child peak ${tree.mapperKb} kB`);
