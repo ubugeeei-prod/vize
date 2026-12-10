@@ -62,7 +62,7 @@ type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & P
 type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string ? K extends keyof A ? never : $KebabCase<K> extends keyof A ? never : K : never;
 type $IsPropKeyUnion<T, U = T> = T extends unknown ? U extends T ? false : true : false;
 type $ComponentMissingInputGuard<T, Authored> = T extends unknown ? [$MissingRequiredInputKeys<T, Authored>] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: $MissingRequiredInputKeys<T, Authored>; readonly extra: never; } } : never;
-type $ComponentInputGuardFor<T, D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
+type $ComponentInputGuardFor<T, _D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
 type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
 type $ComponentInput<T, Declared, Authored> = $UsePublicInstance<Authored> extends true ? $ComponentInputProps<T, Declared> : T extends unknown ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>> : never;
 type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
@@ -138,7 +138,7 @@ function __setup() {
 
 defineProps<Props>()
 
-  // @vize-map: 17807:17830 -> 0:76
+  // @vize-map: 17808:17831 -> 0:76
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
@@ -172,9 +172,9 @@ defineProps<Props>()
 
   // Undefined references from template:
   void (__vize_keyed_template_context.width);
-  // @vize-map: 19403:19408 -> 18:23
+  // @vize-map: 19404:19409 -> 18:23
   void (__vize_keyed_template_context.hideDetails);
-  // @vize-map: 19486:19497 -> 40:51
+  // @vize-map: 19487:19498 -> 40:51
 
   // Component props type declarations
   type $IsAny<T> = 0 extends (1 & T) ? true : false;

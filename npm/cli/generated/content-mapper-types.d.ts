@@ -190,7 +190,7 @@ type $ComponentMissingInputGuard<T, Authored> = T extends unknown
   : never;
 type $ComponentInputGuardFor<
   T,
-  D,
+  _D,
   A,
   B,
   M = $MissingRequiredInputKeys<T, A>,

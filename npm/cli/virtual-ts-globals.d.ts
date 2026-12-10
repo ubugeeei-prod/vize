@@ -224,7 +224,7 @@ declare global {
         }
     : never;
   // prettier-ignore
-  type $ComponentInputGuardFor<T, D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
+  type $ComponentInputGuardFor<T, _D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
   // prettier-ignore
   type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
   type $ComponentInput<T, Declared, Authored> =

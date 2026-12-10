@@ -62,7 +62,7 @@ type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & P
 type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string ? K extends keyof A ? never : $KebabCase<K> extends keyof A ? never : K : never;
 type $IsPropKeyUnion<T, U = T> = T extends unknown ? U extends T ? false : true : false;
 type $ComponentMissingInputGuard<T, Authored> = T extends unknown ? [$MissingRequiredInputKeys<T, Authored>] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: $MissingRequiredInputKeys<T, Authored>; readonly extra: never; } } : never;
-type $ComponentInputGuardFor<T, D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
+type $ComponentInputGuardFor<T, _D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
 type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
 type $ComponentInput<T, Declared, Authored> = $UsePublicInstance<Authored> extends true ? $ComponentInputProps<T, Declared> : T extends unknown ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>> : never;
 type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
@@ -134,7 +134,7 @@ function __setup() {
 
 defineProps<Props>()
 
-  // @vize-map: 17340:17363 -> 0:76
+  // @vize-map: 17341:17364 -> 0:76
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
@@ -176,13 +176,13 @@ defineProps<Props>()
 
   // Undefined references from template:
   void (__vize_keyed_template_context.isMini);
-  // @vize-map: 19331:19337 -> 8:14
+  // @vize-map: 19332:19338 -> 8:14
   void (__vize_keyed_template_context.hideDetails);
-  // @vize-map: 19414:19425 -> 21:32
+  // @vize-map: 19415:19426 -> 21:32
   void (__vize_keyed_template_context.chips);
-  // @vize-map: 19503:19508 -> 39:44
+  // @vize-map: 19504:19509 -> 39:44
   void (__vize_keyed_template_context.width);
-  // @vize-map: 19586:19591 -> 51:56
+  // @vize-map: 19587:19592 -> 51:56
 
   // Reference setup bindings (used in template/CSS v-bind)
   void mini;

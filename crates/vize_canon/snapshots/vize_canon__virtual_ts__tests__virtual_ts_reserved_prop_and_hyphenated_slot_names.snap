@@ -61,7 +61,7 @@ type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & P
 type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string ? K extends keyof A ? never : $KebabCase<K> extends keyof A ? never : K : never;
 type $IsPropKeyUnion<T, U = T> = T extends unknown ? U extends T ? false : true : false;
 type $ComponentMissingInputGuard<T, Authored> = T extends unknown ? [$MissingRequiredInputKeys<T, Authored>] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: $MissingRequiredInputKeys<T, Authored>; readonly extra: never; } } : never;
-type $ComponentInputGuardFor<T, D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
+type $ComponentInputGuardFor<T, _D, A, B, M = $MissingRequiredInputKeys<T, A>, X = Exclude<keyof A, keyof B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
 type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
 type $ComponentInput<T, Declared, Authored> = $UsePublicInstance<Authored> extends true ? $ComponentInputProps<T, Declared> : T extends unknown ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>> : never;
 type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
@@ -169,7 +169,7 @@ defineProps<{
   class?: string
 }>()
 
-  // @vize-map: 23004:23041 -> 0:78
+  // @vize-map: 23005:23042 -> 0:78
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
