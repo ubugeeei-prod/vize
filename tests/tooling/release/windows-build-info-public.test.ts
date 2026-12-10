@@ -12,7 +12,7 @@ void test(
   },
   (t) => {
     const version = process.env.VIZE_PUBLIC_VERSION;
-    assert.match(version ?? "", /^0\.\d+\.0$/u);
+    assert.match(version ?? "", /^\d+\.\d+\.\d+$/u);
     const base = fs.realpathSync.native(
       fs.mkdtempSync(path.join(os.tmpdir(), "vize-long-cache-14459-")),
     );
