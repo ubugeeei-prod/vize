@@ -48,21 +48,18 @@ void test(
           import.meta.url,
         ),
       );
-    for (const [destination, input] of [
-      ["tsconfig.json", "tsconfig.json.txt"],
-      ["node_modules/reporter-child/package.json", "child-package.json.txt"],
-      ["node_modules/reporter-child/Child.vue", "Child.vue.txt"],
-    ]) {
-      const filename = path.join(root, destination!);
-      fs.mkdirSync(path.dirname(filename), { recursive: true });
-      fs.writeFileSync(filename, fixture(input!));
-    }
+    fs.writeFileSync(path.join(root, "tsconfig.json"), fixture("tsconfig.json.txt"));
     const cli = path.join(root, "node_modules/vize/bin/vize");
     const engine = path.join(root, "node_modules/@tsrs", `win32-${process.arch}`, "tsrs.exe");
     assert.ok(fs.statSync(engine).isFile());
-    const cache = path.join(base, "AppData/Local/vize-reporter-long-cache-directory");
+    const cacheBase = fs.realpathSync.native(
+      fs.mkdtempSync(path.join(os.tmpdir(), "vize-long-cache-owner-14459-")),
+    );
+    t.after(() => fs.rmSync(cacheBase, { recursive: true, force: true }));
+    const cache = path.join(cacheBase, "AppData/Local/vize-reporter-long-cache-directory");
     const reports: { step: string; report: unknown }[] = [];
-    fs.mkdirSync(path.join(root, "src"));
+    const authored = path.join(base, "authored");
+    fs.mkdirSync(authored);
     for (const [step, input, errors] of [
       ["cold", "App.clean.vue.txt", 0],
       ["warm", "App.clean.vue.txt", 0],
@@ -70,7 +67,7 @@ void test(
       ["warm error", "App.broken.vue.txt", 1],
       ["repair", "App.clean.vue.txt", 0],
     ] as const) {
-      fs.writeFileSync(path.join(root, "src/App.vue"), fixture(input));
+      fs.writeFileSync(path.join(authored, "App.vue"), fixture(input));
       const run = spawnSync(
         process.execPath,
         [cli, "check", "--corsa-path", engine, "--format", "json"],

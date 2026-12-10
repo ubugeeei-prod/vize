@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Child from 'reporter-child';
 const label: number = 'wrong';
 </script>
-<template><Child />{{ label }}</template>
+<template>{{ label }}</template>
