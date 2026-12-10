@@ -22949,6 +22949,54 @@
       }
     },
     {
+      "id": "linter/next-tick-style-resolution",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "next-tick-style-resolution",
+        "files": [
+          {
+            "path": "Styles.vue.txt",
+            "role": "next-tick-style-input",
+            "sha256": "d7eed7873c0665809c6ed68c942745a8ff1b393a6de99d99386472ddd0693bcd"
+          },
+          {
+            "path": "Typed.vue.txt",
+            "role": "next-tick-style-input",
+            "sha256": "d13dad61d2d2ad63a3ca9c360ff64320910540f14ac81f7c9b4856c81357e045"
+          },
+          {
+            "path": "cases.json",
+            "role": "pinned-option-corpus",
+            "sha256": "50ab4e2e0af2ad4778326ae346333a9afd9472e0b84ea32d40ef21f4e5217366"
+          },
+          {
+            "path": "eslint-plugin-vue.original.json",
+            "role": "independent-eslint-reference",
+            "sha256": "e69781c449963c31e0979cb50334537c4bfcd66dcff5480c428fdc75675b175d"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/next-tick-vapor-gating-10784",
       "state": "active",
       "targets": [

@@ -81,6 +81,7 @@ mod native_template_lint;
 mod native_textarea_mustache;
 mod next_tick_history;
 mod next_tick_style_options;
+mod next_tick_style_resolution;
 mod no_bare_strings_target_options;
 mod no_dupe_keys_447;
 mod no_dupe_keys_eslint_suppression;
