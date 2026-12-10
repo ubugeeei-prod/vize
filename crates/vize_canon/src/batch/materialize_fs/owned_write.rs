@@ -112,7 +112,8 @@ mod windows_tests {
         }
         std::fs::create_dir_all(&parent).unwrap();
         let original = directory.path().join("installed.tsbuildinfo");
-        let receipt = parent.join(format!("tsconfig.{}.receipt.tsbuildinfo", "0".repeat(64)));
+        let receipt = parent
+            .join(vize_carton::cstr!("tsconfig.{}.receipt.tsbuildinfo", "0".repeat(64)).as_str());
         assert!(receipt.as_os_str().encode_wide().count() > 260);
         assert!(!receipt.to_string_lossy().starts_with(r"\\?\"));
         std::fs::write(&original, b"original external build info").unwrap();
