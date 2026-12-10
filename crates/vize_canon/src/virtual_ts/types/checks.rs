@@ -78,6 +78,9 @@ pub(crate) struct VirtualTsCheckOptions {
     /// its declaration consumers. Checking alone keeps the cheaper anonymous
     /// type.
     pub(crate) component_declaration_names: bool,
+    /// The program's `exactOptionalPropertyTypes`: an optional key is absent
+    /// or holds its declared type, never an explicit `undefined`.
+    pub(crate) exact_optional_property_types: bool,
 }
 
 impl VirtualTsCheckOptions {
@@ -155,6 +158,7 @@ impl Default for VirtualTsCheckOptions {
             unchecked_prop_values: false,
             no_property_access_from_index_signature: false,
             component_declaration_names: false,
+            exact_optional_property_types: false,
         }
     }
 }

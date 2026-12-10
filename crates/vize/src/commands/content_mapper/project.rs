@@ -202,6 +202,7 @@ fn resolve_in_scope(
     let mut options_api = true;
     let mut no_unused_locals = false;
     let mut check_javascript = false;
+    let mut exact_optional_property_types = false;
     let mut diagnostics = Vec::new();
     match &params.options {
         Value::Null => {}
@@ -233,6 +234,8 @@ fn resolve_in_scope(
     if let Value::Object(compiler_options) = &params.compiler_options {
         no_unused_locals = compiler_options.get("noUnusedLocals") == Some(&Value::Bool(true));
         check_javascript = compiler_options.get("checkJs") == Some(&Value::Bool(true));
+        exact_optional_property_types =
+            compiler_options.get("exactOptionalPropertyTypes") == Some(&Value::Bool(true));
     }
     let shared_helpers = super::helper_abi::installed_helpers(
         Path::new(params.config_file_name.as_str()),
@@ -278,6 +281,12 @@ fn resolve_in_scope(
     } else {
         config_identity
     };
+    // Only the enabled option changes the projection, so other projects keep it.
+    let config_identity = if exact_optional_property_types {
+        cstr!("{config_identity}:exact-optional-property-types:1")
+    } else {
+        config_identity
+    };
     let mode = ProjectionMode::resolve(
         explicit_mode,
         params.config_file_name.as_str(),
@@ -296,6 +305,7 @@ fn resolve_in_scope(
                 .with_options_api(options_api)
                 .with_preserve_unused_diagnostics(no_unused_locals)
                 .with_check_javascript(check_javascript)
+                .with_exact_optional_property_types(exact_optional_property_types)
                 .with_external_component_attrs_module(shared_helpers.core_types)
                 .with_external_component_type_helpers(shared_helpers.core_types)
                 .with_shared_virtual_module(shared_helpers.virtual_module)

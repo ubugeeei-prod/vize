@@ -70,6 +70,13 @@ impl ContentMapperTransformOptions {
         self
     }
 
+    /// Follow the program's `exactOptionalPropertyTypes` in TSX prop checks.
+    #[must_use]
+    pub const fn with_exact_optional_property_types(mut self, enabled: bool) -> Self {
+        self.checks.exact_optional_property_types = enabled;
+        self
+    }
+
     /// Import shared component-attribute aliases from the installed `vize`
     /// package instead of embedding them in every virtual module.
     #[must_use]

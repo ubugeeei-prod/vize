@@ -1,6 +1,8 @@
 use vize_carton::config::VueVersion;
 use vize_croquis::{Croquis, ScopeKind};
 
+mod exact_optional;
+
 use crate::virtual_ts::{
     import_meta::emit_import_meta_augmentation,
     scope::emit_slot_payload_helpers,
@@ -40,6 +42,8 @@ pub(super) fn emit_module_preamble(
     options: VirtualTsGenerationOptions<'_>,
     legacy_vue2: bool,
 ) {
+    let exact_optional =
+        exact_optional::applies(summary, options.check_options.exact_optional_property_types);
     if options.hoist_shared_preamble {
         if matches!(
             options.external_component_attrs_module,
@@ -57,6 +61,13 @@ pub(super) fn emit_module_preamble(
         } else {
             // Program helpers and global augmentation are shared once per project.
             ts.push_str("// Shared preamble hoisted to the program-wide __vize_helpers.d.ts\n");
+        }
+        if exact_optional {
+            crate::virtual_ts::helpers::hygiene::emit_helper_text(
+                ts,
+                summary,
+                &exact_optional::local_declarations(),
+            );
         }
         if options.local_component_ownership_helpers {
             // TypeScript resolves property references through mapped-type
@@ -89,6 +100,7 @@ pub(super) fn emit_module_preamble(
             legacy_vue2,
             options.dialect,
             options.external_component_attrs_module,
+            exact_optional,
         );
     }
     emit_slot_payload_helpers(ts, summary, !options.hoist_shared_preamble);
@@ -101,6 +113,7 @@ fn emit_embedded_helpers(
     legacy_vue2: bool,
     dialect: VueVersion,
     external_component_attrs_module: Option<ComponentHelperModule>,
+    exact_optional: bool,
 ) {
     if !super::legacy_vue2::needs_legacy_vue2_helpers(legacy_vue2, dialect)
         && let Some(module) = external_component_attrs_module
@@ -114,14 +127,17 @@ fn emit_embedded_helpers(
         crate::virtual_ts::helpers::hygiene::emit_type_helpers(
             ts,
             summary,
-            helpers,
+            &exact_optional::helpers(helpers, exact_optional),
             matches!(module, ComponentHelperModule::Types),
         );
     } else {
         crate::virtual_ts::helpers::hygiene::emit_type_helpers(
             ts,
             summary,
-            super::legacy_vue2::vue_type_helpers(legacy_vue2, dialect),
+            &exact_optional::helpers(
+                super::legacy_vue2::vue_type_helpers(legacy_vue2, dialect),
+                exact_optional,
+            ),
             false,
         );
     }

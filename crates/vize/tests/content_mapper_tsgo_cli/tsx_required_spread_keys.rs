@@ -48,10 +48,8 @@ const FILES: [(&str, &str); 13] = [
 
 /// vue-tsc 3.3.14 also reports the valid kebab keys at (18,29) and (19,27) and
 /// accepts the wrong spread values at (27,29) and (33,34). It points the other
-/// three union errors at (26,28), (35,52) and (36,48). At (42,35) a definite
-/// kebab key meets the required prop, but the spread's optional camel key may
-/// still set it to `undefined`, so its value is rejected, as vue-tsc rejects it.
-const EXPECTED: [&str; 15] = [
+/// three union errors at (26,28), (35,52) and (36,48).
+const EXPECTED: [&str; 14] = [
     "src/use.tsx(16,32) TS2322",
     "src/use.tsx(17,32) TS2322",
     "src/use.tsx(20,25) TS2322",
@@ -66,7 +64,6 @@ const EXPECTED: [&str; 15] = [
     "src/use.tsx(35,27) TS2322",
     "src/use.tsx(36,29) TS2322",
     "src/use.tsx(38,53) TS2322",
-    "src/use.tsx(42,35) TS2322",
 ];
 
 /// Unique-symbol and bigint discriminants keep the per-member check, and an
@@ -81,10 +78,18 @@ const TAIL: [&str; 5] = [
     "src/use.tsx(55,28) TS2322",
 ];
 
-/// The optional camel and kebab spread, whose code depends on the config.
-const CONFIGS: [(&str, &str); 2] = [
-    ("tsconfig.json", "src/use.tsx(43,35) TS2322"),
-    ("tsconfig.exact.json", "src/use.tsx(43,35) TS2375"),
+/// The optional camel spread over a definite kebab key, then the optional camel
+/// and kebab spread. At (42,35) the kebab key meets the required prop, but
+/// without `exactOptionalPropertyTypes` the optional camel key may still set it
+/// to `undefined`, so its value is rejected, as vue-tsc rejects it. With the
+/// option the camel key is absent or a number, so the element is valid. The
+/// missing prop at (43,35) is reported under either config, with its code.
+const CONFIGS: [(&str, &[&str]); 2] = [
+    (
+        "tsconfig.json",
+        &["src/use.tsx(42,35) TS2322", "src/use.tsx(43,35) TS2322"],
+    ),
+    ("tsconfig.exact.json", &["src/use.tsx(43,35) TS2375"]),
 ];
 
 /// Each diagnostic's head line as `file(line,col) code`.
@@ -122,7 +127,7 @@ fn standard_tsgo_checks_required_props_through_spread_and_kebab_keys() {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, contents).unwrap();
         }
-        for (config, last) in CONFIGS {
+        for (config, spreads) in CONFIGS {
             let output = check_project(&tsgo, &project, config);
             assert_eq!(
                 output.stderr,
@@ -135,7 +140,7 @@ fn standard_tsgo_checks_required_props_through_spread_and_kebab_keys() {
                 located.iter().map(|at| at.as_str()).collect::<Vec<_>>(),
                 EXPECTED
                     .into_iter()
-                    .chain([last])
+                    .chain(spreads.iter().copied())
                     .chain(TAIL)
                     .collect::<Vec<_>>(),
                 "{mode} {config}: {}",
