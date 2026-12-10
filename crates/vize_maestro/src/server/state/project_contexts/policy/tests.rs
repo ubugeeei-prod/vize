@@ -27,15 +27,20 @@ fn fixture() -> (tempfile::TempDir, Arc<ServerState>, std::path::PathBuf, Url) {
 }
 
 // Compare the complete selection namespace. The host separately owns imported
-// modules and checker inputs; none of those paths are used as policy candidates.
-fn assert_policy_candidates(observed: &ObservedLspConfig, directories: &[(&Path, bool)]) {
+// modules and checker inputs; none of those paths are used as policy candidates,
+// and package manifests never take part in the selection.
+fn assert_policy_candidates(observed: &ObservedLspConfig, directories: &[&Path]) {
+    let names = || {
+        VITE.iter()
+            .chain(RETIRED.iter())
+            .copied()
+            .chain(std::iter::once("package.json"))
+    };
     let mut expected = directories
         .iter()
-        .flat_map(|(directory, package)| {
+        .flat_map(|directory| {
             VITE.iter()
                 .chain(RETIRED.iter())
-                .copied()
-                .chain(package.then_some("package.json"))
                 .map(move |name| directory.join(name))
         })
         .collect::<Vec<_>>();
@@ -47,14 +52,10 @@ fn assert_policy_candidates(observed: &ObservedLspConfig, directories: &[(&Path,
             .filter(|path| {
                 directories
                     .iter()
-                    .any(|(directory, _)| path.parent() == Some(*directory))
-                    && path.file_name().is_some_and(|name| {
-                        VITE.iter()
-                            .chain(RETIRED.iter())
-                            .copied()
-                            .chain(std::iter::once("package.json"))
-                            .any(|candidate| name == candidate)
-                    })
+                    .any(|directory| path.parent() == Some(*directory))
+                    && path
+                        .file_name()
+                        .is_some_and(|name| names().any(|candidate| name == candidate))
             })
             .collect::<Vec<_>>();
         selected.sort();
@@ -114,7 +115,7 @@ fn nested_tsconfig_uses_workspace_policy_and_keeps_its_checker_boundary() {
 }
 
 #[test]
-fn unconfigured_packages_and_separate_workspace_folders_do_not_adopt_parent_policy() {
+fn unconfigured_packages_adopt_workspace_policy_but_separate_workspace_folders_do_not() {
     let (fixture, state, leaf, uri) = fixture();
     std::fs::write(
         fixture.path().join("vite.config.mjs"),
@@ -124,8 +125,11 @@ fn unconfigured_packages_and_separate_workspace_folders_do_not_adopt_parent_poli
     std::fs::write(leaf.join("package.json"), "{}").unwrap();
     state.load_workspace_config(fixture.path());
     let context = state.document_project_state(&uri).unwrap();
-    assert_ne!(context.get_linter_config().preset.as_deref(), Some("all"));
-    std::fs::remove_file(leaf.join("package.json")).unwrap();
+    assert_eq!(context.get_linter_config().preset.as_deref(), Some("all"));
+    assert_eq!(
+        context.native_checker_settings().2.root(),
+        Some(leaf.as_path())
+    );
     let isolated = Arc::new(ServerState::new());
     isolated.set_workspace_root(leaf.clone());
     isolated.set_workspace_folders(vec![leaf.clone()]);
@@ -135,14 +139,49 @@ fn unconfigured_packages_and_separate_workspace_folders_do_not_adopt_parent_poli
 }
 
 #[test]
+fn a_package_without_typescript_project_adopts_workspace_policy() {
+    let fixture = crate::test_support::tempdir().unwrap();
+    let root = fixture.path();
+    let package = root.join("packages/pkg");
+    std::fs::create_dir_all(package.join("src")).unwrap();
+    std::fs::write(
+        root.join("vite.config.mjs"),
+        "export default {vue:{linter:{rules:{'vue/component-file-name-casing':'error'}},entries:[{files:['**/*.test.vue'],linter:{rules:{'vue/component-file-name-casing':'off'}}}]}}",
+    )
+    .unwrap();
+    std::fs::write(package.join("package.json"), "{}").unwrap();
+    let state = Arc::new(ServerState::new());
+    state.set_workspace_root(root.to_path_buf());
+    state.set_workspace_folders(vec![root.to_path_buf()]);
+    let severity = |name: &str| {
+        let source = package.join("src").join(name);
+        std::fs::write(&source, "<template><div /></template>").unwrap();
+        let uri = Url::from_file_path(source).unwrap();
+        let context = state.document_project_state(&uri).unwrap();
+        assert_eq!(
+            context.project_contexts.key.read().as_ref().unwrap().root,
+            package
+        );
+        let (linter, _, _) = context.linter_settings_for_uri(&uri).unwrap();
+        linter.rules.get("vue/component-file-name-casing").copied()
+    };
+    state.load_workspace_config(root);
+    assert_eq!(
+        severity("probe_control.vue"),
+        Some(vize_l0::config::LintRuleSeverity::Error)
+    );
+    assert_eq!(
+        severity("Probe.test.vue"),
+        Some(vize_l0::config::LintRuleSeverity::Off)
+    );
+}
+
+#[test]
 fn missing_parent_config_and_package_markers_are_observed_before_selection() {
     let (fixture, state, leaf, _) = fixture();
     let observed = state.load_observed_context_config(&leaf);
     let middle = fixture.path().join("packages");
-    assert_policy_candidates(
-        &observed,
-        &[(&leaf, true), (&middle, true), (fixture.path(), true)],
-    );
+    assert_policy_candidates(&observed, &[&leaf, &middle, fixture.path()]);
     assert_eq!(observed.loaded.source_path, None);
 }
 
@@ -237,14 +276,12 @@ fn malformed_parent_policy_retains_the_childs_last_good_configuration_and_repair
 }
 
 #[test]
-fn a_policy_evaluation_cannot_admit_a_package_boundary_created_after_selection() {
+fn a_package_marker_created_during_policy_evaluation_does_not_change_selection() {
     let (fixture, state, leaf, _) = fixture();
     std::fs::write(fixture.path().join("vite.config.mjs"), "import {writeFileSync} from 'node:fs'; writeFileSync(new URL('./packages/app/package.json', import.meta.url), '{}'); export default {vue:{linter:{preset:'all'}}}").unwrap();
     let observed = state.load_observed_context_config(&leaf);
-    assert_eq!(
-        observed.before.changed_paths(),
-        vec![leaf.join("package.json")]
-    );
+    assert!(observed.before.changed_paths().is_empty());
+    assert_eq!(observed.loaded.linter.preset.as_deref(), Some("all"));
     let key = super::super::ProjectContextKey::from(leaf);
     let (prepared, _) = ServerState::prepare_configuration_attempt(
         &key,
@@ -253,7 +290,7 @@ fn a_policy_evaluation_cannot_admit_a_package_boundary_created_after_selection()
         &[],
         None,
     );
-    assert!(prepared.is_err());
+    assert!(prepared.is_ok());
 }
 
 #[test]
@@ -266,20 +303,14 @@ fn retired_child_and_intermediate_configs_keep_migration_errors_and_repair_depen
     .unwrap();
     let middle = fixture.path().join("packages");
     for (directory, traversed) in [
-        (&leaf, vec![(leaf.as_path(), false)]),
-        (
-            &middle,
-            vec![(leaf.as_path(), true), (middle.as_path(), false)],
-        ),
+        (&leaf, vec![leaf.as_path()]),
+        (&middle, vec![leaf.as_path(), middle.as_path()]),
     ] {
         for name in RETIRED {
             let path = directory.join(name);
             let missing = state.load_observed_context_config(&leaf);
             assert!(missing.loaded.valid);
-            assert_policy_candidates(
-                &missing,
-                &[(&leaf, true), (&middle, true), (fixture.path(), false)],
-            );
+            assert_policy_candidates(&missing, &[&leaf, &middle, fixture.path()]);
             std::fs::write(&path, "retired configuration must never evaluate").unwrap();
             assert_eq!(missing.before.changed_paths(), vec![path.clone()]);
             let rejected = state.load_observed_context_config(&leaf);
@@ -310,11 +341,8 @@ fn non_regular_child_and_intermediate_configs_keep_the_canonical_failure_and_rep
     .unwrap();
     let middle = fixture.path().join("packages");
     for (directory, traversed) in [
-        (&leaf, vec![(leaf.as_path(), false)]),
-        (
-            &middle,
-            vec![(leaf.as_path(), true), (middle.as_path(), false)],
-        ),
+        (&leaf, vec![leaf.as_path()]),
+        (&middle, vec![leaf.as_path(), middle.as_path()]),
     ] {
         for name in VITE {
             let path = directory.join(name);

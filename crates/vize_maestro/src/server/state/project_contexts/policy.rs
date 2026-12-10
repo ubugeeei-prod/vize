@@ -1,4 +1,5 @@
-//! Bounded Vite policy discovery, independent of the retained TypeScript owner.
+//! Bounded Vite policy discovery, independent of the retained TypeScript owner
+//! and of nested package manifests. The walk never leaves the opened workspace.
 use super::{ObservedLspConfig, Path, ServerState, paths::physical_path};
 use vize_canon::ConfigurationObservations;
 const VITE: [&str; 6] = [
@@ -70,14 +71,10 @@ impl ServerState {
                     selected = candidate;
                     break;
                 }
-                // A colocated Vite/retired config already determined selection;
-                // only observe a package marker when this walk actually consults it.
-                let package = candidate.join("package.json");
-                before.extend(&ConfigurationObservations::capture(std::slice::from_ref(
-                    &package,
-                )));
-                paths.push(package.clone());
-                if package.is_file() || candidate == workspace {
+                // A package manifest is not a policy boundary inside the opened
+                // workspace: `vize lint` run from the workspace root applies that
+                // root's Vite policy to files in nested packages too.
+                if candidate == workspace {
                     break;
                 }
                 let Some(parent) = candidate.parent() else {

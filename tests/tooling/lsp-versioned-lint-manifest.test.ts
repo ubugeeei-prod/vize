@@ -30,6 +30,10 @@ import {
   NESTED_POLICY_UNIT_ID,
   NESTED_POLICY_UNIT_SESSION,
 } from "../differential/lsp-nested-tsconfig-policy.ts";
+import {
+  NESTED_PACKAGE_POLICY_ID,
+  NESTED_PACKAGE_POLICY_SESSION,
+} from "../differential/lsp-nested-package-policy.ts";
 const pack = new URL("../_fixtures/differential/lsp/", import.meta.url);
 const loaded = loadLspManifest(fileURLToPath(new URL("manifest.json", pack)));
 const id = "lsp/regression/versioned-template-lint-edits-6876";
@@ -197,7 +201,15 @@ void test("source-built stdio preserves unadvertised originals and explicit vers
     native: { state: "unsupported", reason: NATIVE_REASON },
     comparison: { state: "not-compared", reason: NATIVE_REASON },
   });
+  const nestedPackage = report.rows.find((row) => row.id === NESTED_PACKAGE_POLICY_ID);
+  assert.deepEqual(nestedPackage, {
+    id: NESTED_PACKAGE_POLICY_ID,
+    legacy: sourceSessionUnsupportedLegacy(NESTED_PACKAGE_POLICY_SESSION),
+    native: { state: "unsupported", reason: NATIVE_REASON },
+    comparison: { state: "not-compared", reason: NATIVE_REASON },
+  });
   const unsupportedIds = new Set([
+    NESTED_PACKAGE_POLICY_ID,
     NESTED_POLICY_UNIT_ID,
     MODEL_BINDING_UNIT_ID,
     ADMITTED_LINKED_ID,
@@ -219,6 +231,7 @@ void test("source-built stdio preserves unadvertised originals and explicit vers
   assert.deepEqual(
     earlier.filter((row) => row.legacy.state === "unsupported").map((row) => row.id),
     [
+      NESTED_PACKAGE_POLICY_ID,
       NESTED_POLICY_UNIT_ID,
       ADMITTED_LINKED_ID,
       FIRST_FILE_WORKSPACE_ID,
