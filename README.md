@@ -298,7 +298,7 @@ Special thanks to:
 - [miyaoka](https://github.com/miyaoka) for bringing Vize into their projects and sending precise
   reports on type checking and the content mapper — Options API components, runtime props, pnpm
   workspace imports, and narrowing in nested `v-if` — and on linter rules.
-- [Hal Spider](https://github.com/Hal-Spidernight) for trialling Vize on a production Nuxt app and
+- [Hal](https://github.com/Hal-Spidernight) for trialling Vize on a production Nuxt app and
   reporting gaps across `vize check`, the content mapper, `vize fmt`, linter rules, and
   `nuxt generate`.
 - [naokihaba](https://github.com/naokihaba) for bringing Vize into their projects and reporting what

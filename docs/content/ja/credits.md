@@ -30,7 +30,7 @@ Vize の改善は、実際のアプリケーションや関連ツールで使い
 - [warflash](https://github.com/warflash): `defineProps<Props>()` がローカルの `type Props` ではなく、インポート先モジュールの `interface Props` を実行時 props にしてしまう不具合の再現付き報告。
 - wattax: プロジェクトへの Vize 導入を進め、その過程で見つかった問題をフィードバック。
 - [miyaoka](https://github.com/miyaoka): プロジェクトへの Vize 導入を進め、型チェックと content mapper（Options API コンポーネント、実行時 props、pnpm ワークスペースからのインポート、入れ子の `v-if` での型の絞り込み）やリンタールールについて、精度の高い報告。
-- [Hal Spider](https://github.com/Hal-Spidernight): 本番の Nuxt アプリで Vize を試し、`vize check`、content mapper、`vize fmt`、リンタールール、`nuxt generate` にわたる不足を報告。
+- [Hal](https://github.com/Hal-Spidernight): 本番の Nuxt アプリで Vize を試し、`vize check`、content mapper、`vize fmt`、リンタールール、`nuxt generate` にわたる不足を報告。
 - [naokihaba](https://github.com/naokihaba): プロジェクトへの Vize 導入を進め、`#imports` からインポートした `useTemplateRef` が `{}` と型付けされる問題などを報告。
 
 Vize を紹介し、情報を共有し、試してくださった皆様と、その活動に関わった方々にも感謝します。

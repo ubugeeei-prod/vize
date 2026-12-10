@@ -28,7 +28,7 @@ adjacentes e experimentos em ecossistemas. Em particular, obrigado a:
 - [warflash](https://github.com/warflash) por um relatório preciso em que `defineProps<Props>()` resolvia uma `interface Props` importada em vez do `type Props` local.
 - wattax por levar o Vize aos seus projetos e relatar os problemas encontrados pelo caminho.
 - [miyaoka](https://github.com/miyaoka) por levar o Vize aos seus projetos e enviar relatórios precisos sobre a verificação de tipos e o content mapper — componentes Options API, props de runtime, imports de um workspace pnpm e estreitamento de tipos em `v-if` aninhados — e sobre regras do linter.
-- [Hal Spider](https://github.com/Hal-Spidernight) por testar o Vize em uma aplicação Nuxt em produção e relatar lacunas em `vize check`, no content mapper, em `vize fmt`, em regras do linter e em `nuxt generate`.
+- [Hal](https://github.com/Hal-Spidernight) por testar o Vize em uma aplicação Nuxt em produção e relatar lacunas em `vize check`, no content mapper, em `vize fmt`, em regras do linter e em `nuxt generate`.
 - [naokihaba](https://github.com/naokihaba) por levar o Vize aos seus projetos e relatar o que encontrou, incluindo `useTemplateRef` importado de `#imports` tipado como `{}`.
 
 Obrigado também a todos que mencionaram, compartilharam, testaram ou ampliaram o Vize na comunidade, e
