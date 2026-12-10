@@ -403,8 +403,8 @@
         "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
       },
       "after": {
-        "bytes": 15349,
-        "sha256": "f0b9686017bb56291b720ba222544163432c28321ee1c189696c90cd78b55941"
+        "bytes": 15417,
+        "sha256": "a01d6de7fc8a123ac644a057bac0d2cf8e9c908c33f33bb9055c161a7b35089b"
       },
       "hunks": [
         {
@@ -424,8 +424,8 @@
           "after": "  N = Exclude<$RequiredKeys<T>, keyof A>,\n  M = $MissingRequiredInputKeys<T, A, N>,\n> = [M] extends [never]\n  ? [X extends $JsxStrict<U> ? X : never] extends [never]\n    ? [X | N] extends [never]\n      ? $JsxPropValues<T, A>\n      : $JsxExtraProps<X, U extends unknown ? U & $KebabProps<U> : never> &\n          ([N] extends [never]\n            ? $JsxPropValues<T, A>\n            : Pick<\n                $JsxPropValues<T, A>,\n                ($JsxWeakKeys<T, A, N> | keyof A) & keyof $JsxPropValues<T, A>\n              >)\n    : [Exclude<X, $JsxMemberKeys<$JsxMatching<T, U, S>>>] extends [never]\n      ? $JsxExtraProps<X, $JsxMatching<T, U, S>> &\n          ([N] extends [never]\n            ? $JsxPropValues<T, A>\n            : Pick<\n                $JsxPropValues<T, A>,\n                ($JsxWeakKeys<T, A, N> | keyof A) & keyof $JsxPropValues<T, A>\n              >)\n      : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } }\n"
         },
         {
-          "before": "              ?\n                  | (Pick<\n                      $AuthoredKeyWitness<Jsx>,\n                      keyof Jsx &\n                        ($IsAny<Declared & $PublicComponentInputProps> extends true\n                          ? never\n                          : T extends unknown\n                            ? keyof $ComponentInputProps<T, Declared>\n                            : never)\n                    > &\n                      (T extends unknown\n                        ? $ComponentInputProps<T, Declared> &\n                            {\n                              [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<\n                                T,\n                                Declared,\n                                Jsx,\n                                U\n                              >;\n                            }[0]\n                        : never))\n                  | (true extends $IsPropKeyUnion<Src>\n                      ? T extends unknown\n                        ? $ComponentInputProps<T, Declared> & T\n                        : never\n                      : never)\n",
-          "after": "              ? | (Pick<\n                    $AuthoredKeyWitness<Jsx>,\n                    keyof Jsx &\n                      ($IsAny<Declared & $PublicComponentInputProps> extends true\n                        ? never\n                        : T extends unknown\n                          ? keyof $ComponentInputProps<T, Declared>\n                          : never)\n                  > &\n                    (T extends unknown\n                      ? $ComponentInputProps<T, Declared> &\n                          {\n                            [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<\n                              T,\n                              Declared,\n                              Jsx,\n                              U,\n                              Src\n                            >;\n                          }[0]\n                      : never))\n                | (true extends $IsPropKeyUnion<Src>\n                    ? T extends unknown\n                      ? $ComponentInputProps<T, Declared> & T\n                      : never\n                    : never)\n"
+          "before": "                                U\n",
+          "after": "                                U,\n                                Src\n"
         },
         {
           "before": "  $JsxStrict,\n",

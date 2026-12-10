@@ -303,32 +303,33 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U
         : $ReplaceComponentProps<
             O,
             keyof Src extends keyof any
-              ? | (Pick<
-                    $AuthoredKeyWitness<Jsx>,
-                    keyof Jsx &
-                      ($IsAny<Declared & $PublicComponentInputProps> extends true
-                        ? never
-                        : T extends unknown
-                          ? keyof $ComponentInputProps<T, Declared>
-                          : never)
-                  > &
-                    (T extends unknown
-                      ? $ComponentInputProps<T, Declared> &
-                          {
-                            [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<
-                              T,
-                              Declared,
-                              Jsx,
-                              U,
-                              Src
-                            >;
-                          }[0]
-                      : never))
-                | (true extends $IsPropKeyUnion<Src>
-                    ? T extends unknown
-                      ? $ComponentInputProps<T, Declared> & T
-                      : never
-                    : never)
+              ?
+                  | (Pick<
+                      $AuthoredKeyWitness<Jsx>,
+                      keyof Jsx &
+                        ($IsAny<Declared & $PublicComponentInputProps> extends true
+                          ? never
+                          : T extends unknown
+                            ? keyof $ComponentInputProps<T, Declared>
+                            : never)
+                    > &
+                      (T extends unknown
+                        ? $ComponentInputProps<T, Declared> &
+                            {
+                              [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<
+                                T,
+                                Declared,
+                                Jsx,
+                                U,
+                                Src
+                              >;
+                            }[0]
+                        : never))
+                  | (true extends $IsPropKeyUnion<Src>
+                      ? T extends unknown
+                        ? $ComponentInputProps<T, Declared> & T
+                        : never
+                      : never)
               : Src
           > &
             B
