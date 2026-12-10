@@ -22,7 +22,11 @@ const { parseSync } = require("@babel/core") as {
   ): unknown;
 };
 const tsSyntax: unknown = require("@babel/plugin-syntax-typescript");
-import { parse as parseSfc, compileScript } from "vue-computed-inlay-oracle/compiler-sfc";
+import {
+  parse as parseSfc,
+  compileScript,
+  compileTemplate,
+} from "vue-computed-inlay-oracle/compiler-sfc";
 import { crossMetadata } from "../../docs/scripts/rules/project-metadata.ts";
 import { verifyRuleSources } from "../../docs/scripts/rule-render-assertions.ts";
 import { ruleGroups } from "../../docs/scripts/rules/rule-groups.ts";
@@ -206,6 +210,21 @@ function validatedExamples() {
       }),
   );
 }
+
+await test("the documented v-if inside v-for reads the Vue 3 loop binding", () => {
+  const file = "vue-no-use-v-if-with-v-for.md";
+  const page = read(`docs/content/rules/reference/${file}`);
+  const example = page.split("## Good\n")[1]?.match(/```vue[^\n]*\n([\s\S]*?)\n```/u)?.[1];
+  assert.ok(example, "Good Vue example");
+  const filename = file.replace(/\.md$/, ".vue");
+  const { descriptor, errors } = parseSfc(example, { filename });
+  assert.deepEqual(errors, []);
+  assert.ok(descriptor.template);
+  const compiled = compileTemplate({ source: descriptor.template.content, filename, id: filename });
+  assert.deepEqual(compiled.errors, []);
+  assert.match(compiled.code, /\(item\) => \{[\s\S]*?\(item\.visible\)/u);
+  assert.doesNotMatch(compiled.code, /_ctx\.item\b/u);
+});
 
 await test("migration retains all mapped, divergent and unsupported ESLint identities", () => {
   const inventory = JSON.parse(read("tests/_fixtures/patina-eslint-vue-rule-map.json"));

@@ -15,9 +15,9 @@ Applies to: Vue SFC templates and blocks, with script context where the rule req
 
 ## Bad
 
-The same list element combines v-if and v-for, but the condition does not reference the loop binding.
+The same list element combines v-if and v-for. In Vue 3, v-if is evaluated before v-for and cannot read the loop binding on that element.
 
-```vue annotate="remove:2"
+```vue annotate="remove:2,3,4"
 <template>
   <li v-for="item in items" v-if="showAll" :key="item.id">
     {{ item.name }}
@@ -27,13 +27,13 @@ The same list element combines v-if and v-for, but the condition does not refere
 
 ## Good
 
-With allowUsingIterationVar enabled, the condition references item from the same v-for.
+The wrapping template owns v-for, so the child can use item in its v-if without changing the lint options.
 
-```vue annotate="add:2"
+```vue annotate="add:2,3,4"
 <template>
-  <li v-for="item in items" v-if="item.visible" :key="item.id">
-    {{ item.name }}
-  </li>
+  <template v-for="item in items" :key="item.id">
+    <li v-if="item.visible">{{ item.name }}</li>
+  </template>
 </template>
 ```
 
@@ -47,11 +47,6 @@ export default defineConfig({}).withVue({
     "preset": "incremental",
     "rules": {
       "vue/no-use-v-if-with-v-for": "warn"
-    },
-    "ruleOptions": {
-      "vue/no-use-v-if-with-v-for": {
-        "allowUsingIterationVar": true
-      }
     }
   },
 });

@@ -10,9 +10,8 @@ export const manual8: Record<string, RuleExample> = {
     good: {
       language: "vue",
       source:
-        '<template>\n  <li v-for="item in items" v-if="item.visible" :key="item.id">\n    {{ item.name }}\n  </li>\n</template>',
+        '<template>\n  <template v-for="item in items" :key="item.id">\n    <li v-if="item.visible">{{ item.name }}</li>\n  </template>\n</template>',
     },
-    ruleOptions: { allowUsingIterationVar: true },
     evidence: "docs/content/rules/vue-template-structure.md",
   },
   "vue/no-v-html": {
