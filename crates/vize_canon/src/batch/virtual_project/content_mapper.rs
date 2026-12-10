@@ -225,10 +225,6 @@ fn transform_with_shared_sources(
     }
     publish::publish_content_mapper_text(
         &mut code,
-        &mut mappings,
-        &mut semantic_links,
-        &mut prop_default_key_links,
-        generic_copies.as_mut(),
         diagnostic_ownership.as_ref(),
         transform_options.shared_virtual_module(),
     );
