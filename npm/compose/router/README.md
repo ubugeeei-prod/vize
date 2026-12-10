@@ -48,20 +48,38 @@ history commits, and explicit focus/scroll/announcement effects without reading 
 Integrations provide the browser or native adapters they support; missing adapters are deliberate
 no-ops rather than implicit global access.
 
+With `@vizejs/router` installed, save this as `navigation.mts` and run `node navigation.mts`
+with Node 24. The guard blocks a signed-out visit. Once signed in, navigation succeeds and
+the announcement hook receives the route title.
+
 ```ts
-import { createRouter } from "@vizejs/router";
+import { createRouter, defineRoutes } from "@vizejs/router";
+
+const routes = defineRoutes([
+  {
+    name: "user",
+    path: "/users/:id",
+    component: "./routes/user.vue",
+    meta: { requiresAuth: true, title: "User profile" },
+  },
+] as const);
+let signedIn = false;
 
 const router = createRouter(routes, {
-  history: {
-    push: (url, leaving) => history.pushState(leaving, "", url),
-    replace: (url, leaving) => history.replaceState(leaving, "", url),
-  },
-  announce: (title) => announceRoute(title),
+  announce: (title) => console.log(title),
 });
+router.beforeEach(({ to }) => (to.meta.requiresAuth && !signedIn ? false : undefined));
 
-router.beforeEach(({ to }) => (to.meta.requiresAuth && !session.value ? "/login" : undefined));
-await router.navigate({ name: "user", params: { id: "42" } });
+const profile = { name: "user", params: { id: "42" } } as const;
+console.log((await router.navigate(profile)).status); // cancelled
+
+signedIn = true;
+console.log((await router.navigate(profile)).status); // announces User profile, then prints success
 ```
+
+In a browser integration, supply a `history` adapter to update the URL and an `announce` adapter
+that writes to a live region. The component path names a route; this example does not load or
+render it.
 
 Starting a second navigation aborts the first one. A late loader result is reported as `stale` and
 cannot replace current state. Explicit cancellation reports `cancelled`; loader/guard failures
