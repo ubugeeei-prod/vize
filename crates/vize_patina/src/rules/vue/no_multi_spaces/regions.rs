@@ -1,52 +1,86 @@
-//! Source-ordered spans of markup nested inside a TSRX expression.
+//! TSRX-only expression spacing: replace nested markup with an opaque token view.
 
-use super::NoMultiSpaces;
-use crate::context::LintContext;
-use core::{iter::Peekable, slice::Iter};
+use super::{META, NoMultiSpaces};
+use crate::{
+    context::LintContext,
+    ir::ByteRange,
+    markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal},
+};
+use vize_l0::SmallVec;
 use vize_l1::markup::tsrx::Region;
 
-impl NoMultiSpaces {
-    pub(super) fn check_expression(
-        &self,
-        ctx: &mut LintContext<'_>,
-        start: usize,
-        expression: &[u8],
-        regions: &[Region<'_>],
-    ) {
-        // Keep the ordinary scanner's inner loop free of TSRX span checks.
-        if regions.is_empty() {
-            self.scan_expression::<false>(ctx, start, expression, &[]);
-        } else {
-            self.scan_expression::<true>(ctx, start, expression, regions);
-        }
-    }
+pub(crate) struct TsrxNoMultiSpaces<'a> {
+    rule: &'a NoMultiSpaces,
+    regions: &'a [Region<'a>],
 }
 
-pub(super) struct Spans<'a> {
-    regions: Peekable<Iter<'a, Region<'a>>>,
-    end: usize,
-}
-
-impl<'a> Spans<'a> {
-    pub(super) fn new(regions: &'a [Region<'a>], start: usize, len: usize) -> Self {
-        let first = regions.partition_point(|region| (region.span.start as usize) < start);
-        Self {
-            regions: regions.get(first..).unwrap_or_default().iter().peekable(),
-            end: start + len,
-        }
+impl<'a> TsrxNoMultiSpaces<'a> {
+    pub(crate) fn new(rule: &'a NoMultiSpaces, regions: &'a [Region<'a>]) -> Self {
+        Self { rule, regions }
     }
 
-    pub(super) fn skip(&mut self, offset: usize) -> Option<usize> {
-        // Discard spans inside a region that the scanner already skipped.
-        while let Some(region) = self
+    fn expression(&self, ctx: &mut LintContext<'_>, start: usize, expression: &[u8]) {
+        let first = self
             .regions
-            .next_if(|region| region.span.start as usize <= offset)
-        {
-            let end = region.span.end as usize;
-            if region.span.start as usize == offset && end > offset && end <= self.end {
-                return Some(end);
+            .partition_point(|region| (region.span.start as usize) < start);
+        let mut masked: Option<SmallVec<[u8; 128]>> = None;
+        for region in self.regions.get(first..).unwrap_or_default() {
+            let from = region.span.start as usize - start;
+            let to = region.span.end as usize - start;
+            if from >= expression.len() {
+                break;
+            }
+            if from < to && to <= expression.len() {
+                let bytes = masked.get_or_insert_with(|| SmallVec::from_slice(expression));
+                if let Some(markup) = bytes.get_mut(from..to) {
+                    // Not a quote, comment or whitespace. Keep one view byte per
+                    // authored byte so the ordinary scanner reports original spans.
+                    markup.fill(b'_');
+                }
             }
         }
-        None
+        self.rule
+            .check_expression(ctx, start, masked.as_deref().unwrap_or(expression));
+    }
+}
+
+impl MarkupRule for TsrxNoMultiSpaces<'_> {
+    fn name(&self) -> &'static str {
+        META.name
+    }
+
+    fn traversal(&self) -> MarkupTraversal {
+        MarkupTraversal::ElementsAndInterpolations
+    }
+
+    fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
+        let ctx = ctx.lint();
+        // Keep real tag spacing; scan the binding values using the TSRX view.
+        NoMultiSpaces {
+            ignore_properties: true,
+        }
+        .check_element(ctx, element, true);
+        if self.rule.ignore_properties {
+            return;
+        }
+        element.walk_bindings(&mut |binding| {
+            let Some(expression) = binding.expression() else {
+                return;
+            };
+            let range = binding.range();
+            let Some(authored) = ctx.source.get(range.start as usize..range.end as usize) else {
+                return;
+            };
+            if let Some(relative) = authored.find(expression) {
+                self.expression(ctx, range.start as usize + relative, expression.as_bytes());
+            }
+        });
+    }
+
+    fn enter_interpolation(&self, ctx: &mut MarkupContext<'_, '_>, range: ByteRange) {
+        let ctx = ctx.lint();
+        if let Some(expression) = ctx.source.get(range.start as usize..range.end as usize) {
+            self.expression(ctx, range.start as usize, expression.as_bytes());
+        }
     }
 }

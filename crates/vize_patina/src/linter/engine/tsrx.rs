@@ -15,11 +15,12 @@
 use crate::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
 use crate::linter::config::{LintResult, Linter};
 use crate::linter::pending::PendingLintResult;
-use crate::markup::{L2Markup, MarkupRules};
+use crate::markup::{L2Markup, MarkupRules, RankedMarkupRule};
+use crate::rules::vue::TsrxNoMultiSpaces;
 use oxc_diagnostics::{OxcDiagnostic, Severity as OxcSeverity};
-use vize_l0::{Allocator, ToCompactString, cstr, profile};
+use vize_l0::{Allocator, SmallVec, ToCompactString, cstr, profile};
 use vize_l1::markup::tsrx;
-use vize_l2::lang::tsrx::{TsrxIssue, lower};
+use vize_l2::lang::tsrx::{TsrxIssue, TsrxL2Templates, lower};
 
 /// The operational rule of TSRX parse and lowering diagnostics.
 pub const TSRX_PARSE_RULE: &str = "parser/tsrx";
@@ -40,26 +41,11 @@ impl Linter {
             match profile!("patina.tsrx.lower", lower(&allocator, &module)) {
                 Err(issues) => diagnostics.append_rules(issues.iter().map(unsupported).collect()),
                 Ok(artifacts) => {
-                    let rules = self.markup_rules(usize::MAX, |_, _| true);
-                    for region in artifacts.regions() {
-                        let markup =
-                            L2Markup::from_tsrx_artifact(region.artifact(), module.regions());
-                        let result = self.lint_markup_l2(
-                            &allocator,
-                            source,
-                            filename,
-                            &markup,
-                            None,
-                            MarkupRules::new(&rules),
-                        );
-                        diagnostics.append(result.diagnostics);
-                    }
+                    self.append_tsrx_regions(&allocator, filename, &artifacts, &mut diagnostics);
                 }
             }
         }
-        // A nested region's markup is also text of the enclosing region's
-        // expression, so a rule can report it from both: keep one per rule
-        // and range.
+        // Keep one report per rule and range when original region walks overlap.
         sort_and_dedupe_regions(&mut diagnostics);
         let error_count = diagnostics
             .iter()
@@ -74,6 +60,54 @@ impl Linter {
             }
             .into_public(),
         )
+    }
+
+    fn append_tsrx_regions(
+        &self,
+        allocator: &Allocator,
+        filename: &str,
+        artifacts: &TsrxL2Templates<'_>,
+        diagnostics: &mut DiagnosticBatch,
+    ) {
+        let module = artifacts.module();
+        let rules = self.registry.rules();
+        let names = self.rule_names();
+        // Only the registered built-in capability gets the TSRX expression view.
+        // Keep namesakes, configured instances, rank and normal policy intact.
+        let active = || {
+            rules
+                .iter()
+                .zip(names.iter().copied())
+                .enumerate()
+                .filter(|(_, (_, name))| self.is_rule_enabled(name))
+        };
+        let spacing: SmallVec<[_; 1]> = active()
+            .filter_map(|(rank, (rule, _))| {
+                rule.as_tsrx_spacing_rule()
+                    .map(|rule| (rank, TsrxNoMultiSpaces::new(rule, module.regions())))
+            })
+            .collect();
+        let mut spacing = spacing.iter().peekable();
+        let regional: SmallVec<[_; 96]> = active()
+            .filter_map(|(rank, (rule, _))| {
+                let rule = spacing
+                    .next_if(|(spacing_rank, _)| *spacing_rank == rank)
+                    .map(|(_, rule)| rule as &dyn crate::markup::MarkupRule)
+                    .or_else(|| rule.as_markup_rule())?;
+                Some(RankedMarkupRule::new(rank, rule))
+            })
+            .collect();
+        for region in artifacts.regions() {
+            let result = self.lint_markup_l2(
+                allocator,
+                module.program().source_text,
+                filename,
+                &L2Markup::from_tsrx_artifact(region.artifact()),
+                None,
+                MarkupRules::new(&regional),
+            );
+            diagnostics.append(result.diagnostics);
+        }
     }
 }
 

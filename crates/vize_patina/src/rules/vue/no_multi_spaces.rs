@@ -21,11 +21,10 @@ use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::ir::ByteRange;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l1::markup::tsrx::Region as TsrxRegion;
 use vize_relief::{ElementNode, InterpolationNode};
 
 mod blocks;
-mod regions;
+pub(crate) mod regions;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-multi-spaces",
@@ -51,12 +50,16 @@ impl Rule for NoMultiSpaces {
         Some(self)
     }
 
+    fn as_tsrx_spacing_rule(&self) -> Option<&NoMultiSpaces> {
+        Some(self)
+    }
+
     fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
         blocks::check(ctx);
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        self.check_element(ctx, &MarkupElement::new(element), false, &[]);
+        self.check_element(ctx, &MarkupElement::new(element), false);
     }
 
     fn check_interpolation<'a>(
@@ -67,7 +70,6 @@ impl Rule for NoMultiSpaces {
         self.check_expression_range(
             ctx,
             ByteRange::new(interpolation.loc.span.start, interpolation.loc.span.end),
-            &[],
         );
     }
 }
@@ -83,24 +85,16 @@ impl MarkupRule for NoMultiSpaces {
 
     fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
         let is_jsx = ctx.is_jsx() || is_jsx_filename(ctx.lint().filename);
-        let regions = ctx.tsrx_regions();
-        self.check_element(ctx.lint(), element, is_jsx, regions);
+        self.check_element(ctx.lint(), element, is_jsx);
     }
 
     fn enter_interpolation(&self, ctx: &mut MarkupContext<'_, '_>, range: ByteRange) {
-        let regions = ctx.tsrx_regions();
-        self.check_expression_range(ctx.lint(), range, regions);
+        self.check_expression_range(ctx.lint(), range);
     }
 }
 
 impl NoMultiSpaces {
-    fn check_element(
-        &self,
-        ctx: &mut LintContext<'_>,
-        element: &MarkupElement<'_>,
-        is_jsx: bool,
-        regions: &[TsrxRegion<'_>],
-    ) {
+    fn check_element(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>, is_jsx: bool) {
         let mut previous_binding_end = None;
 
         element.walk_opening_item_ranges(&mut |range| {
@@ -132,12 +126,7 @@ impl NoMultiSpaces {
                 let Some(relative) = authored.find(expression) else {
                     return;
                 };
-                self.check_expression(
-                    ctx,
-                    range.start as usize + relative,
-                    expression.as_bytes(),
-                    regions,
-                );
+                self.check_expression(ctx, range.start as usize + relative, expression.as_bytes());
             });
         }
     }
@@ -187,26 +176,15 @@ impl NoMultiSpaces {
         };
         let value_start =
             range.start as usize + item.len().saturating_sub(raw_value.len()) + quote.len_utf8();
-        self.check_expression(ctx, value_start, value.as_bytes(), &[]);
+        self.check_expression(ctx, value_start, value.as_bytes());
     }
 
-    fn scan_expression<const HAS_MARKUP: bool>(
-        &self,
-        ctx: &mut LintContext<'_>,
-        start: usize,
-        expression: &[u8],
-        regions: &[TsrxRegion<'_>],
-    ) {
-        let mut regions = HAS_MARKUP.then(|| regions::Spans::new(regions, start, expression.len()));
+    fn check_expression(&self, ctx: &mut LintContext<'_>, start: usize, expression: &[u8]) {
         let mut cursor = 0;
-        while let Some(&byte) = expression.get(cursor) {
-            if let Some(end) = regions
-                .as_mut()
-                .and_then(|regions| regions.skip(start + cursor))
-            {
-                cursor = end - start;
-                continue;
-            }
+        while cursor < expression.len() {
+            let Some(&byte) = expression.get(cursor) else {
+                break;
+            };
             match byte {
                 b'`' => {
                     cursor = skip_template_literal(expression, cursor);
@@ -226,7 +204,10 @@ impl NoMultiSpaces {
                 }
                 _ => {}
             }
-            if !matches!(byte, b' ' | b'\t') {
+            if !expression
+                .get(cursor)
+                .is_some_and(|byte| matches!(byte, b' ' | b'\t'))
+            {
                 cursor += 1;
                 continue;
             }
@@ -250,12 +231,7 @@ impl NoMultiSpaces {
         }
     }
 
-    fn check_expression_range(
-        &self,
-        ctx: &mut LintContext<'_>,
-        range: ByteRange,
-        regions: &[TsrxRegion<'_>],
-    ) {
+    fn check_expression_range(&self, ctx: &mut LintContext<'_>, range: ByteRange) {
         let Some(expression) = ctx
             .source
             .get(range.start as usize..range.end as usize)
@@ -263,7 +239,7 @@ impl NoMultiSpaces {
         else {
             return;
         };
-        self.check_expression(ctx, range.start as usize, expression, regions);
+        self.check_expression(ctx, range.start as usize, expression);
     }
 }
 

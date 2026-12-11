@@ -199,6 +199,11 @@ pub trait Rule: Send + Sync {
         _interpolation: &InterpolationNode<'a>,
     ) {
     }
+
+    #[doc(hidden)]
+    fn as_tsrx_spacing_rule(&self) -> Option<&crate::rules::vue::NoMultiSpaces> {
+        None
+    }
 }
 
 /// Registry holding all enabled lint rules

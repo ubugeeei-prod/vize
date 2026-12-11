@@ -1,12 +1,11 @@
 //! [`MarkupContext`]: the context handed to [`MarkupRule`](super::MarkupRule) callbacks.
 
+use super::MarkupDocument;
 use super::element::MarkupElement;
-use super::{MarkupDocument, MarkupDocumentInner};
 use crate::context::LintContext;
 use crate::ir::TemplateSyntax;
 use vize_croquis::Croquis;
 use vize_l0::SmallVec;
-use vize_l1::markup::tsrx::Region as TsrxRegion;
 
 /// Context handed to [`MarkupRule`](super::MarkupRule) callbacks.
 ///
@@ -20,7 +19,6 @@ pub struct MarkupContext<'ctx, 'a> {
     syntax: TemplateSyntax,
     is_template: bool,
     analysis: Option<&'a Croquis>,
-    tsrx_regions: &'a [TsrxRegion<'a>],
     element_stack: SmallVec<[MarkupElement<'a>; 32]>,
 }
 
@@ -36,10 +34,6 @@ impl<'ctx, 'a> MarkupContext<'ctx, 'a> {
             syntax: document.syntax(),
             is_template: document.is_template(),
             analysis: document.analysis(),
-            tsrx_regions: match document.inner {
-                MarkupDocumentInner::L2(markup) => markup.tsrx_regions(lint.source),
-                MarkupDocumentInner::Relief(_) => &[],
-            },
             element_stack: SmallVec::new(),
             lint,
         }
@@ -69,11 +63,6 @@ impl<'ctx, 'a> MarkupContext<'ctx, 'a> {
     #[inline]
     pub fn is_jsx(&self) -> bool {
         !self.is_template
-    }
-
-    /// Original TSRX markup regions in source order, including folded regions.
-    pub(crate) fn tsrx_regions(&self) -> &'a [TsrxRegion<'a>] {
-        self.tsrx_regions
     }
 
     /// The optional [`Croquis`] semantic analysis for this document.
