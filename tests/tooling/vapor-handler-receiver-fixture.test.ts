@@ -8,8 +8,6 @@ import {
 } from "../../tools/support/compat/github/vapor-handler-receiver-fixture.ts";
 import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
 
-const baseRevision = "f1b4aab67a4c1e1872dde1a0bcf268846429b597";
-const fixedRevision = "ed23973b6409176e34236564d0338b1899b46479";
 const manifestPath = "tests/_fixtures/differential/compiler/manifest.json";
 const initialManifest = {
   schema: "vize.differential.manifest",
@@ -17,16 +15,35 @@ const initialManifest = {
   product: "compiler",
   cases: [],
 };
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-const registration = manifest.vaporHandlerReceiverCases;
+const registration = JSON.parse(readFileSync(manifestPath, "utf8")).vaporHandlerReceiverCases;
 const paths = approved.sources.map(({ path }) => path);
+
+// Discover the admitted merge in the checked-out ancestry instead of relying
+// on transient fork commit IDs. The pinned before/after bytes come from the
+// introducing commit (or its eventual upstream squash) and the upstream baseline.
+const admittedRevision = execFileSync(
+  "git",
+  [
+    "log",
+    "--first-parent",
+    "-1",
+    "--format=%H",
+    "-S",
+    '"vaporHandlerReceiverCases"',
+    "--",
+    manifestPath,
+  ],
+  { encoding: "utf8" },
+).trim();
+assert.match(admittedRevision, /^[a-f0-9]{40}$/);
 const gitBytes = (revision: string, path: string) =>
   execFileSync("git", ["show", `${revision}:${path}`]);
-const base = new Map(paths.map((path) => [path, gitBytes(baseRevision, path)]));
+const baselineRevision = "f1b4aab67a4c1e1872dde1a0bcf268846429b597";
+const base = new Map(paths.map((path) => [path, gitBytes(baselineRevision, path)]));
 const head = new Map<string, Buffer>([
-  ...paths.map((path) => [path, gitBytes(fixedRevision, path)] as const),
+  ...paths.map((path) => [path, gitBytes(admittedRevision, path)] as const),
   ...[approved.input, approved.reference, approved.witness].map(
-    ({ path }) => [path, readFileSync(path)] as const,
+    ({ path }) => [path, gitBytes(admittedRevision, path)] as const,
   ),
 ]);
 
