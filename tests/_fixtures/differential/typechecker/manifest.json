@@ -76054,7 +76054,7 @@
               "ts",
               "tsx"
             ],
-            "selector": "content_mapper_tsgo_cli::tsx_prop_values_overlapping_unions::standard_tsgo_checks_prop_values_and_overlapping_union_discriminants; an explicit or possibly undefined TSX value for a required prop is rejected as in vue-tsc 3.3.14 (TS2322 at the attribute, both exactOptionalPropertyTypes modes), and a union whose discriminant value matches several members admits the keys of every matching member, typed by them, as TypeScript narrows an object literal; missing, wrong-typed and unknown keys and strictly discriminated unions keep their errors. Input-only registration; no native parity claim."
+            "selector": "content_mapper_tsgo_cli::tsx_prop_values_overlapping_unions::standard_tsgo_checks_prop_values_and_overlapping_union_discriminants; an explicit or possibly undefined TSX value supplied through the fixture's required `count` key is rejected as in vue-tsc 3.3.14 (TS2322 at the attribute, both exactOptionalPropertyTypes modes), and a union whose discriminant value matches several members admits the keys of every matching member, typed by them, as TypeScript narrows an object literal; missing, wrong-typed and unknown keys and strictly discriminated unions keep their errors. Input-only registration; no native parity claim."
           }
         ]
       }
