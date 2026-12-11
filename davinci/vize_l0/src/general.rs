@@ -93,11 +93,6 @@ pub fn is_model_listener(key: &str) -> bool {
 #[inline]
 pub fn camelize(s: &str) -> String {
     let mut result = String::with_capacity(s.len());
-    push_camelized(&mut result, s);
-    result
-}
-
-fn push_camelized(result: &mut String, s: &str) {
     let mut start = 0;
     for at in memchr::memchr_iter(b'-', s.as_bytes()) {
         if let Some(&next) = s
@@ -113,6 +108,7 @@ fn push_camelized(result: &mut String, s: &str) {
         }
     }
     result.push_str(s.get(start..).unwrap_or_default());
+    result
 }
 
 /// Convert camelCase to kebab-case
@@ -168,11 +164,24 @@ pub fn to_handler_key(s: &str) -> String {
     result
 }
 
-/// `on` + `capitalize(camelize(s))`, camelized straight into the key.
+/// `on` + `capitalize(camelize(s))`, camelized straight into the key with
+/// camelize's own loop instead of through an intermediate string.
 pub fn camelized_handler_key(s: &str) -> String {
     let mut key = String::with_capacity(s.len() + 2);
     key.push_str("on");
-    push_camelized(&mut key, s);
+    let mut start = 0;
+    for at in memchr::memchr_iter(b'-', s.as_bytes()) {
+        if let Some(&next) = s
+            .as_bytes()
+            .get(at + 1)
+            .filter(|next| next.is_ascii_alphanumeric() || **next == b'_')
+        {
+            key.push_str(s.get(start..at).unwrap_or_default());
+            key.push(char::from(next.to_ascii_uppercase()));
+            start = at + 2;
+        }
+    }
+    key.push_str(s.get(start..).unwrap_or_default());
     // capitalize uppercases an ASCII first character only.
     if let Some(first) = key.as_mut_str().get_mut(2..3) {
         first.make_ascii_uppercase();
