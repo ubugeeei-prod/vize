@@ -5,13 +5,50 @@
     reason = "the small source matrix uses format!"
 )]
 
+use oxc_ast::ast::ObjectProperty;
+use oxc_ast_visit::{Visit, walk};
+use oxc_parser::{ParseOptions, Parser};
+use oxc_span::{GetSpan, SourceType};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_atelier_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     compile_sfc_for_adapter, parse_sfc,
 };
 
-const REDUCED: &str = include_str!("fixtures/inline-constant-style-14742.vue");
+const REDUCED: &str = include_str!("fixtures/inline-constant-style-14742.input.txt");
+
+struct Styles<'s> {
+    source: &'s str,
+    values: Vec<vize_l0::String>,
+}
+
+impl<'a> Visit<'a> for Styles<'_> {
+    fn visit_object_property(&mut self, property: &ObjectProperty<'a>) {
+        if property.key.static_name().as_deref() == Some("style") {
+            self.values
+                .push(property.value.span().source_text(self.source).into());
+        }
+        walk::walk_object_property(self, property);
+    }
+}
+
+// Compare every complete emitted style expression, with no substring oracle.
+fn styles(code: &str) -> Vec<vize_l0::String> {
+    let allocator = vize_l0::Allocator::default();
+    let parsed = Parser::new(&allocator, code, SourceType::default().with_module(true))
+        .with_options(ParseOptions {
+            allow_return_outside_function: true,
+            ..Default::default()
+        })
+        .parse();
+    assert_eq!(parsed.diagnostics.len(), 0, "{:?}", parsed.diagnostics);
+    let mut visitor = Styles {
+        source: code,
+        values: Vec::new(),
+    };
+    visitor.visit_program(&parsed.program);
+    visitor.values
+}
 
 fn compile(source: &str, inline: bool) -> vize_l0::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse style witness");
@@ -43,9 +80,17 @@ fn compile(source: &str, inline: bool) -> vize_l0::String {
 fn original_reduced_automa_witness_normalizes_both_styles_in_each_adapter() {
     for inline in [false, true] {
         let code = compile(REDUCED, inline);
-        assert!(code.contains("style: _normalizeStyle(["), "{code}");
-        assert!(code.contains("\"min-width\":\"280px\""), "{code}");
-        assert!(code.contains("\"min-height\":\"168px\""), "{code}");
+        let binding = if inline {
+            "initialSize"
+        } else {
+            "$setup.initialSize"
+        };
+        assert_eq!(
+            styles(&code),
+            [format!(
+                r#"_normalizeStyle([{binding}, {{"resize":"both","min-width":"280px","min-height":"168px"}}])"#
+            )]
+        );
         #[cfg(feature = "legacy-dom-differential")]
         assert_eq!(
             code,
@@ -57,19 +102,41 @@ fn original_reduced_automa_witness_normalizes_both_styles_in_each_adapter() {
 
 #[test]
 fn constant_style_merges_normalize_in_both_orders_and_nested_elements() {
-    for template in [
-        r#"<textarea :style="initialSize" style="resize: both; min-width: 280px"/>"#,
-        r#"<textarea style="resize: both; min-width: 280px" :style="initialSize"/>"#,
-        r#"<section><textarea :style="initialSize" style="resize: both; min-width: 280px"/></section>"#,
-        r#"<textarea style :style="initialSize"/>"#,
-        r#"<textarea :style="initialSize" style/>"#,
+    for (template, before, static_style) in [
+        (
+            r#"<textarea :style="initialSize" style="resize: both; min-width: 280px"/>"#,
+            false,
+            r#"{"resize":"both","min-width":"280px"}"#,
+        ),
+        (
+            r#"<textarea style="resize: both; min-width: 280px" :style="initialSize"/>"#,
+            true,
+            r#"{"resize":"both","min-width":"280px"}"#,
+        ),
+        (
+            r#"<section><textarea :style="initialSize" style="resize: both; min-width: 280px"/></section>"#,
+            false,
+            r#"{"resize":"both","min-width":"280px"}"#,
+        ),
+        (r#"<textarea style :style="initialSize"/>"#, true, "{}"),
+        (r#"<textarea :style="initialSize" style/>"#, false, "{}"),
     ] {
         let source = format!(
             r#"<script setup>const initialSize = {{ width: '320px' }}</script><template>{template}</template>"#
         );
         for inline in [false, true] {
             let code = compile(&source, inline);
-            assert!(code.contains("style: _normalizeStyle(["), "{code}");
+            let binding = if inline {
+                "initialSize"
+            } else {
+                "$setup.initialSize"
+            };
+            let expected = if before {
+                format!("_normalizeStyle([{static_style}, {binding}])")
+            } else {
+                format!("_normalizeStyle([{binding}, {static_style}])")
+            };
+            assert_eq!(styles(&code), [expected]);
             #[cfg(feature = "legacy-dom-differential")]
             assert_eq!(
                 code,
@@ -81,9 +148,5 @@ fn constant_style_merges_normalize_in_both_orders_and_nested_elements() {
         r#"<script setup>const initialSize = { width: '320px' }</script><template><textarea :style="initialSize"/></template>"#,
         true,
     );
-    assert!(code.contains("style: initialSize"), "{code}");
-    assert!(
-        !code.contains("normalizeStyle"),
-        "a lone constant must keep its existing output: {code}"
-    );
+    assert_eq!(styles(&code), ["initialSize"]);
 }
