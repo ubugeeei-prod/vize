@@ -110,7 +110,7 @@ pub(super) fn has_static_props(el: &ElementNode<'_>) -> bool {
 /// A static `style` next to a constant `:style` merges into one
 /// `_normalizeStyle([...])` value, as Vue does; a hoisted object would keep
 /// only the first of the two `style` keys.
-fn has_merged_style(el: &ElementNode<'_>) -> bool {
+pub(super) fn has_merged_style(el: &ElementNode<'_>) -> bool {
     el.props
         .iter()
         .filter(|prop| match prop {
