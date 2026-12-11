@@ -194,10 +194,12 @@ fn authored_index_access_options_reach_native_boolean_types_and_complete_cli_rep
             } else {
                 assert_eq!(
                     stdout,
-                    crate::support::current_rule_documentation::plain(&read(
-                        &corpus,
-                        case["plain"].as_str().unwrap()
-                    )),
+                    crate::support::terminal_rule_references::expected(
+                        &crate::support::current_rule_documentation::plain(&read(
+                            &corpus,
+                            case["plain"].as_str().unwrap()
+                        ))
+                    ),
                     "{name} complete plain stdout"
                 );
             }

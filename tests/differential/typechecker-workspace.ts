@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "./harness.mjs";
 import { assertFixtureBinaryLayout, physicalBinary } from "./typechecker-workspace-binary.ts";
+import { assertTypecheckerWorkspaceCases } from "./typechecker-workspace-controls.ts";
 import { renderNativeAcceptanceMarkdown, summarizeNativeAcceptance } from "./acceptance-rates.mjs";
 import { passedFixtureTests, typecheckerSourceIdentity } from "./typechecker-shards.ts";
 import {
@@ -137,17 +138,11 @@ function selectedBinary(raw: unknown) {
   };
 }
 function requiredCases(inventory: Inventory) {
-  for (const [id, names] of [
-    ["vize_canon::fix_history_diagnostics", Object.values(TYPECHECKER_TESTS)],
-    ["vize_maestro::davinci_ts40_projection", TYPECHECKER_TS40_TESTS],
-  ] as const) {
-    const suites = inventory.binaries.filter((item) => item.id === id);
-    assert.equal(suites.length, 1);
-    assert.deepEqual(
-      suites[0].cases,
-      [...names].sort((a, b) => a.localeCompare(b, "en")).map((name) => ({ name, ignored: false })),
-    );
-  }
+  assertTypecheckerWorkspaceCases(
+    inventory,
+    Object.values(TYPECHECKER_TESTS),
+    TYPECHECKER_TS40_TESTS,
+  );
 }
 
 export function prepareTypecheckerWorkspace({
@@ -377,7 +372,7 @@ function validate({ repoRoot, resultDir, expectedExecution }: WorkspaceOptions, 
   );
   assert.equal(loaded.manifestSha256, receipt.manifestSha256);
   assert.equal(sha256(bytes(path.join(repoRoot, matrixPath))), receipt.ts40MatrixSha256);
-  const tests = passedFixtureTests(junit.toString("utf8"));
+  const tests = passedFixtureTests(junit.toString("utf8"), true);
   assert.deepEqual(new Set(tests), new Set(Object.values(TYPECHECKER_TESTS)));
   assert.deepEqual(
     capturedFiles(locations_.captures),

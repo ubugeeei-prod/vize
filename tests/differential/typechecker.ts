@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import type { WorkspaceExecution } from "./typechecker-workspace-types.ts";
+import { recordedDiagnosticSuccessors } from "./typechecker-diagnostic-successors.ts";
 export type {
   WorkspaceExecution,
   WorkspaceSource,
@@ -301,7 +302,10 @@ function validateCaptureBody(
     planned.map((item) => item.case),
   );
   for (const [index, observed] of capture.cases.entries()) {
-    assert.deepEqual(observed.diagnostics, planned[index].diagnostics);
+    assert.deepEqual(
+      observed.diagnostics,
+      recordedDiagnosticSuccessors(planned[index]).diagnostics,
+    );
     const projection = publicResultProjection(observed.publicResult, observed.projectRoot);
     assert.deepEqual(
       projection,
@@ -398,7 +402,8 @@ function capturedReport(
     assert(capture);
     const observed = capture.cases.find((item) => item.id === fixture.case);
     assert(observed, "missing actual production observation");
-    assert.deepEqual(observed.diagnostics, fixture.diagnostics);
+    const successor = recordedDiagnosticSuccessors(fixture);
+    assert.deepEqual(observed.diagnostics, successor.diagnostics);
     assert.deepEqual(
       publicResultProjection(observed.publicResult, observed.projectRoot),
       observed.diagnostics,
@@ -411,6 +416,7 @@ function capturedReport(
         ...(fixture.diagnosticAuthority
           ? { diagnosticAuthority: fixture.diagnosticAuthority }
           : {}),
+        ...(successor.references.length ? { diagnosticSuccessors: successor } : {}),
         matchedContract,
         unbaselinedFields,
         observation: observed,

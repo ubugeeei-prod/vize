@@ -1,3 +1,4 @@
+import { recordedDiagnosticSuccessors } from "../differential/typechecker-diagnostic-successors.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -89,7 +90,10 @@ const receipt = Buffer.from("synthetic 9855 capture replay envelope; no native e
 const binarySha256 = sha256(receipt);
 function replay(): WorkspaceCapture {
   const row = manifest.cases.find((item: TypecheckerCase) => item.pack === pack);
-  const diagnostics = structuredClone(current.cases[0].diagnostics);
+  const diagnostics = recordedDiagnosticSuccessors({
+    ...row,
+    diagnostics: current.cases[0].diagnostics,
+  }).diagnostics;
   const projectRoot = "/synthetic/9855-replay";
   return {
     schema: "vize.typechecker-fixture-observation",
@@ -159,8 +163,8 @@ test("canonical workspace capture validation accepts the qualified vector and re
       "NoInfer removal",
       (c) => {
         c.cases[0].diagnostics[0].message = c.cases[0].diagnostics[0].message.replace(
-          "NoInfer<$ComponentInstance>",
-          "$ComponentInstance",
+          "NoInfer<CounterInstance>",
+          "CounterInstance",
         );
       },
     ],
@@ -168,7 +172,7 @@ test("canonical workspace capture validation accepts the qualified vector and re
       "NoInfer type mutation",
       (c) => {
         c.cases[0].diagnostics[0].message = c.cases[0].diagnostics[0].message.replace(
-          "NoInfer<$ComponentInstance>",
+          "NoInfer<CounterInstance>",
           "NoInfer<Props>",
         );
       },

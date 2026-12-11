@@ -1,3 +1,4 @@
+import { TYPECHECKER_WORKSPACE_AUXILIARY_TESTS } from "./typechecker-workspace-controls.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { TYPECHECKER_TESTS } from "./typechecker.ts";
@@ -25,7 +26,10 @@ export function typecheckerSourceIdentity(repoRoot: string): SourceIdentity {
 
 // Nextest emits a fixed, local JUnit format. Only this exact binary's registered
 // ASCII names are read; failures, skips and duplicate identities are rejected.
-export function passedFixtureTests(xml: string) {
+export function passedFixtureTests(xml: string, workspaceControls = false) {
+  const auxiliary: readonly string[] = workspaceControls
+    ? TYPECHECKER_WORKSPACE_AUXILIARY_TESTS["vize_canon::fix_history_diagnostics"]
+    : [];
   assert(!/<!DOCTYPE|<!ENTITY/.test(xml), "external XML declarations are unsupported");
   const names = new Set<string>();
   for (const match of xml.matchAll(/<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)) {
@@ -35,7 +39,9 @@ export function passedFixtureTests(xml: string) {
     if (attributes.get("classname") !== "vize_canon::fix_history_diagnostics") continue;
     const name = attributes.get("name");
     assert(
-      name && Object.values(TYPECHECKER_TESTS).some((expected) => expected === name),
+      name &&
+        (Object.values(TYPECHECKER_TESTS).some((expected) => expected === name) ||
+          auxiliary.includes(name)),
       "unplanned Canon test identity",
     );
     assert(!names.has(name), "duplicate Canon JUnit identity");
@@ -45,5 +51,5 @@ export function passedFixtureTests(xml: string) {
     );
     names.add(name);
   }
-  return [...names];
+  return [...names].filter((name) => !auxiliary.includes(name));
 }
