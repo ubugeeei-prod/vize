@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeComponentDisplayNames } from "../../_helpers/component-display-names-transition.ts";
+import { beforeComponentDisplayNames } from "../../_fixtures/byte-custody/tests/_helpers/component-display-names-transition.ts";
 import type { PacketGoldens, Transform } from "./content-mapper-instance-globals-10617.ts";
 import { selectPacketGoldens as selectPredecessor } from "./content-mapper-instance-globals-packets-10617.ts";
 export {
@@ -14,7 +14,7 @@ export {
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = path.join(root, "tests/_fixtures/instance-globals-packet-successors");
 export const INSTANCE_GLOBALS_SUCCESSOR_SHA256 =
-  "cc3ecbe7ee382f1f1a4d8f8f50721a440dd914f246d6d926d66af6eb7ffffce3";
+  "cd5b97c9a6146aca5184a87fd339701d71688f473209e831b06e288a3007efcd";
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 type Edit = { start: number; end: number; after: string; before: string };
@@ -181,8 +181,11 @@ export function readInstanceGlobalPacketSuccessor(previous: PacketGoldens): Pack
     current.packets.map(({ label }) => label),
     previous.packets.map(({ label }) => label),
   );
+  // Capture metadata describes each population; only the packet payload must invert.
   const restored = structuredClone(current);
   restored.producer = previous.producer;
+  restored.status = previous.status;
+  restored.provenance = previous.provenance;
   restored.packets.forEach((packet, index) => {
     packet.result = restoreInstanceGlobalPacket(
       packet.result,
