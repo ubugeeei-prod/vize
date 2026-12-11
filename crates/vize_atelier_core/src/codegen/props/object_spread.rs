@@ -8,16 +8,15 @@ use super::generate_vbind_object_exp;
 use super::scan::PropsScan;
 
 /// Emit the `mergeProps: false` path, preserving JavaScript spread semantics.
-pub(super) fn try_generate_without_merge_props(
+/// Only Babel-compatible JSX takes it, so it stays out of the SFC props path.
+#[cold]
+#[inline(never)]
+pub(super) fn generate_without_merge_props(
     ctx: &mut CodegenContext,
     props: &[PropNode<'_>],
     scope_id: Option<&str>,
     scan: &PropsScan<'_>,
-) -> bool {
-    if ctx.merge_props {
-        return false;
-    }
-
+) {
     // Babel leaves a lone JSX spread as the props expression itself. Once
     // another visible prop participates, it emits one object literal with
     // spread members in authored order instead of calling `mergeProps`.
@@ -46,5 +45,4 @@ pub(super) fn try_generate_without_merge_props(
             ctx.push(")");
         }
     }
-    true
 }
