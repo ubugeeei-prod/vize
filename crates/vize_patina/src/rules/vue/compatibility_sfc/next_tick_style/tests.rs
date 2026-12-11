@@ -274,10 +274,7 @@ export default {
             Box::new(NextTickStyle::default()) as Box<dyn Rule>,
             "Use the Promise returned by `nextTick`",
         ),
-        (
-            Box::new(CALLBACK),
-            "Pass a callback function to `nextTick`",
-        ),
+        (Box::new(CALLBACK), "Pass a callback function to `nextTick`"),
     ] {
         let mut registry = RuleRegistry::new();
         registry.register(rule);
