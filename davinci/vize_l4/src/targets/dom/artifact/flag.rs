@@ -5,27 +5,19 @@ use vize_l0::{PatchFlags, ToCompactString};
 
 use super::EmitCx;
 
-/// Each named bit with the text that opens the comment with it and the text
-/// that continues the comment with it, so a name is one append.
-const PATCH_NAMES: [(i32, &str, &str); 10] = [
-    (1, " /* TEXT", ", TEXT"),
-    (2, " /* CLASS", ", CLASS"),
-    (4, " /* STYLE", ", STYLE"),
-    (8, " /* PROPS", ", PROPS"),
-    (16, " /* FULL_PROPS", ", FULL_PROPS"),
-    (32, " /* NEED_HYDRATION", ", NEED_HYDRATION"),
-    (
-        PatchFlags::STABLE_FRAGMENT.bits(),
-        " /* STABLE_FRAGMENT",
-        ", STABLE_FRAGMENT",
-    ),
-    (512, " /* NEED_PATCH", ", NEED_PATCH"),
-    (1024, " /* DYNAMIC_SLOTS", ", DYNAMIC_SLOTS"),
-    (
-        PatchFlags::DEV_ROOT_FRAGMENT.bits(),
-        " /* DEV_ROOT_FRAGMENT",
-        ", DEV_ROOT_FRAGMENT",
-    ),
+/// Each named bit with the text that continues the comment with it; the
+/// first name drops the leading comma after ` /*`.
+const PATCH_NAMES: [(i32, &str); 10] = [
+    (1, ", TEXT"),
+    (2, ", CLASS"),
+    (4, ", STYLE"),
+    (8, ", PROPS"),
+    (16, ", FULL_PROPS"),
+    (32, ", NEED_HYDRATION"),
+    (PatchFlags::STABLE_FRAGMENT.bits(), ", STABLE_FRAGMENT"),
+    (512, ", NEED_PATCH"),
+    (1024, ", DYNAMIC_SLOTS"),
+    (PatchFlags::DEV_ROOT_FRAGMENT.bits(), ", DEV_ROOT_FRAGMENT"),
 ];
 
 /// The whole `, N /* NAME */` text of a flag with one named bit, which most
@@ -55,14 +47,19 @@ fn write_patch_flag(flag: i32, mut push: impl FnMut(&str)) {
     }
     push(", ");
     push(flag.to_compact_string().as_str());
+    push(" /*");
     let mut first = true;
-    for (bit, opening, continuation) in PATCH_NAMES {
+    for (bit, continuation) in PATCH_NAMES {
         if flag & bit != 0 {
-            push(if first { opening } else { continuation });
+            push(if first {
+                continuation.get(1..).unwrap_or_default()
+            } else {
+                continuation
+            });
             first = false;
         }
     }
-    push(if first { " /* UNKNOWN */" } else { " */" });
+    push(if first { " UNKNOWN */" } else { " */" });
 }
 
 pub(super) fn emit_patch_flag<L: DomLinks>(cx: &mut EmitCx<'_, L>, flag: i32) {
@@ -77,13 +74,13 @@ mod tests {
     fn reference(flag: i32) -> vize_l0::String {
         let mut out = vize_l0::cstr!(", {flag} /* ");
         let mut first = true;
-        for (bit, opening, _) in PATCH_NAMES {
+        for (bit, continuation) in PATCH_NAMES {
             if flag & bit != 0 {
                 if !first {
                     out.push_str(", ");
                 }
                 first = false;
-                out.push_str(opening.trim_start_matches(" /* "));
+                out.push_str(continuation.trim_start_matches(", "));
             }
         }
         if first {
@@ -95,10 +92,6 @@ mod tests {
 
     #[test]
     fn every_flag_keeps_its_spelling() {
-        for (_, opening, continuation) in PATCH_NAMES {
-            let name = opening.trim_start_matches(" /* ");
-            assert_eq!(continuation.trim_start_matches(", "), name);
-        }
         for flag in (-2..4096).chain([i32::MAX]) {
             let mut out = vize_l0::String::default();
             write_patch_flag(flag, |text| out.push_str(text));

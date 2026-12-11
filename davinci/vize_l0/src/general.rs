@@ -164,9 +164,52 @@ pub fn to_handler_key(s: &str) -> String {
     result
 }
 
+/// `on` + `capitalize(camelize(s))`, camelized straight into the key with
+/// camelize's own loop instead of through an intermediate string.
+pub fn camelized_handler_key(s: &str) -> String {
+    let mut key = String::with_capacity(s.len() + 2);
+    key.push_str("on");
+    let mut start = 0;
+    for at in memchr::memchr_iter(b'-', s.as_bytes()) {
+        if let Some(&next) = s
+            .as_bytes()
+            .get(at + 1)
+            .filter(|next| next.is_ascii_alphanumeric() || **next == b'_')
+        {
+            key.push_str(s.get(start..at).unwrap_or_default());
+            key.push(char::from(next.to_ascii_uppercase()));
+            start = at + 2;
+        }
+    }
+    key.push_str(s.get(start..).unwrap_or_default());
+    // capitalize uppercases an ASCII first character only.
+    if let Some(first) = key.as_mut_str().get_mut(2..3) {
+        first.make_ascii_uppercase();
+    }
+    key
+}
+
 #[cfg(test)]
 mod name_case_tests {
-    use super::{camelize, capitalize, to_handler_key};
+    use super::{camelize, camelized_handler_key, capitalize, to_handler_key};
+
+    #[test]
+    fn camelized_handler_keys_match_the_two_step_rewrite() {
+        for name in [
+            "click",
+            "event-00",
+            "update:modelValue",
+            "a--b",
+            "-a",
+            "a-",
+            "",
+            "é-x",
+        ] {
+            let mut expected = crate::String::from("on");
+            expected.push_str(&capitalize(&camelize(name)));
+            assert_eq!(camelized_handler_key(name), expected, "{name}");
+        }
+    }
 
     fn scalar_camelize(source: &str) -> std::string::String {
         let mut result = std::string::String::new();

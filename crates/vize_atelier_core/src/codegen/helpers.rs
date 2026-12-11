@@ -265,13 +265,7 @@ define_helper_aliases! {
 }
 
 // Re-export from L0 for convenience.
-pub use vize_l0::{String, camelize, capitalize};
-
-/// Capitalize first letter of a string (alias for capitalize)
-#[inline]
-pub fn capitalize_first(s: &str) -> String {
-    capitalize(s)
-}
+pub use vize_l0::{String, camelize};
 
 /// Check if a component is a Vue built-in that should be imported directly.
 /// Handles both PascalCase and kebab-case tag names.

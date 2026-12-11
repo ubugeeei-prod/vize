@@ -6,9 +6,8 @@ use crate::{DirectiveNode, ExpressionNode, PropNode, RuntimeHelper};
 use super::super::{
     context::CodegenContext,
     expression::{generate_event_handler, is_member_handler},
-    helpers::{camelize, capitalize_first},
 };
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_l0::{FxHashSet, String, ToCompactString, camelized_handler_key};
 
 /// Compute the prop key for a static v-on event, mirroring Vue's
 /// `transforms/vOn.ts` casing rules.
@@ -17,6 +16,7 @@ use vize_l0::{FxHashSet, String, ToCompactString};
 /// * `is_plain_element` distinguishes native elements from components/slots.
 /// * `option_modifiers` are the `capture`/`once`/`passive` modifiers appended
 ///   (capitalized) to the resulting key when `with_option_modifiers` is set.
+#[inline(never)]
 pub fn von_event_key_for(
     raw: &str,
     is_plain_element: bool,
@@ -26,14 +26,13 @@ pub fn von_event_key_for(
     let mut has_right = false;
     let mut has_middle = false;
     let mut option_modifiers: Vec<&'static str> = Vec::new();
-    let collected: Vec<String> = modifiers.map(|m| m.as_ref().into()).collect();
-    for m in &collected {
-        match m.as_str() {
+    for m in modifiers {
+        match m.as_ref() {
             "right" => has_right = true,
             "middle" => has_middle = true,
-            "capture" => option_modifiers.push("capture"),
-            "once" => option_modifiers.push("once"),
-            "passive" => option_modifiers.push("passive"),
+            "capture" => option_modifiers.push("Capture"),
+            "once" => option_modifiers.push("Once"),
+            "passive" => option_modifiers.push("Passive"),
             _ => {}
         }
     }
@@ -59,11 +58,7 @@ pub fn von_event_key_for(
         || raw_name.starts_with("vnode")
         || !raw_name.chars().any(|c| c.is_ascii_uppercase())
     {
-        let camelized = camelize(raw_name);
-        let mut n = String::with_capacity(camelized.len() + 2);
-        n.push_str("on");
-        n.push_str(&capitalize_first(&camelized));
-        n
+        camelized_handler_key(raw_name)
     } else {
         let mut n = String::with_capacity(raw_name.len() + 3);
         n.push_str("on:");
@@ -71,8 +66,8 @@ pub fn von_event_key_for(
         n
     };
 
-    for opt in &option_modifiers {
-        name.push_str(&capitalize_first(opt));
+    for opt in option_modifiers {
+        name.push_str(opt);
     }
     name
 }

@@ -270,10 +270,9 @@
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
     },
     "options/merge-props-false-value": {
-      "verdict": "divergent",
-      "basis": "VDOM differs from Babel in dom across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom"],
-      "vdomIssue": 12324
+      "verdict": "equivalent",
+      "basis": "each backend preserves its reference's class semantics without merging object spreads",
+      "referenceConflicts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     },
     "options/object-slots-value": {
       "verdict": "divergent",
