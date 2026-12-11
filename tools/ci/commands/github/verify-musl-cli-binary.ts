@@ -23,7 +23,14 @@ export function verifyMuslCliBinary(arguments_: readonly string[]): number {
   if (arguments_.length !== 1) {
     throw new Error("Usage: node tools/ci/commands/github/verify-musl-cli-binary.ts <rust-target>");
   }
-  const binary = path.join("target", arguments_[0]!, "release", "vize");
+  // `vize` and the `vize-tools` companion it starts ship in the same archive.
+  for (const executable of ["vize", "vize-tools"]) {
+    verifyMuslExecutable(path.join("target", arguments_[0]!, "release", executable));
+  }
+  return 0;
+}
+
+function verifyMuslExecutable(binary: string): void {
   const fileStatus = spawnSync("file", [binary], { stdio: "inherit" });
   if (fileStatus.error !== undefined) throw new Error(`failed to run file: ${fileStatus.error}`);
   if (fileStatus.status !== 0) {
@@ -42,7 +49,6 @@ export function verifyMuslCliBinary(arguments_: readonly string[]): number {
     for (const line of glibc) console.log(line);
     throw new Error("musl CLI binary verification failed");
   }
-  return 0;
 }
 
 if (isEntrypoint(import.meta.url)) {

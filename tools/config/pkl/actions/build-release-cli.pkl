@@ -137,7 +137,7 @@ runs {
         RELEASE_TARGET = "${{ inputs.target }}"
         RELEASE_ARCHIVE = "${{ inputs.archive }}"
       }
-      run = #"node tools/support/github/create-cli-archive.ts "$RELEASE_TARGET" "$RELEASE_ARCHIVE" vize.exe"#
+      run = #"node tools/support/github/create-cli-archive.ts "$RELEASE_TARGET" "$RELEASE_ARCHIVE" vize.exe vize-tools.exe"#
     }
     new Dynamic {
       name = "Upload artifact"

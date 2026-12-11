@@ -1,5 +1,6 @@
 /**
- * Ships the full `vize` and dedicated `vize-content-mapper` executables in each `@vizejs/native-<platform>`
+ * Ships the full `vize`, its `vize-tools` companion (diagnostics, inspection
+ * and repro commands) and the dedicated `vize-content-mapper` executable in each `@vizejs/native-<platform>`
  * package and the Windows content-mapper entry in the `vize` package, so
  * TypeScript hosts start the content mapper without Node
  * (npm/cli/bin/vize-content-mapper).
@@ -71,6 +72,15 @@ export function mapperExecutableName(platform: string): string {
   return platform.startsWith("win32-") ? "vize-content-mapper.exe" : "vize-content-mapper";
 }
 
+/** The companion `vize` hands its tool commands to, inside each platform package. */
+export function toolsExecutableName(platform: string): string {
+  return platform.startsWith("win32-") ? "vize-tools.exe" : "vize-tools";
+}
+
+export function toolsArtifactName(platform: string): string {
+  return platform.startsWith("win32-") ? `vize-tools-${platform}.exe` : `vize-tools-${platform}`;
+}
+
 export function mapperArtifactName(platform: string): string {
   return platform.startsWith("win32-")
     ? `vize-content-mapper-${platform}.exe`
@@ -101,6 +111,10 @@ export function launcherArguments(output: string, target?: string): string[] {
  */
 export function stageNativeExecutable(platformDir: string, source: string): string {
   return stageExecutable(platformDir, source, executableName(path.basename(platformDir)));
+}
+
+export function stageToolsExecutable(platformDir: string, source: string): string {
+  return stageExecutable(platformDir, source, toolsExecutableName(path.basename(platformDir)));
 }
 
 export function stageMapperExecutable(platformDir: string, source: string): string {
@@ -169,6 +183,9 @@ export function stage(
     const source = findOne(artifactsDir, artifactName(platform));
     if (source === undefined) missing.push(artifactName(platform));
     else printLine(`Staged ${stageNativeExecutable(platformDir, source)}`);
+    const tools = findOne(artifactsDir, toolsArtifactName(platform));
+    if (tools === undefined) missing.push(toolsArtifactName(platform));
+    else printLine(`Staged ${stageToolsExecutable(platformDir, tools)}`);
     const mapper = findOne(artifactsDir, mapperArtifactName(platform));
     if (mapper === undefined) missing.push(mapperArtifactName(platform));
     else printLine(`Staged ${stageMapperExecutable(platformDir, mapper)}`);
@@ -194,6 +211,8 @@ export function stageHost(nativeDir: string, executable: string, cliDir: string)
     const platformDir = path.join(platformsDir, platform);
     if (!fs.existsSync(path.join(platformDir, `vize-vitrine.${platform}.node`))) continue;
     printLine(`Staged ${stageNativeExecutable(platformDir, executable)}`);
+    const tools = path.join(path.dirname(executable), toolsExecutableName(platform));
+    if (fs.existsSync(tools)) printLine(`Staged ${stageToolsExecutable(platformDir, tools)}`);
     const mapper = path.join(path.dirname(executable), mapperExecutableName(platform));
     if (fs.existsSync(mapper)) printLine(`Staged ${stageMapperExecutable(platformDir, mapper)}`);
     staged += 1;
@@ -219,6 +238,8 @@ function build(target: string, crossCompile: boolean): number {
     "--bin",
     "vize",
     "--bin",
+    "vize-tools",
+    "--bin",
     "vize-content-mapper",
     "--target",
     cargoTarget,
@@ -228,11 +249,14 @@ function build(target: string, crossCompile: boolean): number {
   const output = path.join(".artifacts", "vize-native", "cli", artifactName(platform));
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.copyFileSync(built, output);
+  const toolsBuilt = path.join("target", target, "release", toolsExecutableName(platform));
+  const toolsOutput = path.join(".artifacts", "vize-native", "cli", toolsArtifactName(platform));
+  fs.copyFileSync(toolsBuilt, toolsOutput);
   const mapperBuilt = path.join("target", target, "release", mapperExecutableName(platform));
   const mapperOutput = path.join(".artifacts", "vize-native", "cli", mapperArtifactName(platform));
   fs.copyFileSync(mapperBuilt, mapperOutput);
   if (isLinuxGnuTarget(target)) {
-    for (const executable of [built, mapperBuilt]) {
+    for (const executable of [built, toolsBuilt, mapperBuilt]) {
       const verified = runCommand("node", [
         "tools/ci/commands/github/verify-glibc-symbols.ts",
         executable,
@@ -241,6 +265,7 @@ function build(target: string, crossCompile: boolean): number {
     }
   }
   printLine(`Built ${output}`);
+  printLine(`Built ${toolsOutput}`);
   printLine(`Built ${mapperOutput}`);
   if (target !== LAUNCHER_TARGET) return 0;
   return buildLauncher(path.join(".artifacts", "vize-native", "launcher", LAUNCHER_NAME), target);
