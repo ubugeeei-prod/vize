@@ -63,7 +63,11 @@ pub(super) fn check(root: &Path, fixtures: &Path, name: &str, case: &Case, actua
         .iter()
         .flat_map(|diagnostic| identifiers(&diagnostic.message))
         .filter(|identifier| generated(identifier))
-        .filter(|identifier| !sources.iter().any(|source| source.contains(identifier)))
+        .filter(|identifier| {
+            !sources
+                .iter()
+                .any(|source| identifiers(source).any(|authored| authored == *identifier))
+        })
         .collect();
     let bytes = std::fs::read(root.join(REMAINING)).unwrap();
     assert_eq!(digest(&bytes), REMAINING_SHA256);

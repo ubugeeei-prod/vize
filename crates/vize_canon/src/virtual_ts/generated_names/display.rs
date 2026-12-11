@@ -65,8 +65,10 @@ pub(crate) fn instance_name(source: &str, stem: Option<&str>) -> String {
     }
 }
 
-/// `name` as a whole identifier. A projection is long, so the scan uses
-/// memchr's SIMD finder.
+/// `name` as a whole identifier, spelled plainly or with Unicode escapes
+/// (`Child\u0049nstance` declares `ChildInstance`). A projection is long, so
+/// the scan uses memchr's SIMD finder; escapes are decoded only in the rare
+/// source that has one.
 pub(crate) fn spells_identifier(source: &str, name: &str) -> bool {
     let bytes = source.as_bytes();
     let boundary = |byte: &u8| !byte.is_ascii_alphanumeric() && !matches!(byte, b'_' | b'$');
@@ -76,7 +78,67 @@ pub(crate) fn spells_identifier(source: &str, name: &str) -> bool {
             .and_then(|before| bytes.get(before))
             .is_none_or(boundary)
             && bytes.get(start + name.len()).is_none_or(boundary)
-    })
+    }) || (memchr::memmem::find(bytes, b"\\u").is_some() && spells_escaped(source, name))
+}
+
+/// Whether an identifier written with a `\uXXXX` or `\u{X}` escape decodes to
+/// `name`. Every identifier-like run counts, so one in a string or comment
+/// only makes the choice more cautious.
+fn spells_escaped(source: &str, name: &str) -> bool {
+    let mut decoded = std::string::String::new();
+    let mut escaped = false;
+    let mut chars = source.chars().peekable();
+    loop {
+        let next = chars.peek().copied();
+        match next {
+            Some('\\') => {
+                chars.next();
+                if chars.next_if_eq(&'u').is_none() {
+                    escaped = false;
+                    decoded.clear();
+                    continue;
+                }
+                let mut code = std::string::String::new();
+                if chars.next_if_eq(&'{').is_some() {
+                    while let Some(digit) = chars.next_if(|c| c.is_ascii_hexdigit()) {
+                        code.push(digit);
+                    }
+                    chars.next_if_eq(&'}');
+                } else {
+                    while code.len() < 4 {
+                        let Some(digit) = chars.next_if(|c| c.is_ascii_hexdigit()) else {
+                            break;
+                        };
+                        code.push(digit);
+                    }
+                }
+                match u32::from_str_radix(&code, 16).ok().and_then(char::from_u32) {
+                    Some(character) => {
+                        decoded.push(character);
+                        escaped = true;
+                    }
+                    None => {
+                        escaped = false;
+                        decoded.clear();
+                    }
+                }
+            }
+            Some(character) if character.is_alphanumeric() || matches!(character, '_' | '$') => {
+                chars.next();
+                decoded.push(character);
+            }
+            _ => {
+                if escaped && decoded == name {
+                    return true;
+                }
+                escaped = false;
+                decoded.clear();
+                if chars.next().is_none() {
+                    return false;
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -117,5 +179,31 @@ mod tests {
             "ChildInstance"
         );
         assert_eq!(instance_name("", None), "$ComponentInstance");
+    }
+
+    #[test]
+    fn an_escaped_spelling_counts_as_the_name_it_declares() {
+        for source in [
+            "export type Child\\u0049nstance = { authored: true };",
+            "export type Child\\u{49}nstance = 1;",
+            "type \\u0043hildInstance=1",
+        ] {
+            assert_eq!(
+                instance_name(source, Some("Child")),
+                "ChildVueInstance",
+                "{source}"
+            );
+        }
+        for source in [
+            "type Child\\u0049nstanceX = 1;",
+            "const x = '\\n'; type ChildVue = 1;",
+            "type Other\\u0049nstance = 1;",
+        ] {
+            assert_eq!(
+                instance_name(source, Some("Child")),
+                "ChildInstance",
+                "{source}"
+            );
+        }
     }
 }

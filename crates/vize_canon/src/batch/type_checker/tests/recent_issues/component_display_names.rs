@@ -32,7 +32,11 @@ fn component_types_print_under_their_file_names() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
-    let root = create_project_case("component-display-names", &FILES);
+    // The checker reports canonical paths; compare against the same root.
+    let root = vize_carton::path::canonicalize_non_verbatim(&create_project_case(
+        "component-display-names",
+        &FILES,
+    ));
     let mut checker = BatchTypeChecker::new(&root).unwrap();
     checker.scan_project().unwrap();
     let result = checker.check_project().unwrap();
