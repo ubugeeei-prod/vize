@@ -297,12 +297,9 @@ impl<'a, 'n> NodeRule<'n> for FreeNames<'_, 'a> {
         kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
-        match kind {
-            AstKind::IdentifierReference(it) => {
-                self.on_identifier_reference(it);
-                return Walk::Skip;
-            }
-            _ => {}
+        if let AstKind::IdentifierReference(it) = kind {
+            self.on_identifier_reference(it);
+            return Walk::Skip;
         }
         Walk::Children
     }

@@ -110,14 +110,15 @@ fn pass_state<'a>(
     }
     Some(NoDeprecatedEventsApiVisitor {
         offset,
-        receivers: receiver::Receivers::new(program),
+        receivers: Box::new(receiver::Receivers::new(program)),
         result: ScriptLintResult::default(),
     })
 }
 
 pub(crate) struct NoDeprecatedEventsApiVisitor<'a> {
     offset: usize,
-    receivers: receiver::Receivers<'a>,
+    /// Boxed: the semantic model is large and other pass rules are small.
+    receivers: Box<receiver::Receivers<'a>>,
     result: ScriptLintResult,
 }
 

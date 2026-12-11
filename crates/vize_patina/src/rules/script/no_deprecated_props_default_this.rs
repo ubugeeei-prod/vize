@@ -189,7 +189,7 @@ pub(crate) struct ThisVisitor<'rule> {
     result: &'rule mut ScriptLintResult,
 }
 
-impl<'a> ThisVisitor<'_> {
+impl ThisVisitor<'_> {
     // A non-arrow nested function gets its own `this`; do not descend.
 
     fn on_this_expression(&mut self, it: &ThisExpression) {
