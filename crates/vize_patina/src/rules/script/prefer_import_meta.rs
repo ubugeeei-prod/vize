@@ -5,13 +5,11 @@
 //! seven upstream suffixes match, computed identifier properties match, and
 //! lexical shadowing of `process` does not suppress the diagnostic.
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{ComputedMemberExpression, Expression, Program, StaticMemberExpression};
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_computed_member_expression, walk_static_member_expression},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use vize_l0::cstr;
 
@@ -51,31 +49,72 @@ impl ScriptRule for PreferImportMeta {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let mut visitor = PreferImportMetaVisitor { offset, result };
-        visitor.visit_program(program);
+        ScriptPass::check(
+            PreferImportMetaVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            PreferImportMetaVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct PreferImportMetaVisitor<'result> {
+pub(crate) struct PreferImportMetaVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for PreferImportMetaVisitor<'_> {
-    fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
+impl<'a> PreferImportMetaVisitor {
+    fn on_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
         if is_process_identifier(&member.object) {
             self.report(member.span, member.property.name.as_str());
         }
-        walk_static_member_expression(self, member);
     }
 
-    fn visit_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
+    fn on_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
         if is_process_identifier(&member.object)
             && let Expression::Identifier(property) = &member.expression
         {
             self.report(member.span, property.name.as_str());
         }
-        walk_computed_member_expression(self, member);
+    }
+}
+
+impl<'a> NodeRule<'a> for PreferImportMetaVisitor {
+    const ENTER: &'static [AstType] = &[
+        AstType::StaticMemberExpression,
+        AstType::ComputedMemberExpression,
+    ];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        match kind {
+            AstKind::StaticMemberExpression(it) => self.on_static_member_expression(it),
+            AstKind::ComputedMemberExpression(it) => self.on_computed_member_expression(it),
+            _ => {}
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 
@@ -83,7 +122,7 @@ fn is_process_identifier(expression: &Expression<'_>) -> bool {
     matches!(expression, Expression::Identifier(identifier) if identifier.name == "process")
 }
 
-impl PreferImportMetaVisitor<'_> {
+impl PreferImportMetaVisitor {
     fn report(&mut self, span: Span, suffix: &str) {
         if !PROCESS_SUFFIXES.contains(&suffix) {
             return;

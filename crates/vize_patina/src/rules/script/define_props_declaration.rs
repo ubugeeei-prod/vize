@@ -32,10 +32,11 @@
 //! const props = defineProps<Props>()
 //! ```
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program};
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/define-props-declaration",
@@ -69,20 +70,40 @@ impl ScriptRule for DefinePropsDeclaration {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let mut visitor = DefinePropsDeclarationVisitor { offset, result };
-        visitor.visit_program(program);
+        ScriptPass::check(
+            DefinePropsDeclarationVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            DefinePropsDeclarationVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct DefinePropsDeclarationVisitor<'result> {
+pub(crate) struct DefinePropsDeclarationVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for DefinePropsDeclarationVisitor<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+impl<'a> DefinePropsDeclarationVisitor {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_define_props_call(it) && has_runtime_argument(it) {
             let start = self.offset as u32 + it.span.start;
             let end = self.offset as u32 + it.span.end;
@@ -90,8 +111,22 @@ impl<'a> Visit<'a> for DefinePropsDeclarationVisitor<'_> {
                 LintDiagnostic::warn(META.name, MESSAGE, start, end).with_help(HELP),
             );
         }
+    }
+}
 
-        walk_call_expression(self, it);
+impl<'a> NodeRule<'a> for DefinePropsDeclarationVisitor {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 

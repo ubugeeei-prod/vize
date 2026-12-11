@@ -30,11 +30,12 @@
 //! ```
 
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{Argument, CallExpression, Expression, Program};
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::{GetSpan, Span};
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/require-symbol-provide",
@@ -63,20 +64,40 @@ impl ScriptRule for RequireSymbolProvide {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let mut visitor = RequireSymbolProvideVisitor { offset, result };
-        visitor.visit_program(program);
+        ScriptPass::check(
+            RequireSymbolProvideVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            RequireSymbolProvideVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct RequireSymbolProvideVisitor<'result> {
+pub(crate) struct RequireSymbolProvideVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for RequireSymbolProvideVisitor<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+impl<'a> RequireSymbolProvideVisitor {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some(span) = string_key_provide_inject_span(it) {
             let start = self.offset as u32 + span.start;
             let end = self.offset as u32 + span.end;
@@ -93,8 +114,22 @@ impl<'a> Visit<'a> for RequireSymbolProvideVisitor<'_> {
                 ),
             );
         }
+    }
+}
 
-        walk_call_expression(self, it);
+impl<'a> NodeRule<'a> for RequireSymbolProvideVisitor {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 

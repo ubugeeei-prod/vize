@@ -34,12 +34,13 @@
 //! const userAge = ref(20)
 //! ```
 
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program};
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 
 use crate::diagnostic::{LintDiagnostic, Severity};
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/prefer-ref-over-reactive",
@@ -66,19 +67,40 @@ impl ScriptRule for PreferRefOverReactive {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        PreferRefVisitor { offset, result }.visit_program(program);
+        ScriptPass::check(
+            PreferRefVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            PreferRefVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct PreferRefVisitor<'result> {
+pub(crate) struct PreferRefVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for PreferRefVisitor<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> PreferRefVisitor {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         let span = match call.callee.get_inner_expression() {
             Expression::Identifier(identifier) if identifier.name == "reactive" => {
                 Some(identifier.span)
@@ -103,7 +125,22 @@ impl<'a> Visit<'a> for PreferRefVisitor<'_> {
                 ),
             );
         }
-        walk_call_expression(self, call);
+    }
+}
+
+impl<'a> NodeRule<'a> for PreferRefVisitor {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 

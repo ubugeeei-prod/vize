@@ -23,15 +23,13 @@
 //! }
 //! ```
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{
     BindingPattern, Expression, ImportDeclarationSpecifier, Program, VariableDeclarator,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_import_declaration, walk_variable_declarator},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use vize_l0::{CompactString, FxHashSet};
 
@@ -63,37 +61,49 @@ impl ScriptRule for NoDeprecatedDeleteSet {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        if !(source.contains("$set")
-            || source.contains("$delete")
-            || source.contains("set")
-            || source.contains("delete")
-            || source.contains("del"))
-        {
-            return;
+        if let Some(rule) = pass_state(source, offset) {
+            ScriptPass::check(rule, program, result);
         }
-        let mut visitor = DeleteSetVisitor {
-            offset,
-            result,
-            vue_modules: FxHashSet::default(),
-            callables: FxHashSet::default(),
-            this_aliases: FxHashSet::default(),
-        };
-        visitor.visit_program(program);
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        pass_state(source, offset).map(Into::into)
     }
 }
 
-struct DeleteSetVisitor<'result> {
+/// Spellings a deprecated `set`/`delete` call needs; without one the rule
+/// has nothing to report.
+fn pass_state(source: &str, offset: usize) -> Option<DeleteSetVisitor> {
+    (source.contains("$set")
+        || source.contains("$delete")
+        || source.contains("set")
+        || source.contains("delete")
+        || source.contains("del"))
+    .then(|| DeleteSetVisitor {
+        offset,
+        result: ScriptLintResult::default(),
+        vue_modules: FxHashSet::default(),
+        callables: FxHashSet::default(),
+        this_aliases: FxHashSet::default(),
+    })
+}
+
+pub(crate) struct DeleteSetVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
     vue_modules: FxHashSet<CompactString>,
     callables: FxHashSet<CompactString>,
     this_aliases: FxHashSet<CompactString>,
 }
 
-impl<'a> Visit<'a> for DeleteSetVisitor<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_import_declaration(&mut self, it: &oxc_ast::ast::ImportDeclaration<'a>) {
+impl<'a> DeleteSetVisitor {
+    fn on_import_declaration(&mut self, it: &oxc_ast::ast::ImportDeclaration<'a>) {
         if it.source.value.as_str() == "vue"
             && let Some(specifiers) = &it.specifiers
         {
@@ -116,10 +126,9 @@ impl<'a> Visit<'a> for DeleteSetVisitor<'_> {
                 }
             }
         }
-        walk_import_declaration(self, it);
     }
 
-    fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
+    fn on_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
         if let Some(init) = &it.init {
             if matches!(init.get_inner_expression(), Expression::ThisExpression(_))
                 && let BindingPattern::BindingIdentifier(identifier) = &it.id
@@ -136,10 +145,9 @@ impl<'a> Visit<'a> for DeleteSetVisitor<'_> {
                 }
             }
         }
-        walk_variable_declarator(self, it);
     }
 
-    fn visit_call_expression(&mut self, call: &oxc_ast::ast::CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &oxc_ast::ast::CallExpression<'a>) {
         if let Expression::Identifier(identifier) = call.callee.get_inner_expression()
             && self.callables.contains(identifier.name.as_str())
         {
@@ -157,11 +165,33 @@ impl<'a> Visit<'a> for DeleteSetVisitor<'_> {
                 self.report(member.property.span);
             }
         }
-        walk_call_expression(self, call);
     }
 }
 
-impl DeleteSetVisitor<'_> {
+impl<'a> NodeRule<'a> for DeleteSetVisitor {
+    const ENTER: &'static [AstType] = &[
+        AstType::ImportDeclaration,
+        AstType::VariableDeclarator,
+        AstType::CallExpression,
+    ];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        match kind {
+            AstKind::ImportDeclaration(it) => self.on_import_declaration(it),
+            AstKind::VariableDeclarator(it) => self.on_variable_declarator(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            _ => {}
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
+}
+
+impl DeleteSetVisitor {
     fn bind_require_destructure(&mut self, pattern: &BindingPattern<'_>) {
         let BindingPattern::ObjectPattern(object) = pattern else {
             return;
