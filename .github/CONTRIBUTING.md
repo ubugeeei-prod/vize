@@ -25,14 +25,16 @@ If `vp` is not available yet, install the package manager from `package.json` an
 
 On Windows, Cargo checks out Git dependencies below `CARGO_HOME/git/checkouts`.
 If a downstream checkout reports `path too long`, set a short, writable Cargo
-home for the current PowerShell session before fetching from that checkout:
+home for the current PowerShell session:
 
 ```powershell
 $env:CARGO_HOME = 'C:\c'
-cargo fetch --locked
 ```
 
-This does not change global Git settings or the Windows registry.
+Then retry the original Cargo command. For a fetch-only check, use
+`cargo fetch --locked` with an up-to-date lockfile, or `cargo fetch` if the
+lockfile needs to be created or updated. This does not change global Git
+settings or the Windows registry.
 
 ## Common Checks
 
