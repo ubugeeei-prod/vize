@@ -10,7 +10,7 @@ use super::speculation::{Batch, Ticket};
 use super::type_sources::SharedTypeSources;
 use super::wire::{readdress, readdressable};
 use super::{Job, Pool, TransformJob, transform_frame};
-use crate::commands::check::tsconfig_inputs::collect_program_inputs;
+use crate::commands::check::tsconfig_inputs::{ProgramInputWalk, collect_program_inputs};
 use crate::commands::content_mapper::project::ProjectSettings;
 
 /// Lists an opened project's `.vue` inputs and queues their transforms.
@@ -18,6 +18,7 @@ pub(in crate::commands::content_mapper) struct PlanJob {
     handle: CompactString,
     token: u64,
     config: PathBuf,
+    include_walk: SharedWalk,
     code_selectors: bool,
 }
 
@@ -28,17 +29,43 @@ pub(in crate::commands::content_mapper) struct SpeculativeJob {
     code_selectors: bool,
 }
 
+/// A project prefetch started: its token, and the include-root walk its
+/// listing shares with the reader resolving the project.
+pub(super) struct Opened {
+    pub(super) token: u64,
+    pub(super) include_walk: SharedWalk,
+}
+
+/// The include-root walk a plan job shares with the reader resolving its
+/// project.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a queued plan job outlives the openProject request that reads the same walk"
+)]
+#[derive(Clone, Default)]
+pub(in crate::commands::content_mapper) struct SharedWalk(std::sync::Arc<ProgramInputWalk>);
+
+impl std::ops::Deref for SharedWalk {
+    type Target = ProgramInputWalk;
+
+    fn deref(&self) -> &ProgramInputWalk {
+        &self.0
+    }
+}
+
 /// Start prefetching a project a command-line check is opening, or forget
 /// what an earlier open of `handle` prefetched. The inputs are listed on a
 /// worker while the reader resolves the project; an editor keeps every
-/// transform on the ordinary path.
+/// transform on the ordinary path. The listing and the reader's ambient
+/// declarations walk the project's include roots once: whichever comes first
+/// walks, and the other reads that walk, waiting for it if it is running.
 pub(super) fn open(
     pool: &Pool<'_>,
     handle: &str,
     config: &str,
     check: bool,
     code_selectors: bool,
-) -> Option<u64> {
+) -> Option<Opened> {
     let token = if check && !config.is_empty() {
         pool.speculation.open(handle, code_selectors)
     } else {
@@ -48,13 +75,18 @@ pub(super) fn open(
         pool.speculation.close(handle);
         return None;
     };
+    let include_walk = SharedWalk::default();
     pool.jobs.push_background([Job::Plan(PlanJob {
         handle: handle.into(),
         token,
         config: PathBuf::from(config),
+        include_walk: include_walk.clone(),
         code_selectors,
     })]);
-    Some(token)
+    Some(Opened {
+        token,
+        include_walk,
+    })
 }
 
 /// Transforms listed before their project resolved, queued once the
@@ -95,7 +127,7 @@ pub(super) fn configure(
 }
 
 pub(super) fn plan(job: PlanJob, pool: &Pool<'_>) {
-    let files = project_vue_inputs(&job.config);
+    let files = project_vue_inputs(&job.config, &job.include_walk);
     let batch = pool.speculation.plan(&job.handle, job.token, files);
     queue(pool, &job.handle, job.token, batch, job.code_selectors);
 }
@@ -126,10 +158,10 @@ fn queue(
 
 /// The project's `.vue` inputs, spelled under the config directory the host
 /// named, as TypeScript spells root files.
-fn project_vue_inputs(config: &Path) -> Vec<CompactString> {
+fn project_vue_inputs(config: &Path, include_walk: &ProgramInputWalk) -> Vec<CompactString> {
     let host_dir = config.parent().unwrap_or(Path::new(""));
     let canonical_dir = vize_l0::path::canonicalize_non_verbatim(host_dir);
-    collect_program_inputs(config)
+    collect_program_inputs(config, include_walk)
         .into_iter()
         .filter(|path| path.extension().is_some_and(|extension| extension == "vue"))
         .filter_map(|path| {

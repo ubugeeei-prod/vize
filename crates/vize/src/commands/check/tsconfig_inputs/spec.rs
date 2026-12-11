@@ -217,10 +217,13 @@ impl InputSelection {
 
 /// How one tsconfig program's inputs are collected.
 #[derive(Debug, Clone, Copy, Default)]
-pub(super) struct ProgramInputOptions {
+pub(super) struct ProgramInputOptions<'walk> {
     /// Also collect below hidden directories the tsconfig's location or an
     /// include names, as ambient declaration collection needs.
     pub(super) include_hidden_tsconfig_roots: bool,
     pub(super) include_jsx: bool,
     pub(super) selection: InputSelection,
+    /// The program's include-root walk, when other readers of the same
+    /// program share it (see [`super::ProgramInputWalk`]).
+    pub(super) include_walk: Option<&'walk super::ProgramInputWalk>,
 }
