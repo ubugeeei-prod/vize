@@ -85,10 +85,14 @@ fn test_nested_with_dynamic_text_not_fully_static() {
 }
 
 fn compile_hoisted(src: &str) -> (vize_l0::String, vize_l0::String) {
+    compile_with_hoisting(src, true)
+}
+
+fn compile_with_hoisting(src: &str, hoist_static: bool) -> (vize_l0::String, vize_l0::String) {
     let allocator = Allocator::new();
     let (mut root, _errors) = parse(&allocator, src);
     let opts = crate::options::TransformOptions {
-        hoist_static: true,
+        hoist_static,
         ..crate::options::TransformOptions::default()
     };
     crate::lane::transform(&allocator, &mut root, opts, None);
@@ -182,4 +186,96 @@ fn dynamic_component_hoisted_props_omit_is() {
         code.contains("_resolveDynamicComponent(\"Foo\"), _hoisted_1"),
         "dynamic component should consume the filtered hoist:\n{code}"
     );
+}
+
+#[test]
+fn static_style_merged_with_constant_bind_is_not_hoisted() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/original.template.html"
+    ));
+    let expected: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/render.expected.json"
+    )))
+    .unwrap();
+    for hoist in [false, true] {
+        let (preamble, code) = compile_with_hoisting(source, hoist);
+        assert_eq!(
+            preamble.as_str(),
+            expected["preamble"].as_str().unwrap(),
+            "hoist={hoist}"
+        );
+        assert_eq!(
+            code.as_str(),
+            expected["code"].as_str().unwrap(),
+            "hoist={hoist}"
+        );
+    }
+}
+
+#[test]
+fn nested_static_style_merged_with_constant_bind_is_not_hoisted() {
+    let (preamble, code) = compile_hoisted(
+        r#"<div v-if="ok"><div style="margin: 0" :style="{ color: 'red' }">x</div></div>"#,
+    );
+    assert_eq!(
+        preamble.as_str(),
+        "const { createElementVNode: _createElementVNode, normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode } = Vue\n"
+    );
+    assert_eq!(
+        code.as_str(),
+        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (ok)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, [\n      _createElementVNode(\"div\", {\n        style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n      }, \"x\")\n    ]))\n    : _createCommentVNode(\"v-if\", true)\n}"
+    );
+}
+
+#[test]
+fn valueless_style_merges_like_an_explicit_empty_style() {
+    let (preamble, code) = compile_hoisted(r#"<div style :style="{ color: 'red' }">x</div>"#);
+    assert_eq!(
+        preamble.as_str(),
+        "const { normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue\n"
+    );
+    assert_eq!(
+        code.as_str(),
+        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{}, { color: 'red' }])\n  }, \"x\"))\n}"
+    );
+    for source in [
+        r#"<div style :style="{ color: 'red' }">x</div>"#,
+        r#"<div :style="{ color: 'red' }" style>x</div>"#,
+        r#"<div v-if="ok" style :style="{ color: 'red' }">x</div>"#,
+        r#"<div v-if="ok" :style="{ color: 'red' }" style>x</div>"#,
+        r#"<section v-if="ok"><div style :style="{ color: 'red' }">x</div></section>"#,
+        r#"<section v-if="ok"><div :style="{ color: 'red' }" style>x</div></section>"#,
+    ] {
+        let explicit_empty = source.replace(" style", " style=\"\"");
+        for hoist in [false, true] {
+            let actual = compile_with_hoisting(source, hoist);
+            assert_eq!(actual, compile_with_hoisting(&explicit_empty, hoist));
+        }
+    }
+}
+
+#[test]
+fn repeated_literal_styles_keep_first_wins_recovery() {
+    for source in [
+        r#"<div style="color:red" style="color:blue">x</div>"#,
+        r#"<section v-if="ok"><div style="color:red" style="color:blue">x</div></section>"#,
+    ] {
+        let allocator = Allocator::new();
+        let (_, errors) = parse(&allocator, source);
+        assert_eq!(
+            errors.len(),
+            1,
+            "duplicate attribute diagnostic is retained"
+        );
+        let first_only = source.replace(" style=\"color:blue\"", "");
+        for hoist in [false, true] {
+            assert_eq!(
+                compile_with_hoisting(source, hoist),
+                compile_with_hoisting(&first_only, hoist),
+                "{source}, hoist={hoist}"
+            );
+        }
+    }
 }

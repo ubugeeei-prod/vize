@@ -245,7 +245,10 @@ fn generate_vbind_prop(
             // `is_static_expression` runs a full oxc parse, so the `&&` short-circuit
             // keeps it off the hot path for every non-:style v-bind (the common case)
             // and even for :style when normalization is already skipped.
-            let needs_normalize = !ctx.skip_normalize && !is_static_expression(exp, ctx);
+            // A merged static style always yields an array, which only
+            // `normalizeStyle` turns into the object the runtime patches.
+            let needs_normalize =
+                !ctx.skip_normalize && (static_style.is_some() || !is_static_expression(exp, ctx));
             if needs_normalize {
                 ctx.use_helper(RuntimeHelper::NormalizeStyle);
                 ctx.push("_normalizeStyle(");

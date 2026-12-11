@@ -1,0 +1,4 @@
+{
+  "preamble": "const { normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue\n",
+  "code": "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n  }, \"x\"))\n}"
+}

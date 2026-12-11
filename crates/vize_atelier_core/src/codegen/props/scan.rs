@@ -148,7 +148,7 @@ impl<'props> PropsScan<'props> {
                         }
                     } else if attr.name == "style" {
                         if scan.static_style.is_none() {
-                            scan.static_style = attr.value.as_ref().map(|v| v.content);
+                            scan.static_style = Some(attr.value.as_ref().map_or("", |v| v.content));
                             scan.static_style_index = Some(index);
                         }
                         if visible {

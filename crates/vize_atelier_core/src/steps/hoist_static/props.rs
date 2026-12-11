@@ -104,7 +104,28 @@ pub(super) fn has_static_props(el: &ElementNode<'_>) -> bool {
     if el.tag_type == ElementType::Slot || el.props.is_empty() {
         return false;
     }
-    el.props.iter().all(is_hoistable_static_prop)
+    el.props.iter().all(is_hoistable_static_prop) && !has_merged_style(el)
+}
+
+/// A static `style` next to a constant `:style` merges into one
+/// `_normalizeStyle([...])` value, as Vue does; a hoisted object would keep
+/// only the first of the two `style` keys.
+pub(super) fn has_merged_style(el: &ElementNode<'_>) -> bool {
+    let mut has_attribute = false;
+    let mut has_binding = false;
+    for prop in &el.props {
+        match prop {
+            PropNode::Attribute(attr) => has_attribute |= attr.name == "style",
+            PropNode::Directive(dir) => {
+                has_binding |=
+                    hoistable_static_bind_parts(dir).is_some_and(|(key, _)| key == "style");
+            }
+        }
+        if has_attribute && has_binding {
+            return true;
+        }
+    }
+    false
 }
 
 pub(super) fn is_hoistable_static_prop(prop: &PropNode<'_>) -> bool {

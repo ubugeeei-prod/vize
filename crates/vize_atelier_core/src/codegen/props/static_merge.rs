@@ -29,7 +29,7 @@ impl<'a> StaticMerge<'a> {
                         merge.class = attr.value.as_ref().map(|v| v.content);
                         class_index = Some(index);
                     } else if attr.name == "style" && merge.style.is_none() {
-                        merge.style = attr.value.as_ref().map(|v| v.content);
+                        merge.style = Some(attr.value.as_ref().map_or("", |v| v.content));
                         style_index = Some(index);
                     }
                 }

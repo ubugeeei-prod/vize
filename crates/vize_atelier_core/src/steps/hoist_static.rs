@@ -10,7 +10,8 @@ mod tests;
 
 use branch_root::wrapped_branch_root;
 use props::{
-    create_props_expression, has_static_props, hoist_element_props, is_hoistable_static_prop,
+    create_props_expression, has_merged_style, has_static_props, hoist_element_props,
+    is_hoistable_static_prop,
 };
 pub use static_type::{StaticType, get_static_type, is_static_node};
 use static_type::{has_only_native_element_descendants, has_only_static_nested_children};
