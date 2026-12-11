@@ -45,8 +45,7 @@ pub fn generate_props(ctx: &mut CodegenContext, props: &[PropNode<'_>]) {
     // Handle cases with object spreads (v-bind="obj" or v-on="obj")
     if scan.has_vbind_obj || scan.has_von_obj {
         if !ctx.merge_props {
-            generate_without_merge_props(ctx, props, scope_id.as_deref(), &scan);
-            return;
+            return generate_without_merge_props(ctx, props, scope_id.as_deref(), &scan);
         }
 
         if scan.has_other || (scan.has_vbind_obj && scan.has_von_obj) {
