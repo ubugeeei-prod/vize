@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   artifactName,
   mapperArtifactName,
+  toolsArtifactName,
   LAUNCHER_NAME,
   platformOf,
 } from "../../tools/support/github/native-cli.ts";
@@ -120,7 +121,11 @@ void test("all eight controlled native artifacts retain one exact provider inven
     fs.mkdirSync(path.join(artifacts, "launcher"));
     for (const target of Object.keys(targets)) {
       const platform = platformOf(target);
-      for (const name of [artifactName(platform), mapperArtifactName(platform)])
+      for (const name of [
+        artifactName(platform),
+        toolsArtifactName(platform),
+        mapperArtifactName(platform),
+      ])
         fs.writeFileSync(path.join(artifacts, "cli", name), "controlled executable");
     }
     fs.writeFileSync(path.join(artifacts, "launcher", LAUNCHER_NAME), "controlled launcher");
@@ -144,6 +149,22 @@ void test("all eight controlled native artifacts retain one exact provider inven
       assert.deepEqual(fs.readdirSync(stage), fs.readdirSync(path.join(temporary, target)));
       for (const file of receipt.files)
         assert.equal(digest(fs.readFileSync(path.join(stage, file.path))), file.sha256);
+    }
+    for (const name of ["vize-tools-foreign", "vize-tools-linux-x64-musl.exe"]) {
+      const unknown = path.join(artifacts, "cli", name);
+      fs.writeFileSync(unknown, "unregistered companion");
+      assert.throws(
+        () =>
+          stageProvider(
+            root,
+            artifacts,
+            path.join(temporary, "foreign-tools"),
+            source,
+            "x86_64-unknown-linux-gnu",
+          ),
+        /Unexpected native companion artifact/u,
+      );
+      fs.unlinkSync(unknown);
     }
     const target = "x86_64-unknown-linux-gnu";
     const { receipt } = artifact(target);
