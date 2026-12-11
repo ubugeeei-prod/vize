@@ -18,6 +18,9 @@ on:
       - tools/support/compat/nuxt/nuxt-component-modes*
       - tools/support/compat/nuxt/fixtures/nuxt-environment-api-generate/**
       - tools/support/compat/nuxt/nuxt-environment-api-generate.ts
+      - tools/support/compat/nuxt/environment-api-browser.ts
+      - tools/support/compat/nuxt/manifest-observer/nuxt.config.ts
+      - tests/tooling/nuxt-environment-runtime.test.ts
       - tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**
       - tools/support/compat/nuxt/nuxt5-runtime-build.ts
       - tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**
@@ -176,7 +179,10 @@ jobs:
       - name: Verify server component selection in development and production
         run: node tools/support/compat/nuxt/nuxt-component-modes.ts "$RUNNER_TEMP/nuxt-component-modes-proof"
       - name: Verify client-only generate through the Vite Environment API
-        run: node tools/support/compat/nuxt/nuxt-environment-api-generate.ts "$RUNNER_TEMP/nuxt-environment-api-proof"
+        env:
+          VIZE_NUXT_SOURCE_NODE: ${{ steps.nuxt-source-runtime.outputs.path }}
+          VIZE_NUXT_SOURCE_NODE_SHA256: ${{ steps.nuxt-source-runtime.outputs.sha256 }}
+        run: . "${{ env.VIZE_CI_FILES }}/verify-client-only-generate-through-the-vite-environment-api.sh"
       - name: Verify SSR environment ownership and original Nuxt 5 inputs
         run: . "${{ env.VIZE_CI_FILES }}/verify-ssr-environment-ownership-and-original-nuxt-5.sh"
       # The peer declaration and Nitro dev compatibility remain separate #11795 gates.

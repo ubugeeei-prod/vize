@@ -18,6 +18,9 @@ on {
       "tools/support/compat/nuxt/nuxt-component-modes*"
       "tools/support/compat/nuxt/fixtures/nuxt-environment-api-generate/**"
       "tools/support/compat/nuxt/nuxt-environment-api-generate.ts"
+      "tools/support/compat/nuxt/environment-api-browser.ts"
+      "tools/support/compat/nuxt/manifest-observer/nuxt.config.ts"
+      "tests/tooling/nuxt-environment-runtime.test.ts"
       "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**"
       "tools/support/compat/nuxt/nuxt5-runtime-build.ts"
       "tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**"
@@ -224,7 +227,11 @@ jobs {
       }
       new Dynamic {
         name = "Verify client-only generate through the Vite Environment API"
-        run = #"node tools/support/compat/nuxt/nuxt-environment-api-generate.ts "$RUNNER_TEMP/nuxt-environment-api-proof""#
+        env {
+          VIZE_NUXT_SOURCE_NODE = "${{ steps.nuxt-source-runtime.outputs.path }}"
+          VIZE_NUXT_SOURCE_NODE_SHA256 = "${{ steps.nuxt-source-runtime.outputs.sha256 }}"
+        }
+        run = ci.workflowScript("verify-client-only-generate-through-the-vite-environment-api.sh")
       }
       new Dynamic {
         name = "Verify SSR environment ownership and original Nuxt 5 inputs"
