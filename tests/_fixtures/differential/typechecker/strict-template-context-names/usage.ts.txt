@@ -1,0 +1,2 @@
+const context = { known: 1 };
+export const read = (context as { known: number }).unknown;
