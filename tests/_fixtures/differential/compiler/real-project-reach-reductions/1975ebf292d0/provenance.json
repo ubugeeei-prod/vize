@@ -1,0 +1,14 @@
+{
+  "schema": "vize.realProjectDivergenceFixtureProvenance",
+  "version": 1,
+  "observer": "reach",
+  "fingerprint": "1975ebf292d0",
+  "sourcePath": "tests/_fixtures/_git/automa/src/components/block/BlockNote.vue",
+  "shape": "dom_inline",
+  "name": "automa/src/components/block/BlockNote.vue",
+  "sourceCommit": "712dd5e50a62adb091aa4a8f8d2243480277bc35",
+  "sourceRunUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/48888039080",
+  "sourceBytes": 3594,
+  "reducedBytes": 1405,
+  "reducedSha256": "0371c310bb3b3c56cdb46c9b8c3d08a196049340cd0f26a0a2e5e4451b1a039c"
+}
