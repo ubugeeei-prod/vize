@@ -27,6 +27,8 @@ use oxc_ast_visit::{Visit, walk};
 use vize_l0::FxHashMap;
 
 pub(crate) const KINDS: usize = oxc_ast::ast_kind::AST_TYPE_MAX as usize + 1;
+// Kinds are stored one byte per node.
+const _: () = assert!(KINDS <= 256);
 
 /// One node of the index.
 #[derive(Clone, Copy)]
@@ -62,30 +64,30 @@ impl<'a> ProgramIndex<'a> {
         let estimate = program.span.size() as usize / 8;
         let mut builder = Builder {
             nodes: Vec::with_capacity(estimate),
+            kinds: Vec::with_capacity(estimate),
+            counts: [0; KINDS + 1],
             open: Vec::with_capacity(64),
             ts_type_depth: 0,
             type_syntax_depth: 0,
         };
         builder.visit_program(program);
-        let nodes = builder.nodes;
-        let mut counts = [0u32; KINDS + 1];
-        for node in &nodes {
-            if let Some(count) = counts.get_mut(node.kind.ty() as usize + 1) {
-                *count += 1;
-            }
-        }
+        let Builder {
+            nodes,
+            kinds,
+            mut counts,
+            ..
+        } = builder;
         for kind in 1..counts.len() {
             let previous = counts.get(kind - 1).copied().unwrap_or(0);
             if let Some(count) = counts.get_mut(kind) {
                 *count += previous;
             }
         }
-        let kinds = nodes.iter().map(|node| node.kind.ty() as u8).collect();
         let starts = counts;
         let mut next = counts;
         let mut positions = vec![0u32; nodes.len()];
-        for (position, node) in nodes.iter().enumerate() {
-            if let Some(slot) = next.get_mut(node.kind.ty() as usize)
+        for (position, &kind) in kinds.iter().enumerate() {
+            if let Some(slot) = next.get_mut(usize::from(kind))
                 && let Some(target) = positions.get_mut(*slot as usize)
             {
                 *target = position as u32;
@@ -147,6 +149,9 @@ impl<'a> ProgramIndex<'a> {
 
 struct Builder<'a> {
     nodes: Vec<IndexedNode<'a>>,
+    kinds: Vec<u8>,
+    /// Nodes per kind, shifted by one: `counts[k + 1]` counts kind `k`.
+    counts: [u32; KINDS + 1],
     open: Vec<u32>,
     ts_type_depth: u16,
     type_syntax_depth: u16,
@@ -170,6 +175,11 @@ impl Builder<'_> {
 impl<'a> Visit<'a> for Builder<'a> {
     #[inline]
     fn enter_node(&mut self, kind: AstKind<'a>) {
+        let ty = kind.ty() as usize;
+        self.kinds.push(ty as u8);
+        if let Some(count) = self.counts.get_mut(ty + 1) {
+            *count += 1;
+        }
         let parent = self.open.last().copied().unwrap_or(u32::MAX);
         self.open.push(self.nodes.len() as u32);
         self.nodes.push(IndexedNode {

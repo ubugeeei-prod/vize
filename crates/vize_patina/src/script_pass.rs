@@ -574,6 +574,8 @@ struct Walker<'p, 'a, 'n> {
     type_syntax_depth: u32,
     /// Enclosing nodes, kept only while a rule reads them.
     ancestors: Option<Vec<AstKind<'n>>>,
+    /// Rules reading ancestors, one bit each.
+    ancestor_rules: u64,
 }
 
 impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
@@ -588,14 +590,16 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             })
         });
         let mut single = None;
-        let mut track_ancestors = false;
+        let mut ancestor_rules = 0u64;
         let mut enter_any = KindSet::of(&[]);
         let mut leave_any = KindSet::of(&[]);
         for (index, rule) in rules.iter().enumerate() {
             let bit = 1u64 << index;
             let interest = rule.interest();
             enter_any = enter_any.union(interest.enter);
-            track_ancestors |= interest.ancestors;
+            if interest.ancestors {
+                ancestor_rules |= bit;
+            }
             leave_any = leave_any.union(interest.leave);
             match interest.types {
                 TypeSyntax::All => {}
@@ -649,7 +653,8 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             leave_any,
             ts_type_depth: 0,
             type_syntax_depth: 0,
-            ancestors: track_ancestors.then(Vec::new),
+            ancestors: (ancestor_rules != 0).then(Vec::new),
+            ancestor_rules,
         }
     }
 
@@ -920,7 +925,9 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
         if rules == 0 {
             return;
         }
-        if let Some(ancestors) = &mut self.ancestors {
+        if rules & self.ancestor_rules != 0
+            && let Some(ancestors) = &mut self.ancestors
+        {
             ancestors.clear();
             let mut parent = node.parent;
             while parent != u32::MAX
@@ -942,7 +949,11 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             {
                 continue;
             }
-            let ancestors = self.ancestors.as_deref().unwrap_or(empty);
+            let ancestors = if self.ancestor_rules >> rule_index & 1 == 1 {
+                self.ancestors.as_deref().unwrap_or(empty)
+            } else {
+                empty
+            };
             if let (Some(rule), Some(result)) = (
                 self.rules.get_mut(rule_index),
                 self.results.get_mut(rule_index),
