@@ -111,6 +111,8 @@ struct FloatingCandidateCollector {
 }
 
 impl<'a> Visit<'a> for FloatingCandidateCollector {
+    skip_type_syntax!('a);
+
     fn visit_expression_statement(&mut self, statement: &ExpressionStatement<'a>) {
         if !is_explicitly_handled(&statement.expression) {
             let span = statement.expression.span();

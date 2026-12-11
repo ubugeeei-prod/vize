@@ -295,6 +295,8 @@ impl<'r> SortedKeys<'r> {
 }
 
 impl<'a> Visit<'a> for SortedKeys<'_> {
+    skip_type_syntax!('a);
+
     fn visit_export_default_declaration(&mut self, declaration: &ExportDefaultDeclaration<'a>) {
         if !self.setup {
             self.mark_vue_object(

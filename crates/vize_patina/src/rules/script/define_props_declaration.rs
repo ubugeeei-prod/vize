@@ -80,6 +80,8 @@ struct DefinePropsDeclarationVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for DefinePropsDeclarationVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_define_props_call(it) && has_runtime_argument(it) {
             let start = self.offset as u32 + it.span.start;

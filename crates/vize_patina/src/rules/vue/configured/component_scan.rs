@@ -48,6 +48,8 @@ fn each_component_object(
 ) {
     struct Walk<F>(F);
     impl<'a, F: FnMut(&ObjectExpression<'_>)> Visit<'a> for Walk<F> {
+        skip_type_syntax!('a);
+
         fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
             if matches!(
                 callee_name(&call.callee),

@@ -73,6 +73,8 @@ struct FeatureVisitor<'a> {
 }
 
 impl<'a> Visit<'a> for FeatureVisitor<'a> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if let Some(name) = callee_name(&call.callee)
             && let Some((floor, printed, id)) = feature(name)

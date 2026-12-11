@@ -76,6 +76,8 @@ struct PreferRefVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for PreferRefVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         let span = match call.callee.get_inner_expression() {
             Expression::Identifier(identifier) if identifier.name == "reactive" => {

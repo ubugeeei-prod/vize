@@ -89,6 +89,8 @@ struct JsxUseVisitor {
 }
 
 impl<'a> Visit<'a> for JsxUseVisitor {
+    skip_type_syntax!('a);
+
     fn visit_jsx_element(&mut self, element: &JSXElement<'a>) {
         if let Some(name) = root_binding(&element.opening_element.name) {
             self.names.insert(CompactString::new(name));

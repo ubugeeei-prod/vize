@@ -70,6 +70,8 @@ fn is_vue_import(import: &ImportDeclaration<'_>) -> bool {
 }
 
 impl<'a> Visit<'a> for Bindings<'_> {
+    skip_type_syntax!('a);
+
     fn visit_import_declaration(&mut self, import: &ImportDeclaration<'a>) {
         if !is_vue_import(import) {
             return;
@@ -135,6 +137,8 @@ struct ComputedVisitor<'rule> {
 }
 
 impl<'a> Visit<'a> for ComputedVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if self.bindings.identity(&call.callee) == Some(VueBinding::Computed)
             && let Some(argument) = call.arguments.first().and_then(|arg| arg.as_expression())

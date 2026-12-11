@@ -194,6 +194,8 @@ struct RenderProbe<'s, 'a> {
 }
 
 impl<'a> Visit<'a> for RenderProbe<'_, 'a> {
+    skip_type_syntax!('a);
+
     fn visit_function(&mut self, _it: &Function<'a>, _flags: ScopeFlags) {}
 
     fn visit_arrow_function_expression(&mut self, _it: &ArrowFunctionExpression<'a>) {}

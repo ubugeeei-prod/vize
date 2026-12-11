@@ -143,6 +143,8 @@ struct DefineComponentVisitor<'rule, 'seen> {
 }
 
 impl<'a> Visit<'a> for DefineComponentVisitor<'_, '_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if let Expression::Identifier(callee) = &call.callee
             && matches!(callee.name.as_str(), "defineComponent" | "_defineComponent")

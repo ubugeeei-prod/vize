@@ -128,6 +128,8 @@ struct CallCollector<'a> {
 }
 
 impl<'a> Visit<'a> for CallCollector<'a> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         // Only a plain identifier callee: a member call (`bus.emit('x')`,
         // `child.$emit('x')`) dispatches on another object, which is a

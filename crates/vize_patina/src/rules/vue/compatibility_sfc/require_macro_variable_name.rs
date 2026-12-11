@@ -54,6 +54,8 @@ struct MacroVariableNames {
 }
 
 impl<'a> Visit<'a> for MacroVariableNames {
+    skip_type_syntax!('a);
+
     fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
         let BindingPattern::BindingIdentifier(binding) = &declarator.id else {
             walk::walk_variable_declarator(self, declarator);

@@ -80,6 +80,8 @@ struct NoNextTickVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for NoNextTickVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
         if it.source.value.as_str() == "vue"
             && let Some(specifiers) = &it.specifiers

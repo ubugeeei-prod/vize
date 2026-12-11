@@ -276,6 +276,8 @@ pub(super) struct OptionsEmits<'o> {
 }
 
 impl<'a> Visit<'a> for OptionsEmits<'_> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
         if self.objects.contains(it) {
             self.entries.extend(options_emits_entries(it));

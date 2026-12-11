@@ -88,6 +88,8 @@ pub(crate) fn dispatched_events<'a>(
 }
 
 impl<'a> Visit<'a> for EmitCallVisitor<'_, 'a> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
         let Some(kind) = self.objects.kind(it) else {
             walk_object_expression(self, it);

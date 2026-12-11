@@ -359,6 +359,8 @@ fn holds_classes(value: &Expression<'_>) -> bool {
 }
 
 impl<'a> Visit<'a> for Collector<'_, '_, '_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if !self.is_callee(call) {
             walk::walk_call_expression(self, call);

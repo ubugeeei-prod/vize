@@ -295,6 +295,8 @@ impl Components<'_> {
 }
 
 impl<'a> Visit<'a> for Components<'_> {
+    skip_type_syntax!('a);
+
     // `defineComponent({ setup })` anywhere, including in plain modules.
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Expression::Identifier(callee) = &it.callee
@@ -391,6 +393,8 @@ impl<'i> Scan<'i> {
 }
 
 impl<'a> Visit<'a> for Scan<'_> {
+    skip_type_syntax!('a);
+
     // Nested functions and classes run later, outside this setup scope.
     fn visit_function(&mut self, _it: &Function<'a>, _flags: ScopeFlags) {}
 

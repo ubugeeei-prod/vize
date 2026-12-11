@@ -74,6 +74,8 @@ struct RequireSymbolProvideVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for RequireSymbolProvideVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some(span) = string_key_provide_inject_span(it) {
             let start = self.offset as u32 + span.start;

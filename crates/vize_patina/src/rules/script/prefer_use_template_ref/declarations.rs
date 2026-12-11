@@ -198,6 +198,8 @@ impl ValueWrites {
 }
 
 impl<'a> Visit<'a> for ValueWrites {
+    skip_type_syntax!('a);
+
     fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         if let AssignmentTarget::StaticMemberExpression(member) = &it.left {
             self.record(member);
@@ -279,6 +281,8 @@ impl<'s> WrittenBindings<'s> {
 }
 
 impl<'a> Visit<'a> for WrittenBindings<'_> {
+    skip_type_syntax!('a);
+
     fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         if let AssignmentTarget::StaticMemberExpression(member) = &it.left {
             self.record(member);
