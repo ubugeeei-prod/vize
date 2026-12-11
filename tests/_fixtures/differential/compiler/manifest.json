@@ -8451,7 +8451,7 @@
       "witness": {
         "path": "crates/vize_atelier_core/src/steps/hoist_static/tests.rs",
         "beforeSha256": "6e937dd62c81cac77f52e096d2354bde7799bcf6cd7ad658cd2dbad9b857f655",
-        "afterSha256": "116b20fd560de3c2d782db548613d0b4db69ccad6916ca1e7b1caadb64ac3cea",
+        "afterSha256": "7ba94e58b870691c8669d1014a93616313f630af8147e777a0691c838660ba47",
         "package": "vize_atelier_core",
         "target": "lib",
         "selector": "steps::hoist_static::tests::static_style_merged_with_constant_bind_is_not_hoisted"

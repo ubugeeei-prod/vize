@@ -231,6 +231,15 @@ fn nested_static_style_merged_with_constant_bind_is_not_hoisted() {
 
 #[test]
 fn valueless_style_merges_like_an_explicit_empty_style() {
+    let (preamble, code) = compile_hoisted(r#"<div style :style="{ color: 'red' }">x</div>"#);
+    assert_eq!(
+        preamble.as_str(),
+        "const { normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue\n"
+    );
+    assert_eq!(
+        code.as_str(),
+        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{}, { color: 'red' }])\n  }, \"x\"))\n}"
+    );
     for source in [
         r#"<div style :style="{ color: 'red' }">x</div>"#,
         r#"<div :style="{ color: 'red' }" style>x</div>"#,
@@ -243,8 +252,6 @@ fn valueless_style_merges_like_an_explicit_empty_style() {
         for hoist in [false, true] {
             let actual = compile_with_hoisting(source, hoist);
             assert_eq!(actual, compile_with_hoisting(&explicit_empty, hoist));
-            assert!(actual.0.contains("normalizeStyle"), "{source}: {actual:?}");
-            assert!(actual.1.contains("color: 'red'"), "{source}: {actual:?}");
         }
     }
 }
