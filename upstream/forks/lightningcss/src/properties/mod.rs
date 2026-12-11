@@ -177,7 +177,7 @@ macro_rules! define_properties {
     )+
   ) => {
     /// A CSS property id.
-    #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     #[cfg_attr(feature = "visitor", derive(Visit))]
     #[cfg_attr(feature = "into_owned", derive(static_self::IntoOwned))]
     pub enum PropertyId<'i> {
@@ -678,7 +678,7 @@ macro_rules! define_properties {
     }
 
     /// A CSS property.
-    #[derive(Debug, Clone, PartialEq)]
+    #[derive(Debug, PartialEq)]
     #[cfg_attr(feature = "visitor", derive(Visit), visit(visit_property, PROPERTIES))]
     #[cfg_attr(feature = "into_owned", derive(static_self::IntoOwned))]
     pub enum Property<'i> {
@@ -693,6 +693,36 @@ macro_rules! define_properties {
       Unparsed(UnparsedProperty<'i>),
       /// A custom or unknown property.
       Custom(CustomProperty<'i>),
+    }
+
+    // Written out instead of derived: a derived `clone` is `#[inline]`, so
+    // every codegen unit that clones a property kept its own copy of these
+    // several-hundred-arm matches. One out-of-line copy serves them all.
+    impl<'i> Clone for PropertyId<'i> {
+      fn clone(&self) -> Self {
+        match self {
+          $(
+            $(#[$meta])*
+            PropertyId::$property$((vp_name!($vp, prefix)))? => PropertyId::$property$((*vp_name!($vp, prefix)))?,
+          )+
+          PropertyId::All => PropertyId::All,
+          PropertyId::Custom(name) => PropertyId::Custom(name.clone()),
+        }
+      }
+    }
+
+    impl<'i> Clone for Property<'i> {
+      fn clone(&self) -> Self {
+        match self {
+          $(
+            $(#[$meta])*
+            Property::$property(value $(, vp_name!($vp, prefix))?) => Property::$property(value.clone() $(, *vp_name!($vp, prefix))?),
+          )+
+          Property::All(keyword) => Property::All(keyword.clone()),
+          Property::Unparsed(unparsed) => Property::Unparsed(unparsed.clone()),
+          Property::Custom(custom) => Property::Custom(custom.clone()),
+        }
+      }
     }
 
     impl<'i> Property<'i> {
