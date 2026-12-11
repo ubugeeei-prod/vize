@@ -178,15 +178,11 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
     for (i, template) in ir.templates.iter().enumerate() {
         let links = spans
             .and_then(|spans| spans.templates.get(&i))
-            .cloned()
-            .unwrap_or_default();
+            .map_or(&[][..], std::vec::Vec::as_slice);
         template_code.push_str("const t");
         push_index(&mut template_code, i);
         template_code.push_str(" = _template(\"");
-        template_code.push_escaped(
-            &EmitDocument::from_parts(String::new(template), links),
-            &TEMPLATE_ESCAPES,
-        );
+        template_code.push_escaped_text(template, links, &TEMPLATE_ESCAPES);
         let root = root_template_indices.contains(&i);
         // `template(html, root, ns)` parses a non-HTML template inside an
         // `<svg>`/`<math>` wrapper; without it an SVG fragment split into its

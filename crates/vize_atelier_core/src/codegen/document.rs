@@ -234,11 +234,18 @@ impl EmitDocument {
     }
 
     /// Append another document with every occurrence of each `(from, to)`
-    /// pattern replaced, rebasing its links onto the escaped output. Patterns
-    /// are ASCII and tried in order at each byte; a link boundary at an
-    /// escaped byte lands before its replacement.
+    /// pattern replaced; see [`Self::push_escaped_text`].
+    #[inline]
     pub fn push_escaped(&mut self, other: &EmitDocument, escapes: &[(&str, &str)]) {
-        let bytes = other.text.as_bytes();
+        self.push_escaped_text(&other.text, &other.links, escapes);
+    }
+
+    /// Append `text`, whose links are `links`, with every occurrence of each
+    /// `(from, to)` pattern replaced, rebasing the links onto the escaped
+    /// output. Patterns are ASCII and tried in order at each byte; a link
+    /// boundary at an escaped byte lands before its replacement.
+    pub fn push_escaped_text(&mut self, text: &str, links: &[SpanLink], escapes: &[(&str, &str)]) {
+        let bytes = text.as_bytes();
         // Only a byte that starts a pattern can begin a replacement.
         let mut starts = [false; 256];
         for (from, _) in escapes {
@@ -250,7 +257,12 @@ impl EmitDocument {
         let starts_pattern = |byte: &u8| starts.get(usize::from(*byte)).copied().unwrap_or(false);
         let next = |at: usize| bytes.get(at..)?.iter().position(starts_pattern);
         let Some(first) = next(0) else {
-            self.push_spanned(other);
+            if self.recording {
+                let base = self.cursor();
+                self.links
+                    .extend(links.iter().map(|link| link.rebased(base)));
+            }
+            self.text.push_str(text);
             return;
         };
         let base = self.text.len();
@@ -272,17 +284,16 @@ impl EmitDocument {
                 continue;
             };
             self.text
-                .push_str(other.text.get(start..index).unwrap_or_default());
+                .push_str(text.get(start..index).unwrap_or_default());
             self.text.push_str(to);
-            if self.recording && !other.links.is_empty() {
+            if self.recording && !links.is_empty() {
                 let total = growth.last().map_or(0, |&(_, total)| total);
                 growth.push((index, total + to.len() - from.len()));
             }
             index += from.len();
             start = index;
         }
-        self.text
-            .push_str(other.text.get(start..).unwrap_or_default());
+        self.text.push_str(text.get(start..).unwrap_or_default());
         if !self.recording {
             return;
         }
@@ -294,7 +305,7 @@ impl EmitDocument {
                 .map_or(0, |&(_, total)| total);
             (base + offset as usize + grown) as u32
         };
-        self.links.extend(other.links.iter().map(|link| SpanLink {
+        self.links.extend(links.iter().map(|link| SpanLink {
             generated: Span::new(out(link.generated.start), out(link.generated.end)),
             ..link.clone()
         }));
