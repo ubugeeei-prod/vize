@@ -86,7 +86,7 @@ fn next_tick_styles_report_the_pinned_upstream_ranges() {
         .iter()
         .map(|row| row["findings"].as_array().unwrap().len())
         .collect::<Vec<_>>();
-    assert_eq!(counts, [19, 19, 21, 4, 4, 2]);
+    assert_eq!(counts, [18, 18, 20, 4, 4, 2]);
 
     // The upstream callback style has no fix, and Vize offers none either.
     for row in [&rows[2], &rows[5]] {

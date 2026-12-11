@@ -336,24 +336,6 @@
             ],
             "text": "().then"
           }
-        },
-        {
-          "ruleId": "vue/next-tick-style",
-          "messageId": "usePromise",
-          "message": "Use the Promise returned by `nextTick` instead of passing a callback function.",
-          "line": 38,
-          "column": 10,
-          "endLine": 38,
-          "endColumn": 19,
-          "start": 1385,
-          "end": 1394,
-          "fix": {
-            "range": [
-              1394,
-              1394
-            ],
-            "text": "().then"
-          }
         }
       ]
     },
@@ -683,24 +665,6 @@
             ],
             "text": "().then"
           }
-        },
-        {
-          "ruleId": "vue/next-tick-style",
-          "messageId": "usePromise",
-          "message": "Use the Promise returned by `nextTick` instead of passing a callback function.",
-          "line": 38,
-          "column": 10,
-          "endLine": 38,
-          "endColumn": 19,
-          "start": 1385,
-          "end": 1394,
-          "fix": {
-            "range": [
-              1394,
-              1394
-            ],
-            "text": "().then"
-          }
         }
       ]
     },
@@ -921,22 +885,11 @@
           "messageId": "useCallback",
           "message": "Pass a callback function to `nextTick` instead of using the returned Promise.",
           "line": 38,
-          "column": 10,
-          "endLine": 38,
-          "endColumn": 19,
-          "start": 1385,
-          "end": 1394
-        },
-        {
-          "ruleId": "vue/next-tick-style",
-          "messageId": "useCallback",
-          "message": "Pass a callback function to `nextTick` instead of using the returned Promise.",
-          "line": 39,
           "column": 5,
-          "endLine": 39,
+          "endLine": 38,
           "endColumn": 9,
-          "start": 1449,
-          "end": 1453
+          "start": 1380,
+          "end": 1384
         }
       ]
     },

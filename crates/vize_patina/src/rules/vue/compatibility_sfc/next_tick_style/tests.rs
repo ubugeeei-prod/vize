@@ -249,13 +249,21 @@ export default {
     this.$nextTick(() => undefined)?.then(() => undefined)
     this.$nextTick(() => undefined).thenable
     this.$nextTick(() => undefined).catch(() => undefined)
+    this.$nextTick(() => undefined)[then](() => undefined)
+    this.$nextTick(() => undefined)['then'](() => undefined)
     other.$nextTick()
   },
 }
 </script><template />";
     assert_eq!(
         reported_by(Box::new(CALLBACK), source),
-        ["$nextTick", "$nextTick", "$nextTick", "$nextTick"]
+        [
+            "$nextTick",
+            "$nextTick",
+            "$nextTick",
+            "$nextTick",
+            "$nextTick"
+        ]
     );
 }
 

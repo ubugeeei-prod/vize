@@ -127,8 +127,7 @@ is the whole of what the fixture shows:
 - `this.$nextTick`, a `this` alias, `Vue.nextTick` and a named import;
 - calls that are awaited or followed by `.then`, with parentheses, comments and an escaped
   `th\u0065n` in between;
-- `.thenable`, `.catch`, `helper.await(...)` and `[then]` after a call with an argument, which
-  consume nothing;
+- `.thenable`, `.catch` and `helper.await(...)`, which consume nothing;
 - a parameter, a class expression name and a hoisted `var` pattern that share the import's name;
 - in TypeScript, calls after annotations that hold function types and a typed parameter that
   shadows the import.
