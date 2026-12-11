@@ -16,7 +16,8 @@
  * the executable serves the mapper exactly as the addon's `runCli` does. It
  * writes both executables under `.artifacts/vize-native/cli/`, and on x64
  * Windows also `.artifacts/vize-native/launcher/vize-content-mapper.exe`.
- * `stage` copies those downloaded artifacts into the laid-out packages.
+ * `stage` copies those downloaded artifacts into the laid-out packages. Both
+ * staging commands report raw binary sizes without enforcing a size limit.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -223,6 +224,49 @@ export function stageHost(nativeDir: string, executable: string, cliDir: string)
   return buildLauncher(path.join(cliDir, "bin", LAUNCHER_NAME));
 }
 
+/** Summarizes only the binaries in the staged platform packs, not tarball size. */
+function reportNativePackageSizes(nativeDir: string): void {
+  try {
+    const platformsDir = path.join(nativeDir, "npm");
+    const rows: string[] = [];
+    for (const platform of Object.values(platforms).sort()) {
+      const size = (filename: string): number | undefined => {
+        const stats = fs.statSync(path.join(platformsDir, platform, filename), {
+          throwIfNoEntry: false,
+        });
+        return stats?.isFile() ? stats.size : undefined;
+      };
+      const addon = size(`vize-vitrine.${platform}.node`);
+      // A host build only fills its own platform pack. The other dirs have manifests only.
+      if (addon === undefined) continue;
+      const executables = [
+        executableName(platform),
+        toolsExecutableName(platform),
+        mapperExecutableName(platform),
+      ].map(size);
+      const total = executables.reduce<number>((sum, bytes) => sum + (bytes ?? 0), addon);
+      rows.push(
+        `| ${platform} | ${addon} | ${executables.map((bytes) => bytes ?? "—").join(" | ")} | ${total} |`,
+      );
+    }
+    if (rows.length === 0) return;
+    const report = [
+      "### Native platform package binaries",
+      "",
+      "Raw bytes of staged binaries only (not npm archive size). — = not staged.",
+      "",
+      "| Platform | Add-on (.node) | vize | vize-tools | vize-content-mapper | Total staged |",
+      "| --- | ---: | ---: | ---: | ---: | ---: |",
+      ...rows,
+    ].join("\n");
+    printLine(report);
+    const summary = process.env.GITHUB_STEP_SUMMARY;
+    if (summary) fs.appendFileSync(summary, `\n${report}\n`);
+  } catch (error) {
+    console.warn("Could not report native platform package sizes:", error);
+  }
+}
+
 function build(target: string, crossCompile: boolean): number {
   const platform = platformOf(target);
   const cargoTarget = crossCompile ? glibcFloorTarget(target) : target;
@@ -286,9 +330,14 @@ export function main(args: readonly string[]): number {
     return build(rest[0]!, rest[1] === "--cross-compile");
   if (command === "build-launcher" && (rest.length === 1 || rest.length === 2))
     return buildLauncher(rest[0]!, rest[1]);
-  if (command === "stage-host" && rest.length === 3) return stageHost(rest[0]!, rest[1]!, rest[2]!);
+  if (command === "stage-host" && rest.length === 3) {
+    const status = stageHost(rest[0]!, rest[1]!, rest[2]!);
+    if (status === 0) reportNativePackageSizes(rest[0]!);
+    return status;
+  }
   if (command === "stage" && flag(3, "--require-all")) {
     stage(rest[0]!, rest[1]!, rest[2]!, rest[3] === "--require-all");
+    reportNativePackageSizes(rest[0]!);
     return 0;
   }
   printLine(usage);
