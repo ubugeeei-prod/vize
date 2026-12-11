@@ -4767,11 +4767,11 @@
       }
     },
     {
-      "id": "compiler/sfc/slot-fallback-context-name-14597",
+      "id": "compiler/sfc/slot-fallback-context-name",
       "state": "active",
       "targets": ["ssr"],
       "inputs": {
-        "root": "slot-fallback-context-name-14597",
+        "root": "slot-fallback-context-name",
         "files": [
           {
             "path": "Layout.vue.txt",
@@ -4781,7 +4781,7 @@
         ]
       },
       "reference": {
-        "path": "slot-fallback-context-name-14597/module.expected.txt",
+        "path": "slot-fallback-context-name/module.expected.txt",
         "sha256": "026f94b1061dc7c018c3e0ea89c644d5825339bef38022348d409a7d3721e33a",
         "source": "Published Vize 0.878.0 and the canonical SSR CLI agree on the whole server module. This is the SSR control for #14597; the minimized production witness separately exercises DOM inline and module output."
       },
