@@ -211,6 +211,8 @@ macro_rules! pass_rules {
 }
 
 pass_rules! {
+    ComponentObjects(crate::rules::vue::configured::component_scan::ComponentObjects<'a>),
+    ComponentDefinitionsScanner(crate::rules::vue::component_definitions::Scanner<'a>),
     VueDependencySpecifiers(crate::linter::corsa_session::vue_dependencies::specifiers::Specifiers),
     StrictBooleanConditions(crate::linter::native_type_aware::strict_boolean::queries::Collector),
     HandlerFreeNames(crate::rules::opinionated::vue::v_on_handler_style::upstream::FreeNames<'a,'a>),
