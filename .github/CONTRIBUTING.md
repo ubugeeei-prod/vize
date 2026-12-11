@@ -23,6 +23,11 @@ vp install --frozen-lockfile --prefer-offline
 
 If `vp` is not available yet, install the package manager from `package.json` and use the workspace scripts through the local toolchain.
 
+On Windows, Cargo checks out Git dependencies below `CARGO_HOME/git/checkouts`.
+If that path is too long, set `$env:CARGO_HOME = 'C:\c'` in PowerShell for the current session
+(use any short, writable directory), then retry `cargo fetch --locked`.
+This does not change global Git settings or the Windows registry.
+
 ## Common Checks
 
 Run the narrowest check that covers your change, then broaden when you touch shared behavior.
