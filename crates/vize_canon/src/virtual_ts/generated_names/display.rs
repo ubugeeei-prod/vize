@@ -46,12 +46,27 @@ pub(crate) fn component_base(stem: &str) -> String {
 /// The first of `{base}{suffix}`, `{base}Vue{suffix}` and then
 /// `{base}{suffix}_…` that `source` does not spell as a whole identifier.
 pub(crate) fn fresh_display_name(source: &str, base: &str, suffix: &str) -> String {
+    fresh_display_name_in([Some(source), None], base, suffix)
+}
+
+/// [`fresh_display_name`] over every present source.
+pub(crate) fn fresh_display_name_in(
+    sources: [Option<&str>; 2],
+    base: &str,
+    suffix: &str,
+) -> String {
+    let spelled = |name: &str| {
+        sources
+            .iter()
+            .flatten()
+            .any(|source| spells_identifier(source, name))
+    };
     let mut name = cstr!("{base}{suffix}");
-    if !spells_identifier(source, &name) {
+    if !spelled(&name) {
         return name;
     }
     name = cstr!("{base}Vue{suffix}");
-    while spells_identifier(source, &name) {
+    while spelled(&name) {
         name.push('_');
     }
     name

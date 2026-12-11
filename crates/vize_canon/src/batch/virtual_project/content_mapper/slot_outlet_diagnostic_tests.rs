@@ -15,7 +15,7 @@ fn payload_opening_braces_keep_their_tag_owner_beside_attribute_mappings() {
             .expect("slot outlet transform");
         let call = result
             .text
-            .find("__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"default\"])(")
+            .find("__vizeSlotOutlet((undefined as unknown as Slots & Record<string, unknown>)[\"default\"])(")
             .expect("checked slot payload");
         let opening = call
             + result

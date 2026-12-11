@@ -42,6 +42,8 @@ struct Projection {
     forwarded: Vec<(String, &'static str, &'static [&'static str])>,
     /// How the SFC's own module binds `Emits`.
     emits: ModuleEmits,
+    /// The spelling of the slots contract, named after the SFC's file.
+    slots: Option<String>,
     /// Shared helpers are declared once per program by the helper module.
     shared_helpers: bool,
 }
@@ -113,6 +115,7 @@ fn bind_names<'a>(
         shadowed: Vec::new(),
         forwarded: Vec::new(),
         emits: ModuleEmits::Unbound,
+        slots: None,
         shared_helpers: false,
     };
     Binding(Some(CURRENT.with_borrow_mut(|current| {
@@ -158,9 +161,40 @@ pub(crate) fn program_helper(name: &'static str, constraints: &'static [&'static
 /// reference use this spelling.
 pub(crate) fn declared(base: &'static str) -> String {
     CURRENT.with_borrow(|projection| {
+        if base == SLOTS
+            && let Some(slots) = &projection.slots
+        {
+            return fresh(projection, slots).unwrap_or_else(|| slots.clone());
+        }
         let base = projection.owned(base);
         fresh(projection, base).unwrap_or(String::const_new(base))
     })
+}
+
+/// The generated slots contract; messages print it, so a projection of a
+/// file names it after that file ([`name_slots`]).
+const SLOTS: &str = "$Slots";
+/// The name a component exports its slots contract under.
+const PUBLIC_SLOTS: &str = "Slots";
+
+/// Name the slots contract of a projection of a file by the name the
+/// component already exports it under, `Slots`; when the SFC's script or
+/// template spells that name itself, after the file (`Child.vue` declares
+/// `ChildSlots`). Without a file it keeps the `$Slots` spelling.
+pub(crate) fn name_slots(stem: Option<&str>, sources: [Option<&str>; 2]) {
+    let Some(stem) = stem else {
+        return;
+    };
+    let public = sources
+        .iter()
+        .flatten()
+        .any(|source| display::spells_identifier(source, PUBLIC_SLOTS));
+    let name = if public {
+        display::fresh_display_name_in(sources, &display::component_base(stem), "Slots")
+    } else {
+        String::const_new(PUBLIC_SLOTS)
+    };
+    CURRENT.with_borrow_mut(|projection| projection.slots = Some(name));
 }
 
 /// How the projected SFC binds `Emits` itself; unbound outside a projection.

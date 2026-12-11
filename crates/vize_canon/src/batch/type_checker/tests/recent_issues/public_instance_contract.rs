@@ -344,7 +344,7 @@ fn public_instance_contract_survives_source_and_declaration_consumers() {
         public_dts.contains(
             "type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<Props, import(\"./__vize_helpers.js\").__EmitProps<Emits>, $a>, ...args: any[])"
         ) && public_dts.contains(
-            "type PublicComponent = {\n    __vizeEmitProps?: $StaticEmitProps;\n    readonly __vizeRawProps?: Props;\n    readonly __vizeSlots?: Partial<$Slots>;\n} & $Ctor & {\n"
+            "type PublicComponent = {\n    __vizeEmitProps?: $StaticEmitProps;\n    readonly __vizeRawProps?: Props;\n    readonly __vizeSlots?: Partial<Slots>;\n} & $Ctor & {\n"
         )
             && !public_dts.contains("$ComponentInputConstructor")
             && !public_dts.contains("$ComponentPublicConstructor"),
@@ -353,7 +353,7 @@ fn public_instance_contract_survives_source_and_declaration_consumers() {
     assert!(
         public_dts.contains("$props: Props & import(\"./__vize_helpers.js\").__EmitProps<Emits>;")
             && public_dts.contains("$emit: $PublicEmit<Emits>;")
-            && public_dts.contains("$slots: $PublicSlots<$Slots>;")
+            && public_dts.contains("$slots: $PublicSlots<Slots>;")
             && public_dts.contains("} & Readonly<Props> & $ComponentPublicBase &"),
         "emitted public instance must own props/emits and adapt the Vue base:\n{public_dts}"
     );

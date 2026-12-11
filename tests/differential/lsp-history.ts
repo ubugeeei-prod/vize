@@ -20,6 +20,7 @@ import { withCallHierarchyRangeSuccessor } from "./lsp-call-hierarchy-range-succ
 import {
   withAuthoredPropTypesSuccessor,
   withComponentDisplayNamesSuccessor,
+  withSlotsDisplayNameSuccessor,
 } from "./lsp-authored-prop-types-successor.ts";
 import { LspWire } from "./lsp-wire.ts";
 import { INITIALIZE_CAPABILITIES } from "./lsp-manifest.ts";
@@ -156,13 +157,17 @@ export function loadHistoryManifest(root = repositoryRoot) {
       assert.equal(entry.case, `${caseDirectory(entry.id)}/case.json`);
       const imported = withVueCompletionImportSuccessor(root, entry.id, expectedBytes);
       const previous = withCallHierarchyRangeSuccessor(root, entry.id, expectedBytes, imported);
-      const expected = withComponentDisplayNamesSuccessor(
+      const expected = withSlotsDisplayNameSuccessor(
         root,
         entry.id,
-        withAuthoredPropTypesSuccessor(
+        withComponentDisplayNamesSuccessor(
           root,
           entry.id,
-          withCompletionOriginSuccessor(root, entry.id, expectedBytes, previous),
+          withAuthoredPropTypesSuccessor(
+            root,
+            entry.id,
+            withCompletionOriginSuccessor(root, entry.id, expectedBytes, previous),
+          ),
         ),
       ) as HistoryRecord[];
       assert.equal(expected.length, recordCount(data), `${entry.id}: one record per step`);

@@ -93,3 +93,27 @@ fn a_shadowed_emits_contract_takes_its_resolved_name_without_a_reexport() {
     reexport(&mut ts, "Emits");
     assert_eq!(ts, "");
 }
+
+#[test]
+fn the_slots_contract_is_named_after_its_file() {
+    let _binding = bind_names(None, []);
+    assert_eq!(declared("$Slots"), "$Slots");
+    name_slots(Some("my-dialog"), [Some("const x = 1;"), Some("<div />")]);
+    assert_eq!(declared("$Slots"), "Slots");
+    name_slots(
+        Some("Panel"),
+        [Some("defineSlots<Slots>();"), Some("<div />")],
+    );
+    assert_eq!(declared("$Slots"), "PanelSlots");
+    name_slots(
+        Some("Panel"),
+        [Some("type Slots = {}; type PanelSlots = {};"), None],
+    );
+    assert_eq!(declared("$Slots"), "PanelVueSlots");
+    name_slots(Some("Panel"), [None, Some("{{ x as Slots }}")]);
+    assert_eq!(declared("$Slots"), "PanelSlots");
+    let parameters = GenericParameters::parse("Slots");
+    let _generic = bind_names(Some(&parameters), []);
+    name_slots(Some("List"), [None, None]);
+    assert_eq!(declared("$Slots"), "Slots_1");
+}

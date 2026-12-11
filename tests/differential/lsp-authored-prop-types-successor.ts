@@ -45,6 +45,25 @@ export function withComponentDisplayNamesSuccessor(
   );
 }
 
+/**
+ * A component's slots contract prints under the name the component exports
+ * it as, `Slots`, instead of the generated `$Slots`. Only message text changes.
+ */
+export function withSlotsDisplayNameSuccessor(
+  root: string,
+  id: string,
+  previous: unknown,
+): unknown {
+  return withMessageSuccessor(
+    root,
+    id,
+    previous,
+    "tests/_fixtures/differential/lsp-history/slots-display-name-successor.json",
+    "502dd0a703f67471f353dd848eb021b8af36488b7d9e38230a7892ff40c8138e",
+    "vize.lsp.slots-display-name-successor.v1",
+  );
+}
+
 function withMessageSuccessor(
   root: string,
   id: string,
