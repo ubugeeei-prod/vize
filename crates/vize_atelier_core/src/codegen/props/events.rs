@@ -10,6 +10,38 @@ use super::super::{
 };
 use vize_l0::{FxHashSet, String, ToCompactString};
 
+/// `on` + the camelized, capitalized name when the name is lowercase words
+/// joined by single hyphens, the only rewrite camelize makes to such text:
+/// `click` -> `onClick`, `update-value` -> `onUpdateValue`. Other names take
+/// the general path.
+fn plain_event_key(raw: &str) -> Option<String> {
+    let mut words = raw.split('-');
+    let head = words.next()?;
+    let (&first, rest) = head.as_bytes().split_first()?;
+    if !first.is_ascii_lowercase() || !is_plain_word(rest) {
+        return None;
+    }
+    let mut name = String::with_capacity(raw.len() + 2);
+    name.push_str("on");
+    name.push(char::from(first.to_ascii_uppercase()));
+    name.push_str(head.get(1..)?);
+    for word in words {
+        let (&first, rest) = word.as_bytes().split_first()?;
+        if !(first.is_ascii_lowercase() || first.is_ascii_digit()) || !is_plain_word(rest) {
+            return None;
+        }
+        name.push(char::from(first.to_ascii_uppercase()));
+        name.push_str(word.get(1..)?);
+    }
+    Some(name)
+}
+
+fn is_plain_word(bytes: &[u8]) -> bool {
+    bytes
+        .iter()
+        .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+}
+
 /// Compute the prop key for a static v-on event, mirroring Vue's
 /// `transforms/vOn.ts` casing rules.
 ///
@@ -17,6 +49,7 @@ use vize_l0::{FxHashSet, String, ToCompactString};
 /// * `is_plain_element` distinguishes native elements from components/slots.
 /// * `option_modifiers` are the `capture`/`once`/`passive` modifiers appended
 ///   (capitalized) to the resulting key when `with_option_modifiers` is set.
+#[inline(never)]
 pub fn von_event_key_for(
     raw: &str,
     is_plain_element: bool,
@@ -44,19 +77,9 @@ pub fn von_event_key_for(
         raw_name = "mouseup";
     }
 
-    // Most event names are plain lowercase words, which camelize leaves as is:
-    // `click` -> `onClick` without the general rewrite.
     if option_modifiers.is_empty()
-        && let Some((&first, rest)) = raw_name.as_bytes().split_first()
-        && first.is_ascii_lowercase()
-        && rest
-            .iter()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        && let Some(name) = plain_event_key(raw_name)
     {
-        let mut name = String::with_capacity(raw_name.len() + 2);
-        name.push_str("on");
-        name.push(char::from(first.to_ascii_uppercase()));
-        name.push_str(raw_name.get(1..).unwrap_or_default());
         return name;
     }
 
@@ -350,4 +373,32 @@ fn is_setup_const_handler(ctx: &CodegenContext, dir: &DirectiveNode<'_>) -> bool
         }
         false
     })
+}
+
+#[cfg(test)]
+mod plain_event_key_tests {
+    use super::super::super::helpers::{camelize, capitalize_first};
+    use super::plain_event_key;
+
+    #[test]
+    fn plain_names_match_the_general_rewrite() {
+        for name in ["click", "keyup", "event-00", "update-value", "a-b-c", "x1"] {
+            let mut expected = vize_l0::String::from("on");
+            expected.push_str(&capitalize_first(&camelize(name)));
+            assert_eq!(plain_event_key(name).as_deref(), Some(expected.as_str()));
+        }
+        for name in [
+            "",
+            "Click",
+            "fooBar",
+            "a--b",
+            "a-",
+            "-a",
+            "vue:mounted",
+            "a_b",
+            "update:x",
+        ] {
+            assert_eq!(plain_event_key(name), None, "{name}");
+        }
+    }
 }
