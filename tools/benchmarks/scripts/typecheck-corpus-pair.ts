@@ -60,6 +60,8 @@ import {
 import { batchVsMapper, renderBatchDiff } from "./typecheck-corpus-pair-batch.ts";
 import {
   assertProbeDiagnosticIdentity,
+  dispatchAllowsOutputChange,
+  recordDiagnosticChanges,
   checkerBusyMs,
   checkMsByFile,
   persistProjection,
@@ -158,6 +160,9 @@ function main(): void {
       // Comma-separated corpus ids; all four by default.
       corpora: { type: "string", default: "" },
       floors: { type: "boolean", default: false },
+      // Measure past a deliberate message change; the changed lanes are listed
+      // in diagnostic-changes.json and the full lists stay in diagnostics/.
+      "allow-output-change": { type: "boolean", default: false },
       work: { type: "string" },
       out: { type: "string" },
     },
@@ -244,7 +249,9 @@ function main(): void {
       `${key}: probe ${probe.files} SFCs, ${probe.bytes} bytes, ${run.diagnostics.length} diagnostics`,
     );
   }
-  assertProbeDiagnosticIdentity(probes, corpora, PAIR_HOSTS);
+  if (values["allow-output-change"] || dispatchAllowsOutputChange()) {
+    recordDiagnosticChanges(probes, out);
+  } else assertProbeDiagnosticIdentity(probes, corpora, PAIR_HOSTS);
 
   const projections = corpora.map((corpus) => {
     const side = (variant: Variant) => {

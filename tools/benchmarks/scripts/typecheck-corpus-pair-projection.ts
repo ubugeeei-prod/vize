@@ -279,3 +279,30 @@ export function persistProjection(out: string, reports: ProjectionReport[]): voi
   );
   assertProjectionBudget(reports);
 }
+
+/**
+ * The workflow's `allow_output_change` input, read from the dispatch payload:
+ * the corpus job passes its inputs through the event rather than the command.
+ */
+export function dispatchAllowsOutputChange(): boolean {
+  const event = process.env.GITHUB_EVENT_PATH;
+  if (!event) return false;
+  const value = JSON.parse(readFileSync(event, "utf8")).inputs?.allow_output_change;
+  return value === true || value === "true";
+}
+
+/** List the lanes whose diagnostics changed instead of failing on them. */
+export function recordDiagnosticChanges(
+  probes: ReadonlyMap<string, { fingerprint: string }>,
+  out: string,
+): void {
+  const changed = [...probes.keys()]
+    .filter((key) => key.endsWith("-vize-head"))
+    .filter(
+      (key) =>
+        probes.get(key)?.fingerprint !== probes.get(key.replace(/-head$/u, "-base"))?.fingerprint,
+    )
+    .map((key) => key.replace(/-vize-head$/u, ""));
+  writeFileSync(join(out, "diagnostic-changes.json"), `${JSON.stringify(changed, null, 1)}\n`);
+  console.log(`allowed diagnostic changes: ${changed.join(", ") || "none"}`);
+}
