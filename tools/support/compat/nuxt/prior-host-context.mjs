@@ -63,3 +63,29 @@ export function preparePriorNuxtHostContext(root, source, artifacts) {
   fs.writeFileSync(target, adapted);
   assert.deepEqual(fs.readFileSync(target), adapted);
 }
+
+/** Build the Vite source archived at the same literal predecessor as Nuxt. */
+export function buildPriorVite(root, priorRoot, source, artifacts, run) {
+  assert.equal(source, priorNuxtSource);
+  const directory = path.join(priorRoot, "npm/builder/vite");
+  assert.equal(
+    fs.realpathSync(directory),
+    path.join(fs.realpathSync(priorRoot), "npm/builder/vite"),
+  );
+  const manifest = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
+  assert.equal(manifest.name, "@vizejs/vite-plugin");
+  assert.equal(manifest.version, "0.432.0");
+  const modules = path.join(directory, "node_modules");
+  assert.equal(
+    fs.existsSync(modules),
+    false,
+    "a historical build cannot borrow a prior installation",
+  );
+  fs.symlinkSync(path.join(root, "npm/builder/vite/node_modules"), modules, "dir");
+  try {
+    run("vp", ["pack"], directory, process.env, path.join(artifacts, "prior-vite-pack.log"));
+  } finally {
+    fs.unlinkSync(modules);
+  }
+  return directory;
+}

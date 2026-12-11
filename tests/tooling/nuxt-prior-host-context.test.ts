@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import {
   adaptPriorNuxtHostContext,
+  buildPriorVite,
   preparePriorNuxtHostContext,
   priorNuxtConstructor,
   priorNuxtSource,
@@ -102,6 +103,40 @@ void test("linked, executable and directory source substitutions are refused wit
   }
 });
 
+void test("a failed historical Vite build removes only its borrowed dependency link", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-prior-vite-build-"));
+  const current = path.join(directory, "current");
+  const prior = path.join(directory, "prior");
+  const packageDirectory = path.join(prior, "npm/builder/vite");
+  const modules = path.join(packageDirectory, "node_modules");
+  const manifest = '{"name":"@vizejs/vite-plugin","version":"0.432.0"}\n';
+  try {
+    fs.mkdirSync(path.join(current, "npm/builder/vite/node_modules"), { recursive: true });
+    fs.mkdirSync(packageDirectory, { recursive: true });
+    fs.writeFileSync(path.join(packageDirectory, "package.json"), manifest);
+    let calls = 0;
+    const failed = (command: string, args: string[], cwd: string) => {
+      calls++;
+      assert.equal(command, "vp");
+      assert.deepEqual(args, ["pack"]);
+      assert.equal(cwd, packageDirectory);
+      assert(fs.lstatSync(modules).isSymbolicLink());
+      throw new Error("controlled build failure; no runtime acceptance credit");
+    };
+    assert.throws(() => buildPriorVite(current, prior, priorNuxtSource, directory, failed));
+    assert.equal(calls, 1);
+    assert.equal(fs.existsSync(modules), false);
+    assert.equal(fs.readFileSync(path.join(packageDirectory, "package.json"), "utf8"), manifest);
+    fs.mkdirSync(modules);
+    fs.writeFileSync(path.join(modules, "owned.txt"), "retained");
+    assert.throws(() => buildPriorVite(current, prior, priorNuxtSource, directory, failed));
+    assert.equal(calls, 1);
+    assert.equal(fs.readFileSync(path.join(modules, "owned.txt"), "utf8"), "retained");
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 void test("the original driver, prefetch algorithm and complete failed prior log remain literal", () => {
   const prior = fs.readFileSync(path.join(fixture, "original-driver.mjs.fixture"));
   assert.equal(prior.length, 9227);
@@ -117,23 +152,30 @@ void test("the original driver, prefetch algorithm and complete failed prior log
     .toString()
     .replace(importAnchor, importAnchor + imported)
     .replace(callAnchor, callAnchor + call);
-  // The original historical Nuxt algorithm now pairs with the already locked
-  // public Vite plugin. Current Vite can independently repair its old manifest.
-  const historicalVite = [
+  // The predecessor retains both original algorithms and their source closure.
+  const sourceClosure = [
     [
-      '  ["@vizejs/nuxt", "0.429.0"],\n',
-      '  ["@vizejs/nuxt", "0.429.0"],\n  ["@vizejs/vite-plugin", "0.429.0"],\n',
+      'import { preparePriorNuxtHostContext } from "./prior-host-context.mjs";\n',
+      'import { buildPriorVite, preparePriorNuxtHostContext } from "./prior-host-context.mjs";\n',
+    ],
+    [
+      '["archive", "--format=tar", `--output=${priorArchive}`, prior, "npm/framework/nuxt"],',
+      '[\n    "archive",\n    "--format=tar",\n    `--output=${priorArchive}`,\n    prior,\n    "npm/framework/nuxt",\n    "npm/builder/vite",\n    "npm/builder/shared",\n    "npm/cli/src/types",\n  ],',
+    ],
+    [
+      "const versions = {};\n",
+      "const priorVitePackage = buildPriorVite(root, priorRoot, prior, artifacts, run);\n\nconst versions = {};\n",
     ],
     [
       '      ["vite-plugin", candidateVite],\n',
-      '      [\n        "vite-plugin",\n        arm === "prior" ? path.join(dependencies, "@vizejs/vite-plugin/dist") : candidateVite,\n      ],\n',
+      '      ["vite-plugin", arm === "prior" ? path.join(priorVitePackage, "dist") : candidateVite],\n',
     ],
     [
       '      dist: packageHashes(path.join(priorPackage, "dist")),\n',
-      '      dist: packageHashes(path.join(priorPackage, "dist")),\n      vite: {\n        version: versions["@vizejs/vite-plugin"],\n        dist: packageHashes(path.join(dependencies, "@vizejs/vite-plugin/dist")),\n      },\n',
+      '      dist: packageHashes(path.join(priorPackage, "dist")),\n      viteTree: git("rev-parse", `${prior}:npm/builder/vite`),\n      viteDist: packageHashes(path.join(priorVitePackage, "dist")),\n',
     ],
   ];
-  for (const [before, after] of historicalVite) {
+  for (const [before, after] of sourceClosure) {
     assert.equal(expected.split(before).length, 2);
     expected = expected.replace(before, after);
   }
