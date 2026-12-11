@@ -111,8 +111,8 @@ name = "transform"
 path = "benches/transform.rs"
 harness = false
 
-[dependencies.ahash]
-version = "0.8.7"
+[dependencies.rustc-hash]
+version = "2.1.3"
 
 [dependencies.bitflags]
 version = "2.2.1"
