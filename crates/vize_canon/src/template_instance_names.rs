@@ -8,8 +8,10 @@
 //!
 //! A Vue 3 template without an Options API default export reads the names it
 //! cannot bind off the generated `$TemplateInstance` (the public instance
-//! with its `ComponentCustomProperties`); the missing-property diagnostic that
-//! names that generated type gets the same instance wording.
+//! with its `ComponentCustomProperties`), and a strict template off the
+//! generated `$StrictTemplateContext` (the instance's `$`-globals only); the
+//! missing-property diagnostic that names either generated type gets the same
+//! instance wording.
 
 use std::ops::Range;
 use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
@@ -20,6 +22,8 @@ const MISSING_PROPERTY: &str = "Property '";
 const DOES_NOT_EXIST_ON_TYPE: &str = "' does not exist on type '";
 /// The generated type a template reads its unknown names off.
 pub const TEMPLATE_INSTANCE_TYPE: &str = "$TemplateInstance";
+/// The generated type a strict template reads its unknown names off.
+const STRICT_TEMPLATE_CONTEXT_TYPE: &str = "$StrictTemplateContext";
 
 /// Whether TypeScript reports `code` for a lexical lookup that failed.
 pub const fn is_lexical_lookup_failure(code: u32) -> bool {
@@ -50,7 +54,8 @@ pub fn instance_diagnostic(code: u32, message: &str) -> Option<(u32, String)> {
     let rest = message.strip_prefix(MISSING_PROPERTY)?;
     let (name, rest) = rest.split_once(DOES_NOT_EXIST_ON_TYPE)?;
     let rest = rest
-        .strip_prefix(TEMPLATE_INSTANCE_TYPE)?
+        .strip_prefix(TEMPLATE_INSTANCE_TYPE)
+        .or_else(|| rest.strip_prefix(STRICT_TEMPLATE_CONTEXT_TYPE))?
         .strip_prefix('\'')?;
     match code {
         2339 if rest == "." => Some((2339, missing_instance_property(name))),
@@ -146,6 +151,27 @@ mod tests {
             Some((
                 2551,
                 "Property 'isSp' does not exist on the component instance. Did you mean 'isSP'?"
+                    .into()
+            ))
+        );
+        assert_eq!(
+            instance_diagnostic(
+                2339,
+                "Property 'missingBody' does not exist on type '$StrictTemplateContext'."
+            ),
+            Some((
+                2339,
+                "Property 'missingBody' does not exist on the component instance.".into()
+            ))
+        );
+        assert_eq!(
+            instance_diagnostic(
+                2551,
+                "Property 'greeet' does not exist on type '$StrictTemplateContext'. Did you mean 'greet'?"
+            ),
+            Some((
+                2551,
+                "Property 'greeet' does not exist on the component instance. Did you mean 'greet'?"
                     .into()
             ))
         );
