@@ -1756,6 +1756,7 @@ dependencies = [
  "oxc_span",
  "oxc_str",
  "oxc_syntax",
+ "psm",
  "rustc-hash",
  "seq-macro",
  "stacker",

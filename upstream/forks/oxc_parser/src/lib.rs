@@ -81,6 +81,7 @@ mod modifiers;
 mod module_record;
 mod observation;
 mod speculation;
+mod stack;
 mod state;
 
 mod js;
@@ -694,6 +695,10 @@ struct ParserImpl<'a, C: ParserConfig> {
 
     /// Grammar of host-embedded markup regions, if any (see [`markup`]).
     markup: Option<&'a dyn MarkupGrammar<'a>>,
+
+    /// Lowest stack address at which a guarded production runs in place
+    /// (see [`stack`]).
+    stack_floor: usize,
 }
 
 impl<'a, C: ParserConfig> ParserImpl<'a, C> {
@@ -727,6 +732,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             module_record_builder: ModuleRecordBuilder::new(allocator, source_type),
             is_ts: source_type.is_typescript(),
             markup: None,
+            stack_floor: stack::entry_floor(),
         }
     }
 
@@ -771,7 +777,8 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             is_flow_language = true;
             errors.push(error.into_diagnostic());
         }
-        let (module_record, mut module_record_errors) = self.module_record_builder.build();
+        let mut module_record_errors = self.module_record_builder.finish();
+        let module_record = self.module_record_builder.module_record;
         if errors.len() != 1 {
             errors
                 .reserve(self.lexer.errors.len() + self.errors.len() + module_record_errors.len());
@@ -830,6 +837,10 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             return Err(error.into_diagnostic().into());
         }
         self.check_unfinished_errors();
+        // Most expressions parse cleanly: skip building an empty diagnostic list.
+        if self.lexer.errors.is_empty() && self.errors.is_empty() {
+            return Ok(expr);
+        }
         let errors = self
             .lexer
             .errors
