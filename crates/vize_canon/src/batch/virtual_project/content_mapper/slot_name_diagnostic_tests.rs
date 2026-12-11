@@ -36,7 +36,9 @@ fn static_slot_name_check_has_a_diagnostic_only_owner_at_its_argument() {
     );
     let lookup = result
         .text
-        .find("__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"nope\"])")
+        .find(
+            "__vizeSlotOutlet((undefined as unknown as Slots & Record<string, unknown>)[\"nope\"])",
+        )
         .expect("original slot navigation");
     let lookup_name = lookup + result.text.get(lookup..).unwrap().find("nope").unwrap();
     let navigation: Vec<_> = result

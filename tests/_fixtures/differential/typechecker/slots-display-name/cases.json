@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "file": "src/App.vue",
+      "line": 9,
+      "column": 16,
+      "code": 2339,
+      "message": "Property 'footer' does not exist on type 'Partial<Slots>'."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 13,
+      "column": 16,
+      "code": 2339,
+      "message": "Property 'footer' does not exist on type 'Partial<PanelSlots>'."
+    }
+  ]
+}

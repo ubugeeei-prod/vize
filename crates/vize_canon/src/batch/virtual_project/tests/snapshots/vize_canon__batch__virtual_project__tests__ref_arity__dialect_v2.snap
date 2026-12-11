@@ -135,8 +135,8 @@ const count = ref(0)
 __setup();
 
 export type Emits = {};
-type $Slots = {};
-export type { $Slots as Slots };
+type Slots = {};
+export type { Slots as Slots };
 
 // ========== Default Export ==========
 type $Vue2ComponentInstance = {
@@ -168,7 +168,7 @@ type AppInstance = {
   $props: $ComponentProps<Props>;
   readonly __vizeRawProps?: Props;
   $emit: __EmitFn<Emits>;
-  $slots: $Slots;
+  $slots: Slots;
 } & $Vue2ComponentInstance;
 type $Vue2ComponentConstructorStatics = {
   extend: (...args: any[]) => any;

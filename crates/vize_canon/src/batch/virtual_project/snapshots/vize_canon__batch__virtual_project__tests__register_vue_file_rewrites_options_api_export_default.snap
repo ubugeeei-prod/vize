@@ -67,21 +67,21 @@ type $AuthoredComponent = Awaited<ReturnType<typeof __setup>>["__default__"];
 type $AuthoredInstance = $AuthoredComponent extends abstract new (...args: any[]) => infer __I ? __I : {};
 
 export type Emits = {};
-type $Slots = {};
-export type { $Slots as Slots };
+type Slots = {};
+export type { Slots as Slots };
 
 // ========== Default Export ==========
 type OptionsApiInstance = Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
-  $slots: $PublicSlots<$Slots>;
+  $slots: $PublicSlots<Slots>;
 } & Readonly<Props> & $ComponentPublicBase;
 type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<Props, {}, $a>, ...args: any[]) => NoInfer<($IsAny<$a> extends true ? true : $IsUnknown<$a> extends true ? $UsePublicInstance<$j> : false) extends true ? OptionsApiInstance : NoInfer<$ComponentInstanceFor<OptionsApiInstance, {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
-  $slots: $PublicSlots<$Slots>;
+  $slots: $PublicSlots<Slots>;
 }, Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & Readonly<Props> & $ComponentPublicBase, Props, {}, $a, $j, $s>>>;
 type OptionsApiComponent = $AuthoredComponent extends infer A extends object ? { readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions: true; readonly __vizeRawProps?: Props; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<$NativeElement<"div">>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Partial<$NativeElement<"div">>, Props, {}>; } & A & $Ctor & {
   [key: string]: any;

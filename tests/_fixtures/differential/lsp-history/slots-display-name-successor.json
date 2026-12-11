@@ -1,0 +1,54 @@
+{
+  "schema": "vize.lsp.slots-display-name-successor.v1",
+  "credit": {
+    "wholeProductNative": false,
+    "parity": false
+  },
+  "cases": [
+    {
+      "id": "lsp/fix-history/tc-component-slot-name-reference-4606-undeclared-slot-name",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Property 'footer' does not exist on type 'Partial<$Slots>'.",
+          "after": "Property 'footer' does not exist on type 'Partial<Slots>'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-public-instance-contract-alignment-6027-public-instance-exact-emit-and-constraint-controls",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Type 'PublicInstance' does not satisfy the constraint 'ComponentPublicInstance'.\n  Type 'PublicInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\n    Types of property '$slots' are incompatible.\n      Type '$Slots' is not assignable to type 'Readonly<InternalSlots>'.\n        Property 'default' is incompatible with index signature.\n          Type '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\n            Type 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'.",
+          "after": "Type 'PublicInstance' does not satisfy the constraint 'ComponentPublicInstance'.\n  Type 'PublicInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\n    Types of property '$slots' are incompatible.\n      Type 'Slots' is not assignable to type 'Readonly<InternalSlots>'.\n        Property 'default' is incompatible with index signature.\n          Type '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\n            Type 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-public-instance-contract-alignment-6027-public-instance-satisfies-component-public-instanc",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Type 'PublicInstance' does not satisfy the constraint 'ComponentPublicInstance'.\n  Type 'PublicInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\n    Types of property '$slots' are incompatible.\n      Type '$Slots' is not assignable to type 'Readonly<InternalSlots>'.\n        Property 'default' is incompatible with index signature.\n          Type '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\n            Type 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'.",
+          "after": "Type 'PublicInstance' does not satisfy the constraint 'ComponentPublicInstance'.\n  Type 'PublicInstance' is not assignable to type '{ $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; }'.\n    Types of property '$slots' are incompatible.\n      Type 'Slots' is not assignable to type 'Readonly<InternalSlots>'.\n        Property 'default' is incompatible with index signature.\n          Type '(props: { value: string; }) => unknown' is not assignable to type 'Slot<any>'.\n            Type 'unknown' is not assignable to type 'VNode<RendererNode, RendererElement, { [key: string]: any; }>[]'."
+        }
+      ]
+    }
+  ]
+}

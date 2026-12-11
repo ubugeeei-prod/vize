@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import type { Slots } from 'vue'
+
+defineSlots<{ header(): unknown }>()
+const fallback: Slots = {}
+</script>
+
+<template><slot name="header" />{{ Object.keys(fallback).length }}</template>

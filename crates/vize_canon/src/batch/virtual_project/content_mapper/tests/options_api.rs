@@ -91,7 +91,7 @@ export default defineComponent({
         result
             .text
             .matches(
-                "type $Slots = {\n  /** Row slot. */\n  item?: (props: { row: number }) => any;\n};"
+                "type Slots = {\n  /** Row slot. */\n  item?: (props: { row: number }) => any;\n};"
             )
             .count(),
         1,
