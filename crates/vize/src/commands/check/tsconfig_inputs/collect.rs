@@ -269,16 +269,17 @@ pub(super) fn skip_implicit_package_directory(path: &Path, includes: &[GlobSpec]
         })
 }
 
+/// Walk the project root and every include root outside it.
+/// `normalized_project_root` is spelled by `normalize_input_path`.
 pub(super) fn collect_supported_files_for_include_roots(
-    project_root: &Path,
+    normalized_project_root: &Path,
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
 ) -> (Vec<PathBuf>, bool) {
-    let normalized_project_root = normalize_input_path(project_root);
-    let mut roots = vec![normalized_project_root.clone()];
+    let mut roots = vec![normalized_project_root.to_path_buf()];
     let mut seen_roots = FxHashSet::default();
-    seen_roots.insert(normalized_project_root.clone());
+    seen_roots.insert(normalized_project_root.to_path_buf());
 
     for include in includes {
         let Some(walk_base) = include.walk_base() else {
@@ -286,7 +287,7 @@ pub(super) fn collect_supported_files_for_include_roots(
         };
         let root = normalize_input_path(walk_base);
         if root.is_dir()
-            && !root.starts_with(&normalized_project_root)
+            && !root.starts_with(normalized_project_root)
             && seen_roots.insert(root.clone())
         {
             roots.push(root);

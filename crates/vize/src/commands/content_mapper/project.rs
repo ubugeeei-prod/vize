@@ -20,7 +20,8 @@ use vize_l0::{FxHashMap, String as CompactString, cstr};
 
 use super::mode::ProjectionMode;
 use crate::commands::check::tsconfig_inputs::{
-    TsconfigInputCache, collect_content_mapper_ambient_declarations, imports_alias_vue_template_ref,
+    ProgramInputWalk, TsconfigInputCache, collect_content_mapper_ambient_declarations,
+    imports_alias_vue_template_ref,
 };
 
 /// Mapper diagnostic code for an options value that is not an object.
@@ -158,16 +159,23 @@ pub(super) struct OpenProjectResult {
 /// The configuration, input, ambient-declaration, alias and helper readers
 /// each walk the same tsconfig chain and package directories. One read scope
 /// lets them share every file read and realpath of this request.
+///
+/// `include_walk` is the project's input listing when a prefetch lists it
+/// too; the ambient declarations then read that one walk.
 pub(super) fn resolve_open_project(
     params: &OpenProjectParams,
     explicit_mode: Option<ProjectionMode>,
+    include_walk: Option<&ProgramInputWalk>,
 ) -> Result<(ProjectSettings, OpenProjectResult), CorsaError> {
-    crate::commands::read_scope::read_scope(|| resolve_in_scope(params, explicit_mode))
+    crate::commands::read_scope::read_scope(|| {
+        resolve_in_scope(params, explicit_mode, include_walk)
+    })
 }
 
 fn resolve_in_scope(
     params: &OpenProjectParams,
     explicit_mode: Option<ProjectionMode>,
+    include_walk: Option<&ProgramInputWalk>,
 ) -> Result<(ProjectSettings, OpenProjectResult), CorsaError> {
     let empty_compiler_options = serde_json::Map::new();
     let (mut configuration, _) = ContentMapperProjectConfiguration::load_with_compiler_options(
@@ -190,8 +198,12 @@ fn resolve_in_scope(
         let config = Path::new(params.config_file_name.as_str());
         let project_root = config.parent().unwrap_or(Path::new("."));
         let mut input_cache = TsconfigInputCache::default();
-        let ambient =
-            collect_content_mapper_ambient_declarations(project_root, config, &mut input_cache);
+        let ambient = collect_content_mapper_ambient_declarations(
+            project_root,
+            config,
+            include_walk,
+            &mut input_cache,
+        );
         ambient_declarations = ambient.files;
         ambient.declares_vue_template_ref
     };

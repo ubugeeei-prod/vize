@@ -8,6 +8,7 @@ use super::super::collect::explicit_hidden_include_roots;
 use super::super::glob::normalize_input_path;
 use super::super::loader::TsconfigInputCache;
 use super::super::matching::{is_nuxt_import_manifest_path, matches_tsconfig_patterns};
+use super::super::shared_walk::ProgramInputWalk;
 use super::super::spec::{InputSelection, ProgramInputOptions};
 use super::super::type_references::DeclarationContents;
 use super::super::{collect_default_check_files_for_tsconfig, tsconfig_selects_any_input};
@@ -38,9 +39,12 @@ pub(crate) struct ContentMapperAmbientDeclarations {
 /// host fingerprints every transform with the identity it decides, so it cannot
 /// be deferred. Ordinary source modules are rejected by their directory-entry
 /// name: they are never matched against patterns, stat'd, or opened (#13092).
+/// The one exception is `include_walk`: when another reader lists the root
+/// program's inputs anyway, its include roots are walked once for both.
 pub(crate) fn collect_content_mapper_ambient_declarations(
     project_root: &Path,
     tsconfig_path: &Path,
+    include_walk: Option<&ProgramInputWalk>,
     cache: &mut TsconfigInputCache,
 ) -> ContentMapperAmbientDeclarations {
     let project_root = normalize_input_path(project_root);
@@ -61,24 +65,24 @@ pub(crate) fn collect_content_mapper_ambient_declarations(
     // walk also notes whether it passes an ordinary input, which settles the
     // solution-style question without walking again; any other root keeps
     // rejecting ordinary inputs by name.
-    let selection = if cache
-        .load(&root)
-        .is_some_and(|spec| spec.declares_references)
-    {
+    let declares_references = cache.load(&root).map(|spec| spec.declares_references);
+    let selection = if declares_references == Some(true) {
         InputSelection::DeclarationsNotingAny
     } else {
         InputSelection::Declarations
     };
-    let root_selects_input = owned.collect(&root, selection, cache);
+    let root_selects_input = owned.collect(&root, selection, include_walk, cache);
     // The root keeps `tsc -p` semantics when it selects any input of its
     // own; only a root without declarations needs to look for one, and only
-    // a solution-style root resolves its references at all.
+    // a solution-style root resolves its references at all. A root that
+    // declares none has nothing to expand, so it does not look.
     if owned.roots.is_empty()
         && !root_selects_input
-        && !tsconfig_selects_any_input(&project_root, &root, true, cache)
+        && declares_references != Some(false)
+        && !tsconfig_selects_any_input(&project_root, &root, true, include_walk, cache)
     {
         for project in cache.project_paths(tsconfig_path).iter().skip(1) {
-            owned.collect(project, InputSelection::Declarations, cache);
+            owned.collect(project, InputSelection::Declarations, None, cache);
         }
     }
     // Each declaration is read once: the type packages' graph walks keep what
@@ -124,6 +128,7 @@ impl OwnedDeclarations<'_> {
         &mut self,
         project: &Path,
         selection: InputSelection,
+        include_walk: Option<&ProgramInputWalk>,
         cache: &mut TsconfigInputCache,
     ) -> bool {
         let selects_input = collect_default_check_files_for_tsconfig(
@@ -133,6 +138,7 @@ impl OwnedDeclarations<'_> {
                 include_hidden_tsconfig_roots: true,
                 include_jsx: false,
                 selection,
+                include_walk,
             },
             cache,
             self.roots,

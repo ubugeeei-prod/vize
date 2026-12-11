@@ -62,6 +62,7 @@ fn content_mapper_ambient_collection_opens_only_declaration_inputs() {
     let files = collect_content_mapper_ambient_declarations(
         &project_root,
         &project_root.join("tsconfig.json"),
+        None,
         &mut TsconfigInputCache::default(),
     )
     .files;

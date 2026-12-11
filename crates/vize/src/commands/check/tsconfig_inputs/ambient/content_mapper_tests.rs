@@ -5,7 +5,7 @@ use std::path::Path;
 use super::collect_content_mapper_ambient_declarations;
 use crate::commands::check::tsconfig_inputs::type_references::DeclarationContents;
 use crate::commands::check::tsconfig_inputs::{
-    TsconfigInputCache, declares_vue_template_ref_global,
+    ProgramInputWalk, TsconfigInputCache, collect_program_inputs, declares_vue_template_ref_global,
 };
 
 const VUE_TEMPLATE_REF: &str = "export {}\ndeclare global {\n  const useTemplateRef: typeof import(\"vue\").useTemplateRef\n}\n";
@@ -18,11 +18,32 @@ fn write(root: &Path, relative: &str, content: &str) {
 
 fn collect(root: &Path, tsconfig: &str) -> Vec<std::path::PathBuf> {
     write(root, "tsconfig.json", tsconfig);
+    let config = root.join("tsconfig.json");
     let declarations = collect_content_mapper_ambient_declarations(
         root,
-        &root.join("tsconfig.json"),
+        &config,
+        None,
         &mut TsconfigInputCache::default(),
     );
+    // Reading a walk shared with the prefetch listing, whichever reader walks
+    // first, decides the same declarations.
+    for listed_first in [false, true] {
+        let include_walk = ProgramInputWalk::default();
+        if listed_first {
+            collect_program_inputs(&config, &include_walk);
+        }
+        let shared = collect_content_mapper_ambient_declarations(
+            root,
+            &config,
+            Some(&include_walk),
+            &mut TsconfigInputCache::default(),
+        );
+        assert_eq!(shared.files, declarations.files, "{tsconfig}");
+        assert_eq!(
+            shared.declares_vue_template_ref, declarations.declares_vue_template_ref,
+            "{tsconfig}"
+        );
+    }
     // The single read pass decides what re-reading the returned graph does.
     assert_eq!(
         declarations.declares_vue_template_ref,

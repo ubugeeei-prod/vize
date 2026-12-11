@@ -20,7 +20,7 @@ fn open(config: &Path) -> Value {
         "compilerOptions": { "strict": true },
     }))
     .unwrap();
-    let (_, result) = resolve_open_project(&params, None).unwrap();
+    let (_, result) = resolve_open_project(&params, None, None).unwrap();
     serde_json::to_value(result).unwrap()
 }
 

@@ -22,6 +22,7 @@ mod jsonc;
 mod loader;
 mod matching;
 mod ownership;
+mod shared_walk;
 mod spec;
 mod type_references;
 
@@ -57,6 +58,7 @@ pub(crate) use ownership::{
     TsconfigProgramInputs, partition_program_owned_sources, referenced_projects,
     resolve_tsconfig_for_files, resolve_tsconfig_program_inputs, retain_program_owned_sources,
 };
+pub(crate) use shared_walk::ProgramInputWalk;
 pub(crate) use spec::TsconfigDeclarationOptions;
 pub(crate) use type_references::{
     collect_tsconfig_type_packages, reference_type_packages, resolve_type_package_declaration_files,
@@ -92,8 +94,13 @@ pub(crate) fn collect_default_check_files(
 }
 
 /// The inputs one tsconfig program selects itself through `files`,
-/// `include` and `exclude`, as `tsc -p` would, without its references.
-pub(crate) fn collect_program_inputs(tsconfig_path: &Path) -> Vec<PathBuf> {
+/// `include` and `exclude`, as `tsc -p` would, without its references. The
+/// include roots are walked through `include_walk`, so the ambient
+/// declarations of the same program read the same walk.
+pub(crate) fn collect_program_inputs(
+    tsconfig_path: &Path,
+    include_walk: &ProgramInputWalk,
+) -> Vec<PathBuf> {
     let mut cache = TsconfigInputCache::default();
     let project_root = tsconfig_path.parent().unwrap_or(Path::new("."));
     let root = cache.project_root_path(tsconfig_path);
@@ -105,6 +112,7 @@ pub(crate) fn collect_program_inputs(tsconfig_path: &Path) -> Vec<PathBuf> {
             include_hidden_tsconfig_roots: false,
             include_jsx: false,
             selection: InputSelection::All,
+            include_walk: Some(include_walk),
         },
         &mut cache,
         &mut files,
@@ -177,6 +185,7 @@ fn collect_default_check_files_inner(
         include_hidden_tsconfig_roots,
         include_jsx,
         selection: InputSelection::All,
+        include_walk: None,
     };
 
     let mut files = Vec::new();
@@ -217,11 +226,13 @@ fn collect_default_check_files_inner(
 
 /// Whether a tsconfig program selects any input of its own, which keeps
 /// `tsc -p` from expanding its references (see
-/// [`collect_default_check_files_inner`]). The walk stops at the first input.
+/// [`collect_default_check_files_inner`]). The walk stops at the first input,
+/// or reads `include_walk` when another reader lists the same program.
 fn tsconfig_selects_any_input(
     project_root: &Path,
     tsconfig_path: &Path,
     include_hidden_tsconfig_roots: bool,
+    include_walk: Option<&ProgramInputWalk>,
     cache: &mut TsconfigInputCache,
 ) -> bool {
     let mut files = Vec::new();
@@ -232,6 +243,7 @@ fn tsconfig_selects_any_input(
             include_hidden_tsconfig_roots,
             include_jsx: false,
             selection: InputSelection::Any,
+            include_walk,
         },
         cache,
         &mut files,
@@ -245,7 +257,7 @@ fn tsconfig_selects_any_input(
 fn collect_default_check_files_for_tsconfig(
     project_root: &Path,
     tsconfig_path: &Path,
-    options: ProgramInputOptions,
+    options: ProgramInputOptions<'_>,
     cache: &mut TsconfigInputCache,
     files: &mut Vec<PathBuf>,
     seen: &mut FxHashSet<PathBuf>,
@@ -254,6 +266,7 @@ fn collect_default_check_files_for_tsconfig(
         include_hidden_tsconfig_roots,
         include_jsx,
         selection,
+        include_walk,
     } = options;
     let default_spec = TsconfigInputSpec::default();
     let spec = cache.load(tsconfig_path).unwrap_or(&default_spec);
@@ -316,18 +329,35 @@ fn collect_default_check_files_for_tsconfig(
     let excludes: &[GlobSpec] = &excludes;
 
     if !includes.is_empty() {
-        let (collected, passed_input) = collect_supported_files_for_include_roots(
-            project_root,
-            includes,
-            excludes,
-            FileCollectionOptions {
-                respect_ignore_files: false,
-                include_hidden: false,
-                include_js,
-                include_jsx,
+        let normalized_project_root = normalize_input_path(project_root);
+        let walk = |selection| {
+            collect_supported_files_for_include_roots(
+                &normalized_project_root,
+                includes,
+                excludes,
+                FileCollectionOptions {
+                    respect_ignore_files: false,
+                    include_hidden: false,
+                    include_js,
+                    include_jsx,
+                    selection,
+                },
+            )
+        };
+        let (collected, passed_input) = match include_walk {
+            Some(include_walk) => include_walk.select(
+                shared_walk::WalkKey {
+                    project_root: normalized_project_root.clone(),
+                    tsconfig: tsconfig_path.to_path_buf(),
+                    include_js,
+                    include_jsx,
+                },
                 selection,
-            },
-        );
+                || walk(InputSelection::All).0,
+                || walk(selection),
+            ),
+            None => walk(selection),
+        };
         noted |= passed_input;
         for path in collected {
             if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {

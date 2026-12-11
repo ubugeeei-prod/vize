@@ -375,17 +375,19 @@ fn open_project(
     };
     let handle = params.project_handle.as_str();
     let check = params.projection_mode(projects.mode()) == ProjectionMode::Check;
-    let token = prefetch::open(
+    let opened = prefetch::open(
         pool,
         handle,
         &params.config_file_name,
         check,
         code_selectors,
     );
-    match resolve_open_project(&params, projects.mode()) {
+    let include_walk = opened.as_ref().map(|opened| &*opened.include_walk);
+    match resolve_open_project(&params, projects.mode(), include_walk) {
         Ok((settings, result)) => {
-            let prefetch = token
-                .map(|token| prefetch::configure(pool, handle, token, &settings, code_selectors));
+            let prefetch = opened.map(|opened| {
+                prefetch::configure(pool, handle, opened.token, &settings, code_selectors)
+            });
             projects.open(params.project_handle, settings);
             Ok((encode_result(&id, result)?, prefetch))
         }
