@@ -45,7 +45,33 @@ const replaceIdentifier = (source: string, name: string, next: string) =>
     () => next,
   );
 
+/** The never-printed constructor spellings, short because every projection repeats them. */
+const CONSTRUCTOR = ["$Ctor", "$ComponentConstructor"] as const;
+const CONSTRUCTOR_PARAMETERS = [
+  ["$a", "$AuthoredProps"],
+  ["$j", "$JsxProps"],
+  ["$s", "$JsxSource"],
+] as const;
+
+/** Restore the long constructor alias and parameter spellings. */
+function beforeShortConstructorNames(source: string): string {
+  if (!new RegExp(`(?<![\\w$])\\${CONSTRUCTOR[0]}(?![\\w$])`, "u").test(source)) return source;
+  assert.ok(!source.includes(`type ${CONSTRUCTOR[1]} = `));
+  const parsed = ts.createSourceFile("projection.ts", source, ts.ScriptTarget.Latest, true);
+  const alias = parsed.statements.find(
+    (statement): statement is ts.TypeAliasDeclaration =>
+      ts.isTypeAliasDeclaration(statement) && statement.name.text === CONSTRUCTOR[0],
+  );
+  assert.ok(alias, "the short constructor alias is declared");
+  const start = alias.getStart(parsed);
+  let body = source.slice(start, alias.end);
+  for (const [short, long] of CONSTRUCTOR_PARAMETERS) body = replaceIdentifier(body, short, long);
+  source = source.slice(0, start) + body + source.slice(alias.end);
+  return replaceIdentifier(source, CONSTRUCTOR[0], CONSTRUCTOR[1]);
+}
+
 export function beforeComponentDisplayNames(source: string): string {
+  source = beforeShortConstructorNames(source);
   const instance = /\$ComponentInstanceFor<([A-Za-z]\w*Instance_*), /u.exec(source)?.[1];
   if (instance !== undefined) {
     assert.ok(!source.includes(`type ${INSTANCE} = `));

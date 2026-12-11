@@ -139,7 +139,7 @@ void emit;
             "missing {expected}:\n{virtual_ts}"
         );
     }
-    assert!(!virtual_ts.contains("type $ComponentConstructor"));
+    assert!(!virtual_ts.contains("type $Ctor "));
 }
 
 #[test]

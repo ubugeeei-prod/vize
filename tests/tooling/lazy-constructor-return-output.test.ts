@@ -13,6 +13,7 @@ import {
   restoreRecordedLazyConstructorOutput,
 } from "./support/lazy-constructor-return-snapshot.ts";
 import { readBeforeComponentDisplayNamesBytes } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
+import { beforeComponentDisplayNames } from "../_helpers/component-display-names-transition.ts";
 import { readContentMapperBaselinePredecessor } from "./support/content-mapper-lazy-return-baselines.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -86,7 +87,9 @@ test("a missing or extra wrapper cannot claim a recorded complete output", () =>
   );
   assert.ok(file);
   const current = read(file.path);
-  const missing = Buffer.from(beforeLazyConstructorReturn(current.toString()));
+  const missing = Buffer.from(
+    beforeLazyConstructorReturn(beforeComponentDisplayNames(current.toString())),
+  );
   assert.notDeepEqual(missing, current);
   assert.throws(() => restoreRecordedLazyConstructorOutput(file.path, missing));
   assert.throws(() =>

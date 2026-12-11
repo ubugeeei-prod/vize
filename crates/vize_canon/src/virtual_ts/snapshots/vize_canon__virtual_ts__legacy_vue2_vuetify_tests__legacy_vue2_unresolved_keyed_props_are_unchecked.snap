@@ -194,7 +194,7 @@ type $ComponentInstance = {
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
 } & $ComponentPublicBase;
-type $ComponentConstructor = new <$AuthoredProps = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => $UsePublicInstance<$AuthoredProps> extends true ? $ComponentInstance : $ReplaceComponentProps<$ComponentInstance, $AuthoredKeyWitness<$AuthoredProps> & $ComponentInputProps<Props, {}> & $ComponentInputGuard<Props, {}, $AuthoredProps>>;
+type $Ctor = new <$a = unknown>(props?: $a & $ComponentInput<Props, {}, $a>, ...args: any[]) => $UsePublicInstance<$a> extends true ? $ComponentInstance : $ReplaceComponentProps<$ComponentInstance, $AuthoredKeyWitness<$a> & $ComponentInputProps<Props, {}> & $ComponentInputGuard<Props, {}, $a>>;
 type $VueComponentOptions = {
   [key: string]: any;
   name?: string;
@@ -220,7 +220,7 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Record<string, unknown>, Props, {}>; } & $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Record<string, unknown>, Props, {}>; } & $Ctor & $VueComponentOptions;
 export default __vize_component__;
 
 === legacy ===
@@ -411,7 +411,7 @@ type $Vue2ComponentConstructorStatics = {
   config: any;
   version: string;
 };
-type $ComponentConstructor = {
+type $Ctor = {
   new (...args: any[]): any;
   new (...args: any[]): $ComponentInstance;
 } & $Vue2ComponentConstructorStatics;
@@ -440,5 +440,5 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: $Ctor & $VueComponentOptions;
 export default __vize_component__;

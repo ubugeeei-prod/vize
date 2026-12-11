@@ -247,12 +247,12 @@ type $ComponentInstance = {
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
 } & Readonly<Props> & $ComponentPublicBase;
-type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => NoInfer<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
+type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<Props, {}, $a>, ...args: any[]) => NoInfer<($IsAny<$a> extends true ? true : $IsUnknown<$a> extends true ? $UsePublicInstance<$j> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
-}, Readonly<Props> & $ComponentPublicBase, Props, {}, $AuthoredProps, $JsxProps, $JsxSource>>>;
+}, Readonly<Props> & $ComponentPublicBase, Props, {}, $a, $j, $s>>>;
 type $VueComponentOptions = {
   [key: string]: any;
   name?: string;
@@ -278,5 +278,5 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeFallthroughSource?: Record<string, unknown>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Record<string, unknown>, Props, {}>; } & $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeFallthroughSource?: Record<string, unknown>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Record<string, unknown>, Props, {}>; } & $Ctor & $VueComponentOptions;
 export default __vize_component__;

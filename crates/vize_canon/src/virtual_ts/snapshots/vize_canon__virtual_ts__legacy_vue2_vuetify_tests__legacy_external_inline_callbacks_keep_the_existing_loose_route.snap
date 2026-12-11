@@ -1,6 +1,5 @@
 ---
 source: crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs
-assertion_line: 284
 expression: legacy
 ---
 /// <reference lib="es2022" />
@@ -164,7 +163,7 @@ type $Vue2ComponentConstructorStatics = {
   config: any;
   version: string;
 };
-type $ComponentConstructor = {
+type $Ctor = {
   new (...args: any[]): any;
   new (...args: any[]): $ComponentInstance;
 } & $Vue2ComponentConstructorStatics;
@@ -193,5 +192,5 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: $Ctor & $VueComponentOptions;
 export default __vize_component__;

@@ -26,10 +26,8 @@ pub(in crate::ide::hover) fn present(
 
 pub(in crate::ide::hover) fn has_generated_return(code: &str) -> bool {
     code.lines().any(|line| {
-        line.starts_with("type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: ")
-            && line.contains(
-                ", ...args: any[]) => NoInfer<($IsAny<$AuthoredProps> extends true ? true : ",
-            )
+        line.starts_with("type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: ")
+            && line.contains(", ...args: any[]) => NoInfer<($IsAny<$a> extends true ? true : ")
     })
 }
 

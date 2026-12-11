@@ -183,7 +183,7 @@ pub(super) fn emit_component_constructors<'a>(
         ts.push_str(LEGACY_VUE2_COMPONENT_CONSTRUCTOR_STATICS);
         append!(
             *ts,
-            "type $ComponentConstructor = {{\n  new (...args: any[]): any;\n  new (...args: any[]): {instance};\n}} & $Vue2ComponentConstructorStatics;\n",
+            "type $Ctor = {{\n  new (...args: any[]): any;\n  new (...args: any[]): {instance};\n}} & $Vue2ComponentConstructorStatics;\n",
         );
     } else {
         let mut props_ref = aliases
@@ -208,13 +208,14 @@ pub(super) fn emit_component_constructors<'a>(
         // event map: eagerly resolving it once per component made `vize check`
         // ~6% slower on a 1000-file corpus, and every file that never
         // instantiates the component paid it for nothing. Call sites still
-        // resolve the exact same intersection once `$AuthoredProps` is
-        // inferred, so the authored contract is unchanged.
-        // Constructor arguments (templates, `new`) bind `$AuthoredProps` and
-        // leave undeclared attributes to the consumer's own excess-property
-        // check; TSX binds `$JsxProps` and stays exact (#11629), while
-        // `$JsxSource` receives the attribute type itself so that a union of
-        // spreads is checked member by member.
+        // resolve the exact same intersection once the authored props `$a`
+        // are inferred, so the authored contract is unchanged.
+        // Constructor arguments (templates, `new`) bind `$a` and leave
+        // undeclared attributes to the consumer's own excess-property check;
+        // TSX binds its props `$j` and stays exact (#11629), while `$s`
+        // receives the JSX attribute type itself so that a union of spreads is
+        // checked member by member. These names never print, so they are
+        // short: every projection spells them several times.
         // The public instance is chosen inline and the bound instance sits in
         // `NoInfer`: relations and `new` would otherwise infer both
         // parameters from the instance, instantiating every
@@ -232,7 +233,7 @@ pub(super) fn emit_component_constructors<'a>(
         let named_component_export = aliases.generation.component_name.is_some();
         let public_instance = if named_component_export {
             cstr!(
-                " & ({{ [key: string]: {instance} }} & {{ input: unknown }})[unknown extends $AuthoredProps ? unknown extends $JsxProps ? string : 'input' : 'input']"
+                " & ({{ [key: string]: {instance} }} & {{ input: unknown }})[unknown extends $a ? unknown extends $j ? string : 'input' : 'input']"
             )
         } else {
             String::default()
@@ -250,7 +251,7 @@ pub(super) fn emit_component_constructors<'a>(
         // inferring it expands unused recursive ComponentCustomProperties.
         append!(
             *ts,
-            "type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => {no_infer}<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? {instance} : {no_infer}<$ComponentInstanceFor<{instance}, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance}>;\n"
+            "type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<{props_ref}, {emit_props_ref}, $a>, ...args: any[]) => {no_infer}<($IsAny<$a> extends true ? true : $IsUnknown<$a> extends true ? $UsePublicInstance<$j> : false) extends true ? {instance} : {no_infer}<$ComponentInstanceFor<{instance}, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $a, $j, $s>>{public_instance}>;\n"
         );
     }
 
@@ -311,7 +312,7 @@ pub(super) fn emit_component_constructors<'a>(
         declaration: generic_decl,
         names: generic_names,
         slots_is_generic: aliases.slots_is_generic,
-        public_type: "$GenericComponentConstructor & $ComponentConstructor & $VueComponentOptions",
+        public_type: "$GenericComponentConstructor & $Ctor & $VueComponentOptions",
         props_type: setup_props_plan.component_props_type_ref(),
         ref_resolver_type: None,
     })

@@ -448,11 +448,11 @@
   "generated": {
     "valid": {
       "file": "lf.valid.component-display-names.virtual.ts.txt",
-      "sha256": "06d0e2d1a5bc532d4f677837bf180cf71f08295144e218881abe5375c8ab618d"
+      "sha256": "ae4124fb682f4538053fac2f3faf974fe3909d302aa582cfd88799ae8c25520e"
     },
     "invalid": {
       "file": "lf.invalid.component-display-names.virtual.ts.txt",
-      "sha256": "efb174b140daba0a26e11a74fe451eafa2db198609242ddc84f436ddf608dcfa"
+      "sha256": "a10671929107e8c21b3c06b930bcc07a41b3431d00ecf26221002e6dc349aca5"
     }
   }
 }

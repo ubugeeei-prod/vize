@@ -9,7 +9,7 @@ use sha2::{Digest, Sha256};
 use std::path::Path;
 
 const RECORD: &str = "tests/_fixtures/tooling/component-display-names-source.json";
-const RECORD_SHA256: &str = "fe9408971931e2aaedbde79b8522daf59bb3e7880af127550fe32ad5749e1832";
+const RECORD_SHA256: &str = "bd2571e4ddbc724a6cefed803281eec9a5967d10ee4fa5ca95454abb228d9229";
 
 fn hash(bytes: &[u8]) -> String {
     Sha256::digest(bytes)

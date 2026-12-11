@@ -13,8 +13,8 @@
         "sha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d"
       },
       "after": {
-        "bytes": 13952,
-        "sha256": "ea054b11042ee5fff5cd2e930254213d85d811b23cb715573fcc4d756a74e7d6"
+        "bytes": 13870,
+        "sha256": "e497667ad81bdd2cdb5e68ed7af7bf750e8c01e6be3197f15884ba35f97d0da3"
       },
       "hunks": [
         {
@@ -39,11 +39,15 @@
         },
         {
           "before": "        ts.push_str(\n            \"type $ComponentConstructor = {\\n  new (...args: any[]): any;\\n  new (...args: any[]): $ComponentInstance;\\n} & $Vue2ComponentConstructorStatics;\\n\",\n",
-          "after": "        append!(\n            *ts,\n            \"type $ComponentConstructor = {{\\n  new (...args: any[]): any;\\n  new (...args: any[]): {instance};\\n}} & $Vue2ComponentConstructorStatics;\\n\",\n"
+          "after": "        append!(\n            *ts,\n            \"type $Ctor = {{\\n  new (...args: any[]): any;\\n  new (...args: any[]): {instance};\\n}} & $Vue2ComponentConstructorStatics;\\n\",\n"
+        },
+        {
+          "before": "        // resolve the exact same intersection once `$AuthoredProps` is\n        // inferred, so the authored contract is unchanged.\n        // Constructor arguments (templates, `new`) bind `$AuthoredProps` and\n        // leave undeclared attributes to the consumer's own excess-property\n        // check; TSX binds `$JsxProps` and stays exact (#11629), while\n        // `$JsxSource` receives the attribute type itself so that a union of\n        // spreads is checked member by member.\n",
+          "after": "        // resolve the exact same intersection once the authored props `$a`\n        // are inferred, so the authored contract is unchanged.\n        // Constructor arguments (templates, `new`) bind `$a` and leave\n        // undeclared attributes to the consumer's own excess-property check;\n        // TSX binds its props `$j` and stays exact (#11629), while `$s`\n        // receives the JSX attribute type itself so that a union of spreads is\n        // checked member by member. These names never print, so they are\n        // short: every projection spells them several times.\n"
         },
         {
           "before": "        let public_instance = if aliases.named_component_export {\n            \" & ({ [key: string]: $ComponentInstance } & { input: unknown })[unknown extends $AuthoredProps ? unknown extends $JsxProps ? string : 'input' : 'input']\"\n",
-          "after": "        let named_component_export = aliases.generation.component_name.is_some();\n        let public_instance = if named_component_export {\n            cstr!(\n                \" & ({{ [key: string]: {instance} }} & {{ input: unknown }})[unknown extends $AuthoredProps ? unknown extends $JsxProps ? string : 'input' : 'input']\"\n            )\n"
+          "after": "        let named_component_export = aliases.generation.component_name.is_some();\n        let public_instance = if named_component_export {\n            cstr!(\n                \" & ({{ [key: string]: {instance} }} & {{ input: unknown }})[unknown extends $a ? unknown extends $j ? string : 'input' : 'input']\"\n            )\n"
         },
         {
           "before": "            \"\"\n",
@@ -55,7 +59,11 @@
         },
         {
           "before": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => {no_infer}<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance}>;\\n\"\n",
-          "after": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => {no_infer}<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? {instance} : {no_infer}<$ComponentInstanceFor<{instance}, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance}>;\\n\"\n"
+          "after": "            \"type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<{props_ref}, {emit_props_ref}, $a>, ...args: any[]) => {no_infer}<($IsAny<$a> extends true ? true : $IsUnknown<$a> extends true ? $UsePublicInstance<$j> : false) extends true ? {instance} : {no_infer}<$ComponentInstanceFor<{instance}, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $a, $j, $s>>{public_instance}>;\\n\"\n"
+        },
+        {
+          "before": "        public_type: \"$GenericComponentConstructor & $ComponentConstructor & $VueComponentOptions\",\n",
+          "after": "        public_type: \"$GenericComponentConstructor & $Ctor & $VueComponentOptions\",\n"
         }
       ]
     },
@@ -66,8 +74,8 @@
         "sha256": "e57552b148b3d82e124c5b9e93cd145c76dd535623a2a927226118dc40f647ae"
       },
       "after": {
-        "bytes": 20408,
-        "sha256": "1af885d1f0b71e6fa573ae9426cbdc2d01ca6e4dad89a9253be56a31cfc27ee2"
+        "bytes": 20360,
+        "sha256": "ca3c5e1870cbdeb6bb1e3b0703284960e718b7391d57c15845daf26ef0388352"
       },
       "hunks": [
         {
@@ -92,15 +100,15 @@
         },
         {
           "before": "            \"{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$ComponentConstructor & $VueComponentOptions\",\n",
-          "after": "            \"{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$ComponentConstructor & {options}\",\n"
+          "after": "            \"{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$Ctor & {options}\",\n"
         },
         {
           "before": "            \"{{ {component_contract_fields} }} & {authored_component}$ComponentConstructor & $VueComponentOptions\",\n",
-          "after": "            \"{{ {component_contract_fields} }} & {authored_component}$ComponentConstructor & {options}\",\n"
+          "after": "            \"{{ {component_contract_fields} }} & {authored_component}$Ctor & {options}\",\n"
         },
         {
           "before": "        append!(\n            *ts,\n            \"{authored_component}$ComponentConstructor & $VueComponentOptions\",\n        );\n",
-          "after": "        append!(*ts, \"{authored_component}$ComponentConstructor & {options}\",);\n"
+          "after": "        append!(*ts, \"{authored_component}$Ctor & {options}\",);\n"
         },
         {
           "before": "    } else if let named::DefaultExport::Type(name) = export {\n",

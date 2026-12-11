@@ -17,7 +17,7 @@ const raw = readFileSync(
   ),
 );
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
-assert.equal(sha(raw), "fe9408971931e2aaedbde79b8522daf59bb3e7880af127550fe32ad5749e1832");
+assert.equal(sha(raw), "bd2571e4ddbc724a6cefed803281eec9a5967d10ee4fa5ca95454abb228d9229");
 type Identity = { bytes: number; sha256: string };
 export const componentDisplayNamesRecord = JSON.parse(raw.toString()) as {
   schema: string;

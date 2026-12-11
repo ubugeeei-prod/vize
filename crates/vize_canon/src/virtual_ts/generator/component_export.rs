@@ -340,15 +340,15 @@ pub(super) fn emit_default_export_declaration(
         let event_map_separator = if event_map_static.is_empty() { "" } else { " " };
         append!(
             *ts,
-            "{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$ComponentConstructor & {options}",
+            "{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$Ctor & {options}",
         );
     } else if !component_contract_fields.trim().is_empty() {
         append!(
             *ts,
-            "{{ {component_contract_fields} }} & {authored_component}$ComponentConstructor & {options}",
+            "{{ {component_contract_fields} }} & {authored_component}$Ctor & {options}",
         );
     } else {
-        append!(*ts, "{authored_component}$ComponentConstructor & {options}",);
+        append!(*ts, "{authored_component}$Ctor & {options}",);
     }
     if authored_default != AuthoredDefaultKind::None {
         ts.push_str(" : $AuthoredComponent");

@@ -74,9 +74,7 @@ fn modern_public_constructor_contract_does_not_leak_into_vue2() {
 
     assert!(
         modern.contains("$props: Props;")
-            && modern.contains(
-                "new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?:"
-            )
+            && modern.contains("new <$a = unknown, $j = unknown, $s = unknown>(props?:")
             && modern.contains("} & Readonly<Props> & $ComponentPublicBase;"),
         "Vue 3 should separate strict public props from call-site inputs:\n{modern}"
     );
@@ -88,13 +86,13 @@ fn modern_public_constructor_contract_does_not_leak_into_vue2() {
         legacy.contains("$props: $ComponentProps<Props>;")
             && legacy.contains("type $Vue2ComponentConstructorStatics = {")
             && legacy.contains(
-                "type $ComponentConstructor = {\n  new (...args: any[]): any;\n  new (...args: any[]): $ComponentInstance;\n} & $Vue2ComponentConstructorStatics;"
+                "type $Ctor = {\n  new (...args: any[]): any;\n  new (...args: any[]): $ComponentInstance;\n} & $Vue2ComponentConstructorStatics;"
             )
             && legacy.contains("} & $Vue2ComponentInstance;"),
         "Vue 2 should keep its existing permissive constructor contract:\n{legacy}"
     );
     assert!(
-        !legacy.contains("new <$AuthoredProps"),
+        !legacy.contains("new <$a"),
         "the Vue 3 authored-input constructor must stay outside Vue 2:\n{legacy}"
     );
 }

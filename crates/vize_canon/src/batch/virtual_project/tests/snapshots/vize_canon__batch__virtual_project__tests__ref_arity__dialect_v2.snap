@@ -186,11 +186,11 @@ type $Vue2ComponentConstructorStatics = {
   config: any;
   version: string;
 };
-type $ComponentConstructor = {
+type $Ctor = {
   new (...args: any[]): any;
   new (...args: any[]): AppInstance;
 } & $Vue2ComponentConstructorStatics;
-type AppComponent = $ComponentConstructor & {
+type AppComponent = $Ctor & {
   [key: string]: any;
   name?: string;
   __name?: string;

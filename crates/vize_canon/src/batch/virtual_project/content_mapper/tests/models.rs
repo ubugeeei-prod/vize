@@ -137,7 +137,7 @@ defineModel<string>("title", { required: true });
     assert!(
         result
             .text
-            .contains("$ComponentInput<$ResolvedProps, __EmitProps<Emits>, $AuthoredProps>"),
+            .contains("$ComponentInput<$ResolvedProps, __EmitProps<Emits>, $a>"),
         "text:\n{}",
         result.text
     );
