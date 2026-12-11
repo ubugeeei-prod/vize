@@ -23,6 +23,7 @@ import {
 import { normalizeWorkspaceInventory } from "../../tools/support/compat/github/rust-workspace-inventory.ts";
 import { dialectReadiness } from "./support/typechecker-dialect-readiness.ts";
 import { checkBinaryLayouts } from "./support/typechecker-workspace-binary-layouts.ts";
+import { controlledWorkspaceSuites } from "./support/typechecker-workspace-suites.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const execution = { runId: 53, runAttempt: 2 };
@@ -139,32 +140,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
   const binary = path.join(repoRoot, "target/ci/deps/fix_history_diagnostics-cafe");
   write(path.relative(repoRoot, binary), "controlled bytes, never executed");
   fs.chmodSync(binary, 0o755);
-  const suite = (id: string, packageName: string, binaryName: string, tests: string[]) => ({
-    "binary-id": id,
-    "package-name": packageName,
-    "binary-name": binaryName,
-    "binary-path": binary,
-    status: "listed",
-    testcases: Object.fromEntries(
-      tests.map((name) => [name, { ignored: false, "filter-match": { status: "matches" } }]),
-    ),
-  });
-  const raw = {
-    "rust-suites": {
-      "vize_canon::fix_history_diagnostics": suite(
-        "vize_canon::fix_history_diagnostics",
-        "vize_canon",
-        "fix_history_diagnostics",
-        names,
-      ),
-      "vize_maestro::davinci_ts40_projection": suite(
-        "vize_maestro::davinci_ts40_projection",
-        "vize_maestro",
-        "davinci_ts40_projection",
-        [...TYPECHECKER_TS40_TESTS],
-      ),
-    },
-  };
+  const raw = controlledWorkspaceSuites(binary, names, [...TYPECHECKER_TS40_TESTS]);
   const rawFile = "workspace-inventory-ci.raw.json";
   save(`target/nextest/full/${rawFile}`, raw);
   const inventory = {
