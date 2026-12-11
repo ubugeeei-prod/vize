@@ -1,11 +1,9 @@
 //! The codegen-time slot-param strips: `scope_prefix::strip_scope_prefixes_for_slot_params`
-//! (scan-based, every scope prefix, identifier must be a slot param) and
-//! `slots::generate::strip_ctx_prefix_for_slot_params` (`str::replace`
-//! per param, `_ctx.` only, no identifier boundary). Both are ported as
-//! spelled — they differ, and the shipped bytes depend on which site runs
-//! which.
+//! (every generated scope prefix) and
+//! `slots::generate::strip_ctx_prefix_for_slot_params` (`_ctx.` only).
+//! Both match entire template-scope parameter names.
 
-use vize_l0::String;
+use vize_l0::{String, strip_ctx_prefix_for_locals};
 
 use super::scope::PrefixScope;
 
@@ -59,15 +57,10 @@ pub(super) fn strip_scope_prefixes_for_slot_params(
 }
 
 pub(super) fn strip_ctx_prefix_for_slot_params(scope: &PrefixScope<'_>, content: &str) -> String {
-    let mut result = String::from(content);
-    for param in scope.slot_params() {
-        let mut prefixed = String::with_capacity(5 + param.len());
-        prefixed.push_str("_ctx.");
-        prefixed.push_str(param.as_str());
-        let replaced = result.replace(prefixed.as_str(), param.as_str());
-        result = String::from(replaced.as_str());
+    if !scope.has_slot_params() {
+        return String::from(content);
     }
-    result
+    strip_ctx_prefix_for_locals(content, |name| scope.is_slot_param(name))
 }
 
 #[cfg(test)]

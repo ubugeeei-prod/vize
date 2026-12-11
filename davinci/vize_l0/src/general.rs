@@ -277,6 +277,38 @@ pub fn is_simple_identifier(s: &str) -> bool {
     chars.all(|c| c.is_alphanumeric() || c == '_' || c == '$')
 }
 
+/// Remove a generated `_ctx.` prefix only when the full property name is
+/// a local binding. A local such as `item` cannot claim `_ctx.itemLabelKey`.
+pub fn strip_ctx_prefix_for_locals(content: &str, is_local: impl Fn(&str) -> bool) -> String {
+    const PREFIX: &str = "_ctx.";
+    let mut result = String::with_capacity(content.len());
+    let mut cursor = 0;
+    for (start, _) in content.match_indices(PREFIX) {
+        // `my_ctx.item` and `obj._ctx.item` are not the generated prefix.
+        let head = content.get(..start).unwrap_or_default();
+        if head
+            .chars()
+            .next_back()
+            .is_some_and(|ch| ch == '.' || oxc_syntax::identifier::is_identifier_part(ch))
+        {
+            continue;
+        }
+        let name_at = start + PREFIX.len();
+        let tail = content.get(name_at..).unwrap_or_default();
+        let name_len = tail
+            .char_indices()
+            .find(|&(_, ch)| !oxc_syntax::identifier::is_identifier_part(ch))
+            .map_or(tail.len(), |(offset, _)| offset);
+        let name = tail.get(..name_len).unwrap_or_default();
+        if !name.is_empty() && is_local(name) {
+            result.push_str(content.get(cursor..start).unwrap_or_default());
+            cursor = name_at;
+        }
+    }
+    result.push_str(content.get(cursor..).unwrap_or_default());
+    result
+}
+
 /// Generate a props access expression
 pub fn gen_props_access_exp(name: &str) -> String {
     if is_simple_identifier(name) {
@@ -332,7 +364,7 @@ pub fn can_set_value_directly(tag_name: &str) -> bool {
 mod tests {
     use super::{
         camelize, capitalize, gen_props_access_exp, hyphenate, is_on, is_simple_identifier,
-        to_handler_key,
+        strip_ctx_prefix_for_locals, to_handler_key,
     };
 
     #[test]
@@ -384,6 +416,23 @@ mod tests {
         assert!(!is_simple_identifier("123foo"));
         assert!(!is_simple_identifier("foo-bar"));
         assert!(!is_simple_identifier(""));
+    }
+
+    #[test]
+    fn slot_locals_strip_only_complete_identifier_names() {
+        assert_eq!(
+            strip_ctx_prefix_for_locals(
+                "_ctx.item[_ctx.itemLabelKey] + _ctx.item_ + _ctx.item$ + _ctx.item1 + _ctx.item雪 + _ctx.item\u{0301} + _ctx.値",
+                |name| matches!(name, "item" | "値")
+            ),
+            "item[_ctx.itemLabelKey] + _ctx.item_ + _ctx.item$ + _ctx.item1 + _ctx.item雪 + _ctx.item\u{0301} + 値"
+        );
+        assert_eq!(
+            strip_ctx_prefix_for_locals("my_ctx.item + obj._ctx.item + (_ctx.item)", |name| {
+                name == "item"
+            }),
+            "my_ctx.item + obj._ctx.item + (item)"
+        );
     }
 
     #[test]

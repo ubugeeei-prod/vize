@@ -53,7 +53,7 @@
           "column": 16,
           "severity": 1,
           "code": 2339,
-          "message": "Property 'nope' does not exist on type '$Slots<unknown>'."
+          "message": "Property 'nope' does not exist on type 'Slots<unknown>'."
         }
       ]
     }

@@ -52,7 +52,7 @@ fn component_function_refs_accept_the_vnode_ref_contract() {
             (
                 "src/Invalid.vue",
                 Some(2322),
-                "13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '(NoInfer<EmitsInstance> & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\nType 'NoInfer<EmitsInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\nType 'NoInfer<EmitsInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.",
+                "13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '(NoInfer<EmitsInstance> & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\nType 'NoInfer<EmitsInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\nType 'NoInfer<EmitsInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.",
             ),
             (
                 "src/Invalid.vue",
@@ -77,7 +77,7 @@ fn component_function_refs_accept_the_vnode_ref_contract() {
             (
                 "src/Invalid.vue",
                 Some(2339),
-                "19:42:error Property 'missing' does not exist on type '$Slots'.",
+                "19:42:error Property 'missing' does not exist on type 'Slots'.",
             ),
             (
                 "src/Invalid.vue",

@@ -187,7 +187,7 @@ import EmptyState from "./EmptyState.vue";
 
 ```diagnostic
 src/Panel.vue
-  error:7:16 [TS2339] Property 'description' does not exist on type 'Partial<$Slots>'.
+  error:7:16 [TS2339] Property 'description' does not exist on type 'Partial<Slots>'.
 ```
 
 vue-tsc は `strictTemplates` の有無にかかわらず何も報告しません。

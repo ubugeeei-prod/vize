@@ -29,13 +29,6 @@
       ]
     },
     {
-      "pack": "component-slot-name-reference-4606",
-      "case": "undeclared-slot-name",
-      "names": [
-        "$Slots"
-      ]
-    },
-    {
       "pack": "experimental-router-props-10579",
       "case": "required-component-prop",
       "names": [
@@ -61,20 +54,6 @@
       "case": "optional-valid-invalid-control",
       "names": [
         "__vizeInvalidFallthroughSpreadValues"
-      ]
-    },
-    {
-      "pack": "public-instance-contract-alignment-6027",
-      "case": "public-instance-exact-emit-and-constraint-controls",
-      "names": [
-        "$Slots"
-      ]
-    },
-    {
-      "pack": "public-instance-contract-alignment-6027",
-      "case": "public-instance-satisfies-component-public-instance",
-      "names": [
-        "$Slots"
       ]
     },
     {

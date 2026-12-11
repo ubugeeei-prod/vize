@@ -185,7 +185,7 @@ fn vapor_sfc_with_a_required_slot_is_a_component() {
                 "src/main.ts",
                 2741,
                 "19:14",
-                "19:14:error Property 'default' is missing in type '{}' but required in type '$Slots'.",
+                "19:14:error Property 'default' is missing in type '{}' but required in type 'Slots'.",
             ),
         ]
     );

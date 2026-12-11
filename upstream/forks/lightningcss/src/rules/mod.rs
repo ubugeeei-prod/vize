@@ -68,6 +68,7 @@ use crate::context::PropertyHandlerContext;
 use crate::declaration::{DeclarationBlock, DeclarationHandler};
 use crate::dependencies::{Dependency, ImportDependency};
 use crate::error::{MinifyError, ParserError, PrinterError, PrinterErrorKind};
+use crate::fixed_hash::{FixedHashMap, FixedHashSet};
 use crate::parser::{parse_rule_list, parse_style_block, DefaultAtRule, DefaultAtRuleParser, TopLevelRuleParser};
 use crate::prefixes::Feature;
 use crate::printer::Printer;
@@ -535,7 +536,7 @@ pub(crate) struct MinifyContext<'a, 'i> {
   pub important_handler: &'a mut DeclarationHandler<'i>,
   pub handler_context: PropertyHandlerContext<'i, 'a>,
   pub unused_symbols: &'a HashSet<String>,
-  pub custom_media: Option<HashMap<CowArcStr<'i>, CustomMediaRule<'i>>>,
+  pub custom_media: Option<FixedHashMap<CowArcStr<'i>, CustomMediaRule<'i>>>,
   pub css_modules: bool,
   pub pure_css_modules: bool,
 }
@@ -546,10 +547,10 @@ impl<'i, T: Clone> CssRuleList<'i, T> {
     context: &mut MinifyContext<'_, 'i>,
     parent_is_unused: bool,
   ) -> Result<(), MinifyError> {
-    let mut keyframe_rules = HashMap::new();
-    let mut layer_rules = HashMap::new();
+    let mut keyframe_rules = FixedHashMap::default();
+    let mut layer_rules = FixedHashMap::default();
     let mut has_layers = false;
-    let mut property_rules = HashMap::new();
+    let mut property_rules = FixedHashMap::default();
     let mut font_feature_values_rules = Vec::new();
     let mut style_rules =
       HashMap::with_capacity_and_hasher(self.0.len(), BuildHasherDefault::<PrecomputedHasher>::default());
@@ -915,7 +916,7 @@ impl<'i, T: Clone> CssRuleList<'i, T> {
     // Optimize @layer rules. Combine subsequent empty layer blocks into a single @layer statement
     // so that layers are declared in the correct order.
     if has_layers {
-      let mut declared_layers = HashSet::new();
+      let mut declared_layers = FixedHashSet::default();
       let mut layer_statement = None;
       for index in 0..rules.len() {
         match &mut rules[index] {

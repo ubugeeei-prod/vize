@@ -42,6 +42,8 @@ struct Projection {
     forwarded: Vec<(String, &'static str, &'static [&'static str])>,
     /// How the SFC's own module binds `Emits`.
     emits: ModuleEmits,
+    /// The spelling of the slots contract, named after the SFC's file.
+    slots: Option<String>,
     /// Shared helpers are declared once per program by the helper module.
     shared_helpers: bool,
 }
@@ -113,6 +115,7 @@ fn bind_names<'a>(
         shadowed: Vec::new(),
         forwarded: Vec::new(),
         emits: ModuleEmits::Unbound,
+        slots: None,
         shared_helpers: false,
     };
     Binding(Some(CURRENT.with_borrow_mut(|current| {
@@ -158,9 +161,23 @@ pub(crate) fn program_helper(name: &'static str, constraints: &'static [&'static
 /// reference use this spelling.
 pub(crate) fn declared(base: &'static str) -> String {
     CURRENT.with_borrow(|projection| {
+        if base == SLOTS
+            && let Some(slots) = &projection.slots
+        {
+            return fresh(projection, slots).unwrap_or_else(|| slots.clone());
+        }
         let base = projection.owned(base);
         fresh(projection, base).unwrap_or(String::const_new(base))
     })
+}
+
+/// The generated slots contract; messages print it under the name
+/// [`display::name_slots`] gives it.
+const SLOTS: &str = "$Slots";
+
+/// Spell the slots contract of this projection `name`.
+fn set_slots(name: String) {
+    CURRENT.with_borrow_mut(|projection| projection.slots = Some(name));
 }
 
 /// How the projected SFC binds `Emits` itself; unbound outside a projection.

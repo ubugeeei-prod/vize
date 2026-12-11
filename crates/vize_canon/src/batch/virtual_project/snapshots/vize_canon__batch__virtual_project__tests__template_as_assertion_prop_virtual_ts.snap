@@ -87,21 +87,21 @@ const onFocus = (target: HTMLElement) => {
 __setup();
 
 export type Emits = {};
-type $Slots = {};
-export type { $Slots as Slots };
+type Slots = {};
+export type { Slots as Slots };
 
 // ========== Default Export ==========
 type AppInstance = {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
-  $slots: $PublicSlots<$Slots>;
+  $slots: $PublicSlots<Slots>;
 } & Readonly<Props> & $ComponentPublicBase;
 type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<Props, {}, $a>, ...args: any[]) => NoInfer<($IsAny<$a> extends true ? true : $IsUnknown<$a> extends true ? $UsePublicInstance<$j> : false) extends true ? AppInstance : NoInfer<$ComponentInstanceFor<AppInstance, {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
-  $slots: $PublicSlots<$Slots>;
+  $slots: $PublicSlots<Slots>;
 }, Readonly<Props> & $ComponentPublicBase, Props, {}, $a, $j, $s>>>;
 type AppComponent = { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<$NativeElement<"div">>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Partial<$NativeElement<"div">>, Props, {}>; } & $Ctor & {
   [key: string]: any;

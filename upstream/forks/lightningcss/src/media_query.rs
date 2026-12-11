@@ -1,5 +1,6 @@
 //! Media queries.
 use crate::error::{ErrorWithLocation, MinifyError, MinifyErrorKind, ParserError, PrinterError};
+use crate::fixed_hash::{FixedHashMap as HashMap, FixedHashSet as HashSet};
 use crate::macros::enum_property;
 use crate::parser::starts_with_ignore_ascii_case;
 use crate::printer::Printer;
@@ -23,7 +24,6 @@ use cssparser::*;
 #[cfg(feature = "into_owned")]
 use static_self::IntoOwned;
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
 
 #[cfg(feature = "serde")]
 use crate::serialization::ValueWrapper;
@@ -327,7 +327,7 @@ impl<'i> MediaQuery<'i> {
         &mut self.media_type,
         &mut self.qualifier,
         condition,
-        &mut HashSet::new(),
+        &mut HashSet::default(),
       )?;
       if !used {
         self.condition = None;

@@ -68,8 +68,13 @@ pub(super) fn check(
         "atelier.jsx.module.component_uses",
         super::component_uses::check(authored, plans, &mut scoping)
     )?;
+    // One table serves every renderer in turn, so it grows once per module.
+    let mut generated = Bindings {
+        renderer_only: true,
+        ..Default::default()
+    };
     parsed_components.iter().zip(spans).map(|(parsed, &(start, end))| {
-        let mut generated = Bindings { renderer_only: true, ..Default::default() };
+        generated.names.clear();
         generated.visit_program(&parsed.program);
         // The emitted renderer is anonymous, so this declaration cannot capture
         // an authored `render` binding. Its parameters and body locals can.

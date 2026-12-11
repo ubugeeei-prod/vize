@@ -70,7 +70,27 @@ function beforeShortConstructorNames(source: string): string {
   return replaceIdentifier(source, CONSTRUCTOR[0], CONSTRUCTOR[1]);
 }
 
+/** The slots contract's generated spelling before it took the public `Slots` name. */
+const SLOTS = "$Slots";
+const PUBLIC_SLOTS = "Slots";
+
+/**
+ * Restore `$Slots` where the projection declares the slots contract as
+ * `Slots`. The component still re-exports it under that public name.
+ */
+function beforePublicSlotsName(source: string): string {
+  if (!/(?:^|\n)type Slots(?:<[^\n=]*>)? = /u.test(source)) return source;
+  assert.ok(!/(?:^|\n)type \$Slots(?:<[^\n=]*>)? = /u.test(source));
+  const exported = `export type { ${PUBLIC_SLOTS} as ${PUBLIC_SLOTS} };`;
+  const placeholder = "\u0000vize-public-slots-export\u0000";
+  assert.ok(source.split(exported).length <= 2);
+  source = source.replace(exported, placeholder);
+  source = source.replace(/(?<![\w$.'"])Slots(?![\w$'"])/gu, () => SLOTS);
+  return source.replace(placeholder, `export type { ${SLOTS} as ${PUBLIC_SLOTS} };`);
+}
+
 export function beforeComponentDisplayNames(source: string): string {
+  source = beforePublicSlotsName(source);
   source = beforeShortConstructorNames(source);
   const instance = /\$ComponentInstanceFor<([A-Za-z]\w*Instance_*), /u.exec(source)?.[1];
   if (instance !== undefined) {

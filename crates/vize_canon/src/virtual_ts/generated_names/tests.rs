@@ -93,3 +93,26 @@ fn a_shadowed_emits_contract_takes_its_resolved_name_without_a_reexport() {
     reexport(&mut ts, "Emits");
     assert_eq!(ts, "");
 }
+
+#[test]
+fn the_slots_contract_takes_its_public_name() {
+    use display::name_slots_with;
+    let _binding = bind_names(None, []);
+    assert_eq!(declared("$Slots"), "$Slots");
+    name_slots_with(None, |_| false);
+    assert_eq!(declared("$Slots"), "$Slots");
+    name_slots_with(Some("my-dialog"), |_| false);
+    assert_eq!(declared("$Slots"), "Slots");
+    name_slots_with(Some("Panel"), |name| name == "Slots");
+    assert_eq!(declared("$Slots"), "PanelSlots");
+    name_slots_with(Some("Panel"), |name| matches!(name, "Slots" | "PanelSlots"));
+    assert_eq!(declared("$Slots"), "PanelVueSlots");
+    name_slots_with(Some("my-panel"), |name| {
+        matches!(name, "Slots" | "MyPanelSlots" | "MyPanelVueSlots")
+    });
+    assert_eq!(declared("$Slots"), "MyPanelVueSlots_");
+    let parameters = GenericParameters::parse("Slots");
+    let _generic = bind_names(Some(&parameters), []);
+    name_slots_with(Some("List"), |_| false);
+    assert_eq!(declared("$Slots"), "Slots_1");
+}

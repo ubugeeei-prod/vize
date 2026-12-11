@@ -42,6 +42,8 @@ pub(super) fn emit_module_preamble(
 ) {
     // A module under the program-wide helpers reads them instead of declaring its own.
     crate::virtual_ts::generated_names::share_helpers(options.hoist_shared_preamble);
+    // Messages print the slots contract; a projection of a file names it.
+    crate::virtual_ts::generated_names::display::name_slots(options.self_component_name, summary);
     if options.hoist_shared_preamble {
         if matches!(
             options.external_component_attrs_module,
