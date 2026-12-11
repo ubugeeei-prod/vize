@@ -26,9 +26,8 @@ pub fn von_event_key_for(
     let mut has_right = false;
     let mut has_middle = false;
     let mut option_modifiers: Vec<&'static str> = Vec::new();
-    let collected: Vec<String> = modifiers.map(|m| m.as_ref().into()).collect();
-    for m in &collected {
-        match m.as_str() {
+    for m in modifiers {
+        match m.as_ref() {
             "right" => has_right = true,
             "middle" => has_middle = true,
             "capture" => option_modifiers.push("capture"),
@@ -43,6 +42,22 @@ pub fn von_event_key_for(
         raw_name = "contextmenu";
     } else if raw_name == "click" && has_middle {
         raw_name = "mouseup";
+    }
+
+    // Most event names are plain lowercase words, which camelize leaves as is:
+    // `click` -> `onClick` without the general rewrite.
+    if option_modifiers.is_empty()
+        && let Some((&first, rest)) = raw_name.as_bytes().split_first()
+        && first.is_ascii_lowercase()
+        && rest
+            .iter()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    {
+        let mut name = String::with_capacity(raw_name.len() + 2);
+        name.push_str("on");
+        name.push(char::from(first.to_ascii_uppercase()));
+        name.push_str(raw_name.get(1..).unwrap_or_default());
+        return name;
     }
 
     // `vue:mounted` -> `vnode-mounted`
