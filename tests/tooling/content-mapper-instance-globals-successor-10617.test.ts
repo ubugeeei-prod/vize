@@ -54,6 +54,17 @@ test("the real selector retains all 80 complete packets and their independent pr
   assert.equal(book.qualificationCredit, false);
 });
 
+test("successor provenance describes its own capture and the inverse uses frozen bytes", () => {
+  assert.notEqual(after.status, before.status);
+  assert.match(after.status as string, /48857298032 on 447a74763784/);
+  assert.equal(after.provenance, "manifest.json");
+  assert.deepEqual(after.producer, book.capture.producer);
+  assert.equal(
+    book.inverse.path,
+    "tests/_fixtures/byte-custody/tests/_helpers/component-display-names-transition.ts",
+  );
+});
+
 test("actual packets still use the original strict full-packet assertion", () => {
   const current = after.packets[0]!.result;
   fullPacketMutations(current, after.packets.find((row) => row.label === "lf/loop-shadow")!.result);

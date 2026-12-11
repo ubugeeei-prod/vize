@@ -9,10 +9,10 @@
   },
   "after": {
     "path": "source-packets-current-447a74763784.json",
-    "sha256": "d579c4f42a920d8835eb475b2ee2fb6263b9aad7318191086468f8d041f77e6e"
+    "sha256": "904444199d3d4711c172786d087b9d80f85f38a789e04c84218ec3a22546556d"
   },
   "inverse": {
-    "path": "tests/_helpers/component-display-names-transition.ts",
+    "path": "tests/_fixtures/byte-custody/tests/_helpers/component-display-names-transition.ts",
     "sha256": "7ec2206a799d21ba666e6188ee03ad81b3d46bc66a1d3b2e216b7d5d25a77bcd",
     "frozen": "inverse-source.ts.txt"
   },

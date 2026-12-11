@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeComponentDisplayNames } from "../../_helpers/component-display-names-transition.ts";
+import { beforeComponentDisplayNames } from "../../_fixtures/byte-custody/tests/_helpers/component-display-names-transition.ts";
 import type { PacketGoldens, Transform } from "./content-mapper-instance-globals-10617.ts";
 import { selectPacketGoldens as selectPredecessor } from "./content-mapper-instance-globals-packets-10617.ts";
 export {
@@ -14,7 +14,7 @@ export {
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = path.join(root, "tests/_fixtures/instance-globals-packet-successors");
 export const INSTANCE_GLOBALS_SUCCESSOR_SHA256 =
-  "cc3ecbe7ee382f1f1a4d8f8f50721a440dd914f246d6d926d66af6eb7ffffce3";
+  "2175125da7169191c4cdc6daa0587ab4b2d217f647a9b0ed00762e6334a2d7fe";
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 type Edit = { start: number; end: number; after: string; before: string };
@@ -165,6 +165,9 @@ export function readInstanceGlobalPacketSuccessor(previous: PacketGoldens): Pack
     readPinned(path.join(directory, book.after.path), book.after.sha256).toString(),
   ) as PacketGoldens;
   assert.deepEqual(current.producer, book.capture.producer);
+  for (const key of ["schema", "version", "issue", "complete", "transport", "globalsSha256Meaning"])
+    assert.deepEqual(current[key], previous[key]);
+  assert.equal(current.provenance, "manifest.json");
   const expectedRemainders = ["lf", "crlf-unicode"].flatMap((variant) =>
     ["slot-shadow", "options-own-method", "mixed-slot-scope"].map((id) => `${variant}/${id}`),
   );
@@ -182,7 +185,6 @@ export function readInstanceGlobalPacketSuccessor(previous: PacketGoldens): Pack
     previous.packets.map(({ label }) => label),
   );
   const restored = structuredClone(current);
-  restored.producer = previous.producer;
   restored.packets.forEach((packet, index) => {
     packet.result = restoreInstanceGlobalPacket(
       packet.result,
@@ -190,6 +192,10 @@ export function readInstanceGlobalPacketSuccessor(previous: PacketGoldens): Pack
       book.rows[index]!,
     );
   });
-  assert.deepEqual(restored, previous, "the complete 80-packet predecessor remains immutable");
+  assert.deepEqual(
+    restored.packets,
+    previous.packets,
+    "the complete 80-packet predecessor remains immutable",
+  );
   return current;
 }
