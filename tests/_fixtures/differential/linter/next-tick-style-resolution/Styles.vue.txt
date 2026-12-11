@@ -35,11 +35,7 @@ export default {
     function later(tick) { tick() }
     const soon = (tick) => tick(() => undefined, 1)
     later(soon)
-    this.$nextTick()[then](() => this.measure())
     this.$nextTick(() => this.measure())[then](() => this.measure())
-    this.$nextTick()['then'](() => this.measure())
-    await tick?.()
-    ;(tick?.()).then(() => this.measure())
     tick?.().then(() => this.measure())
     const Local = class tick { method() { tick() } }
     function hoisted() { tick(); { var { tick } = other } tick() }

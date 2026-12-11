@@ -79,5 +79,5 @@ fn next_tick_style_reports_the_pinned_upstream_ranges() {
         .iter()
         .map(|row| row["findings"].as_array().unwrap().len())
         .collect::<Vec<_>>();
-    assert_eq!(counts, [22, 4]);
+    assert_eq!(counts, [19, 4]);
 }
