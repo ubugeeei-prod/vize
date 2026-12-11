@@ -9,7 +9,7 @@
 
 use vize_l0::ensure_sufficient_stack;
 
-use super::is_hoistable_static_prop;
+use super::{has_merged_style, is_hoistable_static_prop};
 use crate::{ElementNode, ElementType, PropNode, TemplateChildNode};
 
 /// Static type enumeration
@@ -53,6 +53,9 @@ fn is_static_element(el: &ElementNode<'_>) -> bool {
                 }
             }
         }
+    }
+    if has_merged_style(el) {
+        return false;
     }
 
     // Check children recursively. Nested fully-static element subtrees are
@@ -108,6 +111,9 @@ fn get_element_static_type(el: &ElementNode<'_>) -> StaticType {
                 }
             }
         }
+    }
+    if has_merged_style(el) {
+        return StaticType::NotStatic;
     }
 
     // Check children
@@ -185,5 +191,5 @@ fn is_plain_static_nested_element(el: &ElementNode<'_>) -> bool {
 }
 
 fn props_are_static_attrs(el: &ElementNode<'_>) -> bool {
-    el.props.iter().all(is_hoistable_static_prop)
+    el.props.iter().all(is_hoistable_static_prop) && !has_merged_style(el)
 }

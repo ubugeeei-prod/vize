@@ -197,3 +197,18 @@ fn static_style_merged_with_constant_bind_is_not_hoisted() {
         "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n  }, \"x\"))\n}"
     );
 }
+
+#[test]
+fn nested_static_style_merged_with_constant_bind_is_not_hoisted() {
+    let (preamble, code) = compile_hoisted(
+        r#"<div v-if="ok"><div style="margin: 0" :style="{ color: 'red' }">x</div></div>"#,
+    );
+    assert_eq!(
+        preamble.as_str(),
+        "const { createElementVNode: _createElementVNode, normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode } = Vue\n"
+    );
+    assert_eq!(
+        code.as_str(),
+        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (ok)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, [\n      _createElementVNode(\"div\", {\n        style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n      }, \"x\")\n    ]))\n    : _createCommentVNode(\"v-if\", true)\n}"
+    );
+}
