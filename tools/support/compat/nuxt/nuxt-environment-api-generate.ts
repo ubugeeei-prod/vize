@@ -148,6 +148,10 @@ const stockClassic = {
   environmentApi: false,
 };
 const stockClassicOutput = assertGenerated(stockClassic, generate(stockClassic));
+const stockRepeat = { ...stock, name: "stock-repeat" };
+const stockRepeatOutput = assertGenerated(stockRepeat, generate(stockRepeat));
+const stockClassicRepeat = { ...stockClassic, name: "stock-classic-repeat" };
+const stockClassicRepeatOutput = assertGenerated(stockClassicRepeat, generate(stockClassicRepeat));
 // Investigation only: retain both complete vectors without granting qualification
 // credit or changing the original candidate/classic equality assertion below.
 fs.writeFileSync(
@@ -158,8 +162,15 @@ fs.writeFileSync(
       versions,
       qualificationCredit: false,
       stockModeEqual: isDeepStrictEqual([...stockOutput], [...stockClassicOutput]),
+      stockEnvironmentApiRepeatEqual: isDeepStrictEqual([...stockOutput], [...stockRepeatOutput]),
+      stockClassicRepeatEqual: isDeepStrictEqual(
+        [...stockClassicOutput],
+        [...stockClassicRepeatOutput],
+      ),
       stockEnvironmentApi: [...stockOutput],
       stockClassic: [...stockClassicOutput],
+      stockEnvironmentApiRepeat: [...stockRepeatOutput],
+      stockClassicRepeat: [...stockClassicRepeatOutput],
     },
     null,
     2,
