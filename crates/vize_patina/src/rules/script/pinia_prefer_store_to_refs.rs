@@ -67,6 +67,8 @@ struct PiniaVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for PiniaVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
         let Some(init) = it.init.as_ref() else {
             walk_variable_declarator(self, it);

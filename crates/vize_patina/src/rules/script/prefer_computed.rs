@@ -103,6 +103,8 @@ struct PreferComputedVisitor<'rule> {
 }
 
 impl<'a> Visit<'a> for PreferComputedVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if let Some(callee_span) = self.watch_callee_span(call)
             && let Some((target, _)) = derived_assignment(call, self.inventory)

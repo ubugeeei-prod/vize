@@ -83,6 +83,8 @@ struct GlobalComponentRegistrationVisitor {
 }
 
 impl<'a> Visit<'a> for GlobalComponentRegistrationVisitor {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if is_vue_component_call(call)
             && let Some(name) = static_argument_name(call.arguments.first())

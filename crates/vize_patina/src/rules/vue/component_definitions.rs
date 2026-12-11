@@ -149,6 +149,8 @@ impl<S: DefinitionSink> Scanner<'_, S> {
 }
 
 impl<'a, S: DefinitionSink> Visit<'a> for Scanner<'_, S> {
+    skip_type_syntax!('a);
+
     fn visit_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
         if !self.setup
             && let Some(Expression::ObjectExpression(object)) = it

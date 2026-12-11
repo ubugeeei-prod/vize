@@ -103,6 +103,8 @@ struct NoDeprecatedEventsApiVisitor<'a, 'result> {
 }
 
 impl<'a> Visit<'a> for NoDeprecatedEventsApiVisitor<'a, '_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some((span, method, receiver)) = removed_event_callee(&it.callee)
             && self.receivers.reports(method, receiver)

@@ -80,6 +80,8 @@ struct NoGetCurrentInstanceVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for NoGetCurrentInstanceVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
         if is_vue_module(it.source.value.as_str())
             && let Some(specifiers) = &it.specifiers

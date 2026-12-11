@@ -111,6 +111,8 @@ impl Scanner<'_, '_> {
 }
 
 impl<'a> Visit<'a> for Scanner<'a, '_> {
+    skip_type_syntax!('a);
+
     fn visit_export_default_declaration(&mut self, export: &ExportDefaultDeclaration<'a>) {
         match &export.declaration {
             ExportDefaultDeclarationKind::ObjectExpression(object) => self.note_component(object),
