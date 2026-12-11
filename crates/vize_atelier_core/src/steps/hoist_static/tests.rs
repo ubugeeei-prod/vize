@@ -183,3 +183,17 @@ fn dynamic_component_hoisted_props_omit_is() {
         "dynamic component should consume the filtered hoist:\n{code}"
     );
 }
+
+#[test]
+fn static_style_merged_with_constant_bind_is_not_hoisted() {
+    let (preamble, code) =
+        compile_hoisted(r#"<div style="margin: 0" :style="{ color: 'red' }">x</div>"#);
+    assert_eq!(
+        preamble.as_str(),
+        "const { normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue\n"
+    );
+    assert_eq!(
+        code.as_str(),
+        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n  }, \"x\"))\n}"
+    );
+}
