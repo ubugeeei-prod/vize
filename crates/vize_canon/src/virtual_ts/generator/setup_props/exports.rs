@@ -44,10 +44,8 @@ impl SetupPropsPlan {
                 names::export_type("Props")
             };
             let setup = names::setup_return("");
-            append!(
-                *ts,
-                "{head} = $OptionsPropShape<{setup}[\"__vize_options_props\"]>"
-            );
+            let shape = names::program_helper("$OptionsPropShape", &["Record<string, any>"]);
+            append!(*ts, "{head} = {shape}<{setup}[\"__vize_options_props\"]>");
             append_default_props(ts, source);
             ts.push_str(";\n");
             if !self.module_scope_declares_props {

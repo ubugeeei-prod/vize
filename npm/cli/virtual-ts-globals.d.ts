@@ -346,6 +346,27 @@ declare global {
   // The key witness of a generic export's fallthrough surface, computed once
   // per surface; the tuple element carries no alias name for diagnostics.
   type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];
+  // The props an Options API `props` object declares, as its parent passes them.
+  // Program-wide, each props object is resolved once per program, not per SFC.
+  type $OptionsPropRequired<T> = T extends { required: true }
+    ? T extends { default: any }
+      ? T extends { type: BooleanConstructor }
+        ? true
+        : false
+      : true
+    : false;
+  type $OptionsPropShape<T extends Record<string, any>> = {
+    [K in keyof T as $OptionsPropRequired<T[K]> extends true ? K : never]-?: __RuntimePropCtor<
+      T[K]
+    >;
+  } & {
+    [K in keyof T as $OptionsPropRequired<T[K]> extends true ? never : K]?: __RuntimePropCtor<T[K]>;
+  };
+  // The type of an Options API instance member a template reads.
+  type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;
+  type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T>
+    ? $OptionsInstance<T>[K]
+    : any;
   // Share the listener-name witness while preserving the event map's common
   // keys for union components, before camel-casing their names.
   type $ComponentListenerKeyMap<E> = keyof E extends infer __K

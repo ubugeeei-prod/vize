@@ -11,6 +11,7 @@ import {
   beforeAuthoredOptionsMetadata,
   beforeSharedInstanceProps,
 } from "./instance-props-output-transition.ts";
+import { beforeSharedOptionsHelpers } from "./shared-options-helpers-output-transition.ts";
 import {
   runVizeCheckJsonWithReceipt,
   type VizeCheckJson,
@@ -287,7 +288,9 @@ function assertRun(
       ...file,
       virtualTs: beforeAuthoredOptionsMetadata(
         beforeSharedInstanceProps(
-          beforeAuthoredPropTypes(beforeComponentDisplayNames(file.virtualTs ?? "")),
+          beforeAuthoredPropTypes(
+            beforeComponentDisplayNames(beforeSharedOptionsHelpers(file.virtualTs ?? "")),
+          ),
         ),
       ),
     })),

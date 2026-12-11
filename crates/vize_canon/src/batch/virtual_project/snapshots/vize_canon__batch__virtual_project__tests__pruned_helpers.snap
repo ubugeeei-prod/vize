@@ -284,6 +284,13 @@ export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string ex
 export type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;
 export type $ProvidedSlotChildren<__T extends unknown[]> = __T extends [infer __Only] ? __Only | __T : __T;
 }
+// The props an Options API `props` object declares, as its parent passes them.
+// Program-wide, each props object is resolved once per program, not per SFC.
+type $OptionsPropRequired<T> = T extends { required: true } ? T extends { default: any } ? T extends { type: BooleanConstructor } ? true : false : true : false;
+type $OptionsPropShape<T extends Record<string, any>> = { [K in keyof T as $OptionsPropRequired<T[K]> extends true ? K : never]-?: __RuntimePropCtor<T[K]>; } & { [K in keyof T as $OptionsPropRequired<T[K]> extends true ? never : K]?: __RuntimePropCtor<T[K]>; };
+// The type of an Options API instance member a template reads.
+type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;
+type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T> ? $OptionsInstance<T>[K] : any;
 
 // Compiler-macro signatures (aliased inside each module's __setup() scope)
 declare function __vize_defineProps<_T = unknown>(): __DefineProps<__LooseRequired<_T>, Extract<$BooleanKey<_T>, keyof __LooseRequired<_T>>>;

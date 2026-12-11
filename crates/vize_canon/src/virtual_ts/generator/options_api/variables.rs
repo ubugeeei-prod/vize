@@ -2,6 +2,7 @@
 
 use super::{OptionsApiScriptFacts, is_safe_value_identifier, unresolved_extends_template_names};
 use crate::virtual_ts::component_reference::options_api_reserved_binding_local;
+use crate::virtual_ts::generated_names;
 use crate::virtual_ts::helpers::is_reserved_identifier;
 use crate::virtual_ts::scope::{
     authored_instance_declares_unknown_names, is_strict_template_context_candidate,
@@ -143,15 +144,21 @@ fn generate_options_api_variables(
     }
 
     ts.push_str("  // Options API template bindings\n");
-    ts.push_str(
-        "  type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;\n",
-    );
-    ts.push_str(
-        "  type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T> ? $OptionsInstance<T>[K] : any;\n",
-    );
-    if names.iter().any(|(name, _)| is_reserved_identifier(name)) {
+    // A projection that shares program helpers reads the program-wide aliases.
+    if !generated_names::shares_helpers() {
         ts.push_str(
-            "  const __vize_options_instance = {} as $OptionsInstance<typeof __default__>;\n",
+            "  type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;\n",
+        );
+        ts.push_str(
+            "  type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T> ? $OptionsInstance<T>[K] : any;\n",
+        );
+    }
+    let binding = generated_names::program_helper("$OptionsBinding", &["", "string"]);
+    if names.iter().any(|(name, _)| is_reserved_identifier(name)) {
+        let instance = generated_names::program_helper("$OptionsInstance", &[""]);
+        append!(
+            ts,
+            "  const __vize_options_instance = {{}} as {instance}<typeof __default__>;\n"
         );
     }
     for (name, mutable) in &names {
@@ -165,7 +172,7 @@ fn generate_options_api_variables(
             let local = options_api_reserved_binding_local(summary, options, name);
             append!(
                 ts,
-                "  const {local}: $OptionsBinding<typeof __default__, \"{name}\"> = (void 0) as any; void {local};\n"
+                "  const {local}: {binding}<typeof __default__, \"{name}\"> = (void 0) as any; void {local};\n"
             );
             ts.push_str("  void __vize_options_instance[\"");
             let start = ts.len();
@@ -176,7 +183,7 @@ fn generate_options_api_variables(
             let start = ts.len() + 3 + declaration.len();
             append!(
                 ts,
-                "  {declaration} {name}: $OptionsBinding<typeof __default__, \"{name}\"> = (void 0) as any;\n"
+                "  {declaration} {name}: {binding}<typeof __default__, \"{name}\"> = (void 0) as any;\n"
             );
             start
         };

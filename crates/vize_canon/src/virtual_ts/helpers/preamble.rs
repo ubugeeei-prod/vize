@@ -118,6 +118,8 @@ macro_rules! shared_preamble_text {
             include_str!("declarations/shared-emit-inference.d.ts.txt"),
             include_str!("declarations/shared-listener-args.d.ts.txt"),
             include_str!("declarations/component-checks.d.ts.txt"),
+            include_str!("declarations/options-api-props.d.ts.txt"),
+            include_str!("declarations/options-api-bindings.d.ts.txt"),
             include_str!("declarations/shared-macros.d.ts.txt"),
             include_str!("pattern_matching.d.ts")
         )
@@ -140,4 +142,6 @@ pub const DECLARATION_HELPERS_DTS: &str = concat!(
     // open instead of depending on Vue's `NativeElements` (native_props.rs).
     "type $ComponentGlobalHtmlAttrs = { [key: string]: unknown };\n",
     "type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n",
+    // An Options API component's declared `Props` names this shape.
+    include_str!("declarations/options-api-props.d.ts.txt"),
 );
