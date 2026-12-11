@@ -212,6 +212,8 @@ s1_to_s2_emit_helper_rich_large = { wall_p50_ns = 0, allocs = 656, rss_peak_byte
 # root, as JSX and (P4-7a) as a Vue template via L2; parse/lowering are setup.
 # Views are zero-copy; the L2 row's 7 are permitted-contents' skeleton (P4-11a).
 patina_jsx_markup_one_root = { wall_p50_ns = 0, allocs = 0, rss_peak_bytes = 0, wall_tolerance = 0.05 }
+patina_lint_sfc_large_ecosystem = { wall_p50_ns = 0, allocs = 3819, rss_peak_bytes = 0, wall_tolerance = 0.05 }
+patina_lint_sfc_large_opinionated = { wall_p50_ns = 0, allocs = 8448, rss_peak_bytes = 0, wall_tolerance = 0.05 }
 patina_s2_markup_one_root = { wall_p50_ns = 0, allocs = 7, rss_peak_bytes = 0, wall_tolerance = 0.05 }
 
 # Musea `parse_art` on the L0/L1 reader (P4-13). Each window is one whole

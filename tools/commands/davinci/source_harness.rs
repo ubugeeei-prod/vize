@@ -281,6 +281,7 @@ fn original_specs(
         ("vize_l0", "fact_runtime"),
         ("vize_l1_to_l2", "l1_to_l2_storage"),
         ("vize_patina", "davinci_markup"),
+        ("vize_patina", "davinci_script_lint"),
         ("vize_musea", "davinci_art"),
         ("vize_glyph", "formatter_instructions"),
     ];
@@ -555,7 +556,7 @@ fn arm(out: &Path, measurement: &Value, name: &str, head_root: &Path) -> Result<
     let binaries = binaries
         .as_array()
         .ok_or("source harness: missing provider images")?;
-    require!(binaries.len() == 14, "complete14 provider images required");
+    require!(binaries.len() == 15, "complete15 provider images required");
     let mut protocol = BTreeMap::new();
     let registry_path = "tools/benchmarks/scripts/instruction-counts-suites.mjs";
     protocol.insert(registry_path.into(), source(&root, &tree, registry_path)?);
@@ -992,8 +993,8 @@ pub fn load(
     );
     let measurement = json(&measurement_file)?;
     require!(
-        measurement["observations_complete"] == true && level_ids.len() == 104,
-        "complete648 and complete104 required"
+        measurement["observations_complete"] == true && level_ids.len() == 106,
+        "complete660 and complete106 required"
     );
     for side in ["base", "head"] {
         let revision = text(&measurement["source"], side)?;
@@ -1092,7 +1093,7 @@ pub fn load(
             let reports = super::load_reports(&run.join("reports"), "memory").map_err(|e| e.0)?;
             require!(
                 reports.keys().cloned().collect::<BTreeSet<_>>() == ids,
-                "incomplete raw108 reports"
+                "incomplete raw110 reports"
             );
             for (id, row) in object {
                 fields(
@@ -1158,7 +1159,7 @@ pub fn load(
                 super::load_reports(&run.join("level-reports"), "memory-level").map_err(|e| e.0)?;
             require!(
                 level.keys().cloned().collect::<BTreeSet<_>>() == *level_ids,
-                "wrong complete104 judge plane"
+                "wrong complete106 judge plane"
             );
             for id in level_ids {
                 require!(
