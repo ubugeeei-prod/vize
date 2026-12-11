@@ -38,8 +38,7 @@ pub(super) enum Destructuring {
 
 pub(super) struct Pattern {
     source: String,
-    // None is reserved for a nonempty, anchored ASCII literal prefix.
-    regex: Option<Regex>,
+    regex: Regex,
 }
 
 impl Pattern {
@@ -48,31 +47,20 @@ impl Pattern {
         if source.is_empty() {
             return None;
         }
-        let literal_prefix = source.strip_prefix('^').is_some_and(|prefix| {
-            !prefix.is_empty()
-                && prefix
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-        });
-        let regex = if literal_prefix {
-            None
-        } else {
-            Some(Regex::new(source).ok()?)
-        };
-        Some(Self {
+        Regex::new(source).ok().map(|regex| Self {
             source: source.to_compact_string(),
             regex,
         })
     }
 
     pub(super) fn matches(&self, name: &str) -> bool {
-        match &self.regex {
-            Some(regex) => regex.is_match(name),
-            None => name.starts_with(
-                self.source
-                    .strip_prefix('^')
-                    .expect("validated anchored literal prefix"),
-            ),
+        // This is the documented default for variables and arguments. Keep
+        // construction and every configurable regex on their original path,
+        // but avoid a lazy-DFA cache for this single literal prefix.
+        if self.source == "^_" {
+            name.starts_with('_')
+        } else {
+            self.regex.is_match(name)
         }
     }
 
@@ -192,70 +180,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn anchored_ascii_literal_prefixes_match_the_regex_on_whole_names() {
-        let names = [
+    fn the_default_prefix_matches_regex_on_complete_names() {
+        let pattern = Pattern::compile("^_").unwrap();
+        let reference = Regex::new("^_").unwrap();
+        for name in [
             "",
             "_",
             "__",
             "_value",
             "value_",
             "unused",
-            "unused2",
-            "unused\nnext",
-            "a9_",
-            "ARG42",
-            "arg42",
-            "0",
-            "09",
+            "0_",
             "é",
             "_日本語",
-            "unused🍣",
+            "_🍣",
+            "_\nnext",
             "\n_unused",
             "\0_",
-        ];
-        // Enumerate every 1-3 byte word over representative literal characters,
-        // as well as the real default and a longer configured prefix.
-        let mut prefixes = vec![
-            "_".to_compact_string(),
-            "unused".to_compact_string(),
-            "ARG42".to_compact_string(),
-        ];
-        for a in ["a", "Z", "0", "9", "_"] {
-            prefixes.push(a.to_compact_string());
-            for b in ["a", "Z", "0", "9", "_"] {
-                prefixes.push(cstr!("{a}{b}"));
-                for c in ["a", "Z", "0", "9", "_"] {
-                    prefixes.push(cstr!("{a}{b}{c}"));
-                }
-            }
-        }
-        for prefix in prefixes {
-            let source = cstr!("^{prefix}");
-            let pattern = Pattern::compile(&source).unwrap();
-            let reference = Regex::new(&source).unwrap();
-            assert!(pattern.regex.is_none(), "{source}");
-            assert_eq!(pattern.source(), source);
-            let suffix = cstr!("{prefix}suffix");
-            let unicode = cstr!("{prefix}日本語🍣\nnext");
-            let non_prefix = cstr!("before{prefix}");
-            for name in names.into_iter().chain([
-                prefix.as_str(),
-                suffix.as_str(),
-                unicode.as_str(),
-                non_prefix.as_str(),
-            ]) {
-                assert_eq!(
-                    pattern.matches(name),
-                    reference.is_match(name),
-                    "{source}/{name:?}"
-                );
-            }
+            "_\0",
+            "\r_",
+            "_\r\nnext",
+        ] {
+            assert_eq!(pattern.matches(name), reference.is_match(name), "{name:?}");
         }
     }
 
     #[test]
-    fn all_other_patterns_keep_regex_syntax_and_matching() {
+    fn configured_patterns_retain_all_regex_semantics() {
         for source in [
+            "^unused",
+            "^ARG42",
+            "^a9_",
             "^",
             "^_+",
             "^tmp$",
@@ -277,9 +232,8 @@ mod tests {
         ] {
             let pattern = Pattern::compile(source).unwrap();
             let reference = Regex::new(source).unwrap();
-            assert!(pattern.regex.is_some(), "{source}");
             for name in [
-                "", "_", "__", "a", "aa", "a2", "b", "tmp", "UNUSED", "é", "🍣", "x\n_",
+                "", "_", "__", "a", "aa", "a2", "b", "tmp", "unused", "UNUSED", "é", "🍣", "x\n_",
             ] {
                 assert_eq!(
                     pattern.matches(name),
@@ -291,19 +245,21 @@ mod tests {
     }
 
     #[test]
-    fn trimming_empty_invalid_and_diagnostic_spelling_are_unchanged() {
+    fn trimming_invalid_patterns_and_diagnostic_spelling_stay_exact() {
         for source in ["", " \n\t ", "[", "^(", "^\\"] {
             assert!(Pattern::compile(source).is_none(), "{source:?}");
         }
-        let pattern = Pattern::compile("  ^unused \n").unwrap();
-        assert_eq!(pattern.source(), "^unused");
-        assert_eq!(
-            allowance("vars", Some(&pattern)),
-            " Allowed unused vars must match /^unused/u"
-        );
-        assert_eq!(
-            used_allowance("vars", &pattern),
-            " Used vars must not match /^unused/u"
-        );
+        for source in ["  ^_ \n", " ^unused \n"] {
+            let pattern = Pattern::compile(source).unwrap();
+            assert_eq!(pattern.source(), source.trim());
+            assert_eq!(
+                allowance("vars", Some(&pattern)),
+                cstr!(" Allowed unused vars must match /{}/u", source.trim())
+            );
+            assert_eq!(
+                used_allowance("vars", &pattern),
+                cstr!(" Used vars must not match /{}/u", source.trim())
+            );
+        }
     }
 }
