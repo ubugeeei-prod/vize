@@ -120,7 +120,8 @@ fn javascript_mixin_methods_keep_legacy_receivers_closed_in_both_strict_modes() 
             .unwrap();
         }
         let _ = std::fs::remove_dir_all(&root);
-        let missing = "Property 'MISSING_EDGE_MEMBER_DO_NOT_EXIST' does not exist on the component instance.";
+        let missing =
+            "Property 'MISSING_EDGE_MEMBER_DO_NOT_EXIST' does not exist on the component instance.";
         let wrong = "Argument of type 'number' is not assignable to parameter of type 'string'.";
         assert_eq!(
             whole,

@@ -203,7 +203,8 @@ fn typed_options_object_mixin_methods_keep_arguments_and_unknown_members_checked
         .unwrap();
     }
     let _ = std::fs::remove_dir_all(&root);
-    let missing = "Property '$missing' does not exist on the component instance. Did you mean 'missing'?";
+    let missing =
+        "Property '$missing' does not exist on the component instance. Did you mean 'missing'?";
     let wrong = "Argument of type 'number' is not assignable to parameter of type 'string'.";
     assert_eq!(
         whole,
