@@ -137,6 +137,8 @@ struct VueObjectBindingCollector<'o, 'n> {
 }
 
 impl<'a> Visit<'a> for VueObjectBindingCollector<'_, '_> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, object: &ObjectExpression<'a>) {
         if self.objects.contains(object) {
             collect_options_object(object, self.names);

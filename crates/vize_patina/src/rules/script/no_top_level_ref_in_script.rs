@@ -121,6 +121,8 @@ struct TopLevelRefVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for TopLevelRefVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some(span) = reactive_callee_span(it) {
             let start = self.offset as u32 + span.start;

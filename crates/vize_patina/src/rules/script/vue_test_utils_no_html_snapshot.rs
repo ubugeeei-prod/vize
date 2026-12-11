@@ -56,6 +56,8 @@ struct HtmlSnapshotVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for HtmlSnapshotVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_html_snapshot_assertion(it) {
             let span = it.span;

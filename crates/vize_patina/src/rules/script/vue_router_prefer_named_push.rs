@@ -62,6 +62,8 @@ struct RouterPushVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for RouterPushVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_router_navigation_call(it)
             && let Some(span) = static_path_argument_span(it.arguments.first())

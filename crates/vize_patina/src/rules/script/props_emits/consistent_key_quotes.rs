@@ -101,6 +101,8 @@ struct MacroVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for MacroVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         let Expression::Identifier(callee) = &call.callee else {
             walk_call_expression(self, call);

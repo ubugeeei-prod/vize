@@ -239,12 +239,14 @@ fn public_instance_mixed_vue2_packets_remain_authenticated() {
         davinci_test_support::golden_capture::capture_golden("mixed-vue2.record", &record);
         assert_eq!(
             record.as_str(),
-            super::normal_script_emits::mixed_vue2(super::lazy_constructor_return::mixed_vue2(
-                super::readonly_public_props::mixed_vue2(super::wrapper_props::mixed_vue2(
-                    super::jsx_required_keys::mixed_vue2(super::shared_dom_types::mixed_vue2(
-                        super::jsx_union_spread::mixed_vue2(default_expression)
+            super::prop_value_helpers::mixed_vue2(super::normal_script_emits::mixed_vue2(
+                super::lazy_constructor_return::mixed_vue2(
+                    super::readonly_public_props::mixed_vue2(super::wrapper_props::mixed_vue2(
+                        super::jsx_required_keys::mixed_vue2(super::shared_dom_types::mixed_vue2(
+                            super::jsx_union_spread::mixed_vue2(default_expression)
+                        ))
                     ))
-                ))
+                )
             ))
         );
     }

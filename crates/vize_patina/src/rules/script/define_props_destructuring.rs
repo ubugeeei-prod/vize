@@ -132,6 +132,8 @@ impl DefinePropsDestructuringVisitor<'_, '_> {
 }
 
 impl<'a> Visit<'a> for DefinePropsDestructuringVisitor<'a, '_> {
+    skip_type_syntax!('a);
+
     fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
         if let Some(init) = &it.init
             && let Some(call) = define_props_call(init, self.program, self.source)

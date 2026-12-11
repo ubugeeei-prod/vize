@@ -10,12 +10,12 @@
   "successor": {
     "path": "successor-normal-script-emits-14651/projection-record.txt",
     "bytes": 2326,
-    "sha256": "4967f2243499fd7aab09243598023564716b79f37f57090eae4bfdf43098709f"
+    "sha256": "1cbb8e5d69a06a7f667459b37951e0fa0f74d3b6c653d0941a5e61abc7342e85"
   },
   "delta": {
     "canonGeneratedTextBytes": 0,
-    "contentMapperGeneratedTextBytes": 445,
-    "maestroGeneratedTextBytes": 485,
+    "contentMapperGeneratedTextBytes": 0,
+    "maestroGeneratedTextBytes": 40,
     "contentMapperMappings": 0,
     "contentMapperAuthoredHits": 0
   },

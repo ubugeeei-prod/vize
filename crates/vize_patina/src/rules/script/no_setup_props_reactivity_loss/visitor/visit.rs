@@ -10,6 +10,8 @@ use oxc_syntax::scope::ScopeFlags;
 use vize_l0::{CompactString, FxHashMap};
 
 impl<'a> Visit<'a> for Visitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_program(&mut self, it: &Program<'a>) {
         self.frames.push(FxHashMap::default());
         walk_program(self, it);

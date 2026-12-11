@@ -227,6 +227,8 @@ struct CustomEventNameCasingVisitor<'a, 'result> {
 }
 
 impl<'a> Visit<'a> for CustomEventNameCasingVisitor<'a, '_> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
         if self.objects.kind(it).is_none() {
             walk_object_expression(self, it);

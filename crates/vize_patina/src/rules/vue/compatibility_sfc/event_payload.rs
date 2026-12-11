@@ -161,6 +161,8 @@ struct PayloadCalls<'s, 'a> {
 }
 
 impl<'a> Visit<'a> for PayloadCalls<'_, 'a> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
         if !self.objects.contains(it) {
             walk::walk_object_expression(self, it);

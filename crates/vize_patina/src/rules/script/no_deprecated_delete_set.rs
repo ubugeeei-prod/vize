@@ -91,6 +91,8 @@ struct DeleteSetVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for DeleteSetVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_import_declaration(&mut self, it: &oxc_ast::ast::ImportDeclaration<'a>) {
         if it.source.value.as_str() == "vue"
             && let Some(specifiers) = &it.specifiers

@@ -152,6 +152,8 @@ struct Components<'a> {
 }
 
 impl<'a> Visit<'a> for Components<'a> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if matches!(
             callee_name(&call.callee),
@@ -217,6 +219,8 @@ struct Scan<'a> {
 }
 
 impl<'a> Visit<'a> for Scan<'a> {
+    skip_type_syntax!('a);
+
     fn visit_function(&mut self, _it: &oxc_ast::ast::Function<'a>, _flags: ScopeFlags) {}
 
     fn visit_arrow_function_expression(&mut self, _it: &oxc_ast::ast::ArrowFunctionExpression<'a>) {
