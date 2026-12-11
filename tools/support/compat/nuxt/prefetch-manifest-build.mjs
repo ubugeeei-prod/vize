@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareNuxtSourceBinding } from "./source-binding.mjs";
 import { assertPrefetchManifest, observePrefetchManifest } from "./prefetch-manifest-observe.mjs";
-import { preparePriorNuxtHostContext } from "./prior-host-context.mjs";
+import { buildPriorVite, preparePriorNuxtHostContext } from "./prior-host-context.mjs";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixtureDirectory = "tools/support/compat/nuxt/fixtures/nuxt-prefetch-manifest";
@@ -64,7 +64,16 @@ run(
 );
 execFileSync(
   "git",
-  ["archive", "--format=tar", `--output=${priorArchive}`, prior, "npm/framework/nuxt"],
+  [
+    "archive",
+    "--format=tar",
+    `--output=${priorArchive}`,
+    prior,
+    "npm/framework/nuxt",
+    "npm/builder/vite",
+    "npm/builder/shared",
+    "npm/cli/src/types",
+  ],
   { cwd: root },
 );
 fs.mkdirSync(priorRoot);
@@ -81,6 +90,8 @@ try {
   // Keep the actual source/dist receipts, without uploading borrowed dependencies.
   fs.unlinkSync(path.join(priorPackage, "node_modules"));
 }
+
+const priorVitePackage = buildPriorVite(root, priorRoot, prior, artifacts, run);
 
 const versions = {};
 for (const [name, version] of [
@@ -162,7 +173,7 @@ try {
     fs.mkdirSync(directory);
     for (const [name, source] of [
       ["nuxt", arm === "prior" ? path.join(priorPackage, "dist") : candidateNuxt],
-      ["vite-plugin", candidateVite],
+      ["vite-plugin", arm === "prior" ? path.join(priorVitePackage, "dist") : candidateVite],
     ]) {
       const target = path.join(nodeModules, "@vizejs", name, "dist");
       fs.rmSync(target, { recursive: true });
@@ -224,6 +235,8 @@ try {
       nuxtTree: git("rev-parse", `${prior}:npm/framework/nuxt`),
       archiveSha256: sha256(fs.readFileSync(priorArchive)),
       dist: packageHashes(path.join(priorPackage, "dist")),
+      viteTree: git("rev-parse", `${prior}:npm/builder/vite`),
+      viteDist: packageHashes(path.join(priorVitePackage, "dist")),
     },
     candidatePackages: packages,
     scopes,
