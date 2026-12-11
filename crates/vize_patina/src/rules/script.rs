@@ -1,7 +1,7 @@
 //! Script-level lint rules for Vue.js SFC files. They check TypeScript/JavaScript
 //! in `<script>` and `<script setup>` blocks and are **opt-in** via `[rules.script]`.
 
-mod after_await;
+pub(crate) mod after_await;
 #[cfg(feature = "authored-script-rules")]
 mod authored;
 #[cfg(feature = "authored-script-rules")]
@@ -14,10 +14,10 @@ mod consistent_type_imports;
 mod custom_event_name_casing;
 mod define_emits_declaration;
 mod define_macros_order;
-mod define_props_declaration;
+pub(crate) mod define_props_declaration;
 mod define_props_destructuring;
 mod exports;
-mod jsx_uses_vars;
+pub(crate) mod jsx_uses_vars;
 mod linter;
 mod macro_validity;
 mod no_arrow_functions_in_watch;
@@ -26,14 +26,14 @@ mod no_boolean_default;
 mod no_computed_properties_in_data;
 mod no_deep_destructure_in_props;
 mod no_deprecated_data_object_declaration;
-mod no_deprecated_delete_set;
+pub(crate) mod no_deprecated_delete_set;
 mod no_deprecated_destroyed_lifecycle;
-mod no_deprecated_dollar_listeners_api;
-mod no_deprecated_dollar_scopedslots_api;
-mod no_deprecated_events_api;
+pub(crate) mod no_deprecated_dollar_listeners_api;
+pub(crate) mod no_deprecated_dollar_scopedslots_api;
+pub(crate) mod no_deprecated_events_api;
 mod no_deprecated_model_definition;
 mod no_deprecated_props_default_this;
-mod no_deprecated_vue_config_keycodes;
+pub(crate) mod no_deprecated_vue_config_keycodes;
 pub(crate) mod no_dupe_keys;
 mod no_duplicate_attr_inheritance;
 mod no_export_in_script_setup;
@@ -43,7 +43,7 @@ mod no_import_compiler_macros;
 mod no_internal_imports;
 mod no_lifecycle_after_await;
 mod no_multiple_slot_args;
-mod no_next_tick;
+pub(crate) mod no_next_tick;
 mod no_nuxt_config_test_key;
 mod no_options_api;
 mod no_page_meta_runtime_values;
@@ -54,13 +54,13 @@ mod no_ref_object_reactivity_loss;
 mod no_reserved_identifiers;
 mod no_reserved_keys;
 mod no_restricted_globals;
-mod no_restricted_members;
+pub(crate) mod no_restricted_members;
 mod no_setup_props_reactivity_loss;
 mod no_side_effects_in_computed;
 mod no_template_ref_outside_instance;
 mod no_this_in_before_route_enter;
 mod no_top_level_ref_in_script;
-mod no_unstable_nested_components;
+pub(crate) mod no_unstable_nested_components;
 mod no_use_computed_property_like_method;
 mod no_watch_after_await;
 mod no_with_defaults;
@@ -68,14 +68,14 @@ mod nuxt_config_keys_order;
 mod one_component_per_file;
 mod order_in_components;
 mod pinia_prefer_store_to_refs;
-mod prefer_computed;
+pub(crate) mod prefer_computed;
 mod prefer_define_options;
 mod prefer_import_from_vue;
-mod prefer_import_meta;
-mod prefer_ref_over_reactive;
-mod prefer_use_attrs;
+pub(crate) mod prefer_import_meta;
+pub(crate) mod prefer_ref_over_reactive;
+pub(crate) mod prefer_use_attrs;
 mod prefer_use_id;
-mod prefer_use_slots;
+pub(crate) mod prefer_use_slots;
 mod prefer_use_template_ref;
 pub(crate) mod props_emits;
 mod require_define_component;
@@ -85,7 +85,7 @@ mod require_function_return_type;
 mod require_prop_type_constructor;
 mod require_render_return;
 mod require_slots_as_functions;
-mod require_symbol_provide;
+pub(crate) mod require_symbol_provide;
 mod require_typed_ref;
 mod return_in_computed_property;
 pub(crate) mod setup_macros;
@@ -98,7 +98,7 @@ mod valid_define_props;
 mod valid_model_definition;
 mod valid_next_tick;
 pub(crate) mod vue_object;
-mod vue_router_prefer_named_push;
+pub(crate) mod vue_router_prefer_named_push;
 mod vue_test_utils_no_html_snapshot;
 
 use oxc_allocator::Allocator;
@@ -108,6 +108,7 @@ use oxc_span::SourceType;
 
 use crate::diagnostic::{LintDiagnostic, Severity};
 
+pub use crate::script_pass::PassRule;
 pub use exports::*;
 pub(crate) use jsx_uses_vars::jsx_referenced_names;
 pub use no_dupe_keys::NoDupeKeysModuleScript;
@@ -146,6 +147,13 @@ impl ScriptLintResult {
             Severity::Warning => self.warning_count += 1,
         }
         self.diagnostics.push(diagnostic);
+    }
+
+    /// Append another result's diagnostics and totals, in order.
+    pub(crate) fn extend(&mut self, other: ScriptLintResult) {
+        self.error_count += other.error_count;
+        self.warning_count += other.warning_count;
+        self.diagnostics.extend(other.diagnostics);
     }
 
     /// Return whether at least one error diagnostic was emitted.
@@ -223,6 +231,22 @@ pub trait ScriptRule: Send + Sync {
     ) {
         let _ = sfc;
         self.check_program(program, source, offset, result);
+    }
+
+    /// This rule's state for the shared script traversal ([`crate::script_pass`]).
+    ///
+    /// A rule returning `Some` is checked by the pass wherever its
+    /// [`ScriptRule::check_program_with_sfc`] would have run, with identical
+    /// diagnostics; it must not also need any other part of that method.
+    fn pass_rule<'a>(
+        &'a self,
+        program: &'a Program<'a>,
+        source: &'a str,
+        offset: usize,
+        sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        let _ = (program, source, offset, sfc);
+        None
     }
 
     /// Check an SFC that has a template but no script block.

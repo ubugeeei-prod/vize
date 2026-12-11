@@ -3,7 +3,9 @@ use crate::rules::script::{
     EmitsModuleScript, NoDupeKeysModuleScript, ScriptLintResult, ScriptRule, SfcScriptContext,
     script_source_type,
 };
+use crate::script_pass::{PassRule, ScriptPass};
 use oxc_allocator::Allocator;
+use oxc_ast::ast::Program;
 use oxc_parser::Parser;
 use vize_atelier_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
 use vize_l0::profile;
@@ -187,24 +189,93 @@ fn entry_may_match(
             || script_rule_may_match_in(entry.rule_name, markers))
 }
 
+/// Script rule runs of one source, merged in rule order once the rules that
+/// share a traversal ([`ScriptPass`]) have run over their program.
+pub(super) struct RuleRuns<'a> {
+    runs: Vec<RuleRun>,
+    passes: Vec<(&'a Program<'a>, ScriptPass<'a>)>,
+}
+
+enum RuleRun {
+    Done(ScriptLintResult),
+    /// The next result of the pass over `passes[index]`.
+    Pass(usize),
+}
+
+impl<'a> RuleRuns<'a> {
+    pub(super) fn new() -> Self {
+        Self {
+            runs: Vec::new(),
+            passes: Vec::new(),
+        }
+    }
+
+    fn done(&mut self, lint: ScriptLintResult) {
+        self.runs.push(RuleRun::Done(lint));
+    }
+
+    fn defer(&mut self, program: &'a Program<'a>, rule: PassRule<'a>) {
+        let index = match self
+            .passes
+            .iter()
+            .position(|(pass_program, _)| std::ptr::eq(*pass_program, program))
+        {
+            Some(index) => index,
+            None => {
+                self.passes.push((program, ScriptPass::new()));
+                self.passes.len() - 1
+            }
+        };
+        if let Some((_, pass)) = self.passes.get_mut(index) {
+            pass.add(rule);
+            self.runs.push(RuleRun::Pass(index));
+        }
+    }
+
+    /// Run the shared traversals, then merge every result in rule order.
+    pub(super) fn finish(self, linter: &Linter, result: &mut LintResult) {
+        let mut passes: Vec<_> = self
+            .passes
+            .into_iter()
+            .map(|(program, pass)| {
+                profile!(
+                    "patina.script_rule.pass",
+                    pass.run(crate::script_pass::Root::Program(program))
+                )
+                .into_iter()
+            })
+            .collect();
+        for run in self.runs {
+            match run {
+                RuleRun::Done(lint) => merge_script_result(linter, result, lint),
+                RuleRun::Pass(index) => {
+                    if let Some(lint) = passes.get_mut(index).and_then(Iterator::next) {
+                        merge_script_result(linter, result, lint);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Run a single built-in script rule against a script block.
 ///
 /// AST rules consume the shared parse when available and receive the
-/// cross-block `sfc` context (empty outside SFC linting). Byte rules run
-/// their source-level `check`, preserving the same rule-major ordering.
+/// cross-block `sfc` context (empty outside SFC linting); rules with a
+/// [`ScriptRule::pass_rule`] join that program's shared traversal. Byte rules
+/// run their source-level `check`, preserving the same rule-major ordering.
 #[expect(clippy::too_many_arguments, reason = "explicit per-block state")]
-fn run_builtin_script_rule(
-    linter: &Linter,
+fn run_builtin_script_rule<'a>(
     entry: &BuiltinScriptRuleEntry,
-    rule: &dyn crate::rules::script::ScriptRule,
-    source: &str,
+    rule: &'a dyn crate::rules::script::ScriptRule,
+    source: &'a str,
     offset: usize,
-    parsed: Option<&oxc_parser::ParserReturn<'_>>,
-    sfc: SfcScriptContext<'_>,
+    parsed: Option<&'a oxc_parser::ParserReturn<'a>>,
+    sfc: SfcScriptContext<'a>,
     emits_module: Option<EmitsModuleScript<'_>>,
     dupe_module: Option<NoDupeKeysModuleScript<'_>>,
     runtime_props_eligible: bool,
-    result: &mut LintResult,
+    runs: &mut RuleRuns<'a>,
 ) {
     if !script_rule_applies_to_language(entry.rule_name, sfc.typescript) {
         return;
@@ -263,6 +334,9 @@ fn run_builtin_script_rule(
                 rule.check_program_with_sfc(&parsed.program, source, offset, sfc, &mut lint);
                 props_rule.check_setup_runtime(&parsed.program, offset, &mut lint);
             });
+        } else if let Some(pass_rule) = rule.pass_rule(&parsed.program, source, offset, sfc) {
+            runs.defer(&parsed.program, pass_rule);
+            return;
         } else {
             profile!(
                 entry.profile_name,
@@ -272,7 +346,7 @@ fn run_builtin_script_rule(
     } else {
         profile!(entry.profile_name, rule.check(source, offset, &mut lint));
     }
-    merge_script_result(linter, result, lint);
+    runs.done(lint);
 }
 
 pub(crate) fn append_builtin_script_diagnostics_from_html(
@@ -359,11 +433,11 @@ fn append_script_rules_for_source(
         )
     });
 
+    let mut runs = RuleRuns::new();
     for entry in matching {
         let rule = resolved_rule(linter, entry);
         // Standalone and inline HTML scripts have no SFC template.
         run_builtin_script_rule(
-            linter,
             entry,
             rule,
             source,
@@ -378,9 +452,10 @@ fn append_script_rules_for_source(
             None,
             None,
             false,
-            result,
+            &mut runs,
         );
     }
+    runs.finish(linter, result);
     registered_modules::run(
         linter,
         &module_rules,

@@ -14,10 +14,11 @@
 //! const enter = 13
 //! ```
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{Expression, Program};
-use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
+use oxc_ast::{AstKind, AstType};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-deprecated-vue-config-keycodes",
@@ -50,18 +51,40 @@ impl ScriptRule for NoDeprecatedVueConfigKeycodes {
         if !source.contains("keyCodes") {
             return;
         }
-        let mut visitor = KeycodesVisitor { offset, result };
-        visitor.visit_program(program);
+        ScriptPass::check(
+            KeycodesVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            KeycodesVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct KeycodesVisitor<'result> {
+pub(crate) struct KeycodesVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for KeycodesVisitor<'_> {
-    fn visit_static_member_expression(&mut self, it: &oxc_ast::ast::StaticMemberExpression<'a>) {
+impl<'a> KeycodesVisitor {
+    fn on_static_member_expression(&mut self, it: &oxc_ast::ast::StaticMemberExpression<'a>) {
         if it.property.name.as_str() == "keyCodes" && is_vue_config(&it.object) {
             let span = it.span;
             let start = self.offset as u32 + span.start;
@@ -69,7 +92,22 @@ impl<'a> Visit<'a> for KeycodesVisitor<'_> {
             self.result
                 .add_diagnostic(LintDiagnostic::error(META.name, MESSAGE, start, end));
         }
-        walk_static_member_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for KeycodesVisitor {
+    const ENTER: &'static [AstType] = &[AstType::StaticMemberExpression];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::StaticMemberExpression(it) = kind {
+            self.on_static_member_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 

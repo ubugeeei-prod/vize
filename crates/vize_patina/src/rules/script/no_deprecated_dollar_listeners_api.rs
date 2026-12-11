@@ -42,13 +42,11 @@
 //! <template><Child v-bind="$attrs" /></template>
 //! ```
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, ScriptTemplateRule};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, ScriptTemplateRule, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{IdentifierReference, Program, StaticMemberExpression};
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_identifier_reference, walk_static_member_expression},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
@@ -92,35 +90,76 @@ impl ScriptRule for NoDeprecatedDollarListenersApi {
         if !(source.contains("$listeners") || source.contains('\\')) {
             return;
         }
-        let mut visitor = NoDeprecatedDollarListenersApiVisitor { offset, result };
-        visitor.visit_program(program);
+        ScriptPass::check(
+            NoDeprecatedDollarListenersApiVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            NoDeprecatedDollarListenersApiVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct NoDeprecatedDollarListenersApiVisitor<'result> {
+pub(crate) struct NoDeprecatedDollarListenersApiVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for NoDeprecatedDollarListenersApiVisitor<'_> {
-    fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
+impl<'a> NoDeprecatedDollarListenersApiVisitor {
+    fn on_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         if it.property.name.as_str() == DOLLAR_LISTENERS {
             self.push_diagnostic(it.property.span);
         }
-        walk_static_member_expression(self, it);
     }
 
-    fn visit_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
+    fn on_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
         // Preserve existing script warning coverage, including unknown receivers
         // and bare references. Template references have separate lexical scopes.
         if it.name.as_str() == DOLLAR_LISTENERS {
             self.push_diagnostic(it.span);
         }
-        walk_identifier_reference(self, it);
     }
 }
 
-impl NoDeprecatedDollarListenersApiVisitor<'_> {
+impl<'a> NodeRule<'a> for NoDeprecatedDollarListenersApiVisitor {
+    const ENTER: &'static [AstType] = &[
+        AstType::StaticMemberExpression,
+        AstType::IdentifierReference,
+    ];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        match kind {
+            AstKind::StaticMemberExpression(it) => self.on_static_member_expression(it),
+            AstKind::IdentifierReference(it) => self.on_identifier_reference(it),
+            _ => {}
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
+}
+
+impl NoDeprecatedDollarListenersApiVisitor {
     fn push_diagnostic(&mut self, span: Span) {
         let start = self.offset as u32 + span.start;
         let end = self.offset as u32 + span.end;

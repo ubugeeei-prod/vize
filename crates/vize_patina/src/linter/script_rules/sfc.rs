@@ -358,11 +358,11 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
     let normal_program = script_parsed
         .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
         .map(|parsed| &parsed.program);
+    let mut runs = super::RuleRuns::new();
     for (entry, script_matches, setup_matches) in planned {
         let rule = resolved_rule(linter, entry);
         if script_matches && let Some((source, offset)) = script {
             run_builtin_script_rule(
-                linter,
                 entry,
                 rule,
                 source,
@@ -378,14 +378,13 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
                 None,
                 None,
                 false,
-                result,
+                &mut runs,
             );
         }
         if setup_matches
             && let Some((source, offset)) = script_setup.filter(|_| rule.runs_on_script_setup())
         {
             run_builtin_script_rule(
-                linter,
                 entry,
                 rule,
                 source,
@@ -406,10 +405,11 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
                         .script_setup
                         .as_ref()
                         .is_some_and(|block| block.src.is_none()),
-                result,
+                &mut runs,
             );
         }
     }
+    runs.finish(linter, result);
     if let Some((source, offset)) = script {
         registered_sfc::run(linter, source, offset, script_parsed, sfc_context, result);
     }

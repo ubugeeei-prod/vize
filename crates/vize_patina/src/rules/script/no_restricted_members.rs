@@ -44,10 +44,11 @@
 //!
 //! Refs: #1891 (project-local custom rules during migration).
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{Expression, Program, StaticMemberExpression};
-use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
+use oxc_ast::{AstKind, AstType};
 use vize_l0::String;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
@@ -145,26 +146,40 @@ impl ScriptRule for NoRestrictedMembers {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        if !self.is_active() {
-            return;
+        if let Some(rule) = self.pass_state(offset) {
+            ScriptPass::check(rule, program, result);
         }
-        let mut visitor = RestrictedMembersVisitor {
-            rule: self,
-            offset,
-            result,
-        };
-        visitor.visit_program(program);
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        self.pass_state(offset).map(Into::into)
     }
 }
 
-struct RestrictedMembersVisitor<'r> {
-    rule: &'r NoRestrictedMembers,
-    offset: usize,
-    result: &'r mut ScriptLintResult,
+impl NoRestrictedMembers {
+    fn pass_state(&self, offset: usize) -> Option<RestrictedMembersVisitor<'_>> {
+        self.is_active().then(|| RestrictedMembersVisitor {
+            rule: self,
+            offset,
+            result: ScriptLintResult::default(),
+        })
+    }
 }
 
-impl<'a> Visit<'a> for RestrictedMembersVisitor<'_> {
-    fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
+pub(crate) struct RestrictedMembersVisitor<'r> {
+    rule: &'r NoRestrictedMembers,
+    offset: usize,
+    result: ScriptLintResult,
+}
+
+impl<'a> RestrictedMembersVisitor<'_> {
+    fn on_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         if let Expression::Identifier(object) = &it.object
             && let Some(advice) = self
                 .rule
@@ -177,8 +192,22 @@ impl<'a> Visit<'a> for RestrictedMembersVisitor<'_> {
                 self.offset as u32 + it.span.end,
             ));
         }
+    }
+}
 
-        walk_static_member_expression(self, it);
+impl<'a> NodeRule<'a> for RestrictedMembersVisitor<'_> {
+    const ENTER: &'static [AstType] = &[AstType::StaticMemberExpression];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::StaticMemberExpression(it) = kind {
+            self.on_static_member_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 

@@ -4,15 +4,13 @@
 //! A component definition created there gets a fresh identity for each setup or
 //! render execution; define child components at module scope instead.
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     CallExpression, Expression, FunctionBody, ObjectProperty, Program, PropertyKey,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_object_property},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::{GetSpan, Span};
 use vize_croquis::script_parser::collect_options_descriptor;
 
@@ -42,67 +40,114 @@ impl ScriptRule for NoUnstableNestedComponents {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let Some(descriptor) = collect_options_descriptor(program) else {
-            return;
-        };
-        let target_keys: Vec<(u32, u32)> = descriptor
-            .option_keys
-            .iter()
-            .filter(|key| matches!(key.name.as_str(), "setup" | "render"))
-            .map(|key| (key.start, key.end))
-            .collect();
-        if target_keys.is_empty() {
-            return;
+        if let Some(rule) = pass_state(program, offset) {
+            ScriptPass::check(rule, program, result);
         }
-        OptionsMethodVisitor {
-            target_keys: &target_keys,
-            offset,
-            result,
-        }
-        .visit_program(program);
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        pass_state(program, offset).map(Into::into)
     }
 }
 
-struct OptionsMethodVisitor<'rule> {
-    target_keys: &'rule [(u32, u32)],
-    offset: usize,
-    result: &'rule mut ScriptLintResult,
+fn pass_state(program: &Program<'_>, offset: usize) -> Option<OptionsMethodVisitor> {
+    let descriptor = collect_options_descriptor(program)?;
+    let target_keys: Vec<(u32, u32)> = descriptor
+        .option_keys
+        .iter()
+        .filter(|key| matches!(key.name.as_str(), "setup" | "render"))
+        .map(|key| (key.start, key.end))
+        .collect();
+    (!target_keys.is_empty()).then(|| OptionsMethodVisitor {
+        target_keys,
+        offset,
+        result: ScriptLintResult::default(),
+    })
 }
 
-impl<'a> Visit<'a> for OptionsMethodVisitor<'_> {
-    skip_type_syntax!('a);
+pub(crate) struct OptionsMethodVisitor {
+    target_keys: Vec<(u32, u32)>,
+    offset: usize,
+    result: ScriptLintResult,
+}
 
-    fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if key_matches(it, self.target_keys)
+impl<'a> OptionsMethodVisitor {
+    fn on_object_property(&mut self, it: &ObjectProperty<'a>) {
+        if key_matches(it, &self.target_keys)
             && let Some(body) = property_function_body(it)
+            && let Some((_, nested)) = ScriptPass::walk(
+                NestedComponentVisitor {
+                    offset: self.offset,
+                    result: ScriptLintResult::default(),
+                },
+                Root::FunctionBody(body),
+            )
         {
-            NestedComponentVisitor {
-                offset: self.offset,
-                result: self.result,
-            }
-            .visit_function_body(body);
+            self.result.extend(nested);
         }
-        walk_object_property(self, it);
     }
 }
 
-struct NestedComponentVisitor<'rule> {
-    offset: usize,
-    result: &'rule mut ScriptLintResult,
+impl<'a> NodeRule<'a> for OptionsMethodVisitor {
+    const ENTER: &'static [AstType] = &[AstType::ObjectProperty];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::ObjectProperty(it) = kind {
+            self.on_object_property(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
 }
 
-impl<'a> Visit<'a> for NestedComponentVisitor<'_> {
-    skip_type_syntax!('a);
+pub(crate) struct NestedComponentVisitor {
+    offset: usize,
+    result: ScriptLintResult,
+}
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+impl<'a> NestedComponentVisitor {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_component_definition_callee(&it.callee) {
             self.report(it.span);
         }
-        walk_call_expression(self, it);
     }
 }
 
-impl NestedComponentVisitor<'_> {
+impl<'a> NodeRule<'a> for NestedComponentVisitor {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
+}
+
+impl NestedComponentVisitor {
     fn report(&mut self, span: Span) {
         let start = self.offset as u32 + span.start;
         let end = self.offset as u32 + span.end;

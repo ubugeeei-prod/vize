@@ -26,8 +26,9 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, ScriptTemplateRule, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{Expression, Program, StaticMemberExpression};
-use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 
 /// The removed Vue 2 instance property this rule reports.
@@ -69,7 +70,11 @@ impl ScriptRule for NoDeprecatedDollarScopedSlotsApi {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        check_script(program, offset, result);
+        ScriptPass::check(
+            NoDeprecatedDollarScopedSlotsApiVisitor::new(offset, None),
+            program,
+            result,
+        );
     }
 
     fn check_program_with_sfc<'a>(
@@ -80,31 +85,32 @@ impl ScriptRule for NoDeprecatedDollarScopedSlotsApi {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        check_script(program, offset, result);
-        if (sfc.sole_script_block || !sfc.is_script_setup)
-            && sfc.template_surface.is_none()
-            && let Some(template) = sfc.template_source
-            && let Some(template_offset) = sfc.template_offset
-        {
-            for span in authored_directive_references(template, SCOPED_SLOTS) {
-                let start = template_offset + span.start;
-                let end = template_offset + span.end;
-                if result.diagnostics.iter().any(|diagnostic| {
-                    diagnostic.rule_name == META.name
-                        && diagnostic.start == start
-                        && diagnostic.end == end
-                }) {
-                    continue;
-                }
-                result.add_diagnostic(scoped_slots_diagnostic(start, end));
-            }
-        }
+        ScriptPass::check(
+            NoDeprecatedDollarScopedSlotsApiVisitor::new(offset, authored_template(sfc)),
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(NoDeprecatedDollarScopedSlotsApiVisitor::new(offset, authored_template(sfc)).into())
     }
 }
 
-fn check_script(program: &Program<'_>, offset: usize, result: &mut ScriptLintResult) {
-    let mut visitor = NoDeprecatedDollarScopedSlotsApiVisitor { offset, result };
-    visitor.visit_program(program);
+/// The template source and offset whose authored `$scopedSlots` references
+/// this rule reports when no parsed template surface carries them.
+fn authored_template<'a>(sfc: SfcScriptContext<'a>) -> Option<(&'a str, u32)> {
+    if (sfc.sole_script_block || !sfc.is_script_setup) && sfc.template_surface.is_none() {
+        Some((sfc.template_source?, sfc.template_offset?))
+    } else {
+        None
+    }
 }
 
 impl ScriptTemplateRule for NoDeprecatedDollarScopedSlotsApi {
@@ -137,13 +143,24 @@ impl ScriptTemplateRule for NoDeprecatedDollarScopedSlotsApi {
     }
 }
 
-struct NoDeprecatedDollarScopedSlotsApiVisitor<'result> {
+pub(crate) struct NoDeprecatedDollarScopedSlotsApiVisitor<'a> {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
+    template: Option<(&'a str, u32)>,
 }
 
-impl<'a> Visit<'a> for NoDeprecatedDollarScopedSlotsApiVisitor<'_> {
-    fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
+impl<'a> NoDeprecatedDollarScopedSlotsApiVisitor<'a> {
+    fn new(offset: usize, template: Option<(&'a str, u32)>) -> Self {
+        Self {
+            offset,
+            result: ScriptLintResult::default(),
+            template,
+        }
+    }
+}
+
+impl<'a> NoDeprecatedDollarScopedSlotsApiVisitor<'_> {
+    fn on_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         if it.property.name.as_str() == SCOPED_SLOTS
             && matches!(
                 it.object.get_inner_expression(),
@@ -152,8 +169,37 @@ impl<'a> Visit<'a> for NoDeprecatedDollarScopedSlotsApiVisitor<'_> {
         {
             self.push_diagnostic(it.property.span);
         }
+    }
+}
 
-        walk_static_member_expression(self, it);
+impl<'a> NodeRule<'a> for NoDeprecatedDollarScopedSlotsApiVisitor<'_> {
+    const ENTER: &'static [AstType] = &[AstType::StaticMemberExpression];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::StaticMemberExpression(it) = kind {
+            self.on_static_member_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+        let Some((template, template_offset)) = self.template else {
+            return;
+        };
+        for span in authored_directive_references(template, SCOPED_SLOTS) {
+            let start = template_offset + span.start;
+            let end = template_offset + span.end;
+            if result.diagnostics.iter().any(|diagnostic| {
+                diagnostic.rule_name == META.name
+                    && diagnostic.start == start
+                    && diagnostic.end == end
+            }) {
+                continue;
+            }
+            result.add_diagnostic(scoped_slots_diagnostic(start, end));
+        }
     }
 }
 

@@ -11,21 +11,15 @@
 //! expose rule checks as a top-level statement. `useTemplateRef` registers its
 //! key on the same instance, so the lifecycle rule checks it too.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, AssignmentExpression, AwaitExpression,
-    BindingPattern, CallExpression, ChainElement, Class, ExportDefaultDeclarationKind, Expression,
-    FormalParameters, Function, FunctionBody, ImportDeclarationSpecifier, ObjectExpression,
-    ObjectProperty, ObjectPropertyKind, Program, PropertyKey, Statement, VariableDeclarator,
+    BindingPattern, CallExpression, ChainElement, ExportDefaultDeclarationKind, Expression,
+    FormalParameters, FunctionBody, ImportDeclarationSpecifier, ObjectExpression, ObjectProperty,
+    ObjectPropertyKind, Program, PropertyKey, Statement, VariableDeclarator,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{
-        walk_array_expression, walk_assignment_expression, walk_await_expression,
-        walk_call_expression, walk_object_property, walk_variable_declarator,
-    },
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::scope::ScopeFlags;
 use vize_l0::{CompactString, FxHashMap, FxHashSet};
 
 use super::SfcScriptContext;
@@ -99,7 +93,9 @@ pub(super) fn find(
     if sfc.is_sfc && !sfc.is_script_setup {
         components.collect_export_default(program);
     }
-    components.visit_program(program);
+    let Some((components, _)) = ScriptPass::walk(components, Root::Program(program)) else {
+        return Vec::new();
+    };
     let mut findings = components.findings;
     findings.sort_by_key(|finding| finding.span.start);
     findings
@@ -226,7 +222,7 @@ fn expose_bindings(params: &FormalParameters<'_>) -> ExposeBindings {
 }
 
 /// Finds the `setup` option of every component in a program and scans it.
-struct Components<'i> {
+pub(crate) struct Components<'i> {
     target: Target,
     imports: &'i Imports,
     seen: FxHashSet<u32>,
@@ -287,18 +283,16 @@ impl Components<'_> {
     fn scan_setup(&mut self, params: &FormalParameters<'_>, body: &FunctionBody<'_>) {
         let mut scan = Scan::new(self.target, self.imports, expose_bindings(params));
         scan.shadowed = shadowed::declared_names(params, body);
-        for statement in &body.statements {
-            scan.visit_statement(statement);
+        if let Some((mut scan, _)) = ScriptPass::walk_statements(scan, &body.statements, |_, _| {})
+        {
+            self.findings.append(&mut scan.findings);
         }
-        self.findings.append(&mut scan.findings);
     }
 }
 
-impl<'a> Visit<'a> for Components<'_> {
-    skip_type_syntax!('a);
-
+impl<'a> Components<'_> {
     // `defineComponent({ setup })` anywhere, including in plain modules.
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Expression::Identifier(callee) = &it.callee
             && matches!(
                 callee.name.as_str(),
@@ -308,12 +302,27 @@ impl<'a> Visit<'a> for Components<'_> {
         {
             self.scan_options(options);
         }
-        walk_call_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for Components<'_> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
     }
 }
 
 /// Reports forbidden calls made by one setup scope after its first `await`.
-struct Scan<'i> {
+pub(crate) struct Scan<'i> {
     target: Target,
     imports: &'i Imports,
     expose: ExposeBindings,
@@ -392,23 +401,14 @@ impl<'i> Scan<'i> {
     }
 }
 
-impl<'a> Visit<'a> for Scan<'_> {
-    skip_type_syntax!('a);
-
+impl<'a> Scan<'_> {
     // Nested functions and classes run later, outside this setup scope.
-    fn visit_function(&mut self, _it: &Function<'a>, _flags: ScopeFlags) {}
 
-    fn visit_arrow_function_expression(&mut self, _it: &oxc_ast::ast::ArrowFunctionExpression<'a>) {
-    }
-
-    fn visit_class(&mut self, _it: &Class<'a>) {}
-
-    fn visit_await_expression(&mut self, it: &AwaitExpression<'a>) {
+    fn on_await_expression(&mut self, _it: &AwaitExpression<'a>) {
         self.after_await = true;
-        walk_await_expression(self, it);
     }
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if self.after_await {
             self.check(it);
         }
@@ -417,27 +417,23 @@ impl<'a> Visit<'a> for Scan<'_> {
                 self.keep(expression);
             }
         }
-        walk_call_expression(self, it);
     }
 
-    fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
+    fn on_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
         if let Some(init) = &it.init {
             self.keep(init);
         }
-        walk_variable_declarator(self, it);
     }
 
-    fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
+    fn on_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         self.keep(&it.right);
-        walk_assignment_expression(self, it);
     }
 
-    fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
+    fn on_object_property(&mut self, it: &ObjectProperty<'a>) {
         self.keep(&it.value);
-        walk_object_property(self, it);
     }
 
-    fn visit_array_expression(&mut self, it: &ArrayExpression<'a>) {
+    fn on_array_expression(&mut self, it: &ArrayExpression<'a>) {
         for element in &it.elements {
             if let ArrayExpressionElement::SpreadElement(_) | ArrayExpressionElement::Elision(_) =
                 element
@@ -448,7 +444,41 @@ impl<'a> Visit<'a> for Scan<'_> {
                 self.keep(expression);
             }
         }
-        walk_array_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for Scan<'_> {
+    const ENTER: &'static [AstType] = &[
+        AstType::AwaitExpression,
+        AstType::CallExpression,
+        AstType::VariableDeclarator,
+        AstType::AssignmentExpression,
+        AstType::ObjectProperty,
+        AstType::ArrayExpression,
+        AstType::Function,
+        AstType::ArrowFunctionExpression,
+        AstType::Class,
+    ];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::AwaitExpression(it) => self.on_await_expression(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::VariableDeclarator(it) => self.on_variable_declarator(it),
+            AstKind::AssignmentExpression(it) => self.on_assignment_expression(it),
+            AstKind::ObjectProperty(it) => self.on_object_property(it),
+            AstKind::ArrayExpression(it) => self.on_array_expression(it),
+            AstKind::Function(_) => return Walk::Skip,
+            AstKind::ArrowFunctionExpression(_) => return Walk::Skip,
+            AstKind::Class(_) => return Walk::Skip,
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
@@ -456,8 +486,8 @@ impl<'a> Visit<'a> for Scan<'_> {
 /// top-level `await` (awaits in nested functions do not count).
 fn script_setup_expose(program: &Program<'_>, findings: &mut Vec<Finding>) {
     let imports = Imports::default();
-    let mut scan = Scan::new(Target::Expose, &imports, ExposeBindings::default());
-    for statement in &program.body {
+    let scan = Scan::new(Target::Expose, &imports, ExposeBindings::default());
+    ScriptPass::walk_statements(scan, &program.body, |scan, statement| {
         if scan.after_await
             && let Statement::ExpressionStatement(statement) = statement
             && let Expression::CallExpression(call) = &statement.expression
@@ -468,8 +498,7 @@ fn script_setup_expose(program: &Program<'_>, findings: &mut Vec<Finding>) {
                 name: CompactString::new("defineExpose"),
             });
         }
-        scan.visit_statement(statement);
-    }
+    });
 }
 
 fn object_of<'s, 'a>(expression: &'s Expression<'a>) -> Option<&'s ObjectExpression<'a>> {

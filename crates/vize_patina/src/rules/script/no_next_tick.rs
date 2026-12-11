@@ -25,15 +25,11 @@
 //! })
 //! ```
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use oxc_ast::ast::{
-    CallExpression, Expression, ImportDeclaration, ImportDeclarationSpecifier, Program,
-};
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_import_declaration},
-};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use oxc_ast::ast::{CallExpression, Expression, ImportDeclarationSpecifier, Program};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::{GetSpan, Span};
 use vize_l0::{CompactString, FxHashSet};
 
@@ -64,25 +60,54 @@ impl ScriptRule for NoNextTick {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let mut visitor = NoNextTickVisitor {
-            offset,
-            result,
-            imported_aliases: FxHashSet::default(),
-        };
-        visitor.visit_program(program);
+        ScriptPass::check(NoNextTickPass::new(offset), program, result);
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(NoNextTickPass::new(offset).into())
     }
 }
 
-struct NoNextTickVisitor<'result> {
+pub(crate) struct NoNextTickPass {
     offset: usize,
-    result: &'result mut ScriptLintResult,
     imported_aliases: FxHashSet<CompactString>,
 }
 
-impl<'a> Visit<'a> for NoNextTickVisitor<'_> {
-    skip_type_syntax!('a);
+impl NoNextTickPass {
+    fn new(offset: usize) -> Self {
+        Self {
+            offset,
+            imported_aliases: FxHashSet::default(),
+        }
+    }
+}
 
-    fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
+impl<'a> NodeRule<'a> for NoNextTickPass {
+    const ENTER: &'static [AstType] = &[AstType::ImportDeclaration, AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, result: &mut ScriptLintResult) -> Walk {
+        match kind {
+            AstKind::ImportDeclaration(it) => self.import_declaration(it, result),
+            AstKind::CallExpression(it) => self.call_expression(it, result),
+            _ => {}
+        }
+        Walk::Children
+    }
+}
+
+impl NoNextTickPass {
+    fn import_declaration(
+        &mut self,
+        it: &oxc_ast::ast::ImportDeclaration<'_>,
+        result: &mut ScriptLintResult,
+    ) {
         if it.source.value.as_str() == "vue"
             && let Some(specifiers) = &it.specifiers
         {
@@ -98,34 +123,36 @@ impl<'a> Visit<'a> for NoNextTickVisitor<'_> {
                 self.imported_aliases
                     .insert(CompactString::new(specifier.local.name.as_str()));
                 self.push_diagnostic(
+                        result,
                         specifier.local.span,
                         "nextTick import is not supported in Vapor-oriented components",
                         "Remove nextTick() usage and rely on explicit lifecycle boundaries like onMounted() or direct reactive flow instead.",
                     );
             }
         }
-
-        walk_import_declaration(self, it);
     }
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn call_expression(&self, it: &CallExpression<'_>, result: &mut ScriptLintResult) {
         if let Some(span) = next_tick_call_span(it, &self.imported_aliases) {
             self.push_diagnostic(
+                result,
                 span,
                 "nextTick() is not supported in Vapor-oriented components",
                 "Avoid post-render scheduling with nextTick(). Prefer onMounted(), template refs, or a control flow that does not depend on a DOM flush boundary.",
             );
         }
-
-        walk_call_expression(self, it);
     }
-}
 
-impl NoNextTickVisitor<'_> {
-    fn push_diagnostic(&mut self, span: Span, message: &'static str, help: &'static str) {
+    fn push_diagnostic(
+        &self,
+        result: &mut ScriptLintResult,
+        span: Span,
+        message: &'static str,
+        help: &'static str,
+    ) {
         let start = self.offset as u32 + span.start;
         let end = self.offset as u32 + span.end;
-        self.result
+        result
             .add_diagnostic(LintDiagnostic::error(META.name, message, start, end).with_help(help));
     }
 }

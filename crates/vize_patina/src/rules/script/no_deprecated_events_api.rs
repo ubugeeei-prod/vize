@@ -41,10 +41,11 @@
 //! </script>
 //! ```
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program};
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use vize_l0::cstr;
 
@@ -79,44 +80,78 @@ impl ScriptRule for NoDeprecatedEventsApi {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        if !(source.contains("$on")
-            || source.contains("$off")
-            || source.contains("$once")
-            || source.contains('\\'))
-        {
-            return;
+        if let Some(rule) = pass_state(program, source, offset) {
+            ScriptPass::check(rule, program, result);
         }
-        let receivers = receiver::Receivers::new(program);
-        let mut visitor = NoDeprecatedEventsApiVisitor {
-            offset,
-            receivers,
-            result,
-        };
-        visitor.visit_program(program);
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        program: &'a Program<'a>,
+        source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        pass_state(program, source, offset).map(Into::into)
     }
 }
 
-struct NoDeprecatedEventsApiVisitor<'a, 'result> {
+fn pass_state<'a>(
+    program: &'a Program<'a>,
+    source: &str,
     offset: usize,
-    receivers: receiver::Receivers<'a>,
-    result: &'result mut ScriptLintResult,
+) -> Option<NoDeprecatedEventsApiVisitor<'a>> {
+    if !(source.contains("$on")
+        || source.contains("$off")
+        || source.contains("$once")
+        || source.contains('\\'))
+    {
+        return None;
+    }
+    Some(NoDeprecatedEventsApiVisitor {
+        offset,
+        receivers: receiver::Receivers::new(program),
+        result: ScriptLintResult::default(),
+    })
 }
 
-impl<'a> Visit<'a> for NoDeprecatedEventsApiVisitor<'a, '_> {
-    skip_type_syntax!('a);
+pub(crate) struct NoDeprecatedEventsApiVisitor<'a> {
+    offset: usize,
+    receivers: receiver::Receivers<'a>,
+    result: ScriptLintResult,
+}
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+impl<'a> NoDeprecatedEventsApiVisitor<'a> {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some((span, method, receiver)) = removed_event_callee(&it.callee)
             && self.receivers.reports(method, receiver)
         {
             self.push_diagnostic(span, method);
         }
-
-        walk_call_expression(self, it);
     }
 }
 
-impl NoDeprecatedEventsApiVisitor<'_, '_> {
+impl<'a> NodeRule<'a> for NoDeprecatedEventsApiVisitor<'a> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
+}
+
+impl NoDeprecatedEventsApiVisitor<'_> {
     fn push_diagnostic(&mut self, span: Span, method: &str) {
         let start = self.offset as u32 + span.start;
         let end = self.offset as u32 + span.end;

@@ -29,17 +29,15 @@
 //! ```
 
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{
     BindingPattern, Expression, FormalParameters, ObjectProperty, Program, PropertyKey,
     StaticMemberExpression,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_object_property, walk_static_member_expression},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/prefer-use-slots",
@@ -68,18 +66,40 @@ impl ScriptRule for PreferUseSlots {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let mut visitor = PreferUseSlotsVisitor { offset, result };
-        visitor.visit_program(program);
+        ScriptPass::check(
+            PreferUseSlotsVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
+            result,
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            PreferUseSlotsVisitor {
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct PreferUseSlotsVisitor<'result> {
+pub(crate) struct PreferUseSlotsVisitor {
     offset: usize,
-    result: &'result mut ScriptLintResult,
+    result: ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for PreferUseSlotsVisitor<'_> {
-    fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
+impl<'a> PreferUseSlotsVisitor {
+    fn on_object_property(&mut self, it: &ObjectProperty<'a>) {
         if !it.computed
             && property_key_name(&it.key) == Some("setup")
             && let Some(params) = setup_parameters(&it.value)
@@ -90,22 +110,36 @@ impl<'a> Visit<'a> for PreferUseSlotsVisitor<'_> {
                 span,
             );
         }
-
-        walk_object_property(self, it);
     }
 
-    fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
+    fn on_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         if it.property.name.as_str() == "slots"
             && matches!(&it.object, Expression::Identifier(identifier) if identifier.name.as_str() == "context")
         {
             self.add_diagnostic("Prefer useSlots() over context.slots", it.span);
         }
-
-        walk_static_member_expression(self, it);
     }
 }
 
-impl PreferUseSlotsVisitor<'_> {
+impl<'a> NodeRule<'a> for PreferUseSlotsVisitor {
+    const ENTER: &'static [AstType] = &[AstType::ObjectProperty, AstType::StaticMemberExpression];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        match kind {
+            AstKind::ObjectProperty(it) => self.on_object_property(it),
+            AstKind::StaticMemberExpression(it) => self.on_static_member_expression(it),
+            _ => {}
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
+}
+
+impl PreferUseSlotsVisitor {
     fn add_diagnostic(&mut self, message: &'static str, span: Span) {
         let start = self.offset as u32 + span.start;
         let end = self.offset as u32 + span.end;

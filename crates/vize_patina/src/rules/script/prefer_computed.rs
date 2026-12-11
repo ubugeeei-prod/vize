@@ -26,8 +26,9 @@
 //! const doubled = computed(() => count.value * 2)
 //! ```
 
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program};
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
@@ -76,38 +77,53 @@ impl ScriptRule for PreferComputed {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        // A sibling script or an unparsed template can contain unobservable writes.
-        if sfc.is_sfc
-            && (!sfc.sole_script_block
-                || (sfc.template_source.is_some() && sfc.template_surface.is_none()))
-        {
-            return;
+        if let Some(rule) = pass_state(program, offset, sfc) {
+            ScriptPass::check(rule, program, result);
         }
-        let inventory = Inventory::collect(program);
-        let template_writes = template_writes(sfc);
-        let mut visitor = PreferComputedVisitor {
-            offset,
-            result,
-            inventory: &inventory,
-            template_writes: &template_writes,
-        };
-        visitor.visit_program(program);
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        program: &'a Program<'a>,
+        _source: &'a str,
+        offset: usize,
+        sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        pass_state(program, offset, sfc).map(Into::into)
     }
 }
 
-struct PreferComputedVisitor<'rule> {
+fn pass_state(
+    program: &Program<'_>,
     offset: usize,
-    result: &'rule mut ScriptLintResult,
-    inventory: &'rule Inventory,
-    template_writes: &'rule vize_l0::FxHashSet<vize_l0::CompactString>,
+    sfc: SfcScriptContext<'_>,
+) -> Option<PreferComputedVisitor> {
+    // A sibling script or an unparsed template can contain unobservable writes.
+    if sfc.is_sfc
+        && (!sfc.sole_script_block
+            || (sfc.template_source.is_some() && sfc.template_surface.is_none()))
+    {
+        return None;
+    }
+    Some(PreferComputedVisitor {
+        offset,
+        result: ScriptLintResult::default(),
+        inventory: Inventory::collect(program),
+        template_writes: template_writes(sfc),
+    })
 }
 
-impl<'a> Visit<'a> for PreferComputedVisitor<'_> {
-    skip_type_syntax!('a);
+pub(crate) struct PreferComputedVisitor {
+    offset: usize,
+    result: ScriptLintResult,
+    inventory: Inventory,
+    template_writes: vize_l0::FxHashSet<vize_l0::CompactString>,
+}
 
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> PreferComputedVisitor {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if let Some(callee_span) = self.watch_callee_span(call)
-            && let Some((target, _)) = derived_assignment(call, self.inventory)
+            && let Some((target, _)) = derived_assignment(call, &self.inventory)
             && !self.template_writes.contains(target)
         {
             self.result.add_diagnostic(
@@ -123,11 +139,26 @@ impl<'a> Visit<'a> for PreferComputedVisitor<'_> {
                 ),
             );
         }
-        walk_call_expression(self, call);
     }
 }
 
-impl PreferComputedVisitor<'_> {
+impl<'a> NodeRule<'a> for PreferComputedVisitor {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
+    }
+}
+
+impl PreferComputedVisitor {
     fn watch_callee_span(&self, call: &CallExpression<'_>) -> Option<Span> {
         let Expression::Identifier(identifier) = unwrap_expression(&call.callee) else {
             return None;

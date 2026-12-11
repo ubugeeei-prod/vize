@@ -26,9 +26,9 @@
 
 use super::{ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::Severity;
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{JSXElement, JSXElementName, JSXMemberExpressionObject, Program};
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk::walk_jsx_element;
+use oxc_ast::{AstKind, AstType};
 use oxc_parser::ParserReturn;
 use vize_l0::{CompactString, FxHashSet};
 
@@ -58,10 +58,9 @@ impl ScriptRule for JsxUsesVars {
         offset: usize,
         result: &mut super::ScriptLintResult,
     ) {
-        let _ = (offset, result);
-        if source.contains('<') {
-            let _ = referenced_in_program(program);
-        }
+        // The rule only marks JSX tag roots as used for other rules
+        // (`jsx_referenced_names`); it reports nothing itself.
+        let _ = (program, source, offset, result);
     }
 }
 
@@ -77,25 +76,35 @@ pub(crate) fn jsx_referenced_names(parsed: &ParserReturn<'_>) -> FxHashSet<Compa
 }
 
 fn referenced_in_program(program: &Program<'_>) -> FxHashSet<CompactString> {
-    let mut visitor = JsxUseVisitor {
+    let visitor = JsxUseVisitor {
         names: FxHashSet::default(),
     };
-    visitor.visit_program(program);
-    visitor.names
+    ScriptPass::walk(visitor, Root::Program(program))
+        .map(|(visitor, _)| visitor.names)
+        .unwrap_or_default()
 }
 
-struct JsxUseVisitor {
+pub(crate) struct JsxUseVisitor {
     names: FxHashSet<CompactString>,
 }
 
-impl<'a> Visit<'a> for JsxUseVisitor {
-    skip_type_syntax!('a);
-
-    fn visit_jsx_element(&mut self, element: &JSXElement<'a>) {
+impl<'a> JsxUseVisitor {
+    fn on_jsx_element(&mut self, element: &JSXElement<'a>) {
         if let Some(name) = root_binding(&element.opening_element.name) {
             self.names.insert(CompactString::new(name));
         }
-        walk_jsx_element(self, element);
+    }
+}
+
+impl<'a> NodeRule<'a> for JsxUseVisitor {
+    const ENTER: &'static [AstType] = &[AstType::JSXElement];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(&mut self, kind: AstKind<'a>, _result: &mut super::ScriptLintResult) -> Walk {
+        if let AstKind::JSXElement(it) = kind {
+            self.on_jsx_element(it);
+        }
+        Walk::Children
     }
 }
 
