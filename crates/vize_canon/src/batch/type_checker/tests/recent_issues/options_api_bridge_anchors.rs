@@ -85,7 +85,7 @@ fn options_api_method_diagnostics_anchor_on_the_authored_property() {
         vec![(
             "src/App.vue".into(),
             Some(2339),
-            "33:25:error Property 'missingHelper' does not exist on type '$This'.".into(),
+            "33:25:error Property 'missingHelper' does not exist on the component instance.".into(),
         )]
     );
 }
