@@ -8,7 +8,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use memchr::memmem;
 use oxc_ast::ast::{
     Argument, CallExpression, Expression, ObjectExpression, ObjectPropertyKind, Program,
@@ -106,7 +106,7 @@ impl<'a> RouterPushVisitor {
 
 impl<'a> NodeRule<'a> for RouterPushVisitor {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
         if let AstKind::CallExpression(it) = kind {

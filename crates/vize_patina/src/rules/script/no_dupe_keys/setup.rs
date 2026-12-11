@@ -4,7 +4,7 @@
 //! packet. Unknown siblings do not prove macro ownership. Semantic references
 //! distinguish prop-derived initializers from same-spelled nested locals.
 
-mod derivation;
+pub(crate) mod derivation;
 pub(crate) mod props;
 
 use oxc_ast::{

@@ -14,16 +14,16 @@
 //!   the node's children, a `leave` where code after that walk ran;
 //! - [`Walk::Skip`] is a visitor that did not walk the node: the rule gets no
 //!   event inside it and no `leave` for it, while other rules continue;
-//! - [`NodeRule::RUNTIME_ONLY`] rules get no event inside TypeScript type
-//!   syntax, as the former `skip_type_syntax!` visitors; when every active
-//!   rule is runtime-only the pass does not walk that syntax at all.
+//! - [`NodeRule::TYPES`] keeps the type syntax a visitor skipped out of its
+//!   events (`TSType` subtrees, or all type syntax as the former
+//!   `skip_type_syntax!` visitors); syntax no active rule reads is not walked.
 //!
 //! Every rule writes into its own [`ScriptLintResult`], and callers merge those
 //! in rule order, so diagnostics, their order and fixes are unchanged.
 
 use oxc_allocator::{Address, GetAddress};
 use oxc_ast::ast::{
-    Expression, FunctionBody, Program, Statement, TSClassImplements, TSIndexSignature,
+    Argument, Expression, FunctionBody, Program, Statement, TSClassImplements, TSIndexSignature,
     TSInterfaceDeclaration, TSType, TSTypeAliasDeclaration, TSTypeAnnotation,
     TSTypeParameterDeclaration, TSTypeParameterInstantiation,
 };
@@ -41,14 +41,34 @@ pub(crate) enum Walk {
     Skip,
 }
 
+/// Which TypeScript type syntax a rule reads.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TypeSyntax {
+    /// Everything, as a visitor without type overrides.
+    All,
+    /// No `TSType` subtree, as a visitor whose `visit_ts_type` did nothing.
+    SkipTypes,
+    /// None: no type annotation, type argument or parameter, type alias,
+    /// interface, `implements` clause or index signature (the former
+    /// `skip_type_syntax!` visitors).
+    RuntimeOnly,
+}
+
 /// The node events one script rule reads during a [`ScriptPass`].
 pub(crate) trait NodeRule<'a> {
     /// Kinds whose `enter` events this rule handles.
     const ENTER: &'static [AstType];
     /// Kinds whose `leave` events this rule handles.
     const LEAVE: &'static [AstType] = &[];
-    /// The rule reads no TypeScript type syntax.
-    const RUNTIME_ONLY: bool;
+    /// The TypeScript type syntax the rule reads.
+    const TYPES: TypeSyntax;
+    /// The kind lists as compile-time bit sets.
+    #[doc(hidden)]
+    const INTEREST: Interest = Interest {
+        enter: KindSet::of(Self::ENTER),
+        leave: KindSet::of(Self::LEAVE),
+        types: Self::TYPES,
+    };
 
     fn enter(&mut self, kind: AstKind<'a>, result: &mut ScriptLintResult) -> Walk {
         let _ = (kind, result);
@@ -64,6 +84,45 @@ pub(crate) trait NodeRule<'a> {
     fn finish(&mut self, result: &mut ScriptLintResult) {
         let _ = result;
     }
+}
+
+/// Node kinds as a bit set, built at compile time from a rule's kind lists.
+#[derive(Clone, Copy)]
+pub(crate) struct KindSet([u64; KIND_WORDS]);
+
+const KIND_WORDS: usize = KINDS.div_ceil(u64::BITS as usize);
+
+impl KindSet {
+    const fn of(kinds: &[AstType]) -> Self {
+        let mut words = [0u64; KIND_WORDS];
+        let mut index = 0;
+        while index < kinds.len() {
+            let kind = kinds[index] as usize;
+            words[kind / 64] |= 1 << (kind % 64);
+            index += 1;
+        }
+        Self(words)
+    }
+
+    #[inline]
+    fn contains(self, kind: AstType) -> bool {
+        self.has(kind as usize)
+    }
+
+    #[inline]
+    fn has(self, kind: usize) -> bool {
+        self.0
+            .get(kind / 64)
+            .is_some_and(|word| word >> (kind % 64) & 1 == 1)
+    }
+}
+
+/// What one rule listens to, fixed per rule type.
+#[derive(Clone, Copy)]
+pub(crate) struct Interest {
+    enter: KindSet,
+    leave: KindSet,
+    types: TypeSyntax,
 }
 
 /// Borrow a rule's own state back out of its [`PassRule`].
@@ -118,19 +177,15 @@ macro_rules! pass_rules {
         )+
 
         impl<'a> PassRule<'a> {
-            fn interest(&self) -> (&'static [AstType], &'static [AstType], bool) {
+            fn interest(&self) -> Interest {
                 match &self.0 {
-                    $(PassRuleState::$variant(_) => (
-                        <$state as NodeRule<'a>>::ENTER,
-                        <$state as NodeRule<'a>>::LEAVE,
-                        <$state as NodeRule<'a>>::RUNTIME_ONLY,
-                    ),)+
+                    $(PassRuleState::$variant(_) => <$state as NodeRule<'static>>::INTEREST,)+
                     PassRuleState::Lifetime(never, _) => match *never {},
                 }
             }
 
             #[inline]
-            fn enter(&mut self, kind: AstKind<'a>, result: &mut ScriptLintResult) -> Walk {
+            fn enter<'n>(&mut self, kind: AstKind<'n>, result: &mut ScriptLintResult) -> Walk {
                 match &mut self.0 {
                     $(PassRuleState::$variant(state) => NodeRule::enter(state, kind, result),)+
                     PassRuleState::Lifetime(never, _) => match *never {},
@@ -138,7 +193,7 @@ macro_rules! pass_rules {
             }
 
             #[inline]
-            fn leave(&mut self, kind: AstKind<'a>, result: &mut ScriptLintResult) {
+            fn leave<'n>(&mut self, kind: AstKind<'n>, result: &mut ScriptLintResult) {
                 match &mut self.0 {
                     $(PassRuleState::$variant(state) => NodeRule::leave(state, kind, result),)+
                     PassRuleState::Lifetime(never, _) => match *never {},
@@ -147,7 +202,7 @@ macro_rules! pass_rules {
 
             fn finish(&mut self, result: &mut ScriptLintResult) {
                 match &mut self.0 {
-                    $(PassRuleState::$variant(state) => NodeRule::finish(state, result),)+
+                    $(PassRuleState::$variant(state) => NodeRule::<'static>::finish(state, result),)+
                     PassRuleState::Lifetime(never, _) => match *never {},
                 }
             }
@@ -156,6 +211,18 @@ macro_rules! pass_rules {
 }
 
 pass_rules! {
+    VueDependencySpecifiers(crate::linter::corsa_session::vue_dependencies::specifiers::Specifiers),
+    StrictBooleanConditions(crate::linter::native_type_aware::strict_boolean::queries::Collector),
+    HandlerFreeNames(crate::rules::opinionated::vue::v_on_handler_style::upstream::FreeNames<'a,'a>),
+    TemplateRefFactoryBindings(crate::rules::script::prefer_use_template_ref::factory_bindings::FactoryBindings<'a>),
+    ExposeRenderProbe(crate::rules::script::require_expose::setup::RenderProbe<'a,'a>),
+    DupeKeysReferences(crate::rules::script::no_dupe_keys::setup::derivation::References<'a>),
+    PropsDefaultThis(crate::rules::script::no_deprecated_props_default_this::ThisVisitor<'a>),
+    RestrictedGlobals(crate::rules::script::no_restricted_globals::RestrictedVisitor<'a>),
+    MacroLocalReferences(crate::rules::script::macro_validity::LocalReferences<'a,'a>),
+    UnusedPropertiesReferences(crate::rules::vue::no_unused_properties::usage::ScriptReferenceVisitor<'a>),
+    FilterUnionSpans(crate::rules::vue::no_deprecated_filter::assertion_types::UnionSpans<'a>),
+    DupeElseIfLiterals(crate::rules::vue::no_dupe_v_else_if::LiteralSpans),
     TemplateShadowBindings(crate::rules::opinionated::vue::no_template_shadow::script_bindings::VueObjectBindingCollector<'a,'a>),
     GlobalComponentRegistration(crate::rules::vue::no_reserved_component_names::extract::GlobalComponentRegistrationVisitor),
     ScriptMutations(crate::rules::vue::no_mutating_props::script_mutations::MutationCollector<'a>),
@@ -221,90 +288,89 @@ impl<'a> ScriptPass<'a> {
     /// Run one rule over `program` on its own, appending to `result`.
     pub(crate) fn check(
         rule: impl Into<PassRule<'a>>,
-        program: &Program<'a>,
+        program: &Program<'_>,
         result: &mut ScriptLintResult,
     ) {
-        let mut pass = Self::new();
-        pass.add(rule);
-        for rule_result in pass.run(Root::Program(program)) {
-            result.extend(rule_result);
-        }
+        let mut rules = [rule.into()];
+        run_slice(
+            &mut rules,
+            std::slice::from_mut(result),
+            Root::Program(program),
+        );
     }
 
     /// Run one rule state over `root` and hand it back with its diagnostics,
     /// for rules that walk a subtree and then read what they collected. A
     /// pass returns every rule as the variant it was added as, so this is
     /// always `Some`.
-    pub(crate) fn walk<S>(state: S, root: Root<'_, 'a>) -> Option<(S, ScriptLintResult)>
+    pub(crate) fn walk<S>(state: S, root: Root<'_, '_>) -> Option<(S, ScriptLintResult)>
     where
         S: Into<PassRule<'a>> + TryFrom<PassRule<'a>>,
     {
-        let mut pass = Self::new();
-        pass.add(state);
-        let (rule, result) = pass.run_rules(root).pop()?;
+        let mut rules = [state.into()];
+        let mut results = [ScriptLintResult::default()];
+        run_slice(&mut rules, &mut results, root);
+        let [rule] = rules;
+        let [result] = results;
         Some((S::try_from(rule).ok()?, result))
     }
 
     /// Run one rule state over `root` for its effects, such as a state that
     /// writes into a borrowed result.
-    pub(crate) fn visit(state: impl Into<PassRule<'a>>, root: Root<'_, 'a>) {
-        let mut pass = Self::new();
-        pass.add(state);
-        pass.run(root);
+    pub(crate) fn visit(state: impl Into<PassRule<'a>>, root: Root<'_, '_>) {
+        let mut rules = [state.into()];
+        let mut results = [ScriptLintResult::default()];
+        run_slice(&mut rules, &mut results, root);
     }
 
     /// Walk `statements` in order for one rule state, calling `before` with
     /// that state ahead of each statement, for rules that read their own
     /// progress between top-level statements.
-    pub(crate) fn walk_statements<S>(
+    pub(crate) fn walk_statements<'n, S>(
         state: S,
-        statements: &[Statement<'a>],
-        mut before: impl FnMut(&mut S, &Statement<'a>),
+        statements: &[Statement<'n>],
+        mut before: impl FnMut(&mut S, &Statement<'n>),
     ) -> Option<(S, ScriptLintResult)>
     where
         S: Into<PassRule<'a>> + TryFrom<PassRule<'a>>,
         PassRule<'a>: StateMut<S>,
     {
-        let mut rules = vec![state.into()];
-        let mut results = vec![ScriptLintResult::default()];
-        let mut walker = Walker::new(&mut rules, &mut results);
-        for statement in statements {
-            if let Some(state) = walker.rules.first_mut().and_then(StateMut::state_mut) {
-                before(state, statement);
+        let mut rules = [state.into()];
+        let mut results = [ScriptLintResult::default()];
+        {
+            let mut walker = Walker::new(&mut rules, &mut results);
+            for statement in statements {
+                if let Some(state) = walker.rules.first_mut().and_then(StateMut::state_mut) {
+                    before(state, statement);
+                }
+                walker.visit_statement(statement);
             }
-            walker.visit_statement(statement);
+            walker.finish();
         }
-        for (rule, result) in walker.rules.iter_mut().zip(walker.results.iter_mut()) {
-            rule.finish(result);
-        }
-        let rule = rules.pop()?;
-        Some((S::try_from(rule).ok()?, results.pop()?))
+        let [rule] = rules;
+        let [result] = results;
+        Some((S::try_from(rule).ok()?, result))
     }
 
     /// Walk `root` once for every added rule.
-    pub(crate) fn run(self, root: Root<'_, 'a>) -> Vec<ScriptLintResult> {
-        self.run_rules(root)
-            .into_iter()
-            .map(|(_, result)| result)
-            .collect()
-    }
-
-    fn run_rules(mut self, root: Root<'_, 'a>) -> Vec<(PassRule<'a>, ScriptLintResult)> {
+    pub(crate) fn run(mut self, root: Root<'_, '_>) -> Vec<ScriptLintResult> {
         let mut results = Vec::with_capacity(self.rules.len());
         results.resize_with(self.rules.len(), ScriptLintResult::default);
-        // Rules beyond one bit table take further traversals of the same tree.
-        for (rules, results) in self
-            .rules
-            .chunks_mut(MAX_RULES)
-            .zip(results.chunks_mut(MAX_RULES))
-        {
-            let mut walker = Walker::new(rules, results);
-            root.walk(&mut walker);
-            for (rule, result) in walker.rules.iter_mut().zip(walker.results.iter_mut()) {
-                rule.finish(result);
-            }
-        }
-        self.rules.into_iter().zip(results).collect()
+        run_slice(&mut self.rules, &mut results, root);
+        results
+    }
+}
+
+/// Walk `root` for `rules`, each writing into the result at its index.
+fn run_slice(rules: &mut [PassRule<'_>], results: &mut [ScriptLintResult], root: Root<'_, '_>) {
+    // Rules beyond one bit table take further traversals of the same tree.
+    for (rules, results) in rules
+        .chunks_mut(MAX_RULES)
+        .zip(results.chunks_mut(MAX_RULES))
+    {
+        let mut walker = Walker::new(rules, results);
+        root.walk(&mut walker);
+        walker.finish();
     }
 }
 
@@ -315,10 +381,11 @@ pub(crate) enum Root<'r, 'a> {
     Expression(&'r Expression<'a>),
     Statements(&'r [Statement<'a>]),
     FunctionBody(&'r FunctionBody<'a>),
+    Argument(&'r Argument<'a>),
 }
 
-impl<'a> Root<'_, 'a> {
-    fn walk(self, walker: &mut Walker<'_, 'a>) {
+impl<'n> Root<'_, 'n> {
+    fn walk(self, walker: &mut Walker<'_, '_>) {
         match self {
             Root::Program(program) => walker.visit_program(program),
             Root::Expression(expression) => walker.visit_expression(expression),
@@ -328,92 +395,231 @@ impl<'a> Root<'_, 'a> {
                 }
             }
             Root::FunctionBody(body) => walker.visit_function_body(body),
+            Root::Argument(argument) => walker.visit_argument(argument),
         }
     }
 }
 
-/// A rule skipping the subtree of one node until that node's `leave`.
-struct Skipped {
-    rule: u64,
+/// The node a rule skipped the subtree of, until that node's `leave`.
+#[derive(Clone, Copy)]
+struct Mark {
     ty: AstType,
     address: Address,
+}
+
+/// Per-kind dispatch. One rule reads its compile-time kind sets directly; a
+/// shared pass builds a table of rule bits per kind once per traversal.
+enum Dispatch {
+    Single {
+        interest: Interest,
+        mark: Option<Mark>,
+    },
+    Table(Box<Table>),
+}
+
+struct Table {
+    enter: [u64; KINDS],
+    leave: [u64; KINDS],
+    marks: [Option<Mark>; MAX_RULES],
 }
 
 struct Walker<'p, 'a> {
     rules: &'p mut [PassRule<'a>],
     results: &'p mut [ScriptLintResult],
-    enter: [u64; KINDS],
-    leave: [u64; KINDS],
+    dispatch: Dispatch,
+    /// Rules reading no `TSType` subtree, and rules reading no type syntax.
+    skip_types: u64,
     runtime_only: u64,
+    /// Rules inside a subtree they skipped.
     skipping: u64,
-    skipped: Vec<Skipped>,
-    type_depth: u32,
+    /// Depth inside `TSType` subtrees, and inside any type syntax.
+    ts_type_depth: u32,
+    type_syntax_depth: u32,
 }
 
 impl<'p, 'a> Walker<'p, 'a> {
     fn new(rules: &'p mut [PassRule<'a>], results: &'p mut [ScriptLintResult]) -> Self {
-        let mut walker = Self {
-            rules,
-            results,
-            enter: [0; KINDS],
-            leave: [0; KINDS],
-            runtime_only: 0,
-            skipping: 0,
-            skipped: Vec::new(),
-            type_depth: 0,
-        };
-        for (index, rule) in walker.rules.iter().enumerate() {
+        let mut skip_types = 0;
+        let mut runtime_only = 0;
+        let mut table: Option<Box<Table>> = (rules.len() > 1).then(|| {
+            Box::new(Table {
+                enter: [0; KINDS],
+                leave: [0; KINDS],
+                marks: [None; MAX_RULES],
+            })
+        });
+        let mut single = None;
+        for (index, rule) in rules.iter().enumerate() {
             let bit = 1u64 << index;
-            let (enter, leave, runtime_only) = rule.interest();
-            for &ty in enter {
-                walker.enter[ty as usize] |= bit;
+            let interest = rule.interest();
+            match interest.types {
+                TypeSyntax::All => {}
+                TypeSyntax::SkipTypes => skip_types |= bit,
+                TypeSyntax::RuntimeOnly => {
+                    skip_types |= bit;
+                    runtime_only |= bit;
+                }
             }
-            for &ty in leave {
-                walker.leave[ty as usize] |= bit;
-            }
-            if runtime_only {
-                walker.runtime_only |= bit;
+            match &mut table {
+                Some(table) => {
+                    for (kind, slot) in table.enter.iter_mut().enumerate() {
+                        if interest.enter.has(kind) {
+                            *slot |= bit;
+                        }
+                    }
+                    for (kind, slot) in table.leave.iter_mut().enumerate() {
+                        if interest.leave.has(kind) {
+                            *slot |= bit;
+                        }
+                    }
+                }
+                None => single = Some(interest),
             }
         }
-        walker
+        let dispatch = match (table, single) {
+            (Some(table), _) => Dispatch::Table(table),
+            (None, Some(interest)) => Dispatch::Single {
+                interest,
+                mark: None,
+            },
+            (None, None) => Dispatch::Single {
+                interest: Interest {
+                    enter: KindSet::of(&[]),
+                    leave: KindSet::of(&[]),
+                    types: TypeSyntax::RuntimeOnly,
+                },
+                mark: None,
+            },
+        };
+        Self {
+            rules,
+            results,
+            dispatch,
+            skip_types,
+            runtime_only,
+            skipping: 0,
+            ts_type_depth: 0,
+            type_syntax_depth: 0,
+        }
+    }
+
+    /// Rule bits listening to `ty`, before skip and type-syntax masking.
+    #[inline]
+    fn table(&self, ty: AstType, enter: bool) -> u64 {
+        match &self.dispatch {
+            Dispatch::Single { interest, .. } => {
+                let set = if enter {
+                    interest.enter
+                } else {
+                    interest.leave
+                };
+                u64::from(set.contains(ty))
+            }
+            Dispatch::Table(table) => {
+                let row = if enter { &table.enter } else { &table.leave };
+                row.get(ty as usize).copied().unwrap_or(0)
+            }
+        }
     }
 
     #[inline]
     fn listening(&self, table: u64) -> u64 {
-        let mask = table & !self.skipping;
-        if self.type_depth > 0 {
-            mask & !self.runtime_only
-        } else {
-            mask
+        let mut mask = table & !self.skipping;
+        if self.ts_type_depth > 0 {
+            mask &= !self.skip_types;
+        }
+        if self.type_syntax_depth > 0 {
+            mask &= !self.runtime_only;
+        }
+        mask
+    }
+
+    fn mark(&mut self, index: usize, mark: Mark) {
+        self.skipping |= 1 << index;
+        match &mut self.dispatch {
+            Dispatch::Single { mark: slot, .. } => *slot = Some(mark),
+            Dispatch::Table(table) => {
+                if let Some(slot) = table.marks.get_mut(index) {
+                    *slot = Some(mark);
+                }
+            }
         }
     }
 
-    /// Whether any rule still reads TypeScript type syntax here.
+    /// Rules that skipped the subtree of the node now being left resume.
+    fn unmark(&mut self, ty: AstType, address: Address) {
+        let matches =
+            |mark: &Option<Mark>| mark.is_some_and(|mark| mark.ty == ty && mark.address == address);
+        match &mut self.dispatch {
+            Dispatch::Single { mark, .. } => {
+                if matches(mark) {
+                    *mark = None;
+                    self.skipping = 0;
+                }
+            }
+            Dispatch::Table(table) => {
+                let mut skipping = self.skipping;
+                while skipping != 0 {
+                    let index = skipping.trailing_zeros() as usize;
+                    skipping &= skipping - 1;
+                    if let Some(mark) = table.marks.get_mut(index)
+                        && matches(mark)
+                    {
+                        *mark = None;
+                        self.skipping &= !(1 << index);
+                    }
+                }
+            }
+        }
+    }
+
+    fn finish(&mut self) {
+        for (rule, result) in self.rules.iter_mut().zip(self.results.iter_mut()) {
+            rule.finish(result);
+        }
+    }
+
+    /// Rules still taking events, outside any skipped subtree.
     #[inline]
-    fn reads_types(&self) -> bool {
+    fn active(&self) -> u64 {
         let all = if self.rules.len() == MAX_RULES {
             u64::MAX
         } else {
             (1u64 << self.rules.len()) - 1
         };
-        all & !self.runtime_only & !self.skipping != 0
+        all & !self.skipping
     }
 
+    /// Walk a `TSType` subtree only when an active rule reads it.
     #[inline]
-    fn in_type_syntax(&mut self, walk: impl FnOnce(&mut Self)) {
-        if !self.reads_types() {
+    fn in_ts_type(&mut self, walk: impl FnOnce(&mut Self)) {
+        if self.active() & !self.skip_types == 0 {
             return;
         }
-        self.type_depth += 1;
+        self.ts_type_depth += 1;
+        self.type_syntax_depth += 1;
         walk(self);
-        self.type_depth -= 1;
+        self.type_syntax_depth -= 1;
+        self.ts_type_depth -= 1;
+    }
+
+    /// Walk other type syntax only when an active rule reads type syntax.
+    #[inline]
+    fn in_type_syntax(&mut self, walk: impl FnOnce(&mut Self)) {
+        if self.active() & !self.runtime_only == 0 {
+            return;
+        }
+        self.type_syntax_depth += 1;
+        walk(self);
+        self.type_syntax_depth -= 1;
     }
 }
 
-impl<'a> Visit<'a> for Walker<'_, 'a> {
+impl<'n> Visit<'n> for Walker<'_, '_> {
     #[inline]
-    fn enter_node(&mut self, kind: AstKind<'a>) {
-        let mut rules = self.listening(self.enter[kind.ty() as usize]);
+    fn enter_node(&mut self, kind: AstKind<'n>) {
+        let ty = kind.ty();
+        let mut rules = self.listening(self.table(ty, true));
         while rules != 0 {
             let index = rules.trailing_zeros() as usize;
             rules &= rules - 1;
@@ -421,20 +627,21 @@ impl<'a> Visit<'a> for Walker<'_, 'a> {
                 (self.rules.get_mut(index), self.results.get_mut(index))
                 && rule.enter(kind, result) == Walk::Skip
             {
-                self.skipping |= 1 << index;
-                self.skipped.push(Skipped {
-                    rule: 1 << index,
-                    ty: kind.ty(),
-                    address: kind.address(),
-                });
+                self.mark(
+                    index,
+                    Mark {
+                        ty,
+                        address: kind.address(),
+                    },
+                );
             }
         }
     }
 
     #[inline]
-    fn leave_node(&mut self, kind: AstKind<'a>) {
+    fn leave_node(&mut self, kind: AstKind<'n>) {
         let ty = kind.ty();
-        let mut rules = self.listening(self.leave[ty as usize]);
+        let mut rules = self.listening(self.table(ty, false));
         while rules != 0 {
             let index = rules.trailing_zeros() as usize;
             rules &= rules - 1;
@@ -444,47 +651,40 @@ impl<'a> Visit<'a> for Walker<'_, 'a> {
                 rule.leave(kind, result);
             }
         }
-        if !self.skipped.is_empty() {
-            let address = kind.address();
-            while let Some(top) = self.skipped.last()
-                && top.ty == ty
-                && top.address == address
-            {
-                self.skipping &= !top.rule;
-                self.skipped.pop();
-            }
+        if self.skipping != 0 {
+            self.unmark(ty, kind.address());
         }
     }
 
-    fn visit_ts_type(&mut self, it: &TSType<'a>) {
-        self.in_type_syntax(|walker| walk::walk_ts_type(walker, it));
+    fn visit_ts_type(&mut self, it: &TSType<'n>) {
+        self.in_ts_type(|walker| walk::walk_ts_type(walker, it));
     }
 
-    fn visit_ts_type_annotation(&mut self, it: &TSTypeAnnotation<'a>) {
+    fn visit_ts_type_annotation(&mut self, it: &TSTypeAnnotation<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_type_annotation(walker, it));
     }
 
-    fn visit_ts_type_parameter_declaration(&mut self, it: &TSTypeParameterDeclaration<'a>) {
+    fn visit_ts_type_parameter_declaration(&mut self, it: &TSTypeParameterDeclaration<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_type_parameter_declaration(walker, it));
     }
 
-    fn visit_ts_type_parameter_instantiation(&mut self, it: &TSTypeParameterInstantiation<'a>) {
+    fn visit_ts_type_parameter_instantiation(&mut self, it: &TSTypeParameterInstantiation<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_type_parameter_instantiation(walker, it));
     }
 
-    fn visit_ts_type_alias_declaration(&mut self, it: &TSTypeAliasDeclaration<'a>) {
+    fn visit_ts_type_alias_declaration(&mut self, it: &TSTypeAliasDeclaration<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_type_alias_declaration(walker, it));
     }
 
-    fn visit_ts_interface_declaration(&mut self, it: &TSInterfaceDeclaration<'a>) {
+    fn visit_ts_interface_declaration(&mut self, it: &TSInterfaceDeclaration<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_interface_declaration(walker, it));
     }
 
-    fn visit_ts_class_implements(&mut self, it: &TSClassImplements<'a>) {
+    fn visit_ts_class_implements(&mut self, it: &TSClassImplements<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_class_implements(walker, it));
     }
 
-    fn visit_ts_index_signature(&mut self, it: &TSIndexSignature<'a>) {
+    fn visit_ts_index_signature(&mut self, it: &TSIndexSignature<'n>) {
         self.in_type_syntax(|walker| walk::walk_ts_index_signature(walker, it));
     }
 }

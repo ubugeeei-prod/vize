@@ -1,16 +1,15 @@
 //! Setup `expose()` calls and render-function returns.
 
 use super::Kind;
-use oxc_ast::AstKind;
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
-    Argument, ArrowFunctionExpression, BindingPattern, Expression, FormalParameters, Function,
+    Argument, ArrowFunctionExpression, BindingPattern, Expression, FormalParameters,
     IdentifierReference, ObjectPattern, Statement,
 };
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::{AstNodes, Semantic};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::node::NodeId;
-use oxc_syntax::scope::ScopeFlags;
 use oxc_syntax::symbol::SymbolId;
 use vize_l0::FxHashSet;
 
@@ -180,32 +179,51 @@ fn returns_render(body: Option<&oxc_ast::ast::FunctionBody<'_>>, semantic: &Sema
     let Some(body) = body else {
         return false;
     };
-    let mut probe = RenderProbe {
+    let probe = RenderProbe {
         semantic,
         found: false,
     };
-    probe.visit_function_body(body);
-    probe.found
+    ScriptPass::walk(probe, Root::FunctionBody(body)).is_some_and(|(probe, _)| probe.found)
 }
 
-struct RenderProbe<'s, 'a> {
+pub(crate) struct RenderProbe<'s, 'a> {
     semantic: &'s Semantic<'a>,
     found: bool,
 }
 
-impl<'a> Visit<'a> for RenderProbe<'_, 'a> {
-    skip_type_syntax!('a);
-
-    fn visit_function(&mut self, _it: &Function<'a>, _flags: ScopeFlags) {}
-
-    fn visit_arrow_function_expression(&mut self, _it: &ArrowFunctionExpression<'a>) {}
-
-    fn visit_return_statement(&mut self, it: &oxc_ast::ast::ReturnStatement<'a>) {
+impl<'a> RenderProbe<'_, 'a> {
+    fn on_return_statement(&mut self, it: &oxc_ast::ast::ReturnStatement<'_>) {
         if let Some(argument) = &it.argument
             && is_function(argument, self.semantic, &mut FxHashSet::default())
         {
             self.found = true;
         }
+    }
+}
+
+impl<'a, 'n> NodeRule<'n> for RenderProbe<'_, 'a> {
+    const ENTER: &'static [AstType] = &[
+        AstType::ReturnStatement,
+        AstType::Function,
+        AstType::ArrowFunctionExpression,
+    ];
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'n>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::ReturnStatement(it) => {
+                self.on_return_statement(it);
+                return Walk::Skip;
+            }
+            AstKind::Function(_) => return Walk::Skip,
+            AstKind::ArrowFunctionExpression(_) => return Walk::Skip,
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

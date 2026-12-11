@@ -33,7 +33,7 @@ use vize_relief::{
 
 #[cfg(test)]
 mod options_tests;
-mod upstream;
+pub(crate) mod upstream;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/v-on-handler-style",

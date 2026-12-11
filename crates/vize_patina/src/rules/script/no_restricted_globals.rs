@@ -50,8 +50,9 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{IdentifierReference, Program};
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use vize_l0::String;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
@@ -219,22 +220,24 @@ fn check_restricted(
     result: &mut ScriptLintResult,
     lookup: &Lookup<'_>,
 ) {
-    let mut visitor = RestrictedVisitor {
-        lookup,
-        offset,
-        result,
-    };
-    visitor.visit_program(program);
+    ScriptPass::visit(
+        RestrictedVisitor {
+            lookup,
+            offset,
+            result,
+        },
+        Root::Program(program),
+    );
 }
 
-struct RestrictedVisitor<'r> {
+pub(crate) struct RestrictedVisitor<'r> {
     lookup: &'r Lookup<'r>,
     offset: usize,
     result: &'r mut ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for RestrictedVisitor<'_> {
-    fn visit_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
+impl<'a> RestrictedVisitor<'_> {
+    fn on_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
         if let Some(advice) = self.lookup.advice_for(it.name.as_str()) {
             self.result.add_diagnostic(LintDiagnostic::error(
                 META.name,
@@ -243,6 +246,26 @@ impl<'a> Visit<'a> for RestrictedVisitor<'_> {
                 self.offset as u32 + it.span.end,
             ));
         }
+    }
+}
+
+impl<'a> NodeRule<'a> for RestrictedVisitor<'_> {
+    const ENTER: &'static [AstType] = &[AstType::IdentifierReference];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::IdentifierReference(it) => {
+                self.on_identifier_reference(it);
+                return Walk::Skip;
+            }
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

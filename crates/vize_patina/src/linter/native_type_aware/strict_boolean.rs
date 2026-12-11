@@ -4,9 +4,9 @@ use super::{
     push_warning,
 };
 use crate::diagnostic::LintDiagnostic;
+use crate::script_pass::Root;
 use corsa::lint::{LintNode, TextRange, run_default_type_aware_rule_owned};
 use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use serde_json::json;
@@ -14,7 +14,7 @@ use vize_atelier_sfc::SfcDescriptor;
 use vize_l0::{String, config::StrictBooleanExpressionsOptions};
 use vize_l1::markup::SurfaceTree;
 
-mod queries;
+pub(crate) mod queries;
 mod template;
 #[cfg(test)]
 mod tests;
@@ -52,10 +52,7 @@ pub(super) fn plan(
         if parsed.panicked || !parsed.diagnostics.is_empty() {
             continue;
         }
-        let mut collector = queries::Collector {
-            conditions: Vec::new(),
-        };
-        collector.visit_program(&parsed.program);
+        let collector = queries::Collector::collect(Root::Program(&parsed.program));
         let origin = block.loc.start as u32;
         conditions.extend(
             collector

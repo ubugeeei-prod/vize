@@ -22,7 +22,7 @@ mod macro_type_argument;
 mod no_bare_strings_in_template;
 mod no_child_content;
 mod no_custom_modifiers_on_v_model;
-mod no_deprecated_filter;
+pub(crate) mod no_deprecated_filter;
 mod no_deprecated_functional_template;
 mod no_deprecated_html_element_is;
 mod no_deprecated_inline_template;
@@ -34,7 +34,7 @@ mod no_deprecated_v_bind_sync;
 mod no_deprecated_v_is;
 mod no_deprecated_v_on_native_modifier;
 mod no_deprecated_v_on_number_modifiers;
-mod no_dupe_v_else_if;
+pub(crate) mod no_dupe_v_else_if;
 mod no_duplicate_attributes;
 mod no_invalid_html_attribute;
 pub(crate) mod no_reserved_component_names;
@@ -100,7 +100,7 @@ pub(crate) mod prefer_pug_lang;
 pub(crate) mod no_mutating_props;
 mod no_undefined_refs;
 mod no_unused_components;
-mod no_unused_properties;
+pub(crate) mod no_unused_properties;
 
 // Accessibility rules
 mod a11y_img_alt;

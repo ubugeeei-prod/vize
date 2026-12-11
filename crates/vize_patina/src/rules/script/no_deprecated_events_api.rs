@@ -43,7 +43,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program};
 use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
@@ -122,7 +122,7 @@ pub(crate) struct NoDeprecatedEventsApiVisitor<'a> {
 }
 
 impl<'a> NoDeprecatedEventsApiVisitor<'a> {
-    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'_>) {
         if let Some((span, method, receiver)) = removed_event_callee(&it.callee)
             && self.receivers.reports(method, receiver)
         {
@@ -131,13 +131,13 @@ impl<'a> NoDeprecatedEventsApiVisitor<'a> {
     }
 }
 
-impl<'a> NodeRule<'a> for NoDeprecatedEventsApiVisitor<'a> {
+impl<'a, 'n> NodeRule<'n> for NoDeprecatedEventsApiVisitor<'a> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         if let AstKind::CallExpression(it) = kind {

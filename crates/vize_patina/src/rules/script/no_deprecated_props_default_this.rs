@@ -54,12 +54,13 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
-    Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, Function,
+    Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression,
     ObjectExpression, ObjectProperty, ObjectPropertyKind, Program, PropertyKey, Statement,
     ThisExpression,
 };
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use vize_l0::FxHashMap;
 
@@ -149,13 +150,12 @@ fn check_prop_function(
     offset: usize,
     result: &mut ScriptLintResult,
 ) {
-    let mut visitor = ThisVisitor { offset, result };
     // `default() {}` / `default: function () {}`. Arrow functions have no
     // factory-local `this` and are outside the upstream rule's contract.
     if let Expression::FunctionExpression(function) = &property.value
         && let Some(body) = function.body.as_ref()
     {
-        visitor.visit_function_body(body);
+        ScriptPass::visit(ThisVisitor { offset, result }, Root::FunctionBody(body));
     }
 }
 
@@ -184,17 +184,37 @@ fn prop_has_function_type(declaration: &ObjectExpression<'_>) -> bool {
 ///
 /// Nested regular functions rebind `this`, so they are not traversed; nested
 /// arrow functions capture `this` lexically and are walked normally.
-struct ThisVisitor<'rule> {
+pub(crate) struct ThisVisitor<'rule> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for ThisVisitor<'_> {
+impl<'a> ThisVisitor<'_> {
     // A non-arrow nested function gets its own `this`; do not descend.
-    fn visit_function(&mut self, _it: &Function<'a>, _flags: oxc_syntax::scope::ScopeFlags) {}
 
-    fn visit_this_expression(&mut self, it: &ThisExpression) {
+    fn on_this_expression(&mut self, it: &ThisExpression) {
         self.report(it.span);
+    }
+}
+
+impl<'a> NodeRule<'a> for ThisVisitor<'_> {
+    const ENTER: &'static [AstType] = &[AstType::ThisExpression, AstType::Function];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::ThisExpression(it) => {
+                self.on_this_expression(it);
+                return Walk::Skip;
+            }
+            AstKind::Function(_) => return Walk::Skip,
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

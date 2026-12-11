@@ -32,7 +32,7 @@ mod use_unique_element_ids;
 mod use_v_on_exact;
 mod v_bind_style;
 mod v_on_event_hyphenation;
-mod v_on_handler_style;
+pub(crate) mod v_on_handler_style;
 mod warn_custom_block;
 mod warn_custom_directive;
 

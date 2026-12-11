@@ -55,8 +55,7 @@ fn self_and_mutual_imports_never_alias_lint_probe_documents() {
             let parsed =
                 oxc_parser::Parser::new(&allocator, code, oxc_span::SourceType::ts()).parse();
             assert!(parsed.diagnostics.is_empty());
-            let mut specifiers = super::Specifiers::default();
-            oxc_ast_visit::Visit::visit_program(&mut specifiers, &parsed.program);
+            let specifiers = super::Specifiers::collect(&parsed.program);
             assert!(!specifiers.0.is_empty(), "fixture must retain the cycle");
             let mut component_edges = Vec::new();
             for (_, _, specifier) in specifiers.0 {
@@ -201,8 +200,7 @@ fn projected_imports_escape_both_quotes_and_preserve_unicode_query_offsets() {
             "{quote}: {:?}",
             parsed.diagnostics
         );
-        let mut specifiers = super::Specifiers::default();
-        oxc_ast_visit::Visit::visit_program(&mut specifiers, &parsed.program);
+        let specifiers = super::Specifiers::collect(&parsed.program);
         assert!(
             specifiers.0.iter().any(|(_, _, path)| {
                 path.as_str() == target.to_string_lossy().replace('\\', "/")

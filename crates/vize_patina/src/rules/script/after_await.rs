@@ -11,7 +11,7 @@
 //! expose rule checks as a top-level statement. `useTemplateRef` registers its
 //! key on the same instance, so the lifecycle rule checks it too.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, AssignmentExpression, AwaitExpression,
     BindingPattern, CallExpression, ChainElement, ExportDefaultDeclarationKind, Expression,
@@ -307,7 +307,7 @@ impl<'a> Components<'_> {
 
 impl<'a> NodeRule<'a> for Components<'_> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
@@ -459,7 +459,7 @@ impl<'a> NodeRule<'a> for Scan<'_> {
         AstType::ArrowFunctionExpression,
         AstType::Class,
     ];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

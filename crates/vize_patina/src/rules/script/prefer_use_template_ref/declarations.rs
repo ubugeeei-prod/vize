@@ -2,7 +2,7 @@
 //! Vue's `ref` / `shallowRef`, which refs the script writes, and the authored
 //! type argument the suggested `useTemplateRef` keeps.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     AssignmentExpression, AssignmentTarget, CallExpression, Expression, ImportDeclarationSpecifier,
     Program, SimpleAssignmentTarget, Statement, StaticMemberExpression, TSType, UpdateExpression,
@@ -214,7 +214,7 @@ impl<'a> ValueWrites {
 
 impl<'a> NodeRule<'a> for ValueWrites {
     const ENTER: &'static [AstType] = &[AstType::AssignmentExpression, AstType::UpdateExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
@@ -318,7 +318,7 @@ impl<'a> WrittenBindings<'_> {
 
 impl<'a> NodeRule<'a> for WrittenBindings<'_> {
     const ENTER: &'static [AstType] = &[AstType::AssignmentExpression, AstType::UpdateExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

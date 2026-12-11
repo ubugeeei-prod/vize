@@ -37,7 +37,7 @@
 //! <Draggable :item-key="(item: A | B | C) => item.id" />
 //! ```
 
-mod assertion_types;
+pub(crate) mod assertion_types;
 mod location;
 use location::filter_location;
 mod scan;

@@ -34,7 +34,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program};
 use oxc_ast::{AstKind, AstType};
 
@@ -116,7 +116,7 @@ impl<'a> DefinePropsDeclarationVisitor {
 
 impl<'a> NodeRule<'a> for DefinePropsDeclarationVisitor {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
         if let AstKind::CallExpression(it) = kind {

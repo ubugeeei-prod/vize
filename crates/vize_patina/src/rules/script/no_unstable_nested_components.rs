@@ -6,7 +6,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     CallExpression, Expression, FunctionBody, ObjectProperty, Program, PropertyKey,
 };
@@ -96,7 +96,7 @@ impl<'a> OptionsMethodVisitor {
 
 impl<'a> NodeRule<'a> for OptionsMethodVisitor {
     const ENTER: &'static [AstType] = &[AstType::ObjectProperty];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
@@ -129,7 +129,7 @@ impl<'a> NestedComponentVisitor {
 
 impl<'a> NodeRule<'a> for NestedComponentVisitor {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

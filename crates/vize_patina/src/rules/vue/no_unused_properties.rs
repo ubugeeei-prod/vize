@@ -76,7 +76,7 @@
 
 #[cfg(test)]
 mod tests;
-mod usage;
+pub(crate) mod usage;
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;

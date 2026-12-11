@@ -7,7 +7,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{Argument, CallExpression, Expression};
 use oxc_ast::{AstKind, AstType};
 use vize_l0::config::RestrictedNames;
@@ -109,7 +109,7 @@ pub(crate) struct EmitVisitor<'a> {
 }
 
 impl<'a> EmitVisitor<'a> {
-    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'_>) {
         if is_emit(&call.callee)
             && let Some(Argument::StringLiteral(literal)) = call.arguments.first()
             && hits(self.names, literal.value.as_str())
@@ -124,13 +124,13 @@ impl<'a> EmitVisitor<'a> {
     }
 }
 
-impl<'a> NodeRule<'a> for EmitVisitor<'a> {
+impl<'a, 'n> NodeRule<'n> for EmitVisitor<'a> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         if let AstKind::CallExpression(it) = kind {

@@ -4,7 +4,7 @@
 //! write the same value somewhere else: the model options, the `withDefaults`
 //! argument, or a destructuring initializer.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, Expression, ObjectExpression, ObjectPropertyKind,
     Program, TSType,
@@ -53,7 +53,7 @@ pub(crate) struct SetupDefaults<'a, 'w, 'out> {
 }
 
 impl<'a> SetupDefaults<'a, '_, '_> {
-    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'_>) {
         match callee_name(call) {
             Some("defineModel") if !self.model_shadowed => {
                 check_define_model(self.program, call, self.offset, self.result);
@@ -72,7 +72,7 @@ impl<'a> SetupDefaults<'a, '_, '_> {
         }
     }
 
-    fn on_variable_declarator(&mut self, declarator: &oxc_ast::ast::VariableDeclarator<'a>) {
+    fn on_variable_declarator(&mut self, declarator: &oxc_ast::ast::VariableDeclarator<'_>) {
         if !self.props_shadowed
             && let BindingPattern::ObjectPattern(pattern) = &declarator.id
             && let Some(init) = declarator.init.as_ref()
@@ -105,13 +105,13 @@ impl<'a> SetupDefaults<'a, '_, '_> {
     }
 }
 
-impl<'a> NodeRule<'a> for SetupDefaults<'a, '_, '_> {
+impl<'a, 'n> NodeRule<'n> for SetupDefaults<'a, '_, '_> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::VariableDeclarator];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         match kind {

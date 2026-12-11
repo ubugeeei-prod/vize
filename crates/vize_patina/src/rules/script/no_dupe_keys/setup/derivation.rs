@@ -4,8 +4,9 @@
 //! object (or the model) is derived, unless it directly aliases another prop
 //! (`const foo = props.bar`, `toRef(props, 'bar')`, `{ bar: foo } = props`).
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{Argument, BindingPattern, Expression, IdentifierReference, VariableDeclarator};
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::Semantic;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::symbol::SymbolId;
@@ -21,24 +22,44 @@ pub(super) fn initializer_references(
     if calls.iter().any(|call| span.contains_inclusive(*call)) {
         return true;
     }
-    let mut visitor = References {
+    let visitor = References {
         semantic,
         symbols,
         found: false,
     };
-    visitor.visit_expression(initializer);
-    visitor.found
+    ScriptPass::walk(visitor, Root::Expression(initializer))
+        .is_some_and(|(visitor, _)| visitor.found)
 }
 
-struct References<'s> {
+pub(crate) struct References<'s> {
     semantic: &'s Semantic<'s>,
     symbols: &'s [SymbolId],
     found: bool,
 }
 
-impl<'a> Visit<'a> for References<'_> {
-    fn visit_identifier_reference(&mut self, identifier: &IdentifierReference<'a>) {
+impl<'a> References<'_> {
+    fn on_identifier_reference(&mut self, identifier: &IdentifierReference<'a>) {
         self.found |= references(identifier, self.semantic, self.symbols);
+    }
+}
+
+impl<'a> NodeRule<'a> for References<'_> {
+    const ENTER: &'static [AstType] = &[AstType::IdentifierReference];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::IdentifierReference(it) => {
+                self.on_identifier_reference(it);
+                return Walk::Skip;
+            }
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

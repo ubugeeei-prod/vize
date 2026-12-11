@@ -5,7 +5,7 @@
 //! left alone. An SFC that also has `<script setup>` is outside this rule, just
 //! as it is in eslint-plugin-vue. `defineExpose` is not this rule.
 
-mod setup;
+pub(crate) mod setup;
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};

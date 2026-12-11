@@ -1,8 +1,9 @@
 //! Cold type-grammar qualification for otherwise suspicious assertion pipes.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::TSUnionType;
-use oxc_ast_visit::{Visit, walk::walk_ts_union_type};
+use oxc_ast::{AstKind, AstType};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_l0::String;
@@ -34,17 +35,32 @@ pub(super) fn extend_union_spans(source: &str, spans: &mut Vec<(usize, usize)>) 
     if expression.span().end as usize != wrapped.len() {
         return;
     }
-    UnionSpans { spans }.visit_expression(&expression);
+    ScriptPass::visit(UnionSpans { spans }, Root::Expression(&expression));
 }
 
-struct UnionSpans<'spans> {
+pub(crate) struct UnionSpans<'spans> {
     spans: &'spans mut Vec<(usize, usize)>,
 }
 
-impl<'a> Visit<'a> for UnionSpans<'_> {
-    fn visit_ts_union_type(&mut self, union: &TSUnionType<'a>) {
+impl<'a> UnionSpans<'_> {
+    fn on_ts_union_type(&mut self, union: &TSUnionType<'a>) {
         self.spans
             .push((union.span.start as usize - 1, union.span.end as usize - 1));
-        walk_ts_union_type(self, union);
+    }
+}
+
+impl<'a> NodeRule<'a> for UnionSpans<'_> {
+    const ENTER: &'static [AstType] = &[AstType::TSUnionType];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::TSUnionType(it) = kind {
+            self.on_ts_union_type(it);
+        }
+        Walk::Children
     }
 }

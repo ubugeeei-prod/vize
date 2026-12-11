@@ -25,7 +25,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     BindingPattern, Expression, ImportDeclarationSpecifier, Program, VariableDeclarator,
 };
@@ -174,7 +174,7 @@ impl<'a> NodeRule<'a> for DeleteSetVisitor {
         AstType::VariableDeclarator,
         AstType::CallExpression,
     ];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
         match kind {
