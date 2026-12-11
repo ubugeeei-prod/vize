@@ -114,6 +114,15 @@ impl KindSet {
     }
 
     #[inline]
+    fn union(self, other: Self) -> Self {
+        let mut words = self.0;
+        for (word, other) in words.iter_mut().zip(other.0) {
+            *word |= other;
+        }
+        Self(words)
+    }
+
+    #[inline]
     fn has(self, kind: usize) -> bool {
         self.0
             .get(kind / 64)
@@ -438,6 +447,11 @@ struct Walker<'p, 'a> {
     runtime_only: u64,
     /// Rules inside a subtree they skipped.
     skipping: u64,
+    /// Rules taking no events here: skipping, or inside type syntax they skip.
+    blocked: u64,
+    /// Kinds any rule enters or leaves: other nodes cost one bit test.
+    enter_any: KindSet,
+    leave_any: KindSet,
     /// Depth inside `TSType` subtrees, and inside any type syntax.
     ts_type_depth: u32,
     type_syntax_depth: u32,
@@ -455,9 +469,13 @@ impl<'p, 'a> Walker<'p, 'a> {
             })
         });
         let mut single = None;
+        let mut enter_any = KindSet::of(&[]);
+        let mut leave_any = KindSet::of(&[]);
         for (index, rule) in rules.iter().enumerate() {
             let bit = 1u64 << index;
             let interest = rule.interest();
+            enter_any = enter_any.union(interest.enter);
+            leave_any = leave_any.union(interest.leave);
             match interest.types {
                 TypeSyntax::All => {}
                 TypeSyntax::SkipTypes => skip_types |= bit,
@@ -504,6 +522,9 @@ impl<'p, 'a> Walker<'p, 'a> {
             skip_types,
             runtime_only,
             skipping: 0,
+            blocked: 0,
+            enter_any,
+            leave_any,
             ts_type_depth: 0,
             type_syntax_depth: 0,
         }
@@ -530,18 +551,25 @@ impl<'p, 'a> Walker<'p, 'a> {
 
     #[inline]
     fn listening(&self, table: u64) -> u64 {
-        let mut mask = table & !self.skipping;
+        table & !self.blocked
+    }
+
+    /// Recompute `blocked` after a skip or a type-syntax depth changes.
+    #[inline]
+    fn reblock(&mut self) {
+        let mut blocked = self.skipping;
         if self.ts_type_depth > 0 {
-            mask &= !self.skip_types;
+            blocked |= self.skip_types;
         }
         if self.type_syntax_depth > 0 {
-            mask &= !self.runtime_only;
+            blocked |= self.runtime_only;
         }
-        mask
+        self.blocked = blocked;
     }
 
     fn mark(&mut self, index: usize, mark: Mark) {
         self.skipping |= 1 << index;
+        self.reblock();
         match &mut self.dispatch {
             Dispatch::Single { mark: slot, .. } => *slot = Some(mark),
             Dispatch::Table(table) => {
@@ -561,6 +589,7 @@ impl<'p, 'a> Walker<'p, 'a> {
                 if matches(mark) {
                     *mark = None;
                     self.skipping = 0;
+                    self.reblock();
                 }
             }
             Dispatch::Table(table) => {
@@ -575,6 +604,7 @@ impl<'p, 'a> Walker<'p, 'a> {
                         self.skipping &= !(1 << index);
                     }
                 }
+                self.reblock();
             }
         }
     }
@@ -604,9 +634,11 @@ impl<'p, 'a> Walker<'p, 'a> {
         }
         self.ts_type_depth += 1;
         self.type_syntax_depth += 1;
+        self.reblock();
         walk(self);
         self.type_syntax_depth -= 1;
         self.ts_type_depth -= 1;
+        self.reblock();
     }
 
     /// Walk other type syntax only when an active rule reads type syntax.
@@ -616,8 +648,10 @@ impl<'p, 'a> Walker<'p, 'a> {
             return;
         }
         self.type_syntax_depth += 1;
+        self.reblock();
         walk(self);
         self.type_syntax_depth -= 1;
+        self.reblock();
     }
 }
 
@@ -625,6 +659,9 @@ impl<'n> Visit<'n> for Walker<'_, '_> {
     #[inline]
     fn enter_node(&mut self, kind: AstKind<'n>) {
         let ty = kind.ty();
+        if !self.enter_any.contains(ty) {
+            return;
+        }
         let mut rules = self.listening(self.table(ty, true));
         while rules != 0 {
             let index = rules.trailing_zeros() as usize;
@@ -647,6 +684,9 @@ impl<'n> Visit<'n> for Walker<'_, '_> {
     #[inline]
     fn leave_node(&mut self, kind: AstKind<'n>) {
         let ty = kind.ty();
+        if self.skipping == 0 && !self.leave_any.contains(ty) {
+            return;
+        }
         let mut rules = self.listening(self.table(ty, false));
         while rules != 0 {
             let index = rules.trailing_zeros() as usize;

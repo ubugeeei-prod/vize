@@ -209,7 +209,6 @@ impl<'a> NodeRule<'a> for ThisVisitor<'_> {
         match kind {
             AstKind::ThisExpression(it) => {
                 self.on_this_expression(it);
-                return Walk::Skip;
             }
             AstKind::Function(_) => return Walk::Skip,
             _ => {}
