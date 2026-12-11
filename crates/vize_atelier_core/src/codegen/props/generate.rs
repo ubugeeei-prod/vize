@@ -9,7 +9,7 @@ use super::{
     directives::{generate_directive_prop_with_static, is_supported_directive},
     events::{generate_merged_event_handlers, get_von_event_key},
     generate_vbind_object_exp, generate_von_object_exp,
-    object_spread::generate_without_merge_props,
+    object_spread::try_generate_without_merge_props,
     scan::PropsScan,
 };
 use vize_l0::{FxHashSet, String};
@@ -44,8 +44,8 @@ pub fn generate_props(ctx: &mut CodegenContext, props: &[PropNode<'_>]) {
 
     // Handle cases with object spreads (v-bind="obj" or v-on="obj")
     if scan.has_vbind_obj || scan.has_von_obj {
-        if !ctx.merge_props {
-            return generate_without_merge_props(ctx, props, scope_id.as_deref(), &scan);
+        if try_generate_without_merge_props(ctx, props, scope_id.as_deref(), &scan) {
+            return;
         }
 
         if scan.has_other || (scan.has_vbind_obj && scan.has_von_obj) {
