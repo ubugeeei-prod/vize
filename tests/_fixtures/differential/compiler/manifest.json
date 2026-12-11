@@ -8417,7 +8417,17 @@
         {
           "path": "crates/vize_atelier_core/src/steps/hoist_static/props.rs",
           "beforeSha256": "a9bb98ff71af19a653823eba709e934d50b932cb32a2415ad6ae600a6ad0c3b8",
-          "afterSha256": "2801cd3ac76aad95c8fa6f1f8df60a44fa04e02759a9026e34509116c7428163"
+          "afterSha256": "5a1c1e797fcc049f5580f8250cea1562574a052e83cd3ca887d1d7bd833af4b4"
+        },
+        {
+          "path": "crates/vize_atelier_core/src/steps/hoist_static.rs",
+          "beforeSha256": "2c70e0dc6202af73bb7c67b476f34ea5d2318cf816e87ceb3b6128ac5e35d274",
+          "afterSha256": "10ece345e14699b397151511021955264c4beb6ea7c7fa7448a80dede9ee90a4"
+        },
+        {
+          "path": "crates/vize_atelier_core/src/steps/hoist_static/static_type.rs",
+          "beforeSha256": "a4bd14cfd50d3efde513c4d88e7703ad4744d2698f58d730bc016adfef3f1cf5",
+          "afterSha256": "eaf0322c1cf27ae612843cfa3b0af40f246e9a4545aab58aee24d9a823178036"
         }
       ],
       "input": {
@@ -8431,7 +8441,7 @@
       "witness": {
         "path": "crates/vize_atelier_core/src/steps/hoist_static/tests.rs",
         "beforeSha256": "6e937dd62c81cac77f52e096d2354bde7799bcf6cd7ad658cd2dbad9b857f655",
-        "afterSha256": "94056c9c7df6a48ce28abae507171f53bf558510784e5866a616ed0e58076496",
+        "afterSha256": "6670a9a9e740566c21d64dd280c99773b9573af4c0e825a00d3846fb81f902c8",
         "package": "vize_atelier_core",
         "target": "lib",
         "selector": "steps::hoist_static::tests::static_style_merged_with_constant_bind_is_not_hoisted"

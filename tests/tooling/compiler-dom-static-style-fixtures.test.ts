@@ -12,6 +12,8 @@ const fixture = "tests/_fixtures/differential/compiler/constant-style-hoist-1473
 const base = new Map<string, Buffer>([
   [approved.sources[0].path, fs.readFileSync(fixture + "before/directives.rs")],
   [approved.sources[1].path, fs.readFileSync(fixture + "before/hoist-props.rs")],
+  [approved.sources[2].path, fs.readFileSync(fixture + "before/hoist-static.rs")],
+  [approved.sources[3].path, fs.readFileSync(fixture + "before/static-type.rs")],
   [approved.witness.path, fs.readFileSync(fixture + "before/witness.rs")],
 ]);
 const head = new Map([
