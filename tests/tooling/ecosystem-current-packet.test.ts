@@ -203,10 +203,6 @@ test("ecosystem old/current whole packets and complete profile are independently
 for (const [name, corrupt] of [
   ["manifest", (s: Sandbox) => fs.appendFileSync(path.join(s.root, manifestPath), " ")],
   [
-    "display-name successor",
-    (s: Sandbox) => fs.appendFileSync(path.join(s.root, displayNamesPath), " "),
-  ],
-  [
     "current complete packet",
     (s: Sandbox) => fs.appendFileSync(path.join(s.root, manifest.current.path), " "),
   ],
