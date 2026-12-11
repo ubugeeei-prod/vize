@@ -17,6 +17,7 @@ use vize_atelier_jsx::SyntaxRoot;
 use vize_croquis::drawer::LintTemplate;
 use vize_l0::Allocator;
 use vize_l0::side_table::SideTable;
+use vize_l1::markup::tsrx::Region as TsrxRegion;
 use vize_l1::markup::{SurfaceChild, SurfaceError, SurfaceTree};
 use vize_l1_to_l2::Lowered;
 use vize_l1_to_l2::lower::{
@@ -37,8 +38,8 @@ pub(super) mod texts;
 pub(super) mod walk;
 
 /// Which input an L2 artifact was lowered from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum L2Origin {
+#[derive(Clone, Copy)]
+enum L2Origin<'a> {
     /// A Vue template, through the L1→L2 lowering.
     Template,
     /// Markup inside a script module (a JSX/TSX render root, a TSRX region):
@@ -47,7 +48,7 @@ enum L2Origin {
     /// JSX projection whose original syntax requires its source-factory owner.
     ProjectedJsx,
     /// Region produced by the original TSRX source/prepared-module entry.
-    Tsrx,
+    Tsrx(&'a [TsrxRegion<'a>]),
 }
 
 /// A borrowed L2 artifact the markup facade views.
@@ -56,7 +57,7 @@ pub struct L2Markup<'a> {
     pub(super) root: &'a Region<'a>,
     pub(super) source: &'a str,
     pub(super) op_count: u32,
-    origin: L2Origin,
+    origin: L2Origin<'a>,
     pub(super) texts: Option<&'a SideTable<TextParts>>,
     /// Span index of [`texts`](Self::texts), one entry per compound run.
     text_index: &'a [texts::TextSpan],

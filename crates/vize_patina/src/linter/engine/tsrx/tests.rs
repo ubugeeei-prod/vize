@@ -146,6 +146,49 @@ fn linter_with(rules: Vec<Box<dyn crate::rule::Rule>>) -> Linter {
 }
 
 #[test]
+fn expression_spacing_excludes_nested_markup_but_keeps_authored_js_and_tag_ranges() {
+    const RULE: &str = "vue/no-multi-spaces";
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/tsrx-nested-expression-spacing-13128/Example.tsrx"
+    ));
+    let linter = linter_with(vec![Box::new(crate::rules::vue::NoMultiSpaces::default())]);
+    let gap_after = |prefix: &str| {
+        let start = u32::try_from(source.find(prefix).unwrap() + prefix.len()).unwrap();
+        (RULE, start, start + 2)
+    };
+    let expected = [
+        gap_after("prop"),
+        gap_after("first"),
+        gap_after("<span"),
+        gap_after("inner"),
+        gap_after("last"),
+    ];
+    let result = lint_tsrx(&linter, source, "Example.tsrx");
+    assert_eq!(rows(&result), expected);
+    assert_eq!((result.error_count, result.warning_count), (0, 5));
+
+    // A report must replace precisely the author's two spaces, never rendered text.
+    for (report, &(_, start, end)) in result.diagnostics.iter().zip(&expected) {
+        let edits = &report.fix.as_ref().unwrap().edits;
+        assert_eq!(edits.len(), 1);
+        assert_eq!(
+            (edits[0].start, edits[0].end, edits[0].new_text.as_str()),
+            (start, end, " ")
+        );
+        assert_eq!(source.get(start as usize..end as usize), Some("  "));
+    }
+
+    #[cfg(feature = "retained-tsrx")]
+    vize_l1_to_l2::lower::tsrx::with_prepared(source, |prepared| {
+        assert_eq!(
+            rows(&linter.lint_prepared_tsrx(&prepared, "Example.tsrx")),
+            expected
+        );
+    });
+}
+
+#[test]
 fn image_name_rules_report_on_tsrx_markup() {
     // Moved off the JSX lowering fallback (#6848), so they now lint TSRX too.
     let source = "export function Badge({ src }: { src: string }) @{

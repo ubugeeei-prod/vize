@@ -28931,6 +28931,36 @@
       }
     },
     {
+      "id": "linter/tsrx-nested-expression-spacing-13128",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "tsrx-nested-expression-spacing-13128",
+        "files": [
+          {
+            "path": "Example.tsrx",
+            "role": "regression-reproduction",
+            "sha256": "5ebf3c95e86bf480102a8b40fce973c85bcb4c115d75e68b2f43e1e038c2eeae"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "tsrx"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/type-aware-project-includes-12973",
       "state": "active",
       "targets": [

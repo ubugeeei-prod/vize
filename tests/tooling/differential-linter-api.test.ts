@@ -94,6 +94,18 @@ void test("source inspection recognizes quoted and unquoted Pug template declara
   }
 });
 
+void test("source inspection distinguishes TSRX from TSX and Vue", () => {
+  const coverage = sourceInspectedDialectCoverage(
+    [{ filename: "Example.tsrx", source: "export function Example() @{ <style>p{}</style> }" }],
+    "TSRX extension",
+  );
+  assert.deepEqual(coverage, {
+    state: "source-inspected",
+    registryRef: null,
+    evidence: [{ kind: "source-inspection", dialects: ["tsrx"], selector: "TSRX extension" }],
+  });
+});
+
 void test("component filename history retains the eight original input and option witnesses", () => {
   const file = path.join(
     repoRoot,

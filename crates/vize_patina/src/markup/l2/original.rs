@@ -1,6 +1,6 @@
 //! Original syntax capability of a source-factory JSX root.
 
-use super::{L2Markup, L2Origin, texts};
+use super::{L2Markup, L2Origin, TsrxRegion, texts};
 use vize_atelier_jsx::{SyntaxRoot, l2::JsxL2Root};
 
 impl<'a> L2Markup<'a> {
@@ -41,7 +41,7 @@ impl<'a> L2Markup<'a> {
             L2Origin::Template => false,
             L2Origin::ProjectedJsx => self.jsx_syntax.is_some(),
             L2Origin::Embedded => false,
-            L2Origin::Tsrx => true,
+            L2Origin::Tsrx(_) => true,
         }
     }
 
@@ -55,15 +55,25 @@ impl<'a> L2Markup<'a> {
                 .is_some_and(|surface| core::ptr::eq(surface.source, self.source)),
             L2Origin::ProjectedJsx => self.jsx_syntax.is_some(),
             L2Origin::Embedded => false,
-            L2Origin::Tsrx => true,
+            L2Origin::Tsrx(_) => true,
         }
     }
 
     /// Only the original source/prepared-module driver grants TSRX syntax
     /// custody. A caller-created generic artifact keeps no such capability.
-    pub(crate) fn from_tsrx_artifact(artifact: &'a vize_l2::artifact::L2Template<'a>) -> Self {
+    pub(crate) fn from_tsrx_artifact(
+        artifact: &'a vize_l2::artifact::L2Template<'a>,
+        regions: &'a [TsrxRegion<'a>],
+    ) -> Self {
         let mut markup = Self::from_artifact(artifact);
-        markup.origin = L2Origin::Tsrx;
+        markup.origin = L2Origin::Tsrx(regions);
         markup
+    }
+
+    pub(in crate::markup) fn tsrx_regions(&self, source: &str) -> &'a [TsrxRegion<'a>] {
+        match self.origin {
+            L2Origin::Tsrx(regions) if core::ptr::eq(self.source, source) => regions,
+            _ => &[],
+        }
     }
 }
