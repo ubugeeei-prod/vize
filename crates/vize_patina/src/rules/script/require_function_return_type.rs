@@ -37,19 +37,15 @@
 //! - Immediately invoked function expressions
 //! - Arrow functions without parenthesized parameters (e.g., `x => x + 1`)
 
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::{
-    AstKind,
+    AstKind, AstType,
     ast::{ArrowFunctionExpression, Function, Program},
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_arrow_function_expression, walk_function},
-};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::scope::ScopeFlags;
 use vize_l0::cstr;
 
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
@@ -77,32 +73,50 @@ impl ScriptRule for RequireFunctionReturnType {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        ReturnTypeVisitor {
-            source,
-            offset,
+        ScriptPass::check(
+            ReturnTypeVisitor {
+                source,
+                offset,
+                result: ScriptLintResult::default(),
+            },
+            program,
             result,
-            ancestors: Vec::new(),
-        }
-        .visit_program(program);
+        );
+    }
+
+    fn pass_rule<'a>(
+        &'a self,
+        _program: &'a Program<'a>,
+        source: &'a str,
+        offset: usize,
+        _sfc: SfcScriptContext<'a>,
+    ) -> Option<PassRule<'a>> {
+        Some(
+            ReturnTypeVisitor {
+                source,
+                offset,
+                result: ScriptLintResult::default(),
+            }
+            .into(),
+        )
     }
 }
 
-struct ReturnTypeVisitor<'ast, 'source, 'result> {
+pub(crate) struct ReturnTypeVisitor<'source> {
     source: &'source str,
     offset: usize,
-    result: &'result mut ScriptLintResult,
-    ancestors: Vec<AstKind<'ast>>,
+    result: ScriptLintResult,
 }
 
-impl ReturnTypeVisitor<'_, '_, '_> {
+impl ReturnTypeVisitor<'_> {
     /// Keep this syntactic policy deliberately narrower than whole-program type
     /// inference. Call/new arguments are contextual expression positions, and
     /// that context propagates through object/array literals. Explicit type
     /// annotations and assertions provide the other local proof. A function
     /// boundary stops propagation so declarations inside a callback body still
     /// need their own return type.
-    fn is_contextually_typed_or_iife(&self, span: Span) -> bool {
-        for ancestor in self.ancestors.iter().rev() {
+    fn is_contextually_typed_or_iife(ancestors: &[AstKind<'_>], span: Span) -> bool {
+        for ancestor in ancestors.iter().rev() {
             match ancestor {
                 AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) => return false,
                 AstKind::ParenthesizedExpression(_)
@@ -163,19 +177,12 @@ impl ReturnTypeVisitor<'_, '_, '_> {
     }
 }
 
-impl<'a> Visit<'a> for ReturnTypeVisitor<'a, '_, '_> {
-    fn enter_node(&mut self, kind: AstKind<'a>) {
-        self.ancestors.push(kind);
-    }
-
-    fn leave_node(&mut self, _: AstKind<'a>) {
-        debug_assert!(self.ancestors.pop().is_some());
-    }
-
-    fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
+impl ReturnTypeVisitor<'_> {
+    fn on_function(&mut self, function: &Function<'_>, ancestors: &[AstKind<'_>]) {
         if function.body.is_some()
             && function.return_type.is_none()
-            && !(function.is_expression() && self.is_contextually_typed_or_iife(function.span))
+            && !(function.is_expression()
+                && Self::is_contextually_typed_or_iife(ancestors, function.span))
         {
             // Keep the established function-keyword span and message. Method
             // signatures and ambient declarations are not runtime functions.
@@ -203,10 +210,13 @@ impl<'a> Visit<'a> for ReturnTypeVisitor<'a, '_, '_> {
                 );
             }
         }
-        walk_function(self, function, flags);
     }
 
-    fn visit_arrow_function_expression(&mut self, arrow: &ArrowFunctionExpression<'a>) {
+    fn on_arrow_function_expression(
+        &mut self,
+        arrow: &ArrowFunctionExpression<'_>,
+        ancestors: &[AstKind<'_>],
+    ) {
         let start = arrow.params.span.start as usize;
         let end = arrow.params.span.end as usize;
         let params = self.source.get(start..end).unwrap_or_default();
@@ -215,7 +225,7 @@ impl<'a> Visit<'a> for ReturnTypeVisitor<'a, '_, '_> {
         // ownership instead of the byte immediately before the parameter list.
         if arrow.return_type.is_none()
             && params.starts_with('(')
-            && !self.is_contextually_typed_or_iife(arrow.span)
+            && !Self::is_contextually_typed_or_iife(ancestors, arrow.span)
         {
             let tail = self
                 .source
@@ -235,7 +245,32 @@ impl<'a> Visit<'a> for ReturnTypeVisitor<'a, '_, '_> {
                 );
             }
         }
-        walk_arrow_function_expression(self, arrow);
+    }
+}
+
+impl<'n> NodeRule<'n> for ReturnTypeVisitor<'_> {
+    const ENTER: &'static [AstType] = &[AstType::Function, AstType::ArrowFunctionExpression];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+    const ANCESTORS: bool = true;
+
+    fn enter_in(
+        &mut self,
+        kind: AstKind<'n>,
+        ancestors: &[AstKind<'n>],
+        _result: &mut ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::Function(function) => self.on_function(function, ancestors),
+            AstKind::ArrowFunctionExpression(arrow) => {
+                self.on_arrow_function_expression(arrow, ancestors);
+            }
+            _ => {}
+        }
+        Walk::Children
+    }
+
+    fn finish(&mut self, result: &mut ScriptLintResult) {
+        result.extend(std::mem::take(&mut self.result));
     }
 }
 
