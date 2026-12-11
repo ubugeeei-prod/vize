@@ -36,6 +36,7 @@ const dialectOrder = [
   "ts",
   "jsx",
   "tsx",
+  "tsrx",
   "vue-quirks",
 ];
 
@@ -73,6 +74,10 @@ export function sourceInspectedDialectCoverage(
   for (const input of inputs) {
     const source = input.source.toString();
     const extension = runtimeExtension(input.filename);
+    if (extension === ".tsrx") {
+      dialects.add("tsrx");
+      continue;
+    }
     const isSfc =
       input.entry === "sfc" ||
       extension === ".vue" ||

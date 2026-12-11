@@ -3,7 +3,6 @@ use super::{sort_and_dedupe_regions, syntax, unsupported};
 use crate::{
     diagnostic::{DiagnosticBatch, Severity},
     linter::{LintResult, Linter, pending::PendingLintResult},
-    markup::{L2Markup, MarkupRules},
 };
 use vize_l0::ToCompactString;
 use vize_l1_to_l2::lower::tsrx::{PreparedTsrx, RegionLowering};
@@ -25,18 +24,7 @@ impl Linter {
                 diagnostics.append_rules(issues.iter().map(unsupported).collect());
             }
             RegionLowering::Ready(artifacts) => {
-                let rules = self.markup_rules(usize::MAX, |_, _| true);
-                for region in artifacts.regions() {
-                    let result = self.lint_markup_l2(
-                        prepared.arena(),
-                        module.program().source_text,
-                        filename,
-                        &L2Markup::from_tsrx_artifact(region.artifact()),
-                        None,
-                        MarkupRules::new(&rules),
-                    );
-                    diagnostics.append(result.diagnostics);
-                }
+                self.append_tsrx_regions(prepared.arena(), filename, artifacts, &mut diagnostics);
             }
         }
         // The original rule contract keeps the first report on equal nested-region sites.

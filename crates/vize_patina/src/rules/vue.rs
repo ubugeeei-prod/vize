@@ -209,6 +209,7 @@ pub use mustache_interpolation_spacing::{
     MustacheInterpolationSpacing, SpacingStyle as MustacheInterpolationSpacingStyle,
 };
 pub use no_multi_spaces::NoMultiSpaces;
+pub(crate) use no_multi_spaces::regions::TsrxNoMultiSpaces;
 pub use no_multiple_template_root::NoMultipleTemplateRoot;
 pub use no_static_inline_styles::NoStaticInlineStyles;
 pub use prop_name_casing::{PropNameCasing, PropNameCasingOption};

@@ -24,6 +24,7 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::{ElementNode, InterpolationNode};
 
 mod blocks;
+pub(crate) mod regions;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-multi-spaces",
@@ -46,6 +47,10 @@ impl Rule for NoMultiSpaces {
     }
 
     fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
+        Some(self)
+    }
+
+    fn as_tsrx_spacing_rule(&self) -> Option<&NoMultiSpaces> {
         Some(self)
     }
 
