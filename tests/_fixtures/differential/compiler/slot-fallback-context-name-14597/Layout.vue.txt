@@ -1,0 +1,1 @@
+<template><Chooser><template #default="{ row }"><slot>{{ row[rowKey] }}</slot></template></Chooser></template>
