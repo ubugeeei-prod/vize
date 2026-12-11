@@ -7,7 +7,6 @@
 //! passes the original arguments through unchanged and the companion's exit
 //! status becomes its own.
 
-use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -44,7 +43,7 @@ fn companion_path() -> Option<PathBuf> {
 }
 
 fn missing(expected: Option<&std::path::Path>) -> ! {
-    let command = std::env::args_os().nth(1).unwrap_or_else(OsString::new);
+    let command = std::env::args_os().nth(1).unwrap_or_default();
     match expected {
         Some(path) => eprintln!(
             "error: `vize {}` runs in the companion executable `{EXECUTABLE}`, which is missing at {}.\nReinstall Vize so both executables are installed side by side.",

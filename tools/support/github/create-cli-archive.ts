@@ -33,7 +33,8 @@ export function main(args: readonly string[]): number {
   const [target, archive, ...executables] = args as [string, string, ...string[]];
   const cwd = releaseDir(target);
   const archivePath = resolvePath(archive);
-  if (archive.endsWith(".zip")) return runCommand("7z", ["a", archivePath, ...executables], { cwd });
+  if (archive.endsWith(".zip"))
+    return runCommand("7z", ["a", archivePath, ...executables], { cwd });
   return runCommand("tar", ["-czvf", archivePath, ...executables], { cwd });
 }
 
