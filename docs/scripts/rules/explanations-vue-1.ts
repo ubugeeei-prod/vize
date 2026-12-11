@@ -178,10 +178,10 @@ export const vue1Explanations: readonly ExplanationRecord[] = [
   ],
   [
     "vue/no-use-v-if-with-v-for",
-    "The same list element combines v-if and v-for, but the condition does not reference the loop binding.",
-    "With allowUsingIterationVar enabled, the condition references item from the same v-for.",
-    "同じ li に v-if と v-for を指定していますが、条件がループの変数を参照していません。",
-    "allowUsingIterationVar が有効なため、同じ v-for の item を条件から参照する場合は許可されます。",
+    "The same list element combines v-if and v-for. In Vue 3, v-if is evaluated before v-for and cannot read the loop binding on that element.",
+    "The wrapping template owns v-for, so the child can use item in its v-if without changing the lint options.",
+    "同じ li に v-if と v-for を指定しています。Vue 3 では v-if が先に評価されるため、同じ要素でループ変数を参照できません。",
+    "外側の template に v-for を指定することで、ルールの設定を変えずに子要素の v-if から item を参照できます。",
   ],
   [
     "vue/no-useless-mustaches",

@@ -335,10 +335,10 @@ names the converted spelling. Options configure the rule without enabling it.
 
 ## `vue/no-use-v-if-with-v-for`
 
-Set `allowUsingIterationVar` to `true` when a project intentionally filters a loop item with a
-same-element `v-if`. Conditions that do not reference a sibling `v-for` variable remain invalid,
-and the option does not enable the rule. The upstream rule is not fixable, so this policy produces
-diagnostics without an automatic rewrite.
+`allowUsingIterationVar: true` silences this warning for a same-element `v-if` that reads a
+`v-for` variable. Linting only: Vue 3 still runs that `v-if` first, so the variable is unavailable;
+use a wrapping `<template v-for>` with a child `v-if`, or a computed list. Other conditions are
+still reported. The option neither enables the rule nor fixes code.
 
 ```ts
 import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
@@ -361,10 +361,12 @@ Bad with this policy:
 <li v-for="item in items" v-if="showAll">{{ item.name }}</li>
 ```
 
-Good with this policy:
+Good in Vue 3, with or without this option:
 
 ```vue
-<li v-for="item in items" v-if="item.visible">{{ item.name }}</li>
+<template v-for="item in items" :key="item.id">
+  <li v-if="item.visible">{{ item.name }}</li>
+</template>
 ```
 
 ## `vue/require-component-registration`

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "pullRequest": 14686,
+  "nativeAcceptanceCredit": false,
+  "predecessor": {
+    "path": "successor-normal-script-emits-14651/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "1cbb8e5d69a06a7f667459b37951e0fa0f74d3b6c653d0941a5e61abc7342e85"
+  },
+  "successor": {
+    "path": "successor-prop-value-helpers-14686/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "4967f2243499fd7aab09243598023564716b79f37f57090eae4bfdf43098709f"
+  },
+  "delta": {
+    "canonGeneratedTextBytes": 0,
+    "contentMapperGeneratedTextBytes": 445,
+    "maestroGeneratedTextBytes": 445,
+    "contentMapperMappings": 0,
+    "contentMapperAuthoredHits": 0
+  },
+  "qualification": {
+    "operation": "Refresh generated component-input helper text and coordinate-dependent probes, mappings and authored-hit hashes. Mapping and authored-hit counts remain exact; this record is not native acceptance evidence.",
+    "historicalCompletePacketInverse": "normal-script-emits-14651/manifest.json"
+  }
+}

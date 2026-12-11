@@ -127,8 +127,8 @@ export const portugueseVue1: Record<string, readonly [purpose: string, bad: stri
     ],
     "vue/no-use-v-if-with-v-for": [
       "Proibir `v-if` no mesmo elemento que `v-for`",
-      "O mesmo elemento de lista combina v-if e v-for, mas a condição não referencia a variável do laço.",
-      "Com allowUsingIterationVar ativado, a condição referencia item do mesmo v-for.",
+      "O mesmo elemento combina v-if e v-for. No Vue 3, v-if é avaliado primeiro e não pode acessar a variável do laço nesse elemento.",
+      "O template externo contém v-for. O elemento filho pode usar item em seu v-if sem alterar as opções do linter.",
     ],
     "vue/no-useless-mustaches": [
       "Proibir interpolação com chaves duplas cuja expressão seja uma string literal constante",

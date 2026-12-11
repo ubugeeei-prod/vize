@@ -15,9 +15,9 @@ Aplicável a: Templates e blocos de SFC Vue, com o contexto do script quando exi
 
 ## Incorreto
 
-O mesmo elemento de lista combina v-if e v-for, mas a condição não referencia a variável do laço.
+O mesmo elemento combina v-if e v-for. No Vue 3, v-if é avaliado primeiro e não pode acessar a variável do laço nesse elemento.
 
-```vue annotate="remove:2"
+```vue annotate="remove:2,3,4"
 <template>
   <li v-for="item in items" v-if="showAll" :key="item.id">
     {{ item.name }}
@@ -27,13 +27,13 @@ O mesmo elemento de lista combina v-if e v-for, mas a condição não referencia
 
 ## Correto
 
-Com allowUsingIterationVar ativado, a condição referencia item do mesmo v-for.
+O template externo contém v-for. O elemento filho pode usar item em seu v-if sem alterar as opções do linter.
 
-```vue annotate="add:2"
+```vue annotate="add:2,3,4"
 <template>
-  <li v-for="item in items" v-if="item.visible" :key="item.id">
-    {{ item.name }}
-  </li>
+  <template v-for="item in items" :key="item.id">
+    <li v-if="item.visible">{{ item.name }}</li>
+  </template>
 </template>
 ```
 
@@ -47,11 +47,6 @@ export default defineConfig({}).withVue({
     "preset": "incremental",
     "rules": {
       "vue/no-use-v-if-with-v-for": "warn"
-    },
-    "ruleOptions": {
-      "vue/no-use-v-if-with-v-for": {
-        "allowUsingIterationVar": true
-      }
     }
   },
 });

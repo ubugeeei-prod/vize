@@ -15,9 +15,9 @@ description: "同じ要素での v-if と v-for の併用を検出します。"
 
 ## 悪い例
 
-同じ li に v-if と v-for を指定していますが、条件がループの変数を参照していません。
+同じ li に v-if と v-for を指定しています。Vue 3 では v-if が先に評価されるため、同じ要素でループ変数を参照できません。
 
-```vue annotate="remove:2"
+```vue annotate="remove:2,3,4"
 <template>
   <li v-for="item in items" v-if="showAll" :key="item.id">
     {{ item.name }}
@@ -27,13 +27,13 @@ description: "同じ要素での v-if と v-for の併用を検出します。"
 
 ## 良い例
 
-allowUsingIterationVar が有効なため、同じ v-for の item を条件から参照する場合は許可されます。
+外側の template に v-for を指定することで、ルールの設定を変えずに子要素の v-if から item を参照できます。
 
-```vue annotate="add:2"
+```vue annotate="add:2,3,4"
 <template>
-  <li v-for="item in items" v-if="item.visible" :key="item.id">
-    {{ item.name }}
-  </li>
+  <template v-for="item in items" :key="item.id">
+    <li v-if="item.visible">{{ item.name }}</li>
+  </template>
 </template>
 ```
 
@@ -47,11 +47,6 @@ export default defineConfig({}).withVue({
     "preset": "incremental",
     "rules": {
       "vue/no-use-v-if-with-v-for": "warn"
-    },
-    "ruleOptions": {
-      "vue/no-use-v-if-with-v-for": {
-        "allowUsingIterationVar": true
-      }
     }
   },
 });

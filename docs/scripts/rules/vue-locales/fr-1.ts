@@ -126,8 +126,8 @@ export const frenchVue1 = {
   ],
   "vue/no-use-v-if-with-v-for": [
     "Interdire `v-if` sur le même élément que `v-for`",
-    "Le même élément de liste combine v-if et v-for, mais la condition ne référence pas la variable de la boucle.",
-    "Avec allowUsingIterationVar activé, la condition référence item provenant du même v-for.",
+    "Le même élément combine v-if et v-for. Dans Vue 3, v-if est évalué en premier et ne peut pas accéder à la variable de la boucle sur cet élément.",
+    "Le template parent porte v-for. L’élément enfant peut utiliser item dans son v-if sans changer les options de lint.",
   ],
   "vue/no-useless-mustaches": [
     "Interdire une interpolation à doubles accolades dont l’expression est une chaîne littérale constante",

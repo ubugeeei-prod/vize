@@ -337,10 +337,12 @@ defineOptions({ name: "my-component" });
 
 ## `vue/no-use-v-if-with-v-for`
 
-同じ要素の `v-if` でループ項目を意図的に絞り込むプロジェクトでは、
-`allowUsingIterationVar` を `true` にします。`v-for` の反復変数を参照しない条件は
-引き続き報告され、このオプションだけではルールを有効にしません。upstream のルールは
-自動修正に対応していないため、この設定も診断のみを行います。
+`allowUsingIterationVar` を `true` にすると、`<li v-for="item in items" v-if="item.visible">` のように
+同じ要素の `v-if` が `v-for` の反復変数を参照しても警告しません。変わるのは lint だけで、Vue 3 では
+同じ要素の `v-if` が `v-for` より先に評価されるため、そこでは `item` を参照できません。ループ項目で
+絞り込むには、外側の `<template>` に `v-for`、子要素に `v-if` を指定するか、算出リストを使います。
+反復変数を参照しない条件は引き続き報告されます。このオプションはルールを有効にせず、自動修正も
+行いません。
 
 ```ts
 import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
@@ -363,10 +365,12 @@ export default defineConfig({}).withVue({
 <li v-for="item in items" v-if="showAll">{{ item.name }}</li>
 ```
 
-この設定で許可される例：
+Vue 3 で動く良い例（このオプションは不要です）：
 
 ```vue
-<li v-for="item in items" v-if="item.visible">{{ item.name }}</li>
+<template v-for="item in items" :key="item.id">
+  <li v-if="item.visible">{{ item.name }}</li>
+</template>
 ```
 
 ## `vue/require-component-registration`

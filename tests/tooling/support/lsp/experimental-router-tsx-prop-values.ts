@@ -11,10 +11,10 @@ import { applyTsxPropValues } from "../../../../tools/support/compat/content-map
 export { applyTsxPropValues };
 
 type Entry = { file: string; sha256: string; bytes?: number };
-const RECEIPT_SHA256 = "6875d8c205b7cd0b0242b46d287b5313fbaf877fdb5d245586f0b2be78a4c6dc";
+const RECEIPT_SHA256 = "ad1bf672fb190b1267071430fea8d7db261cef886d4eb87630ef0cc095347d98";
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 function receipt(custody: string) {
-  const raw = fs.readFileSync(path.join(custody, "tsx-prop-values-14166.json"));
+  const raw = fs.readFileSync(path.join(custody, "tsx-prop-values.json"));
   assert.equal(sha(raw), RECEIPT_SHA256);
   const record = JSON.parse(raw.toString());
   assert.equal(record.schema, "vize.experimental-router-tsx-prop-values.v1");
@@ -31,7 +31,7 @@ function read(custody: string, entry: Entry): Buffer {
 export function tsxPropValuesPredecessor(custody: string, entry: Entry, bytes: Buffer) {
   // The display-name layer followed this one; peel it first.
   ({ entry, bytes } = componentDisplayNamesPredecessor(custody, entry, bytes));
-  if (!entry.file.includes(".tsx-prop-values-14166.")) return { entry, bytes };
+  if (!entry.file.includes(".tsx-prop-values.")) return { entry, bytes };
   const row = receipt(custody).entries.find(
     (row: { current: Entry }) => row.current.file === entry.file,
   );

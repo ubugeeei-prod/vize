@@ -19,7 +19,7 @@ test("all six display-name successors retain their complete older router output"
       const entry = expected.generated[kind];
       const bytes = fs.readFileSync(path.join(custody, entry.file));
       const previous = componentDisplayNamesPredecessor(custody, entry, bytes);
-      assert.ok(previous.entry.file.includes(".tsx-prop-values-14166."));
+      assert.ok(previous.entry.file.includes(".tsx-prop-values."));
       assert.deepEqual(applyComponentDisplayNames(previous.bytes), bytes);
       assert.equal(generatedGolden(expected, kind), bytes.toString());
       assert.throws(() =>
@@ -29,7 +29,7 @@ test("all six display-name successors retain their complete older router output"
     const previousPacket = JSON.parse(
       componentDisplayNamesExpectedPredecessor(custody, variant).toString(),
     );
-    assert.ok(previousPacket.generated.valid.file.includes(".tsx-prop-values-14166."));
+    assert.ok(previousPacket.generated.valid.file.includes(".tsx-prop-values."));
   }
   assert.throws(() => applyComponentDisplayNames(Buffer.from("type $ComponentInstance = {};\n")));
 });

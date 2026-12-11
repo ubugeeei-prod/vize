@@ -447,11 +447,11 @@
   },
   "generated": {
     "valid": {
-      "file": "explicit.valid.tsx-prop-values-14166.virtual.ts.txt",
+      "file": "explicit.valid.tsx-prop-values.virtual.ts.txt",
       "sha256": "a14d3fe9632418e43a13003f89f1a9dec592fc54c235229e08c7cd64bd56ec0f"
     },
     "invalid": {
-      "file": "explicit.invalid.tsx-prop-values-14166.virtual.ts.txt",
+      "file": "explicit.invalid.tsx-prop-values.virtual.ts.txt",
       "sha256": "a14d3fe9632418e43a13003f89f1a9dec592fc54c235229e08c7cd64bd56ec0f"
     }
   }

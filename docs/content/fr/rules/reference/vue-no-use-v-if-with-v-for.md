@@ -15,9 +15,9 @@ Champ d’application : Templates et blocs des SFC Vue, avec le contexte du scri
 
 ## Mauvais
 
-Le même élément de liste combine v-if et v-for, mais la condition ne référence pas la variable de la boucle.
+Le même élément combine v-if et v-for. Dans Vue 3, v-if est évalué en premier et ne peut pas accéder à la variable de la boucle sur cet élément.
 
-```vue annotate="remove:2"
+```vue annotate="remove:2,3,4"
 <template>
   <li v-for="item in items" v-if="showAll" :key="item.id">
     {{ item.name }}
@@ -27,13 +27,13 @@ Le même élément de liste combine v-if et v-for, mais la condition ne référe
 
 ## Bon
 
-Avec allowUsingIterationVar activé, la condition référence item provenant du même v-for.
+Le template parent porte v-for. L’élément enfant peut utiliser item dans son v-if sans changer les options de lint.
 
-```vue annotate="add:2"
+```vue annotate="add:2,3,4"
 <template>
-  <li v-for="item in items" v-if="item.visible" :key="item.id">
-    {{ item.name }}
-  </li>
+  <template v-for="item in items" :key="item.id">
+    <li v-if="item.visible">{{ item.name }}</li>
+  </template>
 </template>
 ```
 
@@ -47,11 +47,6 @@ export default defineConfig({}).withVue({
     "preset": "incremental",
     "rules": {
       "vue/no-use-v-if-with-v-for": "warn"
-    },
-    "ruleOptions": {
-      "vue/no-use-v-if-with-v-for": {
-        "allowUsingIterationVar": true
-      }
     }
   },
 });

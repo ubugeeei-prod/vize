@@ -10,7 +10,7 @@ import { lazyConstructorReturnPredecessor } from "./support/lsp/experimental-rou
 import {
   tsxPropValuesExpectedPredecessor,
   tsxPropValuesPredecessor,
-} from "./support/lsp/experimental-router-tsx-prop-values-14166.ts";
+} from "./support/lsp/experimental-router-tsx-prop-values.ts";
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const raw = fs.readFileSync(path.join(custody, "lazy-constructor-return.json"));

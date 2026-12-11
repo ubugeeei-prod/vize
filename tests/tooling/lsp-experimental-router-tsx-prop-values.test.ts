@@ -8,7 +8,7 @@ import {
   applyTsxPropValues,
   tsxPropValuesExpectedPredecessor,
   tsxPropValuesPredecessor,
-} from "./support/lsp/experimental-router-tsx-prop-values-14166.ts";
+} from "./support/lsp/experimental-router-tsx-prop-values.ts";
 import { componentDisplayNamesPredecessor } from "./support/lsp/experimental-router-component-display-names.ts";
 import { componentPropHelperEdits } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
 

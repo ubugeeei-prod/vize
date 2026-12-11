@@ -6,7 +6,7 @@ import path from "node:path";
 import { beforeComponentDisplayNames } from "../../../_helpers/component-display-names-transition.ts";
 
 type Entry = { file: string; sha256: string; bytes?: number };
-const RECEIPT_SHA256 = "ddd12cb4a252684fc93067f93db0f1d87cb3585eb74353d4bc00ed5965a6a92e";
+const RECEIPT_SHA256 = "8165c7d659cc707e13e3039b19e99a0e7a0a4d5fe5a45bc68ef3a3a30fe51bc4";
 const custodyRoot = path.join(
   import.meta.dirname,
   "../../../_fixtures/differential/lsp/experimental-router-params-10518",
