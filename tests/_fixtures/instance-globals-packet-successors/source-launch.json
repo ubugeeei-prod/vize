@@ -1,0 +1,26 @@
+{
+  "binary": "/home/runner/_work/vize/vize/target/ci/vize",
+  "expected": {
+    "sourceRevision": "447a74763784ae2cc42af7913c3e4944da2911be",
+    "binaryPath": "target/ci/vize",
+    "binarySha256": "0e8b8728d97bbd7d755fed5ed953cf51fe73bd40508a0ce610797fe91ba7e5dc",
+    "cliVersion": "vize 0.474.0-dev"
+  },
+  "receipt": {
+    "schema": "vize.differential.build",
+    "version": 1,
+    "recipe": "cargo build --profile ci -p vize",
+    "sourceRevision": "447a74763784ae2cc42af7913c3e4944da2911be",
+    "binaryPath": "target/ci/vize",
+    "binarySha256": "0e8b8728d97bbd7d755fed5ed953cf51fe73bd40508a0ce610797fe91ba7e5dc",
+    "cliVersion": "vize 0.474.0-dev"
+  },
+  "buildRecipe": "cargo build --profile ci -p vize",
+  "versionProbe": {
+    "exitStatus": 0,
+    "signal": null,
+    "stdoutBase64": "dml6ZSAwLjQ3NC4wLWRldgo=",
+    "stderrBase64": "",
+    "processError": null
+  }
+}

@@ -11,7 +11,7 @@ import {
   hasCompleteHostMatrix,
   hasCompletePacketQualification,
   selectPacketGoldens,
-} from "./support/content-mapper-instance-globals-packets-10617.ts";
+} from "./support/content-mapper-instance-globals-successor-10617.ts";
 import {
   assertDiagnosticPrefixGeometry,
   assertPrefixGeometryMutations,
