@@ -7,8 +7,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{Argument, CallExpression, Expression};
-use oxc_ast_visit::{Visit, walk as walk_ast};
+use oxc_ast::{AstKind, AstType};
 use vize_l0::config::RestrictedNames;
 use vize_l0::{String, cstr};
 use vize_relief::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
@@ -91,24 +92,24 @@ fn emit_findings(
     let Some(base) = expression_base(ctx.source, expression, parsed.raw) else {
         return;
     };
-    let mut visitor = EmitVisitor {
-        names,
-        base,
-        findings,
-    };
-    visitor.visit_expression(parsed.ast);
+    ScriptPass::visit(
+        EmitVisitor {
+            names,
+            base,
+            findings,
+        },
+        Root::Expression(parsed.ast),
+    );
 }
 
-struct EmitVisitor<'a> {
+pub(crate) struct EmitVisitor<'a> {
     names: &'a [String],
     base: u32,
     findings: &'a mut Vec<super::Finding>,
 }
 
-impl<'a> Visit<'a> for EmitVisitor<'a> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> EmitVisitor<'a> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if is_emit(&call.callee)
             && let Some(Argument::StringLiteral(literal)) = call.arguments.first()
             && hits(self.names, literal.value.as_str())
@@ -120,7 +121,22 @@ impl<'a> Visit<'a> for EmitVisitor<'a> {
                 self.base + literal.span.end,
             ));
         }
-        walk_ast::walk_call_expression(self, call);
+    }
+}
+
+impl<'a> NodeRule<'a> for EmitVisitor<'a> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
     }
 }
 

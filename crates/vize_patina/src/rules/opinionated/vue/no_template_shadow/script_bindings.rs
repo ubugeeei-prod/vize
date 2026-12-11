@@ -3,11 +3,12 @@
 use crate::context::LintContext;
 use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rules::script::vue_object::VueObjects;
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     ArrayExpressionElement, BindingPattern, Expression, ImportDeclarationSpecifier,
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
-use oxc_ast_visit::{Visit, walk::walk_object_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::SemanticBuilderReturn;
 use vize_l0::{CompactString, FxHashSet};
 
@@ -124,26 +125,41 @@ fn collect_vue_objects<'a>(
 ) {
     let built = BlockSemantic::of(shared, program, true);
     let objects = VueObjects::collect(program, source, &built.semantic, true);
-    let mut collector = VueObjectBindingCollector {
-        objects: &objects,
-        names,
-    };
-    collector.visit_program(program);
+    ScriptPass::visit(
+        VueObjectBindingCollector {
+            objects: &objects,
+            names,
+        },
+        Root::Program(program),
+    );
 }
 
-struct VueObjectBindingCollector<'o, 'n> {
+pub(crate) struct VueObjectBindingCollector<'o, 'n> {
     objects: &'o VueObjects,
     names: &'n mut FxHashSet<CompactString>,
 }
 
-impl<'a> Visit<'a> for VueObjectBindingCollector<'_, '_> {
-    skip_type_syntax!('a);
-
-    fn visit_object_expression(&mut self, object: &ObjectExpression<'a>) {
+impl<'a> VueObjectBindingCollector<'_, '_> {
+    fn on_object_expression(&mut self, object: &ObjectExpression<'a>) {
         if self.objects.contains(object) {
             collect_options_object(object, self.names);
         }
-        walk_object_expression(self, object);
+    }
+}
+
+impl<'a> NodeRule<'a> for VueObjectBindingCollector<'_, '_> {
+    const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::ObjectExpression(it) = kind {
+            self.on_object_expression(it);
+        }
+        Walk::Children
     }
 }
 

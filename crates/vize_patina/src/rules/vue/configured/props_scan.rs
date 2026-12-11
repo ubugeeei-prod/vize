@@ -1,11 +1,12 @@
 //! Prop name collection shared by the configurable prop rules.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, ArrayExpressionElement, CallExpression, ExportDefaultDeclaration,
     ExportDefaultDeclarationKind, Expression, ObjectExpression, ObjectPropertyKind, Program,
     PropertyKey,
 };
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::{GetSpan, Span};
 use vize_l0::String;
 
@@ -15,12 +16,13 @@ pub(super) struct Group {
 }
 
 pub(super) fn groups(program: &Program<'_>) -> Vec<Group> {
-    let mut collector = Collector {
+    let collector = Collector {
         program,
         groups: Vec::new(),
     };
-    collector.visit_program(program);
-    collector.groups
+    ScriptPass::walk(collector, Root::Program(program))
+        .map(|(collector, _)| collector.groups)
+        .unwrap_or_default()
 }
 
 pub(super) fn unique_count(props: &[(String, Span)]) -> usize {
@@ -30,15 +32,13 @@ pub(super) fn unique_count(props: &[(String, Span)]) -> usize {
     names.len()
 }
 
-struct Collector<'a> {
+pub(crate) struct Collector<'a> {
     program: &'a Program<'a>,
     groups: Vec<Group>,
 }
 
-impl<'a> Visit<'a> for Collector<'a> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> Collector<'a> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         match callee_name(&call.callee) {
             Some("defineProps") => {
                 self.groups.push(Group {
@@ -53,14 +53,30 @@ impl<'a> Visit<'a> for Collector<'a> {
             }
             _ => {}
         }
-        walk::walk_call_expression(self, call);
     }
 
-    fn visit_export_default_declaration(&mut self, declaration: &ExportDefaultDeclaration<'a>) {
+    fn on_export_default_declaration(&mut self, declaration: &ExportDefaultDeclaration<'a>) {
         if let Some(object) = object_of_export(&declaration.declaration) {
             self.options_props(object);
         }
-        walk::walk_export_default_declaration(self, declaration);
+    }
+}
+
+impl<'a> NodeRule<'a> for Collector<'a> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::ExportDefaultDeclaration];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::ExportDefaultDeclaration(it) => self.on_export_default_declaration(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

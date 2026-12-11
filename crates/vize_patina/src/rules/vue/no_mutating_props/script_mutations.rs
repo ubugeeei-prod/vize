@@ -16,18 +16,13 @@ use self::depth::{
 };
 
 use crate::linter::sfc_scripts::BlockSemantic;
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, AssignmentExpression, BindingPattern, CallExpression, Expression, FormalParameters,
     FunctionBody, IdentifierReference, ObjectPropertyKind, Program, PropertyKey,
     SimpleAssignmentTarget, Statement, UnaryExpression, UpdateExpression,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{
-        walk_assignment_expression, walk_call_expression, walk_unary_expression,
-        walk_update_expression,
-    },
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::{Scoping, SemanticBuilderReturn};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::UnaryOperator;
@@ -57,17 +52,17 @@ pub(super) fn find_prop_mutations<'a>(
         return Vec::new();
     }
 
-    let mut collector = MutationCollector {
+    let collector = MutationCollector {
         source,
         scoping,
         prop_symbols: &prop_symbols,
         mutations: Vec::new(),
     };
-    collector.visit_program(program);
-    collector
-        .mutations
-        .sort_unstable_by_key(|mutation| (mutation.span.start, mutation.span.end));
-    collector.mutations
+    let mut mutations = ScriptPass::walk(collector, Root::Program(program))
+        .map(|(collector, _)| collector.mutations)
+        .unwrap_or_default();
+    mutations.sort_unstable_by_key(|mutation| (mutation.span.start, mutation.span.end));
+    mutations
 }
 
 pub(super) fn find_setup_parameter_mutations(
@@ -88,13 +83,15 @@ pub(super) fn find_setup_parameter_mutations(
     if prop_symbols.is_empty() {
         return Vec::new();
     }
-    let mut collector = MutationCollector {
+    let collector = MutationCollector {
         source,
         scoping,
         prop_symbols: &prop_symbols,
         mutations: Vec::new(),
     };
-    collector.visit_function_body(body);
+    let Some((mut collector, _)) = ScriptPass::walk(collector, Root::FunctionBody(body)) else {
+        return Vec::new();
+    };
     collector
         .mutations
         .sort_unstable_by_key(|mutation| (mutation.span.start, mutation.span.end));
@@ -286,7 +283,7 @@ fn is_unresolved_macro_call(call: &CallExpression<'_>, name: &str, scoping: &Sco
         .is_some_and(|reference_id| scoping.get_reference(reference_id).symbol_id().is_none())
 }
 
-struct MutationCollector<'s> {
+pub(crate) struct MutationCollector<'s> {
     source: &'s str,
     scoping: &'s Scoping,
     prop_symbols: &'s FxHashMap<SymbolId, PropBindingKind>,
@@ -370,31 +367,52 @@ impl MutationCollector<'_> {
     }
 }
 
-impl<'a> Visit<'a> for MutationCollector<'_> {
-    fn visit_assignment_expression(&mut self, expression: &AssignmentExpression<'a>) {
+impl<'a> MutationCollector<'_> {
+    fn on_assignment_expression(&mut self, expression: &AssignmentExpression<'a>) {
         if let Some(target) = expression.left.as_simple_assignment_target() {
             self.record_assignment(target, expression.span);
         }
-        walk_assignment_expression(self, expression);
     }
 
-    fn visit_update_expression(&mut self, expression: &UpdateExpression<'a>) {
+    fn on_update_expression(&mut self, expression: &UpdateExpression<'a>) {
         self.record_assignment(&expression.argument, expression.span);
-        walk_update_expression(self, expression);
     }
 
-    fn visit_unary_expression(&mut self, expression: &UnaryExpression<'a>) {
+    fn on_unary_expression(&mut self, expression: &UnaryExpression<'a>) {
         if expression.operator == UnaryOperator::Delete {
             self.record_delete(&expression.argument, expression.span);
         }
-        walk_unary_expression(self, expression);
     }
 
-    fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, expression: &CallExpression<'a>) {
         if let Some(target) = scoped_mutating_call_target(expression, self.scoping) {
             self.record_mutating_call(target, expression.span);
         }
-        walk_call_expression(self, expression);
+    }
+}
+
+impl<'a> NodeRule<'a> for MutationCollector<'_> {
+    const ENTER: &'static [AstType] = &[
+        AstType::AssignmentExpression,
+        AstType::UpdateExpression,
+        AstType::UnaryExpression,
+        AstType::CallExpression,
+    ];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::AssignmentExpression(it) => self.on_assignment_expression(it),
+            AstKind::UpdateExpression(it) => self.on_update_expression(it),
+            AstKind::UnaryExpression(it) => self.on_unary_expression(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

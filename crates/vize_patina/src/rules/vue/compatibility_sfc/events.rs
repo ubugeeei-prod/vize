@@ -17,8 +17,9 @@ use crate::rules::script::props_emits::require_explicit_emits::{
 use crate::rules::script::setup_macros::setup_macros;
 use crate::rules::script::template_scan::{DOLLAR_EMIT, for_each_template_call};
 use crate::rules::script::vue_object::VueObjects;
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{BindingPattern, ObjectExpression, Program};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::{AstKind, AstType};
 use oxc_parser::ParserReturn;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_syntax::symbol::SymbolId;
@@ -214,12 +215,13 @@ pub(super) fn for_block_emits<'a>(
     }
 
     let objects = VueObjects::collect(block.program, block.source, semantic, sibling.is_none());
-    let mut options = OptionsEmits {
+    let options = OptionsEmits {
         objects: &objects,
         entries: Vec::new(),
     };
-    options.visit_program(block.program);
-    declared.extend(options.entries);
+    if let Some((options, _)) = ScriptPass::walk(options, Root::Program(block.program)) {
+        declared.extend(options.entries);
+    }
 
     let sibling_offset = sibling.flatten().map(|sibling| sibling.offset);
     let declared = declared
@@ -270,19 +272,32 @@ fn block_findings(
 }
 
 /// The `emits` option of every Vue object.
-pub(super) struct OptionsEmits<'o> {
+pub(crate) struct OptionsEmits<'o> {
     pub(super) objects: &'o VueObjects,
     pub(super) entries: Vec<MacroEntry>,
 }
 
-impl<'a> Visit<'a> for OptionsEmits<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
+impl<'a> OptionsEmits<'_> {
+    fn on_object_expression(&mut self, it: &ObjectExpression<'a>) {
         if self.objects.contains(it) {
             self.entries.extend(options_emits_entries(it));
         }
-        walk::walk_object_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for OptionsEmits<'_> {
+    const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::ObjectExpression(it) = kind {
+            self.on_object_expression(it);
+        }
+        Walk::Children
     }
 }
 

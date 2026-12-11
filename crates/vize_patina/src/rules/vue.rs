@@ -14,7 +14,7 @@ mod attribute_hyphenation;
 mod attribute_order;
 mod authored_closing;
 mod comment_directive;
-mod compatibility_sfc;
+pub(crate) mod compatibility_sfc;
 mod compatibility_template;
 mod directive_shape;
 mod if_chain;
@@ -37,7 +37,7 @@ mod no_deprecated_v_on_number_modifiers;
 mod no_dupe_v_else_if;
 mod no_duplicate_attributes;
 mod no_invalid_html_attribute;
-mod no_reserved_component_names;
+pub(crate) mod no_reserved_component_names;
 mod no_static_inline_styles;
 mod no_template_key;
 mod no_textarea_mustache;
@@ -97,7 +97,7 @@ mod no_v_html;
 pub(crate) mod prefer_pug_lang;
 
 // Semantic analysis rules (require Croquis)
-mod no_mutating_props;
+pub(crate) mod no_mutating_props;
 mod no_undefined_refs;
 mod no_unused_components;
 mod no_unused_properties;

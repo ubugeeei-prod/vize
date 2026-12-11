@@ -15,7 +15,7 @@ mod no_root_v_if;
 mod no_script_non_standard_lang;
 mod no_src_attribute;
 mod no_template_lang;
-mod no_template_shadow;
+pub(crate) mod no_template_shadow;
 mod no_unused_refs;
 mod no_useless_mustaches;
 mod no_useless_string_literal;
