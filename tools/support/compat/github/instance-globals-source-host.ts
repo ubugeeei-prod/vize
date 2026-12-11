@@ -111,17 +111,29 @@ export function buildInstanceGlobalsSourceHost(checkout: string, temporary: stri
   return { binary: receipt.binary, receiptFile };
 }
 
+/** Write the worker's `required` output and clear its stale receipts before any build. */
+export function writeInstanceGlobalsSourceHostPlan(
+  planFile: string,
+  shard: unknown,
+  output: string,
+  available: unknown = toolingTestFiles(),
+  evidenceDirectory = evidence,
+) {
+  const plan = JSON.parse(fs.readFileSync(planFile, "utf8"));
+  const required = needsInstanceGlobalsSourceHost(plan, available, shard);
+  // Sticky worker disks must not upload a previous run's source-host receipt.
+  fs.rmSync(evidenceDirectory, { recursive: true, force: true });
+  fs.appendFileSync(output, `required=${required}\n`);
+  return required;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "plan") {
-    const plan = JSON.parse(fs.readFileSync(process.env.VIZE_TOOLING_TEST_PLAN!, "utf8"));
-    const required = needsInstanceGlobalsSourceHost(
-      plan,
-      toolingTestFiles(),
+    writeInstanceGlobalsSourceHostPlan(
+      process.env.VIZE_TOOLING_TEST_PLAN!,
       process.env.VIZE_TOOLING_TEST_SHARD,
+      process.env.GITHUB_OUTPUT!,
     );
-    // Sticky worker disks must not upload a previous run's source-host receipt.
-    fs.rmSync(evidence, { recursive: true, force: true });
-    fs.appendFileSync(process.env.GITHUB_OUTPUT!, `required=${required}\n`);
   } else {
     assert.equal(process.argv[2], "build");
     const result = buildInstanceGlobalsSourceHost(
