@@ -105,8 +105,6 @@ struct NoReservedIdentifiersVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for NoReservedIdentifiersVisitor<'_> {
-    skip_type_syntax!('a);
-
     fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
         self.check_binding_pattern(&it.id);
         walk_variable_declarator(self, it);

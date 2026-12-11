@@ -85,8 +85,6 @@ struct ValidDefineOptionsVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for ValidDefineOptionsVisitor<'_> {
-    skip_type_syntax!('a);
-
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_define_options_call(it) {
             self.check_call(it);

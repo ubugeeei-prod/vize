@@ -143,8 +143,6 @@ struct ComputedCallVisitor<'rule> {
 }
 
 impl<'a> Visit<'a> for ComputedCallVisitor<'_> {
-    skip_type_syntax!('a);
-
     fn visit_function(
         &mut self,
         it: &oxc_ast::ast::Function<'a>,

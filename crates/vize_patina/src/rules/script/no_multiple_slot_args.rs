@@ -95,8 +95,6 @@ struct SlotCallVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for SlotCallVisitor<'_> {
-    skip_type_syntax!('a);
-
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         // Only member-call callees (`<slots-source>.<name>(...)`) can be a slot
         // invocation. Other callees (bare functions, deeper chains) are skipped.

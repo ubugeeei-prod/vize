@@ -218,8 +218,6 @@ struct ReturnFinder {
 }
 
 impl<'a> Visit<'a> for ReturnFinder {
-    skip_type_syntax!('a);
-
     fn visit_function(&mut self, _it: &Function<'a>, _flags: oxc_syntax::scope::ScopeFlags) {}
     fn visit_arrow_function_expression(&mut self, _it: &ArrowFunctionExpression<'a>) {}
 
