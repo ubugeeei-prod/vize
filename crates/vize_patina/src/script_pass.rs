@@ -156,6 +156,17 @@ macro_rules! pass_rules {
 }
 
 pass_rules! {
+    SetupRefCollector(crate::rules::script::prefer_use_template_ref::SetupRefCollector<'a, 'a, 'a>),
+    ValueWrites(crate::rules::script::prefer_use_template_ref::declarations::ValueWrites),
+    WrittenBindings(crate::rules::script::prefer_use_template_ref::declarations::WrittenBindings<'a>),
+    VueObjectCollector(crate::rules::script::vue_object::Collector<'a, 'a>),
+    ObjectSpans(crate::rules::script::vue_object::ObjectSpans),
+    SideEffect(crate::rules::script::no_side_effects_in_computed::SideEffectVisitor<'a>),
+    DefineModel(crate::rules::script::props_emits::require_prop_types::DefineModelVisitor<'a>),
+    SetupDefaults(crate::rules::script::props_emits::require_valid_default_prop::macros::SetupDefaults<'a, 'a, 'a>),
+    Slots(crate::rules::script::require_explicit_slots::declared::SlotsVisitor<'a>),
+    DefineComponent(crate::rules::script::no_boolean_default::DefineComponentVisitor<'a, 'a>),
+    TopLevelRef(crate::rules::script::no_top_level_ref_in_script::TopLevelRefVisitor<'a>),
     AfterAwaitScan(crate::rules::script::after_await::Scan<'a>),
     AfterAwaitComponents(crate::rules::script::after_await::Components<'a>),
     NestedComponent(crate::rules::script::no_unstable_nested_components::NestedComponentVisitor),
@@ -223,6 +234,14 @@ impl<'a> ScriptPass<'a> {
         pass.add(state);
         let (rule, result) = pass.run_rules(root).pop()?;
         Some((S::try_from(rule).ok()?, result))
+    }
+
+    /// Run one rule state over `root` for its effects, such as a state that
+    /// writes into a borrowed result.
+    pub(crate) fn visit(state: impl Into<PassRule<'a>>, root: Root<'_, 'a>) {
+        let mut pass = Self::new();
+        pass.add(state);
+        pass.run(root);
     }
 
     /// Walk `statements` in order for one rule state, calling `before` with

@@ -70,9 +70,10 @@ use oxc_ast::ast::{
     BindingPattern, Expression, ImportDeclarationSpecifier, ObjectExpression, ObjectPropertyKind,
     Program, PropertyKey, Statement, VariableDeclaration,
 };
-use oxc_ast_visit::{Visit, walk::walk_object_expression};
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use declarations::{Callee, RefCallees, ValueWrites, WrittenBindings};
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::Span;
 use vize_l0::{CompactString, cstr};
@@ -81,7 +82,7 @@ use super::vue_object::VueObjects;
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
-mod declarations;
+pub(crate) mod declarations;
 mod factory_bindings;
 mod native;
 mod template_refs;
@@ -162,31 +163,34 @@ impl ScriptRule for PreferUseTemplateRef {
         };
         let options_semantic = (!sfc.is_script_setup)
             .then(|| SemanticBuilder::new().with_build_nodes(true).build(program));
-        if let Some(built) = &options_semantic {
+        let mut declarations = if let Some(built) = &options_semantic {
             let objects = VueObjects::collect(
                 program,
                 source,
                 &built.semantic,
                 sfc.is_sfc && !sfc.is_script_setup,
             );
-            let mut setup = SetupRefCollector {
-                collector: &mut collector,
+            let setup = SetupRefCollector {
+                collector,
                 objects: &objects,
             };
-            setup.visit_program(program);
+            let Some((setup, _)) = ScriptPass::walk(setup, Root::Program(program)) else {
+                return;
+            };
+            setup.collector.declarations
         } else {
             collector.collect(&program.body);
-        }
-
-        let mut declarations = collector.declarations;
+            collector.declarations
+        };
         declarations.retain(|declaration| template_ref_names.contains(&declaration.name));
         if declarations.is_empty() {
             return;
         }
         // `useTemplateRef` returns a readonly ref: a ref the script writes
         // keeps its `ref()`.
-        let mut writes = ValueWrites::default();
-        writes.visit_program(program);
+        let writes = ScriptPass::walk(ValueWrites::default(), Root::Program(program))
+            .map(|(writes, _)| writes)
+            .unwrap_or_default();
         let owned_semantic;
         let has_writes = declarations
             .iter()
@@ -326,7 +330,7 @@ struct RefDeclaration {
 /// a multi-declarator statement is considered: `const a = 1, root = ref(null)`
 /// is the same template ref as its single-declarator spelling. This is a
 /// deliberate superset in the "patina reports more" direction.
-struct DeclarationCollector<'c, 's> {
+pub(crate) struct DeclarationCollector<'c, 's> {
     callees: &'c RefCallees,
     source: &'s str,
     declarations: Vec<RefDeclaration>,
@@ -382,15 +386,13 @@ impl DeclarationCollector<'_, '_> {
 ///
 /// An expression-bodied arrow (`setup: () => ({ ... })`) declares nothing, and
 /// upstream skips it as well.
-struct SetupRefCollector<'out, 'c, 's> {
-    collector: &'out mut DeclarationCollector<'c, 's>,
-    objects: &'out VueObjects,
+pub(crate) struct SetupRefCollector<'c, 's, 'o> {
+    collector: DeclarationCollector<'c, 's>,
+    objects: &'o VueObjects,
 }
 
-impl<'a> Visit<'a> for SetupRefCollector<'_, '_, '_> {
-    skip_type_syntax!('a);
-
-    fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
+impl<'a> SetupRefCollector<'_, '_, '_> {
+    fn on_object_expression(&mut self, it: &ObjectExpression<'a>) {
         if self.objects.contains(it) {
             for property in &it.properties {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
@@ -411,7 +413,22 @@ impl<'a> Visit<'a> for SetupRefCollector<'_, '_, '_> {
                 }
             }
         }
-        walk_object_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for SetupRefCollector<'_, '_, '_> {
+    const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::ObjectExpression(it) = kind {
+            self.on_object_expression(it);
+        }
+        Walk::Children
     }
 }
 

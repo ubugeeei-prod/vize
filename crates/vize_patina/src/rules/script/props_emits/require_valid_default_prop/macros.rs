@@ -4,14 +4,12 @@
 //! write the same value somewhere else: the model options, the `withDefaults`
 //! argument, or a destructuring initializer.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, Expression, ObjectExpression, ObjectPropertyKind,
     Program, TSType,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_variable_declarator},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::GetSpan;
 use vize_l0::CompactString;
 
@@ -30,7 +28,7 @@ pub(super) fn check_setup_defaults(
     world: Option<&vize_croquis::types::ResolvedTypeWorld>,
     result: &mut ScriptLintResult,
 ) {
-    let mut visitor = SetupDefaults {
+    let visitor = SetupDefaults {
         program,
         source,
         offset,
@@ -40,10 +38,10 @@ pub(super) fn check_setup_defaults(
         model_shadowed: super::super::compiler_macro_is_shadowed(program, "defineModel"),
         defaults_shadowed: super::super::compiler_macro_is_shadowed(program, "withDefaults"),
     };
-    visitor.visit_program(program);
+    ScriptPass::visit(visitor, Root::Program(program));
 }
 
-struct SetupDefaults<'a, 'w, 'out> {
+pub(crate) struct SetupDefaults<'a, 'w, 'out> {
     program: &'a Program<'a>,
     source: &'a str,
     offset: usize,
@@ -54,10 +52,8 @@ struct SetupDefaults<'a, 'w, 'out> {
     defaults_shadowed: bool,
 }
 
-impl<'a> Visit<'a> for SetupDefaults<'a, '_, '_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> SetupDefaults<'a, '_, '_> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         match callee_name(call) {
             Some("defineModel") if !self.model_shadowed => {
                 check_define_model(self.program, call, self.offset, self.result);
@@ -74,10 +70,9 @@ impl<'a> Visit<'a> for SetupDefaults<'a, '_, '_> {
             }
             _ => {}
         }
-        walk_call_expression(self, call);
     }
 
-    fn visit_variable_declarator(&mut self, declarator: &oxc_ast::ast::VariableDeclarator<'a>) {
+    fn on_variable_declarator(&mut self, declarator: &oxc_ast::ast::VariableDeclarator<'a>) {
         if !self.props_shadowed
             && let BindingPattern::ObjectPattern(pattern) = &declarator.id
             && let Some(init) = declarator.init.as_ref()
@@ -107,7 +102,24 @@ impl<'a> Visit<'a> for SetupDefaults<'a, '_, '_> {
                 );
             }
         }
-        walk_variable_declarator(self, declarator);
+    }
+}
+
+impl<'a> NodeRule<'a> for SetupDefaults<'a, '_, '_> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::VariableDeclarator];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::VariableDeclarator(it) => self.on_variable_declarator(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
