@@ -1,4 +1,5 @@
 import { assertSourceAndPublishedAdmission } from "./support/helper-abi-source-admission-11809.ts";
+import { readInstanceGlobalPacketSuccessor } from "./support/content-mapper-instance-globals-successor-10617.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -105,7 +106,8 @@ await test(
       },
     });
     const { authority, files, cases } = readGlobalsFixture();
-    const golden = selectPacketGoldens(authority, files, cases);
+    const predecessor = selectPacketGoldens(authority, files, cases);
+    const golden = predecessor ? readInstanceGlobalPacketSuccessor(predecessor) : undefined;
     const published = path.join(output, "published"),
       reference = path.join(output, "reference"),
       source = path.join(output, "source");
