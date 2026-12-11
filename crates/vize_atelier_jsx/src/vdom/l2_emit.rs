@@ -4,7 +4,7 @@ use vize_l0::pass::NoObserver;
 use vize_l0::{Allocator, String};
 use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
 use vize_l1_to_l2::{LegacyCaps, Lowered as L2Lowered};
-use vize_l2::artifact::L2TemplateParts;
+use vize_l2::artifact::{L2TemplateParts, OpFamily};
 use vize_l2::expr::ExprRef;
 use vize_l2::op::{
     BindingOp, ComponentOp, DynamicName, ElementOp, ModelOp, Op, Region, VueDirectiveOp,
@@ -47,7 +47,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
         allocator,
         artifact: L2TemplateParts {
             scopes: l2.scopes,
-            features: l2.features,
+            features: l2.features.observing(OpFamily::JsxModelModifierNames),
             ..L2TemplateParts::new(l2.source, l2.root)
         },
         op_count: l2.op_count,

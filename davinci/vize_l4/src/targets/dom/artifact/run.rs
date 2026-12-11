@@ -230,6 +230,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         prefix_identifiers: options.prefix_identifiers,
         untracked_children: lowered.artifact.features.has_child_values(),
         runtime_class: lowered.artifact.features.has_runtime_class_bindings(),
+        jsx_model_modifier_names: lowered.artifact.features.has_jsx_model_modifier_names(),
         escape_names: false,
         hoist_static: options.hoist_static,
         is_ts: options.is_ts,

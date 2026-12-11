@@ -30,11 +30,13 @@ pub(super) fn admit(model: &ModelOp<'_>) -> Result<(), EmitError> {
 pub(super) fn expand<'a>(
     model: &'a ModelOp<'a>,
     out: &mut StdVec<Piece<'a>>,
+    jsx_model_modifier_names: bool,
 ) -> Result<(), EmitError> {
     js_source(model)?;
     let span = model.span;
     if is_component(model) {
-        let prop = argument(model)?.unwrap_or(ModelName::Static("modelValue"));
+        let argument = argument(model)?;
+        let prop = argument.unwrap_or(ModelName::Static("modelValue"));
         out.push(Piece::ModelValue {
             name: prop,
             model,
@@ -48,7 +50,10 @@ pub(super) fn expand<'a>(
         let modifiers = component_modifiers(model);
         if !modifiers.is_empty() {
             out.push(Piece::ModelModifiers {
-                name: model_key::modifiers_key(prop),
+                name: model_key::modifiers_key(
+                    prop,
+                    jsx_model_modifier_names && argument.is_some(),
+                ),
                 modifiers,
                 span,
             });

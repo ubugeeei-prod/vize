@@ -4,6 +4,7 @@ use crate::options::CustomElementMatcher;
 
 #[derive(Default)]
 pub(crate) struct JsxTransformCompat {
+    pub explicit_model_modifier_names: bool,
     pub allow_static_v_model_arg_on_element: bool,
     pub custom_element_spans: FxHashSet<(u32, u32)>,
 }

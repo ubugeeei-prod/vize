@@ -14680,7 +14680,7 @@
           }
         ]
       ],
-      "expectedBabelDom": [
+      "expectedVdomDom": [
         [
           {
             "tag": "input",

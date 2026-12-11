@@ -1,0 +1,4 @@
+let implicit, explicit, title;
+const Default = () => <Input v-model={[implicit, ["trim"]]} />;
+const Named = () => <Input v-model={[explicit, "modelValue", ["trim"]]} />;
+const Multiple = () => <Input v-models={[[explicit, "modelValue", ["trim"]], [title, "title", ["lazy"]]]} />;

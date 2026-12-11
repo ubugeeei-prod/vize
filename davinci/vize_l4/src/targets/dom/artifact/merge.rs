@@ -176,6 +176,7 @@ pub(super) fn emit_spread_props<L: DomLinks>(
         if_key,
         skip_is,
         cx.suppress_template_for_child_key,
+        cx.jsx_model_modifier_names,
     )?;
     let scope_id = cx.scope_id_here();
     // The shipped for-item emitter and a suppressed authored key retain merge

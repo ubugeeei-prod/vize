@@ -242,6 +242,7 @@ struct EmitCx<'facts, L = NoLinks> {
     untracked_children: bool,
     /// A runtime `class` follows `createVNode`: only truthy non-strings normalize.
     runtime_class: bool,
+    jsx_model_modifier_names: bool,
     /// A key holding a backslash has been written. A dynamic prop name is
     /// written only after its element's props object spelled it as a key, so
     /// the dynamic-props arrays look at names only once this is set.

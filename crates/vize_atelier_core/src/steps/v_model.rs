@@ -324,3 +324,14 @@ mod tests {
         assert!(!supports_v_model("div"));
     }
 }
+
+/// JSX distinguishes an authored `modelValue` name from the default argument.
+pub(crate) fn component_model_modifiers_key(prop: &str, explicit_jsx_name: bool) -> String {
+    if prop == "modelValue" && !explicit_jsx_name {
+        return String::new("modelModifiers");
+    }
+    let mut key = String::with_capacity(prop.len() + "Modifiers".len());
+    key.push_str(prop);
+    key.push_str("Modifiers");
+    key
+}

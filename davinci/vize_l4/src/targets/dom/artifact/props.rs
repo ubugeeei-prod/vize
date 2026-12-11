@@ -21,7 +21,9 @@ pub(super) use super::props_bind::{
     BindName, StaticBindKeyCasing, bind_name, emit_dynamic_bind_pair, has_prop_modifier,
     is_dynamic_bind_name, is_emitted_key_bind, js_value, static_bind_key,
 };
-pub(super) use super::props_object::{Piece, PropsObjectOptions, emit_props_object, pieces};
+pub(super) use super::props_object::{
+    Piece, PropsObjectOptions, emit_props_object, pieces, pieces_with_model_names,
+};
 pub(super) use super::props_value::bind_value;
 
 #[derive(Clone, Copy, Default)]
@@ -132,7 +134,8 @@ fn emit_owned_bind_props<L: DomLinks>(
             is_plain_element,
         );
     }
-    let pieces = pieces(attributes, bindings, skip_is)?;
+    let pieces =
+        pieces_with_model_names(attributes, bindings, skip_is, cx.jsx_model_modifier_names)?;
     // The shipped branch emitter writes the keyed object directly.
     // Elements skip `createVNode`, so a JSX class is normalized here instead.
     let normalize = (!for_item && if_key.is_none() && has_dynamic_bind_name(bindings, if_key))

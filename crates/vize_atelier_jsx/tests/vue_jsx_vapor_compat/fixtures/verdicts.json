@@ -371,10 +371,9 @@
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
     },
     "directives/v-model-component-arg-mods-value": {
-      "verdict": "divergent",
-      "basis": "VDOM differs from Babel in dom across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom"],
-      "vdomIssue": 12324
+      "verdict": "equivalent",
+      "basis": "the VDOM/Babel pair agrees on the explicit modelValue modifier prop across all value phases",
+      "referenceConflicts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     },
     "directives/v-model-component-dynamic-arg-value": {
       "verdict": "equivalent",

@@ -14,7 +14,7 @@ use super::on;
 use super::prefix::Site;
 use super::{EmitCx, EmitError};
 use bind_pair::{emit_bind_pair, emit_static_pair};
-pub(super) use pieces::{Piece, pieces};
+pub(super) use pieces::{Piece, pieces, pieces_with_model_names};
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct PropsObjectOptions<'a> {

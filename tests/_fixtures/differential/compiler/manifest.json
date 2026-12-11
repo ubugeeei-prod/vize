@@ -2469,6 +2469,48 @@
       }
     },
     {
+      "id": "compiler/sfc/jsx-explicit-model-value-control-12324",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "jsx-explicit-model-value-control-12324",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "89a175c4806c079e023f41448bbbdcdd7189ef368edea8b274a672e1ff567b46"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-explicit-model-value-control-12324/module.expected.txt",
+        "sha256": "6b5904578b9a307511779404d438ed24b5f3d94fdb671a4afc80eaac36d0662e",
+        "source": "Published Vize 0.878.0 CLI with canonical SSR arguments. This template control preserves existing default and explicit modelValue modifier spelling in SFCs."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Template control for shared model props. JSX VDOM behavior is covered separately by the source-built entry and mounted Babel oracle."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/jsx-vapor-runtime-slots-6889",
       "state": "active",
       "targets": ["ssr"],
@@ -7951,6 +7993,28 @@
         "path": "jsx-map-callback-list-body-12477/modules.expected.json",
         "sha256": "d8fc0a8dbe744a9f9bb6d33ab49381a8cd0486c0ff6f4054f7ea1b9f6a5066a6",
         "source": "Source-built vize_atelier_jsx compile_jsx with the #12477 fix: a block-body callback with statements before its return, and a callback with a third parameter, are error diagnostics on every target instead of a renderList that reads unbound names. The issue reproduction is the entry; the reference was reviewed against the issue."
+      }
+    },
+    {
+      "id": "compiler/jsx/explicit-model-value-modifiers-12324",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "babel",
+      "targets": ["vdom"],
+      "inputs": {
+        "root": "jsx-explicit-model-value-modifiers-12324",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "c85975f745823140ab8106bc4bd7c84ff561467dfba2df38c271a242e8f475b8"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-explicit-model-value-modifiers-12324/modules.expected.json",
+        "sha256": "bf41c869b30ee14431c8e3ed3f4802c7d09f02a6e87cf3c600a80404cba6778a",
+        "source": "Source-built Babel-compatible JSX VDOM module; modifier keys verified against @vue/babel-plugin-jsx 2.0.1."
       }
     },
     {

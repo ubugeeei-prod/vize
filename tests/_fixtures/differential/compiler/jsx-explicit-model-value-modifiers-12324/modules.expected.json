@@ -1,0 +1,9 @@
+[
+  {
+    "target": "vdom",
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nlet implicit, explicit, title;\nconst Default = () => (() => {\nreturn ((_ctx, _cache) => {\n  const _component_Input = _resolveComponent(\"Input\")\n  \n  return (_openBlock(), _createBlock(_component_Input, {\n    modelValue: implicit,\n    \"onUpdate:modelValue\": $event => ((implicit) = $event),\n    modelModifiers: { trim: true }\n  }, null, 8 /* PROPS */, [\"modelValue\", \"onUpdate:modelValue\"]))\n})(undefined, [])\n})();\nconst Named = () => (() => {\nreturn ((_ctx, _cache) => {\n  const _component_Input = _resolveComponent(\"Input\")\n  \n  return (_openBlock(), _createBlock(_component_Input, {\n    modelValue: explicit,\n    \"onUpdate:modelValue\": $event => ((explicit) = $event),\n    modelValueModifiers: { trim: true }\n  }, null, 8 /* PROPS */, [\"modelValue\", \"onUpdate:modelValue\"]))\n})(undefined, [])\n})();\nconst Multiple = () => (() => {\nreturn ((_ctx, _cache) => {\n  const _component_Input = _resolveComponent(\"Input\")\n  \n  return (_openBlock(), _createBlock(_component_Input, {\n    modelValue: explicit,\n    \"onUpdate:modelValue\": $event => ((explicit) = $event),\n    modelValueModifiers: { trim: true },\n    title: title,\n    \"onUpdate:title\": $event => ((title) = $event),\n    titleModifiers: { lazy: true }\n  }, null, 8 /* PROPS */, [\"modelValue\", \"onUpdate:modelValue\", \"title\", \"onUpdate:title\"]))\n})(undefined, [])\n})();\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  }
+]

@@ -113,7 +113,7 @@ a reviewed update to the executable verdict inventory.
 | `directives/v-model-lazy-value`                  | equivalent | value-sensitive pair agrees                                                     |
 | `directives/v-model-arg-trim-value`              | equivalent | value-sensitive pair agrees                                                     |
 | `directives/v-model-component-value`             | equivalent | value-sensitive pair agrees                                                     |
-| `directives/v-model-component-arg-mods-value`    | divergent  | value-sensitive pair records a divergence                                       |
+| `directives/v-model-component-arg-mods-value`    | equivalent | explicit `modelValue` emits the same modifier prop as Babel                     |
 | `directives/v-model-component-dynamic-arg-value` | equivalent | value-sensitive pair agrees                                                     |
 | `directives/v-models-value`                      | divergent  | value-sensitive pair records a divergence                                       |
 | `directives/v-models-mods-value`                 | divergent  | value-sensitive pair records a divergence                                       |

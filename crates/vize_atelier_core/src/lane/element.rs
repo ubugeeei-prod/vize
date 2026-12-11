@@ -6,7 +6,8 @@ use crate::codegen::{escape_js_string, is_dynamic_component, is_valid_js_identif
 use crate::errors::ErrorCode;
 use crate::steps::expression::process_model_handler;
 use crate::steps::v_model::{
-    generate_model_assignment_handler, model_update_event, supports_plain_element_model_argument,
+    component_model_modifiers_key, generate_model_assignment_handler, model_update_event,
+    supports_plain_element_model_argument,
 };
 use crate::steps::v_slot::validate_v_slot_usage;
 use crate::{
@@ -360,14 +361,10 @@ fn process_element_props<'a>(ctx: &mut TransformContext<'a>, el: &mut Box<'a, El
                     obj.push_str(item);
                 }
                 obj.push_str(" }");
-                let key = if prop_name == "modelValue" {
-                    String::new("modelModifiers")
-                } else {
-                    let mut key = String::with_capacity(prop_name.len() + 9);
-                    key.push_str(prop_name.as_str());
-                    key.push_str("Modifiers");
-                    key
-                };
+                let key = component_model_modifiers_key(
+                    prop_name.as_str(),
+                    ctx.jsx_compat.explicit_model_modifier_names && dir.arg.is_some(),
+                );
                 (Some(obj), Some(key))
             } else {
                 (None, None)

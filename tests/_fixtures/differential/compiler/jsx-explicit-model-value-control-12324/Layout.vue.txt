@@ -1,0 +1,4 @@
+<template>
+  <Input v-model.trim="value" />
+  <Input v-model:modelValue.trim="value" />
+</template>

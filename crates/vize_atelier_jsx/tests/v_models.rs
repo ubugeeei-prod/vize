@@ -36,8 +36,16 @@ fn errors(source: &str) -> Vec<String> {
 }
 
 fn render_code(source: &str) -> String {
+    render_with_source_maps(source, false)
+}
+
+fn render_with_source_maps(source: &str, source_map: bool) -> String {
     let bump = Allocator::new();
-    let out = compile_to_vdom(&bump, source, JsxLang::Jsx, VdomCompileOptions::default());
+    let options = VdomCompileOptions {
+        source_map,
+        ..Default::default()
+    };
+    let out = compile_to_vdom(&bump, source, JsxLang::Jsx, options);
     out.components
         .into_iter()
         .map(|component| component.code.as_str().to_string())
@@ -315,4 +323,18 @@ fn a_plain_element_is_rejected_but_a_custom_element_is_not() {
          \"onUpdate:modelValue\": $event => ((foo) = $event)\n  \
          }, null, 8 /* PROPS */, [\"modelValue\", \"onUpdate:modelValue\"]))\n}"
     );
+}
+
+#[test]
+fn explicit_model_value_argument_uses_its_own_modifier_prop() {
+    let source = "const A = () => <B v-model={[foo, 'modelValue', ['trim']]}/>;";
+    let expected = "export function render(_ctx, _cache) {\n  \
+         const _component_B = _resolveComponent(\"B\")\n  \n  \
+         return (_openBlock(), _createBlock(_component_B, {\n    \
+         modelValue: foo,\n    \
+         \"onUpdate:modelValue\": $event => ((foo) = $event),\n    \
+         modelValueModifiers: { trim: true }\n  \
+         }, null, 8 /* PROPS */, [\"modelValue\", \"onUpdate:modelValue\"]))\n}";
+    assert_eq!(render_with_source_maps(source, false), expected);
+    assert_eq!(render_with_source_maps(source, true), expected);
 }

@@ -1,0 +1,13 @@
+import { ssrRenderComponent as _ssrRenderComponent } from "@vue/server-renderer"
+import { resolveComponent as _resolveComponent } from "vue"
+
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(`<!--[-->`)
+  _push(_ssrRenderComponent(_resolveComponent("Input"), { modelValue: _ctx.value, "onUpdate:modelValue": $event => ((_ctx.value) = $event), modelModifiers: { trim: true } }, null, _parent))
+  _push(_ssrRenderComponent(_resolveComponent("Input"), { modelValue: _ctx.value, "onUpdate:modelValue": $event => ((_ctx.value) = $event), modelModifiers: { trim: true } }, null, _parent))
+  _push(`<!--]-->`)
+}
+
+const _sfc_main = {}
+_sfc_main.ssrRender = ssrRender
+export default _sfc_main

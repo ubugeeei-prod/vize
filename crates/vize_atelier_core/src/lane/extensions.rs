@@ -154,6 +154,7 @@ pub fn transform_with_jsx_compatibility<'a>(
     source_text: Option<&'a str>,
 ) -> std::vec::Vec<CompilerError> {
     let mut jsx_compat = JsxTransformCompat {
+        explicit_model_modifier_names: true,
         allow_static_v_model_arg_on_element,
         ..Default::default()
     };

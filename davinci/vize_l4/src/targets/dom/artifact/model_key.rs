@@ -186,9 +186,11 @@ pub(super) fn update_key_for(name: ModelName<'_>) -> ModelUpdateKey<'_> {
     }
 }
 
-pub(super) fn modifiers_key(name: ModelName<'_>) -> ModelModifiersKey<'_> {
+pub(super) fn modifiers_key(name: ModelName<'_>, explicit_jsx_name: bool) -> ModelModifiersKey<'_> {
     match name {
-        ModelName::Static(prop) => ModelModifiersKey::Static(static_modifiers_key(prop)),
+        ModelName::Static(prop) => {
+            ModelModifiersKey::Static(static_modifiers_key(prop, explicit_jsx_name))
+        }
         ModelName::Dynamic(js) => ModelModifiersKey::Dynamic(js),
     }
 }
@@ -199,8 +201,8 @@ pub(super) fn static_update_key(prop: &str) -> String {
     key
 }
 
-fn static_modifiers_key(prop: &str) -> String {
-    if prop == "modelValue" {
+fn static_modifiers_key(prop: &str, explicit_jsx_name: bool) -> String {
+    if prop == "modelValue" && !explicit_jsx_name {
         return String::from("modelModifiers");
     }
     let mut key = String::from(prop);
