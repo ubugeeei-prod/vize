@@ -18,6 +18,8 @@ on:
       - tools/support/compat/nuxt/nuxt-component-modes*
       - tools/support/compat/nuxt/fixtures/nuxt-environment-api-generate/**
       - tools/support/compat/nuxt/nuxt-environment-api-generate.ts
+      - tools/support/compat/nuxt/environment-api-browser.mjs
+      - tests/tooling/nuxt-environment-runtime.test.ts
       - tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**
       - tools/support/compat/nuxt/nuxt5-runtime-build.ts
       - tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**

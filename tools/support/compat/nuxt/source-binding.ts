@@ -24,6 +24,7 @@ import type { JsonRecord } from "../../json-value.ts";
 export interface SourceFixture {
   filename: string;
   source: string;
+  authoredFilename?: string;
 }
 export interface SourceBindingCustody {
   schema: string;
@@ -60,6 +61,9 @@ export function parseSourceBindingCustody(value: unknown): SourceBindingCustody 
       return {
         filename: asString(fixture.filename, "fixture.filename"),
         source: asString(fixture.source, "fixture.source"),
+        ...(fixture.authoredFilename === undefined
+          ? {}
+          : { authoredFilename: asString(fixture.authoredFilename, "fixture.authoredFilename") }),
       };
     }),
   };
@@ -72,6 +76,48 @@ export function readSourceBindingCustody(file: string): SourceBindingCustody {
 export interface SourceBindingOptions {
   backends?: readonly string[];
   fixtureDirectory?: string;
+  runtimeFixtureDirectory?: string;
+}
+
+/** Bind isolated physical copies to the independent git-tracked fixture bytes. */
+export function relocateNuxtSourceFixtures(
+  fixtures: readonly SourceFixture[],
+  authoredDirectory: string,
+  runtimeDirectory: string,
+): SourceFixture[] {
+  const authored = fs.realpathSync(authoredDirectory);
+  const runtime = fs.realpathSync(runtimeDirectory);
+  return fixtures.map((fixture) => {
+    assert.equal(
+      fixture.authoredFilename,
+      undefined,
+      "a fixture cannot acquire a second relocation",
+    );
+    const original = fs.realpathSync(fixture.filename);
+    const relative = path.relative(authored, original);
+    assert.ok(
+      relative &&
+        !path.isAbsolute(relative) &&
+        relative !== ".." &&
+        !relative.startsWith(`..${path.sep}`),
+    );
+    assert.equal(fs.readFileSync(original, "utf8"), fixture.source, "the authored fixture changed");
+    const filename = fs.realpathSync(path.join(runtime, relative));
+    const physical = path.relative(runtime, filename);
+    assert.ok(
+      physical &&
+        !path.isAbsolute(physical) &&
+        physical !== ".." &&
+        !physical.startsWith(`..${path.sep}`),
+      "the physical fixture must stay inside the isolated workspace",
+    );
+    assert.equal(
+      fs.readFileSync(filename, "utf8"),
+      fixture.source,
+      "the isolated fixture must retain every authored byte",
+    );
+    return { filename, source: fixture.source, authoredFilename: original };
+  });
 }
 
 const sha256 = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
@@ -108,6 +154,16 @@ export function prepareNuxtSourceBinding(
     "build-process.json",
   ])
     fs.copyFileSync(path.join(nativeHistoryDirectory(nativeDir), name), path.join(directory, name));
+  const fixtureDirectory =
+    options.fixtureDirectory ?? "tools/support/compat/nuxt/fixtures/nuxt3-module-build";
+  const fixtures = execFileSync("git", ["ls-files", "-z", "--", fixtureDirectory], { cwd: root })
+    .toString()
+    .split("\0")
+    .filter((name) => name.endsWith(".vue"))
+    .map((name) => ({
+      filename: fs.realpathSync(path.join(root, name)),
+      source: fs.readFileSync(path.join(root, name), "utf8"),
+    }));
   const custody: SourceBindingCustody = {
     schema: "vize.nuxt.source-binding",
     version: 1,
@@ -117,23 +173,14 @@ export function prepareNuxtSourceBinding(
     binary: { path: fs.realpathSync(binary), sha256: frozenSha256 },
     calls: path.join(directory, "native-calls.jsonl"),
     backends: options.backends ?? ["client", "ssr"],
-    fixtures: execFileSync(
-      "git",
-      [
-        "ls-files",
-        "-z",
-        "--",
-        options.fixtureDirectory ?? "tools/support/compat/nuxt/fixtures/nuxt3-module-build",
-      ],
-      { cwd: root },
-    )
-      .toString()
-      .split("\0")
-      .filter((name) => name.endsWith(".vue"))
-      .map((name) => ({
-        filename: fs.realpathSync(path.join(root, name)),
-        source: fs.readFileSync(path.join(root, name), "utf8"),
-      })),
+    fixtures:
+      options.runtimeFixtureDirectory === undefined
+        ? fixtures
+        : relocateNuxtSourceFixtures(
+            fixtures,
+            path.join(root, fixtureDirectory),
+            options.runtimeFixtureDirectory,
+          ),
   };
   const configuration = path.join(directory, "custody.json");
   fs.writeFileSync(configuration, JSON.stringify(custody, null, 2) + "\n", { flag: "wx" });
