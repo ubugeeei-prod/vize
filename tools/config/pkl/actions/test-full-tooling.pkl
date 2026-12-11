@@ -90,9 +90,52 @@ runs {
       uses = "./.github/actions/install-formatter-css-browser"
     }
     new Dynamic {
+      name = "Clear prior instance-global source-host observations"
+      `if` = "${{ always() }}"
+      shell = "bash"
+      run = "rm -rf -- target/differential/instance-globals-source-host"
+    }
+    new Dynamic {
       name = "Select the exhaustive full tooling inventory"
       shell = "bash"
       run = #"node tools/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json""#
+    }
+    new Dynamic {
+      name = "Select the worker that owns the complete instance-global host matrix"
+      id = "instance-globals-host-plan"
+      shell = "bash"
+      env {
+        VIZE_TOOLING_TEST_PLAN = "${{ runner.temp }}/tooling-plan.json"
+        VIZE_TOOLING_TEST_SHARD = "${{ inputs.shard }}/${{ inputs.total }}"
+      }
+      run = "node tools/support/compat/github/instance-globals-source-host.ts plan"
+    }
+    new Dynamic {
+      name = "Check out the immutable instance-global source host"
+      `if` = "${{ steps.instance-globals-host-plan.outputs.required == 'true' }}"
+      uses = ci.checkout
+      with {
+        repository = "microsoft/TypeScript"
+        ref = "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799"
+        path = ".vize-instance-globals-typescript"
+        `persist-credentials` = false
+      }
+    }
+    new Dynamic {
+      name = "Set up the pinned source host Go toolchain"
+      `if` = "${{ steps.instance-globals-host-plan.outputs.required == 'true' }}"
+      uses = "actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c"
+      with {
+        `go-version-file` = ".vize-instance-globals-typescript/tsc/go.mod"
+        `cache-dependency-path` = ".vize-instance-globals-typescript/tsc/go.sum"
+      }
+    }
+    new Dynamic {
+      name = "Build the unchanged physical source host and bind its authority"
+      id = "instance-globals-host"
+      `if` = "${{ steps.instance-globals-host-plan.outputs.required == 'true' }}"
+      shell = "bash"
+      run = "node tools/support/compat/github/instance-globals-source-host.ts build"
     }
     new Dynamic {
       name = "Test release scripts"
@@ -103,6 +146,9 @@ runs {
         VIZE_TOOLING_TEST_TIER = "merge"
         VIZE_TOOLING_TEST_PLAN = "${{ runner.temp }}/tooling-plan.json"
         VIZE_TOOLING_TEST_SHARD = "${{ inputs.shard }}/${{ inputs.total }}"
+        VIZE_TEST_GLOBALS_SOURCE_HOST = "${{ steps.instance-globals-host.outputs.binary }}"
+        VIZE_TEST_GLOBALS_SOURCE_HOST_RECEIPT = "${{ steps.instance-globals-host.outputs.receipt }}"
+        VIZE_TEST_GLOBALS_HOST_MATRIX_REQUIRED = "${{ steps.instance-globals-host-plan.outputs.required == 'true' && '1' || '0' }}"
       }
       run = "vp run --workspace-root test:scripts:planned"
     }
