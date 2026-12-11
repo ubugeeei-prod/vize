@@ -2,7 +2,6 @@
 use super::queries::Collector;
 use crate::{LintPreset, Linter};
 use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::config::StrictBooleanExpressionsOptions;
@@ -12,10 +11,7 @@ fn syntax_contexts_include_logical_left_but_not_value_right_operands() {
     let source = "if (a && b) {} const value = c || d; const negated = !e; while (f) {} do {} while (g); for (; h ;) {} const choice = i ? 1 : 0;";
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    let mut collector = Collector {
-        conditions: Vec::new(),
-    };
-    collector.visit_program(&parsed.program);
+    let mut collector = Collector::collect(crate::script_pass::Root::Program(&parsed.program));
     collector
         .conditions
         .sort_unstable_by_key(|condition| (condition.start, condition.end));

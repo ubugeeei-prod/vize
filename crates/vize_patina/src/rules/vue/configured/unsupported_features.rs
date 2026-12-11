@@ -7,7 +7,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::CallExpression;
 use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
@@ -76,7 +76,7 @@ pub(crate) struct FeatureVisitor<'a> {
 }
 
 impl<'a> FeatureVisitor<'a> {
-    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'_>) {
         if let Some(name) = callee_name(&call.callee)
             && let Some((floor, printed, id)) = feature(name)
             && self.minimum < floor
@@ -91,13 +91,13 @@ impl<'a> FeatureVisitor<'a> {
     }
 }
 
-impl<'a> NodeRule<'a> for FeatureVisitor<'a> {
+impl<'a, 'n> NodeRule<'n> for FeatureVisitor<'a> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         if let AstKind::CallExpression(it) = kind {

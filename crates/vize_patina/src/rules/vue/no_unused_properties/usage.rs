@@ -25,9 +25,10 @@
 //! attribute is genuinely not a reference, and Vue never compiles a `v-pre`
 //! region.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
-use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_croquis::drawer::{extract_slot_props, parse_v_for_scope_expression};
@@ -236,10 +237,13 @@ pub(super) fn push_script_references(
         return;
     }
 
-    ScriptReferenceVisitor { excluded, names }.visit_program(&parsed.program);
+    ScriptPass::visit(
+        ScriptReferenceVisitor { excluded, names },
+        Root::Program(&parsed.program),
+    );
 }
 
-struct ScriptReferenceVisitor<'a> {
+pub(crate) struct ScriptReferenceVisitor<'a> {
     excluded: Option<(u32, u32)>,
     names: &'a mut FxHashSet<CompactString>,
 }
@@ -252,14 +256,14 @@ impl ScriptReferenceVisitor<'_> {
     }
 }
 
-impl<'a> Visit<'a> for ScriptReferenceVisitor<'_> {
-    fn visit_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
+impl<'a> ScriptReferenceVisitor<'_> {
+    fn on_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
         if self.outside_excluded(it.span.start, it.span.end) {
             self.names.insert(CompactString::new(it.name.as_str()));
         }
     }
 
-    fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
+    fn on_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         // `count.value` names a member of another object. Only `this.msg` and
         // `$props.msg` read a prop.
         if self.outside_excluded(it.property.span.start, it.property.span.end)
@@ -268,7 +272,30 @@ impl<'a> Visit<'a> for ScriptReferenceVisitor<'_> {
             self.names
                 .insert(CompactString::new(it.property.name.as_str()));
         }
-        walk_static_member_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for ScriptReferenceVisitor<'_> {
+    const ENTER: &'static [AstType] = &[
+        AstType::StaticMemberExpression,
+        AstType::IdentifierReference,
+    ];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::StaticMemberExpression(it) => self.on_static_member_expression(it),
+            AstKind::IdentifierReference(it) => {
+                self.on_identifier_reference(it);
+                return Walk::Skip;
+            }
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

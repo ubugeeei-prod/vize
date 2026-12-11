@@ -10,12 +10,13 @@
 //! A member reference such as `foo.bar` or `foo?.bar` is never reported, as
 //! upstream leaves `foo.bar` alone.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, BindingPattern, Expression, FormalParameters, FunctionBody, IdentifierReference,
-    Statement, TSType,
+    Statement,
 };
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use oxc_parser::{Parser, ParserReturn};
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::SourceType;
@@ -261,21 +262,22 @@ fn identifier_call(
 }
 
 fn free_names<'a>(semantic: &Semantic<'a>, program: &oxc_ast::ast::Program<'a>) -> Vec<String> {
-    let mut names = FreeNames {
+    let names = FreeNames {
         semantic,
         names: Vec::new(),
     };
-    names.visit_program(program);
-    names.names
+    ScriptPass::walk(names, Root::Program(program))
+        .map(|(names, _)| names.names)
+        .unwrap_or_default()
 }
 
-struct FreeNames<'s, 'a> {
+pub(crate) struct FreeNames<'s, 'a> {
     semantic: &'s Semantic<'a>,
     names: Vec<String>,
 }
 
-impl<'a> Visit<'a> for FreeNames<'_, 'a> {
-    fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+impl<'a> FreeNames<'_, 'a> {
+    fn on_identifier_reference(&mut self, id: &IdentifierReference<'_>) {
         let Some(reference) = id.reference_id.get() else {
             return;
         };
@@ -284,6 +286,24 @@ impl<'a> Visit<'a> for FreeNames<'_, 'a> {
             self.names.push(String::from(id.name.as_str()));
         }
     }
+}
 
-    fn visit_ts_type(&mut self, _: &TSType<'a>) {}
+impl<'a, 'n> NodeRule<'n> for FreeNames<'_, 'a> {
+    const ENTER: &'static [AstType] = &[AstType::IdentifierReference];
+    const TYPES: TypeSyntax = TypeSyntax::SkipTypes;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'n>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::IdentifierReference(it) => {
+                self.on_identifier_reference(it);
+                return Walk::Skip;
+            }
+            _ => {}
+        }
+        Walk::Children
+    }
 }

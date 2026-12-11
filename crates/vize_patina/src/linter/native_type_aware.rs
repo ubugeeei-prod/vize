@@ -35,7 +35,7 @@ mod script_options;
 #[cfg(test)]
 mod slot_binding_tests;
 mod source_path;
-mod strict_boolean;
+pub(crate) mod strict_boolean;
 #[cfg(test)]
 mod template_component_tests;
 mod template_queries;

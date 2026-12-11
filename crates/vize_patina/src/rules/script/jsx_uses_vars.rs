@@ -26,7 +26,7 @@
 
 use super::{ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::Severity;
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{JSXElement, JSXElementName, JSXMemberExpressionObject, Program};
 use oxc_ast::{AstKind, AstType};
 use oxc_parser::ParserReturn;
@@ -98,7 +98,7 @@ impl<'a> JsxUseVisitor {
 
 impl<'a> NodeRule<'a> for JsxUseVisitor {
     const ENTER: &'static [AstType] = &[AstType::JSXElement];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut super::ScriptLintResult) -> Walk {
         if let AstKind::JSXElement(it) = kind {

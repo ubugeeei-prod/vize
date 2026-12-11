@@ -71,7 +71,7 @@ use oxc_ast::ast::{
     Program, PropertyKey, Statement, VariableDeclaration,
 };
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use declarations::{Callee, RefCallees, ValueWrites, WrittenBindings};
 use oxc_ast::{AstKind, AstType};
 use oxc_semantic::{Scoping, SemanticBuilder};
@@ -83,7 +83,7 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
 pub(crate) mod declarations;
-mod factory_bindings;
+pub(crate) mod factory_bindings;
 mod native;
 mod template_refs;
 
@@ -418,7 +418,7 @@ impl<'a> SetupRefCollector<'_, '_, '_> {
 
 impl<'a> NodeRule<'a> for SetupRefCollector<'_, '_, '_> {
     const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

@@ -44,7 +44,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, ScriptTemplateRule, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{IdentifierReference, Program, StaticMemberExpression};
 use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
@@ -143,7 +143,7 @@ impl<'a> NodeRule<'a> for NoDeprecatedDollarListenersApiVisitor {
         AstType::StaticMemberExpression,
         AstType::IdentifierReference,
     ];
-    const RUNTIME_ONLY: bool = false;
+    const TYPES: TypeSyntax = TypeSyntax::All;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
         match kind {

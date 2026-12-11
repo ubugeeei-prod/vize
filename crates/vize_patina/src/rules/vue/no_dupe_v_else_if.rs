@@ -24,8 +24,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{Expression, RegExpLiteral, StringLiteral, TemplateElement};
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use oxc_span::GetSpan;
 use oxc_syntax::operator::LogicalOperator;
 use vize_l0::FxHashSet;
@@ -214,22 +215,54 @@ fn clauses(expression: &Expression<'_>, source: &str) -> Option<Vec<FxHashSet<St
 
 /// Spans copied verbatim: the inside of a literal is one token.
 #[derive(Default)]
-struct LiteralSpans(Vec<(usize, usize)>);
+pub(crate) struct LiteralSpans(Vec<(usize, usize)>);
 
-impl<'a> Visit<'a> for LiteralSpans {
-    fn visit_string_literal(&mut self, literal: &StringLiteral<'a>) {
+impl<'a> LiteralSpans {
+    fn on_string_literal(&mut self, literal: &StringLiteral<'a>) {
         self.0
             .push((literal.span.start as usize, literal.span.end as usize));
     }
 
-    fn visit_template_element(&mut self, element: &TemplateElement<'a>) {
+    fn on_template_element(&mut self, element: &TemplateElement<'a>) {
         self.0
             .push((element.span.start as usize, element.span.end as usize));
     }
 
-    fn visit_reg_exp_literal(&mut self, literal: &RegExpLiteral<'a>) {
+    fn on_reg_exp_literal(&mut self, literal: &RegExpLiteral<'a>) {
         self.0
             .push((literal.span.start as usize, literal.span.end as usize));
+    }
+}
+
+impl<'a> NodeRule<'a> for LiteralSpans {
+    const ENTER: &'static [AstType] = &[
+        AstType::StringLiteral,
+        AstType::TemplateElement,
+        AstType::RegExpLiteral,
+    ];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::StringLiteral(it) => {
+                self.on_string_literal(it);
+                return Walk::Skip;
+            }
+            AstKind::TemplateElement(it) => {
+                self.on_template_element(it);
+                return Walk::Skip;
+            }
+            AstKind::RegExpLiteral(it) => {
+                self.on_reg_exp_literal(it);
+                return Walk::Skip;
+            }
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
@@ -240,10 +273,11 @@ fn token_key(atom: &Expression<'_>, source: &str) -> Option<String> {
     let span = atom.span();
     let (start, end) = (span.start as usize, span.end as usize);
     let bytes = source.as_bytes().get(start..end)?;
-    let mut literals = LiteralSpans::default();
-    literals.visit_expression(atom);
-    literals.0.sort_unstable();
-    let mut literals = literals.0.into_iter().peekable();
+    let mut literals = ScriptPass::walk(LiteralSpans::default(), Root::Expression(atom))
+        .map(|(literals, _)| literals.0)
+        .unwrap_or_default();
+    literals.sort_unstable();
+    let mut literals = literals.into_iter().peekable();
     let mut output: Vec<u8> = Vec::with_capacity(bytes.len());
     let mut gap = false;
     let mut index = 0;

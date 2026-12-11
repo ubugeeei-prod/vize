@@ -16,7 +16,7 @@ use self::depth::{
 };
 
 use crate::linter::sfc_scripts::BlockSemantic;
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, AssignmentExpression, BindingPattern, CallExpression, Expression, FormalParameters,
     FunctionBody, IdentifierReference, ObjectPropertyKind, Program, PropertyKey,
@@ -398,7 +398,7 @@ impl<'a> NodeRule<'a> for MutationCollector<'_> {
         AstType::UnaryExpression,
         AstType::CallExpression,
     ];
-    const RUNTIME_ONLY: bool = false;
+    const TYPES: TypeSyntax = TypeSyntax::All;
 
     fn enter(
         &mut self,

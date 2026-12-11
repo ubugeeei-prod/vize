@@ -29,7 +29,7 @@
 //! ```
 
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     BindingPattern, Expression, FormalParameters, ObjectProperty, Program, PropertyKey,
     StaticMemberExpression,
@@ -123,7 +123,7 @@ impl<'a> PreferUseSlotsVisitor {
 
 impl<'a> NodeRule<'a> for PreferUseSlotsVisitor {
     const ENTER: &'static [AstType] = &[AstType::ObjectProperty, AstType::StaticMemberExpression];
-    const RUNTIME_ONLY: bool = false;
+    const TYPES: TypeSyntax = TypeSyntax::All;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
         match kind {

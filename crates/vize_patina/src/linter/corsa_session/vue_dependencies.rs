@@ -2,7 +2,6 @@
 
 use corsa::api::FileChangeSummary;
 use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::hash::{Hash, Hasher};
@@ -13,7 +12,7 @@ use vize_l0::{FxHashMap, FxHashSet, String};
 use super::{errors::io_error_message, escape_specifier, paths::virtual_file_path};
 use crate::linter::native_type_aware::document::project_component;
 
-mod specifiers;
+pub(crate) mod specifiers;
 use specifiers::Specifiers;
 mod aliases;
 pub(super) use aliases::PathAliases;
@@ -59,8 +58,7 @@ pub(super) fn prepare(
         if target.is_some() && !parsed.diagnostics.is_empty() {
             continue;
         }
-        let mut specifiers = Specifiers::default();
-        specifiers.visit_program(&parsed.program);
+        let specifiers = Specifiers::collect(&parsed.program);
         let mut edits = Vec::new();
         for (start, end, specifier) in specifiers.0 {
             let relative = specifier.starts_with('.');

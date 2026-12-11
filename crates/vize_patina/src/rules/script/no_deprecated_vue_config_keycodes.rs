@@ -16,7 +16,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, PassRule, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, PassRule, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{Expression, Program};
 use oxc_ast::{AstKind, AstType};
 
@@ -97,7 +97,7 @@ impl<'a> KeycodesVisitor {
 
 impl<'a> NodeRule<'a> for KeycodesVisitor {
     const ENTER: &'static [AstType] = &[AstType::StaticMemberExpression];
-    const RUNTIME_ONLY: bool = false;
+    const TYPES: TypeSyntax = TypeSyntax::All;
 
     fn enter(&mut self, kind: AstKind<'a>, _result: &mut ScriptLintResult) -> Walk {
         if let AstKind::StaticMemberExpression(it) = kind {

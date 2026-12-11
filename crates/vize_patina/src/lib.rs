@@ -144,7 +144,7 @@ mod context;
 mod diagnostic;
 pub mod html_content_model;
 pub mod ir;
-mod linter;
+pub(crate) mod linter;
 pub mod markup;
 pub mod native;
 pub mod output;

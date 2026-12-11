@@ -7,7 +7,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, AwaitExpression, CallExpression, Expression, FunctionBody,
     ImportDeclarationSpecifier, ObjectExpression, ObjectPropertyKind, Program, Statement,
@@ -150,7 +150,7 @@ pub(crate) struct Components<'a> {
 }
 
 impl<'a> Components<'a> {
-    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'_>) {
         if matches!(
             callee_name(&call.callee),
             Some("defineComponent" | "defineNuxtComponent")
@@ -162,7 +162,7 @@ impl<'a> Components<'a> {
 
     fn on_export_default_declaration(
         &mut self,
-        declaration: &oxc_ast::ast::ExportDefaultDeclaration<'a>,
+        declaration: &oxc_ast::ast::ExportDefaultDeclaration<'_>,
     ) {
         if let Some(options) = object_of_export(&declaration.declaration) {
             self.scan_options(options);
@@ -170,13 +170,13 @@ impl<'a> Components<'a> {
     }
 }
 
-impl<'a> NodeRule<'a> for Components<'a> {
+impl<'a, 'n> NodeRule<'n> for Components<'a> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::ExportDefaultDeclaration];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         match kind {
@@ -230,18 +230,18 @@ pub(crate) struct Scan<'a> {
 }
 
 impl<'a> Scan<'a> {
-    fn on_await_expression(&mut self, _it: &AwaitExpression<'a>) {
+    fn on_await_expression(&mut self, _it: &AwaitExpression<'_>) {
         self.after_await = true;
     }
 
-    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'_>) {
         if self.after_await {
             self.check(call);
         }
     }
 }
 
-impl<'a> NodeRule<'a> for Scan<'a> {
+impl<'a, 'n> NodeRule<'n> for Scan<'a> {
     const ENTER: &'static [AstType] = &[
         AstType::AwaitExpression,
         AstType::CallExpression,
@@ -249,11 +249,11 @@ impl<'a> NodeRule<'a> for Scan<'a> {
         AstType::ArrowFunctionExpression,
         AstType::Class,
     ];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         match kind {

@@ -50,7 +50,7 @@
 //! ```
 
 use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{CallExpression, Expression, Program, Statement, VariableDeclarationKind};
 use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
@@ -146,7 +146,7 @@ impl<'a> NodeRule<'a> for TopLevelRefVisitor<'_> {
         AstType::ArrowFunctionExpression,
         AstType::Function,
     ];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

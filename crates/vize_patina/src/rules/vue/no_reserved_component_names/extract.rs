@@ -4,7 +4,7 @@
 //! explicit component name declared via the Options API `name` field or
 //! `defineOptions({ name })`.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression,
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
@@ -96,7 +96,7 @@ impl<'a> GlobalComponentRegistrationVisitor {
 
 impl<'a> NodeRule<'a> for GlobalComponentRegistrationVisitor {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

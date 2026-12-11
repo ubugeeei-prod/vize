@@ -11,7 +11,7 @@ mod compatibility;
 mod config;
 mod config_rule_options;
 #[cfg(not(target_arch = "wasm32"))]
-mod corsa_session;
+pub(crate) mod corsa_session;
 #[cfg(not(target_arch = "wasm32"))]
 mod corsa_session_flight;
 #[cfg(not(target_arch = "wasm32"))]
@@ -22,7 +22,7 @@ mod formatter_policy;
 mod musea_config;
 pub(crate) mod musea_rules;
 #[cfg(not(target_arch = "wasm32"))]
-mod native_type_aware;
+pub(crate) mod native_type_aware;
 mod pending;
 pub(crate) use pending::PendingLintResult;
 mod restricted_rules;

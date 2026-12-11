@@ -51,7 +51,7 @@ use oxc_ast::ast::{
     PropertyKey,
 };
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::{AstKind, AstType};
 use vize_l0::CompactString;
 
@@ -125,7 +125,7 @@ impl<'a> DefineModelVisitor<'_> {
 
 impl<'a> NodeRule<'a> for DefineModelVisitor<'_> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

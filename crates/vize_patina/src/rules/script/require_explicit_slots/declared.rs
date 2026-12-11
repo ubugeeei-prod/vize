@@ -1,6 +1,6 @@
 //! What a single script block declares about its slots.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     CallExpression, Declaration, Expression, Program, PropertyKey, Statement, TSAsExpression,
     TSLiteral, TSSignature, TSType, TSTypeName,
@@ -75,7 +75,7 @@ pub(crate) struct SlotsVisitor<'a> {
 }
 
 impl<'a> SlotsVisitor<'a> {
-    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'_>) {
         if let Expression::Identifier(callee) = &it.callee
             && callee.name == "defineSlots"
         {
@@ -90,7 +90,7 @@ impl<'a> SlotsVisitor<'a> {
         }
     }
 
-    fn on_ts_as_expression(&mut self, it: &TSAsExpression<'a>) {
+    fn on_ts_as_expression(&mut self, it: &TSAsExpression<'_>) {
         if let Some(declared) =
             slots_type_declaration(&it.type_annotation, &self.programs, &mut self.duplicates)
         {
@@ -99,13 +99,13 @@ impl<'a> SlotsVisitor<'a> {
     }
 }
 
-impl<'a> NodeRule<'a> for SlotsVisitor<'a> {
+impl<'a, 'n> NodeRule<'n> for SlotsVisitor<'a> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::TSAsExpression];
-    const RUNTIME_ONLY: bool = false;
+    const TYPES: TypeSyntax = TypeSyntax::All;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         match kind {

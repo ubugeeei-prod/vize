@@ -27,7 +27,7 @@ mod probe;
 mod session;
 mod utf16;
 mod virtual_documents;
-mod vue_dependencies;
+pub(crate) mod vue_dependencies;
 
 pub(in crate::linter) use paths::{
     effective_tsconfig_for_source, resolve_project_root, validate_tsconfig,

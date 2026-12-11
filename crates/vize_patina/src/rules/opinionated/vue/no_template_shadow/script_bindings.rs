@@ -3,7 +3,7 @@
 use crate::context::LintContext;
 use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rules::script::vue_object::VueObjects;
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     ArrayExpressionElement, BindingPattern, Expression, ImportDeclarationSpecifier,
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
@@ -149,7 +149,7 @@ impl<'a> VueObjectBindingCollector<'_, '_> {
 
 impl<'a> NodeRule<'a> for VueObjectBindingCollector<'_, '_> {
     const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

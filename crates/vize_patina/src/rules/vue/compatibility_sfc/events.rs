@@ -17,7 +17,7 @@ use crate::rules::script::props_emits::require_explicit_emits::{
 use crate::rules::script::setup_macros::setup_macros;
 use crate::rules::script::template_scan::{DOLLAR_EMIT, for_each_template_call};
 use crate::rules::script::vue_object::VueObjects;
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{BindingPattern, ObjectExpression, Program};
 use oxc_ast::{AstKind, AstType};
 use oxc_parser::ParserReturn;
@@ -287,7 +287,7 @@ impl<'a> OptionsEmits<'_> {
 
 impl<'a> NodeRule<'a> for OptionsEmits<'_> {
     const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,

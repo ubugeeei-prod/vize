@@ -8,11 +8,12 @@
 //! the argument, an import and a type position (`typeof x`, `PropType<T>`) do
 //! not count, while an `enum` or `namespace` does.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, CallExpression, ExportDefaultDeclarationKind, Expression, IdentifierReference,
-    ObjectPropertyKind, Program, Statement, TSType,
+    ObjectPropertyKind, Program, Statement,
 };
-use oxc_ast_visit::Visit;
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::{GetSpan, Span};
 
@@ -98,25 +99,24 @@ pub(super) fn check(
 }
 
 fn local_references(semantic: &Semantic<'_>, argument: &Argument<'_>, findings: &mut Vec<Finding>) {
-    let mut finder = LocalReferences {
+    let finder = LocalReferences {
         semantic,
         range: argument.span(),
         found: Vec::new(),
     };
-    finder.visit_argument(argument);
-    findings.extend(finder.found.into_iter().map(Finding::ReferencingLocally));
+    if let Some((finder, _)) = ScriptPass::walk(finder, Root::Argument(argument)) {
+        findings.extend(finder.found.into_iter().map(Finding::ReferencingLocally));
+    }
 }
 
-struct LocalReferences<'s, 'a> {
+pub(crate) struct LocalReferences<'s, 'a> {
     semantic: &'s Semantic<'a>,
     range: Span,
     found: Vec<Span>,
 }
 
-impl<'a> Visit<'a> for LocalReferences<'_, 'a> {
-    fn visit_ts_type(&mut self, _ty: &TSType<'a>) {}
-
-    fn visit_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
+impl<'a> LocalReferences<'_, 'a> {
+    fn on_identifier_reference(&mut self, it: &IdentifierReference<'_>) {
         let scoping = self.semantic.scoping();
         let Some(symbol) = it
             .reference_id
@@ -130,6 +130,26 @@ impl<'a> Visit<'a> for LocalReferences<'_, 'a> {
         if !inside && !scoping.symbol_flags(symbol).is_import() {
             self.found.push(it.span);
         }
+    }
+}
+
+impl<'a, 'n> NodeRule<'n> for LocalReferences<'_, 'a> {
+    const ENTER: &'static [AstType] = &[AstType::IdentifierReference];
+    const TYPES: TypeSyntax = TypeSyntax::SkipTypes;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'n>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::IdentifierReference(it) => {
+                self.on_identifier_reference(it);
+                return Walk::Skip;
+            }
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

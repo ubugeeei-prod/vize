@@ -1,12 +1,21 @@
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportDeclaration,
     ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
 };
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::{AstKind, AstType};
 use vize_l0::String;
 
 #[derive(Default)]
-pub(super) struct Specifiers(pub(super) Vec<(u32, u32, String)>);
+pub(crate) struct Specifiers(pub(super) Vec<(u32, u32, String)>);
+
+impl Specifiers {
+    /// Module specifiers `program` imports, exports or loads, in source order.
+    pub(super) fn collect(program: &oxc_ast::ast::Program<'_>) -> Self {
+        ScriptPass::walk(Self::default(), Root::Program(program))
+            .map_or_else(Self::default, |(specifiers, _)| specifiers)
+    }
+}
 
 impl Specifiers {
     fn push(&mut self, literal: &StringLiteral<'_>) {
@@ -18,45 +27,69 @@ impl Specifiers {
     }
 }
 
-impl<'a> Visit<'a> for Specifiers {
-    fn visit_import_declaration(&mut self, declaration: &ImportDeclaration<'a>) {
+impl<'a> Specifiers {
+    fn on_import_declaration(&mut self, declaration: &ImportDeclaration<'a>) {
         self.push(&declaration.source);
-        walk::walk_import_declaration(self, declaration);
     }
 
-    fn visit_export_named_declaration(&mut self, declaration: &ExportNamedDeclaration<'a>) {
+    fn on_export_named_declaration(&mut self, declaration: &ExportNamedDeclaration<'a>) {
         if let Some(source) = &declaration.source {
             self.push(source);
         }
-        walk::walk_export_named_declaration(self, declaration);
     }
 
-    fn visit_export_all_declaration(&mut self, declaration: &ExportAllDeclaration<'a>) {
+    fn on_export_all_declaration(&mut self, declaration: &ExportAllDeclaration<'a>) {
         self.push(&declaration.source);
-        walk::walk_export_all_declaration(self, declaration);
     }
 
-    fn visit_import_expression(&mut self, expression: &ImportExpression<'a>) {
+    fn on_import_expression(&mut self, expression: &ImportExpression<'a>) {
         if let Expression::StringLiteral(source) = &expression.source {
             self.push(source);
         }
-        walk::walk_import_expression(self, expression);
     }
 
-    fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, expression: &CallExpression<'a>) {
         if let Some(source) = expression.common_js_require() {
             self.push(source);
         }
-        walk::walk_call_expression(self, expression);
     }
 
-    fn visit_ts_import_type(&mut self, import_type: &TSImportType<'a>) {
+    fn on_ts_import_type(&mut self, import_type: &TSImportType<'a>) {
         self.push(&import_type.source);
-        walk::walk_ts_import_type(self, import_type);
     }
 
-    fn visit_ts_external_module_reference(&mut self, reference: &TSExternalModuleReference<'a>) {
+    fn on_ts_external_module_reference(&mut self, reference: &TSExternalModuleReference<'a>) {
         self.push(&reference.expression);
-        walk::walk_ts_external_module_reference(self, reference);
+    }
+}
+
+impl<'a> NodeRule<'a> for Specifiers {
+    const ENTER: &'static [AstType] = &[
+        AstType::ImportDeclaration,
+        AstType::ExportNamedDeclaration,
+        AstType::ExportAllDeclaration,
+        AstType::ImportExpression,
+        AstType::CallExpression,
+        AstType::TSImportType,
+        AstType::TSExternalModuleReference,
+    ];
+    const TYPES: TypeSyntax = TypeSyntax::All;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::ImportDeclaration(it) => self.on_import_declaration(it),
+            AstKind::ExportNamedDeclaration(it) => self.on_export_named_declaration(it),
+            AstKind::ExportAllDeclaration(it) => self.on_export_all_declaration(it),
+            AstKind::ImportExpression(it) => self.on_import_expression(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::TSImportType(it) => self.on_ts_import_type(it),
+            AstKind::TSExternalModuleReference(it) => self.on_ts_external_module_reference(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }

@@ -1,6 +1,6 @@
 //! Prop name collection shared by the configurable prop rules.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, ArrayExpressionElement, CallExpression, ExportDefaultDeclaration,
     ExportDefaultDeclarationKind, Expression, ObjectExpression, ObjectPropertyKind, Program,
@@ -38,7 +38,7 @@ pub(crate) struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
-    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'_>) {
         match callee_name(&call.callee) {
             Some("defineProps") => {
                 self.groups.push(Group {
@@ -55,20 +55,20 @@ impl<'a> Collector<'a> {
         }
     }
 
-    fn on_export_default_declaration(&mut self, declaration: &ExportDefaultDeclaration<'a>) {
+    fn on_export_default_declaration(&mut self, declaration: &ExportDefaultDeclaration<'_>) {
         if let Some(object) = object_of_export(&declaration.declaration) {
             self.options_props(object);
         }
     }
 }
 
-impl<'a> NodeRule<'a> for Collector<'a> {
+impl<'a, 'n> NodeRule<'n> for Collector<'a> {
     const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::ExportDefaultDeclaration];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         match kind {

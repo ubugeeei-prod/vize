@@ -14,7 +14,7 @@
 //! `as` casts around the object are skipped, as upstream does; other wrappers
 //! are not.
 
-use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::{
     AstKind, AstType,
     ast::{
@@ -78,7 +78,7 @@ pub(crate) struct Collector<'s, 'a> {
 }
 
 impl<'a> Collector<'_, 'a> {
-    fn on_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
+    fn on_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'_>) {
         if self.export_default {
             let object = match &it.declaration {
                 ExportDefaultDeclarationKind::ObjectExpression(object) => Some(&**object),
@@ -96,7 +96,7 @@ impl<'a> Collector<'_, 'a> {
         }
     }
 
-    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'_>) {
         if let Some(object) = it.arguments.last().and_then(object_argument)
             && self.definition_callee(&it.callee)
         {
@@ -106,7 +106,7 @@ impl<'a> Collector<'_, 'a> {
         }
     }
 
-    fn on_new_expression(&mut self, it: &NewExpression<'a>) {
+    fn on_new_expression(&mut self, it: &NewExpression<'_>) {
         if matches!(it.callee.without_parentheses(), Expression::Identifier(id) if id.name == "Vue")
             && let Some(object) = it.arguments.first().and_then(object_argument)
         {
@@ -117,17 +117,17 @@ impl<'a> Collector<'_, 'a> {
     }
 }
 
-impl<'a> NodeRule<'a> for Collector<'_, 'a> {
+impl<'a, 'n> NodeRule<'n> for Collector<'_, 'a> {
     const ENTER: &'static [AstType] = &[
         AstType::ExportDefaultDeclaration,
         AstType::CallExpression,
         AstType::NewExpression,
     ];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
-        kind: AstKind<'a>,
+        kind: AstKind<'n>,
         _result: &mut crate::rules::script::ScriptLintResult,
     ) -> Walk {
         match kind {
@@ -268,14 +268,14 @@ fn line_of(source: &str, offset: u32) -> usize {
 pub(crate) struct ObjectSpans(Vec<Span>);
 
 impl<'a> ObjectSpans {
-    fn on_object_expression(&mut self, it: &ObjectExpression<'a>) {
+    fn on_object_expression(&mut self, it: &ObjectExpression<'_>) {
         self.0.push(it.span);
     }
 }
 
 impl<'a> NodeRule<'a> for ObjectSpans {
     const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
-    const RUNTIME_ONLY: bool = true;
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
 
     fn enter(
         &mut self,
