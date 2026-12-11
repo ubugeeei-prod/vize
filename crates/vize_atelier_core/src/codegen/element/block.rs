@@ -28,7 +28,7 @@ use super::{
     helpers::{
         child_namespace, has_custom_directives, has_renderable_props, has_vmodel_directive,
         has_vshow_directive, is_dynamic_component, is_is_prop, is_renderable_prop,
-        is_whitespace_or_comment, needs_babel_class_normalization,
+        is_whitespace_or_comment,
     },
     v_once::generate_v_once_element,
 };
@@ -142,13 +142,8 @@ pub fn generate_element_block(ctx: &mut CodegenContext, el: &ElementNode<'_>) {
 
     match el.tag_type {
         ElementType::Element => {
-            let helper = if needs_babel_class_normalization(ctx, el) {
-                RuntimeHelper::CreateBlock
-            } else {
-                RuntimeHelper::CreateElementBlock
-            };
-            ctx.use_helper(helper);
-            ctx.push_vnode_helper(helper);
+            ctx.use_helper(RuntimeHelper::CreateElementBlock);
+            ctx.push_vnode_helper(RuntimeHelper::CreateElementBlock);
             ctx.push("(\"");
             // Anchor the generated tag name at the authored tag name (the byte
             // after the open tag's `<`). No-op without `source_map`.

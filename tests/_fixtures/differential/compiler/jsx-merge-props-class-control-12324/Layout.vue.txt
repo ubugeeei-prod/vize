@@ -1,9 +1,0 @@
-<script setup>
-const attrs = { id: 'kept', class: 'spread' }
-const enabled = true
-</script>
-
-<template>
-  <div class="static" v-bind="attrs" :class="enabled"></div>
-  <section><div :class="enabled" v-bind="attrs"></div></section>
-</template>

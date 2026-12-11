@@ -198,13 +198,8 @@ pub(super) fn generate_native_vnode(ctx: &mut CodegenContext, el: &ElementNode<'
     }
 
     ctx.push_pure();
-    let helper = if super::helpers::needs_babel_class_normalization(ctx, el) {
-        RuntimeHelper::CreateVNode
-    } else {
-        RuntimeHelper::CreateElementVNode
-    };
-    ctx.use_helper(helper);
-    ctx.push_vnode_helper(helper);
+    ctx.use_helper(RuntimeHelper::CreateElementVNode);
+    ctx.push_vnode_helper(RuntimeHelper::CreateElementVNode);
     ctx.push("(\"");
     // Anchor the generated tag name at the authored tag name (the byte
     // after the open tag's `<`). No-op without `source_map`.

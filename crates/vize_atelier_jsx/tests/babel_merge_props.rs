@@ -133,22 +133,32 @@ fn false_uses_object_spread_and_javascript_overwrite_order() {
 }
 
 #[test]
-fn dynamic_class_normalizes_after_spreads_on_roots_and_nested_elements() {
+fn spreads_normalize_class_after_javascript_resolves_order() {
     for source in [
         r#"const A = () => <div class="a" {...p} class={c}/>;"#,
         r#"const A = () => <main><div class={c} {...p}/></main>;"#,
+        r#"const A = () => <div {...p} id="x"/>;"#,
     ] {
         let (out, diagnostics) =
             compile_with_merge_props(source, JsxCompatMode::Babel, JsxOutputMode::Vdom, false);
         assert!(diagnostics.is_empty(), "{diagnostics:?}");
         assert!(
-            out.contains("_createBlock(\"div\", {") || out.contains("_createVNode(\"div\", {"),
+            out.contains("_createElementBlock(\"div\", _normalizeProps({")
+                || out.contains("_createElementVNode(\"div\", _normalizeProps({"),
             "{out}"
         );
         assert!(!out.contains("_mergeProps"), "{out}");
         assert!(!out.contains("_normalizeClass"), "{out}");
         assert_parseable(&out);
     }
+
+    let (component, _) = compile_with_merge_props(
+        r#"const A = () => <Comp class="a" {...p} class={c}/>;"#,
+        JsxCompatMode::Babel,
+        JsxOutputMode::Vdom,
+        false,
+    );
+    assert!(!component.contains("_normalizeProps"), "{component}");
 }
 
 #[test]

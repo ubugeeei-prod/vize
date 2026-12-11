@@ -2469,48 +2469,6 @@
       }
     },
     {
-      "id": "compiler/sfc/jsx-merge-props-class-control-12324",
-      "state": "active",
-      "targets": ["ssr"],
-      "inputs": {
-        "root": "jsx-merge-props-class-control-12324",
-        "files": [
-          {
-            "path": "Layout.vue.txt",
-            "role": "entry",
-            "sha256": "72514fe63a060b8491cecc753fe10281f706ff78b4bf9630fbe74701194c4125"
-          }
-        ]
-      },
-      "reference": {
-        "path": "jsx-merge-props-class-control-12324/module.expected.txt",
-        "sha256": "4c64774da5f9fdca7ada77eb5bbe97b53ff485c8e11f9e964a25a96e7136797b",
-        "source": "Published Vize 0.878.0 CLI with canonical SSR arguments; the PR source-built CLI emits the same bytes and diagnostics for this control."
-      },
-      "adapters": {
-        "legacy": "compiler-cli-ssr-v1",
-        "native": null,
-        "reasons": {
-          "native": "Ordinary Vue SFC class and spread control for the shared codegen. Babel JSX behavior is checked separately by the mounted JSX oracle; no whole-product native SSR parity is claimed."
-        }
-      },
-      "comparison": {
-        "contract": "compiler-ssr-module-bytes-v1",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
-      },
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template"],
-            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
-          }
-        ]
-      }
-    },
-    {
       "id": "compiler/sfc/jsx-vapor-runtime-slots-6889",
       "state": "active",
       "targets": ["ssr"],
