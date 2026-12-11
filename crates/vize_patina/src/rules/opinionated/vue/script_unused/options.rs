@@ -68,7 +68,11 @@ impl Pattern {
     pub(super) fn matches(&self, name: &str) -> bool {
         match &self.regex {
             Some(regex) => regex.is_match(name),
-            None => name.starts_with(&self.source[1..]),
+            None => name.starts_with(
+                self.source
+                    .strip_prefix('^')
+                    .expect("validated anchored literal prefix"),
+            ),
         }
     }
 
