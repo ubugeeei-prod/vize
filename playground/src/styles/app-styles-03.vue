@@ -259,8 +259,10 @@ defineOptions({ name: "AppStyles03" });
     overflow: visible;
   }
 
+  /* A fixed height keeps the stacked panels from growing to their content. */
   .main {
-    min-height: 32rem;
+    flex: none;
+    height: 32rem;
   }
 }
 

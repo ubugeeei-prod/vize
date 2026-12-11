@@ -28,3 +28,14 @@ for (const width of [320, 390, 820]) {
     await expect(buttons.first()).toHaveClass(/\bactive\b/);
   });
 }
+
+test("short landscape keeps the Playground panels bounded", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/?tab=atelier");
+  const main = page.locator(".main");
+  await expect(main).toBeVisible();
+
+  const height = await main.evaluate((node) => node.getBoundingClientRect().height);
+  expect(height).toBeGreaterThanOrEqual(390);
+  expect(height).toBeLessThanOrEqual(600);
+});
