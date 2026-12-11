@@ -179,6 +179,15 @@ test("source custody admits byte-identical isolated copies and retains their aut
     );
     fs.writeFileSync(filename, source);
     assert.throws(() => relocateNuxtSourceFixtures(fixtures, outside, runtime));
+    fs.writeFileSync(filename, Buffer.from([0xff]));
+    fs.writeFileSync(copy, Buffer.from([0xfe]));
+    assert.throws(
+      () => relocateNuxtSourceFixtures([{ filename, source: "\uFFFD" }], authored, runtime),
+      /every authored byte/,
+      "different invalid UTF-8 bytes cannot become equal through string decoding",
+    );
+    fs.writeFileSync(filename, source);
+    fs.writeFileSync(copy, source);
     fs.writeFileSync(path.join(outside, "Probe.vue"), source);
     fs.rmSync(path.join(runtime, "app"), { recursive: true });
     fs.symlinkSync(outside, path.join(runtime, "app"), "junction");

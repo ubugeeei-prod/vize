@@ -101,7 +101,8 @@ export function relocateNuxtSourceFixtures(
         relative !== ".." &&
         !relative.startsWith(`..${path.sep}`),
     );
-    assert.equal(fs.readFileSync(original, "utf8"), fixture.source, "the authored fixture changed");
+    const originalBytes = fs.readFileSync(original);
+    assert.equal(originalBytes.toString("utf8"), fixture.source, "the authored fixture changed");
     const filename = fs.realpathSync(path.join(runtime, relative));
     const physical = path.relative(runtime, filename);
     assert.ok(
@@ -111,9 +112,9 @@ export function relocateNuxtSourceFixtures(
         !physical.startsWith(`..${path.sep}`),
       "the physical fixture must stay inside the isolated workspace",
     );
-    assert.equal(
-      fs.readFileSync(filename, "utf8"),
-      fixture.source,
+    assert.deepEqual(
+      fs.readFileSync(filename),
+      originalBytes,
       "the isolated fixture must retain every authored byte",
     );
     return { filename, source: fixture.source, authoredFilename: original };
