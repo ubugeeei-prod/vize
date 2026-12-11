@@ -59,6 +59,8 @@ pub(crate) fn compile_template_block_vapor(
     let experimental_options = VaporCompilerExperimentalOptions {
         component_name: component_name.map(|name| name.to_compact_string()),
         self_component: experimental_self_component,
+        setup_handler_receiver: !options.is_prod
+            && bindings.is_some_and(|bindings| bindings.is_script_setup),
         directive_contracts: compiler_options
             .map(|opts| opts.directive_contracts.clone())
             .unwrap_or_default(),
@@ -172,7 +174,14 @@ pub(super) fn transform_vapor_template_output(
         });
     };
 
-    output.push_str("function render(_ctx, $props, $emit, $attrs, $slots) {\n");
+    let signature = match render_line.trim().strip_prefix("export ") {
+        Some(line) if line.starts_with("function render(_ctx, $props, $emit, $attrs, $slots, ") => {
+            line
+        }
+        _ => "function render(_ctx, $props, $emit, $attrs, $slots) {",
+    };
+    output.push_str(signature);
+    output.push('\n');
 
     let mut brace_state = StringTrackState::default();
     let mut brace_depth = count_braces_with_state(render_line, &mut brace_state);

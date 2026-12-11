@@ -400,6 +400,7 @@ fn generate(
             self_component: experimental_options.self_component,
             source_map: experimental_options.source_map,
             source_map_filename: experimental_options.source_map_filename.as_deref(),
+            setup_handler_receiver: experimental_options.setup_handler_receiver,
         },
         spans,
         runtime_module_name,

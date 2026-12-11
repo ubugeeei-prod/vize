@@ -291,10 +291,18 @@ fn collect_setup_bindings(
 }
 
 fn template_references_setup_binding(template_code: &str, name: &str) -> bool {
-    let mut setup_access = String::with_capacity(name.len() + 8);
-    setup_access.push_str("$setup.");
+    // Vapor can suffix the receiver with underscores to avoid a collision
+    // with a source binding. VDOM still uses the plain `$setup` prefix.
+    let mut setup_access = String::with_capacity(name.len() + 1);
+    setup_access.push('.');
     setup_access.push_str(name);
-    if contains_member_access(template_code, &setup_access) {
+    if template_code.match_indices("$setup").any(|(start, _)| {
+        template_code
+            .get(start + "$setup".len()..)
+            .map(|suffix| suffix.trim_start_matches('_'))
+            .and_then(|suffix| suffix.strip_prefix(setup_access.as_str()))
+            .is_some_and(member_access_ends_here)
+    }) {
         return true;
     }
 
@@ -318,8 +326,12 @@ fn contains_member_access(template_code: &str, access: &str) -> bool {
     template_code.match_indices(access).any(|(start, _)| {
         template_code
             .get(start + access.len()..)
-            .is_some_and(|suffix| !suffix.chars().next().is_some_and(is_identifier_part))
+            .is_some_and(member_access_ends_here)
     })
+}
+
+fn member_access_ends_here(suffix: &str) -> bool {
+    !suffix.chars().next().is_some_and(is_identifier_part)
 }
 
 #[cfg(test)]
@@ -330,6 +342,8 @@ mod tests {
     fn generated_member_reads_match_complete_binding_names() {
         for access in [
             "$setup.ItemTab",
+            "$setup__.Item2",
+            "$setupAlias.Item",
             "_ctx.ItemTab",
             "$setup.Item_",
             "_ctx.Item2",
@@ -342,6 +356,7 @@ mod tests {
         }
         for access in [
             "$setup.Item",
+            "$setup__.Item",
             "$setup.Item.label",
             "$setup.Item[0]",
             "_ctx.Item",
