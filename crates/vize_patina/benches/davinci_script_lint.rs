@@ -8,6 +8,7 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
+use vize_l0::cstr;
 use vize_patina::{LintPreset, Linter};
 
 const FIXTURE: &str = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue";
@@ -25,16 +26,10 @@ fn lint_large(criterion: &mut Criterion, id: &str, preset: LintPreset) {
 }
 
 fn davinci_script_lint(criterion: &mut Criterion) {
-    lint_large(
-        criterion,
-        "patina_lint_sfc_large_opinionated",
-        LintPreset::Opinionated,
-    );
-    lint_large(
-        criterion,
-        "patina_lint_sfc_large_ecosystem",
-        LintPreset::Ecosystem,
-    );
+    let opinionated = cstr!("patina_lint_sfc_large_opinionated");
+    lint_large(criterion, &opinionated, LintPreset::Opinionated);
+    let ecosystem = cstr!("patina_lint_sfc_large_ecosystem");
+    lint_large(criterion, &ecosystem, LintPreset::Ecosystem);
 }
 
 criterion_group!(davinci_script_lint_group, davinci_script_lint);
