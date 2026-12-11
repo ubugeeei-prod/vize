@@ -237,6 +237,23 @@ void test("Vue2 edit-cycle display successor preserves both archived packets and
   assertDisplaySuccessor(successor, displaySuccessor);
 });
 
+void test("Vue2 instance-wording successor changes only the Options API receiver message", () => {
+  assert.equal(
+    sha256(bytes("instance-wording-successor.json")),
+    "7a9344008a4288f4c5f96c5c4ea1063ffa4f2b56dd1b690443c4dbd7991c6dd8",
+  );
+  const successor = read("instance-wording-successor.json") as Phases;
+  const expected = structuredClone(displaySuccessor);
+  const row = expected.dataKey.files[0]!;
+  assert.equal(row.diagnostics[1], currentScriptMessage);
+  row.diagnostics[1] = currentScriptMessage.replace(
+    "does not exist on type '$This'.",
+    "does not exist on the component instance.",
+  );
+  assert.notEqual(row.diagnostics[1], currentScriptMessage);
+  assert.deepEqual(successor, expected);
+});
+
 void test("Vue2 edit-cycle display custody rejects arbitrary message, range and inventory changes", () => {
   for (const mutate of [
     (packet) => {
