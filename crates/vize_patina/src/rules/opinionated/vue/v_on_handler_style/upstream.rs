@@ -299,7 +299,6 @@ impl<'a, 'n> NodeRule<'n> for FreeNames<'_, 'a> {
     ) -> Walk {
         if let AstKind::IdentifierReference(it) = kind {
             self.on_identifier_reference(it);
-            return Walk::Skip;
         }
         Walk::Children
     }

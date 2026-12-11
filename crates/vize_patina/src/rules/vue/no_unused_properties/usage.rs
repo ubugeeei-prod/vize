@@ -291,7 +291,6 @@ impl<'a> NodeRule<'a> for ScriptReferenceVisitor<'_> {
             AstKind::StaticMemberExpression(it) => self.on_static_member_expression(it),
             AstKind::IdentifierReference(it) => {
                 self.on_identifier_reference(it);
-                return Walk::Skip;
             }
             _ => {}
         }

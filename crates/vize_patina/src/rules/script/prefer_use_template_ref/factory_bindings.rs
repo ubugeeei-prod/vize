@@ -78,7 +78,6 @@ impl<'a> NodeRule<'a> for FactoryBindings<'_> {
     ) -> Walk {
         if let AstKind::IdentifierReference(it) = kind {
             self.on_identifier_reference(it);
-            return Walk::Skip;
         }
         Walk::Children
     }

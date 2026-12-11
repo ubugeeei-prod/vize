@@ -250,15 +250,12 @@ impl<'a> NodeRule<'a> for LiteralSpans {
         match kind {
             AstKind::StringLiteral(it) => {
                 self.on_string_literal(it);
-                return Walk::Skip;
             }
             AstKind::TemplateElement(it) => {
                 self.on_template_element(it);
-                return Walk::Skip;
             }
             AstKind::RegExpLiteral(it) => {
                 self.on_reg_exp_literal(it);
-                return Walk::Skip;
             }
             _ => {}
         }
