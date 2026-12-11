@@ -171,29 +171,12 @@ pub(crate) fn declared(base: &'static str) -> String {
     })
 }
 
-/// The generated slots contract; messages print it, so a projection of a
-/// file names it after that file ([`name_slots`]).
+/// The generated slots contract; messages print it under the name
+/// [`display::name_slots`] gives it.
 const SLOTS: &str = "$Slots";
-/// The name a component exports its slots contract under.
-const PUBLIC_SLOTS: &str = "Slots";
 
-/// Name the slots contract of a projection of a file by the name the
-/// component already exports it under, `Slots`; when the SFC's script or
-/// template spells that name itself, after the file (`Child.vue` declares
-/// `ChildSlots`). Without a file it keeps the `$Slots` spelling.
-pub(crate) fn name_slots(stem: Option<&str>, sources: [Option<&str>; 2]) {
-    let Some(stem) = stem else {
-        return;
-    };
-    let public = sources
-        .iter()
-        .flatten()
-        .any(|source| display::spells_identifier(source, PUBLIC_SLOTS));
-    let name = if public {
-        display::fresh_display_name_in(sources, &display::component_base(stem), "Slots")
-    } else {
-        String::const_new(PUBLIC_SLOTS)
-    };
+/// Spell the slots contract of this projection `name`.
+fn set_slots(name: String) {
     CURRENT.with_borrow_mut(|projection| projection.slots = Some(name));
 }
 

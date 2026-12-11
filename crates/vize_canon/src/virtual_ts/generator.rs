@@ -150,10 +150,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         .generic_parameters
         .or(local_generic_parameters.as_ref());
     let _generated_names = super::generated_names::bind(generic_parameters, summary);
-    super::generated_names::name_slots(
-        generation_options.self_component_name,
-        [script_content, template_ast.map(|template| template.source)],
-    );
     preamble::emit_module_preamble(&mut ts, summary, generation_options, legacy_vue2);
     let mut named_value_exports = self::script_module::collect_normal_script_named_value_exports(
         script_content,

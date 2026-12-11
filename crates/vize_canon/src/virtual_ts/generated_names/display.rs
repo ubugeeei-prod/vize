@@ -46,30 +46,48 @@ pub(crate) fn component_base(stem: &str) -> String {
 /// The first of `{base}{suffix}`, `{base}Vue{suffix}` and then
 /// `{base}{suffix}_…` that `source` does not spell as a whole identifier.
 pub(crate) fn fresh_display_name(source: &str, base: &str, suffix: &str) -> String {
-    fresh_display_name_in([Some(source), None], base, suffix)
-}
-
-/// [`fresh_display_name`] over every present source.
-pub(crate) fn fresh_display_name_in(
-    sources: [Option<&str>; 2],
-    base: &str,
-    suffix: &str,
-) -> String {
-    let spelled = |name: &str| {
-        sources
-            .iter()
-            .flatten()
-            .any(|source| spells_identifier(source, name))
-    };
     let mut name = cstr!("{base}{suffix}");
-    if !spelled(&name) {
+    if !spells_identifier(source, &name) {
         return name;
     }
     name = cstr!("{base}Vue{suffix}");
-    while spelled(&name) {
+    while spells_identifier(source, &name) {
         name.push('_');
     }
     name
+}
+
+/// The name a component exports its slots contract under.
+const PUBLIC_SLOTS: &str = "Slots";
+
+/// Name the slots contract of a projection of `stem`'s file by the name the
+/// component already exports it under, `Slots`. When the SFC binds `Slots`
+/// itself (`import type { Slots } from 'vue'`), the contract is named after
+/// the file instead (`Child.vue` → `ChildSlots`). Without a file it keeps
+/// the `$Slots` spelling.
+pub(crate) fn name_slots(stem: Option<&str>, summary: &vize_croquis::Croquis) {
+    name_slots_with(stem, |name| {
+        crate::virtual_ts::helpers::hygiene::authored_binding(summary, name)
+    });
+}
+
+/// [`name_slots`] over whichever names `bound` reports the SFC binds.
+pub(super) fn name_slots_with(stem: Option<&str>, bound: impl Fn(&str) -> bool) {
+    let Some(stem) = stem else {
+        return;
+    };
+    if !bound(PUBLIC_SLOTS) {
+        return super::set_slots(String::const_new(PUBLIC_SLOTS));
+    }
+    let base = component_base(stem);
+    let mut name = cstr!("{base}Slots");
+    if bound(&name) {
+        name = cstr!("{base}VueSlots");
+        while bound(&name) {
+            name.push('_');
+        }
+    }
+    super::set_slots(name);
 }
 
 /// The instance alias for a projection of `stem`'s file.
