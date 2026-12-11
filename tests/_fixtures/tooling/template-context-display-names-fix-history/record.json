@@ -1,0 +1,130 @@
+{
+  "schema": "vize.templateContextDisplayNamesFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "for-before-is-unknown-name",
+      "frozenPackSha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'missing' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'missing' does not exist on the component instance."
+        }
+      ]
+    },
+    {
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "is-before-for-unknown-name",
+      "frozenPackSha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'missing' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'missing' does not exist on the component instance."
+        }
+      ]
+    },
+    {
+      "pack": "strict-nuxt-generated-globals-4248",
+      "case": "undeclared-global",
+      "frozenPackSha256": "ed97ea5cd0b6a7c7593e87c4fa0a359255b430053561668384357b795bafb29a",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Property '$missing' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property '$missing' does not exist on the component instance."
+        },
+        {
+          "index": 2,
+          "before": "Property '$missing' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property '$missing' does not exist on the component instance."
+        },
+        {
+          "index": 3,
+          "before": "Property '$missing' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property '$missing' does not exist on the component instance."
+        },
+        {
+          "index": 4,
+          "before": "Property '$t' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property '$t' does not exist on the component instance."
+        }
+      ]
+    },
+    {
+      "pack": "strict-nuxt-template-globals-4423",
+      "case": "unknown-globals",
+      "frozenPackSha256": "75098646049a0c1bda4c00341d0cb121cab1b90ed2cbea4e792b2fc8e9984ab5",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property '$unknownPlugin' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property '$unknownPlugin' does not exist on the component instance."
+        }
+      ]
+    },
+    {
+      "pack": "strict-nuxt-template-globals-4423",
+      "case": "unknown-member-root-13376",
+      "frozenPackSha256": "75098646049a0c1bda4c00341d0cb121cab1b90ed2cbea4e792b2fc8e9984ab5",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'plugin' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'plugin' does not exist on the component instance."
+        },
+        {
+          "index": 1,
+          "before": "Property 'plugin' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'plugin' does not exist on the component instance."
+        },
+        {
+          "index": 2,
+          "before": "Property 'plugin' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'plugin' does not exist on the component instance."
+        },
+        {
+          "index": 3,
+          "before": "Property 'plugin' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'plugin' does not exist on the component instance."
+        }
+      ]
+    },
+    {
+      "pack": "strict-template-scopes-4427",
+      "case": "undeclared-attribute-bindings-13376",
+      "frozenPackSha256": "62676da17b2bd7386e9b480dc9cc11a7bb250ab6470394510866194c70d661d2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'missingKey' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'missingKey' does not exist on the component instance."
+        },
+        {
+          "index": 1,
+          "before": "Property 'missingTitle' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'missingTitle' does not exist on the component instance."
+        }
+      ]
+    },
+    {
+      "pack": "strict-template-scopes-4427",
+      "case": "undeclared-names-in-template-scope",
+      "frozenPackSha256": "62676da17b2bd7386e9b480dc9cc11a7bb250ab6470394510866194c70d661d2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'missingBody' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'missingBody' does not exist on the component instance."
+        },
+        {
+          "index": 1,
+          "before": "Property 'missingFooter' does not exist on type '$StrictTemplateContext'.",
+          "after": "Property 'missingFooter' does not exist on the component instance."
+        }
+      ]
+    }
+  ]
+}

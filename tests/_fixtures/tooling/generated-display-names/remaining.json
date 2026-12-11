@@ -36,20 +36,6 @@
       ]
     },
     {
-      "pack": "dynamic-component-v-for-scope-strict",
-      "case": "for-before-is-unknown-name",
-      "names": [
-        "$StrictTemplateContext"
-      ]
-    },
-    {
-      "pack": "dynamic-component-v-for-scope-strict",
-      "case": "is-before-for-unknown-name",
-      "names": [
-        "$StrictTemplateContext"
-      ]
-    },
-    {
       "pack": "experimental-router-props-10579",
       "case": "required-component-prop",
       "names": [
@@ -96,41 +82,6 @@
       "case": "public-instance-satisfies-component-public-instance",
       "names": [
         "$Slots"
-      ]
-    },
-    {
-      "pack": "strict-nuxt-generated-globals-4248",
-      "case": "undeclared-global",
-      "names": [
-        "$StrictTemplateContext"
-      ]
-    },
-    {
-      "pack": "strict-nuxt-template-globals-4423",
-      "case": "unknown-globals",
-      "names": [
-        "$StrictTemplateContext"
-      ]
-    },
-    {
-      "pack": "strict-nuxt-template-globals-4423",
-      "case": "unknown-member-root-13376",
-      "names": [
-        "$StrictTemplateContext"
-      ]
-    },
-    {
-      "pack": "strict-template-scopes-4427",
-      "case": "undeclared-attribute-bindings-13376",
-      "names": [
-        "$StrictTemplateContext"
-      ]
-    },
-    {
-      "pack": "strict-template-scopes-4427",
-      "case": "undeclared-names-in-template-scope",
-      "names": [
-        "$StrictTemplateContext"
       ]
     },
     {
