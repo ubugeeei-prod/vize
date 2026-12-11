@@ -57,10 +57,9 @@ fn compile(source: &str, inline: bool, hoist: bool) -> vize_l0::String {
     let result = compile_sfc_for_adapter(
         &descriptor,
         SfcCompileOptions {
-            script: ScriptCompileOptions {
-                inline_template: inline,
-                ..Default::default()
-            },
+            // `inline_template` selects the standalone global-runtime wrapper.
+            // The adapter output enum below independently selects setup inlining.
+            script: ScriptCompileOptions::default(),
             template: TemplateCompileOptions {
                 compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
                     mode: CodegenMode::Module,
@@ -85,6 +84,29 @@ fn compile(source: &str, inline: bool, hoist: bool) -> vize_l0::String {
     assert!(result.errors.is_empty(), "{:?}", result.errors);
     assert!(result.warnings.is_empty(), "{:?}", result.warnings);
     result.code
+}
+
+#[test]
+fn bare_style_successors_preserve_every_other_historical_packet_byte() {
+    for (original, successor, old, new) in [
+        (
+            include_str!("snapshots/compile_history__c6-bare-static-then-dynamic-219f599.snap"),
+            include_str!("snapshots/compile_history__style-bare-before-binding-14742.snap"),
+            r#"style: \"\",\n    style: _normalizeStyle(s)"#,
+            "style: _normalizeStyle([{}, s])",
+        ),
+        (
+            include_str!("snapshots/compile_history__c6-bare-dynamic-then-static-219f599.snap"),
+            include_str!("snapshots/compile_history__style-binding-before-bare-14742.snap"),
+            r#"style: _normalizeStyle(s),\n    style: \"\""#,
+            "style: _normalizeStyle([s, {}])",
+        ),
+    ] {
+        assert_eq!(original.matches(old).count(), 1);
+        assert_eq!(successor.matches(new).count(), 1);
+        assert_eq!(successor, original.replace(old, new));
+        assert_eq!(original, successor.replace(new, old));
+    }
 }
 
 #[test]
