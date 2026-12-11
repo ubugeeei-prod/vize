@@ -39,10 +39,7 @@ import {
 } from "../../../../tests/differential/compiler-jsx-entry.ts";
 import { newNativeDiagnosticPhaseCases } from "./native-diagnostic-phase-fixtures.ts";
 import { COMPILER_DOM_ID } from "../../../../tests/differential/compiler-dom.ts";
-import {
-  newCompilerDomStackCases,
-  onlyCompilerDomStackChanges,
-} from "./compiler-dom-stack-fixtures.ts";
+import { newCompilerDomApiCases, onlyCompilerDomApiChanges } from "./compiler-dom-api-fixtures.ts";
 
 import { checkCompilerCase as checkCompilerProjectCase } from "./compiler-project-fixture-contract.ts";
 
@@ -125,6 +122,7 @@ interface Manifest {
   rustApiCases?: unknown;
   levelConsumerCases?: unknown;
   compilerDomStackCases?: unknown;
+  compilerDomStaticStyleCases?: unknown;
   vaporHandlerReceiverCases?: unknown;
   snapshotSourceCases?: unknown;
   projectLifetimeCases?: unknown;
@@ -383,11 +381,7 @@ function checkProduct(
     const compilerPaths = paths.filter((path) => legacyProducts([path]).includes("compiler"));
     const domStack =
       product === "compiler"
-        ? newCompilerDomStackCases(
-            before?.compilerDomStackCases,
-            manifest.compilerDomStackCases,
-            readFile,
-          )
+        ? newCompilerDomApiCases(before, manifest, readFile)
         : { ids: [] as string[], sources: new Set<string>() };
     const vaporReceiverIds =
       product === "compiler"
@@ -399,7 +393,7 @@ function checkProduct(
           )
         : [];
     const domStackOnly =
-      product === "compiler" && onlyCompilerDomStackChanges(compilerPaths, domStack);
+      product === "compiler" && onlyCompilerDomApiChanges(compilerPaths, domStack);
     const levelConsumerOnly =
       product === "compiler" &&
       levelConsumers.ids.length > 0 &&

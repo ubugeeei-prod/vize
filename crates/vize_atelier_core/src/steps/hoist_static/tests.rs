@@ -85,10 +85,14 @@ fn test_nested_with_dynamic_text_not_fully_static() {
 }
 
 fn compile_hoisted(src: &str) -> (vize_l0::String, vize_l0::String) {
+    compile_with_hoisting(src, true)
+}
+
+fn compile_with_hoisting(src: &str, hoist_static: bool) -> (vize_l0::String, vize_l0::String) {
     let allocator = Allocator::new();
     let (mut root, _errors) = parse(&allocator, src);
     let opts = crate::options::TransformOptions {
-        hoist_static: true,
+        hoist_static,
         ..crate::options::TransformOptions::default()
     };
     crate::lane::transform(&allocator, &mut root, opts, None);
@@ -186,14 +190,26 @@ fn dynamic_component_hoisted_props_omit_is() {
 
 #[test]
 fn static_style_merged_with_constant_bind_is_not_hoisted() {
-    let (preamble, code) =
-        compile_hoisted(r#"<div style="margin: 0" :style="{ color: 'red' }">x</div>"#);
-    assert_eq!(
-        preamble.as_str(),
-        "const { normalizeStyle: _normalizeStyle, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue\n"
-    );
-    assert_eq!(
-        code.as_str(),
-        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n  }, \"x\"))\n}"
-    );
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/original.template.html"
+    ));
+    let expected: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/render.expected.json"
+    )))
+    .unwrap();
+    for hoist in [false, true] {
+        let (preamble, code) = compile_with_hoisting(source, hoist);
+        assert_eq!(
+            preamble.as_str(),
+            expected["preamble"].as_str().unwrap(),
+            "hoist={hoist}"
+        );
+        assert_eq!(
+            code.as_str(),
+            expected["code"].as_str().unwrap(),
+            "hoist={hoist}"
+        );
+    }
 }

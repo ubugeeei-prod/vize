@@ -8398,5 +8398,44 @@
         "selector": "vapor_dev_calls_the_setup_function_with_its_setup_state_as_receiver"
       }
     }
+  ],
+  "compilerDomStaticStyleCases": [
+    {
+      "id": "compiler/dom/constant-style-hoist-14738",
+      "state": "active",
+      "adapter": "compiler-dom-constant-style-rust-api-v1",
+      "targets": [
+        "dom"
+      ],
+      "scope": "Original reported template, complete function preamble/render bytes and both hoist settings through the Rust API. Registration is not CLI, SSR, mounted-runtime or native whole-product qualification credit.",
+      "sources": [
+        {
+          "path": "crates/vize_atelier_core/src/codegen/props/directives.rs",
+          "beforeSha256": "dcf20da079dd502b9a255980ffda8c63e1aebe051c5a841ef0af5182a03d60b4",
+          "afterSha256": "4294cdeee21514e86726412d04361ec6088398b639000a43e4a8380201b557cf"
+        },
+        {
+          "path": "crates/vize_atelier_core/src/steps/hoist_static/props.rs",
+          "beforeSha256": "a9bb98ff71af19a653823eba709e934d50b932cb32a2415ad6ae600a6ad0c3b8",
+          "afterSha256": "2801cd3ac76aad95c8fa6f1f8df60a44fa04e02759a9026e34509116c7428163"
+        }
+      ],
+      "input": {
+        "path": "tests/_fixtures/differential/compiler/constant-style-hoist-14738/original.template.html",
+        "sha256": "6d97d8532ff40f92564eec31c3859c3fe56d28b4bed4d27a89dcf4caef68883e"
+      },
+      "reference": {
+        "path": "tests/_fixtures/differential/compiler/constant-style-hoist-14738/render.expected.json",
+        "sha256": "03570c8394b429c6af0ac10416461ab82484105bf9d5d5e5bbe0c1a58c2561a8"
+      },
+      "witness": {
+        "path": "crates/vize_atelier_core/src/steps/hoist_static/tests.rs",
+        "beforeSha256": "6e937dd62c81cac77f52e096d2354bde7799bcf6cd7ad658cd2dbad9b857f655",
+        "afterSha256": "94056c9c7df6a48ce28abae507171f53bf558510784e5866a616ed0e58076496",
+        "package": "vize_atelier_core",
+        "target": "lib",
+        "selector": "steps::hoist_static::tests::static_style_merged_with_constant_bind_is_not_hoisted"
+      }
+    }
   ]
 }
