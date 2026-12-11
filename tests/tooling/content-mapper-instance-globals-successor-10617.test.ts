@@ -12,6 +12,7 @@ import { selectPacketGoldens } from "./support/content-mapper-instance-globals-p
 import {
   readInstanceGlobalPacketSuccessor,
   restoreInstanceGlobalPacket,
+  selectPacketGoldens as selectCurrentPacketGoldens,
 } from "./support/content-mapper-instance-globals-successor-10617.ts";
 
 const { authority, files, cases } = readGlobalsFixture();
@@ -25,10 +26,8 @@ const book = JSON.parse(
 );
 
 test("the real selector retains all 80 complete packets and their independent predecessor", () => {
-  assert.deepEqual(
-    readInstanceGlobalPacketSuccessor(selectPacketGoldens(authority, files, cases)!),
-    after,
-  );
+  assert.deepEqual(selectCurrentPacketGoldens(authority, files, cases), after);
+  assert.deepEqual(selectPacketGoldens(authority, files, cases), before);
   assert.equal(
     before.producer && (before.producer as { sourceRevision: string }).sourceRevision,
     "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",

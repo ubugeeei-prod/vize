@@ -5,6 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeComponentDisplayNames } from "../../_helpers/component-display-names-transition.ts";
 import type { PacketGoldens, Transform } from "./content-mapper-instance-globals-10617.ts";
+import { selectPacketGoldens as selectPredecessor } from "./content-mapper-instance-globals-packets-10617.ts";
+export {
+  hasCompleteHostMatrix,
+  hasCompletePacketQualification,
+} from "./content-mapper-instance-globals-packets-10617.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = path.join(root, "tests/_fixtures/instance-globals-packet-successors");
@@ -36,6 +41,12 @@ type Book = {
   };
   rows: Row[];
 };
+
+/** The live campaign uses the closed successor; historical selectors retain their own images. */
+export function selectPacketGoldens(...args: Parameters<typeof selectPredecessor>) {
+  const previous = selectPredecessor(...args);
+  return previous ? readInstanceGlobalPacketSuccessor(previous) : undefined;
+}
 
 function readPinned(file: string, digest: string): Buffer {
   const bytes = fs.readFileSync(file);
