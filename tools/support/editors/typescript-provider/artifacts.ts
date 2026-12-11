@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   artifactName,
   mapperArtifactName,
+  toolsArtifactName,
   LAUNCHER_NAME,
   platformOf,
 } from "../../github/native-cli.ts";
@@ -185,7 +186,11 @@ export function stageProvider(
       new Set(
         Object.keys(targets).flatMap((rust) => {
           const platform = platformOf(rust);
-          return [artifactName(platform), mapperArtifactName(platform)];
+          return [
+            artifactName(platform),
+            toolsArtifactName(platform),
+            mapperArtifactName(platform),
+          ];
         }),
       ),
     ],
