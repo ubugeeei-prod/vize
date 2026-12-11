@@ -20,6 +20,27 @@ const dependencies = fs.realpathSync(
 const artifacts = path.resolve(
   process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt-environment-api-generate"),
 );
+assert.ok(process.argv[3], "the reported consumer Node executable is required");
+const runtimeNode = fs.realpathSync(process.argv[3]);
+assert.equal(process.execPath, process.env.VIZE_NUXT_SOURCE_NODE, "use the captured producer Node");
+assert.equal(
+  createHash("sha256").update(fs.readFileSync(process.execPath)).digest("hex"),
+  process.env.VIZE_NUXT_SOURCE_NODE_SHA256,
+);
+const consumer = JSON.parse(
+  execFileSync(runtimeNode, [
+    fileURLToPath(new URL("../../node-runtime-identity.cjs", import.meta.url)),
+    "version",
+    "execPath",
+    "platform",
+    "arch",
+  ]).toString(),
+) as unknown;
+assert.equal(at(consumer, "version"), "v26.13.0", "keep the reported consumer Node cohort");
+assert.equal(at(consumer, "execPath"), runtimeNode);
+assert.equal(at(consumer, "platform"), process.platform);
+assert.equal(at(consumer, "arch"), process.arch);
+const consumerSha256 = createHash("sha256").update(fs.readFileSync(runtimeNode)).digest("hex");
 const candidatePackages = new Map([
   ["nuxt", path.join(root, "npm/framework/nuxt/dist")],
   ["vite-plugin", path.join(root, "npm/builder/vite/dist")],
@@ -98,7 +119,7 @@ function generate(arm: Arm) {
   let result: ReturnType<typeof spawnSync>;
   try {
     result = spawnSync(
-      process.execPath,
+      runtimeNode,
       [
         path.join(workspace, "node_modules/nuxt/bin/nuxt.mjs"),
         "generate",
@@ -129,7 +150,9 @@ function generate(arm: Arm) {
         status: result.status,
         signal: result.signal,
         error: result.error?.message ?? null,
-        node: process.version,
+        producer: { version: process.version, execPath: process.execPath },
+        consumer,
+        consumerSha256,
         workspace,
       },
       null,
@@ -275,6 +298,9 @@ fs.writeFileSync(
     {
       candidateHead: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root }).toString().trim(),
       versions,
+      producer: { version: process.version, execPath: process.execPath },
+      consumer,
+      consumerSha256,
       hostLockSha256: sha256(
         fs.readFileSync(path.join(fixture, "../nuxt-component-modes/package-lock.json")),
       ),

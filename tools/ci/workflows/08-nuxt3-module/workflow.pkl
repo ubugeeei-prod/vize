@@ -227,7 +227,11 @@ jobs {
       }
       new Dynamic {
         name = "Verify client-only generate through the Vite Environment API"
-        run = #"node tools/support/compat/nuxt/nuxt-environment-api-generate.ts "$RUNNER_TEMP/nuxt-environment-api-proof""#
+        env {
+          VIZE_NUXT_SOURCE_NODE = "${{ steps.nuxt-source-runtime.outputs.path }}"
+          VIZE_NUXT_SOURCE_NODE_SHA256 = "${{ steps.nuxt-source-runtime.outputs.sha256 }}"
+        }
+        run = ci.workflowScript("verify-client-only-generate-through-the-vite-environment-api.sh")
       }
       new Dynamic {
         name = "Verify SSR environment ownership and original Nuxt 5 inputs"
