@@ -40,6 +40,7 @@ test("the recorded template map gate runs in the feature lane and the differenti
   assert.deepEqual(rustFeatureRow("production-reach").commands, [
     "test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach",
     "test -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps",
+    "test -p vize_atelier_sfc --features legacy-dom-differential --test inline_constant_style",
   ]);
 });
 
