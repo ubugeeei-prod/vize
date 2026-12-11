@@ -22912,7 +22912,7 @@
           {
             "path": "Styles.vue.txt",
             "role": "next-tick-style-input",
-            "sha256": "db165810a8c56a0a63f707dc8231e1687f2a27277922b714281d4067bd839617"
+            "sha256": "e9715ffe35a7e92717b400f0711e633b6398e333af237f681fa4ce9bc351ff3f"
           },
           {
             "path": "Typed.vue.txt",
@@ -22922,12 +22922,12 @@
           {
             "path": "cases.json",
             "role": "pinned-option-corpus",
-            "sha256": "50ab4e2e0af2ad4778326ae346333a9afd9472e0b84ea32d40ef21f4e5217366"
+            "sha256": "9b6160bda84c0fc11fd55c790dee38ff705edc6ff93b9c00717ba543b80a2a0d"
           },
           {
             "path": "eslint-plugin-vue.original.json",
             "role": "independent-eslint-reference",
-            "sha256": "528b58eda2b6040db890e4498d6e66c8f893ffe08fd2d7b2309de7971626e632"
+            "sha256": "047fb38fe52c9cc622c3b3a0a8344e6668673554794047d38fa6672f35dc58cb"
           }
         ]
       },

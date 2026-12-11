@@ -1,9 +1,11 @@
-//! `vue/next-tick-style` against eslint-plugin-vue, default style.
+//! `vue/next-tick-style` styles against eslint-plugin-vue.
 //!
-//! Each row lints one authored SFC, a JavaScript and a TypeScript component.
-//! The reported byte ranges must equal the ranges eslint-plugin-vue reports
-//! for the same source.
-use serde_json::Value;
+//! Each row lints one authored SFC with one option value. The reported byte
+//! ranges must equal the ranges eslint-plugin-vue reports for the same source
+//! and option: the default, `"promise"` and `"callback"`, over a JavaScript
+//! and a TypeScript component.
+use serde_json::{Value, json};
+use vize_l0::config::ConfigLintRuleOptions;
 use vize_patina::{LintPreset, Linter};
 
 const RULE: &str = "vue/next-tick-style";
@@ -43,26 +45,31 @@ fn ranges(findings: &Value) -> Vec<(u64, u64)> {
 }
 
 #[test]
-fn next_tick_style_reports_the_pinned_upstream_ranges() {
+fn next_tick_styles_report_the_pinned_upstream_ranges() {
     let corpus: Value = serde_json::from_str(CORPUS).unwrap();
     let reference: Value = serde_json::from_str(REFERENCE).unwrap();
     assert_eq!(reference["provider"]["eslint-plugin-vue"], "10.12.0");
     let cases = corpus["cases"].as_array().unwrap();
     let rows = reference["rows"].as_array().unwrap();
     assert_eq!(cases.len(), rows.len());
-    assert_eq!(cases.len(), 2);
+    assert_eq!(cases.len(), 6);
 
     for (case, row) in cases.iter().zip(rows) {
         let id = case["id"].as_str().unwrap();
         assert_eq!(row["id"], id);
-        assert_eq!(case["rule"], RULE);
-        assert!(case["options"].is_null(), "{id}");
         let (_, source) = SOURCES
             .iter()
             .find(|(file, _)| case["file"] == *file)
             .unwrap();
+        assert_eq!(case["rule"], RULE);
+        let options: ConfigLintRuleOptions = if case["options"].is_null() {
+            ConfigLintRuleOptions::default()
+        } else {
+            serde_json::from_value(json!({ RULE: case["options"] })).unwrap()
+        };
         let result = Linter::with_preset(LintPreset::Incremental)
             .with_enabled_rules(Some(vec![RULE.into()]))
+            .with_config_rule_options(&options)
             .lint_sfc(source, "Probe.vue");
         let mut actual = result
             .diagnostics
@@ -79,5 +86,13 @@ fn next_tick_style_reports_the_pinned_upstream_ranges() {
         .iter()
         .map(|row| row["findings"].as_array().unwrap().len())
         .collect::<Vec<_>>();
-    assert_eq!(counts, [19, 4]);
+    assert_eq!(counts, [18, 18, 20, 4, 4, 2]);
+
+    // The upstream callback style has no fix, and Vize offers none either.
+    for row in [&rows[2], &rows[5]] {
+        for finding in row["findings"].as_array().unwrap() {
+            assert_eq!(finding["messageId"], "useCallback");
+            assert_eq!(finding["fix"], Value::Null);
+        }
+    }
 }

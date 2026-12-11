@@ -10,10 +10,34 @@
       "options": null
     },
     {
+      "id": "next-tick-style/promise",
+      "file": "Styles.vue.txt",
+      "rule": "vue/next-tick-style",
+      "options": "promise"
+    },
+    {
+      "id": "next-tick-style/callback",
+      "file": "Styles.vue.txt",
+      "rule": "vue/next-tick-style",
+      "options": "callback"
+    },
+    {
       "id": "next-tick-style/typed-default",
       "file": "Typed.vue.txt",
       "rule": "vue/next-tick-style",
       "options": null
+    },
+    {
+      "id": "next-tick-style/typed-promise",
+      "file": "Typed.vue.txt",
+      "rule": "vue/next-tick-style",
+      "options": "promise"
+    },
+    {
+      "id": "next-tick-style/typed-callback",
+      "file": "Typed.vue.txt",
+      "rule": "vue/next-tick-style",
+      "options": "callback"
     }
   ]
 }

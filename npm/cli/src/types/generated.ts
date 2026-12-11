@@ -391,6 +391,7 @@ export interface LintRuleOptions {
   "vue/max-template-depth"?: {
     maxDepth?: number;
   };
+  "vue/next-tick-style"?: "promise" | "callback";
   "vue/no-restricted-block"?: string | string[];
   "vue/no-restricted-call-after-await"?:
     | {

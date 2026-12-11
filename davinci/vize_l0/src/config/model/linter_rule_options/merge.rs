@@ -113,6 +113,9 @@ impl ConfigLintRuleOptions {
         if let Some(options) = &overlay.block_lang {
             self.block_lang = Some(options.clone());
         }
+        if let Some(style) = overlay.next_tick_style {
+            self.next_tick_style = Some(style);
+        }
         self.configured.merge_from(&overlay.configured);
         self.template_rules.merge_from(&overlay.template_rules);
         self.tailwind.merge_from(&overlay.tailwind);
