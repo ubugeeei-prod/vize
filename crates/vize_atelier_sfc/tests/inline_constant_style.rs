@@ -9,10 +9,12 @@ use oxc_ast::ast::ObjectProperty;
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::{GetSpan, SourceType};
-use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
+use vize_atelier_core::{
+    CodegenMode, CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher,
+};
 use vize_atelier_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
-    compile_sfc_for_adapter, parse_sfc,
+    TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
 
 const REDUCED: &str = include_str!("fixtures/inline-constant-style-14742.input.txt");
@@ -50,13 +52,22 @@ fn styles(code: &str) -> Vec<vize_l0::String> {
     visitor.values
 }
 
-fn compile(source: &str, inline: bool) -> vize_l0::String {
+fn compile(source: &str, inline: bool, hoist: bool) -> vize_l0::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse style witness");
     let result = compile_sfc_for_adapter(
         &descriptor,
         SfcCompileOptions {
             script: ScriptCompileOptions {
                 inline_template: inline,
+                ..Default::default()
+            },
+            template: TemplateCompileOptions {
+                compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
+                    mode: CodegenMode::Module,
+                    prefix_identifiers: true,
+                    hoist_static: hoist,
+                    ..Default::default()
+                }),
                 ..Default::default()
             },
             ..Default::default()
@@ -78,25 +89,29 @@ fn compile(source: &str, inline: bool) -> vize_l0::String {
 
 #[test]
 fn original_reduced_automa_witness_normalizes_both_styles_in_each_adapter() {
-    for inline in [false, true] {
-        let code = compile(REDUCED, inline);
-        let binding = if inline {
-            "initialSize"
-        } else {
-            "$setup.initialSize"
-        };
-        assert_eq!(
-            styles(&code),
-            [format!(
-                r#"_normalizeStyle([{binding}, {{"resize":"both","min-width":"280px","min-height":"168px"}}])"#
-            )]
-        );
-        #[cfg(feature = "legacy-dom-differential")]
-        assert_eq!(
-            code,
-            vize_atelier_dom::differential::with_legacy_lane(|| compile(REDUCED, inline)),
-            "compare complete production modules against the explicitly forced retained lane",
-        );
+    for hoist in [false, true] {
+        for inline in [false, true] {
+            let code = compile(REDUCED, inline, hoist);
+            let binding = if inline {
+                "initialSize"
+            } else {
+                "$setup.initialSize"
+            };
+            assert_eq!(
+                styles(&code),
+                [format!(
+                    r#"_normalizeStyle([{binding}, {{"resize":"both","min-width":"280px","min-height":"168px"}}])"#
+                )]
+            );
+            #[cfg(feature = "legacy-dom-differential")]
+            assert_eq!(
+                code,
+                vize_atelier_dom::differential::with_legacy_lane(|| compile(
+                    REDUCED, inline, hoist
+                )),
+                "compare complete production modules against the explicitly forced retained lane",
+            );
+        }
     }
 }
 
@@ -124,29 +139,34 @@ fn constant_style_merges_normalize_in_both_orders_and_nested_elements() {
         let source = format!(
             r#"<script setup>const initialSize = {{ width: '320px' }}</script><template>{template}</template>"#
         );
-        for inline in [false, true] {
-            let code = compile(&source, inline);
-            let binding = if inline {
-                "initialSize"
-            } else {
-                "$setup.initialSize"
-            };
-            let expected = if before {
-                format!("_normalizeStyle([{static_style}, {binding}])")
-            } else {
-                format!("_normalizeStyle([{binding}, {static_style}])")
-            };
-            assert_eq!(styles(&code), [expected]);
-            #[cfg(feature = "legacy-dom-differential")]
-            assert_eq!(
-                code,
-                vize_atelier_dom::differential::with_legacy_lane(|| compile(&source, inline))
-            );
+        for hoist in [false, true] {
+            for inline in [false, true] {
+                let code = compile(&source, inline, hoist);
+                let binding = if inline {
+                    "initialSize"
+                } else {
+                    "$setup.initialSize"
+                };
+                let expected = if before {
+                    format!("_normalizeStyle([{static_style}, {binding}])")
+                } else {
+                    format!("_normalizeStyle([{binding}, {static_style}])")
+                };
+                assert_eq!(styles(&code), [expected]);
+                #[cfg(feature = "legacy-dom-differential")]
+                assert_eq!(
+                    code,
+                    vize_atelier_dom::differential::with_legacy_lane(|| compile(
+                        &source, inline, hoist
+                    ))
+                );
+            }
         }
     }
     let code = compile(
         r#"<script setup>const initialSize = { width: '320px' }</script><template><textarea :style="initialSize"/></template>"#,
         true,
+        false,
     );
     assert_eq!(styles(&code), ["initialSize"]);
 }
