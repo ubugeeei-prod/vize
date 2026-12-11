@@ -119,19 +119,19 @@ previous behavior.
 `"callback"`. This brings the audited surface to 49 mapped rules with typed options and leaves 39
 mapped configurable rules without them.
 
-The pinned fixture `tests/_fixtures/differential/linter/next-tick-style-callback` records the ranges
+The pinned fixture `tests/_fixtures/differential/linter/next-tick-style-resolution` records the ranges
 eslint-plugin-vue 10.12.0 reports for the default, `"promise"` and `"callback"` over two Options API
 components, one JavaScript and one TypeScript, and the Patina rows must report the same ranges. That
 is the whole of what the fixture shows:
 
 - `this.$nextTick`, a `this` alias, `Vue.nextTick` and a named import;
-- calls that are awaited or followed by `.then`, with parentheses, comments, an escaped
-  `th\u0065n` and a computed `[then]` in between;
-- `.thenable`, `.catch`, `['then']`, `helper.await(...)`, `await tick?.()` and `(tick?.()).then(...)`,
-  which consume nothing;
+- calls that are awaited or followed by `.then`, with parentheses, comments and an escaped
+  `th\u0065n` in between;
+- `.thenable`, `.catch`, `helper.await(...)` and `[then]` after a call with an argument, which
+  consume nothing;
 - a parameter, a class expression name and a hoisted `var` pattern that share the import's name;
-- in TypeScript, calls after annotations that hold function types, a typed parameter that shadows
-  the import, and callees inside `as` and `!`, which eslint-plugin-vue does not report.
+- in TypeScript, calls after annotations that hold function types and a typed parameter that
+  shadows the import.
 
 The fixture holds only cases on which the two agree. The cases where they differ are pinned by the
 rule's unit tests and listed on the rule page.
@@ -146,7 +146,14 @@ Known differences. Patina reports and eslint-plugin-vue does not:
   Patina's semantic pass resolves them outside, where JavaScript evaluates them;
 - a name shared only with a type alias, an interface or a type parameter, which typescript-eslint's
   scopes treat as shadowing;
-- `import { "nextTick" as tick } from "vue"`, since eslint-plugin-vue requires an identifier.
+- `import { "nextTick" as tick } from "vue"`, since eslint-plugin-vue requires an identifier;
+- a callee inside a TypeScript wrapper, such as `(nextTick as any)(cb)` or `nextTick!(cb)`, which
+  calls the same function.
+
+Patina follows the returned Promise through parentheses, optional calls and TypeScript wrappers, and
+reads `call["then"]` as `.then` and `call[then]` as a variable, so for these the two disagree in the
+direction each style implies: `await nextTick?.()`, `(nextTick() as Promise<void>).then(done)`,
+`nextTick()["then"](done)` and `nextTick()[then](done)`.
 
 eslint-plugin-vue reports and Patina does not:
 

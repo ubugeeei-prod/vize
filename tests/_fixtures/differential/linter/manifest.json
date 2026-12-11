@@ -22869,54 +22869,6 @@
       }
     },
     {
-      "id": "linter/next-tick-style-callback",
-      "state": "active",
-      "targets": [
-        "lint"
-      ],
-      "inputs": {
-        "root": "next-tick-style-callback",
-        "files": [
-          {
-            "path": "Styles.vue.txt",
-            "role": "next-tick-style-input",
-            "sha256": "d7eed7873c0665809c6ed68c942745a8ff1b393a6de99d99386472ddd0693bcd"
-          },
-          {
-            "path": "Typed.vue.txt",
-            "role": "next-tick-style-input",
-            "sha256": "d13dad61d2d2ad63a3ca9c360ff64320910540f14ac81f7c9b4856c81357e045"
-          },
-          {
-            "path": "cases.json",
-            "role": "pinned-option-corpus",
-            "sha256": "9b6160bda84c0fc11fd55c790dee38ff705edc6ff93b9c00717ba543b80a2a0d"
-          },
-          {
-            "path": "eslint-plugin-vue.original.json",
-            "role": "independent-eslint-reference",
-            "sha256": "b29fb20281cba96e1cf5889d38d69ea05c985582423fc8284c280481826b5a2b"
-          }
-        ]
-      },
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "js",
-              "ts"
-            ],
-            "selector": "linter manifest pinned authored sources"
-          }
-        ]
-      }
-    },
-    {
       "id": "linter/next-tick-style-identifier-12336",
       "state": "active",
       "targets": [
@@ -22970,12 +22922,12 @@
           {
             "path": "cases.json",
             "role": "pinned-option-corpus",
-            "sha256": "50ab4e2e0af2ad4778326ae346333a9afd9472e0b84ea32d40ef21f4e5217366"
+            "sha256": "9b6160bda84c0fc11fd55c790dee38ff705edc6ff93b9c00717ba543b80a2a0d"
           },
           {
             "path": "eslint-plugin-vue.original.json",
             "role": "independent-eslint-reference",
-            "sha256": "528b58eda2b6040db890e4498d6e66c8f893ffe08fd2d7b2309de7971626e632"
+            "sha256": "bec2b82dd512290db0614d2114326b408b9dd64169cb88fc0a21090b58775dbc"
           }
         ]
       },

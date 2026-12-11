@@ -187,7 +187,7 @@ pub use attribute_hyphenation::{AttributeHyphenation, HyphenationStyle};
 pub use block_lang::BlockLang;
 pub use comment_directive::CommentDirective;
 pub use compatibility_sfc::{
-    EnforceStyleAttribute, NextTickCallbackStyle, NextTickStyle, NoContentOutsideBlock,
+    EnforceStyleAttribute, NextTickPreference, NextTickStyle, NoContentOutsideBlock,
     NoDefineModelDefault, NoPropsShadow, NoShadowNativeEvents, PreferSingleEventPayload,
     RequireMacroVariableName, SortKeys, StyleAttribute,
 };
@@ -318,7 +318,7 @@ fn register_if_missing(registry: &mut crate::rule::RuleRegistry, rule: Box<dyn c
 
 pub(crate) fn register_opt_in(registry: &mut crate::rule::RuleRegistry) {
     register_if_missing(registry, Box::new(EnforceStyleAttribute::default()));
-    register_if_missing(registry, Box::new(NextTickStyle));
+    register_if_missing(registry, Box::new(NextTickStyle::default()));
     register_if_missing(registry, Box::new(NoContentOutsideBlock));
     register_if_missing(registry, Box::new(NoDefineModelDefault));
     register_if_missing(registry, Box::new(NoPropsShadow));

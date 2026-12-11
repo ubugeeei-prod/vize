@@ -20,7 +20,7 @@ const BEFORE_INITIALIZER_RUNTIME: &str = include_str!(
 );
 /// The product runtime before the `vue/next-tick-style` option.
 const BEFORE_NEXT_TICK_STYLE_RUNTIME: &str = include_str!(
-    "../../../../../../../tests/_fixtures/differential/linter/next-tick-style-callback/vite-runtime.before-next-tick-style.mjs.txt"
+    "../../../../../../../tests/_fixtures/differential/linter/next-tick-style-resolution/vite-runtime.before-next-tick-style.mjs.txt"
 );
 
 fn digest(bytes: &[u8]) -> vize_l0::String {

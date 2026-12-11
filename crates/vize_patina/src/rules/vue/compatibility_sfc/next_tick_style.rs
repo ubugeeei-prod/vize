@@ -24,10 +24,21 @@ static META: RuleMeta = RuleMeta {
 };
 
 /// `vue/next-tick-style`; the upstream default is Promise style.
-pub struct NextTickStyle;
+#[derive(Default)]
+pub struct NextTickStyle {
+    /// The accepted style; Promise style unless configured.
+    pub style: NextTickPreference,
+}
 
-/// `vue/next-tick-style` with eslint-plugin-vue's `"callback"` option.
-pub struct NextTickCallbackStyle;
+/// eslint-plugin-vue's `"promise"` and `"callback"` option values.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NextTickPreference {
+    /// Await the returned Promise or chain `.then` on it, with no argument.
+    #[default]
+    Promise,
+    /// Pass exactly one argument and leave the returned Promise unused.
+    Callback,
+}
 
 impl Rule for NextTickStyle {
     fn meta(&self) -> &'static RuleMeta {
@@ -35,27 +46,11 @@ impl Rule for NextTickStyle {
     }
 
     fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
-        Style::Promise.check(ctx);
+        self.style.check(ctx);
     }
 }
 
-impl Rule for NextTickCallbackStyle {
-    fn meta(&self) -> &'static RuleMeta {
-        &META
-    }
-
-    fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
-        Style::Callback.check(ctx);
-    }
-}
-
-#[derive(Clone, Copy)]
-enum Style {
-    Promise,
-    Callback,
-}
-
-impl Style {
+impl NextTickPreference {
     /// Whether eslint-plugin-vue reports a call for this style.
     fn rejects(self, arguments: usize, promise_is_consumed: bool) -> bool {
         match self {

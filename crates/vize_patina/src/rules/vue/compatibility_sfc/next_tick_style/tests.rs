@@ -1,10 +1,14 @@
-use super::{NextTickCallbackStyle, NextTickStyle};
+use super::{NextTickPreference, NextTickStyle};
 use crate::linter::Linter;
 use crate::rule::{Rule, RuleRegistry};
 
+const CALLBACK: NextTickStyle = NextTickStyle {
+    style: NextTickPreference::Callback,
+};
+
 /// Source text of every reported range, in source order.
 fn reported(source: &str) -> Vec<&str> {
-    reported_by(Box::new(NextTickStyle), source)
+    reported_by(Box::new(NextTickStyle::default()), source)
 }
 
 fn reported_by(rule: Box<dyn Rule>, source: &str) -> Vec<&str> {
@@ -23,7 +27,7 @@ fn reported_by(rule: Box<dyn Rule>, source: &str) -> Vec<&str> {
 /// One-based line of every reported range, in source order.
 fn reported_lines(source: &str) -> Vec<usize> {
     let mut registry = RuleRegistry::new();
-    registry.register(Box::new(NextTickStyle));
+    registry.register(Box::new(NextTickStyle::default()));
     let mut starts = Linter::with_registry(registry)
         .lint_sfc(source, "Component.vue")
         .diagnostics
@@ -229,7 +233,7 @@ export default {
 }
 </script><template />";
     assert_eq!(
-        reported_by(Box::new(NextTickCallbackStyle), source),
+        reported_by(Box::new(CALLBACK), source),
         ["$nextTick", "$nextTick", "nextTick", "tick"]
     );
 }
@@ -250,7 +254,7 @@ export default {
 }
 </script><template />";
     assert_eq!(
-        reported_by(Box::new(NextTickCallbackStyle), source),
+        reported_by(Box::new(CALLBACK), source),
         ["$nextTick", "$nextTick", "$nextTick", "$nextTick"]
     );
 }
@@ -267,11 +271,11 @@ export default {
 </script><template />";
     for (rule, message) in [
         (
-            Box::new(NextTickStyle) as Box<dyn Rule>,
+            Box::new(NextTickStyle::default()) as Box<dyn Rule>,
             "Use the Promise returned by `nextTick`",
         ),
         (
-            Box::new(NextTickCallbackStyle),
+            Box::new(CALLBACK),
             "Pass a callback function to `nextTick`",
         ),
     ] {
