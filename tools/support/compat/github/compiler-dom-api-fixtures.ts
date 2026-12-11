@@ -4,7 +4,7 @@ import { newCompilerDomStaticStyleCases } from "./compiler-dom-static-style-fixt
 type ReadFile = (side: "base" | "head", path: string) => Buffer | null;
 type Manifest = { compilerDomStackCases?: unknown; compilerDomStaticStyleCases?: unknown };
 export function newCompilerDomApiCases(
-  previous: Manifest | undefined,
+  previous: Manifest | null | undefined,
   current: Manifest,
   read: ReadFile,
 ) {

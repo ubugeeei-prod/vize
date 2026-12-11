@@ -13,7 +13,7 @@ const hoistStaticRows = [
   ["crates/vize_atelier_core/src/steps/hoist_static.rs", "test", 1],
   ["crates/vize_atelier_core/src/steps/hoist_static/props.rs", "source", 3],
   ["crates/vize_atelier_core/src/steps/hoist_static/static_type.rs", "source", 1],
-  ["crates/vize_atelier_core/src/steps/hoist_static/tests.rs", "test", 3],
+  ["crates/vize_atelier_core/src/steps/hoist_static/tests.rs", "test", 5],
 ] satisfies readonly StageAliasRow[];
 
 function compiler() {

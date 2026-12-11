@@ -16,7 +16,7 @@ const base = new Map<string, Buffer>([
   [approved.sources[3].path, fs.readFileSync(fixture + "before/static-type.rs")],
   [approved.witness.path, fs.readFileSync(fixture + "before/witness.rs")],
 ]);
-const head = new Map([
+const head = new Map<string, Buffer>([
   ...approved.sources.map(({ path }) => [path, fs.readFileSync(path)] as const),
   ...[approved.input, approved.reference, approved.witness].map(
     ({ path }) => [path, fs.readFileSync(path)] as const,
