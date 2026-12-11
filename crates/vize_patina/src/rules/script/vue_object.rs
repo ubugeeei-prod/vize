@@ -267,7 +267,7 @@ fn line_of(source: &str, offset: u32) -> usize {
 
 pub(crate) struct ObjectSpans(Vec<Span>);
 
-impl<'a> ObjectSpans {
+impl ObjectSpans {
     fn on_object_expression(&mut self, it: &ObjectExpression<'_>) {
         self.0.push(it.span);
     }

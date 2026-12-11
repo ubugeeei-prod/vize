@@ -93,6 +93,10 @@ pub(crate) struct KindSet([u64; KIND_WORDS]);
 const KIND_WORDS: usize = KINDS.div_ceil(u64::BITS as usize);
 
 impl KindSet {
+    #[expect(
+        clippy::indexing_slicing,
+        reason = "const evaluation: every AstType is below KINDS, so its word index is below KIND_WORDS"
+    )]
     const fn of(kinds: &[AstType]) -> Self {
         let mut words = [0u64; KIND_WORDS];
         let mut index = 0;
