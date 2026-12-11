@@ -68,7 +68,7 @@ use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContex
 use super::props_source::{PropDescriptor, collect_runtime_props};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
-mod macros;
+pub(crate) mod macros;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/require-valid-default-prop",

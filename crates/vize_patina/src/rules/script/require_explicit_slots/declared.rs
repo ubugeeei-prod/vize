@@ -1,13 +1,11 @@
 //! What a single script block declares about its slots.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     CallExpression, Declaration, Expression, Program, PropertyKey, Statement, TSAsExpression,
     TSLiteral, TSSignature, TSType, TSTypeName,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_ts_as_expression},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::GetSpan;
 use vize_croquis::types::ResolvedTypeWorld;
 use vize_l0::{CompactString, FxHashSet};
@@ -49,21 +47,26 @@ pub(super) fn collect<'a>(
 ) -> ScriptSlots {
     let mut programs = vec![program];
     programs.extend(sibling);
-    let mut visitor = SlotsVisitor {
+    let visitor = SlotsVisitor {
         declared: DeclaredSlots::Absent,
         programs,
         source,
         world,
         duplicates: Vec::new(),
     };
-    visitor.visit_program(program);
-    ScriptSlots {
-        declared: visitor.declared,
-        duplicates: visitor.duplicates,
+    match ScriptPass::walk(visitor, Root::Program(program)) {
+        Some((visitor, _)) => ScriptSlots {
+            declared: visitor.declared,
+            duplicates: visitor.duplicates,
+        },
+        None => ScriptSlots {
+            declared: DeclaredSlots::Absent,
+            duplicates: Vec::new(),
+        },
     }
 }
 
-struct SlotsVisitor<'a> {
+pub(crate) struct SlotsVisitor<'a> {
     declared: DeclaredSlots,
     programs: Vec<&'a Program<'a>>,
     source: &'a str,
@@ -71,8 +74,8 @@ struct SlotsVisitor<'a> {
     duplicates: Vec<DuplicateSlot>,
 }
 
-impl<'a> Visit<'a> for SlotsVisitor<'a> {
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+impl<'a> SlotsVisitor<'a> {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Expression::Identifier(callee) = &it.callee
             && callee.name == "defineSlots"
         {
@@ -85,16 +88,32 @@ impl<'a> Visit<'a> for SlotsVisitor<'a> {
             );
             self.merge(declared);
         }
-        walk_call_expression(self, it);
     }
 
-    fn visit_ts_as_expression(&mut self, it: &TSAsExpression<'a>) {
+    fn on_ts_as_expression(&mut self, it: &TSAsExpression<'a>) {
         if let Some(declared) =
             slots_type_declaration(&it.type_annotation, &self.programs, &mut self.duplicates)
         {
             self.merge(declared);
         }
-        walk_ts_as_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for SlotsVisitor<'a> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::TSAsExpression];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::TSAsExpression(it) => self.on_ts_as_expression(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

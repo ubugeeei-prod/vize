@@ -55,18 +55,13 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, Function,
     ObjectExpression, ObjectProperty, ObjectPropertyKind, Program, PropertyKey, PropertyKind,
     Statement, UnaryExpression,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{
-        walk_assignment_expression, walk_call_expression, walk_unary_expression,
-        walk_update_expression,
-    },
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use oxc_syntax::operator::UnaryOperator;
 use vize_l0::{CompactString, FxHashMap};
@@ -213,7 +208,7 @@ pub(super) enum GetterBody<'a> {
 }
 
 fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintResult) {
-    let mut visitor = SideEffectVisitor {
+    let visitor = SideEffectVisitor {
         offset,
         result,
         scoping: None,
@@ -222,13 +217,11 @@ fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintRe
     match getter {
         GetterBody::Function(function) => {
             if let Some(body) = function.body.as_ref() {
-                visitor.visit_function_body(body);
+                ScriptPass::visit(visitor, Root::FunctionBody(body));
             }
         }
         GetterBody::Arrow(arrow) => {
-            for statement in &arrow.body.statements {
-                visitor.visit_statement(statement);
-            }
+            ScriptPass::visit(visitor, Root::Statements(&arrow.body.statements));
         }
     }
 }
@@ -239,20 +232,17 @@ fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintRe
 /// nested function rebinds `this`, and even an arrow callback inside the getter
 /// is the caller's responsibility to schedule, so flagging it here would
 /// produce false positives matching eslint-plugin-vue's behavior.
-struct SideEffectVisitor<'rule> {
+pub(crate) struct SideEffectVisitor<'rule> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
     scoping: Option<&'rule oxc_semantic::Scoping>,
     getter_span: Span,
 }
 
-impl<'a> Visit<'a> for SideEffectVisitor<'_> {
+impl<'a> SideEffectVisitor<'_> {
     // Do not descend into nested functions: they get their own `this`.
-    fn visit_function(&mut self, _it: &Function<'a>, _flags: oxc_syntax::scope::ScopeFlags) {}
-    fn visit_arrow_function_expression(&mut self, _it: &oxc_ast::ast::ArrowFunctionExpression<'a>) {
-    }
 
-    fn visit_assignment_expression(&mut self, it: &oxc_ast::ast::AssignmentExpression<'a>) {
+    fn on_assignment_expression(&mut self, it: &oxc_ast::ast::AssignmentExpression<'a>) {
         if assignment_target_is_this_member(&it.left)
             || composition::assignment_is_external(&it.left, self.scoping, self.getter_span)
         {
@@ -265,10 +255,9 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
                 },
             );
         }
-        walk_assignment_expression(self, it);
     }
 
-    fn visit_update_expression(&mut self, it: &oxc_ast::ast::UpdateExpression<'a>) {
+    fn on_update_expression(&mut self, it: &oxc_ast::ast::UpdateExpression<'a>) {
         if simple_target_is_this_member(&it.argument)
             || composition::simple_target_is_external(&it.argument, self.scoping, self.getter_span)
         {
@@ -281,10 +270,9 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
                 },
             );
         }
-        walk_update_expression(self, it);
     }
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Expression::StaticMemberExpression(member) = &it.callee
             && member.property.name == "$set"
             && matches!(
@@ -322,10 +310,9 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
         {
             self.report(it.span, "an Object.assign call on external state");
         }
-        walk_call_expression(self, it);
     }
 
-    fn visit_unary_expression(&mut self, it: &UnaryExpression<'a>) {
+    fn on_unary_expression(&mut self, it: &UnaryExpression<'a>) {
         if it.operator == UnaryOperator::Delete
             && it.argument.as_member_expression().is_some()
             && (expression_root_is_this(&it.argument)
@@ -333,7 +320,35 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
         {
             self.report(it.span, "a deletion from external state");
         }
-        walk_unary_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for SideEffectVisitor<'_> {
+    const ENTER: &'static [AstType] = &[
+        AstType::AssignmentExpression,
+        AstType::UpdateExpression,
+        AstType::CallExpression,
+        AstType::UnaryExpression,
+        AstType::Function,
+        AstType::ArrowFunctionExpression,
+    ];
+    const RUNTIME_ONLY: bool = false;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::AssignmentExpression(it) => self.on_assignment_expression(it),
+            AstKind::UpdateExpression(it) => self.on_update_expression(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::UnaryExpression(it) => self.on_unary_expression(it),
+            AstKind::Function(_) => return Walk::Skip,
+            AstKind::ArrowFunctionExpression(_) => return Walk::Skip,
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

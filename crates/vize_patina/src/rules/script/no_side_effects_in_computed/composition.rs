@@ -2,6 +2,7 @@
 
 use super::{GetterBody, ScriptLintResult, SideEffectVisitor, accessor_object_getter};
 use crate::linter::sfc_scripts::BlockSemantic;
+use crate::script_pass::{Root, ScriptPass};
 use oxc_ast::ast::{
     AssignmentTarget, BindingPattern, CallExpression, Expression, IdentifierReference,
     ImportDeclaration, ImportDeclarationSpecifier, Program, SimpleAssignmentTarget, Statement,
@@ -151,15 +152,15 @@ impl<'a> Visit<'a> for ComputedVisitor<'_> {
                 },
                 GetterBody::Arrow(arrow) => (arrow.span, &arrow.body.statements),
             };
-            let mut visitor = SideEffectVisitor {
-                offset: self.offset,
-                result: self.result,
-                scoping: Some(self.scoping),
-                getter_span: span,
-            };
-            for statement in statements {
-                visitor.visit_statement(statement);
-            }
+            ScriptPass::visit(
+                SideEffectVisitor {
+                    offset: self.offset,
+                    result: self.result,
+                    scoping: Some(self.scoping),
+                    getter_span: span,
+                },
+                Root::Statements(statements),
+            );
         }
         walk_call_expression(self, call);
     }

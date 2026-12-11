@@ -50,13 +50,10 @@
 //! ```
 
 use crate::diagnostic::{LintDiagnostic, Severity};
-use oxc_ast::ast::{
-    ArrowFunctionExpression, CallExpression, Expression, Function, Program, Statement,
-    VariableDeclarationKind,
-};
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use oxc_ast::ast::{CallExpression, Expression, Program, Statement, VariableDeclarationKind};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
-use oxc_syntax::scope::ScopeFlags;
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 
@@ -107,23 +104,23 @@ impl ScriptRule for NoTopLevelRefInScript {
 
             for declarator in &declaration.declarations {
                 if let Some(init) = &declarator.init {
-                    let mut visitor = TopLevelRefVisitor { offset, result };
-                    visitor.visit_expression(init);
+                    ScriptPass::visit(
+                        TopLevelRefVisitor { offset, result },
+                        Root::Expression(init),
+                    );
                 }
             }
         }
     }
 }
 
-struct TopLevelRefVisitor<'result> {
+pub(crate) struct TopLevelRefVisitor<'result> {
     offset: usize,
     result: &'result mut ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for TopLevelRefVisitor<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+impl<'a> TopLevelRefVisitor<'_> {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some(span) = reactive_callee_span(it) {
             let start = self.offset as u32 + span.start;
             let end = self.offset as u32 + span.end;
@@ -140,13 +137,30 @@ impl<'a> Visit<'a> for TopLevelRefVisitor<'_> {
                 ),
             );
         }
-
-        walk_call_expression(self, it);
     }
+}
 
-    fn visit_arrow_function_expression(&mut self, _it: &ArrowFunctionExpression<'a>) {}
+impl<'a> NodeRule<'a> for TopLevelRefVisitor<'_> {
+    const ENTER: &'static [AstType] = &[
+        AstType::CallExpression,
+        AstType::ArrowFunctionExpression,
+        AstType::Function,
+    ];
+    const RUNTIME_ONLY: bool = true;
 
-    fn visit_function(&mut self, _it: &Function<'a>, _flags: ScopeFlags) {}
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::ArrowFunctionExpression(_) => return Walk::Skip,
+            AstKind::Function(_) => return Walk::Skip,
+            _ => {}
+        }
+        Walk::Children
+    }
 }
 
 fn reactive_callee_span(call: &CallExpression<'_>) -> Option<Span> {

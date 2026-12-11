@@ -50,8 +50,9 @@ use oxc_ast::ast::{
     Argument, CallExpression, Expression, ObjectExpression, ObjectPropertyKind, Program,
     PropertyKey,
 };
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
+use oxc_ast::{AstKind, AstType};
 use vize_l0::CompactString;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
@@ -99,27 +100,42 @@ impl ScriptRule for RequirePropTypes {
             }
         });
         if !compiler_macro_is_shadowed(program, "defineModel") {
-            let mut visitor = DefineModelVisitor { offset, result };
-            visitor.visit_program(program);
+            ScriptPass::visit(
+                DefineModelVisitor { offset, result },
+                Root::Program(program),
+            );
         }
     }
 }
 
-struct DefineModelVisitor<'out> {
+pub(crate) struct DefineModelVisitor<'out> {
     offset: usize,
     result: &'out mut ScriptLintResult,
 }
 
-impl<'a> Visit<'a> for DefineModelVisitor<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> DefineModelVisitor<'_> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if matches!(&call.callee, Expression::Identifier(identifier) if identifier.name == "defineModel")
             && call.type_arguments.is_none()
         {
             check_define_model(call, self.offset, self.result);
         }
-        walk_call_expression(self, call);
+    }
+}
+
+impl<'a> NodeRule<'a> for DefineModelVisitor<'_> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
     }
 }
 

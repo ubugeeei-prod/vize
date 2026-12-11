@@ -2,11 +2,12 @@
 //! Vue's `ref` / `shallowRef`, which refs the script writes, and the authored
 //! type argument the suggested `useTemplateRef` keeps.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     AssignmentExpression, AssignmentTarget, CallExpression, Expression, ImportDeclarationSpecifier,
     Program, SimpleAssignmentTarget, Statement, StaticMemberExpression, TSType, UpdateExpression,
 };
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::{AstKind, AstType};
 use oxc_semantic::Scoping;
 use oxc_span::{GetSpan, Span};
 use vize_l0::{CompactString, FxHashMap, FxHashSet};
@@ -185,7 +186,7 @@ pub(super) fn template_ref_type_argument(
 /// `input` element in a helper) writes its own `.value`. [`WrittenBindings`]
 /// decides which declaration a write of a collected name reaches.
 #[derive(Default)]
-pub(super) struct ValueWrites {
+pub(crate) struct ValueWrites {
     pub(super) names: FxHashSet<CompactString>,
 }
 
@@ -197,21 +198,35 @@ impl ValueWrites {
     }
 }
 
-impl<'a> Visit<'a> for ValueWrites {
-    skip_type_syntax!('a);
-
-    fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
+impl<'a> ValueWrites {
+    fn on_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         if let AssignmentTarget::StaticMemberExpression(member) = &it.left {
             self.record(member);
         }
-        walk::walk_assignment_expression(self, it);
     }
 
-    fn visit_update_expression(&mut self, it: &UpdateExpression<'a>) {
+    fn on_update_expression(&mut self, it: &UpdateExpression<'a>) {
         if let SimpleAssignmentTarget::StaticMemberExpression(member) = &it.argument {
             self.record(member);
         }
-        walk::walk_update_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for ValueWrites {
+    const ENTER: &'static [AstType] = &[AstType::AssignmentExpression, AstType::UpdateExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::AssignmentExpression(it) => self.on_assignment_expression(it),
+            AstKind::UpdateExpression(it) => self.on_update_expression(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
@@ -227,7 +242,7 @@ fn value_write_object<'m, 'a>(
 /// The declarations whose own binding a `.value` write reaches, by the span
 /// of the binding identifier. A write whose reference did not resolve keeps
 /// its name-only answer: every declaration with that name counts as written.
-pub(super) struct WrittenBindings<'s> {
+pub(crate) struct WrittenBindings<'s> {
     scoping: &'s Scoping,
     names: &'s FxHashSet<CompactString>,
     bindings: FxHashSet<Span>,
@@ -236,18 +251,25 @@ pub(super) struct WrittenBindings<'s> {
 
 impl<'s> WrittenBindings<'s> {
     pub(super) fn collect(
-        program: &Program<'_>,
+        program: &Program<'s>,
         scoping: &'s Scoping,
         names: &'s FxHashSet<CompactString>,
     ) -> Self {
-        let mut written = Self {
+        let written = Self {
             scoping,
             names,
             bindings: FxHashSet::default(),
             unresolved: FxHashSet::default(),
         };
-        written.visit_program(program);
-        written
+        match ScriptPass::walk(written, Root::Program(program)) {
+            Some((written, _)) => written,
+            None => Self {
+                scoping,
+                names,
+                bindings: FxHashSet::default(),
+                unresolved: FxHashSet::default(),
+            },
+        }
     }
 
     /// Whether the script writes `.value` of the binding declared at `span`.
@@ -280,20 +302,34 @@ impl<'s> WrittenBindings<'s> {
     }
 }
 
-impl<'a> Visit<'a> for WrittenBindings<'_> {
-    skip_type_syntax!('a);
-
-    fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
+impl<'a> WrittenBindings<'_> {
+    fn on_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         if let AssignmentTarget::StaticMemberExpression(member) = &it.left {
             self.record(member);
         }
-        walk::walk_assignment_expression(self, it);
     }
 
-    fn visit_update_expression(&mut self, it: &UpdateExpression<'a>) {
+    fn on_update_expression(&mut self, it: &UpdateExpression<'a>) {
         if let SimpleAssignmentTarget::StaticMemberExpression(member) = &it.argument {
             self.record(member);
         }
-        walk::walk_update_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for WrittenBindings<'_> {
+    const ENTER: &'static [AstType] = &[AstType::AssignmentExpression, AstType::UpdateExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::AssignmentExpression(it) => self.on_assignment_expression(it),
+            AstKind::UpdateExpression(it) => self.on_update_expression(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }

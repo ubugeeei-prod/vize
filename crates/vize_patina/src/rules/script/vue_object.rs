@@ -14,17 +14,14 @@
 //! `as` casts around the object are skipped, as upstream does; other wrappers
 //! are not.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::{
-    AstKind,
+    AstKind, AstType,
     ast::{
         Argument, BindingPattern, CallExpression, ExportDefaultDeclaration,
         ExportDefaultDeclarationKind, Expression, IdentifierReference, NewExpression,
         ObjectExpression, Program,
     },
-};
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_export_default_declaration, walk_new_expression},
 };
 use oxc_semantic::Semantic;
 use oxc_span::Span;
@@ -53,13 +50,14 @@ impl VueObjects {
         semantic: &Semantic<'a>,
         export_default: bool,
     ) -> Self {
-        let mut collector = Collector {
+        let collector = Collector {
             semantic,
             export_default,
             kinds: FxHashMap::default(),
         };
-        collector.visit_program(program);
-        let mut kinds = collector.kinds;
+        let mut kinds = ScriptPass::walk(collector, Root::Program(program))
+            .map(|(collector, _)| collector.kinds)
+            .unwrap_or_default();
         mark_objects(program, source, &mut kinds);
         Self { kinds }
     }
@@ -73,16 +71,14 @@ impl VueObjects {
     }
 }
 
-struct Collector<'s, 'a> {
+pub(crate) struct Collector<'s, 'a> {
     semantic: &'s Semantic<'a>,
     export_default: bool,
     kinds: FxHashMap<Span, VueObjectKind>,
 }
 
-impl<'a> Visit<'a> for Collector<'_, 'a> {
-    skip_type_syntax!('a);
-
-    fn visit_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
+impl<'a> Collector<'_, 'a> {
+    fn on_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
         if self.export_default {
             let object = match &it.declaration {
                 ExportDefaultDeclarationKind::ObjectExpression(object) => Some(&**object),
@@ -98,10 +94,9 @@ impl<'a> Visit<'a> for Collector<'_, 'a> {
                 self.kinds.insert(object.span, VueObjectKind::Export);
             }
         }
-        walk_export_default_declaration(self, it);
     }
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         if let Some(object) = it.arguments.last().and_then(object_argument)
             && self.definition_callee(&it.callee)
         {
@@ -109,10 +104,9 @@ impl<'a> Visit<'a> for Collector<'_, 'a> {
                 .entry(object.span)
                 .or_insert(VueObjectKind::Definition);
         }
-        walk_call_expression(self, it);
     }
 
-    fn visit_new_expression(&mut self, it: &NewExpression<'a>) {
+    fn on_new_expression(&mut self, it: &NewExpression<'a>) {
         if matches!(it.callee.without_parentheses(), Expression::Identifier(id) if id.name == "Vue")
             && let Some(object) = it.arguments.first().and_then(object_argument)
         {
@@ -120,7 +114,29 @@ impl<'a> Visit<'a> for Collector<'_, 'a> {
                 .entry(object.span)
                 .or_insert(VueObjectKind::Instance);
         }
-        walk_new_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for Collector<'_, 'a> {
+    const ENTER: &'static [AstType] = &[
+        AstType::ExportDefaultDeclaration,
+        AstType::CallExpression,
+        AstType::NewExpression,
+    ];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::ExportDefaultDeclaration(it) => self.on_export_default_declaration(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::NewExpression(it) => self.on_new_expression(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
@@ -231,9 +247,10 @@ fn mark_objects(program: &Program<'_>, source: &str, kinds: &mut FxHashMap<Span,
     if marked_lines.is_empty() {
         return;
     }
-    let mut objects = ObjectSpans(Vec::new());
-    objects.visit_program(program);
-    for span in objects.0 {
+    let spans = ScriptPass::walk(ObjectSpans(Vec::new()), Root::Program(program))
+        .map(|(objects, _)| objects.0)
+        .unwrap_or_default();
+    for span in spans {
         let line = line_of(source, span.start);
         if line > 0 && marked_lines.contains(&(line - 1)) {
             kinds.entry(span).or_insert(VueObjectKind::Mark);
@@ -248,13 +265,26 @@ fn line_of(source: &str, offset: u32) -> usize {
     })
 }
 
-struct ObjectSpans(Vec<Span>);
+pub(crate) struct ObjectSpans(Vec<Span>);
 
-impl<'a> Visit<'a> for ObjectSpans {
-    skip_type_syntax!('a);
-
-    fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
+impl<'a> ObjectSpans {
+    fn on_object_expression(&mut self, it: &ObjectExpression<'a>) {
         self.0.push(it.span);
-        oxc_ast_visit::walk::walk_object_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for ObjectSpans {
+    const ENTER: &'static [AstType] = &[AstType::ObjectExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::ObjectExpression(it) = kind {
+            self.on_object_expression(it);
+        }
+        Walk::Children
     }
 }

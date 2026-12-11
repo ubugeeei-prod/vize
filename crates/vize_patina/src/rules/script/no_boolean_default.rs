@@ -44,11 +44,12 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression,
     ObjectExpression, ObjectProperty, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::GetSpan;
 use vize_l0::{FxHashMap, FxHashSet};
 
@@ -97,12 +98,14 @@ impl ScriptRule for NoBooleanDefault {
             check_component_options(options, offset, result);
             seen.insert(options.span().start);
         }
-        let mut visitor = DefineComponentVisitor {
-            offset,
-            result,
-            seen: &mut seen,
-        };
-        visitor.visit_program(program);
+        ScriptPass::visit(
+            DefineComponentVisitor {
+                offset,
+                result,
+                seen: &mut seen,
+            },
+            Root::Program(program),
+        );
         let sibling = sfc.sibling_program.zip(sfc.sibling_offset);
         for declaration in collect_setup_props_with_types(
             program,
@@ -136,16 +139,14 @@ fn check_component_options(
     }
 }
 
-struct DefineComponentVisitor<'rule, 'seen> {
+pub(crate) struct DefineComponentVisitor<'rule, 'seen> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
     seen: &'seen mut FxHashSet<u32>,
 }
 
-impl<'a> Visit<'a> for DefineComponentVisitor<'_, '_> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> DefineComponentVisitor<'_, '_> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if let Expression::Identifier(callee) = &call.callee
             && matches!(callee.name.as_str(), "defineComponent" | "_defineComponent")
             && let Some(Argument::ObjectExpression(options)) = call.arguments.first()
@@ -153,7 +154,22 @@ impl<'a> Visit<'a> for DefineComponentVisitor<'_, '_> {
         {
             check_component_options(options, self.offset, self.result);
         }
-        walk_call_expression(self, call);
+    }
+}
+
+impl<'a> NodeRule<'a> for DefineComponentVisitor<'_, '_> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
     }
 }
 

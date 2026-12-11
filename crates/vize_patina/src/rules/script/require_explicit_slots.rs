@@ -41,7 +41,7 @@
 //! const slots = useSlots()
 //! ```
 
-mod declared;
+pub(crate) mod declared;
 mod template;
 #[cfg(test)]
 mod tests;
