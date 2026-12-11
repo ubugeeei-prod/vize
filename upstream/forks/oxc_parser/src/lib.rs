@@ -777,7 +777,8 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             is_flow_language = true;
             errors.push(error.into_diagnostic());
         }
-        let (module_record, mut module_record_errors) = self.module_record_builder.build();
+        let mut module_record_errors = self.module_record_builder.finish();
+        let module_record = self.module_record_builder.module_record;
         if errors.len() != 1 {
             errors
                 .reserve(self.lexer.errors.len() + self.errors.len() + module_record_errors.len());
