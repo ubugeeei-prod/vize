@@ -1,3 +1,4 @@
+import { recordedDiagnosticSuccessors } from "../differential/typechecker-diagnostic-successors.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -187,11 +188,11 @@ function controlled(t: { after: (callback: () => void) => void }) {
           id: fixture.case,
           projectRoot: "/controlled/project",
           inputs: fixture.inputs.map((input) => ({ file: input.file, sha256: input.sha256 })),
-          diagnostics: structuredClone(fixture.diagnostics),
+          diagnostics: recordedDiagnosticSuccessors(fixture).diagnostics,
           publicResult: {
             exitCode: 0,
             success: true,
-            diagnostics: fixture.diagnostics.map((diagnostic) => ({
+            diagnostics: recordedDiagnosticSuccessors(fixture).diagnostics.map((diagnostic) => ({
               ...diagnostic,
               file: `/controlled/project/${diagnostic.file}`,
               line: diagnostic.line - 1,

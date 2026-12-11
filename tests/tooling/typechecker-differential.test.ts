@@ -1,3 +1,4 @@
+import { recordedDiagnosticSuccessors } from "../differential/typechecker-diagnostic-successors.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -47,11 +48,11 @@ function capture(pack: keyof typeof TYPECHECKER_TESTS): Capture {
       id: fixture.case,
       projectRoot: "/synthetic/project",
       inputs: fixture.inputs.map((input) => ({ file: input.file, sha256: input.sha256 })),
-      diagnostics: structuredClone(fixture.diagnostics),
+      diagnostics: recordedDiagnosticSuccessors(fixture).diagnostics,
       publicResult: {
         exitCode: 0,
         success: true,
-        diagnostics: fixture.diagnostics.map((diagnostic) => ({
+        diagnostics: recordedDiagnosticSuccessors(fixture).diagnostics.map((diagnostic) => ({
           ...diagnostic,
           file: `/synthetic/project/${diagnostic.file}`,
           line: diagnostic.line - 1,

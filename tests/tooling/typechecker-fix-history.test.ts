@@ -1,3 +1,4 @@
+import { recordedDiagnosticSuccessors } from "../differential/typechecker-diagnostic-successors.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -164,11 +165,11 @@ test("a full capture join retains authority and rejects stale or altered complet
           id: row.case,
           projectRoot: "/synthetic/project",
           inputs: row.inputs.map(({ file, sha256 }) => ({ file, sha256 })),
-          diagnostics: structuredClone(row.diagnostics),
+          diagnostics: recordedDiagnosticSuccessors(row).diagnostics,
           publicResult: {
             exitCode: row.diagnostics.length ? 1 : 0,
             success: row.diagnostics.length === 0,
-            diagnostics: row.diagnostics.map((diagnostic) => ({
+            diagnostics: recordedDiagnosticSuccessors(row).diagnostics.map((diagnostic) => ({
               ...diagnostic,
               file: `/synthetic/project/${diagnostic.file}`,
               line: diagnostic.line - 1,

@@ -1,3 +1,4 @@
+import { recordedDiagnosticSuccessors } from "../differential/typechecker-diagnostic-successors.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -192,11 +193,11 @@ test("whole actual capture validation and report retain the selected authority",
         id: fixture.case,
         projectRoot: "/synthetic/project",
         inputs: fixture.inputs.map((input) => ({ file: input.file, sha256: input.sha256 })),
-        diagnostics: structuredClone(fixture.diagnostics),
+        diagnostics: recordedDiagnosticSuccessors(fixture).diagnostics,
         publicResult: {
           exitCode: fixture.diagnostics.length ? 1 : 0,
           success: fixture.diagnostics.length === 0,
-          diagnostics: fixture.diagnostics.map((d) => ({
+          diagnostics: recordedDiagnosticSuccessors(fixture).diagnostics.map((d) => ({
             ...d,
             file: `/synthetic/project/${d.file}`,
             line: d.line - 1,
