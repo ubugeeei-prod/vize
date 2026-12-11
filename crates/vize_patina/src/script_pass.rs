@@ -62,12 +62,15 @@ pub(crate) trait NodeRule<'a> {
     const LEAVE: &'static [AstType] = &[];
     /// The TypeScript type syntax the rule reads.
     const TYPES: TypeSyntax;
+    /// The rule reads the chain of nodes enclosing the one it enters.
+    const ANCESTORS: bool = false;
     /// The kind lists as compile-time bit sets.
     #[doc(hidden)]
     const INTEREST: Interest = Interest {
         enter: KindSet::of(Self::ENTER),
         leave: KindSet::of(Self::LEAVE),
         types: Self::TYPES,
+        ancestors: Self::ANCESTORS,
     };
 
     fn enter(&mut self, kind: AstKind<'a>, result: &mut ScriptLintResult) -> Walk {
@@ -77,6 +80,18 @@ pub(crate) trait NodeRule<'a> {
 
     fn leave(&mut self, kind: AstKind<'a>, result: &mut ScriptLintResult) {
         let _ = (kind, result);
+    }
+
+    /// [`NodeRule::enter`] with the enclosing nodes, outermost first, for
+    /// rules declaring [`NodeRule::ANCESTORS`].
+    fn enter_in(
+        &mut self,
+        kind: AstKind<'a>,
+        ancestors: &[AstKind<'a>],
+        result: &mut ScriptLintResult,
+    ) -> Walk {
+        let _ = ancestors;
+        self.enter(kind, result)
     }
 
     /// Runs after the traversal, where a visitor's caller reported what the
@@ -136,6 +151,7 @@ pub(crate) struct Interest {
     enter: KindSet,
     leave: KindSet,
     types: TypeSyntax,
+    ancestors: bool,
 }
 
 /// Borrow a rule's own state back out of its [`PassRule`].
@@ -198,9 +214,14 @@ macro_rules! pass_rules {
             }
 
             #[inline]
-            fn enter<'n>(&mut self, kind: AstKind<'n>, result: &mut ScriptLintResult) -> Walk {
+            fn enter<'n>(
+                &mut self,
+                kind: AstKind<'n>,
+                ancestors: &[AstKind<'n>],
+                result: &mut ScriptLintResult,
+            ) -> Walk {
                 match &mut self.0 {
-                    $(PassRuleState::$variant(state) => NodeRule::enter(state, kind, result),)+
+                    $(PassRuleState::$variant(state) => NodeRule::enter_in(state, kind, ancestors, result),)+
                     PassRuleState::Lifetime(never, _) => match *never {},
                 }
             }
@@ -224,6 +245,7 @@ macro_rules! pass_rules {
 }
 
 pass_rules! {
+    RequireFunctionReturnType(crate::rules::script::require_function_return_type::ReturnTypeVisitor<'a>),
     ComponentObjects(crate::rules::vue::configured::component_scan::ComponentObjects<'a>),
     ComponentDefinitionsScanner(crate::rules::vue::component_definitions::Scanner<'a>),
     VueDependencySpecifiers(crate::linter::corsa_session::vue_dependencies::specifiers::Specifiers),
@@ -400,7 +422,7 @@ pub(crate) enum Root<'r, 'a> {
 }
 
 impl<'n> Root<'_, 'n> {
-    fn walk(self, walker: &mut Walker<'_, '_>) {
+    fn walk(self, walker: &mut Walker<'_, '_, 'n>) {
         match self {
             Root::Program(program) => walker.visit_program(program),
             Root::Expression(expression) => walker.visit_expression(expression),
@@ -438,7 +460,7 @@ struct Table {
     marks: [Option<Mark>; MAX_RULES],
 }
 
-struct Walker<'p, 'a> {
+struct Walker<'p, 'a, 'n> {
     rules: &'p mut [PassRule<'a>],
     results: &'p mut [ScriptLintResult],
     dispatch: Dispatch,
@@ -455,9 +477,11 @@ struct Walker<'p, 'a> {
     /// Depth inside `TSType` subtrees, and inside any type syntax.
     ts_type_depth: u32,
     type_syntax_depth: u32,
+    /// Enclosing nodes, kept only while a rule reads them.
+    ancestors: Option<Vec<AstKind<'n>>>,
 }
 
-impl<'p, 'a> Walker<'p, 'a> {
+impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
     fn new(rules: &'p mut [PassRule<'a>], results: &'p mut [ScriptLintResult]) -> Self {
         let mut skip_types = 0;
         let mut runtime_only = 0;
@@ -469,12 +493,14 @@ impl<'p, 'a> Walker<'p, 'a> {
             })
         });
         let mut single = None;
+        let mut track_ancestors = false;
         let mut enter_any = KindSet::of(&[]);
         let mut leave_any = KindSet::of(&[]);
         for (index, rule) in rules.iter().enumerate() {
             let bit = 1u64 << index;
             let interest = rule.interest();
             enter_any = enter_any.union(interest.enter);
+            track_ancestors |= interest.ancestors;
             leave_any = leave_any.union(interest.leave);
             match interest.types {
                 TypeSyntax::All => {}
@@ -511,6 +537,7 @@ impl<'p, 'a> Walker<'p, 'a> {
                     enter: KindSet::of(&[]),
                     leave: KindSet::of(&[]),
                     types: TypeSyntax::RuntimeOnly,
+                    ancestors: false,
                 },
                 mark: None,
             },
@@ -527,6 +554,7 @@ impl<'p, 'a> Walker<'p, 'a> {
             leave_any,
             ts_type_depth: 0,
             type_syntax_depth: 0,
+            ancestors: track_ancestors.then(Vec::new),
         }
     }
 
@@ -609,6 +637,49 @@ impl<'p, 'a> Walker<'p, 'a> {
         }
     }
 
+    fn dispatch_enter(&mut self, kind: AstKind<'n>, ty: AstType) {
+        let mut rules = self.listening(self.table(ty, true));
+        let empty: &[AstKind<'n>] = &[];
+        while rules != 0 {
+            let index = rules.trailing_zeros() as usize;
+            rules &= rules - 1;
+            let ancestors = self.ancestors.as_deref().unwrap_or(empty);
+            if let (Some(rule), Some(result)) =
+                (self.rules.get_mut(index), self.results.get_mut(index))
+                && rule.enter(kind, ancestors, result) == Walk::Skip
+            {
+                self.mark(
+                    index,
+                    Mark {
+                        ty,
+                        address: kind.address(),
+                    },
+                );
+            }
+        }
+    }
+
+    #[inline]
+    fn dispatch_leave(&mut self, kind: AstKind<'n>) {
+        let ty = kind.ty();
+        if self.skipping == 0 && !self.leave_any.contains(ty) {
+            return;
+        }
+        let mut rules = self.listening(self.table(ty, false));
+        while rules != 0 {
+            let index = rules.trailing_zeros() as usize;
+            rules &= rules - 1;
+            if let (Some(rule), Some(result)) =
+                (self.rules.get_mut(index), self.results.get_mut(index))
+            {
+                rule.leave(kind, result);
+            }
+        }
+        if self.skipping != 0 {
+            self.unmark(ty, kind.address());
+        }
+    }
+
     fn finish(&mut self) {
         for (rule, result) in self.rules.iter_mut().zip(self.results.iter_mut()) {
             rule.finish(result);
@@ -655,51 +726,24 @@ impl<'p, 'a> Walker<'p, 'a> {
     }
 }
 
-impl<'n> Visit<'n> for Walker<'_, '_> {
+impl<'n> Visit<'n> for Walker<'_, '_, 'n> {
     #[inline]
     fn enter_node(&mut self, kind: AstKind<'n>) {
         let ty = kind.ty();
-        if !self.enter_any.contains(ty) {
-            return;
+        if self.enter_any.contains(ty) {
+            self.dispatch_enter(kind, ty);
         }
-        let mut rules = self.listening(self.table(ty, true));
-        while rules != 0 {
-            let index = rules.trailing_zeros() as usize;
-            rules &= rules - 1;
-            if let (Some(rule), Some(result)) =
-                (self.rules.get_mut(index), self.results.get_mut(index))
-                && rule.enter(kind, result) == Walk::Skip
-            {
-                self.mark(
-                    index,
-                    Mark {
-                        ty,
-                        address: kind.address(),
-                    },
-                );
-            }
+        if let Some(ancestors) = &mut self.ancestors {
+            ancestors.push(kind);
         }
     }
 
     #[inline]
     fn leave_node(&mut self, kind: AstKind<'n>) {
-        let ty = kind.ty();
-        if self.skipping == 0 && !self.leave_any.contains(ty) {
-            return;
+        if let Some(ancestors) = &mut self.ancestors {
+            ancestors.pop();
         }
-        let mut rules = self.listening(self.table(ty, false));
-        while rules != 0 {
-            let index = rules.trailing_zeros() as usize;
-            rules &= rules - 1;
-            if let (Some(rule), Some(result)) =
-                (self.rules.get_mut(index), self.results.get_mut(index))
-            {
-                rule.leave(kind, result);
-            }
-        }
-        if self.skipping != 0 {
-            self.unmark(ty, kind.address());
-        }
+        self.dispatch_leave(kind);
     }
 
     fn visit_ts_type(&mut self, it: &TSType<'n>) {

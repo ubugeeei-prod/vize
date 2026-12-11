@@ -81,7 +81,7 @@ pub(crate) mod props_emits;
 mod require_define_component;
 pub(crate) mod require_explicit_slots;
 pub(crate) mod require_expose;
-mod require_function_return_type;
+pub(crate) mod require_function_return_type;
 mod require_prop_type_constructor;
 mod require_render_return;
 mod require_slots_as_functions;
