@@ -57331,51 +57331,6 @@
       }
     },
     {
-      "id": "typechecker/strict-template-context-names/strict-template-names-are-missing-on-the-component-instance",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "test": "batch::type_checker::tests::recent_issues::strict_template_context_names::strict_template_names_are_missing_on_the_component_instance",
-      "inputs": [
-        {
-          "file": "tsconfig.json",
-          "path": "strict-template-context-names/tsconfig.json.txt",
-          "sha256": "7a66497acca53cbaf5c66f1c0e169c0d3ea98f246b8b920328dbb93d9c5cda7e"
-        },
-        {
-          "file": "src/App.vue",
-          "path": "strict-template-context-names/App.vue.txt",
-          "sha256": "1f589f7d1344f6dc121ce99a6f4ab3d7cc36578c01d73c631cbef8c5b2364587"
-        },
-        {
-          "file": "src/usage.ts",
-          "path": "strict-template-context-names/usage.ts.txt",
-          "sha256": "29072c3ee63853e94119a2cb07e04812c0769724dc26d3018de67d04e8686016"
-        },
-        {
-          "file": "cases.json",
-          "path": "strict-template-context-names/cases.json",
-          "sha256": "643b493658ea134bcd6d5da304ef35ffc5ea48d681990f11b1b6dfddbf895bbb"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::strict_template_context_names::strict_template_names_are_missing_on_the_component_instance; a name a strict template (strictInstanceGlobals) cannot resolve, plain or `$`-prefixed, is reported as missing on the component instance instead of on the generated strict context type, and a missing property of an authored type in script keeps TypeScript's wording. Input-only registration; no native parity claim."
-          }
-        ]
-      }
-    },
-    {
       "id": "typechecker/strict-template-diagnostics-alignment/external-esm-augmentation-applies",
       "state": "active",
       "targets": [
@@ -75665,6 +75620,51 @@
               "ts"
             ],
             "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, a name the mergeProps-forwarded root does not declare stays an unknown attribute. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-template-context-names/strict-template-names-are-missing-on-the-component-instance",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_template_context_names::strict_template_names_are_missing_on_the_component_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-template-context-names/tsconfig.json.txt",
+          "sha256": "7a66497acca53cbaf5c66f1c0e169c0d3ea98f246b8b920328dbb93d9c5cda7e"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "strict-template-context-names/App.vue.txt",
+          "sha256": "1f589f7d1344f6dc121ce99a6f4ab3d7cc36578c01d73c631cbef8c5b2364587"
+        },
+        {
+          "file": "src/usage.ts",
+          "path": "strict-template-context-names/usage.ts.txt",
+          "sha256": "29072c3ee63853e94119a2cb07e04812c0769724dc26d3018de67d04e8686016"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-template-context-names/cases.json",
+          "sha256": "643b493658ea134bcd6d5da304ef35ffc5ea48d681990f11b1b6dfddbf895bbb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_template_context_names::strict_template_names_are_missing_on_the_component_instance; a name a strict template (strictInstanceGlobals) cannot resolve, plain or `$`-prefixed, is reported as missing on the component instance instead of on the generated strict context type, and a missing property of an authored type in script keeps TypeScript's wording. Input-only registration; no native parity claim."
           }
         ]
       }
