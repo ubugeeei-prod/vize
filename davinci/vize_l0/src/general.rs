@@ -164,9 +164,39 @@ pub fn to_handler_key(s: &str) -> String {
     result
 }
 
+/// `on` + `capitalize(camelize(s))`. A name without a hyphen is its own
+/// camelized form, so it skips the intermediate copy.
+pub fn camelized_handler_key(s: &str) -> String {
+    if s.is_empty() {
+        return String::new("on");
+    }
+    if memchr::memchr(b'-', s.as_bytes()).is_none() {
+        return to_handler_key(s);
+    }
+    to_handler_key(&camelize(s))
+}
+
 #[cfg(test)]
 mod name_case_tests {
-    use super::{camelize, capitalize, to_handler_key};
+    use super::{camelize, camelized_handler_key, capitalize, to_handler_key};
+
+    #[test]
+    fn camelized_handler_keys_match_the_two_step_rewrite() {
+        for name in [
+            "click",
+            "event-00",
+            "update:modelValue",
+            "a--b",
+            "-a",
+            "a-",
+            "",
+            "é-x",
+        ] {
+            let mut expected = crate::String::from("on");
+            expected.push_str(&capitalize(&camelize(name)));
+            assert_eq!(camelized_handler_key(name), expected, "{name}");
+        }
+    }
 
     fn scalar_camelize(source: &str) -> std::string::String {
         let mut result = std::string::String::new();

@@ -46,8 +46,9 @@ fn write_patch_flag(flag: i32, mut push: impl FnMut(&str)) {
         return;
     }
     push(", ");
-    push(flag.to_compact_string().as_str());
-    push(" /*");
+    let mut number = flag.to_compact_string();
+    number.push_str(" /*");
+    push(number.as_str());
     let mut first = true;
     for (bit, continuation) in PATCH_NAMES {
         if flag & bit != 0 {

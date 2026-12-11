@@ -6,41 +6,8 @@ use crate::{DirectiveNode, ExpressionNode, PropNode, RuntimeHelper};
 use super::super::{
     context::CodegenContext,
     expression::{generate_event_handler, is_member_handler},
-    helpers::{camelize, capitalize_first},
 };
-use vize_l0::{FxHashSet, String, ToCompactString};
-
-/// `on` + the camelized, capitalized name when the name is lowercase words
-/// joined by single hyphens, the only rewrite camelize makes to such text:
-/// `click` -> `onClick`, `update-value` -> `onUpdateValue`. Other names take
-/// the general path.
-fn plain_event_key(raw: &str) -> Option<String> {
-    let mut words = raw.split('-');
-    let head = words.next()?;
-    let (&first, rest) = head.as_bytes().split_first()?;
-    if !first.is_ascii_lowercase() || !is_plain_word(rest) {
-        return None;
-    }
-    let mut name = String::with_capacity(raw.len() + 2);
-    name.push_str("on");
-    name.push(char::from(first.to_ascii_uppercase()));
-    name.push_str(head.get(1..)?);
-    for word in words {
-        let (&first, rest) = word.as_bytes().split_first()?;
-        if !(first.is_ascii_lowercase() || first.is_ascii_digit()) || !is_plain_word(rest) {
-            return None;
-        }
-        name.push(char::from(first.to_ascii_uppercase()));
-        name.push_str(word.get(1..)?);
-    }
-    Some(name)
-}
-
-fn is_plain_word(bytes: &[u8]) -> bool {
-    bytes
-        .iter()
-        .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
-}
+use vize_l0::{FxHashSet, String, ToCompactString, camelized_handler_key};
 
 /// Compute the prop key for a static v-on event, mirroring Vue's
 /// `transforms/vOn.ts` casing rules.
@@ -63,9 +30,9 @@ pub fn von_event_key_for(
         match m.as_ref() {
             "right" => has_right = true,
             "middle" => has_middle = true,
-            "capture" => option_modifiers.push("capture"),
-            "once" => option_modifiers.push("once"),
-            "passive" => option_modifiers.push("passive"),
+            "capture" => option_modifiers.push("Capture"),
+            "once" => option_modifiers.push("Once"),
+            "passive" => option_modifiers.push("Passive"),
             _ => {}
         }
     }
@@ -75,12 +42,6 @@ pub fn von_event_key_for(
         raw_name = "contextmenu";
     } else if raw_name == "click" && has_middle {
         raw_name = "mouseup";
-    }
-
-    if option_modifiers.is_empty()
-        && let Some(name) = plain_event_key(raw_name)
-    {
-        return name;
     }
 
     // `vue:mounted` -> `vnode-mounted`
@@ -97,11 +58,7 @@ pub fn von_event_key_for(
         || raw_name.starts_with("vnode")
         || !raw_name.chars().any(|c| c.is_ascii_uppercase())
     {
-        let camelized = camelize(raw_name);
-        let mut n = String::with_capacity(camelized.len() + 2);
-        n.push_str("on");
-        n.push_str(&capitalize_first(&camelized));
-        n
+        camelized_handler_key(raw_name)
     } else {
         let mut n = String::with_capacity(raw_name.len() + 3);
         n.push_str("on:");
@@ -109,8 +66,8 @@ pub fn von_event_key_for(
         n
     };
 
-    for opt in &option_modifiers {
-        name.push_str(&capitalize_first(opt));
+    for opt in option_modifiers {
+        name.push_str(opt);
     }
     name
 }
@@ -373,32 +330,4 @@ fn is_setup_const_handler(ctx: &CodegenContext, dir: &DirectiveNode<'_>) -> bool
         }
         false
     })
-}
-
-#[cfg(test)]
-mod plain_event_key_tests {
-    use super::super::super::helpers::{camelize, capitalize_first};
-    use super::plain_event_key;
-
-    #[test]
-    fn plain_names_match_the_general_rewrite() {
-        for name in ["click", "keyup", "event-00", "update-value", "a-b-c", "x1"] {
-            let mut expected = vize_l0::String::from("on");
-            expected.push_str(&capitalize_first(&camelize(name)));
-            assert_eq!(plain_event_key(name).as_deref(), Some(expected.as_str()));
-        }
-        for name in [
-            "",
-            "Click",
-            "fooBar",
-            "a--b",
-            "a-",
-            "-a",
-            "vue:mounted",
-            "a_b",
-            "update:x",
-        ] {
-            assert_eq!(plain_event_key(name), None, "{name}");
-        }
-    }
 }
