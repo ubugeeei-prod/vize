@@ -232,7 +232,7 @@ where
     let custom_media = if self.options.flags.contains(ParserFlags::CUSTOM_MEDIA)
       && should_compile!(options.targets, CustomMediaQueries)
     {
-      let mut custom_media = HashMap::new();
+      let mut custom_media = crate::fixed_hash::FixedHashMap::default();
       for rule in &self.rules.0 {
         if let CssRule::CustomMedia(rule) = rule {
           custom_media.insert(rule.name.0.clone(), rule.clone());

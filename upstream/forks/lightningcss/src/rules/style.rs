@@ -150,7 +150,7 @@ impl<'i, T> StyleRule<'i, T> {
   /// Includes the selectors and properties.
   #[inline]
   pub(crate) fn hash_key(&self) -> u64 {
-    let mut hasher = ahash::AHasher::default();
+    let mut hasher = rustc_hash::FxHasher::default();
     self.selectors.hash(&mut hasher);
     for (property, _) in self.declarations.iter() {
       property.property_id().hash(&mut hasher);
