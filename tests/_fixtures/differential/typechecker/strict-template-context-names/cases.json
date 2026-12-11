@@ -1,0 +1,32 @@
+{
+  "diagnostics": [
+    {
+      "file": "src/App.vue",
+      "line": 7,
+      "column": 9,
+      "code": 2339,
+      "message": "Property 'missingBody' does not exist on the component instance."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 8,
+      "column": 9,
+      "code": 2339,
+      "message": "Property '$unknownPlugin' does not exist on the component instance."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 9,
+      "column": 9,
+      "code": 2339,
+      "message": "Property 'greeet' does not exist on the component instance."
+    },
+    {
+      "file": "src/usage.ts",
+      "line": 2,
+      "column": 52,
+      "code": 2551,
+      "message": "Property 'unknown' does not exist on type '{ known: number; }'. Did you mean 'known'?"
+    }
+  ]
+}
