@@ -315,7 +315,7 @@ for (const family of families) {
     assert.match(
       verified.stdout,
       new RegExp(
-        `${family.name === "level" ? 104 : family.count} pinned ceilings and ratchet verified`,
+        `${family.name === "level" ? 106 : family.count} pinned ceilings and ratchet verified`,
       ),
     );
     const replay = cli([
@@ -328,7 +328,7 @@ for (const family of families) {
     assert.match(
       replay.stderr,
       family.name === "level"
-        ? /missing \[atelier_jsx_compile_vdom_slices, atelier_jsx_compile_babel_slices, atelier_jsx_compile_vapor_slices\]/
+        ? /missing \[patina_lint_sfc_large_ecosystem, patina_lint_sfc_large_opinionated, atelier_jsx_compile_vdom_slices, atelier_jsx_compile_babel_slices, atelier_jsx_compile_vapor_slices\]/
         : /measurement source is not current checkout/,
     );
     const historical = cli([
@@ -341,7 +341,7 @@ for (const family of families) {
     assert.match(
       historical.stderr,
       family.name === "level"
-        ? /missing \[s1_to_s2_emit_helper_rich_large, atelier_jsx_compile_vdom_slices,/
+        ? /missing \[s1_to_s2_emit_helper_rich_large, patina_lint_sfc_large_ecosystem, patina_lint_sfc_large_opinionated, atelier_jsx_compile_vdom_slices,/
         : /instruction budget compiler mismatch/,
     );
   });
