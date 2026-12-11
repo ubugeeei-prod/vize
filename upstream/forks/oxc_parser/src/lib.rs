@@ -81,6 +81,7 @@ mod modifiers;
 mod module_record;
 mod observation;
 mod speculation;
+mod stack;
 mod state;
 
 mod js;
@@ -694,6 +695,10 @@ struct ParserImpl<'a, C: ParserConfig> {
 
     /// Grammar of host-embedded markup regions, if any (see [`markup`]).
     markup: Option<&'a dyn MarkupGrammar<'a>>,
+
+    /// Lowest stack address at which a guarded production runs in place
+    /// (see [`stack`]).
+    stack_floor: usize,
 }
 
 impl<'a, C: ParserConfig> ParserImpl<'a, C> {
@@ -727,6 +732,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             module_record_builder: ModuleRecordBuilder::new(allocator, source_type),
             is_ts: source_type.is_typescript(),
             markup: None,
+            stack_floor: stack::entry_floor(),
         }
     }
 

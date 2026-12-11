@@ -5200,6 +5200,7 @@ dependencies = [
  "oxc_str",
  "oxc_syntax",
  "pico-args",
+ "psm",
  "rustc-hash 2.1.3",
  "seq-macro",
  "stacker",

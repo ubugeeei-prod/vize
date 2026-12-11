@@ -13,10 +13,21 @@ Following commits normalize standalone manifest dependencies and apply the
 reviewed PURE recovery correction. Supporting OXC crates stay at the original
 official pinned revision and share one AST/allocator/span identity.
 
-Recursive array expressions and TypeScript tuple types preserve their entire
-original parser bodies while using the existing pinned stacker stack-headroom
-guard. The tuple guard also covers nested tuple descent reached by expression
-type-argument speculation. No grammar, diagnostics or depth refusal is added.
+Every nesting cycle of the grammar passes a stack guard (`src/stack.rs`). The
+hubs are checked on entry and re-enter themselves on a new segment: assignment
+expressions, statements, types and JSX elements. The cycles that bypass them
+are guarded where they recurse: unary, `await`, prefix update, type assertion
+and `new` operands, right-associative binary operands, type operators, JSDoc
+non-null types, destructuring patterns and covers, nested JSX fragments and
+class heritage. When fewer than 512 KiB of stack remain, the rest of the
+descent moves onto a fresh 4 MiB pinned-`stacker` segment. The common path
+compares an address in the current frame with a floor kept on the parser; the
+exact stack limit is read only after a parse has used 64 KiB below the frame
+that constructed it (fuzzing builds read the stack pointer through `psm`).
+Original production bodies, grammar, recovery and diagnostics are unchanged,
+and no depth refusal is added. Unit tests use small segments and nest 76
+grammar cycles on a 128 KiB thread against a large-stack reference; disabling
+any one of the 19 guards makes at least one of them overflow.
 
 The shared expression type-argument parser also memoizes failed speculative
 probes by source position and grammar context across rewinds. This bounds the
@@ -65,17 +76,6 @@ both lexer checkpoint/rewind paths and is exposed only from the immutable
 original admitted Program observation. Ordinary ASTs, diagnostics and syntax
 admission remain unchanged; the receipt does not certify general semantics.
 Native setup eligibility consumes it without another source scan or AST walk.
-
-The complete original array-element callback now uses direct pinned
-`stacker = "=0.1.25"` with 512 KiB headroom and 4 MiB growth segments for the
-authenticated Vize #7805 Program reproducer. Empty arrays leave the original
-delimited list before that callback; nonempty arrays check each element,
-including flat scalars and elisions. Token, grammar, recovery and diagnostic
-work stay on the same parser. The complete original tuple body retains the
-same guard. These guards cover array and tuple descent only;
-other recursive grammar paths, unsupported stacker targets and hostile-input
-quotas remain separate. The original source is retained in the Program fuzz
-regressions and seeded in all eight explicit source profiles.
 
 Vize adds the direct original-source `parse_v_for_parameters()` goal for Patina
 [#8849](https://github.com/ubugeeei-prod/vize/issues/8849). It reuses the pinned

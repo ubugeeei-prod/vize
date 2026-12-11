@@ -91,7 +91,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
         let type_parameters =
             if self.is_ts { self.parse_ts_type_parameters_with_variance() } else { None };
-        let (extends, implements) = self.parse_heritage_clause(Self::parse_class_extends_clause);
+        let (extends, implements) = self
+            .with_stack(|parser| parser.parse_heritage_clause(Self::parse_class_extends_clause));
         let mut super_class = None;
         let mut super_type_parameters = None;
         if let Some(mut extends) = extends

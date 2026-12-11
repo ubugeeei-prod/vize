@@ -22,6 +22,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_ts_type_uncached(&mut self) -> TSType<'a> {
+        if self.stack_is_low() {
+            return self.on_new_stack_segment(Self::parse_ts_type_uncached);
+        }
         if self.is_start_of_function_type_or_constructor_type() {
             return self.parse_function_or_constructor_type();
         }
@@ -320,7 +323,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let span = self.start_span();
         self.bump_any(); // bump operator
         let operator_span = self.end_span(span);
-        let ty = self.parse_type_operator_or_higher();
+        let ty = self.with_stack(Self::parse_type_operator_or_higher);
         if operator == TSTypeOperatorOperator::Readonly
             && !matches!(ty, TSType::TSArrayType(_))
             && !matches!(ty, TSType::TSTupleType(_))
@@ -719,14 +722,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_type_literal(&mut self) -> TSType<'a> {
-        // Signatures can re-enter type literals through parameter initializers
-        // and speculative type arguments, before reaching a guarded array.
-        stacker::maybe_grow(512 * 1024, 4 * 1024 * 1024, || {
-            let span = self.start_span();
-            let member_list =
-                self.parse_normal_list(Kind::LCurly, Kind::RCurly, Self::parse_ts_type_signature);
-            TSType::new_ts_type_literal(self.end_span(span), member_list, self)
-        })
+        let span = self.start_span();
+        let member_list =
+            self.parse_normal_list(Kind::LCurly, Kind::RCurly, Self::parse_ts_type_signature);
+        TSType::new_ts_type_literal(self.end_span(span), member_list, self)
     }
 
     fn parse_type_query(&mut self) -> TSType<'a> {
@@ -1018,72 +1017,69 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_tuple_type(&mut self) -> TSType<'a> {
-        // Type-argument speculation can recurse through nested tuple types.
-        stacker::maybe_grow(512 * 1024, 4 * 1024 * 1024, || {
-            let span = self.start_span();
-            let opening_span = self.cur_token().span();
-            self.expect(Kind::LBrack);
+        let span = self.start_span();
+        let opening_span = self.cur_token().span();
+        self.expect(Kind::LBrack);
 
-            let mut seen_rest_span: Option<Span> = None;
-            let mut seen_optional_span: Option<Span> = None;
-            let (elements, _) =
-                self.parse_delimited_list(Kind::RBrack, Kind::Comma, opening_span, |me| {
-                    let tuple = me.parse_tuple_element();
-                    // check for array type, because unknown types can be destructed, example of valid code:
-                    // type C<T extends unknown[]> = [...string[], ...T];
-                    // example of invalid code:
-                    // type C<T extends unknown[]> = [...string[], ...T[]];
-                    if let TSTupleElement::TSRestType(rest) = &tuple
-                        && match &rest.type_annotation {
-                            TSType::TSArrayType(_) => true,
-                            // Check for `Array<...>` type
-                            TSType::TSTypeReference(ts_ref) => match &ts_ref.type_name {
-                                TSTypeName::IdentifierReference(id_ref) => id_ref.name == "Array",
-                                _ => false,
-                            },
+        let mut seen_rest_span: Option<Span> = None;
+        let mut seen_optional_span: Option<Span> = None;
+        let (elements, _) =
+            self.parse_delimited_list(Kind::RBrack, Kind::Comma, opening_span, |me| {
+                let tuple = me.parse_tuple_element();
+                // check for array type, because unknown types can be destructed, example of valid code:
+                // type C<T extends unknown[]> = [...string[], ...T];
+                // example of invalid code:
+                // type C<T extends unknown[]> = [...string[], ...T[]];
+                if let TSTupleElement::TSRestType(rest) = &tuple
+                    && match &rest.type_annotation {
+                        TSType::TSArrayType(_) => true,
+                        // Check for `Array<...>` type
+                        TSType::TSTypeReference(ts_ref) => match &ts_ref.type_name {
+                            TSTypeName::IdentifierReference(id_ref) => id_ref.name == "Array",
                             _ => false,
-                        }
-                    {
-                        if let Some(seen_span) = seen_rest_span {
-                            me.error(diagnostics::rest_element_cannot_follow_another_rest_element(
-                                seen_span,
-                                tuple.span(),
-                            ));
-                        }
-                        seen_rest_span = Some(tuple.span());
-                    }
-
-                    if !match &tuple {
-                        TSTupleElement::TSOptionalType(_) | TSTupleElement::TSRestType(_) => true,
-                        TSTupleElement::TSNamedTupleMember(named) => named.optional,
+                        },
                         _ => false,
-                    } && let Some(seen_optional_span) = seen_optional_span
-                    {
-                        me.error(diagnostics::required_element_cannot_follow_optional_element(
+                    }
+                {
+                    if let Some(seen_span) = seen_rest_span {
+                        me.error(diagnostics::rest_element_cannot_follow_another_rest_element(
+                            seen_span,
                             tuple.span(),
-                            seen_optional_span,
                         ));
                     }
+                    seen_rest_span = Some(tuple.span());
+                }
 
-                    if match &tuple {
-                        TSTupleElement::TSOptionalType(_) => true,
-                        TSTupleElement::TSNamedTupleMember(named) => named.optional,
-                        _ => false,
-                    } {
-                        if let Some(seen_rest_span) = seen_rest_span {
-                            me.error(diagnostics::optional_element_cannot_follow_rest_element(
-                                tuple.span(),
-                                seen_rest_span,
-                            ));
-                        }
-                        seen_optional_span = Some(tuple.span());
+                if !match &tuple {
+                    TSTupleElement::TSOptionalType(_) | TSTupleElement::TSRestType(_) => true,
+                    TSTupleElement::TSNamedTupleMember(named) => named.optional,
+                    _ => false,
+                } && let Some(seen_optional_span) = seen_optional_span
+                {
+                    me.error(diagnostics::required_element_cannot_follow_optional_element(
+                        tuple.span(),
+                        seen_optional_span,
+                    ));
+                }
+
+                if match &tuple {
+                    TSTupleElement::TSOptionalType(_) => true,
+                    TSTupleElement::TSNamedTupleMember(named) => named.optional,
+                    _ => false,
+                } {
+                    if let Some(seen_rest_span) = seen_rest_span {
+                        me.error(diagnostics::optional_element_cannot_follow_rest_element(
+                            tuple.span(),
+                            seen_rest_span,
+                        ));
                     }
+                    seen_optional_span = Some(tuple.span());
+                }
 
-                    tuple
-                });
-            self.expect(Kind::RBrack);
-            TSType::new_ts_tuple_type(self.end_span(span), elements, self)
-        })
+                tuple
+            });
+        self.expect(Kind::RBrack);
+        TSType::new_ts_tuple_type(self.end_span(span), elements, self)
     }
 
     pub(super) fn parse_tuple_element(&mut self) -> TSTupleElement<'a> {
@@ -1668,7 +1664,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     fn parse_js_doc_non_nullable_type(&mut self) -> TSType<'a> {
         let span = self.start_span();
         self.bump_any(); // bump `!`
-        let ty = self.parse_non_array_type();
+        let ty = self.with_stack(Self::parse_non_array_type);
         TSType::new_js_doc_non_nullable_type(
             self.end_span(span),
             ty,
