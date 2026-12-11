@@ -84,7 +84,10 @@ mod tests {
         assert_eq!(bodies.len(), entries.len());
         for (body, entry) in bodies.iter().zip(entries) {
             successor_body(body, &record, entry);
-            for changed in [format!("{body}\n"), body.replacen("$j>>", "$j>> ", 1)] {
+            for changed in [
+                format!("{body}\n"),
+                body.replacen("$JsxProps>>", "$JsxProps>> ", 1),
+            ] {
                 assert!(
                     std::panic::catch_unwind(|| successor_body(&changed, &record, entry)).is_err()
                 );

@@ -14,7 +14,7 @@ fn record() -> Value {
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "6f3119d20fd590580eeccd83f9a3f9adb3ea49e209cd5ea431efca0a83c3599b"
+        "4ed2b37b71ce693bcc431f445d3612118443ba53e79bf087178b192c6e5bad44"
     );
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["version"], 1);
