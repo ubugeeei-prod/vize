@@ -43,13 +43,6 @@
       ]
     },
     {
-      "pack": "legacy-options-inherited-members-3627",
-      "case": "mixin-missing-member",
-      "names": [
-        "$This"
-      ]
-    },
-    {
       "pack": "loose-required-props-template-regressions-2446",
       "case": "with-defaults-model-value-type-still-checked",
       "names": [

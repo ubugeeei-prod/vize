@@ -276,6 +276,19 @@ fn project<P>(
         {
             match crate::template_instance_names::instance_diagnostic(lookup, &message) {
                 Some((code, message)) => (Some(code), message),
+                None => {
+                    match crate::template_instance_names::options_this_diagnostic(lookup, &message)
+                    {
+                        Some(message) => (code, message),
+                        None => (code, message),
+                    }
+                }
+            }
+        }
+        // An Options API `this` is the component instance in script too.
+        Some(lookup @ (2339 | 2551)) => {
+            match crate::template_instance_names::options_this_diagnostic(lookup, &message) {
+                Some(message) => (code, message),
                 None => (code, message),
             }
         }

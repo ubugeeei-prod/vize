@@ -67421,6 +67421,50 @@
       }
     },
     {
+      "id": "typechecker/options-this-display-name/options-this-members-are-missing-on-the-component-instance",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::options_this_display_name::options_this_members_are_missing_on_the_component_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "options-this-display-name/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/greeter.ts",
+          "path": "options-this-display-name/greeter.ts.txt",
+          "sha256": "27c7461f1e0552135bd7103068c6ca958b8575c5800a87aef78504c3b6dd08d1"
+        },
+        {
+          "file": "src/Greeting.vue",
+          "path": "options-this-display-name/Greeting.vue.txt",
+          "sha256": "2abfa0ec6c58f945ff90edf28aa53e19e5cce4f100cac8800effbdd921f8e920"
+        },
+        {
+          "file": "cases.json",
+          "path": "options-this-display-name/cases.json",
+          "sha256": "5092844c66521a4ce93f48cbde8eb3ad1789bacb3009f7cefa5a8fdbc5684ef0"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue2-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::options_this_display_name::options_this_members_are_missing_on_the_component_instance; a property an Options API `this` lacks, misspelled (TS2551) or absent (TS2339), is reported as missing on the component instance instead of on the generated `$This` receiver, and declared and mixin members stay clean. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/page-route-normalization-11776",
       "state": "active",
       "targets": [

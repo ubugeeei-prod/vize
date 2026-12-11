@@ -67,6 +67,26 @@ pub fn instance_diagnostic(code: u32, message: &str) -> Option<(u32, String)> {
     }
 }
 
+/// The generated receiver of an Options API component's `this`.
+const OPTIONS_THIS_TYPE: &str = "$This";
+
+/// The instance-level message of a property an Options API `this` lacks
+/// (`this.greeet` in a method or computed), or `None` for anything else.
+/// The receiver is the component instance, wherever in the SFC it is read.
+pub fn options_this_diagnostic(code: u32, message: &str) -> Option<String> {
+    let rest = message.strip_prefix(MISSING_PROPERTY)?;
+    let (name, rest) = rest.split_once(DOES_NOT_EXIST_ON_TYPE)?;
+    let rest = rest.strip_prefix(OPTIONS_THIS_TYPE)?.strip_prefix('\'')?;
+    match code {
+        2339 if rest == "." => Some(missing_instance_property(name)),
+        2551 => {
+            let suggestion = rest.strip_prefix(". Did you mean '")?.strip_suffix("'?")?;
+            Some(missing_instance_property_suggestion(name, suggestion))
+        }
+        _ => None,
+    }
+}
+
 fn missing_instance_property(name: &str) -> String {
     cstr!("Property '{name}' does not exist on the component instance.")
 }
@@ -108,6 +128,34 @@ mod tests {
                 "Property 'cout' does not exist on the component instance. Did you mean 'count'?"
                     .into()
             ))
+        );
+    }
+
+    #[test]
+    fn a_property_the_options_api_this_lacks_is_missing_on_the_instance() {
+        use super::options_this_diagnostic;
+        assert_eq!(
+            options_this_diagnostic(
+                2551,
+                "Property 'greeet' does not exist on type '$This'. Did you mean 'greet'?"
+            )
+            .as_deref(),
+            Some(
+                "Property 'greeet' does not exist on the component instance. Did you mean 'greet'?"
+            )
+        );
+        assert_eq!(
+            options_this_diagnostic(2339, "Property 'gone' does not exist on type '$This'.")
+                .as_deref(),
+            Some("Property 'gone' does not exist on the component instance.")
+        );
+        assert_eq!(
+            options_this_diagnostic(2339, "Property 'gone' does not exist on type '$ThisOther'."),
+            None
+        );
+        assert_eq!(
+            options_this_diagnostic(2322, "Property 'gone' does not exist on type '$This'."),
+            None
         );
     }
 

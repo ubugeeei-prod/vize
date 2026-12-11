@@ -1,0 +1,18 @@
+{
+  "schema": "vize.optionsThisDisplayNameFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "legacy-options-inherited-members-3627",
+      "case": "mixin-missing-member",
+      "frozenPackSha256": "9e516aea120f668c82da98f36b4ee75798ea5051875206f67ff9c93a20ad025c",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'greeet' does not exist on type '$This'. Did you mean 'greet'?",
+          "after": "Property 'greeet' does not exist on the component instance. Did you mean 'greet'?"
+        }
+      ]
+    }
+  ]
+}
