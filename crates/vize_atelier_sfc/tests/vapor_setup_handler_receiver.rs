@@ -90,16 +90,13 @@ fn render_lines(output: &str) -> Vec<&str> {
 #[test]
 fn vapor_dev_calls_the_setup_function_with_its_setup_state_as_receiver() {
     let dev = compile(PROBE, false);
-    assert_eq!(
-        render_lines(&dev),
-        [
-            "function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {",
-            "  const n0 = t0()",
-            r#"  _on(n0, "click", $event => ($setup.probe()))"#,
-            "  return n0",
-            "}",
-        ]
+    // Exact lowered render for the reporter's authored input. Vue 3.6.0-rc.19
+    // also calls `$setup.probe()`; Vize keeps its inline wrapper and adds a
+    // default receiver for older runtimes.
+    let expected = include_str!(
+        "../../../tests/_fixtures/differential/compiler/vapor-receiver-14720/render.expected.txt"
     );
+    assert_eq!(render_lines(&dev).join("\n"), expected.trim_end());
 }
 
 #[test]

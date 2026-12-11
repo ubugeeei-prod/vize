@@ -58,6 +58,7 @@ import { newNativeIdentitySuccessor } from "./native-document-identity-successor
 import { newPatinaNativeIrApiCases } from "./patina-native-ir-api-fixtures.ts";
 import { newLevelConsumerCases } from "./level-consumer-fixtures.ts";
 import { nativeDtoCorrections } from "./snapshot-protocol7-fixtures.ts";
+import { newVaporHandlerReceiverCases } from "./vapor-handler-receiver-fixture.ts";
 
 export type Product = "compiler" | "formatter" | "linter" | "lsp" | "typechecker";
 type Side = "base" | "head";
@@ -124,6 +125,7 @@ interface Manifest {
   rustApiCases?: unknown;
   levelConsumerCases?: unknown;
   compilerDomStackCases?: unknown;
+  vaporHandlerReceiverCases?: unknown;
   snapshotSourceCases?: unknown;
   projectLifetimeCases?: unknown;
 }
@@ -387,6 +389,15 @@ function checkProduct(
             readFile,
           )
         : { ids: [] as string[], sources: new Set<string>() };
+    const vaporReceiverIds =
+      product === "compiler"
+        ? newVaporHandlerReceiverCases(
+            before?.vaporHandlerReceiverCases,
+            manifest.vaporHandlerReceiverCases,
+            readFile,
+            compilerPaths,
+          )
+        : [];
     const domStackOnly =
       product === "compiler" && onlyCompilerDomStackChanges(compilerPaths, domStack);
     const levelConsumerOnly =
@@ -423,6 +434,7 @@ function checkProduct(
       jsxEntryIds.length > 0 && compilerPaths.length > 0 && compilerPaths.every(jsxEntrySource);
     const registered =
       (domStackOnly ||
+        vaporReceiverIds.length > 0 ||
         cssOnly ||
         vaporOnly ||
         jsxOnly ||
@@ -442,6 +454,7 @@ function checkProduct(
         ...rustApi.ids,
         ...levelConsumers.ids,
         ...domStack.ids,
+        ...vaporReceiverIds,
         ...cssApi,
         ...vaporIds,
         ...jsxIds,

@@ -19,3 +19,8 @@ cargo test -p vize_atelier_sfc --test vapor_setup_handler_receiver -- --nocaptur
 
 Without those paths the Rust codegen checks still run. This is a Vapor CSR
 test, not SSR or native L4 promotion evidence.
+
+The differential manifest records only the always-run Rust codegen test,
+which compares the compiled render against `render.expected.txt`. The
+optional mounted check is separate evidence and does not qualify the case
+for SSR, native L4, or browser parity.
