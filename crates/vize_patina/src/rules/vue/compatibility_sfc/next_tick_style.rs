@@ -50,9 +50,7 @@ impl Rule for NextTickStyle {
         collect_script_programs(ctx, |program, offset, source| {
             // Every match spells `nextTick` in this block unless another block
             // imports it under a different name, so other blocks skip the pass.
-            if imported.named.is_empty()
-                && !source.contains("nextTick")
-                && !source.contains("\\u")
+            if imported.named.is_empty() && !source.contains("nextTick") && !source.contains("\\u")
             {
                 return;
             }
@@ -189,7 +187,9 @@ impl Block<'_, '_> {
                 AstKind::AwaitExpression(_) => return true,
                 AstKind::StaticMemberExpression(member) => return member.property.name == "then",
                 AstKind::ComputedMemberExpression(member) => {
-                    return member.static_property_name().is_some_and(|name| name == "then");
+                    return member
+                        .static_property_name()
+                        .is_some_and(|name| name == "then");
                 }
                 _ => return false,
             }
