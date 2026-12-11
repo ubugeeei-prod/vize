@@ -85,7 +85,7 @@ pub(crate) fn spells_identifier(source: &str, name: &str) -> bool {
 /// `name`. Every identifier-like run counts, so one in a string or comment
 /// only makes the choice more cautious.
 fn spells_escaped(source: &str, name: &str) -> bool {
-    let mut decoded = std::string::String::new();
+    let mut decoded = String::new();
     let mut escaped = false;
     let mut chars = source.chars().peekable();
     loop {
@@ -98,7 +98,7 @@ fn spells_escaped(source: &str, name: &str) -> bool {
                     decoded.clear();
                     continue;
                 }
-                let mut code = std::string::String::new();
+                let mut code = String::new();
                 if chars.next_if_eq(&'{').is_some() {
                     while let Some(digit) = chars.next_if(|c| c.is_ascii_hexdigit()) {
                         code.push(digit);
