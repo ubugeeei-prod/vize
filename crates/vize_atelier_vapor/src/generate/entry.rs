@@ -50,6 +50,9 @@ pub struct VaporGenerateExperimentalOptions<'a> {
     pub source_map: bool,
     /// Filename recorded in the Source Map v3 `file` and `sources` fields.
     pub source_map_filename: Option<&'a str>,
+    /// Prefer the separate setup-state argument for setup calls in handlers.
+    #[doc(hidden)]
+    pub setup_handler_receiver: bool,
 }
 
 /// Generate Vapor code from IR
@@ -136,6 +139,8 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
     );
     ctx.templates = &ir.templates;
     ctx.jsx_closure = options.jsx_closure;
+    ctx.setup_handler_receiver = (experimental_options.setup_handler_receiver && !ctx.jsx_closure)
+        .then(|| setup_handler_receiver_name(binding_metadata));
     ctx.is_ts = is_ts;
     ctx.component_name = experimental_options.component_name;
     ctx.experimental_self_component = experimental_options.self_component;
@@ -203,8 +208,6 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
         }
     }
 
-    let render = ctx.spanned_at("export function render(_ctx) {", spans.map(|s| s.root));
-    ctx.push_line_spanned(&render);
     ctx.indent();
 
     if block_has_template_refs(&ir.block) {
@@ -268,7 +271,22 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
     }
 
     let imports = generate_imports(&ctx, runtime_module_name);
-    let capacity = imports.len() + template_code.len() + delegate_code.len() + 1 + ctx.out.len();
+    let signature = if let Some(receiver) = ctx
+        .setup_handler_receiver
+        .as_deref()
+        .filter(|_| ctx.uses_setup_handler_receiver.get())
+    {
+        // Vue Vapor before 3.6.0-rc.19 passed only the first five arguments.
+        cstr!("export function render(_ctx, $props, $emit, $attrs, $slots, {receiver} = _ctx) {{")
+    } else {
+        String::new("export function render(_ctx) {")
+    };
+    let capacity = imports.len()
+        + template_code.len()
+        + delegate_code.len()
+        + signature.len()
+        + ctx.out.len()
+        + 2;
     let mut document = EmitDocument::with_capacity(capacity, spans.is_some());
     document.push_str(&imports);
     if ctx.jsx_children {
@@ -281,6 +299,8 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
     if !document.is_empty() {
         document.push_char('\n');
     }
+    document.push_spanned(&ctx.spanned_at(&signature, spans.map(|s| s.root)));
+    document.push_char('\n');
     document.push_spanned(&ctx.out);
     let map = spans.map(|_| {
         let filename = experimental_options
@@ -294,4 +314,13 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
         templates: ir.templates.iter().map(|t| String::new(t)).collect(),
         map,
     }
+}
+
+/// Avoid shadowing authored names when adding the raw setup-state parameter.
+fn setup_handler_receiver_name(bindings: Option<&BindingMetadata>) -> String {
+    let mut name = String::new("$setup");
+    while bindings.is_some_and(|metadata| metadata.bindings.contains_key(name.as_str())) {
+        name.push('_');
+    }
+    name
 }

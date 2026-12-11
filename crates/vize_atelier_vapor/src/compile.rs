@@ -89,6 +89,10 @@ pub struct VaporCompilerExperimentalOptions {
     pub source_map_filename: Option<String>,
     /// Directive contracts from the experimental `vue.plugins` API (#13074).
     pub directive_contracts: vize_l0::config::DirectiveContracts,
+    /// Separate development SFC renders receive setup state independently of
+    /// the development proxy; use that state as the handler call receiver.
+    #[doc(hidden)]
+    pub setup_handler_receiver: bool,
 }
 
 mod inner;

@@ -61,6 +61,7 @@ pub fn option_payload(prefix: bool) -> Value {
         source_map,
         source_map_filename,
         directive_contracts,
+        ..
     } = VaporCompilerExperimentalOptions::default();
     // Added after these captures; its empty default is how they compiled.
     assert!(directive_contracts.is_empty());

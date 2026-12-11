@@ -52,15 +52,15 @@ pub(super) fn resolve_expression_node(
         // trimmed text, so shift by the leading whitespace (tokens never
         // live in the surrounding whitespace).
         let lead = trimmed.as_ptr().addr() - expr.as_ptr().addr();
-        let mut collector = ExpressionRewriteCollector::new(ctx);
+        let mut collector = ExpressionRewriteCollector::new(ctx, false);
         collector.visit_expression(js.ast);
         let resolved = apply_rewrites(trimmed, collector.rewrites, lead);
         #[cfg(any(test, feature = "legacy-differential"))]
-        assert_resolve_agrees(ctx, trimmed, &resolved, false);
+        assert_resolve_agrees(ctx, trimmed, &resolved, false, false);
         return resolved;
     }
 
-    if let Some(resolved) = resolve_with_oxc(ctx, trimmed) {
+    if let Some(resolved) = resolve_with_oxc(ctx, trimmed, false) {
         return resolved;
     }
 
@@ -81,12 +81,12 @@ pub(super) fn resolve_model_update_node(
         && vize_atelier_core::retained::js_module_compatible(&js)
     {
         let lead = node.content.len() - node.content.trim_start().len();
-        let mut collector = ExpressionRewriteCollector::new(ctx);
+        let mut collector = ExpressionRewriteCollector::new(ctx, false);
         collector.add_event_parameter();
         collector.visit_expression(js.ast);
         let resolved = apply_rewrites(target, collector.rewrites, lead);
         #[cfg(any(test, feature = "legacy-differential"))]
-        assert_resolve_agrees(ctx, target, &resolved, true);
+        assert_resolve_agrees(ctx, target, &resolved, true, false);
         return cstr!("$event => (({resolved}) = $event)");
     }
     if is_simple_path_expression(target) && !target.contains("$event") {
@@ -109,12 +109,12 @@ pub(super) fn resolve_inline_handler_node(
         && vize_atelier_core::retained::js_module_compatible(&js)
     {
         let lead = node.content.len() - node.content.trim_start().len();
-        let mut collector = ExpressionRewriteCollector::new(ctx);
+        let mut collector = ExpressionRewriteCollector::new(ctx, true);
         collector.add_event_parameter();
         collector.visit_expression(js.ast);
         let resolved = apply_rewrites(handler, collector.rewrites, lead);
         #[cfg(any(test, feature = "legacy-differential"))]
-        assert_resolve_agrees(ctx, handler, &resolved, true);
+        assert_resolve_agrees(ctx, handler, &resolved, true, true);
         return cstr!("$event => ({resolved})");
     }
     // For a statement body or unsupported retained dialect, bind before the
@@ -134,7 +134,7 @@ pub(super) fn resolve_inline_handler_node(
     } else {
         cstr!("$event => {{\n{handler}\n}}")
     };
-    ctx.resolve_expression(&callback)
+    resolve_with_oxc(ctx, &callback, true).unwrap_or(callback)
 }
 
 /// Davinci P1-7 differential lane: the retained walk must reproduce the
@@ -143,7 +143,13 @@ pub(super) fn resolve_inline_handler_node(
 /// uncounted arena instead — lane-only work stays off the production
 /// re-parse floor. Divergence panics, never averages.
 #[cfg(any(test, feature = "legacy-differential"))]
-fn assert_resolve_agrees(ctx: &GenerateContext<'_>, expr: &str, retained: &str, event_local: bool) {
+fn assert_resolve_agrees(
+    ctx: &GenerateContext<'_>,
+    expr: &str,
+    retained: &str,
+    event_local: bool,
+    inline_handler: bool,
+) {
     use oxc_parser::Parser;
     use oxc_span::SourceType;
 
@@ -162,7 +168,7 @@ fn assert_resolve_agrees(ctx: &GenerateContext<'_>, expr: &str, retained: &str, 
         .parse_expression()
         .ok()
         .map(|parsed| {
-            let mut collector = ExpressionRewriteCollector::new(ctx);
+            let mut collector = ExpressionRewriteCollector::new(ctx, inline_handler);
             if event_local {
                 collector.add_event_parameter();
             }

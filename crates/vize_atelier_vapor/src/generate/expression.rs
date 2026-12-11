@@ -1,14 +1,17 @@
 use oxc_ast::ast as oxc_ast_types;
 use oxc_ast_visit::{
     Visit,
-    walk::{walk_assignment_target_property_identifier, walk_object_property},
+    walk::{
+        walk_assignment_target_property_identifier, walk_call_expression, walk_object_property,
+    },
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
+use vize_atelier_core::options::BindingType;
 use vize_atelier_core::steps::expression::ExpressionScope;
 use vize_atelier_core::steps::expression::is_template_global;
-use vize_carton::{String, ToCompactString};
+use vize_carton::{String, ToCompactString, cstr};
 
 use super::{context::GenerateContext, names::NameSet};
 
@@ -26,7 +29,7 @@ pub(super) fn resolve_expression(ctx: &GenerateContext<'_>, expr: &str) -> Strin
         return ctx.resolve_simple_reference(trimmed);
     }
 
-    if let Some(resolved) = resolve_with_oxc(ctx, trimmed) {
+    if let Some(resolved) = resolve_with_oxc(ctx, trimmed, false) {
         return resolved;
     }
 
@@ -39,7 +42,11 @@ pub(super) fn resolve_expression(ctx: &GenerateContext<'_>, expr: &str) -> Strin
 /// The lane's one type-erasure boundary: literal, simple-path and retained
 /// (JS-module-proven) expressions never reach here, every other authored
 /// text, or a callback wrapping it, does.
-pub(super) fn resolve_with_oxc(ctx: &GenerateContext<'_>, expr: &str) -> Option<String> {
+pub(super) fn resolve_with_oxc(
+    ctx: &GenerateContext<'_>,
+    expr: &str,
+    inline_handler: bool,
+) -> Option<String> {
     let erased = ctx
         .is_ts
         .then(|| vize_atelier_core::steps::erase_typescript(expr, false));
@@ -57,7 +64,7 @@ pub(super) fn resolve_with_oxc(ctx: &GenerateContext<'_>, expr: &str) -> Option<
 
     let parser = Parser::new(&allocator, wrapped.as_str(), source_type);
     if let Ok(parsed) = parser.parse_expression() {
-        let mut collector = ExpressionRewriteCollector::new(ctx);
+        let mut collector = ExpressionRewriteCollector::new(ctx, inline_handler);
         collector.visit_expression(&parsed);
         return Some(apply_rewrites(expr, collector.rewrites, 1));
     }
@@ -66,7 +73,7 @@ pub(super) fn resolve_with_oxc(ctx: &GenerateContext<'_>, expr: &str) -> Option<
     let parser = Parser::new(&allocator, expr, source_type);
     let parsed = parser.parse();
     if parsed.diagnostics.is_empty() {
-        let mut collector = ExpressionRewriteCollector::new(ctx);
+        let mut collector = ExpressionRewriteCollector::new(ctx, inline_handler);
         collector.visit_program(&parsed.program);
         return Some(apply_rewrites(expr, collector.rewrites, 0));
     }
@@ -170,14 +177,16 @@ pub(super) struct ExpressionRewriteCollector<'a, 'ctx> {
     ctx: &'a GenerateContext<'ctx>,
     pub(super) rewrites: std::vec::Vec<Rewrite>,
     local_scopes: std::vec::Vec<NameSet>,
+    setup_call_receiver: bool,
 }
 
 impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
-    pub(super) fn new(ctx: &'a GenerateContext<'ctx>) -> Self {
+    pub(super) fn new(ctx: &'a GenerateContext<'ctx>, inline_handler: bool) -> Self {
         Self {
             ctx,
             rewrites: std::vec::Vec::new(),
             local_scopes: std::vec::Vec::new(),
+            setup_call_receiver: inline_handler && ctx.setup_handler_receiver.is_some(),
         }
     }
 
@@ -194,11 +203,14 @@ impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
             .any(|scope| scope.contains(name))
     }
 
+    fn is_free_reference(&self, name: &str) -> bool {
+        !self.is_local(name)
+            && !is_template_global(name)
+            && !matches!(name, "_ctx" | "$props" | "$slots" | "$attrs" | "$emit")
+    }
+
     fn replacement_for_identifier(&self, name: &str) -> Option<String> {
-        if self.is_local(name)
-            || is_template_global(name)
-            || matches!(name, "_ctx" | "$props" | "$slots" | "$attrs" | "$emit")
-        {
+        if !self.is_free_reference(name) {
             return None;
         }
 
@@ -219,6 +231,35 @@ impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
         Some(resolved)
     }
 
+    /// Only an unqualified call changes its receiver when prefixed. Member
+    /// calls, such as `store.save()`, already call with their original receiver.
+    fn setup_call_rewrite(&self, name: &str) -> Option<String> {
+        let receiver = self.ctx.setup_handler_receiver.as_deref()?;
+        if !self.is_free_reference(name)
+            || self.is_local(receiver)
+            || self.ctx.resolve_scope_binding(receiver).is_some()
+        {
+            return None;
+        }
+
+        let binding = self.ctx.binding_metadata?.bindings.get(name)?;
+        if !matches!(
+            binding,
+            BindingType::SetupConst
+                | BindingType::SetupReactiveConst
+                | BindingType::SetupMaybeRef
+                | BindingType::SetupRef
+                | BindingType::SetupLet
+                | BindingType::ExternalModule
+        ) || self.ctx.resolve_scope_binding(name).is_some()
+        {
+            return None;
+        }
+
+        self.ctx.uses_setup_handler_receiver.set(true);
+        Some(cstr!("{receiver}.{name}"))
+    }
+
     fn push_identifier_rewrite(&mut self, ident: &oxc_ast_types::IdentifierReference<'_>) {
         if let Some(replacement) = self.replacement_for_identifier(ident.name.as_str()) {
             self.rewrites.push(Rewrite {
@@ -233,6 +274,26 @@ impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
 impl<'a, 'ctx> Visit<'_> for ExpressionRewriteCollector<'a, 'ctx> {
     fn visit_identifier_reference(&mut self, ident: &oxc_ast_types::IdentifierReference<'_>) {
         self.push_identifier_rewrite(ident);
+    }
+
+    fn visit_call_expression(&mut self, call: &oxc_ast_types::CallExpression<'_>) {
+        if self.setup_call_receiver
+            && let oxc_ast_types::Expression::Identifier(callee) =
+                call.callee.get_inner_expression()
+            && let Some(replacement) = self.setup_call_rewrite(callee.name.as_str())
+        {
+            self.rewrites.push(Rewrite {
+                start: callee.span.start as usize,
+                end: callee.span.end as usize,
+                replacement,
+            });
+            for argument in &call.arguments {
+                self.visit_argument(argument);
+            }
+            return;
+        }
+
+        walk_call_expression(self, call);
     }
 
     fn visit_member_expression(&mut self, expr: &oxc_ast_types::MemberExpression<'_>) {

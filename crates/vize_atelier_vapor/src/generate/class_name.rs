@@ -22,7 +22,7 @@ pub(super) fn call(
         let resolved = if vize_atelier_core::retained::retained_whole_expression(expression)
             .is_some_and(|js| vize_atelier_core::retained::js_module_compatible(&js))
         {
-            let mut collector = super::expression::ExpressionRewriteCollector::new(ctx);
+            let mut collector = super::expression::ExpressionRewriteCollector::new(ctx, false);
             collector.visit_expression(condition);
             super::expression::apply_rewrites(source, collector.rewrites, span.start as usize)
         } else {

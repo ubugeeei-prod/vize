@@ -1,0 +1,9 @@
+<script setup vapor>
+const probe = function () {
+  return this && this.$id
+}
+</script>
+
+<template>
+  <button @click="probe()">go</button>
+</template>
