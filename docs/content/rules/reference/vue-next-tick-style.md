@@ -13,7 +13,7 @@ Enforce Promise-style nextTick usage.
 
 Applies to: Vue SFC templates and blocks, with script context where the rule requires it.
 
-The default "promise" style requires calling `nextTick` without arguments and awaiting the Promise it returns or calling `.then` on it. As in eslint-plugin-vue, "callback" requires exactly one argument instead: `nextTick(() => focusInput())` passes, while a call whose Promise is awaited or followed by `.then`, such as `await nextTick(focusInput)` or `nextTick(focusInput).then(done)`, is reported even with one argument. The rule counts arguments and does not check that the argument is a function. Neither style has an automatic fix. Options do not enable the rule.
+The default "promise" style requires calling `nextTick` without arguments and awaiting the Promise it returns or following it with `.then`. As in eslint-plugin-vue, "callback" requires exactly one argument instead: `nextTick(() => focusInput())` passes, while a call whose Promise is awaited or followed by `.then`, such as `await nextTick(focusInput)` or `nextTick(focusInput).then(done)`, is reported even with one argument. The rule counts arguments and does not check that the argument is a function. Neither style has an automatic fix. Options do not enable the rule.
 
 ## Bad
 
