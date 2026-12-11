@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "file": "src/Greeting.vue",
+      "line": 10,
+      "column": 19,
+      "code": 2551,
+      "message": "Property 'greeet' does not exist on the component instance. Did you mean 'greet'?"
+    },
+    {
+      "file": "src/Greeting.vue",
+      "line": 13,
+      "column": 19,
+      "code": 2339,
+      "message": "Property 'absent' does not exist on the component instance."
+    }
+  ]
+}

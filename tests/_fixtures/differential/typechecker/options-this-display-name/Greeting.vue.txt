@@ -1,0 +1,21 @@
+<script lang="ts">
+import greeter from "./greeter";
+export default {
+  mixins: [greeter],
+  data() {
+    return { count: 1 };
+  },
+  computed: {
+    misspelled() {
+      return this.greeet();
+    },
+    missing() {
+      return this.absent;
+    },
+    fine() {
+      return this.greet() + this.count;
+    },
+  },
+};
+</script>
+<template><span /></template>

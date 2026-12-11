@@ -5,8 +5,9 @@
 //! mismatch prints the listener's own signature, a required TSX prop's wrong
 //! value names its declared type without the optional `undefined`, a name a
 //! strict template cannot resolve is missing on the component instance, not
-//! on a generated context type, and a component's instance and component
-//! value print under names taken from its file. Each record lists every
+//! on a generated context type, a component's instance and component value
+//! print under names taken from its file, and a property an Options API
+//! `this` lacks is missing on the component instance. Each record lists every
 //! message that changed, by pack, case and diagnostic index, with its text
 //! before and after, applied in order. Files, positions, codes and order stay
 //! frozen.
@@ -15,7 +16,7 @@ use super::super::fix_history_observation::digest;
 use std::path::Path;
 
 /// Path, digest and schema of each record, in the order they apply.
-const RECORDS: [(&str, &str, &str); 5] = [
+const RECORDS: [(&str, &str, &str); 6] = [
     (
         "tests/_fixtures/tooling/authored-prop-types-fix-history/record.json",
         "cf476bae1ad41e249500ebec4026d91d5be57271f3e15badf25baf9d895418c4",
@@ -40,6 +41,11 @@ const RECORDS: [(&str, &str, &str); 5] = [
         "tests/_fixtures/tooling/component-display-names-fix-history/record.json",
         "489e37c5027e5fc9b31fb43b4506435ccf5fadda4155ab8ead435e6ffe51ae6b",
         "vize.componentDisplayNamesFixHistory.v1",
+    ),
+    (
+        "tests/_fixtures/tooling/options-this-display-name-fix-history/record.json",
+        "38ea4ea27159a41df7ea23fd955c957fee7b6a02250fc45f0962ebd76b0c2793",
+        "vize.optionsThisDisplayNameFixHistory.v1",
     ),
 ];
 
