@@ -7,15 +7,12 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, AwaitExpression, CallExpression, Expression, FunctionBody,
     ImportDeclarationSpecifier, ObjectExpression, ObjectPropertyKind, Program, Statement,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_await_expression, walk_call_expression},
-};
-use oxc_syntax::scope::ScopeFlags;
+use oxc_ast::{AstKind, AstType};
 use vize_l0::config::{CallAfterAwaitOptions, CallAfterAwaitSpec};
 use vize_l0::{CompactString, String, cstr};
 
@@ -82,13 +79,14 @@ fn scan_program(
     restrictions: &[CallAfterAwaitSpec],
 ) -> Vec<(oxc_span::Span, CompactString)> {
     let bindings = imports(program);
-    let mut components = Components {
+    let components = Components {
         restrictions,
         bindings: &bindings,
         findings: Vec::new(),
     };
-    components.visit_program(program);
-    components.findings
+    ScriptPass::walk(components, Root::Program(program))
+        .map(|(components, _)| components.findings)
+        .unwrap_or_default()
 }
 
 fn imports(program: &Program<'_>) -> Vec<(String, Vec<Binding>)> {
@@ -145,16 +143,14 @@ fn binding(specifier: &ImportDeclarationSpecifier<'_>) -> Option<Binding> {
     }
 }
 
-struct Components<'a> {
+pub(crate) struct Components<'a> {
     restrictions: &'a [CallAfterAwaitSpec],
     bindings: &'a [(String, Vec<Binding>)],
     findings: Vec<(oxc_span::Span, CompactString)>,
 }
 
-impl<'a> Visit<'a> for Components<'a> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> Components<'a> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if matches!(
             callee_name(&call.callee),
             Some("defineComponent" | "defineNuxtComponent")
@@ -162,17 +158,33 @@ impl<'a> Visit<'a> for Components<'a> {
         {
             self.scan_options(options);
         }
-        oxc_ast_visit::walk::walk_call_expression(self, call);
     }
 
-    fn visit_export_default_declaration(
+    fn on_export_default_declaration(
         &mut self,
         declaration: &oxc_ast::ast::ExportDefaultDeclaration<'a>,
     ) {
         if let Some(options) = object_of_export(&declaration.declaration) {
             self.scan_options(options);
         }
-        oxc_ast_visit::walk::walk_export_default_declaration(self, declaration);
+    }
+}
+
+impl<'a> NodeRule<'a> for Components<'a> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::ExportDefaultDeclaration];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::ExportDefaultDeclaration(it) => self.on_export_default_declaration(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
@@ -198,46 +210,61 @@ impl Components<'_> {
     }
 
     fn scan_setup(&mut self, body: &FunctionBody<'_>) {
-        let mut scan = Scan {
+        let scan = Scan {
             restrictions: self.restrictions,
             bindings: self.bindings,
             after_await: false,
             findings: Vec::new(),
         };
-        for statement in &body.statements {
-            scan.visit_statement(statement);
+        if let Some((mut scan, _)) = ScriptPass::walk(scan, Root::Statements(&body.statements)) {
+            self.findings.append(&mut scan.findings);
         }
-        self.findings.append(&mut scan.findings);
     }
 }
 
-struct Scan<'a> {
+pub(crate) struct Scan<'a> {
     restrictions: &'a [CallAfterAwaitSpec],
     bindings: &'a [(String, Vec<Binding>)],
     after_await: bool,
     findings: Vec<(oxc_span::Span, CompactString)>,
 }
 
-impl<'a> Visit<'a> for Scan<'a> {
-    skip_type_syntax!('a);
-
-    fn visit_function(&mut self, _it: &oxc_ast::ast::Function<'a>, _flags: ScopeFlags) {}
-
-    fn visit_arrow_function_expression(&mut self, _it: &oxc_ast::ast::ArrowFunctionExpression<'a>) {
-    }
-
-    fn visit_class(&mut self, _it: &oxc_ast::ast::Class<'a>) {}
-
-    fn visit_await_expression(&mut self, it: &AwaitExpression<'a>) {
+impl<'a> Scan<'a> {
+    fn on_await_expression(&mut self, _it: &AwaitExpression<'a>) {
         self.after_await = true;
-        walk_await_expression(self, it);
     }
 
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if self.after_await {
             self.check(call);
         }
-        walk_call_expression(self, call);
+    }
+}
+
+impl<'a> NodeRule<'a> for Scan<'a> {
+    const ENTER: &'static [AstType] = &[
+        AstType::AwaitExpression,
+        AstType::CallExpression,
+        AstType::Function,
+        AstType::ArrowFunctionExpression,
+        AstType::Class,
+    ];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::AwaitExpression(it) => self.on_await_expression(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::Function(_) => return Walk::Skip,
+            AstKind::ArrowFunctionExpression(_) => return Walk::Skip,
+            AstKind::Class(_) => return Walk::Skip,
+            _ => {}
+        }
+        Walk::Children
     }
 }
 

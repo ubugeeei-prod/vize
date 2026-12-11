@@ -3,7 +3,7 @@
 mod content;
 mod enforce_style_attribute;
 mod event_payload;
-mod events;
+pub(crate) mod events;
 mod next_tick_style;
 mod no_define_model_default;
 mod options;

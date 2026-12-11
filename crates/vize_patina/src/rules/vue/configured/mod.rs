@@ -5,23 +5,23 @@
 //! zero leaves the check quiet.
 
 mod await_ast;
-mod await_call;
+pub(crate) mod await_call;
 mod blocks;
 mod component_names;
 mod component_options;
 mod component_scan;
 mod max_props;
 mod max_template_depth;
-mod props_scan;
+pub(crate) mod props_scan;
 mod props_type;
 mod restricted_class;
-mod restricted_custom_event;
+pub(crate) mod restricted_custom_event;
 mod restricted_html;
 mod restricted_props;
 mod restricted_static_attribute;
 mod restricted_v_on;
 mod template_walk;
-mod unsupported_features;
+pub(crate) mod unsupported_features;
 
 use crate::context::LintContext;
 use crate::diagnostic::LintDiagnostic;

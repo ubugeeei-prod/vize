@@ -7,8 +7,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::CallExpression;
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use vize_l0::config::UnsupportedFeaturesOptions;
 use vize_l0::{String, cstr};
@@ -52,13 +53,15 @@ impl Rule for NoUnsupportedFeatures {
         };
         let mut findings = Vec::new();
         each_program(ctx, |program, offset| {
-            let mut visitor = FeatureVisitor {
+            let visitor = FeatureVisitor {
                 minimum,
                 ignores: &self.ignores,
                 findings: Vec::new(),
             };
-            visitor.visit_program(program);
-            for (message, span) in visitor.findings {
+            let found = ScriptPass::walk(visitor, Root::Program(program))
+                .map(|(visitor, _)| visitor.findings)
+                .unwrap_or_default();
+            for (message, span) in found {
                 findings.push((message, offset + span.start, offset + span.end));
             }
         });
@@ -66,16 +69,14 @@ impl Rule for NoUnsupportedFeatures {
     }
 }
 
-struct FeatureVisitor<'a> {
+pub(crate) struct FeatureVisitor<'a> {
     minimum: (u32, u32, u32),
     ignores: &'a [String],
     findings: Vec<(vize_l0::CompactString, Span)>,
 }
 
-impl<'a> Visit<'a> for FeatureVisitor<'a> {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> FeatureVisitor<'a> {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if let Some(name) = callee_name(&call.callee)
             && let Some((floor, printed, id)) = feature(name)
             && self.minimum < floor
@@ -87,7 +88,22 @@ impl<'a> Visit<'a> for FeatureVisitor<'a> {
                 span,
             ));
         }
-        walk::walk_call_expression(self, call);
+    }
+}
+
+impl<'a> NodeRule<'a> for FeatureVisitor<'a> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
     }
 }
 

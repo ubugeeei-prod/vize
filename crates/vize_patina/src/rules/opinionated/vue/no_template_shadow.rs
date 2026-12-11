@@ -30,7 +30,7 @@ use vize_relief::RootNode;
 mod bindings;
 mod frozen;
 mod scopes;
-mod script_bindings;
+pub(crate) mod script_bindings;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-template-shadow",

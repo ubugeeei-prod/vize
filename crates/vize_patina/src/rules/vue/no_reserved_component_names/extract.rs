@@ -4,11 +4,12 @@
 //! explicit component name declared via the Options API `name` field or
 //! `defineOptions({ name })`.
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, Walk};
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression,
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
-use oxc_ast_visit::{Visit, walk::walk_call_expression};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::Span;
 use vize_l0::FxHashMap;
 use vize_l0::String;
@@ -55,9 +56,10 @@ pub(super) fn component_registration_names<'a>(
 pub(super) fn global_component_registration_names<'a>(
     program: &'a Program<'a>,
 ) -> Vec<ComponentRegistrationName> {
-    let mut visitor = GlobalComponentRegistrationVisitor { names: Vec::new() };
-    visitor.visit_program(program);
-    visitor.names
+    let visitor = GlobalComponentRegistrationVisitor { names: Vec::new() };
+    ScriptPass::walk(visitor, Root::Program(program))
+        .map(|(visitor, _)| visitor.names)
+        .unwrap_or_default()
 }
 
 fn components_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a ObjectExpression<'a>> {
@@ -78,21 +80,33 @@ fn components_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Object
     None
 }
 
-struct GlobalComponentRegistrationVisitor {
+pub(crate) struct GlobalComponentRegistrationVisitor {
     names: Vec<ComponentRegistrationName>,
 }
 
-impl<'a> Visit<'a> for GlobalComponentRegistrationVisitor {
-    skip_type_syntax!('a);
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+impl<'a> GlobalComponentRegistrationVisitor {
+    fn on_call_expression(&mut self, call: &CallExpression<'a>) {
         if is_vue_component_call(call)
             && let Some(name) = static_argument_name(call.arguments.first())
         {
             self.names.push(name);
         }
+    }
+}
 
-        walk_call_expression(self, call);
+impl<'a> NodeRule<'a> for GlobalComponentRegistrationVisitor {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression];
+    const RUNTIME_ONLY: bool = true;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        if let AstKind::CallExpression(it) = kind {
+            self.on_call_expression(it);
+        }
+        Walk::Children
     }
 }
 

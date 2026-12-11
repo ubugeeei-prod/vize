@@ -19,7 +19,7 @@ mod mutation_targets;
 mod options;
 mod options_api;
 mod scope;
-mod script_mutations;
+pub(crate) mod script_mutations;
 mod template;
 #[cfg(test)]
 mod tests;

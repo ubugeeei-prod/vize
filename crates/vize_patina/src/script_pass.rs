@@ -156,6 +156,15 @@ macro_rules! pass_rules {
 }
 
 pass_rules! {
+    TemplateShadowBindings(crate::rules::opinionated::vue::no_template_shadow::script_bindings::VueObjectBindingCollector<'a,'a>),
+    GlobalComponentRegistration(crate::rules::vue::no_reserved_component_names::extract::GlobalComponentRegistrationVisitor),
+    ScriptMutations(crate::rules::vue::no_mutating_props::script_mutations::MutationCollector<'a>),
+    CompatibilityOptionsEmits(crate::rules::vue::compatibility_sfc::events::OptionsEmits<'a>),
+    UnsupportedFeatures(crate::rules::vue::configured::unsupported_features::FeatureVisitor<'a>),
+    PropsScanCollector(crate::rules::vue::configured::props_scan::Collector<'a>),
+    RestrictedCustomEventEmit(crate::rules::vue::configured::restricted_custom_event::EmitVisitor<'a>),
+    AwaitCallScan(crate::rules::vue::configured::await_call::Scan<'a>),
+    AwaitCallComponents(crate::rules::vue::configured::await_call::Components<'a>),
     SetupRefCollector(crate::rules::script::prefer_use_template_ref::SetupRefCollector<'a, 'a, 'a>),
     ValueWrites(crate::rules::script::prefer_use_template_ref::declarations::ValueWrites),
     WrittenBindings(crate::rules::script::prefer_use_template_ref::declarations::WrittenBindings<'a>),
