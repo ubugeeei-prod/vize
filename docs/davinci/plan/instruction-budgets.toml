@@ -126,6 +126,10 @@ musea_parse_art_legacy_attrs = { fixture = "synthetic:musea-legacy-attrs", fixtu
 # Markup fixture successors only: de865d626f0745a4173bd25efd153771c61c71de, three identical samples (41178 JSX, 369756 template).
 # Evidence: https://github.com/ubugeeei-prod/vize/actions/runs/45695408381; existing numerical ceilings and windows retained.
 patina_jsx_markup_one_root = { fixture = "synthetic:jsx-one-root-gallery", fixture_sha256 = "200d98ee448e96a03833c47b49106dcdf1d03e813da823f0192cee23c327a86e", instructions = 45385, window = "stage-return" }
+# Whole-SFC lint under script-heavy presets: three identical samples once the CSS minifier hashes without a seed.
+# Evidence: https://github.com/ubugeeei-prod/vize/actions/runs/48759753654
+patina_lint_sfc_large_ecosystem = { fixture = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue", fixture_sha256 = "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", instructions = 21432381, window = "stage-return" }
+patina_lint_sfc_large_opinionated = { fixture = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue", fixture_sha256 = "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", instructions = 49800156, window = "stage-return" }
 patina_s2_markup_one_root = { fixture = "synthetic:l2-one-root-gallery", fixture_sha256 = "d01d4f3765378e6c9c8249804db76e9eb564ba9bb3d1f11980973ee142891c36", instructions = 539107, window = "stage-return" }
 s1_to_s2_emit_p2_11_dom_surface = { fixture = "synthetic:p2-11-dom-surface", fixture_sha256 = "2aad3009dc2c87b70f80638c41fb3fa8e1d873970f18c64e0cb431ae397021a6", instructions = 197851, window = "stage-return" }
 s1_to_s2_emit_helper_rich_large = { fixture = "fixture:davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue", fixture_sha256 = "58de8952218e12d99610f9eae29ef5e694562b792b3671c706e98d43d70d45a3", instructions = 16072012, window = "stage-return" }
