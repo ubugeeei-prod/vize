@@ -14,6 +14,8 @@ const base = new Map<string, Buffer>([
   [approved.sources[1].path, fs.readFileSync(fixture + "before/hoist-props.rs")],
   [approved.sources[2].path, fs.readFileSync(fixture + "before/hoist-static.rs")],
   [approved.sources[3].path, fs.readFileSync(fixture + "before/static-type.rs")],
+  [approved.sources[4].path, fs.readFileSync(fixture + "before/scan.rs")],
+  [approved.sources[5].path, fs.readFileSync(fixture + "before/static-merge.rs")],
   [approved.witness.path, fs.readFileSync(fixture + "before/witness.rs")],
 ]);
 const head = new Map<string, Buffer>([

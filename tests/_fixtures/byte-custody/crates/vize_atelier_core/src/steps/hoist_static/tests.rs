@@ -228,3 +228,47 @@ fn nested_static_style_merged_with_constant_bind_is_not_hoisted() {
         "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (ok)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, [\n      _createElementVNode(\"div\", {\n        style: _normalizeStyle([{\"margin\":\"0\"}, { color: 'red' }])\n      }, \"x\")\n    ]))\n    : _createCommentVNode(\"v-if\", true)\n}"
     );
 }
+
+#[test]
+fn valueless_style_merges_like_an_explicit_empty_style() {
+    for source in [
+        r#"<div style :style="{ color: 'red' }">x</div>"#,
+        r#"<div :style="{ color: 'red' }" style>x</div>"#,
+        r#"<div v-if="ok" style :style="{ color: 'red' }">x</div>"#,
+        r#"<div v-if="ok" :style="{ color: 'red' }" style>x</div>"#,
+        r#"<section v-if="ok"><div style :style="{ color: 'red' }">x</div></section>"#,
+        r#"<section v-if="ok"><div :style="{ color: 'red' }" style>x</div></section>"#,
+    ] {
+        let explicit_empty = source.replace(" style", " style=\"\"");
+        for hoist in [false, true] {
+            let actual = compile_with_hoisting(source, hoist);
+            assert_eq!(actual, compile_with_hoisting(&explicit_empty, hoist));
+            assert!(actual.0.contains("normalizeStyle"), "{source}: {actual:?}");
+            assert!(actual.1.contains("color: 'red'"), "{source}: {actual:?}");
+        }
+    }
+}
+
+#[test]
+fn repeated_literal_styles_keep_first_wins_recovery() {
+    for source in [
+        r#"<div style="color:red" style="color:blue">x</div>"#,
+        r#"<section v-if="ok"><div style="color:red" style="color:blue">x</div></section>"#,
+    ] {
+        let allocator = Allocator::new();
+        let (_, errors) = parse(&allocator, source);
+        assert_eq!(
+            errors.len(),
+            1,
+            "duplicate attribute diagnostic is retained"
+        );
+        let first_only = source.replace(" style=\"color:blue\"", "");
+        for hoist in [false, true] {
+            assert_eq!(
+                compile_with_hoisting(source, hoist),
+                compile_with_hoisting(&first_only, hoist),
+                "{source}, hoist={hoist}"
+            );
+        }
+    }
+}

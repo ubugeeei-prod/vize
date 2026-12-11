@@ -8417,7 +8417,7 @@
         {
           "path": "crates/vize_atelier_core/src/steps/hoist_static/props.rs",
           "beforeSha256": "a9bb98ff71af19a653823eba709e934d50b932cb32a2415ad6ae600a6ad0c3b8",
-          "afterSha256": "5a1c1e797fcc049f5580f8250cea1562574a052e83cd3ca887d1d7bd833af4b4"
+          "afterSha256": "fefdf87b74f1d5e98e62639381a503b2e5f4c6ecc4df35b2acde6e45580bc4da"
         },
         {
           "path": "crates/vize_atelier_core/src/steps/hoist_static.rs",
@@ -8428,6 +8428,16 @@
           "path": "crates/vize_atelier_core/src/steps/hoist_static/static_type.rs",
           "beforeSha256": "a4bd14cfd50d3efde513c4d88e7703ad4744d2698f58d730bc016adfef3f1cf5",
           "afterSha256": "eaf0322c1cf27ae612843cfa3b0af40f246e9a4545aab58aee24d9a823178036"
+        },
+        {
+          "path": "crates/vize_atelier_core/src/codegen/props/scan.rs",
+          "beforeSha256": "b2cb8ea79769be383778972d468adf6c87fc27a99c8a9b51b832e84dc3eca99d",
+          "afterSha256": "d33bfe2323d911188686942ffc2d699ded3cd7868eb84c0084833b2053341955"
+        },
+        {
+          "path": "crates/vize_atelier_core/src/codegen/props/static_merge.rs",
+          "beforeSha256": "a941e36590b88be1817db18d03e5c7bf12e028943752b80c00ffb09366fb410f",
+          "afterSha256": "07f796e375d7bcaaa6df9c06a768fa302cd46a6897a79f81b0e3a82f25a95252"
         }
       ],
       "input": {
@@ -8441,7 +8451,7 @@
       "witness": {
         "path": "crates/vize_atelier_core/src/steps/hoist_static/tests.rs",
         "beforeSha256": "6e937dd62c81cac77f52e096d2354bde7799bcf6cd7ad658cd2dbad9b857f655",
-        "afterSha256": "6670a9a9e740566c21d64dd280c99773b9573af4c0e825a00d3846fb81f902c8",
+        "afterSha256": "116b20fd560de3c2d782db548613d0b4db69ccad6916ca1e7b1caadb64ac3cea",
         "package": "vize_atelier_core",
         "target": "lib",
         "selector": "steps::hoist_static::tests::static_style_merged_with_constant_bind_is_not_hoisted"
