@@ -270,11 +270,11 @@ l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/handler.rs	0	0	1	8	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/prefix/params.rs	1	7	1	6	0	0	1	4
 l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/rewrite.rs	0	0	1	7	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/rewrite/reparse.rs	0	0	1	7	0	0	0	0
-l4	emit	davinci/vize_l4/src/targets/dom/artifact/prefix/scope.rs	1	2	1	7	0	0	1	1
+l4	emit	davinci/vize_l4/src/targets/dom/artifact/prefix/scope.rs	1	2	1	6	0	0	1	1
 l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/scope/for_bindings.rs	0	0	1	2	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/prefix/slot_defaults.rs	1	7	1	8	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/prefix/splice.rs	1	4	1	12	0	0	0	0
-l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/strip.rs	0	0	1	7	0	0	0	0
+l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/strip.rs	0	0	1	5	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/typescript.rs	0	0	1	18	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix/var_bindings.rs	0	0	0	0	0	0	1	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/props/constness.rs	0	0	1	2	0	0	0	0

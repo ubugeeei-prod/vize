@@ -319,10 +319,6 @@ impl<'b> PrefixScope<'b> {
         !self.transform.is_empty() || !self.slot_params.is_empty() || !self.patterns.is_empty()
     }
 
-    pub(in crate::targets::dom::artifact) fn slot_params(&self) -> &[String] {
-        &self.slot_params
-    }
-
     /// `get_identifier_prefix` in non-inline mode: `None` for the seeded
     /// JS globals and transform-scope names, the binding's render-function prefix
     /// (`$props.` for props) when the table names it, `_ctx.` otherwise.

@@ -38,6 +38,8 @@ fn promoted_real_project_reach_fixtures_agree() {
     use vize_atelier_sfc::dom_differential::shapes::Shape;
     use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 
+    // Compiles record the same process-wide counters that the reach tests read.
+    let _guard = crate::PROFILER_TEST_LOCK.lock().unwrap();
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../tests/_fixtures/differential/compiler/real-project-reach-reductions");
     let mut directories: Vec<PathBuf> = fs::read_dir(&root)
