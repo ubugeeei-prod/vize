@@ -1,0 +1,125 @@
+{
+  "schema": "vize.generatedDisplayNamesRemaining.v1",
+  "cases": [
+    {
+      "pack": "component-option-statics-1615",
+      "case": "storybook-like-meta-wrong-component",
+      "names": [
+        "__vizeComponentMarker",
+        "__vizeFallthroughProps",
+        "__vizeFallthroughSource",
+        "__vizeHasFallthroughProps",
+        "__vizeNativeFallthroughRoot",
+        "__vizeRawProps"
+      ]
+    },
+    {
+      "pack": "component-render-h-props-9855",
+      "case": "missing-and-wrong-props",
+      "names": [
+        "__vizeRawProps"
+      ]
+    },
+    {
+      "pack": "component-slot-event-kebab-false-positives-2134",
+      "case": "tsx-kebab-prop-wrong-type",
+      "names": [
+        "$AuthoredKeyWitness",
+        "$KebabProps"
+      ]
+    },
+    {
+      "pack": "component-slot-name-reference-4606",
+      "case": "undeclared-slot-name",
+      "names": [
+        "$Slots"
+      ]
+    },
+    {
+      "pack": "experimental-router-props-10579",
+      "case": "required-component-prop",
+      "names": [
+        "$ResolvedProps"
+      ]
+    },
+    {
+      "pack": "imported-intersection-template-props-941",
+      "case": "undeclared-template-name",
+      "names": [
+        "$MappedOmit"
+      ]
+    },
+    {
+      "pack": "legacy-options-inherited-members-3627",
+      "case": "mixin-missing-member",
+      "names": [
+        "$This"
+      ]
+    },
+    {
+      "pack": "loose-required-props-template-regressions-2446",
+      "case": "with-defaults-model-value-type-still-checked",
+      "names": [
+        "$MappedOmit"
+      ]
+    },
+    {
+      "pack": "optional-fallthrough-spread-10170",
+      "case": "optional-valid-invalid-control",
+      "names": [
+        "__vizeInvalidFallthroughSpreadValues"
+      ]
+    },
+    {
+      "pack": "public-instance-contract-alignment-6027",
+      "case": "public-instance-exact-emit-and-constraint-controls",
+      "names": [
+        "$Slots"
+      ]
+    },
+    {
+      "pack": "public-instance-contract-alignment-6027",
+      "case": "public-instance-satisfies-component-public-instance",
+      "names": [
+        "$Slots"
+      ]
+    },
+    {
+      "pack": "template-dollar-props-4242",
+      "case": "runtime-object-props-dollar-props",
+      "names": [
+        "$MappedOmit"
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-on-sfc",
+      "names": [
+        "__vizeRawProps"
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-wrong-label-type",
+      "names": [
+        "__vizeRawProps"
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-union-component-wrong-alpha-type",
+      "names": [
+        "$AuthoredKeyWitness",
+        "$KebabProps",
+        "__vizeInvalidComponentProps"
+      ]
+    },
+    {
+      "pack": "with-defaults-macro-inference-5763",
+      "case": "reka-generic-vmodel-unsuppressed",
+      "names": [
+        "$MappedOmit"
+      ]
+    }
+  ]
+}

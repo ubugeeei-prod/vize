@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "pullRequest": 14700,
+  "nativeAcceptanceCredit": false,
+  "predecessor": {
+    "path": "successor-prop-value-helpers-14686/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "4967f2243499fd7aab09243598023564716b79f37f57090eae4bfdf43098709f"
+  },
+  "successor": {
+    "path": "successor-component-display-names/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "b5d32819a2ec5696956c35380a74f5194a44e6be901c27fe6e8d13286cc4c576"
+  },
+  "delta": {
+    "canonGeneratedTextBytes": -14,
+    "contentMapperGeneratedTextBytes": -140,
+    "maestroGeneratedTextBytes": -141,
+    "contentMapperMappings": 0,
+    "contentMapperAuthoredHits": 0
+  },
+  "qualification": {
+    "operation": "Name the checked component type and its instance after the file and carry the options inline; every authored mapping, diagnostic and content-mapper mapping remains exact."
+  }
+}

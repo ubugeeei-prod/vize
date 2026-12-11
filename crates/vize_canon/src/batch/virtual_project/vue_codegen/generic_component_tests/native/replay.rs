@@ -9,10 +9,20 @@ pub(super) fn prior_contract(file: &VirtualFile, authored: &str) -> String {
     } else {
         authored.into()
     };
-    let start = file
+    // The synthetic tail starts at the component type a checked file names,
+    // or at the anonymous export declaration.
+    let declaration = file
         .content
         .find("declare const __vize_component__: ")
         .unwrap();
+    let named = file.content[declaration..]
+        .strip_prefix("declare const __vize_component__: ")
+        .and_then(|rest| rest.split_once(";\n"))
+        .map(|(name, _)| name)
+        .filter(|name| name.bytes().all(|byte| byte.is_ascii_alphanumeric()));
+    let start = named
+        .and_then(|name| file.content.find(cstr!("type {name} = ").as_str()))
+        .unwrap_or(declaration);
     // Only an unmapped synthetic tail changes. All authored coordinates and
     // the real alias/public generic callable stay byte exact.
     assert!((start..file.content.len()).all(|offset| {

@@ -22,7 +22,7 @@
   "entry": "Parent.vue",
   "expected": {
     "source": "responses.fallback.expected.json",
-    "sha256": "c73211a887c6cb3cf070600aad3975a62cbe929784c14baf8421c748f2aad6dc"
+    "sha256": "d7d15787cb5fbd15f45b8529599515bb68316183fb2f1ca75b6b0c7e481e342e"
   },
   "method": "textDocument/hover",
   "documentVersion": 1,

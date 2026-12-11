@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
+import { readBeforeComponentDisplayNamesBytes } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => fs.readFileSync(new URL(path, root));
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -15,13 +16,18 @@ test("all CLI display successors retain complete frozen sources and ordered cons
   assert.equal(record.qualificationCredit, false);
   assert.equal(record.sources.length, 3);
   assert.equal(
-    sha(read("crates/vize_canon/src/virtual_ts/generator/component_constructors.rs")),
+    sha(
+      readBeforeComponentDisplayNamesBytes(
+        "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+        root,
+      ),
+    ),
     record.sourceProducerSha256,
   );
   let changes = 0;
   for (const row of record.sources) {
     const before = Buffer.from(row.beforeBody),
-      after = read(row.path);
+      after = readBeforeComponentDisplayNamesBytes(row.path, root);
     assert.equal(before.length, row.before.bytes);
     assert.equal(sha(before), row.before.sha256);
     assert.equal(after.length, row.after.bytes);

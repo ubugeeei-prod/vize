@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "lsp/regression/component-display-names-hover",
+  "provenance": {
+    "fixCommit": "1a2c895a4f0208ed12beb347e9ae78a8e18526d3",
+    "inputOrigin": "A parent's template ref to a child SFC typed through InstanceType, with no authored instance alias",
+    "contractOrigin": "The dependency-free workspace hover names the child's instance after its file (MyDialogInstance), without the generated NoInfer barrier or a generated alias name"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "d024be31b7d6d80f8992ea7b0db3865dbd0b57a61f3ae115325a34ebf676d9a7"
+    },
+    {
+      "source": "MyDialog.vue.txt",
+      "runtimePath": "MyDialog.vue",
+      "sha256": "742636fbcda3dc1705e810b0104e8ac2ad817e78f35e86c9b9d288df7886758d"
+    }
+  ],
+  "entry": "Parent.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "598c9a8cec2d1c7fa200c5886b2cd5227c1ae73b43ac05da4284e5e5e4e1dd55"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "lint": false,
+    "typecheck": true,
+    "hover": true,
+    "crossFile": false
+  },
+  "scope": "Two complete hovers on a template ref to a file-named component instance, at its declaration and its use"
+}

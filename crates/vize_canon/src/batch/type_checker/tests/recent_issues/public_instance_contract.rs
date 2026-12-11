@@ -332,11 +332,19 @@ fn public_instance_contract_survives_source_and_declaration_consumers() {
         .emit_declarations(&DeclarationEmitOptions::new(out_dir.clone()).with_declaration_map(true))
         .expect("public-instance declarations should emit");
     let public_dts = std::fs::read_to_string(out_dir.join("Public.vue.d.ts")).unwrap();
+    let component_exports: Vec<_> = public_dts
+        .lines()
+        .filter(|line| line.starts_with("declare const __vize_component__"))
+        .collect();
+    assert_eq!(
+        component_exports,
+        ["declare const __vize_component__: PublicComponent;"]
+    );
     assert!(
         public_dts.contains(
-            "type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, import(\"./__vize_helpers.js\").__EmitProps<Emits>, $AuthoredProps>, ...args: any[])"
+            "type $Ctor = new <$a = unknown, $j = unknown, $s = unknown>(props?: $a & $ComponentInput<Props, import(\"./__vize_helpers.js\").__EmitProps<Emits>, $a>, ...args: any[])"
         ) && public_dts.contains(
-            "declare const __vize_component__: {\n    __vizeEmitProps?: $StaticEmitProps;\n    readonly __vizeRawProps?: Props;\n    readonly __vizeSlots?: Partial<$Slots>;\n} & $ComponentConstructor & $VueComponentOptions;"
+            "type PublicComponent = {\n    __vizeEmitProps?: $StaticEmitProps;\n    readonly __vizeRawProps?: Props;\n    readonly __vizeSlots?: Partial<$Slots>;\n} & $Ctor & {\n"
         )
             && !public_dts.contains("$ComponentInputConstructor")
             && !public_dts.contains("$ComponentPublicConstructor"),

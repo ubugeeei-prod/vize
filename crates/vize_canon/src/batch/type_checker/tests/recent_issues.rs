@@ -7,6 +7,7 @@ mod authored_prop_types;
 mod authored_vue_ambient;
 mod auto_imported_type_reexports;
 mod beyond_vue_tsc;
+mod component_display_names;
 mod component_event_assignment_scope;
 mod component_function_ref_contract;
 mod component_function_ref_instance;

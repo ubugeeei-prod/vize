@@ -62,6 +62,13 @@ fn successor(before: &str, record: &Value) -> String {
     after
 }
 
+/// The current B.vue.ts body this successor produces.
+#[cfg(test)]
+pub(super) fn current_body() -> String {
+    let bodies = super::lazy_constructor_return_generated::current_bodies();
+    successor(bodies.get(1).unwrap(), &record())
+}
+
 pub(super) fn apply(manifest: &mut Value, members: &mut [Value]) {
     let record = record();
     assert_eq!(record["before"][0], "project/B.vue.ts");

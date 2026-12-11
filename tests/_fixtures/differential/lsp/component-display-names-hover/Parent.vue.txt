@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import MyDialog from './MyDialog.vue'
+const dialog = useTemplateRef<InstanceType<typeof MyDialog>>('dialog')
+console.log(dialog.value?.$props.title)
+</script>
+
+<template>
+  <MyDialog ref="dialog" title="t" />
+</template>

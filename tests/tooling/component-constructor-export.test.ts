@@ -35,9 +35,6 @@ test("the mirror export preserves the entire predecessor producer without changi
   assert.equal(beforeConstructorExport(constructorExportSource, current), previous);
   assert.equal(beforeConstructorExport(constructorExportSource, previous), previous);
   assert.equal(beforeConstructorExport("unrelated.rs", current), current);
-  const changed = current.replace(
-    "type $ComponentConstructor = new",
-    "type $ComponentConstructor = abstract new",
-  );
+  const changed = current.replace("type $Ctor = new", "type $Ctor = abstract new");
   assert.notEqual(beforeConstructorExport(constructorExportSource, changed), previous);
 });

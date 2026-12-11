@@ -10,6 +10,9 @@ use crate::virtual_ts::types::VirtualTsCheckOptions;
 pub(in crate::virtual_ts::generator) enum DefaultExport<'a> {
     /// A Content Mapper type name prints as the component.
     Type(&'a str),
+    /// A checked component's type, named after its file, prints as the
+    /// component; its options join it inline.
+    Checked(&'a str),
     /// Declarations will be emitted: name the component so a declaration
     /// consumer references it instead of serializing every registered child.
     Declaration,
@@ -23,8 +26,9 @@ impl<'a> DefaultExport<'a> {
         checks: VirtualTsCheckOptions,
     ) -> Self {
         match names {
-            Some(names) => Self::Type(names.type_name()),
-            None if checks.component_declaration_names => Self::Declaration,
+            Some(names) if names.value.is_some() => Self::Type(names.type_name()),
+            _ if checks.component_declaration_names => Self::Declaration,
+            Some(names) => Self::Checked(names.type_name()),
             None => Self::Value,
         }
     }

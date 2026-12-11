@@ -26,8 +26,11 @@ pub(super) fn source_before(path: &str, current: String) -> String {
         return current;
     }
     assert_eq!(json!(current.len()), record["after"]["bytes"]);
-    let added =
-        fs::read(support::repository().join(record["added"]["path"].as_str().unwrap())).unwrap();
+    let added = super::component_display_source::read_before(
+        &support::repository(),
+        record["added"]["path"].as_str().unwrap(),
+    )
+    .into_bytes();
     assert_eq!(json!(added.len()), record["added"]["bytes"]);
     assert_eq!(support::hash(&added), record["added"]["sha256"]);
     let mut previous = current;

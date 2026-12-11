@@ -44,11 +44,12 @@ pub(super) fn source_before(path: &str, current: String) -> String {
     previous
 }
 
-fn before_lazy_public_return(path: &str, mut current: String) -> String {
+fn before_lazy_public_return(path: &str, current: String) -> String {
     if path != SOURCE {
         return current;
     }
     let root = support::repository();
+    let mut current = super::component_display_source::before(&root, path, current);
     let raw =
         fs::read(root.join("tests/_fixtures/tooling/lazy-constructor-return-public-props.json"))
             .unwrap();
@@ -145,9 +146,6 @@ fn constructor_export_preserves_the_complete_frozen_predecessor() {
     let previous = source_before(SOURCE, current.clone());
     assert_eq!(support::hash(previous.as_bytes()), BEFORE);
     assert_eq!(source_before(SOURCE, previous.clone()), previous);
-    let changed = current.replace(
-        "type $ComponentConstructor = new",
-        "type $ComponentConstructor = abstract new",
-    );
+    let changed = current.replace("type $Ctor = new", "type $Ctor = abstract new");
     assert_eq!(source_before(SOURCE, changed.clone()), changed);
 }

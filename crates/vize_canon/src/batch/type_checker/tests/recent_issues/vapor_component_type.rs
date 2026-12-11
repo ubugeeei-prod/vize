@@ -102,7 +102,7 @@ fn vapor_sfc_default_export_is_a_vapor_component() {
                 "src/main.ts",
                 2345,
                 "12:16",
-                "Type '$ComponentInstance' is missing the following properties from type 'VaporComponentInstance<{} & ReservedProps & AllowedComponentProps & ComponentCustomProps, {}, StaticSlots, Record<string, any>, Block, {}>': vapor, uid, type, root, and 29 more.",
+                "Type 'VdomInstance' is missing the following properties from type 'VaporComponentInstance<{} & ReservedProps & AllowedComponentProps & ComponentCustomProps, {}, StaticSlots, Record<string, any>, Block, {}>': vapor, uid, type, root, and 29 more.",
             ),
         ]
     );

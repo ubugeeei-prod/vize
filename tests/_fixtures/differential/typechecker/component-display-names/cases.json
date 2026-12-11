@@ -1,0 +1,25 @@
+{
+  "diagnostics": [
+    {
+      "file": "src/Parent.vue",
+      "line": 10,
+      "column": 17,
+      "code": 2339,
+      "message": "Property 'close' does not exist on type 'NoInfer<MyDialogInstance>'."
+    },
+    {
+      "file": "src/Parent.vue",
+      "line": 11,
+      "column": 16,
+      "code": 2339,
+      "message": "Property 'collapse' does not exist on type 'NoInfer<PanelVueInstance>'."
+    },
+    {
+      "file": "src/usage.ts",
+      "line": 3,
+      "column": 41,
+      "code": 2344,
+      "message": "Type 'ItemListComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType 'ItemListComponent' provides no match for the signature 'new (...args: any): any'."
+    }
+  ]
+}

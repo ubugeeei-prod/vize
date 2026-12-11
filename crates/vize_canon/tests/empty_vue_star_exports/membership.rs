@@ -8,6 +8,7 @@ use std::{
 };
 
 mod canon_leftovers_generated;
+mod component_display_names_generated;
 mod constructor_noinfer_generated;
 mod constructor_without_args;
 mod controls;
@@ -261,6 +262,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     public_instance_props_generated::apply(&mut manifest, &mut members);
     lazy_constructor_return_generated::apply(&mut manifest, &mut members);
     static_slot_name_generated::apply(&mut manifest, &mut members);
+    component_display_names_generated::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 

@@ -1,0 +1,46 @@
+[
+  {
+    "position": {
+      "line": 3,
+      "character": 6
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\nconst dialog: ShallowRef<MyDialogInstance | null, MyDialogInstance | null>\n```"
+      },
+      "range": {
+        "end": {
+          "character": 12,
+          "line": 3
+        },
+        "start": {
+          "character": 6,
+          "line": 3
+        }
+      }
+    }
+  },
+  {
+    "position": {
+      "line": 4,
+      "character": 12
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\nconst dialog: ShallowRef<MyDialogInstance | null, MyDialogInstance | null>\n```"
+      },
+      "range": {
+        "end": {
+          "character": 18,
+          "line": 4
+        },
+        "start": {
+          "character": 12,
+          "line": 4
+        }
+      }
+    }
+  }
+]

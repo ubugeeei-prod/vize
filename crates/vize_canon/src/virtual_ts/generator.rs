@@ -741,7 +741,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             has_authored_default: authored_default == super::types::AuthoredDefaultKind::Component,
             hoist_shared_preamble,
             declaration_names: check_options.component_declaration_names,
-            named_component_export: generation_options.component_name.is_some(),
+            generation: generation_options,
         },
         generic_parameters
             .map(|plan| plan.authored())

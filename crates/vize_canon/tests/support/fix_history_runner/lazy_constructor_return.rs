@@ -48,10 +48,11 @@ pub(super) fn expected(
     assert_eq!(frozen_pack, pack["body"].as_str().unwrap().as_bytes());
     assert_eq!(
         digest(
-            &std::fs::read(
-                root.join("crates/vize_canon/src/virtual_ts/generator/component_constructors.rs")
+            super::component_display_source::read_before(
+                root,
+                "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
             )
-            .unwrap()
+            .as_bytes()
         ),
         record["sourceProducerSha256"].as_str().unwrap()
     );

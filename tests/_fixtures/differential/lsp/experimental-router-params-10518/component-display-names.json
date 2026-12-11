@@ -1,0 +1,124 @@
+{
+  "schema": "vize.experimental-router-component-display-names.v1",
+  "qualificationCredit": false,
+  "scope": "The checked page's instance and component type named after its file, with the options inline; five local LSP source observations, explicit-invalid derived from the explicit-valid edit.",
+  "entries": [
+    {
+      "previous": {
+        "file": "lf.valid.tsx-prop-values.virtual.ts.txt",
+        "bytes": 16256,
+        "sha256": "e6ad2e444f6c79d75e5b6da0fa53b9be3e9ead9e7bc11421ce6e159fd2e7cd9a"
+      },
+      "current": {
+        "file": "lf.valid.component-display-names.virtual.ts.txt",
+        "bytes": 16088,
+        "sha256": "ae4124fb682f4538053fac2f3faf974fe3909d302aa582cfd88799ae8c25520e"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "lf.invalid.tsx-prop-values.virtual.ts.txt",
+        "bytes": 16260,
+        "sha256": "a005710b011c55c73ed0b19c5ee4dd2a611a983c1923b479493bf1d9e4bea7a2"
+      },
+      "current": {
+        "file": "lf.invalid.component-display-names.virtual.ts.txt",
+        "bytes": 16092,
+        "sha256": "a10671929107e8c21b3c06b930bcc07a41b3431d00ecf26221002e6dc349aca5"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "crlf.valid.tsx-prop-values.virtual.ts.txt",
+        "bytes": 16256,
+        "sha256": "97c6a6dba8f1bf8c2e981338714d56a674df01a711f6c96d63ef1fbffae5b4a2"
+      },
+      "current": {
+        "file": "crlf.valid.component-display-names.virtual.ts.txt",
+        "bytes": 16088,
+        "sha256": "7a1777360e77c48f48143aa94c8b191e053bc741ef8462a2f7039f928b99c2a3"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "crlf.invalid.tsx-prop-values.virtual.ts.txt",
+        "bytes": 16260,
+        "sha256": "b566404ef1231f3476761eadfa85886bb2c3f2de51b31ef2114a619357f6c524"
+      },
+      "current": {
+        "file": "crlf.invalid.component-display-names.virtual.ts.txt",
+        "bytes": 16092,
+        "sha256": "5077632740108954d4a0aedfe4e316e5ca94152830cfad8754058fe0299b97da"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "explicit.valid.tsx-prop-values.virtual.ts.txt",
+        "bytes": 16184,
+        "sha256": "a14d3fe9632418e43a13003f89f1a9dec592fc54c235229e08c7cd64bd56ec0f"
+      },
+      "current": {
+        "file": "explicit.valid.component-display-names.virtual.ts.txt",
+        "bytes": 16016,
+        "sha256": "39caf44a53fe214d135858364fdebaad85ed44048fc7c389f64bcd5f2bb4c169"
+      },
+      "observation": "local-built-lsp-capture"
+    },
+    {
+      "previous": {
+        "file": "explicit.invalid.tsx-prop-values.virtual.ts.txt",
+        "bytes": 16184,
+        "sha256": "a14d3fe9632418e43a13003f89f1a9dec592fc54c235229e08c7cd64bd56ec0f"
+      },
+      "current": {
+        "file": "explicit.invalid.component-display-names.virtual.ts.txt",
+        "bytes": 16016,
+        "sha256": "39caf44a53fe214d135858364fdebaad85ed44048fc7c389f64bcd5f2bb4c169"
+      },
+      "observation": "derived-from-valid-edit"
+    }
+  ],
+  "expectedPackets": [
+    {
+      "previous": {
+        "file": "lf.before-component-display-names.expected.json",
+        "bytes": 12819,
+        "sha256": "5d240499213387dd837b510811041cdb6091a80c0b5545102a8a39dfc4f0756f"
+      },
+      "current": {
+        "file": "lf.expected.json",
+        "bytes": 12835,
+        "sha256": "8504ee4050b9b48e4ae0148c18e4114db49a58b04e5a9e11c57220ff00e2cf93"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.before-component-display-names.expected.json",
+        "bytes": 12859,
+        "sha256": "ec8bb90f98012c2de7f3417f8f0ead6b8a24559a39cfba09b172abe02fe1c9b4"
+      },
+      "current": {
+        "file": "crlf.expected.json",
+        "bytes": 12875,
+        "sha256": "3fe279430378317279c34f626d35c16b699385af327e8fab2b224f20def41a45"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.before-component-display-names.expected.json",
+        "bytes": 12851,
+        "sha256": "1876d5518e245548e59ad8addfda9b66177eae2611a6a56194a41504e1fbb58e"
+      },
+      "current": {
+        "file": "explicit.expected.json",
+        "bytes": 12867,
+        "sha256": "75a7d9dd1cabd6fc9d3ac7c4008e9342ddc2d785b5ad3b1f13b16fddae92467d"
+      }
+    }
+  ],
+  "completionDataPositions": {}
+}

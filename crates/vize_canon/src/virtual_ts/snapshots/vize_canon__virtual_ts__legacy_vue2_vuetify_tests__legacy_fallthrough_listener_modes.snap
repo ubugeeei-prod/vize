@@ -275,7 +275,7 @@ type $Vue2ComponentConstructorStatics = {
   config: any;
   version: string;
 };
-type $ComponentConstructor = {
+type $Ctor = {
   new (...args: any[]): any;
   new (...args: any[]): $ComponentInstance;
 } & $Vue2ComponentConstructorStatics;
@@ -304,7 +304,7 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: $Ctor & $VueComponentOptions;
 export default __vize_component__;
 
 === explicit false ===
@@ -580,7 +580,7 @@ type $Vue2ComponentConstructorStatics = {
   config: any;
   version: string;
 };
-type $ComponentConstructor = {
+type $Ctor = {
   new (...args: any[]): any;
   new (...args: any[]): $ComponentInstance;
 } & $Vue2ComponentConstructorStatics;
@@ -609,7 +609,7 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: $Ctor & $VueComponentOptions;
 export default __vize_component__;
 
 === explicit true ===
@@ -887,7 +887,7 @@ type $Vue2ComponentConstructorStatics = {
   config: any;
   version: string;
 };
-type $ComponentConstructor = {
+type $Ctor = {
   new (...args: any[]): any;
   new (...args: any[]): $ComponentInstance;
 } & $Vue2ComponentConstructorStatics;
@@ -916,5 +916,5 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $ComponentConstructor & $VueComponentOptions;
+declare const __vize_component__: $Ctor & $VueComponentOptions;
 export default __vize_component__;

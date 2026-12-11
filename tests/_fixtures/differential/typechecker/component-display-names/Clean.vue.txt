@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import MyDialog from './MyDialog.vue'
+
+type MyDialogInstance = { close(): void }
+
+const dialog = useTemplateRef('dialog')
+const own: MyDialogInstance = { close() {} }
+
+function open() {
+  dialog.value?.open()
+  own.close()
+}
+</script>
+
+<template>
+  <MyDialog ref="dialog" title="Settings" @click="open" />
+</template>

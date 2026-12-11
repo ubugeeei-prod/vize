@@ -42,3 +42,38 @@ fn arbitrary_alias_references_do_not_grant_metadata_ownership() {
         assert_eq!(strip_internal_vue_declaration_fields(&source), None);
     }
 }
+
+#[test]
+fn a_checked_component_type_named_after_its_file_loses_its_metadata() {
+    let source = r#"type AppComponent = {
+    readonly __vizeComponentMarker: true;
+    readonly __vizeAuthoredOptions: true;
+    readonly __vizeRawProps?: Props;
+    readonly __vizeHasFallthroughProps: true;
+    nested: { readonly __vizeFallthroughProps: "public" };
+} & $ComponentConstructor;
+declare const __vize_component__: AppComponent;
+"#;
+    let expected = r#"type AppComponent = {
+    readonly __vizeRawProps?: Props;
+    nested: { readonly __vizeFallthroughProps: "public" };
+} & $ComponentConstructor;
+declare const __vize_component__: AppComponent;
+"#;
+    assert_eq!(
+        strip_internal_vue_declaration_fields(source).unwrap(),
+        expected
+    );
+    for other in [
+        source.replace(
+            "__vize_component__: AppComponent",
+            "__vize_component__: Other",
+        ),
+        source.replace(
+            "__vize_component__: AppComponent",
+            "publicValue: AppComponent",
+        ),
+    ] {
+        assert_eq!(strip_internal_vue_declaration_fields(&other), None);
+    }
+}

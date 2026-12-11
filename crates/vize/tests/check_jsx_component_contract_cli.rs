@@ -216,7 +216,7 @@ fn check_sfc_constructor_assignability_reads_the_public_instance() {
         return;
     };
     let expected: serde_json::Value = serde_json::from_str(include_str!(
-        "fixtures/constructor_assignability/check.lazy-constructor-return.expected.json"
+        "fixtures/constructor_assignability/check.component-display-names.expected.json"
     ))
     .unwrap();
     let project = JsxCheckProject::new("ctor", corsa_path, false);

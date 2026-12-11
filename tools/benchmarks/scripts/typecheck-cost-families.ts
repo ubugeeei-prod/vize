@@ -112,7 +112,10 @@ const TEMPLATE_FAMILIES: Array<[family: string, pattern: RegExp]> = [
 const SECTION_FAMILIES: Record<string, Array<[family: string, pattern: RegExp]>> = {
   module: [["global-components", /\$GlobalComponent/u]],
   "component-export": [
-    ["component-constructor", /\$ComponentConstructor|\$ComponentInstanceFor|\$ComponentInput\b/u],
+    [
+      "component-constructor",
+      /\$Ctor\b|\$ComponentConstructor|\$ComponentInstanceFor|\$ComponentInput\b/u,
+    ],
     [
       "component-instance",
       /\$ComponentInstance\b|\$ComponentPublicBase|\$PublicEmit|\$PublicSlots/u,
