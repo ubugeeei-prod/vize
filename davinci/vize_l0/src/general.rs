@@ -284,6 +284,15 @@ pub fn strip_ctx_prefix_for_locals(content: &str, is_local: impl Fn(&str) -> boo
     let mut result = String::with_capacity(content.len());
     let mut cursor = 0;
     for (start, _) in content.match_indices(PREFIX) {
+        // `my_ctx.item` and `obj._ctx.item` are not the generated prefix.
+        let head = content.get(..start).unwrap_or_default();
+        if head
+            .chars()
+            .next_back()
+            .is_some_and(|ch| ch == '.' || oxc_syntax::identifier::is_identifier_part(ch))
+        {
+            continue;
+        }
         let name_at = start + PREFIX.len();
         let tail = content.get(name_at..).unwrap_or_default();
         let name_len = tail
@@ -417,6 +426,12 @@ mod tests {
                 |name| matches!(name, "item" | "値")
             ),
             "item[_ctx.itemLabelKey] + _ctx.item_ + _ctx.item$ + _ctx.item1 + _ctx.item雪 + _ctx.item\u{0301} + 値"
+        );
+        assert_eq!(
+            strip_ctx_prefix_for_locals("my_ctx.item + obj._ctx.item + (_ctx.item)", |name| {
+                name == "item"
+            }),
+            "my_ctx.item + obj._ctx.item + (item)"
         );
     }
 
