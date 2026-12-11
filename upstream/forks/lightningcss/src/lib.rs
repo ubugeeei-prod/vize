@@ -25,11 +25,11 @@
 pub mod bundler;
 mod compat;
 mod context;
-mod fixed_hash;
 pub mod css_modules;
 pub mod declaration;
 pub mod dependencies;
 pub mod error;
+mod fixed_hash;
 mod logical;
 mod macros;
 pub mod media_query;
