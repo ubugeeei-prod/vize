@@ -15,14 +15,16 @@ import {
   symlinkVueTypes,
 } from "../../_helpers/realworld-typecheck.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
-import {
-  readSnapshotSuccessor,
-  retainSnapshotObservation,
-} from "../../_helpers/check-snapshot-successors.ts";
+import { retainSnapshotObservation } from "../../_helpers/check-snapshot-successors.ts";
+import { readDisplayNameSnapshotSuccessor } from "../../_helpers/check-snapshot-display-names.ts";
 
 const SNAPSHOT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "__snapshots__");
 const snapshotRepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const currentSnapshot = readSnapshotSuccessor(snapshotRepoRoot, "vue2-elm-js-mixin", null);
+const currentSnapshot = readDisplayNameSnapshotSuccessor(
+  snapshotRepoRoot,
+  "vue2-elm-js-mixin",
+  null,
+);
 const APP_PATH = "src/App.vue";
 const CLEAN_IMPORT = "\timport svgIcon from './components/common/svg';\n";
 const BROKEN_IMPORT = `${CLEAN_IMPORT}\tconst vizeLegacyProbe = missingVizeLegacyProbe;\n`;
@@ -32,7 +34,7 @@ const PROFILE_PATH = "src/page/profile/profile.vue";
 const DEFINED_MIXIN_CALL = "path = this.getImgPath(this.avatar)";
 const MISSPELLED_MIXIN_CALL = "path = this.getImgPat(this.avatar)";
 const MISSPELLED_MIXIN_DIAGNOSTIC =
-  "error:179:29 [TS2551] Property 'getImgPat' does not exist on type '$This'. Did you mean 'getImgPath'?";
+  "error:179:29 [TS2551] Property 'getImgPat' does not exist on the component instance. Did you mean 'getImgPath'?";
 
 // First suite to exercise the pinned vue2-elm fixture (#2971 audit item 7).
 // The snapshot pins the exact `vize check` surface over the untouched Vue 2

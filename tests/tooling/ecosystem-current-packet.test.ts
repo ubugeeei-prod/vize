@@ -14,6 +14,10 @@ import { forwardEcosystemVirtualTs } from "../_helpers/ecosystem-packet-transiti
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
+const displayNamesPath = "tests/_fixtures/ecosystem-current-packet-463bb/display-names.json";
+const displayNames = JSON.parse(fs.readFileSync(path.join(repo, displayNamesPath), "utf8")) as {
+  files: Array<{ file: string; virtualTs: string }>;
+};
 const manifestBytes = fs.readFileSync(path.join(repo, manifestPath));
 const manifest = JSON.parse(manifestBytes.toString("utf8"));
 const sha256 = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
@@ -40,6 +44,7 @@ function sandbox(run: (state: Sandbox) => void): void {
   const root = path.join(holder, "repo");
   const files = new Set<string>([
     manifestPath,
+    displayNamesPath,
     manifest.previous.path,
     manifest.current.path,
     ...manifest.inputs.map((input: { path: string }) => input.path),
@@ -180,7 +185,12 @@ test("ecosystem old/current whole packets and complete profile are independently
       }
       assert.deepEqual(
         row,
-        { ...old, virtualTs: forwardEcosystemVirtualTs(old.file, old.virtualTs) },
+        {
+          ...old,
+          virtualTs:
+            displayNames.files.find(({ file }) => file === old.file)?.virtualTs ??
+            forwardEcosystemVirtualTs(old.file, old.virtualTs),
+        },
         "every byte outside the five exact import targets follows the generated transitions",
       );
       assert.equal(row.virtualTs === old.virtualTs, !row.file.endsWith(".vue"));

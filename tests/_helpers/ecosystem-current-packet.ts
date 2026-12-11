@@ -9,9 +9,27 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { forwardEcosystemVirtualTs } from "./ecosystem-packet-transition.ts";
+import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
 const manifestSha256 = "f4d0de04a177bc28064dc555c99f65e4fda5de62c64e260b907bf1c060c712ec";
+/**
+ * The display-name successor of the forwarded packet: the SFC sources name
+ * their instance, component, slots and Options API receiver after what the
+ * user wrote, plus the reviewed generated hunks that landed alongside. Every
+ * successor source restores to its forwarded predecessor exactly.
+ */
+const displayNamesPath = "tests/_fixtures/ecosystem-current-packet-463bb/display-names.json";
+const displayNamesSha256 = "868971114aec56cdd8eb6aa893ee96863e136e421af8eb3dda930eceec1a6ea7";
+type DisplayNames = {
+  schema: string;
+  qualificationCredit: boolean;
+  files: Array<{
+    file: string;
+    virtualTs: string;
+    edits: Array<{ before: string; after: string }>;
+  }>;
+};
 const schema = Buffer.from("vize-canon-project-key:v1\0");
 const appPrefix = "tests/_fixtures/_projects/ecosystem-products/";
 const slots = [
@@ -112,6 +130,19 @@ function inputIdentities(root: string, appRoot: string, manifest: Manifest): Ide
  * context cache, and the SFC virtual sources follow the reviewed generated
  * transitions of `ecosystem-packet-transition.ts`; diagnostics never change.
  */
+/** The recorded successor of a forwarded SFC source; other files pass through. */
+function forwardDisplayNames(record: DisplayNames, file: string, forwarded: string): string {
+  const row = record.files.find((row) => row.file === file);
+  if (!row) return forwarded;
+  let restored = beforeComponentDisplayNames(row.virtualTs);
+  for (const edit of row.edits) {
+    assert.equal(restored.split(edit.after).length, 2, `${file}: one owner per hunk`);
+    restored = restored.replace(edit.after, () => edit.before);
+  }
+  assert.equal(restored, forwarded, `${file}: only display names and recorded hunks changed`);
+  return row.virtualTs;
+}
+
 export function buildCurrentEcosystemExpected<T extends Receipt>(
   repoRoot: string,
   appRoot: string,
@@ -174,6 +205,11 @@ export function buildCurrentEcosystemExpected<T extends Receipt>(
   );
   const oldStatement = `import type {} from "${manifest.cache.literalTarget}";`;
   const newStatement = `import type {} from "${target}";`;
+  const displayNames = JSON.parse(
+    pinned(repoRoot, displayNamesPath, displayNamesSha256).toString("utf8"),
+  ) as DisplayNames;
+  assert.equal(displayNames.schema, "vize.ecosystem-display-name-successor");
+  assert.equal(displayNames.qualificationCredit, false);
   const expected = structuredClone(template);
   for (const file of expected.files) {
     const count = (file.virtualTs ?? "").split(manifest.cache.literalTarget).length - 1;
@@ -181,7 +217,11 @@ export function buildCurrentEcosystemExpected<T extends Receipt>(
     const { virtualTs: _code, ...rest } = file;
     assert.equal(JSON.stringify(rest).includes(manifest.cache.literalTarget), false);
     if (file.virtualTs !== undefined) {
-      file.virtualTs = forwardEcosystemVirtualTs(file.file, file.virtualTs);
+      file.virtualTs = forwardDisplayNames(
+        displayNames,
+        file.file,
+        forwardEcosystemVirtualTs(file.file, file.virtualTs),
+      );
     }
     if (slots.includes(file.file)) {
       assert.equal(file.virtualTs!.split(oldStatement).length - 1, 1, file.file);

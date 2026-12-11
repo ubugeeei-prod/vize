@@ -6,10 +6,8 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { typecheckErrorsApp, requireVizeAndCorsaBins } from "../../_helpers/apps.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
-import {
-  readSnapshotSuccessor,
-  retainSnapshotObservation,
-} from "../../_helpers/check-snapshot-successors.ts";
+import { retainSnapshotObservation } from "../../_helpers/check-snapshot-successors.ts";
+import { readDisplayNameSnapshotSuccessor } from "../../_helpers/check-snapshot-display-names.ts";
 import {
   runVizeCheckJsonWithReceipt,
   stringifyDiagnosticSnapshot,
@@ -73,7 +71,7 @@ const previousReceipt = {
   ],
 } as const;
 const snapshotRepoRoot = path.resolve(__dirname, "../../..");
-const currentSnapshot = readSnapshotSuccessor(
+const currentSnapshot = readDisplayNameSnapshotSuccessor(
   snapshotRepoRoot,
   "typecheck-errors",
   previousReceipt,

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import contextPackets from "../../_fixtures/differential/typechecker/vue2-rename-context-custody/display-successor.json" with { type: "json" };
+import contextPackets from "../../_fixtures/differential/typechecker/vue2-rename-context-custody/instance-wording-successor.json" with { type: "json" };
 import { withPinnedFixtureWorkspace } from "../../_helpers/realworld-patch.ts";
 import {
   type CheckReport,
@@ -51,7 +51,7 @@ const staleListMemberDiagnostic = {
   severity: 1,
   code: 2339,
   source: "vize/types",
-  message: "Property 'list' does not exist on type '$This'.",
+  message: "Property 'list' does not exist on the component instance.",
 };
 
 test("vue-element-admin data-key-only rename keeps every published range inside the document", async () => {

@@ -1,0 +1,996 @@
+{
+  "schema": "vize.check-display-name-snapshot-successors",
+  "version": 1,
+  "qualificationCredit": false,
+  "rows": [
+    {
+      "id": "compiler-macros",
+      "previous": {
+        "snapshotName": "compiler-macros-current-25420-check",
+        "sha256": "4722a733c43a12b23ca6524b276ebc3e54a3804aaba1567efcfc68f8297883ad"
+      },
+      "current": {
+        "snapshotName": "compiler-macros-current-display-names-check",
+        "sha256": "17ec91cfaaefc514000a1570026e526adab6d5553b5d8329220ae9fabbd11d7a"
+      },
+      "edits": [
+        {
+          "file": "src/DefinePropsGeneric.vue",
+          "before": "  type $SetupProps = {\n  items: T[];\n  selected: T;\n};\n",
+          "after": "  const __vize_setup_props_type = undefined as unknown as {\n  items: T[];\n  selected: T;\n};\n  type $SetupProps = typeof __vize_setup_props_type;\n"
+        }
+      ],
+      "messages": []
+    },
+    {
+      "id": "style-preprocessors",
+      "previous": {
+        "snapshotName": "style-preprocessors-current-463bb-check",
+        "sha256": "94233171857ffb90f6ac1942c70ac80c7764c1787a92e55a99aeebda17876092"
+      },
+      "current": {
+        "snapshotName": "style-preprocessors-current-display-names-check",
+        "sha256": "d6f0e1775fe10eb16059a7248743c100f5c041f0d2a6322bd33491bdecf5f862"
+      },
+      "edits": [],
+      "messages": []
+    },
+    {
+      "id": "typecheck-errors",
+      "previous": {
+        "snapshotName": "typecheck-errors-current-25420-check",
+        "sha256": "0336e68267658e8dbf1c6d836d9056906fdbcafe064949756ab406d4c67e9c65"
+      },
+      "current": {
+        "snapshotName": "typecheck-errors-current-display-names-check",
+        "sha256": "8b2e7692007dd17033c08c81f218fce82a526f34901ef89161a2dbd100fd0bca"
+      },
+      "edits": [],
+      "messages": []
+    },
+    {
+      "id": "vue2-elm-js-mixin",
+      "previous": {
+        "snapshotName": "vue2-elm-js-mixin-current-463bb-check",
+        "sha256": "267fd3f1c898a3b94358035fea16521d6f0dd4098b02cb1fd698c30a0af3ff48"
+      },
+      "current": {
+        "snapshotName": "vue2-elm-js-mixin-current-display-names-check",
+        "sha256": "aaf1bb31341ce57120bc9779f4ceecdca3b3e3a19d1aa28ec3cb0ac652587afd"
+      },
+      "edits": [],
+      "messages": [
+        {
+          "file": "src/components/common/buyCart.vue",
+          "index": 1,
+          "before": "error:53:46 [TS2339] Property 'cartList' does not exist on type '$This'.",
+          "after": "error:53:46 [TS2339] Property 'cartList' does not exist on the component instance."
+        },
+        {
+          "file": "src/components/common/buyCart.vue",
+          "index": 3,
+          "before": "error:78:26 [TS2339] Property 'REDUCE_CART' does not exist on type '$This'.",
+          "after": "error:78:26 [TS2339] Property 'REDUCE_CART' does not exist on the component instance."
+        },
+        {
+          "file": "src/components/common/buyCart.vue",
+          "index": 4,
+          "before": "error:83:22 [TS2551] Property 'ADD_CART' does not exist on type '$This'. Did you mean 'addToCart'?",
+          "after": "error:83:22 [TS2551] Property 'ADD_CART' does not exist on the component instance. Did you mean 'addToCart'?"
+        },
+        {
+          "file": "src/components/common/computeTime.vue",
+          "index": 0,
+          "before": "error:35:36 [TS2551] Property 'timer' does not exist on type '$This'. Did you mean 'time'?",
+          "after": "error:35:36 [TS2551] Property 'timer' does not exist on the component instance. Did you mean 'time'?"
+        },
+        {
+          "file": "src/components/common/computeTime.vue",
+          "index": 1,
+          "before": "error:36:22 [TS2551] Property 'timer' does not exist on type '$This'. Did you mean 'time'?",
+          "after": "error:36:22 [TS2551] Property 'timer' does not exist on the component instance. Did you mean 'time'?"
+        },
+        {
+          "file": "src/components/common/computeTime.vue",
+          "index": 2,
+          "before": "error:39:44 [TS2551] Property 'timer' does not exist on type '$This'. Did you mean 'time'?",
+          "after": "error:39:44 [TS2551] Property 'timer' does not exist on the component instance. Did you mean 'time'?"
+        },
+        {
+          "file": "src/components/footer/footGuide.vue",
+          "index": 4,
+          "before": "error:71:16 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:71:16 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/benefit/benefit.vue",
+          "index": 1,
+          "before": "error:121:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:121:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/benefit/benefit.vue",
+          "index": 2,
+          "before": "error:122:65 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:122:65 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/benefit/children/exchange.vue",
+          "index": 1,
+          "before": "error:63:58 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:63:58 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/benefit/children/hbHistory.vue",
+          "index": 2,
+          "before": "error:68:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:68:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/benefit/children/hbHistory.vue",
+          "index": 3,
+          "before": "error:69:62 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:69:62 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/city/city.vue",
+          "index": 0,
+          "before": "error:103:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:103:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 3,
+          "before": "error:102:28 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:102:28 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 4,
+          "before": "error:102:45 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:102:45 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 5,
+          "before": "error:111:32 [TS2339] Property 'searchAddress' does not exist on type '$This'.",
+          "after": "error:111:32 [TS2339] Property 'searchAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 6,
+          "before": "error:125:53 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:125:53 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 7,
+          "before": "error:125:76 [TS2339] Property 'searchAddress' does not exist on type '$This'.",
+          "after": "error:125:76 [TS2339] Property 'searchAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 8,
+          "before": "error:125:122 [TS2339] Property 'geohash' does not exist on type '$This'.",
+          "after": "error:125:122 [TS2339] Property 'geohash' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 9,
+          "before": "error:131:26 [TS2339] Property 'CONFIRM_ADDRESS' does not exist on type '$This'.",
+          "after": "error:131:26 [TS2339] Property 'CONFIRM_ADDRESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/addAddress.vue",
+          "index": 10,
+          "before": "error:132:26 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:132:26 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/children/searchAddress.vue",
+          "index": 1,
+          "before": "error:52:22 [TS2339] Property 'CHOOSE_SEARCH_ADDRESS' does not exist on type '$This'.",
+          "after": "error:52:22 [TS2339] Property 'CHOOSE_SEARCH_ADDRESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/children/children/searchAddress.vue",
+          "index": 2,
+          "before": "error:53:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:53:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 2,
+          "before": "error:92:26 [TS2339] Property 'addressIndex' does not exist on type '$This'.",
+          "after": "error:92:26 [TS2339] Property 'addressIndex' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 3,
+          "before": "error:93:33 [TS2339] Property 'addressIndex' does not exist on type '$This'.",
+          "after": "error:93:33 [TS2339] Property 'addressIndex' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 4,
+          "before": "error:109:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:109:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 5,
+          "before": "error:109:43 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:109:43 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 6,
+          "before": "error:110:66 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:110:66 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 7,
+          "before": "error:136:22 [TS2551] Property 'CHOOSE_ADDRESS' does not exist on type '$This'. Did you mean 'chooseAddress'?",
+          "after": "error:136:22 [TS2551] Property 'CHOOSE_ADDRESS' does not exist on the component instance. Did you mean 'chooseAddress'?"
+        },
+        {
+          "file": "src/page/confirmOrder/children/chooseAddress.vue",
+          "index": 8,
+          "before": "error:137:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:137:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/invoice.vue",
+          "index": 1,
+          "before": "error:38:19 [TS2551] Property 'CONFIRM_INVOICE' does not exist on type '$This'. Did you mean 'confrimInvoice'?",
+          "after": "error:38:19 [TS2551] Property 'CONFIRM_INVOICE' does not exist on the component instance. Did you mean 'confrimInvoice'?"
+        },
+        {
+          "file": "src/page/confirmOrder/children/invoice.vue",
+          "index": 2,
+          "before": "error:39:19 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:39:19 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/payment.vue",
+          "index": 7,
+          "before": "error:102:53 [TS2339] Property 'orderMessage' does not exist on type '$This'.",
+          "after": "error:102:53 [TS2339] Property 'orderMessage' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/payment.vue",
+          "index": 8,
+          "before": "error:102:81 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:102:81 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/payment.vue",
+          "index": 9,
+          "before": "error:111:36 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:111:36 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/payment.vue",
+          "index": 10,
+          "before": "error:112:22 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:112:22 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/payment.vue",
+          "index": 11,
+          "before": "error:115:44 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:115:44 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/payment.vue",
+          "index": 12,
+          "before": "error:131:26 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:131:26 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/remark.vue",
+          "index": 1,
+          "before": "error:69:22 [TS2551] Property 'CONFIRM_REMARK' does not exist on type '$This'. Did you mean 'confirmRemark'?",
+          "after": "error:69:22 [TS2551] Property 'CONFIRM_REMARK' does not exist on the component instance. Did you mean 'confirmRemark'?"
+        },
+        {
+          "file": "src/page/confirmOrder/children/remark.vue",
+          "index": 2,
+          "before": "error:70:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:70:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 1,
+          "before": "error:70:36 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:70:36 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 2,
+          "before": "error:71:22 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:71:22 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 3,
+          "before": "error:74:44 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:74:44 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 4,
+          "before": "error:92:61 [TS2339] Property 'cart_id' does not exist on type '$This'.",
+          "after": "error:92:61 [TS2339] Property 'cart_id' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 5,
+          "before": "error:100:22 [TS2339] Property 'CHANGE_ORDER_PARAM' does not exist on type '$This'.",
+          "after": "error:100:22 [TS2339] Property 'CHANGE_ORDER_PARAM' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 6,
+          "before": "error:101:58 [TS2339] Property 'orderParam' does not exist on type '$This'.",
+          "after": "error:101:58 [TS2339] Property 'orderParam' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 7,
+          "before": "error:108:22 [TS2339] Property 'ORDER_SUCCESS' does not exist on type '$This'.",
+          "after": "error:108:22 [TS2339] Property 'ORDER_SUCCESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/children/userValidation.vue",
+          "index": 8,
+          "before": "error:109:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:109:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 11,
+          "before": "error:188:26 [TS2339] Property 'remarkText' does not exist on type '$This'.",
+          "after": "error:188:26 [TS2339] Property 'remarkText' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 12,
+          "before": "error:189:40 [TS2339] Property 'remarkText' does not exist on type '$This'.",
+          "after": "error:189:40 [TS2339] Property 'remarkText' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 13,
+          "before": "error:194:26 [TS2339] Property 'inputText' does not exist on type '$This'.",
+          "after": "error:194:26 [TS2339] Property 'inputText' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 14,
+          "before": "error:195:39 [TS2339] Property 'inputText' does not exist on type '$This'.",
+          "after": "error:195:39 [TS2339] Property 'inputText' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 23,
+          "before": "error:228:22 [TS2339] Property 'SAVE_CART_ID_SIG' does not exist on type '$This'.",
+          "after": "error:228:22 [TS2339] Property 'SAVE_CART_ID_SIG' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 24,
+          "before": "error:234:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:234:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 25,
+          "before": "error:234:43 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:234:43 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 26,
+          "before": "error:235:66 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:235:66 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 27,
+          "before": "error:237:30 [TS2339] Property 'CHOOSE_ADDRESS' does not exist on type '$This'.",
+          "after": "error:237:30 [TS2339] Property 'CHOOSE_ADDRESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 28,
+          "before": "error:262:28 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:262:28 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 29,
+          "before": "error:262:45 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:262:45 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 30,
+          "before": "error:267:32 [TS2339] Property 'choosedAddress' does not exist on type '$This'.",
+          "after": "error:267:32 [TS2339] Property 'choosedAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 31,
+          "before": "error:273:22 [TS2339] Property 'SAVE_ORDER_PARAM' does not exist on type '$This'.",
+          "after": "error:273:22 [TS2339] Property 'SAVE_ORDER_PARAM' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 32,
+          "before": "error:274:35 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:274:35 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 33,
+          "before": "error:276:38 [TS2339] Property 'choosedAddress' does not exist on type '$This'.",
+          "after": "error:276:38 [TS2339] Property 'choosedAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 34,
+          "before": "error:283:55 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:283:55 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 35,
+          "before": "error:283:105 [TS2339] Property 'choosedAddress' does not exist on type '$This'.",
+          "after": "error:283:105 [TS2339] Property 'choosedAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 36,
+          "before": "error:286:26 [TS2339] Property 'NEED_VALIDATION' does not exist on type '$This'.",
+          "after": "error:286:26 [TS2339] Property 'NEED_VALIDATION' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 37,
+          "before": "error:287:26 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:287:26 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 38,
+          "before": "error:289:26 [TS2339] Property 'ORDER_SUCCESS' does not exist on type '$This'.",
+          "after": "error:289:26 [TS2339] Property 'ORDER_SUCCESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/confirmOrder/confirmOrder.vue",
+          "index": 39,
+          "before": "error:290:26 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:290:26 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 4,
+          "before": "error:225:27 [TS2339] Property '$route' does not exist on type '$This'.",
+          "after": "error:225:27 [TS2339] Property '$route' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 5,
+          "before": "error:226:29 [TS2339] Property '$route' does not exist on type '$This'.",
+          "after": "error:226:29 [TS2339] Property '$route' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 6,
+          "before": "error:228:42 [TS2339] Property '$route' does not exist on type '$This'.",
+          "after": "error:228:42 [TS2339] Property '$route' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 7,
+          "before": "error:230:17 [TS2339] Property 'latitude' does not exist on type '$This'.",
+          "after": "error:230:17 [TS2339] Property 'latitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 8,
+          "before": "error:234:14 [TS2339] Property 'RECORD_ADDRESS' does not exist on type '$This'.",
+          "after": "error:234:14 [TS2339] Property 'RECORD_ADDRESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 9,
+          "before": "error:237:47 [TS2339] Property 'latitude' does not exist on type '$This'.",
+          "after": "error:237:47 [TS2339] Property 'latitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 10,
+          "before": "error:237:62 [TS2339] Property 'longitude' does not exist on type '$This'.",
+          "after": "error:237:62 [TS2339] Property 'longitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 11,
+          "before": "error:245:47 [TS2339] Property 'latitude' does not exist on type '$This'.",
+          "after": "error:245:47 [TS2339] Property 'latitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 12,
+          "before": "error:245:62 [TS2339] Property 'longitude' does not exist on type '$This'.",
+          "after": "error:245:62 [TS2339] Property 'longitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 13,
+          "before": "error:247:47 [TS2339] Property 'latitude' does not exist on type '$This'.",
+          "after": "error:247:47 [TS2339] Property 'latitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/food/food.vue",
+          "index": 14,
+          "before": "error:247:62 [TS2339] Property 'longitude' does not exist on type '$This'.",
+          "after": "error:247:62 [TS2339] Property 'longitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/forget/forget.vue",
+          "index": 1,
+          "before": "error:78:26 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:78:26 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/forget/forget.vue",
+          "index": 2,
+          "before": "error:81:48 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:81:48 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/forget/forget.vue",
+          "index": 3,
+          "before": "error:103:26 [TS2339] Property 'validate_token' does not exist on type '$This'.",
+          "after": "error:103:26 [TS2339] Property 'validate_token' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/login/login.vue",
+          "index": 4,
+          "before": "error:111:26 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:111:26 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/login/login.vue",
+          "index": 5,
+          "before": "error:114:48 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:114:48 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/login/login.vue",
+          "index": 6,
+          "before": "error:175:26 [TS2339] Property 'RECORD_USERINFO' does not exist on type '$This'.",
+          "after": "error:175:26 [TS2339] Property 'RECORD_USERINFO' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/login/login.vue",
+          "index": 7,
+          "before": "error:176:26 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:176:26 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/children/orderDetail.vue",
+          "index": 18,
+          "before": "error:123:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:123:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/children/orderDetail.vue",
+          "index": 19,
+          "before": "error:123:43 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:123:43 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/children/orderDetail.vue",
+          "index": 20,
+          "before": "error:124:64 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:124:64 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/children/orderDetail.vue",
+          "index": 21,
+          "before": "error:124:87 [TS2551] Property 'orderDetail' does not exist on type '$This'. Did you mean 'orderData'?",
+          "after": "error:124:87 [TS2551] Property 'orderDetail' does not exist on the component instance. Did you mean 'orderData'?"
+        },
+        {
+          "file": "src/page/order/order.vue",
+          "index": 3,
+          "before": "error:89:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:89:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/order.vue",
+          "index": 4,
+          "before": "error:89:43 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:89:43 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/order.vue",
+          "index": 5,
+          "before": "error:90:55 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:90:55 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/order.vue",
+          "index": 6,
+          "before": "error:106:51 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:106:51 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/order.vue",
+          "index": 7,
+          "before": "error:116:22 [TS2339] Property 'SAVE_ORDER' does not exist on type '$This'.",
+          "after": "error:116:22 [TS2339] Property 'SAVE_ORDER' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/order/order.vue",
+          "index": 8,
+          "before": "error:118:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:118:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 4,
+          "before": "error:72:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:72:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 5,
+          "before": "error:72:43 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:72:43 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 6,
+          "before": "error:73:25 [TS2339] Property 'saveAddress' does not exist on type '$This'.",
+          "after": "error:73:25 [TS2339] Property 'saveAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 7,
+          "before": "error:88:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:88:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 8,
+          "before": "error:88:43 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:88:43 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 9,
+          "before": "error:89:46 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:89:46 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/address.vue",
+          "index": 10,
+          "before": "error:90:23 [TS2339] Property 'removeAddress' does not exist on type '$This'.",
+          "after": "error:90:23 [TS2339] Property 'removeAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 2,
+          "before": "error:139:53 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:139:53 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 3,
+          "before": "error:139:91 [TS2339] Property 'addAddress' does not exist on type '$This'.",
+          "after": "error:139:91 [TS2339] Property 'addAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 4,
+          "before": "error:139:108 [TS2339] Property 'geohash' does not exist on type '$This'.",
+          "after": "error:139:108 [TS2339] Property 'geohash' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 5,
+          "before": "error:145:20 [TS2339] Property 'ADD_ADDRESS' does not exist on type '$This'.",
+          "after": "error:145:20 [TS2339] Property 'ADD_ADDRESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 6,
+          "before": "error:148:46 [TS2339] Property 'addAddress' does not exist on type '$This'.",
+          "after": "error:148:46 [TS2339] Property 'addAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 7,
+          "before": "error:152:35 [TS2339] Property 'addAddress' does not exist on type '$This'.",
+          "after": "error:152:35 [TS2339] Property 'addAddress' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/add.vue",
+          "index": 8,
+          "before": "error:155:20 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:155:20 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/children/addDetail.vue",
+          "index": 1,
+          "before": "error:89:19 [TS2339] Property 'SAVE_ADDDETAIL' does not exist on type '$This'.",
+          "after": "error:89:19 [TS2339] Property 'SAVE_ADDDETAIL' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/children/children/addDetail.vue",
+          "index": 2,
+          "before": "error:90:19 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:90:19 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/children/setusername.vue",
+          "index": 1,
+          "before": "error:72:22 [TS2551] Property 'RETSET_NAME' does not exist on type '$This'. Did you mean 'resetName'?",
+          "after": "error:72:22 [TS2551] Property 'RETSET_NAME' does not exist on the component instance. Did you mean 'resetName'?"
+        },
+        {
+          "file": "src/page/profile/children/children/setusername.vue",
+          "index": 2,
+          "before": "error:73:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:73:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 3,
+          "before": "error:154:35 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:154:35 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 4,
+          "before": "error:157:22 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:157:22 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 5,
+          "before": "error:158:39 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:158:39 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 6,
+          "before": "error:164:22 [TS2551] Property 'OUT_LOGIN' does not exist on type '$This'. Did you mean 'outLogin'?",
+          "after": "error:164:22 [TS2551] Property 'OUT_LOGIN' does not exist on the component instance. Did you mean 'outLogin'?"
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 7,
+          "before": "error:166:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:166:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 8,
+          "before": "error:176:26 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:176:26 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 10,
+          "before": "error:181:76 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:181:76 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/children/info.vue",
+          "index": 11,
+          "before": "error:188:34 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:188:34 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 6,
+          "before": "error:181:18 [TS2339] Property 'SAVE_AVANDER' does not exist on type '$This'.",
+          "after": "error:181:18 [TS2339] Property 'SAVE_AVANDER' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 7,
+          "before": "error:191:22 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:191:22 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 8,
+          "before": "error:191:39 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:191:39 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 9,
+          "before": "error:192:36 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:192:36 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 10,
+          "before": "error:193:38 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:193:38 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 11,
+          "before": "error:194:36 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:194:36 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 12,
+          "before": "error:195:37 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:195:37 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 13,
+          "before": "error:196:35 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:196:35 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/profile/profile.vue",
+          "index": 14,
+          "before": "error:197:41 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:197:41 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/service/children/questionDetail.vue",
+          "index": 4,
+          "before": "error:42:45 [TS2339] Property 'question' does not exist on type '$This'.",
+          "after": "error:42:45 [TS2339] Property 'question' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/service/service.vue",
+          "index": 1,
+          "before": "error:82:22 [TS2339] Property 'SAVE_QUESTION' does not exist on type '$This'.",
+          "after": "error:82:22 [TS2339] Property 'SAVE_QUESTION' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/service/service.vue",
+          "index": 2,
+          "before": "error:83:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:83:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/children/children/shopSafe.vue",
+          "index": 26,
+          "before": "error:140:22 [TS2339] Property 'licenseImg' does not exist on type '$This'.",
+          "after": "error:140:22 [TS2339] Property 'licenseImg' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/children/children/shopSafe.vue",
+          "index": 27,
+          "before": "error:141:22 [TS2551] Property 'showlicenseImg' does not exist on type '$This'. Did you mean 'showLicenseImg'?",
+          "after": "error:141:22 [TS2551] Property 'showlicenseImg' does not exist on the component instance. Did you mean 'showLicenseImg'?"
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 6,
+          "before": "error:413:33 [TS2339] Property 'cartList' does not exist on type '$This'.",
+          "after": "error:413:33 [TS2339] Property 'cartList' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 7,
+          "before": "error:430:27 [TS2339] Property 'latitude' does not exist on type '$This'.",
+          "after": "error:430:27 [TS2339] Property 'latitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 8,
+          "before": "error:434:26 [TS2339] Property 'RECORD_ADDRESS' does not exist on type '$This'.",
+          "after": "error:434:26 [TS2339] Property 'RECORD_ADDRESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 9,
+          "before": "error:437:75 [TS2339] Property 'latitude' does not exist on type '$This'.",
+          "after": "error:437:75 [TS2339] Property 'latitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 10,
+          "before": "error:437:90 [TS2339] Property 'longitude' does not exist on type '$This'.",
+          "after": "error:437:90 [TS2339] Property 'longitude' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 11,
+          "before": "error:446:22 [TS2339] Property 'RECORD_SHOPDETAIL' does not exist on type '$This'.",
+          "after": "error:446:22 [TS2339] Property 'RECORD_SHOPDETAIL' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 13,
+          "before": "error:513:22 [TS2551] Property 'ADD_CART' does not exist on type '$This'. Did you mean 'addToCart'?",
+          "after": "error:513:22 [TS2551] Property 'ADD_CART' does not exist on the component instance. Did you mean 'addToCart'?"
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 14,
+          "before": "error:517:22 [TS2339] Property 'REDUCE_CART' does not exist on type '$This'.",
+          "after": "error:517:22 [TS2339] Property 'REDUCE_CART' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 15,
+          "before": "error:565:22 [TS2551] Property 'CLEAR_CART' does not exist on type '$This'. Did you mean 'clearCart'?",
+          "after": "error:565:22 [TS2551] Property 'CLEAR_CART' does not exist on the component instance. Did you mean 'clearCart'?"
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 16,
+          "before": "error:623:22 [TS2551] Property 'ADD_CART' does not exist on type '$This'. Did you mean 'addToCart'?",
+          "after": "error:623:22 [TS2551] Property 'ADD_CART' does not exist on the component instance. Did you mean 'addToCart'?"
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 17,
+          "before": "error:629:35 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:629:35 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 18,
+          "before": "error:630:22 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:630:22 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 19,
+          "before": "error:631:39 [TS2339] Property 'timer' does not exist on type '$This'.",
+          "after": "error:631:39 [TS2339] Property 'timer' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "index": 20,
+          "before": "error:661:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:661:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/vipcard/children/useCart.vue",
+          "index": 2,
+          "before": "error:55:44 [TS2339] Property 'userInfo' does not exist on type '$This'.",
+          "after": "error:55:44 [TS2339] Property 'userInfo' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/vipcard/vipcard.vue",
+          "index": 3,
+          "before": "error:101:22 [TS2339] Property 'ORDER_SUCCESS' does not exist on type '$This'.",
+          "after": "error:101:22 [TS2339] Property 'ORDER_SUCCESS' does not exist on the component instance."
+        },
+        {
+          "file": "src/page/vipcard/vipcard.vue",
+          "index": 4,
+          "before": "error:102:22 [TS2551] Property 'BUY_CART' does not exist on type '$This'. Did you mean 'buyCart'?",
+          "after": "error:102:22 [TS2551] Property 'BUY_CART' does not exist on the component instance. Did you mean 'buyCart'?"
+        },
+        {
+          "file": "src/page/vipcard/vipcard.vue",
+          "index": 5,
+          "before": "error:103:22 [TS2339] Property '$router' does not exist on type '$This'.",
+          "after": "error:103:22 [TS2339] Property '$router' does not exist on the component instance."
+        }
+      ]
+    }
+  ]
+}
