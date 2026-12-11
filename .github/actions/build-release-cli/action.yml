@@ -90,7 +90,7 @@ runs:
       env:
         RELEASE_TARGET: ${{ inputs.target }}
         RELEASE_ARCHIVE: ${{ inputs.archive }}
-      run: node tools/support/github/create-cli-archive.ts "$RELEASE_TARGET" "$RELEASE_ARCHIVE" vize.exe
+      run: node tools/support/github/create-cli-archive.ts "$RELEASE_TARGET" "$RELEASE_ARCHIVE" vize.exe vize-tools.exe
     - name: Upload artifact
       if: inputs.upload-artifacts == 'true'
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

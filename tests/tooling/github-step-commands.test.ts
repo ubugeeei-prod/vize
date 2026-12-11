@@ -221,33 +221,38 @@ void test("github/create-cli-archive archives from the target release directory"
   writeRecordingCommand(bin, "7z", log);
   const releaseDir = path.join(tempDir, "target", "x86_64-pc-windows-msvc", "release");
   fs.mkdirSync(releaseDir, { recursive: true });
-  const run = (archive: string, executable: string) =>
+  const run = (archive: string, ...executables: string[]) =>
     runToolCommand(
       "tools/support/github/create-cli-archive.ts",
-      ["x86_64-pc-windows-msvc", archive, executable],
+      ["x86_64-pc-windows-msvc", archive, ...executables],
       { cwd: tempDir, env: { PATH: pathWith(bin) } },
     );
 
-  assert.equal(run("vize-x86_64-pc-windows-msvc.zip", "vize.exe").status, 0);
-  assert.equal(run("dist/vize.tar.gz", "vize").status, 2);
+  assert.equal(run("vize-x86_64-pc-windows-msvc.zip", "vize.exe", "vize-tools.exe").status, 0);
+  assert.equal(run("dist/vize.tar.gz", "vize", "vize-tools").status, 2);
   assert.equal(run("vize.zip", "vize.exe extra").status, 0);
   const usage = runToolCommand("tools/support/github/create-cli-archive.ts", ["a", "b"]);
   assert.equal(usage.status, 1);
   assert.match(
     usage.stdout,
-    /^Usage: .*create-cli-archive\.ts <target> <archive> <executable>\n$/u,
+    /^Usage: .*create-cli-archive\.ts <target> <archive> <executable>\.\.\.\n$/u,
   );
   assert.deepEqual(
     readRecordedCalls(log).map(({ name, argv, cwd }) => ({ name, argv, cwd })),
     [
       {
         name: "7z",
-        argv: ["a", path.join(tempDir, "vize-x86_64-pc-windows-msvc.zip"), "vize.exe"],
+        argv: [
+          "a",
+          path.join(tempDir, "vize-x86_64-pc-windows-msvc.zip"),
+          "vize.exe",
+          "vize-tools.exe",
+        ],
         cwd: releaseDir,
       },
       {
         name: "tar",
-        argv: ["-czvf", path.join(tempDir, "dist", "vize.tar.gz"), "vize"],
+        argv: ["-czvf", path.join(tempDir, "dist", "vize.tar.gz"), "vize", "vize-tools"],
         cwd: releaseDir,
       },
       {

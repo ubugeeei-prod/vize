@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 #[cfg(feature = "glyph")]
 mod fmt_bool_args;
 mod process_allocator;
+mod tools;
 
 fn parse_from(args: impl IntoIterator<Item = std::ffi::OsString>) -> Cli {
     #[cfg(feature = "glyph")]
@@ -107,15 +108,53 @@ pub fn run_content_mapper_from_env() {
     crate::commands::content_mapper::run_from_env();
 }
 
+/// The `vize` executable: tool commands run in the companion executable.
 pub fn run_from_env() {
-    run(parse_from(std::env::args_os()));
+    run(parse_from(std::env::args_os()), tools::forward);
 }
 
+/// The companion executable: the same command line, with every command linked.
+#[doc(hidden)]
+pub fn run_tools_from_env() {
+    // Usage lines name `vize`, whichever executable path started the process.
+    let args = std::iter::once(std::ffi::OsString::from("vize")).chain(std::env::args_os().skip(1));
+    run(parse_from(args), run_tool);
+}
+
+/// In-process CLI (the Node binding), with every command linked.
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
 pub fn run_from_args(args: Vec<String>) {
     let args = std::iter::once(std::ffi::OsString::from("vize"))
         .chain(args.into_iter().map(std::ffi::OsString::from));
-    run(parse_from(args));
+    run(parse_from(args), run_tool);
+}
+
+/// Commands whose code lives only in the companion executable. The `vize`
+/// executable parses them with the same definitions, so help, errors and
+/// exit codes for bad arguments stay identical, then hands the original
+/// command line to the companion.
+enum ToolCommand {
+    Dump(crate::commands::dump::DumpArgs),
+    Inspector(crate::commands::inspector::InspectorArgs),
+    Curator(crate::commands::curator::CuratorArgs),
+    Doctor(crate::commands::doctor::DoctorArgs),
+    Lib(crate::commands::library::LibArgs),
+    Plugin(crate::commands::plugin::PluginArgs),
+    Repro(crate::commands::repro::ReproArgs),
+    Reduce(crate::commands::reduce::ReduceArgs),
+}
+
+fn run_tool(command: ToolCommand) {
+    match command {
+        ToolCommand::Dump(args) => crate::commands::dump::run(args),
+        ToolCommand::Inspector(args) => crate::commands::inspector::run(args),
+        ToolCommand::Curator(args) => crate::commands::curator::run(args),
+        ToolCommand::Doctor(args) => crate::commands::doctor::run(args),
+        ToolCommand::Lib(args) => crate::commands::library::run(args),
+        ToolCommand::Plugin(args) => crate::commands::plugin::run(args),
+        ToolCommand::Repro(args) => crate::commands::repro::run(args),
+        ToolCommand::Reduce(args) => crate::commands::reduce::run(args),
+    }
 }
 
 /// One-shot project commands reuse validated config evaluations; servers and
@@ -129,24 +168,24 @@ fn reuses_config_evaluations(command: Option<&Commands>) -> bool {
     }
 }
 
-fn run(cli: Cli) {
+fn run(cli: Cli, tool: fn(ToolCommand)) {
     if reuses_config_evaluations(cli.command.as_ref()) {
         crate::config::enable_config_evaluation_cache();
     }
     match cli.command {
         Some(Commands::Build(args)) => crate::commands::build::run(args),
-        Some(Commands::Dump(args)) => crate::commands::dump::run(args),
+        Some(Commands::Dump(args)) => tool(ToolCommand::Dump(args)),
         #[cfg(feature = "glyph")]
         Some(Commands::Fmt(args)) => crate::commands::fmt::run(args),
         Some(Commands::Lint(args)) => crate::commands::lint::run(args),
         Some(Commands::Explain(args)) => crate::commands::explain::run(args),
         Some(Commands::Check(args)) => crate::commands::check::run(args),
-        Some(Commands::Inspector(args)) => crate::commands::inspector::run(args),
-        Some(Commands::Curator(args)) => crate::commands::curator::run(args),
-        Some(Commands::Doctor(args)) => crate::commands::doctor::run(args),
+        Some(Commands::Inspector(args)) => tool(ToolCommand::Inspector(args)),
+        Some(Commands::Curator(args)) => tool(ToolCommand::Curator(args)),
+        Some(Commands::Doctor(args)) => tool(ToolCommand::Doctor(args)),
         Some(Commands::Clean(args)) => crate::commands::clean::run(args),
-        Some(Commands::Lib(args)) => crate::commands::library::run(args),
-        Some(Commands::Plugin(args)) => crate::commands::plugin::run(args),
+        Some(Commands::Lib(args)) => tool(ToolCommand::Lib(args)),
+        Some(Commands::Plugin(args)) => tool(ToolCommand::Plugin(args)),
         #[cfg(unix)]
         Some(Commands::CheckServer(args)) => crate::commands::check_server::run(args),
         Some(Commands::ContentMapper(args)) => crate::commands::content_mapper::run(args),
@@ -155,8 +194,8 @@ fn run(cli: Cli) {
         Some(Commands::Lsp(args)) => crate::commands::lsp::run(args),
         #[cfg(feature = "maestro")]
         Some(Commands::Ide(args)) => crate::commands::ide::run(args),
-        Some(Commands::Repro(args)) => crate::commands::repro::run(args),
-        Some(Commands::Reduce(args)) => crate::commands::reduce::run(args),
+        Some(Commands::Repro(args)) => tool(ToolCommand::Repro(args)),
+        Some(Commands::Reduce(args)) => tool(ToolCommand::Reduce(args)),
         Some(Commands::Upgrade(args)) => crate::commands::upgrade::run(args),
         #[cfg(feature = "glyph")]
         Some(Commands::Ready(args)) => crate::commands::ready::run(args),
