@@ -122,6 +122,20 @@ impl<'a> ProgramIndex<'a> {
         all.get(low..high).unwrap_or(&[])
     }
 
+    /// The next child of the program at or after `*next` whose node is at
+    /// `address`, as its `[start, end)` range; `*next` moves past it. Other
+    /// children before it (a hashbang, directives) are passed over.
+    pub(crate) fn next_child_at(&self, next: &mut u32, address: Address) -> Option<(u32, u32)> {
+        while let Some(node) = self.nodes.get(*next as usize) {
+            let start = *next;
+            *next = node.end.max(start + 1);
+            if node.kind.address() == address {
+                return Some((start, node.end));
+            }
+        }
+        None
+    }
+
     /// Whether this index was built from `program`.
     pub(crate) fn indexes(&self, program: &Program<'_>) -> bool {
         self.program == program.unstable_address()

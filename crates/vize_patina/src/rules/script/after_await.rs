@@ -79,7 +79,7 @@ pub(super) fn find(
     let imports = Imports::collect(program, target);
     let mut findings = Vec::new();
     if target == Target::Expose && sfc.is_script_setup {
-        script_setup_expose(program, &mut findings);
+        script_setup_expose(program, sfc.index_of(program), &mut findings);
     }
     if target != Target::Expose && imports.is_empty() {
         return findings;
@@ -285,7 +285,8 @@ impl Components<'_> {
     fn scan_setup(&mut self, params: &FormalParameters<'_>, body: &FunctionBody<'_>) {
         let mut scan = Scan::new(self.target, self.imports, expose_bindings(params));
         scan.shadowed = shadowed::declared_names(params, body);
-        if let Some((mut scan, _)) = ScriptPass::walk_statements(scan, &body.statements, |_, _| {})
+        if let Some((mut scan, _)) =
+            ScriptPass::walk_statements(None, scan, &body.statements, |_, _| {})
         {
             self.findings.append(&mut scan.findings);
         }
@@ -486,10 +487,15 @@ impl<'a> NodeRule<'a> for Scan<'_> {
 
 /// `<script setup>`: a top-level `defineExpose(...)` statement after a
 /// top-level `await` (awaits in nested functions do not count).
-fn script_setup_expose(program: &Program<'_>, findings: &mut Vec<Finding>) {
+fn script_setup_expose<'a>(
+    program: &Program<'a>,
+    index: Option<&crate::script_index::ProgramIndex<'a>>,
+    findings: &mut Vec<Finding>,
+) {
     let imports = Imports::default();
     let scan = Scan::new(Target::Expose, &imports, ExposeBindings::default());
-    ScriptPass::walk_statements(scan, &program.body, |scan, statement| {
+    let index = index.filter(|index| index.indexes(program));
+    ScriptPass::walk_statements(index, scan, &program.body, |scan, statement| {
         if scan.after_await
             && let Statement::ExpressionStatement(statement) = statement
             && let Expression::CallExpression(call) = &statement.expression

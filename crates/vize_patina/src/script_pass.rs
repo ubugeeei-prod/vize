@@ -415,8 +415,10 @@ impl<'a> ScriptPass<'a> {
 
     /// Walk `statements` in order for one rule state, calling `before` with
     /// that state ahead of each statement, for rules that read their own
-    /// progress between top-level statements.
+    /// progress between statements. With the `index` of the program whose
+    /// body `statements` are, each statement replays its subtree.
     pub(crate) fn walk_statements<'n, S>(
+        index: Option<&ProgramIndex<'n>>,
         state: S,
         statements: &[Statement<'n>],
         mut before: impl FnMut(&mut S, &Statement<'n>),
@@ -429,11 +431,25 @@ impl<'a> ScriptPass<'a> {
         let mut results = [ScriptLintResult::default()];
         {
             let mut walker = Walker::new(&mut rules, &mut results);
+            // The program's children in order: its statements, after any
+            // hashbang and directives.
+            let mut children = index.map(|index| (index, 1u32));
             for statement in statements {
                 if let Some(state) = walker.rules.first_mut().and_then(StateMut::state_mut) {
                     before(state, statement);
                 }
-                walker.visit_statement(statement);
+                let range = children
+                    .as_mut()
+                    .and_then(|(index, next)| index.next_child_at(next, statement.address()));
+                match (children, range) {
+                    (Some((index, _)), Some((start, end))) => {
+                        walker.replay(index.nodes(), start, end, index);
+                    }
+                    _ => {
+                        children = None;
+                        walker.visit_statement(statement);
+                    }
+                }
             }
             walker.finish();
         }
@@ -798,6 +814,12 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
         } else {
             self.replay_all(nodes, start, end, base);
         }
+        // A replay ends back at its root's depth, as a walk does.
+        if self.ts_type_depth != 0 || self.type_syntax_depth != 0 {
+            self.ts_type_depth = 0;
+            self.type_syntax_depth = 0;
+            self.reblock();
+        }
     }
 
     /// Set type-syntax depths for a node, relative to the replayed root.
@@ -869,7 +891,19 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             count += 1;
         }
         let mut skip_until = [0u32; MAX_RULES];
-        if count > MERGED {
+        let lists = lists.get_mut(..count.min(MERGED)).unwrap_or_default();
+        if count == 1
+            && let [list] = lists
+        {
+            for &position in list.iter() {
+                self.replay_enter(nodes, position, start, base, &mut skip_until);
+            }
+            return;
+        }
+        let events: usize = lists.iter().map(|list| list.len()).sum();
+        // A merge looks at every list per event; past about half a byte scan
+        // per node, scanning the range's kinds is cheaper.
+        if count > MERGED || events * count * 2 > (end - start) as usize {
             let kinds = index
                 .kinds()
                 .get(start as usize..end as usize)
@@ -881,7 +915,6 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             }
             return;
         }
-        let lists = lists.get_mut(..count).unwrap_or_default();
         loop {
             let mut next: Option<(usize, u32)> = None;
             for (which, list) in lists.iter().enumerate() {
