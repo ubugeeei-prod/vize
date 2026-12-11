@@ -2,27 +2,59 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import {
+  asArray,
+  asNumber,
+  asRecord,
+  asString,
+  asStringArray,
+  at,
+  readJson,
+} from "../../json-value.ts";
+import { loadChromium, type Browser } from "./host-types.ts";
+
+interface EnvironmentObservation {
+  fault: string;
+  entryPath: string;
+  phase: string;
+  serverRequests: Array<{
+    phase: string;
+    url: string | undefined;
+    method: string | undefined;
+    headers: http.IncomingHttpHeaders;
+  }>;
+  responses: Array<{ phase: string; url: string; path: string; status: number }>;
+  failed: Array<{ phase: string; url: string; failure: { errorText: string } | null }>;
+  errors: string[];
+  consoleErrors: string[];
+  consoleWarnings: string[];
+  browser?: string;
+  origin?: string;
+  home?: { greeting: string | null; href: string | null };
+  clientAbout?: { about: string | null; witness: string | null };
+  back?: { greeting: string | null };
+  directAbout?: { about: string | null };
+}
 
 /** Join the finalized server manifest to every physical public asset and HTML entry. */
-export function assertEnvironmentManifest(manifest, publicRoot) {
-  assert.ok(manifest && typeof manifest === "object" && !Array.isArray(manifest));
-  const entries = Object.values(manifest).filter((chunk) => chunk.isEntry);
+export function assertEnvironmentManifest(value: unknown, publicRoot: string) {
+  const manifest = asRecord(value, "complete finalized manifest");
+  const entries = Object.values(manifest).filter((chunk) => at(chunk, "isEntry") === true);
   assert.equal(entries.length, 1, "the complete SPA manifest must own one entry");
-  const assets = new Map();
-  for (const [key, chunk] of Object.entries(manifest)) {
-    assert.equal(typeof chunk.file, "string", `${key}: a physical chunk is required`);
+  const assets = new Map<string, { bytes: number; sha256: string }>();
+  for (const [key, value] of Object.entries(manifest)) {
+    const chunk = asRecord(value, key);
+    const chunkFile = asString(chunk.file, `${key}: a physical chunk is required`);
     for (const field of ["imports", "dynamicImports"]) {
-      assert.ok(chunk[field] === undefined || Array.isArray(chunk[field]));
-      for (const dependency of chunk[field] ?? [])
+      for (const dependency of asStringArray(chunk[field] ?? [], `${key}.${field}`))
         assert.ok(Object.hasOwn(manifest, dependency), `${key}: unowned ${field} ${dependency}`);
     }
-    for (const field of ["css", "assets"])
-      assert.ok(chunk[field] === undefined || Array.isArray(chunk[field]));
-    for (const file of [chunk.file, ...(chunk.css ?? []), ...(chunk.assets ?? [])]) {
-      assert.equal(typeof file, "string");
+    for (const file of [
+      chunkFile,
+      ...asStringArray(chunk.css ?? []),
+      ...asStringArray(chunk.assets ?? []),
+    ]) {
       assert.ok(!path.isAbsolute(file) && !file.split(/[\\/]/u).includes(".."));
       const filename = path.join(publicRoot, "_nuxt", file);
       const bytes = fs.readFileSync(filename);
@@ -33,8 +65,8 @@ export function assertEnvironmentManifest(manifest, publicRoot) {
     }
   }
   for (const page of ["pages/index.vue", "pages/about.vue"])
-    assert.equal(manifest[page]?.src, page, `${page}: preserve the authored manifest owner`);
-  const entryPath = `/_nuxt/${entries[0].file}`;
+    assert.equal(at(manifest, page, "src"), page, `${page}: preserve the authored manifest owner`);
+  const entryPath = `/_nuxt/${asString(at(entries[0], "file"))}`;
   for (const page of ["index.html", "200.html", "404.html"]) {
     const html = fs.readFileSync(path.join(publicRoot, page), "utf8");
     const scripts = [...html.matchAll(/<script\b[^>]*>/gu)]
@@ -44,7 +76,7 @@ export function assertEnvironmentManifest(manifest, publicRoot) {
       }))
       .filter((script) => script.module && script.source !== undefined);
     assert.equal(scripts.length, 1, `${page}: one finalized client entry`);
-    const source = new URL(scripts[0].source, "http://fixture.local");
+    const source = new URL(asString(scripts[0]?.source), "http://fixture.local");
     assert.equal(source.origin, "http://fixture.local");
     assert.equal(source.pathname, entryPath, `${page}: entry must belong to the final manifest`);
   }
@@ -52,12 +84,13 @@ export function assertEnvironmentManifest(manifest, publicRoot) {
 }
 
 /** Visible authored behavior, including a client-side route transition in the same document. */
-export function assertEnvironmentRuntime(result) {
+export function assertEnvironmentRuntime(value: unknown) {
+  const result = asRecord(value, "runtime observation");
   assert.deepEqual(result.errors, [], "runtime page errors");
   assert.deepEqual(result.consoleErrors, [], "runtime console errors");
   assert.deepEqual(result.failed, [], "runtime failed requests");
   assert.deepEqual(
-    result.responses.filter((response) => response.status >= 400),
+    asArray(result.responses).filter((response) => asNumber(at(response, "status")) >= 400),
     [],
     "runtime HTTP failures",
   );
@@ -68,18 +101,25 @@ export function assertEnvironmentRuntime(result) {
 }
 
 /** Keep real Chromium packets. Faults alter controlled HTTP responses, never built output files. */
-export async function observeEnvironmentGenerate(workspace, root, artifacts, fault = "none") {
+export async function observeEnvironmentGenerate(
+  workspace: string,
+  root: string,
+  artifacts: string,
+  fault = "none",
+) {
   assert.ok(["none", "missing-entry", "throwing-entry"].includes(fault));
   fs.mkdirSync(artifacts, { recursive: true });
   const publicRoot = path.join(workspace, ".output/public");
-  const manifestPath = path.join(workspace, ".nuxt/dist/server/client.manifest.mjs");
-  const { default: manifest } = await import(
-    pathToFileURL(manifestPath).href + `?arm=${path.basename(artifacts)}`
-  );
-  fs.copyFileSync(manifestPath, path.join(artifacts, "client.manifest.mjs"));
+  // Environment API builds keep this output virtually; classic builds also emit an .mjs.
+  // Capture after every build:manifest listener, immediately before Nuxt precomputes it.
+  const manifests = fs.readdirSync(path.join(workspace, "manifest-observations")).sort();
+  assert.ok(manifests.length > 0, "Nuxt must finalize a complete client manifest");
+  const manifestPath = path.join(workspace, "manifest-observations", manifests.at(-1)!);
+  const manifest = readJson(manifestPath);
+  fs.copyFileSync(manifestPath, path.join(artifacts, "client.manifest.json"));
   const graph = assertEnvironmentManifest(manifest, publicRoot);
   fs.writeFileSync(path.join(artifacts, "manifest.json"), JSON.stringify(graph, null, 2) + "\n");
-  const result = {
+  const result: EnvironmentObservation = {
     fault,
     entryPath: graph.entryPath,
     phase: "home",
@@ -91,7 +131,7 @@ export async function observeEnvironmentGenerate(workspace, root, artifacts, fau
     consoleWarnings: [],
   };
   const server = http.createServer((request, response) => {
-    const pathname = new URL(request.url, "http://fixture.local").pathname;
+    const pathname = new URL(request.url ?? "/", "http://fixture.local").pathname;
     result.serverRequests.push({
       phase: result.phase,
       url: request.url,
@@ -139,11 +179,10 @@ export async function observeEnvironmentGenerate(workspace, root, artifacts, fau
       response.end();
     }
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  let browser;
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  let browser: Browser | undefined;
   try {
-    const { chromium } = createRequire(path.join(root, "tests/package.json"))("@playwright/test");
-    browser = await chromium.launch();
+    browser = await loadChromium(root).launch();
     result.browser = browser.version();
     const page = await browser.newPage();
     page.on("pageerror", (error) => result.errors.push(error.message));
@@ -162,9 +201,11 @@ export async function observeEnvironmentGenerate(workspace, root, artifacts, fau
         status: response.status(),
       }),
     );
-    const origin = `http://127.0.0.1:${server.address().port}`;
+    const address = server.address();
+    assert.ok(address && typeof address === "object");
+    const origin = `http://127.0.0.1:${address.port}`;
     result.origin = origin;
-    const text = async (selector) =>
+    const text = async (selector: string) =>
       (await page.locator(selector).count()) ? page.locator(selector).textContent() : null;
     const snapshot = async () =>
       fs.writeFileSync(path.join(artifacts, `${result.phase}.html`), await page.content());
@@ -185,7 +226,8 @@ export async function observeEnvironmentGenerate(workspace, root, artifacts, fau
     );
     assert.deepEqual(result.home, { greeting: "generated", href: "/about" }, "runtime home");
     await page.evaluate(() => {
-      window.__vizeEnvironmentWitness = "kept";
+      (globalThis as unknown as { __vizeEnvironmentWitness?: string }).__vizeEnvironmentWitness =
+        "kept";
     });
     result.phase = "client-about";
     await page.getByRole("link", { name: "About", exact: true }).click();
@@ -194,7 +236,11 @@ export async function observeEnvironmentGenerate(workspace, root, artifacts, fau
     await page.waitForLoadState("networkidle");
     result.clientAbout = {
       about: await text("#about"),
-      witness: await page.evaluate(() => window.__vizeEnvironmentWitness ?? null),
+      witness: await page.evaluate(
+        () =>
+          (globalThis as unknown as { __vizeEnvironmentWitness?: string })
+            .__vizeEnvironmentWitness ?? null,
+      ),
     };
     await snapshot();
     result.phase = "back";
@@ -217,7 +263,9 @@ export async function observeEnvironmentGenerate(workspace, root, artifacts, fau
     try {
       await browser?.close();
     } finally {
-      await new Promise((resolve) => server.close(resolve));
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
     }
   }
 }

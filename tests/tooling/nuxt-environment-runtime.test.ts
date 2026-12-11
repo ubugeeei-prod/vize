@@ -6,7 +6,7 @@ import { test } from "node:test";
 import {
   assertEnvironmentManifest,
   assertEnvironmentRuntime,
-} from "../../tools/support/compat/nuxt/environment-api-browser.mjs";
+} from "../../tools/support/compat/nuxt/environment-api-browser.ts";
 import {
   parseSourceBindingCustody,
   relocateNuxtSourceFixtures,

@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { at, readJson } from "../../json-value.ts";
 import { prepareNuxtSourceBinding } from "./source-binding.ts";
-import { observeEnvironmentGenerate } from "./environment-api-browser.mjs";
+import { observeEnvironmentGenerate } from "./environment-api-browser.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixtureDirectory = "tools/support/compat/nuxt/fixtures/nuxt-environment-api-generate";
@@ -99,7 +99,12 @@ function generate(arm: Arm) {
   try {
     result = spawnSync(
       process.execPath,
-      [path.join(workspace, "node_modules/nuxt/bin/nuxt.mjs"), "generate"],
+      [
+        path.join(workspace, "node_modules/nuxt/bin/nuxt.mjs"),
+        "generate",
+        "--extends",
+        path.join(root, "tools/support/compat/nuxt/manifest-observer"),
+      ],
       {
         cwd: workspace,
         env: {
@@ -108,6 +113,7 @@ function generate(arm: Arm) {
           VITE_ENVIRONMENT_API: String(arm.environmentApi),
           NO_COLOR: "1",
           NUXT_TELEMETRY_DISABLED: "1",
+          VIZE_ENVIRONMENT_MANIFEST_DIRECTORY: path.join(workspace, "manifest-observations"),
         },
         stdio: ["ignore", logFd, logFd],
         timeout: 300_000,

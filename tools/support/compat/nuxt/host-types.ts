@@ -23,6 +23,8 @@ export interface Locator {
   click(): Promise<void>;
   waitFor(): Promise<void>;
   count(): Promise<number>;
+  textContent(): Promise<string | null>;
+  getAttribute(name: string): Promise<string | null>;
   evaluate<R>(callback: (element: BrowserElement) => R): Promise<R>;
 }
 export interface Route {
@@ -32,12 +34,19 @@ export interface Page {
   on(event: "pageerror", listener: (error: Error) => void): void;
   on(event: "console", listener: (message: ConsoleMessage) => void): void;
   on(event: "response", listener: (response: PlaywrightResponse) => void): void;
+  on(
+    event: "requestfailed",
+    listener: (request: { url(): string; failure(): { errorText: string } | null }) => void,
+  ): void;
   goto(
     url: string,
     options?: { waitUntil?: "load" | "domcontentloaded" | "networkidle" },
   ): Promise<PlaywrightResponse | null>;
   locator(selector: string): Locator;
-  getByRole(role: string, options?: { name?: string }): Locator;
+  getByRole(role: string, options?: { name?: string; exact?: boolean }): Locator;
+  waitForURL(url: string): Promise<void>;
+  waitForLoadState(state: "networkidle"): Promise<void>;
+  goBack(options?: { waitUntil?: "networkidle" }): Promise<PlaywrightResponse | null>;
   content(): Promise<string>;
   waitForFunction(callback: () => unknown): Promise<unknown>;
   route(url: string, handler: (route: Route) => unknown): Promise<void>;
