@@ -11,7 +11,7 @@ pub struct ModuleRecordBuilder<'a> {
     allocator: &'a Allocator,
     pub(crate) speculation_effects_revision: u64,
     source_type: SourceType,
-    pub(crate) module_record: ModuleRecord<'a>,
+    module_record: ModuleRecord<'a>,
     export_entries: ArenaVec<'a, ExportEntry<'a>>,
     exported_bindings_duplicated: ArenaVec<'a, NameSpan<'a>>,
 }
@@ -28,14 +28,12 @@ impl<'a> ModuleRecordBuilder<'a> {
         }
     }
 
-    /// Resolve export entries and report module errors. The finished record is
-    /// then moved out of [`Self::module_record`] in place, without copying the
-    /// whole builder into a by-value call.
-    pub fn finish(&mut self) -> Vec<OxcDiagnostic> {
+    pub fn build(mut self) -> (ModuleRecord<'a>, Vec<OxcDiagnostic>) {
         // The `ParseModule` algorithm requires `importedBoundNames` (import entries) to be
         // resolved before resolving export entries.
         self.resolve_export_entries();
-        self.errors()
+        let errors = self.errors();
+        (self.module_record, errors)
     }
 
     /// Returns true if the file contains module syntax (import/export declarations or import.meta).

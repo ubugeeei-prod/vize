@@ -777,9 +777,12 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             is_flow_language = true;
             errors.push(error.into_diagnostic());
         }
-        let mut module_record_errors = self.module_record_builder.finish();
-        let module_record = self.module_record_builder.module_record;
-        if errors.len() != 1 {
+        let (module_record, mut module_record_errors) = self.module_record_builder.build();
+        // Most programs parse cleanly: skip draining three empty lists.
+        let has_errors = !(self.lexer.errors.is_empty()
+            && self.errors.is_empty()
+            && module_record_errors.is_empty());
+        if errors.len() != 1 && has_errors {
             errors
                 .reserve(self.lexer.errors.len() + self.errors.len() + module_record_errors.len());
             errors.extend(self.lexer.errors.drain(..).map(ParserDiagnostic::into_diagnostic));

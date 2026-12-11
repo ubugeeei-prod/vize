@@ -120,12 +120,29 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     #[cold]
     #[inline(never)]
     pub(crate) fn on_new_stack_segment<R>(&mut self, parse: impl FnOnce(&mut Self) -> R) -> R {
+        let mut parse = Some(parse);
+        let mut result = None;
+        self.run_on_new_stack_segment(&mut |parser| {
+            if let Some(parse) = parse.take() {
+                result = Some(parse(parser));
+            }
+        });
+        match result {
+            Some(result) => result,
+            None => unreachable!("the new stack segment runs its step exactly once"),
+        }
+    }
+
+    /// One non-generic body for every guard, so each guard adds only a small
+    /// trampoline to the binary.
+    #[cold]
+    #[inline(never)]
+    fn run_on_new_stack_segment(&mut self, run: &mut dyn FnMut(&mut Self)) {
         stacker::grow(SEGMENT_SIZE, || {
             let outer = core::mem::replace(&mut self.stack_floor, exact_floor());
-            let result = parse(self);
+            run(self);
             self.stack_floor = outer;
-            result
-        })
+        });
     }
 
     /// Run one nesting step of a cycle that bypasses the hubs.
