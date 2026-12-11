@@ -1,6 +1,7 @@
 // Client-only `nuxt generate` through Vite's Environment API must keep Nuxt's
 // client manifest: stock Nuxt, the released adapter, and the candidate adapter.
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -139,7 +140,31 @@ const released = { name: "released", vize: true, candidate: false, environmentAp
 const classic = { name: "candidate-classic", vize: true, candidate: true, environmentApi: false };
 const candidate = { name: "candidate", vize: true, candidate: true, environmentApi: true };
 
-assertGenerated(stock, generate(stock));
+const stockOutput = assertGenerated(stock, generate(stock));
+const stockClassic = {
+  name: "stock-classic",
+  vize: false,
+  candidate: false,
+  environmentApi: false,
+};
+const stockClassicOutput = assertGenerated(stockClassic, generate(stockClassic));
+// Investigation only: retain both complete vectors without granting qualification
+// credit or changing the original candidate/classic equality assertion below.
+fs.writeFileSync(
+  path.join(artifacts, "diagnostic-only.stock-mode-comparison.json"),
+  JSON.stringify(
+    {
+      sourceHead: process.env.GITHUB_SHA ?? null,
+      versions,
+      qualificationCredit: false,
+      stockModeEqual: isDeepStrictEqual([...stockOutput], [...stockClassicOutput]),
+      stockEnvironmentApi: [...stockOutput],
+      stockClassic: [...stockClassicOutput],
+    },
+    null,
+    2,
+  ) + "\n",
+);
 
 const releasedRun = generate(released);
 assert.notEqual(releasedRun.status, 0, "the released adapter must reproduce the failure");
