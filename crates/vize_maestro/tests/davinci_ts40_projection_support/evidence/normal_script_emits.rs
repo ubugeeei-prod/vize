@@ -9,7 +9,7 @@ pub(super) fn slots(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-options-api-slots/successor-normal-script-emits-14651/receipt.json"
         ),
-        "6ef77d442806d6b80055431729e72cf2addb8121401466ade7d8b81cf8fd0ec8",
+        "239c3a60791a02f8bb1745cba75aa2273761afb0417cfecc8409925b8e7edb31",
         14651,
         predecessor,
         successor,
@@ -25,7 +25,7 @@ pub(super) fn mixed_vue2(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-mixed-vue2/successor-normal-script-emits-14651/receipt.json"
         ),
-        "39a82892c3f37de67ec37eab12df1f3bb5c467f619772630f8b8fd5ea9341054",
+        "cc6c615255ae03dcca7841999875203b23699b9557e84dad30b096541468a05b",
         14651,
         predecessor,
         successor,
@@ -58,6 +58,40 @@ fn complete_text_inverses_keep_each_original_whole_image() {
         assert_eq!(
             super::super::normalize::sha256(&previous).as_str(),
             row["before"]["sha256"].as_str().unwrap()
+        );
+    }
+}
+
+#[test]
+fn frozen_successors_match_the_complete_text_inverse_records() {
+    let manifest: serde_json::Value = serde_json::from_str(include_str!(
+        "../fixtures/normal-script-emits-14651/manifest.json"
+    ))
+    .unwrap();
+    for (case, record) in [
+        (
+            "options-api-slots",
+            include_str!(
+                "../fixtures/public-instance-options-api-slots/successor-normal-script-emits-14651/projection-record.txt"
+            ),
+        ),
+        (
+            "vue2-native-event",
+            include_str!(
+                "../fixtures/public-instance-mixed-vue2/successor-normal-script-emits-14651/projection-record.txt"
+            ),
+        ),
+    ] {
+        let row = manifest["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["case"] == case)
+            .unwrap();
+        assert_eq!(row["after"]["bytes"].as_u64(), Some(record.len() as u64));
+        assert_eq!(
+            row["after"]["sha256"].as_str(),
+            Some(super::super::normalize::sha256(record).as_str())
         );
     }
 }

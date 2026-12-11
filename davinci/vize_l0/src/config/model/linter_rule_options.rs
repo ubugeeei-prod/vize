@@ -28,6 +28,7 @@ mod line_limits;
 mod merge;
 mod multi_word_component_names;
 mod mustache_spacing;
+mod next_tick_style;
 mod no_mutating_props;
 mod no_undefined_refs;
 mod no_use_v_if_with_v_for;
@@ -79,6 +80,7 @@ pub use hyphenation::HyphenationStyle;
 pub use line_limits::{MaxLinesOptions, MaxLinesPerBlockOptions};
 pub use multi_word_component_names::MultiWordComponentNamesOptions;
 pub use mustache_spacing::MustacheInterpolationSpacingStyle;
+pub use next_tick_style::NextTickStyleOption;
 pub use no_mutating_props::NoMutatingPropsOptions;
 pub use no_use_v_if_with_v_for::NoUseVIfWithVForOptions;
 pub use prop_name_casing::{PropNameCasingOptions, PropNameCasingStyle};
@@ -266,6 +268,12 @@ pub struct ConfigLintRuleOptions {
         skip_serializing_if = "Option::is_none"
     )]
     max_lines_per_block: Option<MaxLinesPerBlockOptions>,
+    #[serde(
+        rename = "vue/next-tick-style",
+        deserialize_with = "next_tick_style::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    next_tick_style: Option<NextTickStyleOption>,
     /// Configurable Vue rules that check nothing until a project names a limit.
     #[serde(flatten)]
     configured: configured_vue::ConfiguredVueRuleOptions,
@@ -341,6 +349,7 @@ impl ConfigLintRuleOptions {
             && self.block_lang.is_none()
             && self.max_lines.is_none()
             && self.max_lines_per_block.is_none()
+            && self.next_tick_style.is_none()
             && self.configured.is_empty()
             && self.template_rules.is_empty()
             && self.tailwind.is_empty()
@@ -479,18 +488,6 @@ impl ConfigLintRuleOptions {
         self.v_on_event_hyphenation
             .as_ref()
             .map(VOnEventHyphenationConfig::options)
-    }
-
-    /// Configured spelling for `vue/v-on-style`.
-    #[inline]
-    pub fn v_on_style(&self) -> Option<VOnStyle> {
-        self.v_on_style
-    }
-
-    /// Configured spelling policy for `vue/v-slot-style`.
-    #[inline]
-    pub fn v_slot_style(&self) -> Option<VSlotStyle> {
-        self.v_slot_style
     }
 }
 

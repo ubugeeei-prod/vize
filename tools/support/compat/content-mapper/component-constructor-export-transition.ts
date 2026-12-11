@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 import { beforeNamedComponent } from "./named-component-transition.ts";
 import { reviewedSource } from "./reviewed-source.ts";
 
@@ -28,6 +29,7 @@ const sha = (source: string) => createHash("sha256").update(source).digest("hex"
 
 export function beforeLazyPublicReturn(path: string, current: string): string {
   if (path !== constructorExportSource) return current;
+  current = beforeComponentDisplayNames(path, current);
   const read = (name: string) =>
     readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
   const raw = read("tests/_fixtures/tooling/lazy-constructor-return-public-props.json");

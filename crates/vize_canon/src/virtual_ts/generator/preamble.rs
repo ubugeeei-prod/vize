@@ -40,6 +40,8 @@ pub(super) fn emit_module_preamble(
     options: VirtualTsGenerationOptions<'_>,
     legacy_vue2: bool,
 ) {
+    // A module under the program-wide helpers reads them instead of declaring its own.
+    crate::virtual_ts::generated_names::share_helpers(options.hoist_shared_preamble);
     if options.hoist_shared_preamble {
         if matches!(
             options.external_component_attrs_module,

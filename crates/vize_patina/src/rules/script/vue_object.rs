@@ -80,6 +80,8 @@ struct Collector<'s, 'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'_, 'a> {
+    skip_type_syntax!('a);
+
     fn visit_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
         if self.export_default {
             let object = match &it.declaration {
@@ -249,6 +251,8 @@ fn line_of(source: &str, offset: u32) -> usize {
 struct ObjectSpans(Vec<Span>);
 
 impl<'a> Visit<'a> for ObjectSpans {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
         self.0.push(it.span);
         oxc_ast_visit::walk::walk_object_expression(self, it);

@@ -112,3 +112,55 @@ literal `is` from a dynamic one.
 Options are applied once, when the linter is configured, by replacing the registered rule. A linter
 with no template rule options never reaches that code, and the rules' default fields reproduce the
 previous behavior.
+
+## nextTick style
+
+`vue/next-tick-style` now accepts eslint-plugin-vue's string option, `"promise"` (the default) or
+`"callback"`. This brings the audited surface to 49 mapped rules with typed options and leaves 39
+mapped configurable rules without them.
+
+The pinned fixture `tests/_fixtures/differential/linter/next-tick-style-resolution` records the ranges
+eslint-plugin-vue 10.12.0 reports for the default, `"promise"` and `"callback"` over two Options API
+components, one JavaScript and one TypeScript, and the Patina rows must report the same ranges. That
+is the whole of what the fixture shows:
+
+- `this.$nextTick`, a `this` alias, `Vue.nextTick` and a named import;
+- calls that are awaited or followed by `.then`, with parentheses, comments and an escaped
+  `th\u0065n` in between;
+- `.thenable`, `.catch` and `helper.await(...)`, which consume nothing;
+- a parameter, a class expression name and a hoisted `var` pattern that share the import's name;
+- in TypeScript, calls after annotations that hold function types and a typed parameter that
+  shadows the import.
+
+The fixture holds only cases on which the two agree. The cases where they differ are pinned by the
+rule's unit tests and listed on the rule page.
+
+Known differences. Patina reports and eslint-plugin-vue does not:
+
+- every script block, including `<script setup>` and calls outside a component definition;
+  eslint-plugin-vue visits only component option objects;
+- `nextTick` on a namespace import of `vue`;
+- a parameter default, such as `function f(x = tick()) { var tick }`, and a `switch` discriminant,
+  such as `switch (tick()) { case 0: let tick }`: eslint-scope resolves both inside the body, and
+  Patina's semantic pass resolves them outside, where JavaScript evaluates them;
+- a name shared only with a type alias, an interface or a type parameter, which typescript-eslint's
+  scopes treat as shadowing;
+- `import { "nextTick" as tick } from "vue"`, since eslint-plugin-vue requires an identifier;
+- a callee inside a TypeScript wrapper, such as `(nextTick as any)(cb)` or `nextTick!(cb)`, which
+  calls the same function.
+
+Patina follows the returned Promise through parentheses, optional calls and TypeScript wrappers, and
+reads `call["then"]` as `.then` and `call[then]` as a variable, so for these the two disagree in the
+direction each style implies: `await nextTick?.()`, `(nextTick() as Promise<void>).then(done)`,
+`nextTick()["then"](done)` and `nextTick()[then](done)`.
+
+eslint-plugin-vue reports and Patina does not:
+
+- a computed callee, such as `this[$nextTick](cb)` or `Vue[nextTick](cb)`;
+- a type-only import of `nextTick`.
+
+eslint-plugin-vue fixes the `"promise"` style. Patina reports both styles without a fix; the
+`"callback"` style has no fix upstream either. Both styles count arguments, and neither checks that
+the argument is a function.
+
+A `null` option value is rejected by the JSON loader and by the config runtime alike.

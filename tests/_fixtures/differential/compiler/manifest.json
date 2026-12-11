@@ -4809,6 +4809,52 @@
       }
     },
     {
+      "id": "compiler/sfc/slot-fallback-context-name",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "slot-fallback-context-name",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "f274ee585957d66e21c445c31e0550c4fdf3157d70deafe602a9adb5be01ad04",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "slot-fallback-context-name/module.expected.txt",
+        "sha256": "026f94b1061dc7c018c3e0ea89c644d5825339bef38022348d409a7d3721e33a",
+        "source": "Published Vize 0.878.0 and the canonical SSR CLI agree on the whole server module. This is the SSR control for #14597; the minimized production witness separately exercises DOM inline and module output."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The SSR control pins the unchanged server lane; the production reach test separately compares both client DOM routes."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14597",
+        "reporter": "github-actions[bot]"
+      }
+    },
+    {
       "id": "compiler/sfc/slot-outlet-listeners",
       "state": "active",
       "targets": ["ssr"],

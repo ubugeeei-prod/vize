@@ -23,10 +23,10 @@ void test("the dependency-free workspace has one exact runtime fallback spelling
   const expected = structuredClone(real);
   assert.equal(
     expected[0].result.contents.value,
-    "```typescript\nconst child: Readonly<ShallowRef<$ComponentInstance | null>>\n```",
+    "```typescript\nconst child: Readonly<ShallowRef<ChildInstance | null>>\n```",
   );
   expected[0].result.contents.value =
-    "```typescript\nconst child: ShallowRef<$ComponentInstance | null, $ComponentInstance | null>\n```";
+    "```typescript\nconst child: ShallowRef<ChildInstance | null, ChildInstance | null>\n```";
   assert.deepEqual(fallback, expected);
   const source = read(new URL("crates/vize_canon/src/batch/runtime_deps/stubs.rs", root));
   assert.ok(

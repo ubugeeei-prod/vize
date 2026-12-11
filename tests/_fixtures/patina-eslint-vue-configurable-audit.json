@@ -39,8 +39,8 @@
     "mapped": 88,
     "unimplemented": 23,
     "intentionalDivergence": 1,
-    "mappedWithTypedOptions": 48,
-    "mappedWithoutTypedOptions": 40
+    "mappedWithTypedOptions": 49,
+    "mappedWithoutTypedOptions": 39
   },
   "mappedWithTypedOptions": [
     ["vue/attribute-hyphenation", "vue/attribute-hyphenation"],
@@ -60,6 +60,7 @@
     ["vue/max-template-depth", "vue/max-template-depth"],
     ["vue/multi-word-component-names", "vue/multi-word-component-names"],
     ["vue/mustache-interpolation-spacing", "vue/mustache-interpolation-spacing"],
+    ["vue/next-tick-style", "vue/next-tick-style"],
     ["vue/no-bare-strings-in-template", "vue/no-bare-strings-in-template"],
     ["vue/no-duplicate-attributes", "vue/no-duplicate-attributes"],
     ["vue/no-lone-template", "vue/no-lone-template"],

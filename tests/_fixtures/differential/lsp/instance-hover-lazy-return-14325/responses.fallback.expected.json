@@ -7,7 +7,7 @@
     "result": {
       "contents": {
         "kind": "markdown",
-        "value": "```typescript\nconst child: ShallowRef<$ComponentInstance | null, $ComponentInstance | null>\n```"
+        "value": "```typescript\nconst child: ShallowRef<ChildInstance | null, ChildInstance | null>\n```"
       },
       "range": {
         "end": {
@@ -29,7 +29,7 @@
     "result": {
       "contents": {
         "kind": "markdown",
-        "value": "```typescript\nconst instance: $ComponentInstance\n```"
+        "value": "```typescript\nconst instance: ChildInstance\n```"
       },
       "range": {
         "end": {

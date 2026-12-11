@@ -54,8 +54,8 @@
   },
   "expected": {
     "path": "expected.json",
-    "byteLength": 3759,
-    "sha256": "4c2313238aad2992d6822fd2a3d9a7303a19e2bf45fa57be4139f572efdee724",
+    "byteLength": 3710,
+    "sha256": "79b6777318fc848d572f8dc405a783984635a3421e0525ee33e05705a554cc44",
     "observations": 9,
     "comparison": "complete ordered diagnostic vector, success and exit code for every case"
   }

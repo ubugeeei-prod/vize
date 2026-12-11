@@ -9,6 +9,7 @@ import {
   lazyConstructorEdits,
 } from "../_helpers/lazy-constructor-return-output-transition.ts";
 import { beforeLazyPublicReturn } from "../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
+import { readBeforeComponentDisplayNamesBytes } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -18,7 +19,7 @@ test("lazy return composes exactly with the full readonly public-prop producer",
   const record = JSON.parse(
     read("tests/_fixtures/tooling/lazy-constructor-return-public-props.json").toString(),
   );
-  const current = read(record.source).toString();
+  const current = readBeforeComponentDisplayNamesBytes(record.source, root).toString();
   assert.equal(Buffer.byteLength(current), record.after.bytes);
   assert.equal(sha(current), record.after.sha256);
   const previous = beforeLazyPublicReturn(record.source, current);

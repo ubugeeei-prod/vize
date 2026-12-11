@@ -14,6 +14,8 @@ import {
   platformOf,
   stage,
   stageHost,
+  toolsArtifactName,
+  toolsExecutableName,
 } from "../../tools/support/github/native-cli.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -42,6 +44,10 @@ function layout() {
     fs.mkdirSync(path.dirname(artifact), { recursive: true });
     fs.writeFileSync(artifact, `executable for ${platform}`);
     fs.writeFileSync(
+      path.join(path.dirname(artifact), toolsArtifactName(platform)),
+      `tools for ${platform}`,
+    );
+    fs.writeFileSync(
       path.join(path.dirname(artifact), mapperArtifactName(platform)),
       `mapper for ${platform}`,
     );
@@ -61,7 +67,7 @@ test("every napi target names a published platform package", () => {
   assert.throws(() => platformOf("riscv64gc-unknown-linux-gnu"), /No native platform/);
 });
 
-test("release staging ships both executables per platform package and the Windows entry", () => {
+test("release staging ships all three executables per platform package and the Windows entry", () => {
   const { dir, native, artifacts, cli } = layout();
   try {
     assert.deepEqual(stage(native, artifacts, cli, true), []);
@@ -74,11 +80,20 @@ test("release staging ships both executables per platform package and the Window
       const manifest = JSON.parse(
         fs.readFileSync(path.join(native, "npm", platform, "package.json"), "utf8"),
       ) as { files: string[] };
+      const toolsName = toolsExecutableName(platform);
+      const tools = path.join(native, "npm", platform, toolsName);
+      assert.equal(fs.readFileSync(tools, "utf8"), `tools for ${platform}`);
+      if (process.platform !== "win32") assert.equal(fs.statSync(tools).mode & 0o777, 0o755);
       const mapperName = mapperExecutableName(platform);
       const mapper = path.join(native, "npm", platform, mapperName);
       assert.equal(fs.readFileSync(mapper, "utf8"), `mapper for ${platform}`);
       if (process.platform !== "win32") assert.equal(fs.statSync(mapper).mode & 0o777, 0o755);
-      assert.deepEqual(manifest.files, [`vize-vitrine.${platform}.node`, name, mapperName]);
+      assert.deepEqual(manifest.files, [
+        `vize-vitrine.${platform}.node`,
+        name,
+        toolsName,
+        mapperName,
+      ]);
     }
     assert.equal(fs.readFileSync(path.join(cli, "bin", LAUNCHER_NAME), "utf8"), "launcher");
     if (process.platform !== "win32")
@@ -91,6 +106,7 @@ test("release staging ships both executables per platform package and the Window
     assert.deepEqual(manifest.files, [
       "vize-vitrine.linux-x64-gnu.node",
       "vize",
+      "vize-tools",
       "vize-content-mapper",
     ]);
   } finally {
@@ -107,10 +123,11 @@ test("a release missing any executable refuses to stage", () => {
     });
     assert.throws(
       () => stage(native, artifacts, cli, true),
-      /Missing native CLI artifacts: vize-linux-arm64-musl, vize-content-mapper-linux-arm64-musl, vize-content-mapper\.exe/,
+      /Missing native CLI artifacts: vize-linux-arm64-musl, vize-tools-linux-arm64-musl, vize-content-mapper-linux-arm64-musl, vize-content-mapper\.exe/,
     );
     assert.deepEqual(stage(native, artifacts, cli, false), [
       "vize-linux-arm64-musl",
+      "vize-tools-linux-arm64-musl",
       "vize-content-mapper-linux-arm64-musl",
       LAUNCHER_NAME,
     ]);
@@ -142,17 +159,43 @@ test("a release with its full CLI but no dedicated mapper refuses to stage", () 
   }
 });
 
+test("a release with its full CLI but no tools companion refuses to stage", () => {
+  const { dir, native, artifacts, cli } = layout();
+  try {
+    fs.rmSync(
+      path.join(
+        artifacts,
+        "bindings-aarch64-unknown-linux-musl",
+        "cli",
+        toolsArtifactName("linux-arm64-musl"),
+      ),
+    );
+    assert.deepEqual(stage(native, artifacts, cli, false), ["vize-tools-linux-arm64-musl"]);
+    assert.throws(
+      () => stage(native, artifacts, cli, true),
+      /Missing native CLI artifacts: vize-tools-linux-arm64-musl/,
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("host staging ships the executable only beside a built binding", () => {
   const { dir, native, cli } = layout();
   try {
     fs.writeFileSync(path.join(native, "npm/darwin-arm64/vize-vitrine.darwin-arm64.node"), "");
     const executable = path.join(dir, "built-vize");
     fs.writeFileSync(executable, "host executable");
+    fs.writeFileSync(path.join(dir, "vize-tools"), "host tools");
     if (process.platform !== "win32") {
       assert.equal(stageHost(native, executable, cli), 0);
       assert.equal(
         fs.readFileSync(path.join(native, "npm/darwin-arm64/vize"), "utf8"),
         "host executable",
+      );
+      assert.equal(
+        fs.readFileSync(path.join(native, "npm/darwin-arm64/vize-tools"), "utf8"),
+        "host tools",
       );
       assert.equal(fs.existsSync(path.join(native, "npm/linux-x64-gnu/vize")), false);
     }

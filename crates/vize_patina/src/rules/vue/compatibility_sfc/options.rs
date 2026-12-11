@@ -72,6 +72,8 @@ fn collect_runtime_props(program: &Program<'_>, props: &mut FxHashSet<String>) {
         props: &'p mut FxHashSet<String>,
     }
     impl<'a> Visit<'a> for RuntimeProps<'_> {
+        skip_type_syntax!('a);
+
         fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
             if callee_name(call) == Some("defineProps")
                 && let Some(argument) = call.arguments.first().and_then(Argument::as_expression)

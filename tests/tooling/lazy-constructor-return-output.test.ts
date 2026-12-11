@@ -12,6 +12,8 @@ import {
   readLazyConstructorSuccessor,
   restoreRecordedLazyConstructorOutput,
 } from "./support/lazy-constructor-return-snapshot.ts";
+import { readBeforeComponentDisplayNamesBytes } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
+import { beforeComponentDisplayNames } from "../_helpers/component-display-names-transition.ts";
 import { readContentMapperBaselinePredecessor } from "./support/content-mapper-lazy-return-baselines.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -23,7 +25,10 @@ const body = (source: string) => source.split("---\n").slice(2).join("---\n");
 
 test("every complete native output preserves its exact immediate predecessor", () => {
   assert.equal(manifest.schema, "vize.lazyConstructorReturnOutput.v1");
-  assert.equal(sha(read(manifest.source.path)), manifest.source.sha256);
+  assert.equal(
+    sha(readBeforeComponentDisplayNamesBytes(manifest.source.path, root)),
+    manifest.source.sha256,
+  );
   const archive = read(directory + manifest.predecessors.file);
   assert.equal(archive.length, manifest.predecessors.bytes);
   assert.equal(sha(archive), manifest.predecessors.sha256);
@@ -82,7 +87,9 @@ test("a missing or extra wrapper cannot claim a recorded complete output", () =>
   );
   assert.ok(file);
   const current = read(file.path);
-  const missing = Buffer.from(beforeLazyConstructorReturn(current.toString()));
+  const missing = Buffer.from(
+    beforeLazyConstructorReturn(beforeComponentDisplayNames(current.toString())),
+  );
   assert.notDeepEqual(missing, current);
   assert.throws(() => restoreRecordedLazyConstructorOutput(file.path, missing));
   assert.throws(() =>

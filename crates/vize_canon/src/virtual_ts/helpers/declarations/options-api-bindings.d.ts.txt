@@ -1,0 +1,3 @@
+// The type of an Options API instance member a template reads.
+type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;
+type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T> ? $OptionsInstance<T>[K] : any;

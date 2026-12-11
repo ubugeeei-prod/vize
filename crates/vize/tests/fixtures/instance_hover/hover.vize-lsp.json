@@ -2,7 +2,7 @@
   "InstanceType": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\nconst instance: $ComponentInstance\n```"
+      "value": "```typescript\nconst instance: ChildInstance\n```"
     },
     "range": {
       "end": {
@@ -34,7 +34,7 @@
   "template ref": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\nconst child: Readonly<ShallowRef<$ComponentInstance | null>>\n```"
+      "value": "```typescript\nconst child: Readonly<ShallowRef<ChildInstance | null>>\n```"
     },
     "range": {
       "end": {

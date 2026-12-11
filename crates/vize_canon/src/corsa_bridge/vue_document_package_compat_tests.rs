@@ -100,10 +100,8 @@ void OptionsWidget; void ClassWidget; void PageWidget
 
     let options = mapped_code(&project, &package.join("Options.vue"));
     assert_eq!(
-        lines_starting_with(options, "type $OptionsInstance<T>"),
-        [
-            "  type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;"
-        ]
+        lines_starting_with(options, "var count: $OptionsBinding<"),
+        ["  var count: $OptionsBinding<typeof __default__, \"count\"> = (void 0) as any;"]
     );
     let class = mapped_code(&project, &package.join("Class.vue"));
     assert_eq!(

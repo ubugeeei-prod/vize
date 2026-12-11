@@ -55,6 +55,8 @@ struct SetupDefaults<'a, 'w, 'out> {
 }
 
 impl<'a> Visit<'a> for SetupDefaults<'a, '_, '_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         match callee_name(call) {
             Some("defineModel") if !self.model_shadowed => {

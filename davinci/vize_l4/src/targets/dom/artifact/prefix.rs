@@ -82,8 +82,8 @@ pub(super) enum Site {
     Expression,
     /// Pushed verbatim (hoisted values, custom-directive arguments).
     Raw,
-    /// `generate_slot_expression`: the `_ctx.<param>` replace strip, no
-    /// comment conversion.
+    /// `generate_slot_expression`: strip `_ctx.` from complete local names,
+    /// without converting comments.
     SlotText,
 }
 

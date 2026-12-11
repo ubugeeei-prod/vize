@@ -109,6 +109,8 @@ struct NoAsyncInComputedVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for NoAsyncInComputedVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if self.computed_bindings.resolves(&it.callee)
             && let Some(argument) = it
@@ -189,6 +191,8 @@ struct AsyncActionVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for AsyncActionVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_function(
         &mut self,
         _it: &oxc_ast::ast::Function<'a>,

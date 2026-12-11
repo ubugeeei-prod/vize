@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { readBeforeComponentDisplayNamesBytes } from "../../../tools/support/compat/content-mapper/component-display-names-transition.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -20,7 +21,7 @@ export function authenticateContentMapperBaselineRecord(bytes: Buffer) {
 const record = authenticateContentMapperBaselineRecord(read(directory + "record.json"));
 
 function checked(identity: { path: string; bytes: number; sha256: string }): Buffer {
-  const bytes = read(identity.path);
+  const bytes = readBeforeComponentDisplayNamesBytes(identity.path, root);
   assert.equal(bytes.length, identity.bytes, identity.path);
   assert.equal(sha(bytes), identity.sha256, identity.path);
   return bytes;
@@ -44,7 +45,7 @@ export function restoreContentMapperBaselineSource(path: string, current: Buffer
 }
 
 export function readContentMapperBaselinePredecessor(path: string): Buffer {
-  return restoreContentMapperBaselineSource(path, read(path));
+  return restoreContentMapperBaselineSource(path, readBeforeComponentDisplayNamesBytes(path, root));
 }
 
 export function assertContentMapperDiagnosticSuccessor(previous: unknown, current: unknown): void {

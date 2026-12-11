@@ -1,16 +1,18 @@
-//! Promise-style `nextTick` usage.
+//! Promise-style or callback-style `nextTick` usage.
 
 use super::{absolute_range, collect_script_programs};
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
-use crate::ir::ByteRange;
+use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use oxc_ast::ast::{CallExpression, Expression, ImportDeclarationSpecifier, Program, Statement};
-use oxc_ast_visit::{Visit, walk};
+use crate::rules::vue_next_tick::{vue_import_bindings, vue_imports};
+use oxc_ast::{
+    AstKind,
+    ast::{BindingIdentifier, BindingPattern, CallExpression, Expression, IdentifierReference},
+};
+use oxc_semantic::Semantic;
 use oxc_span::Span;
-use oxc_syntax::scope::{ScopeFlags, ScopeId};
-use std::cell::Cell;
-use this_alias::{ScopeTrail, ThisAliases};
+use oxc_syntax::{node::NodeId, symbol::SymbolId};
 use vize_l0::{CompactString, FxHashSet};
 
 static META: RuleMeta = RuleMeta {
@@ -22,7 +24,21 @@ static META: RuleMeta = RuleMeta {
 };
 
 /// `vue/next-tick-style`; the upstream default is Promise style.
-pub struct NextTickStyle;
+#[derive(Default)]
+pub struct NextTickStyle {
+    /// The accepted style; Promise style unless configured.
+    pub style: NextTickPreference,
+}
+
+/// eslint-plugin-vue's `"promise"` and `"callback"` option values.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NextTickPreference {
+    /// Await the returned Promise or chain `.then` on it, with no argument.
+    #[default]
+    Promise,
+    /// Pass exactly one argument and leave the returned Promise unused.
+    Callback,
+}
 
 impl Rule for NextTickStyle {
     fn meta(&self) -> &'static RuleMeta {
@@ -30,156 +46,190 @@ impl Rule for NextTickStyle {
     }
 
     fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
-        let mut bindings = NextTickBindings::default();
-        collect_script_programs(ctx, |program, _, _| bindings.collect(program));
+        self.style.check(ctx);
+    }
+}
+
+impl NextTickPreference {
+    /// Whether eslint-plugin-vue reports a call for this style.
+    fn rejects(self, arguments: usize, promise_is_consumed: bool) -> bool {
+        match self {
+            Self::Promise => arguments > 0 || !promise_is_consumed,
+            Self::Callback => arguments != 1 || promise_is_consumed,
+        }
+    }
+
+    fn check(self, ctx: &mut LintContext<'_>) {
+        // One block may call what the other imports, so the imports of every
+        // block are kept by name for the references a block leaves unresolved.
+        let mut imported = ImportedNames::default();
+        collect_script_programs(ctx, |program, _, _| {
+            let (named, namespaces) = vue_import_bindings(program);
+            let names = |bindings: Vec<&BindingIdentifier<'_>>| {
+                bindings
+                    .into_iter()
+                    .map(|binding| CompactString::from(binding.name.as_str()))
+                    .collect::<Vec<_>>()
+            };
+            imported.named.extend(names(named));
+            imported.namespaces.extend(names(namespaces));
+        });
         let mut findings = Vec::new();
         collect_script_programs(ctx, |program, offset, source| {
-            let mut visitor = NextTickCalls {
-                offset,
-                source,
-                findings: Vec::new(),
-                bindings: &bindings,
-                aliases: ThisAliases::collect(program),
-                trail: ScopeTrail::default(),
+            // Every match spells `nextTick` in this block unless another block
+            // imports it under a different name, so other blocks skip the pass.
+            if imported.named.is_empty() && !source.contains("nextTick") && !source.contains("\\u")
+            {
+                return;
+            }
+            let built = BlockSemantic::of(ctx.script_semantic_of(program), program, true);
+            let (named, namespaces) = vue_imports(program);
+            let block = Block {
+                semantic: &built.semantic,
+                named: &named,
+                namespaces: &namespaces,
+                imported: &imported,
             };
-            visitor.visit_program(program);
-            findings.extend(visitor.findings);
+            for node in built.semantic.nodes().iter() {
+                if let AstKind::CallExpression(call) = node.kind()
+                    && let Some(name) = block.next_tick_name(call)
+                    && self.rejects(call.arguments.len(), block.promise_is_consumed(node.id()))
+                {
+                    findings.push(absolute_range(offset, name));
+                }
+            }
         });
-        for finding in findings {
-            ctx.warn_at_with_help(
+        let (message, help) = match self {
+            Self::Promise => (
                 "Use the Promise returned by `nextTick`",
-                finding,
                 "Await `nextTick()` or chain `.then(...)` instead of passing a callback",
-            );
+            ),
+            Self::Callback => (
+                "Pass a callback function to `nextTick`",
+                "Pass one callback instead of awaiting or chaining the returned Promise",
+            ),
+        };
+        for finding in findings {
+            ctx.warn_at_with_help(message, finding, help);
         }
     }
 }
 
+/// The local names of the `vue` imports of every script block.
 #[derive(Default)]
-struct NextTickBindings {
+struct ImportedNames {
     named: FxHashSet<CompactString>,
     namespaces: FxHashSet<CompactString>,
 }
 
-impl NextTickBindings {
-    fn collect(&mut self, program: &Program<'_>) {
-        for statement in &program.body {
-            let Statement::ImportDeclaration(import) = statement else {
-                continue;
-            };
-            if import.import_kind.is_type() || import.source.value != "vue" {
-                continue;
-            }
-            for specifier in import.specifiers.iter().flatten() {
-                match specifier {
-                    ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                        if !specifier.import_kind.is_type()
-                            && specifier.imported.name() == "nextTick" =>
-                    {
-                        self.named
-                            .insert(CompactString::from(specifier.local.name.as_str()));
+/// One script block, with the symbols of its own `vue` imports.
+struct Block<'s, 'a> {
+    semantic: &'s Semantic<'a>,
+    named: &'s [SymbolId],
+    namespaces: &'s [SymbolId],
+    imported: &'s ImportedNames,
+}
+
+impl Block<'_, '_> {
+    /// The `nextTick` or `$nextTick` identifier of a Vue `nextTick` call, which
+    /// eslint-plugin-vue reports: an import from `vue`, `Vue.nextTick` or a
+    /// namespace import's member, and `$nextTick` on `this` or a `this` alias.
+    /// Parentheses and TypeScript wrappers do not change which function is called.
+    fn next_tick_name(&self, call: &CallExpression<'_>) -> Option<Span> {
+        match call.callee.get_inner_expression() {
+            Expression::Identifier(identifier) => self
+                .is_import(identifier, self.named, &self.imported.named)
+                .then_some(identifier.span),
+            Expression::StaticMemberExpression(member) => {
+                let receiver = member.object.get_inner_expression();
+                let matched = match (member.property.name.as_str(), receiver) {
+                    ("$nextTick", Expression::ThisExpression(_)) => true,
+                    ("$nextTick", Expression::Identifier(identifier)) => {
+                        self.is_this_alias(identifier)
                     }
-                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier) => {
-                        self.namespaces
-                            .insert(CompactString::from(specifier.local.name.as_str()));
-                    }
-                    _ => {}
-                }
-            }
-        }
-    }
-}
-
-struct NextTickCalls<'bindings, 's> {
-    offset: u32,
-    source: &'s str,
-    findings: Vec<ByteRange>,
-    bindings: &'bindings NextTickBindings,
-    aliases: ThisAliases,
-    trail: ScopeTrail,
-}
-
-impl<'a> Visit<'a> for NextTickCalls<'_, '_> {
-    fn enter_scope(&mut self, flags: ScopeFlags, _: &Cell<Option<ScopeId>>) {
-        self.trail.enter(flags);
-    }
-
-    fn leave_scope(&mut self) {
-        self.trail.leave();
-    }
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
-        if let Some(name) = next_tick_name(call, self.bindings, &self.aliases, &self.trail)
-            && (!call.arguments.is_empty() || !promise_is_consumed(self.source, call.span))
-        {
-            self.findings.push(absolute_range(self.offset, name));
-        }
-        walk::walk_call_expression(self, call);
-    }
-}
-
-/// The `nextTick` or `$nextTick` identifier of a Vue `nextTick` call, which
-/// eslint-plugin-vue reports: an import from `vue`, `Vue.nextTick` or a
-/// namespace import's member, and `$nextTick` on `this` or a `this` alias.
-fn next_tick_name(
-    call: &CallExpression<'_>,
-    bindings: &NextTickBindings,
-    aliases: &ThisAliases,
-    trail: &ScopeTrail,
-) -> Option<Span> {
-    match call.callee.get_inner_expression() {
-        Expression::Identifier(identifier) => bindings
-            .named
-            .contains(identifier.name.as_str())
-            .then_some(identifier.span),
-        Expression::StaticMemberExpression(member) => {
-            let receiver = member.object.get_inner_expression();
-            let matched = match member.property.name.as_str() {
-                "$nextTick" => match receiver {
-                    Expression::ThisExpression(_) => true,
-                    Expression::Identifier(identifier) => {
-                        aliases.is_alias(trail, identifier.name.as_str())
+                    ("nextTick", Expression::Identifier(identifier)) => {
+                        identifier.name == "Vue"
+                            || self.is_import(
+                                identifier,
+                                self.namespaces,
+                                &self.imported.namespaces,
+                            )
                     }
                     _ => false,
-                },
-                "nextTick" => matches!(
-                    receiver,
-                    Expression::Identifier(identifier)
-                        if identifier.name == "Vue"
-                            || bindings.namespaces.contains(identifier.name.as_str())
-                ),
-                _ => false,
-            };
-            matched.then_some(member.property.span)
+                };
+                matched.then_some(member.property.span)
+            }
+            _ => None,
         }
-        _ => None,
     }
-}
 
-fn promise_is_consumed(source: &str, span: Span) -> bool {
-    source
-        .get(..span.start as usize)
-        .is_some_and(prefix_ends_with_await)
-        || source.get(span.end as usize..).is_some_and(|suffix| {
-            let suffix = suffix.trim_start();
-            suffix.starts_with(".then") || suffix.starts_with("?.then")
-        })
-}
-
-fn prefix_ends_with_await(prefix: &str) -> bool {
-    let mut prefix = prefix.trim_end();
-    while let Some(stripped) = prefix.strip_suffix('(') {
-        prefix = stripped.trim_end();
+    fn symbol(&self, identifier: &IdentifierReference<'_>) -> Option<SymbolId> {
+        let reference = identifier.reference_id.get()?;
+        self.semantic.scoping().get_reference(reference).symbol_id()
     }
-    let Some(before_await) = prefix.strip_suffix("await") else {
-        return false;
-    };
-    before_await
-        .chars()
-        .next_back()
-        .is_none_or(|character| !character.is_alphanumeric() && !matches!(character, '_' | '$'))
+
+    /// Whether `identifier` resolves to one of this block's `imports`, or to
+    /// nothing here while another block imports its name.
+    fn is_import(
+        &self,
+        identifier: &IdentifierReference<'_>,
+        imports: &[SymbolId],
+        other_blocks: &FxHashSet<CompactString>,
+    ) -> bool {
+        match self.symbol(identifier) {
+            Some(symbol) => imports.contains(&symbol),
+            None => other_blocks.contains(identifier.name.as_str()),
+        }
+    }
+
+    /// eslint-plugin-vue's `isThis`: the only declaration of the name is
+    /// `const name = this`.
+    fn is_this_alias(&self, identifier: &IdentifierReference<'_>) -> bool {
+        let Some(symbol) = self.symbol(identifier) else {
+            return false;
+        };
+        let scoping = self.semantic.scoping();
+        scoping.symbol_redeclarations(symbol).is_empty()
+            && matches!(
+                self.semantic.nodes().kind(scoping.symbol_declaration(symbol)),
+                AstKind::VariableDeclarator(declarator)
+                    if declarator.kind.is_const()
+                        && matches!(declarator.id, BindingPattern::BindingIdentifier(_))
+                        && matches!(
+                            declarator.init.as_ref().map(Expression::get_inner_expression),
+                            Some(Expression::ThisExpression(_))
+                        )
+            )
+    }
+
+    /// Whether the call's Promise reaches an `await` or a `.then` access. The
+    /// value is followed through parentheses, optional chains and TypeScript
+    /// wrappers, which pass it on unchanged; `call["then"]` reads `then`, while
+    /// `call[then]` reads whatever the variable holds.
+    fn promise_is_consumed(&self, call: NodeId) -> bool {
+        let nodes = self.semantic.nodes();
+        let mut node = call;
+        loop {
+            node = nodes.parent_id(node);
+            match nodes.kind(node) {
+                AstKind::ParenthesizedExpression(_)
+                | AstKind::ChainExpression(_)
+                | AstKind::TSAsExpression(_)
+                | AstKind::TSSatisfiesExpression(_)
+                | AstKind::TSNonNullExpression(_)
+                | AstKind::TSTypeAssertion(_) => {}
+                AstKind::AwaitExpression(_) => return true,
+                AstKind::StaticMemberExpression(member) => return member.property.name == "then",
+                AstKind::ComputedMemberExpression(member) => {
+                    return member
+                        .static_property_name()
+                        .is_some_and(|name| name == "then");
+                }
+                _ => return false,
+            }
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests;
-mod this_alias;

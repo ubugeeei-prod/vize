@@ -183,6 +183,7 @@ lintRuleOptionsDef: JsonSchema = new JsonSchema {
     ["vue/max-lines-per-block"] = maxLinesPerBlockDef
     ["vue/max-props"] = ConfiguredVueRuleOptions.maxPropsDef
     ["vue/max-template-depth"] = ConfiguredVueRuleOptions.maxTemplateDepthDef
+    ["vue/next-tick-style"] = ConfiguredVueRuleOptions.nextTickStyleDef
     ["vue/no-restricted-block"] = ConfiguredVueRuleOptions.restrictedNamesDef
     ["vue/no-restricted-call-after-await"] = ConfiguredVueRuleOptions.callAfterAwaitDef
     ["vue/no-restricted-class"] = ConfiguredVueRuleOptions.restrictedNamesDef

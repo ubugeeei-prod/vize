@@ -234,7 +234,7 @@ fn options_api_declarations_expose_the_authored_public_instance() {
         options_dts.contains(
             "type $AuthoredComponent = Awaited<ReturnType<typeof __setup>>[\"__default__\"];"
         ) && options_dts.contains(
-            "type $ComponentInstance = Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & {"
+            "type OptionsInstance = Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & {"
         ) && options_dts.contains("count: number;"),
         "the emitted instance must keep the authored Options API members:\n{options_dts}"
     );
@@ -341,7 +341,7 @@ fn vue2_options_api_declarations_expose_the_authored_public_instance() {
     );
     let legacy_dts = std::fs::read_to_string(out_dir.join("Legacy.vue.d.ts")).unwrap();
     assert!(
-        legacy_dts.contains("type $ComponentInstance = $AuthoredInstance & {")
+        legacy_dts.contains("type LegacyInstance = $AuthoredInstance & {")
             && legacy_dts.contains("count: number;"),
         "the Vue 2.7 instance must keep the authored Options API members:\n{legacy_dts}"
     );

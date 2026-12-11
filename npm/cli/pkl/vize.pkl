@@ -159,7 +159,6 @@ class HtmlQuotesOptions {
   style: HtmlQuoteStyle = "double"
   avoidEscape: Boolean = false
 }
-
 typealias VSlotUniformStyle = "shorthand" | "longform"
 typealias VSlotStyleValue = VSlotUniformStyle | "v-slot"
 
@@ -253,6 +252,7 @@ class LintRuleOptions {
   `vue/max-lines-per-block`: LintRuleOptionTypes.MaxLinesPerBlockOptions? = null
   `vue/max-props`: LintRuleOptionTypes.MaxPropsOptions? = null
   `vue/max-template-depth`: LintRuleOptionTypes.MaxTemplateDepthOptions? = null
+  `vue/next-tick-style`: LintRuleOptionTypes.NextTickStyle? = null
   `vue/no-restricted-block`: LintRuleOptionTypes.RestrictedNames? = null
   `vue/no-restricted-call-after-await`: LintRuleOptionTypes.CallAfterAwaitOptions? = null
   `vue/no-restricted-class`: LintRuleOptionTypes.RestrictedNames? = null

@@ -58,3 +58,11 @@ pub enum VSlotNamedStyle {
     Shorthand,
     Longform,
 }
+
+impl super::ConfigLintRuleOptions {
+    /// Configured spelling policy for `vue/v-slot-style`.
+    #[inline]
+    pub fn v_slot_style(&self) -> Option<VSlotStyle> {
+        self.v_slot_style
+    }
+}

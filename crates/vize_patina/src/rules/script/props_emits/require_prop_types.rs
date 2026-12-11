@@ -111,6 +111,8 @@ struct DefineModelVisitor<'out> {
 }
 
 impl<'a> Visit<'a> for DefineModelVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if matches!(&call.callee, Expression::Identifier(identifier) if identifier.name == "defineModel")
             && call.type_arguments.is_none()

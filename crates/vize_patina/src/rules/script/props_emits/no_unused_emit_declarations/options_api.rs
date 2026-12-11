@@ -40,6 +40,8 @@ struct OptionsUnusedCollector<'o, 'r, 'a> {
 }
 
 impl<'a> Visit<'a> for OptionsUnusedCollector<'_, '_, 'a> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, object: &ObjectExpression<'a>) {
         let events = self
             .objects

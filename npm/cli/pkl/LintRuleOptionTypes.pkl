@@ -59,6 +59,9 @@ class MaxTemplateDepthOptions {
   maxDepth: Int? = null
 }
 
+/// `vue/next-tick-style`: await the returned Promise, or pass one callback.
+typealias NextTickStyle = "promise" | "callback"
+
 typealias RestrictedNames = String | Listing<String>
 
 /// `vue/no-restricted-html-elements`: element names that share a message.

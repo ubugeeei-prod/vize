@@ -70,6 +70,8 @@ struct OptionsMethodVisitor<'rule> {
 }
 
 impl<'a> Visit<'a> for OptionsMethodVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
         if key_matches(it, self.target_keys)
             && let Some(body) = property_function_body(it)
@@ -90,6 +92,8 @@ struct NestedComponentVisitor<'rule> {
 }
 
 impl<'a> Visit<'a> for NestedComponentVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if is_component_definition_callee(&it.callee) {
             self.report(it.span);

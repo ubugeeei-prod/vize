@@ -1942,6 +1942,52 @@
       }
     },
     {
+      "id": "lsp/regression/component-display-names-hover",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "component-display-names-hover",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "d024be31b7d6d80f8992ea7b0db3865dbd0b57a61f3ae115325a34ebf676d9a7"
+          },
+          {
+            "path": "MyDialog.vue.txt",
+            "sha256": "742636fbcda3dc1705e810b0104e8ac2ad817e78f35e86c9b9d288df7886758d"
+          }
+        ]
+      },
+      "case": {
+        "path": "component-display-names-hover/case.json",
+        "sha256": "ba2fe29419d4d217de9293bdbacefa5a6be06f6c1880d946782aa9f53e21efe8"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": true,
+        "hover": true,
+        "crossFile": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-hover-readability",
       "state": "active",
       "targets": [
@@ -4015,7 +4061,7 @@
       },
       "case": {
         "path": "instance-hover-lazy-return-14325/case.json",
-        "sha256": "73c8049f471303db27b888f9cfcaa5d219e8b55026746c39bf6a3edc5677b8f1"
+        "sha256": "e936f4ff5737c261aa705c7c29ced85fed51a6f1ad7a8e51b7d0791ace1f5cc4"
       },
       "requestCount": 2,
       "initializationOptions": {
@@ -6838,7 +6884,7 @@
       },
       "case": {
         "path": "vapor-sfc-component-type/case.json",
-        "sha256": "49e2a62404c9b8fecbe544dff99849f66ee51a41ac4666b10661b0116853ad39"
+        "sha256": "2319f0e70d055473805b8c595cd9275c626d45d89e009b3b4ed37e6a4c4f7713"
       },
       "requestCount": 1,
       "initializationOptions": {

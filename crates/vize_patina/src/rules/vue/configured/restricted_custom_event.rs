@@ -106,6 +106,8 @@ struct EmitVisitor<'a> {
 }
 
 impl<'a> Visit<'a> for EmitVisitor<'a> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if is_emit(&call.callee)
             && let Some(Argument::StringLiteral(literal)) = call.arguments.first()

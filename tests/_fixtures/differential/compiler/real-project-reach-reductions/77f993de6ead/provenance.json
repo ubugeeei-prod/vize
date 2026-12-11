@@ -1,0 +1,14 @@
+{
+  "schema": "vize.realProjectDivergenceFixtureProvenance",
+  "version": 1,
+  "observer": "reach",
+  "fingerprint": "77f993de6ead",
+  "sourcePath": "tests/_fixtures/_git/wave-ui/src/wave-ui/components/w-list.vue",
+  "shape": "dom_inline",
+  "name": "wave-ui/src/wave-ui/components/w-list.vue",
+  "sourceCommit": "fd9796762caad30937517537dba957aa0376d3e3",
+  "sourceRunUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/48020345408",
+  "sourceBytes": 19226,
+  "reducedBytes": 1760,
+  "reducedSha256": "1c7cc7ac13d00ee0552f331ce499ab1cb76e0dc70fc904f9dc9f3fbb6a52d791"
+}

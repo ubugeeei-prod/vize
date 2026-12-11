@@ -301,6 +301,8 @@ struct DirectiveOptionFinder<'o, 'n> {
 }
 
 impl<'a> Visit<'a> for DirectiveOptionFinder<'_, '_> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, object: &ObjectExpression<'a>) {
         if self.objects.contains(object) {
             self.found |= object.properties.iter().any(|property| {

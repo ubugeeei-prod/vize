@@ -20,6 +20,7 @@ fn record() -> Value {
     record
 }
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::component_display_source::before(&support::repository(), path, current);
     let record = record();
     let Some(file) = record["files"]
         .as_array()
@@ -49,7 +50,7 @@ fn whole_images_restore_the_exact_original_and_mutations_never_gain_credit() {
     let record = record();
     for file in record["files"].as_array().unwrap() {
         let path = file["path"].as_str().unwrap();
-        let current = fs::read_to_string(support::repository().join(path)).unwrap();
+        let current = super::component_display_source::read_before(&support::repository(), path);
         assert_eq!(support::hash(current.as_bytes()), file["after"]["sha256"]);
         let previous = source_before(path, current.clone());
         assert_eq!(support::hash(previous.as_bytes()), file["before"]["sha256"]);

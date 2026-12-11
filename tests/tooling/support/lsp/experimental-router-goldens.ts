@@ -25,7 +25,7 @@ export function generatedGolden(
   const golden = expected.generated[kind];
   assert.match(
     golden.file,
-    /^(?:lf|crlf|explicit)\.(?:valid|invalid)(?:\.canon-leftovers|\.instance-input-keys|\.unowned-owned-keys|\.constructor-noinfer|\.shared-usage-gates|\.with-defaults-undefined|\.jsx-union-spread|\.jsx-required-keys|\.public-instance-props|\.lazy-constructor-return|\.tsx-prop-values)?\.virtual\.ts\.txt$/u,
+    /^(?:lf|crlf|explicit)\.(?:valid|invalid)(?:\.canon-leftovers|\.instance-input-keys|\.unowned-owned-keys|\.constructor-noinfer|\.shared-usage-gates|\.with-defaults-undefined|\.jsx-union-spread|\.jsx-required-keys|\.public-instance-props|\.lazy-constructor-return|\.tsx-prop-values|\.component-display-names)?\.virtual\.ts\.txt$/u,
   );
   const goldenBytes = fs.readFileSync(path.join(custody, golden.file));
   assert.equal(createHash("sha256").update(goldenBytes).digest("hex"), golden.sha256);

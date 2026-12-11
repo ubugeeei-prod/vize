@@ -94,7 +94,7 @@ fn nuxt_import_manifests_type_dom_and_component_template_refs() {
             assert_eq!(
                 stdout,
                 "src/form.vue(5,37): error TS2554: Expected 0 arguments, but got 1.\n\
-                 src/parent.vue(7,16): error TS2339: Property '__vizeMissingComponent' does not exist on type 'NoInfer<$ComponentInstance>'.\n",
+                 src/parent.vue(7,16): error TS2339: Property '__vizeMissingComponent' does not exist on type 'NoInfer<ChildInstance>'.\n",
                 "{manifest} via {selection}: {}",
                 output_text(&output)
             );

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 import { beforeWrapperProps } from "./wrapper-props-transition.ts";
 
 export const namedComponentSource =
@@ -31,7 +32,7 @@ export function beforeNamedComponent(path: string, current: string): string {
   assert.equal(record.source, path);
   if (sha(current) !== record.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), record.after.bytes);
-  const added = read(record.added.path);
+  const added = beforeComponentDisplayNames(record.added.path, read(record.added.path));
   assert.equal(Buffer.byteLength(added), record.added.bytes);
   assert.equal(sha(added), record.added.sha256, "complete named-component helper");
   for (const hunk of record.hunks) {

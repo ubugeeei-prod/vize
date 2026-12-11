@@ -98,6 +98,8 @@ struct PreferUseIdVisitor<'result> {
 }
 
 impl<'a> Visit<'a> for PreferUseIdVisitor<'_> {
+    skip_type_syntax!('a);
+
     fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
         let previous_id_context = self.id_context;
         let previous_use_id_context = self.use_id_context;

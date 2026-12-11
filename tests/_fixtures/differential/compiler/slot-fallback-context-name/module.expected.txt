@@ -1,0 +1,21 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from "@vue/server-renderer"
+import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, toDisplayString as _toDisplayString, withCtx as _withCtx } from "vue"
+
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(_ssrRenderComponent(_resolveComponent("Chooser"), _attrs, {
+    default: _withCtx(({ row }, _push, _parent, _scopeId) => {
+      if (_push) {
+        _ssrRenderSlot(_ctx.$slots, "default", {}, () => {
+          _push(`${_ssrInterpolate(row[_ctx.rowKey])}`)
+        }, _push, _parent, _scopeId)
+      } else {
+        return [_renderSlot(_ctx.$slots, "default", {}, () => [_createTextVNode(_toDisplayString(row[_ctx.rowKey]))], true)]
+      }
+    }),
+    _: 3 /* FORWARDED */
+  }, _parent))
+}
+
+const _sfc_main = {}
+_sfc_main.ssrRender = ssrRender
+export default _sfc_main

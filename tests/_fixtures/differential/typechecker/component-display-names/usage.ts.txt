@@ -1,0 +1,3 @@
+import ItemList from './ItemList.vue'
+
+export type ListInstance = InstanceType<typeof ItemList>

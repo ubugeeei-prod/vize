@@ -52,7 +52,7 @@ fn function_refs_on_components_receive_the_component_instance() {
             (
                 "src/App.vue",
                 Some(2322),
-                "9:44:error Type 'NoInfer<$ComponentInstance> | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'.",
+                "9:44:error Type 'NoInfer<ExposedInstance> | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'.",
             ),
             (
                 "src/App.vue",
@@ -62,7 +62,7 @@ fn function_refs_on_components_receive_the_component_instance() {
             (
                 "src/App.vue",
                 Some(2339),
-                "8:40:error Property 'blur' does not exist on type 'NoInfer<$ComponentInstance>'.",
+                "8:40:error Property 'blur' does not exist on type 'NoInfer<ExposedInstance>'.",
             ),
         ]
     );

@@ -42,7 +42,7 @@ fn filename_export_fallback_avoids_authored_identifiers() {
 #[test]
 fn named_export_returns_its_value_declaration() {
     let names = ComponentNames {
-        value: String::from("Child"),
+        value: Some(String::from("Child")),
         type_name: String::from("ChildComponent"),
     };
     let mut output = crate::virtual_ts::TextBuf::from_text(SETUP);

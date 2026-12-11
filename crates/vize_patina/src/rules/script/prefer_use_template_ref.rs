@@ -388,6 +388,8 @@ struct SetupRefCollector<'out, 'c, 's> {
 }
 
 impl<'a> Visit<'a> for SetupRefCollector<'_, '_, '_> {
+    skip_type_syntax!('a);
+
     fn visit_object_expression(&mut self, it: &ObjectExpression<'a>) {
         if self.objects.contains(it) {
             for property in &it.properties {

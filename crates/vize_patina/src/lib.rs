@@ -105,6 +105,39 @@
     )
 )]
 
+/// Skip TypeScript type syntax in an oxc `Visit` impl that only inspects
+/// runtime syntax (calls, functions, objects, assignments, statements).
+///
+/// Type annotations, type arguments and parameters, type aliases, interfaces,
+/// `implements` clauses and index signatures hold no runtime code, so these
+/// visitors see the same nodes while each walk stays shorter and the type
+/// walkers are not instantiated once per visitor.
+macro_rules! skip_type_syntax {
+    ($a:lifetime) => {
+        fn visit_ts_type(&mut self, _: &oxc_ast::ast::TSType<$a>) {}
+        fn visit_ts_type_annotation(&mut self, _: &oxc_ast::ast::TSTypeAnnotation<$a>) {}
+        fn visit_ts_type_parameter_declaration(
+            &mut self,
+            _: &oxc_ast::ast::TSTypeParameterDeclaration<$a>,
+        ) {
+        }
+        fn visit_ts_type_parameter_instantiation(
+            &mut self,
+            _: &oxc_ast::ast::TSTypeParameterInstantiation<$a>,
+        ) {
+        }
+        fn visit_ts_type_alias_declaration(
+            &mut self,
+            _: &oxc_ast::ast::TSTypeAliasDeclaration<$a>,
+        ) {
+        }
+        fn visit_ts_interface_declaration(&mut self, _: &oxc_ast::ast::TSInterfaceDeclaration<$a>) {
+        }
+        fn visit_ts_class_implements(&mut self, _: &oxc_ast::ast::TSClassImplements<$a>) {}
+        fn visit_ts_index_signature(&mut self, _: &oxc_ast::ast::TSIndexSignature<$a>) {}
+    };
+}
+
 mod attribute_policy;
 mod component_name;
 mod context;

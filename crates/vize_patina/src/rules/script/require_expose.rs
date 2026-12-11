@@ -132,6 +132,8 @@ impl<'r, 'a> Visitor<'r, 'a> {
 }
 
 impl<'a> Visit<'a> for Visitor<'_, 'a> {
+    skip_type_syntax!('a);
+
     fn visit_program(&mut self, it: &Program<'a>) {
         walk_program(self, it);
     }

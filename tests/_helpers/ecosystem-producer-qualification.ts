@@ -6,10 +6,12 @@ import path from "node:path";
 
 import { CORSA_BIN, VIZE_BIN, ecosystemProductsApp } from "./apps.ts";
 import { beforeAuthoredPropTypes } from "./authored-prop-types-transition.ts";
+import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 import {
   beforeAuthoredOptionsMetadata,
   beforeSharedInstanceProps,
 } from "./instance-props-output-transition.ts";
+import { beforeSharedOptionsHelpers } from "./shared-options-helpers-output-transition.ts";
 import {
   runVizeCheckJsonWithReceipt,
   type VizeCheckJson,
@@ -285,7 +287,11 @@ function assertRun(
     files: receipt.parsed.files.map((file) => ({
       ...file,
       virtualTs: beforeAuthoredOptionsMetadata(
-        beforeSharedInstanceProps(beforeAuthoredPropTypes(file.virtualTs ?? "")),
+        beforeSharedInstanceProps(
+          beforeAuthoredPropTypes(
+            beforeComponentDisplayNames(beforeSharedOptionsHelpers(file.virtualTs ?? "")),
+          ),
+        ),
       ),
     })),
   };

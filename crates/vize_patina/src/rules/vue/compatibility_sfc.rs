@@ -14,7 +14,7 @@ pub use content::NoContentOutsideBlock;
 pub use enforce_style_attribute::{EnforceStyleAttribute, StyleAttribute};
 pub use event_payload::PreferSingleEventPayload;
 pub use events::NoShadowNativeEvents;
-pub use next_tick_style::NextTickStyle;
+pub use next_tick_style::{NextTickPreference, NextTickStyle};
 pub use no_define_model_default::NoDefineModelDefault;
 pub use options::NoPropsShadow;
 pub use require_macro_variable_name::RequireMacroVariableName;

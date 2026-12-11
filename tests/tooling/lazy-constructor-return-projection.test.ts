@@ -90,7 +90,10 @@ function documentRoster(path: string, text: string, files: Files): string {
 test("all 399 native packets preserve their complete ordered predecessor membership", () => {
   assert.equal(manifest.schema, "vize.lazyConstructorReturnProjection.v1");
   assert.equal(manifest.sourceIssue, 14325);
-  assert.equal(sha(read(manifest.source.path)), manifest.source.after.sha256);
+  assert.equal(
+    sha(readLazyConstructorSuccessor(manifest.source.path)),
+    manifest.source.after.sha256,
+  );
   const before = unpack("before");
   const after = unpack("after");
   assert.deepEqual(Object.keys(before), Object.keys(after));

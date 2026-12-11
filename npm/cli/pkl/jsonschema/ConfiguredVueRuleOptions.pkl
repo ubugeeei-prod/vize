@@ -111,6 +111,11 @@ maxTemplateDepthDef: JsonSchema = new JsonSchema {
   additionalProperties = false
 }
 
+nextTickStyleDef: JsonSchema = new JsonSchema {
+  type = "string"
+  enum = new Listing { "promise"; "callback" }
+}
+
 callAfterAwaitSpecDef: JsonSchema = new JsonSchema {
   type = "object"
   properties {

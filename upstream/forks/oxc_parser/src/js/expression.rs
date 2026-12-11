@@ -536,13 +536,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_array_expression_element(&mut self) -> ArrayExpressionElement<'a> {
-        // Grow before recursive element/spread/assignment descent. Empty arrays
-        // leave the original delimited list before reaching this callback.
-        stacker::maybe_grow(512 * 1024, 4 * 1024 * 1024, || match self.cur_kind() {
+        match self.cur_kind() {
             Kind::Comma => self.parse_elision(),
             Kind::Dot3 => ArrayExpressionElement::SpreadElement(self.parse_spread_element()),
             _ => ArrayExpressionElement::from(self.parse_assignment_expression_or_higher()),
-        })
+        }
     }
 
     /// Elision :
@@ -1017,7 +1015,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let is_import = self.at(Kind::Import); // Syntax Error for `new import('mod')` but not `new (import('mod'))`.
         let mut optional = false;
         let mut callee = {
-            let lhs = self.parse_primary_expression();
+            let lhs = self.with_stack(Self::parse_primary_expression);
             self.parse_member_expression_rest(
                 rhs_span,
                 lhs,
@@ -1196,7 +1194,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         if kind.is_update_operator() {
             let operator = map_update_operator(kind);
             self.bump_any();
-            let argument = self.parse_unary_expression_or_higher(lhs_span);
+            let argument =
+                self.with_stack(|parser| parser.parse_unary_expression_or_higher(lhs_span));
             let argument = SimpleAssignmentTarget::cover(argument, self);
             return Expression::new_update_expression(
                 self.end_span(lhs_span),
@@ -1289,7 +1288,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let operator = map_unary_operator(self.cur_kind());
         self.bump_any();
         let pure_comment_index = self.lexer.trivia_builder.previous_token_has_pure_comment();
-        let mut argument = self.parse_simple_unary_expression(self.start_span());
+        let mut argument =
+            self.with_stack(|parser| parser.parse_simple_unary_expression(parser.start_span()));
         if let Some(index) = pure_comment_index
             && !Self::set_pure_on_call_or_new_expr(&mut argument)
         {
@@ -1400,7 +1400,14 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
             self.bump_any(); // bump operator
             let rhs_parenthesized = self.at(Kind::LParen);
-            let rhs = self.parse_binary_expression_or_higher(left_precedence);
+            // Operands of a left-associative operator bind tighter, so their
+            // nesting is bounded by the precedence table. A right-associative
+            // chain nests once per operator.
+            let rhs = if left_precedence.is_right_associative() {
+                self.with_stack(|parser| parser.parse_binary_expression_or_higher(left_precedence))
+            } else {
+                self.parse_binary_expression_or_higher(left_precedence)
+            };
 
             lhs = if kind.is_logical_operator() {
                 let span = self.end_span(lhs_span);
@@ -1518,6 +1525,13 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         &mut self,
         allow_return_type_in_arrow_function: bool,
     ) -> Expression<'a> {
+        if self.stack_is_low() {
+            return self.on_new_stack_segment(|p| {
+                p.parse_assignment_expression_or_higher_uncached(
+                    allow_return_type_in_arrow_function,
+                )
+            });
+        }
         let has_no_side_effects_comment =
             self.lexer.trivia_builder.previous_token_has_no_side_effects_comment();
         let pure_comment_index = self.lexer.trivia_builder.previous_token_has_pure_comment();
@@ -1745,7 +1759,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         if self.ctx.has_await() {
             let span = self.start_span();
             self.bump_any(); // consume `await`
-            let argument = self.parse_unary_expression_or_higher(self.start_span());
+            let argument = self
+                .with_stack(|parser| parser.parse_unary_expression_or_higher(parser.start_span()));
             return Expression::new_await_expression(self.end_span(span), argument, self);
         }
 

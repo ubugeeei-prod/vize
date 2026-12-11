@@ -1,0 +1,9 @@
+<script setup lang="ts">
+export type PanelInstance = { collapse(): void }
+
+defineExpose({ toggle: () => {} })
+</script>
+
+<template>
+  <div />
+</template>

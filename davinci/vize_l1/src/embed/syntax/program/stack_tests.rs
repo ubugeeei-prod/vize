@@ -22,6 +22,12 @@ const DEPTH: usize = 8192;
 const TYPE_DEFAULT_REPRODUCER: &str = include_str!(
     "../../../../../../tests/fuzz/regressions/l1_program/issue-12103-nested-type-defaults.tsx.input"
 );
+const UNCLOSED_PARENTHESES: &str = include_str!(
+    "../../../../../../tests/fuzz/regressions/l1_program/unclosed-parentheses.tsx.input"
+);
+const TYPE_ARGUMENT_PARAMETER_DEFAULTS: &str = include_str!(
+    "../../../../../../tests/fuzz/regressions/l1_program/type-argument-parameter-defaults.ts.input"
+);
 
 #[test]
 fn nested_type_default_crash_keeps_complete_observations_on_small_stacks() {
@@ -36,6 +42,37 @@ fn nested_type_default_crash_keeps_complete_observations_on_small_stacks() {
             native(TYPE_DEFAULT_REPRODUCER, options(selector))
         });
         assert_eq!(actual, expected, "original selector {selector}");
+    }
+}
+
+// Minimized from fuzz crashes in the TSX and TS profiles. Neither nesting
+// cycle passes an array, tuple or type literal: parenthesized expressions,
+// and object-literal method parameter defaults reached when an expression
+// type-argument probe fails. Repeating the parentheses keeps that cycle
+// deeper than any stack segment.
+#[test]
+fn minimized_expression_nesting_crashes_keep_complete_observations_on_small_stacks() {
+    assert_eq!(UNCLOSED_PARENTHESES.len(), 56);
+    assert!(UNCLOSED_PARENTHESES.bytes().all(|byte| byte == b'('));
+    assert_eq!(TYPE_ARGUMENT_PARAMETER_DEFAULTS.len(), 182);
+    let deep_parentheses: &'static str = UNCLOSED_PARENTHESES.repeat(160).leak();
+    for text in [
+        UNCLOSED_PARENTHESES,
+        deep_parentheses,
+        TYPE_ARGUMENT_PARAMETER_DEFAULTS,
+    ] {
+        for selector in 0..8 {
+            let expected = on_stack(REFERENCE_STACK, move || reference(text, options(selector)));
+            assert!(expected.diagnostics.has_errors());
+            assert!(!expected.admitted);
+            let actual = on_stack(SMALL_STACK, move || native(text, options(selector)));
+            assert_eq!(
+                actual,
+                expected,
+                "selector {selector}: {} bytes",
+                text.len()
+            );
+        }
     }
 }
 

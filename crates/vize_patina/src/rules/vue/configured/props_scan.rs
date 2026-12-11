@@ -36,6 +36,8 @@ struct Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+    skip_type_syntax!('a);
+
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         match callee_name(&call.callee) {
             Some("defineProps") => {
