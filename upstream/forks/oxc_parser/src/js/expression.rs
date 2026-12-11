@@ -1188,22 +1188,22 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     /// Section 13.4 Update Expression
+    /// `++x` / `--x`. Out of line: the operand is a guarded nesting step, and
+    /// keeping it here leaves the hot postfix path of the caller unchanged.
+    #[inline(never)]
+    fn parse_prefix_update_expression(&mut self, lhs_span: u32) -> Expression<'a> {
+        let operator = map_update_operator(self.cur_kind());
+        self.bump_any();
+        let argument = self.with_stack(|parser| parser.parse_unary_expression_or_higher(lhs_span));
+        let argument = SimpleAssignmentTarget::cover(argument, self);
+        Expression::new_update_expression(self.end_span(lhs_span), operator, true, argument, self)
+    }
+
     fn parse_update_expression(&mut self, lhs_span: u32) -> Expression<'a> {
         let kind = self.cur_kind();
         // ++ -- prefix update expressions
         if kind.is_update_operator() {
-            let operator = map_update_operator(kind);
-            self.bump_any();
-            let argument =
-                self.with_stack(|parser| parser.parse_unary_expression_or_higher(lhs_span));
-            let argument = SimpleAssignmentTarget::cover(argument, self);
-            return Expression::new_update_expression(
-                self.end_span(lhs_span),
-                operator,
-                true,
-                argument,
-                self,
-            );
+            return self.parse_prefix_update_expression(lhs_span);
         }
 
         if self.source_type.is_jsx() && self.at(Kind::LAngle) {
@@ -1502,7 +1502,25 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         )
     }
 
+    // The stack check sits in every caller, ahead of the call, so the large
+    // assignment body keeps the frame and register allocation it had without it.
+    #[inline(always)]
     pub(crate) fn parse_assignment_expression_or_higher_impl(
+        &mut self,
+        allow_return_type_in_arrow_function: bool,
+    ) -> Expression<'a> {
+        if self.stack_is_low() {
+            return self.on_new_stack_segment(|p| {
+                p.parse_assignment_expression_or_higher_unguarded(
+                    allow_return_type_in_arrow_function,
+                )
+            });
+        }
+        self.parse_assignment_expression_or_higher_unguarded(allow_return_type_in_arrow_function)
+    }
+
+    #[inline(always)]
+    fn parse_assignment_expression_or_higher_unguarded(
         &mut self,
         allow_return_type_in_arrow_function: bool,
     ) -> Expression<'a> {
@@ -1525,13 +1543,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         &mut self,
         allow_return_type_in_arrow_function: bool,
     ) -> Expression<'a> {
-        if self.stack_is_low() {
-            return self.on_new_stack_segment(|p| {
-                p.parse_assignment_expression_or_higher_uncached(
-                    allow_return_type_in_arrow_function,
-                )
-            });
-        }
         let has_no_side_effects_comment =
             self.lexer.trivia_builder.previous_token_has_no_side_effects_comment();
         let pure_comment_index = self.lexer.trivia_builder.previous_token_has_pure_comment();

@@ -14,11 +14,11 @@ impl<'a, C: Config> CoverGrammar<'a, Expression<'a>, C> for AssignmentTarget<'a>
     fn cover(expr: Expression<'a>, p: &mut ParserImpl<'a, C>) -> Self {
         match expr {
             Expression::ArrayExpression(array_expr) => {
-                let pat = p.with_stack(|p| ArrayAssignmentTarget::cover(array_expr.unbox(), p));
+                let pat = ArrayAssignmentTarget::cover(array_expr.unbox(), p);
                 AssignmentTarget::ArrayAssignmentTarget(p.alloc(pat))
             }
             Expression::ObjectExpression(object_expr) => {
-                let pat = p.with_stack(|p| ObjectAssignmentTarget::cover(object_expr.unbox(), p));
+                let pat = ObjectAssignmentTarget::cover(object_expr.unbox(), p);
                 AssignmentTarget::ObjectAssignmentTarget(p.alloc(pat))
             }
             _ => AssignmentTarget::from(SimpleAssignmentTarget::cover(expr, p)),
@@ -42,7 +42,7 @@ impl<'a, C: Config> CoverGrammar<'a, Expression<'a>, C> for SimpleAssignmentTarg
                     Expression::ObjectExpression(_) | Expression::ArrayExpression(_) => {
                         p.fatal_error(diagnostics::invalid_assignment(span))
                     }
-                    expr => p.with_stack(|p| SimpleAssignmentTarget::cover(expr, p)),
+                    expr => cover_parenthesized_target(expr, p),
                 }
             }
             Expression::TSAsExpression(expr) => match expr.expression.get_inner_expression() {
@@ -97,6 +97,9 @@ impl<'a, C: Config> CoverGrammar<'a, ArrayExpression<'a>, C> for ArrayAssignment
     // would otherwise carry this body's large stack frame + callee-saved spills on every call.
     #[inline(never)]
     fn cover(expr: ArrayExpression<'a>, p: &mut ParserImpl<'a, C>) -> Self {
+        if p.stack_is_low() {
+            return p.on_new_stack_segment(|p| Self::cover(expr, p));
+        }
         let len = expr.elements.len();
         let mut elements = ArenaVec::with_capacity_in(len, p);
         let mut rest = None;
@@ -174,6 +177,9 @@ impl<'a, C: Config> CoverGrammar<'a, ObjectExpression<'a>, C> for ObjectAssignme
     // inlining this large body into the hot `AssignmentTarget::cover` dispatcher.
     #[inline(never)]
     fn cover(expr: ObjectExpression<'a>, p: &mut ParserImpl<'a, C>) -> Self {
+        if p.stack_is_low() {
+            return p.on_new_stack_segment(|p| Self::cover(expr, p));
+        }
         let len = expr.properties.len();
         let mut properties = ArenaVec::with_capacity_in(len, p);
         let mut rest = None;
@@ -243,4 +249,15 @@ impl<'a, C: Config> CoverGrammar<'a, ObjectProperty<'a>, C> for AssignmentTarget
             )
         }
     }
+}
+
+/// `((x)) = y`: the parenthesized target nests once per pair of parentheses.
+/// Out of line, so the hot `SimpleAssignmentTarget::cover` arms keep their
+/// original code.
+#[inline(never)]
+fn cover_parenthesized_target<'a, C: Config>(
+    expr: Expression<'a>,
+    p: &mut ParserImpl<'a, C>,
+) -> SimpleAssignmentTarget<'a> {
+    p.with_stack(|p| SimpleAssignmentTarget::cover(expr, p))
 }

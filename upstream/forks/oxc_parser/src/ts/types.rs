@@ -15,6 +15,14 @@ use super::{super::js::FunctionKind, statement::CallOrConstructorSignature};
 
 impl<'a, C: Config> ParserImpl<'a, C> {
     pub(crate) fn parse_ts_type(&mut self) -> TSType<'a> {
+        if self.stack_is_low() {
+            return self.on_new_stack_segment(Self::parse_ts_type_unguarded);
+        }
+        self.parse_ts_type_unguarded()
+    }
+
+    #[inline(always)]
+    fn parse_ts_type_unguarded(&mut self) -> TSType<'a> {
         self.memoize_failed_speculative_subproblem(
             SpeculativeProduction::Type,
             Self::parse_ts_type_uncached,
@@ -22,9 +30,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_ts_type_uncached(&mut self) -> TSType<'a> {
-        if self.stack_is_low() {
-            return self.on_new_stack_segment(Self::parse_ts_type_uncached);
-        }
         if self.is_start_of_function_type_or_constructor_type() {
             return self.parse_function_or_constructor_type();
         }

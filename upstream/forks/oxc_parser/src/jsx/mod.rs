@@ -77,10 +77,21 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     /// `in_jsx_child`:
     ///     used for telling `JSXClosingElement` to parse the next jsx child or not
     ///     true when inside jsx element, false when at top level expression
+    #[inline(always)]
     fn parse_jsx_element(&mut self, span: u32, in_jsx_child: bool) -> ArenaBox<'a, JSXElement<'a>> {
         if self.stack_is_low() {
-            return self.on_new_stack_segment(|p| p.parse_jsx_element(span, in_jsx_child));
+            return self
+                .on_new_stack_segment(|p| p.parse_jsx_element_unguarded(span, in_jsx_child));
         }
+        self.parse_jsx_element_unguarded(span, in_jsx_child)
+    }
+
+    #[inline(never)]
+    fn parse_jsx_element_unguarded(
+        &mut self,
+        span: u32,
+        in_jsx_child: bool,
+    ) -> ArenaBox<'a, JSXElement<'a>> {
         let (opening_element, self_closing) = self.parse_jsx_opening_element(span, in_jsx_child);
         let (children, closing_element) = if self_closing {
             (ArenaVec::new_in(self), None)

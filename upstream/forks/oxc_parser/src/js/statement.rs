@@ -128,13 +128,19 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     /// `StatementListItem`[Yield, Await, Return] :
     ///     Statement[?Yield, ?Await, ?Return]
     ///     Declaration[?Yield, ?Await]
+    #[inline(always)]
     pub(crate) fn parse_statement_list_item(
         &mut self,
         stmt_ctx: StatementContext,
     ) -> Statement<'a> {
         if self.stack_is_low() {
-            return self.on_new_stack_segment(|p| p.parse_statement_list_item(stmt_ctx));
+            return self.on_new_stack_segment(|p| p.parse_statement_list_item_unguarded(stmt_ctx));
         }
+        self.parse_statement_list_item_unguarded(stmt_ctx)
+    }
+
+    #[inline(never)]
+    fn parse_statement_list_item_unguarded(&mut self, stmt_ctx: StatementContext) -> Statement<'a> {
         let has_no_side_effects_comment =
             self.lexer.trivia_builder.previous_token_has_no_side_effects_comment();
         let pure_comment_index = self.lexer.trivia_builder.previous_token_has_pure_comment();
