@@ -100,10 +100,9 @@ struct MappingSummary<'a> {
 fn typed_component_with_jsx_control_flow_directives_and_styles_is_exact() {
     let source = "import { computed, ref } from 'vue';\n\nconst Comp = (\n  { items, ok, tone, gap }: { items: Array<{ id: string; label: string }>; ok: boolean; tone: string; gap: number },\n  { emit, slots }: Ctx<{ select: [id: string] }, { footer: () => unknown }>,\n) => {\n  const selected = ref(items[0]?.id);\n  const activeItem = computed(() => items.find((item) => item.id === selected.value));\n  return (\n    <>\n      <ul class={tone} v-show={ok}>\n        {items.map((item, index) => (\n          <li key={item.id} onClick={() => emit('select', item.id)} data-index={index}>\n            {item.label}{selected.value === item.id ? <strong>Selected</strong> : <em>{index}</em>}\n          </li>\n        ))}\n      </ul>\n      <input v-model={selected.value} v-focus:lazy={tone} />\n      <footer>{activeItem.value?.label}{slots.footer()}</footer>\n      <style scoped>{`.row { gap: ${gap}px; }`}</style>\n    </>\n  );\n};\n";
 
-    assert_generated_snapshot(
-        "typed_component_with_jsx_control_flow_directives_and_styles",
-        source,
-    );
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        assert_generated_snapshot("jsx_control_flow_styles", source);
+    });
 }
 
 #[test]
