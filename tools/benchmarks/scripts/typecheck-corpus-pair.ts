@@ -60,6 +60,8 @@ import {
 import { batchVsMapper, renderBatchDiff } from "./typecheck-corpus-pair-batch.ts";
 import {
   assertProbeDiagnosticIdentity,
+  dispatchAllowsOutputChange,
+  recordDiagnosticChanges,
   checkerBusyMs,
   checkMsByFile,
   persistProjection,
@@ -143,17 +145,6 @@ export function resolveVueTsc(): { bin: string; vueTsc: string; typescript: stri
     vueTsc: manifest.version,
     typescript: (JSON.parse(readFileSync(typescript, "utf8")) as { version: string }).version,
   };
-}
-
-/**
- * The workflow's `allow_output_change` input, read from the dispatch payload:
- * the corpus job passes its inputs through the event rather than the command.
- */
-function dispatchAllowsOutputChange(): boolean {
-  const event = process.env.GITHUB_EVENT_PATH;
-  if (!event) return false;
-  const value = JSON.parse(readFileSync(event, "utf8")).inputs?.allow_output_change;
-  return value === true || value === "true";
 }
 
 function main(): void {
@@ -259,15 +250,7 @@ function main(): void {
     );
   }
   if (values["allow-output-change"] || dispatchAllowsOutputChange()) {
-    const changed = [...probes.keys()]
-      .filter((key) => key.endsWith("-vize-head"))
-      .filter(
-        (key) =>
-          probes.get(key)?.fingerprint !== probes.get(key.replace(/-head$/u, "-base"))?.fingerprint,
-      )
-      .map((key) => key.replace(/-vize-head$/u, ""));
-    writeFileSync(join(out, "diagnostic-changes.json"), `${JSON.stringify(changed, null, 1)}\n`);
-    console.log(`allowed diagnostic changes: ${changed.join(", ") || "none"}`);
+    recordDiagnosticChanges(probes, out);
   } else assertProbeDiagnosticIdentity(probes, corpora, PAIR_HOSTS);
 
   const projections = corpora.map((corpus) => {
