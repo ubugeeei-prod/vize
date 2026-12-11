@@ -98,6 +98,14 @@ impl ContentMapperTransformOptions {
         self.shared_virtual_module
     }
 
+    /// Whether the SDK declares the package-relative Vue type aliases for this
+    /// projection: it shares the SDK's virtual module and type helpers.
+    pub(crate) const fn shares_vue_types(self) -> bool {
+        self.shared_virtual_module
+            && self.external_component_attrs_module
+            && self.external_component_type_helpers
+    }
+
     /// Drop editor-only navigation scaffolding for a host that never asks
     /// for hover, definition or rename: a command-line type-check.
     #[must_use]

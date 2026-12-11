@@ -114,7 +114,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "b128baf0a235bf12129bd728c95342f8ddc05b4da91ef6fe512823157b1a63c9"
+          "sha256": "a72af628ef857d182d0d43fb336eae6bf15696fd4563b377ad719a4e07e7ce82"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -139,6 +139,10 @@
         {
           "path": "virtual-ts-slots.d.ts",
           "sha256": "93594dcdb529c11e8aa1926e9bf809aea7f235facf548c98d7f6020d6f43da41"
+        },
+        {
+          "path": "virtual-ts-vue-globals.d.ts",
+          "sha256": "f1974d610e520962486705a2c327dc2406c4e5a388cb45cbbc856e356925203a"
         },
         {
           "path": "virtual-ts.d.cts",
@@ -182,7 +186,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "b128baf0a235bf12129bd728c95342f8ddc05b4da91ef6fe512823157b1a63c9"
+          "sha256": "a72af628ef857d182d0d43fb336eae6bf15696fd4563b377ad719a4e07e7ce82"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -207,6 +211,10 @@
         {
           "path": "virtual-ts-slots.d.ts",
           "sha256": "93594dcdb529c11e8aa1926e9bf809aea7f235facf548c98d7f6020d6f43da41"
+        },
+        {
+          "path": "virtual-ts-vue-globals.d.ts",
+          "sha256": "f1974d610e520962486705a2c327dc2406c4e5a388cb45cbbc856e356925203a"
         },
         {
           "path": "virtual-ts.d.ts",
@@ -238,7 +246,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "b128baf0a235bf12129bd728c95342f8ddc05b4da91ef6fe512823157b1a63c9"
+          "sha256": "a72af628ef857d182d0d43fb336eae6bf15696fd4563b377ad719a4e07e7ce82"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -263,6 +271,10 @@
         {
           "path": "virtual-ts-slots.d.ts",
           "sha256": "93594dcdb529c11e8aa1926e9bf809aea7f235facf548c98d7f6020d6f43da41"
+        },
+        {
+          "path": "virtual-ts-vue-globals.d.ts",
+          "sha256": "f1974d610e520962486705a2c327dc2406c4e5a388cb45cbbc856e356925203a"
         },
         {
           "path": "virtual-ts.d.ts",

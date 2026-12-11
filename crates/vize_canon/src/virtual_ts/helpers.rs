@@ -69,7 +69,7 @@ pub(crate) fn generate_template_context(
             ctx,
             "    // Vue template context (Vue 2-compatible structural fallback)\n    type __Ctx = {{ $attrs: {record}<string, unknown>; $slots: {record}<string, unknown>; $refs: {record}<string, any>; $emit: (...args: any[]) => void; }};\n"
         );
-    } else {
+    } else if !crate::virtual_ts::generated_names::shares_vue_types() {
         ctx.push_str("    // Vue template context (delegates to ComponentPublicInstance)\n    // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade template context extras to unchecked, never error.\n    type __Ctx = import('vue').ComponentPublicInstance;\n");
     }
     if needs_global_helper {

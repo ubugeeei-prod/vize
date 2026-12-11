@@ -42,6 +42,13 @@ pub(super) fn emit_module_preamble(
 ) {
     // A module under the program-wide helpers reads them instead of declaring its own.
     crate::virtual_ts::generated_names::share_helpers(options.hoist_shared_preamble);
+    crate::virtual_ts::generated_names::share_vue_types(
+        options.hoist_shared_preamble
+            && matches!(
+                options.external_component_attrs_module,
+                Some(ComponentHelperModule::Types)
+            ),
+    );
     if options.hoist_shared_preamble {
         if matches!(
             options.external_component_attrs_module,

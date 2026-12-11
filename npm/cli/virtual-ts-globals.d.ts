@@ -1,4 +1,5 @@
 // Shared ambient helpers for vize virtual TypeScript.
+import type {} from "./virtual-ts-vue-globals.js" with { "resolution-mode": "import" };
 declare global {
   // Global script: one copy of these declarations per program replaces the
   // preamble previously embedded in every generated .vue.ts module.

@@ -154,7 +154,9 @@ fn append_prop_check_helpers_text(
         );
     }
     if hoist_shared_preamble {
-        append_vue_public_component_attrs(ts);
+        if !crate::virtual_ts::generated_names::shares_vue_types() {
+            append_vue_public_component_attrs(ts);
+        }
         append_hoisted_component_check_policy(
             ts,
             check_unknown_props,

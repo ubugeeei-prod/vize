@@ -35,7 +35,7 @@ const REPORTED: [(&str, &str); 6] = [
 ];
 
 /// The helper declarations a shared projection loads from the SDK.
-const SHARED_SDK_FILES: [&str; 14] = [
+const SHARED_SDK_FILES: [&str; 15] = [
     "generated/content-mapper-types.d.ts",
     "virtual-ts-checker-strict.d.ts",
     "virtual-ts-checker.d.ts",
@@ -48,6 +48,7 @@ const SHARED_SDK_FILES: [&str; 14] = [
     "virtual-ts-raw-props.d.ts",
     "virtual-ts-refs.d.ts",
     "virtual-ts-slots.d.ts",
+    "virtual-ts-vue-globals.d.ts",
     "virtual-ts.d.mts",
     "virtual-ts.d.ts",
 ];

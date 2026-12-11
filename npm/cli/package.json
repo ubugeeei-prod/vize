@@ -36,6 +36,7 @@
     "virtual-ts-checker-strict.d.ts",
     "virtual-ts-emit-overloads.d.ts",
     "virtual-ts-globals.d.ts",
+    "virtual-ts-vue-globals.d.ts",
     "virtual-ts-instance-props.d.ts",
     "virtual-ts-raw-props.d.ts",
     "virtual-ts-listeners.d.ts",

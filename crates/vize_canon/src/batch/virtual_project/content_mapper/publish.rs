@@ -12,9 +12,12 @@ pub(super) const TYPESCRIPT_NOCHECK_DIRECTIVE: &str = "// @ts-nocheck\n";
 pub(super) fn publish_content_mapper_text(
     code: &mut CompactString,
     diagnostic_ownership: Option<&DiagnosticOwnershipCollector>,
-    share_virtual_module: bool,
+    (share_virtual_module, share_vue_types): (bool, bool),
 ) {
-    append_attr_value_helper(code, diagnostic_ownership, share_virtual_module);
+    // The SDK declares `$AttrValue` beside the Vue types it shares.
+    if !share_vue_types {
+        append_attr_value_helper(code, diagnostic_ownership, share_virtual_module);
+    }
     if !share_virtual_module {
         return;
     }
@@ -84,10 +87,10 @@ mod tests {
     fn publishing_renames_only_the_private_virtual_module() {
         let source = "/// <reference types=\"$PublicComponentAttrs 日本 🧭\" />\r\nimport type {} from \"vize:virtual-ts\";\r\ntype $PublicComponentAttrs = {};\r\n";
         let mut private = CompactString::from(source);
-        publish_content_mapper_text(&mut private, None, false);
+        publish_content_mapper_text(&mut private, None, (false, false));
         assert_eq!(private, source);
         let mut shared = CompactString::from(source);
-        publish_content_mapper_text(&mut shared, None, true);
+        publish_content_mapper_text(&mut shared, None, (true, false));
         assert_eq!(shared, source.replace(PRIVATE_MODULE, PUBLISHED_MODULE));
     }
 }

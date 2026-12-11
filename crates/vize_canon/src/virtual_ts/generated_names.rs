@@ -44,6 +44,8 @@ struct Projection {
     emits: ModuleEmits,
     /// Shared helpers are declared once per program by the helper module.
     shared_helpers: bool,
+    /// The program-wide helpers also declare the package-relative Vue types.
+    shared_vue_types: bool,
 }
 
 impl Projection {
@@ -114,6 +116,7 @@ fn bind_names<'a>(
         forwarded: Vec::new(),
         emits: ModuleEmits::Unbound,
         shared_helpers: false,
+        shared_vue_types: false,
     };
     Binding(Some(CURRENT.with_borrow_mut(|current| {
         std::mem::replace(current, projection)
@@ -136,6 +139,20 @@ fn fresh(projection: &Projection, base: &str) -> Option<String> {
 /// projection has that module in its program; a standalone one does not.
 pub(crate) fn share_helpers(enabled: bool) {
     CURRENT.with_borrow_mut(|projection| projection.shared_helpers = enabled);
+}
+
+/// Reach the package-relative Vue type aliases through the program-wide
+/// helpers too. Only an SDK-qualified Content Mapper projection does: the
+/// helper gate admits the SDK only where its `vue` is the source file's own, so
+/// the SDK's `import('vue')` names the same declarations. A batch program's
+/// helper file sits outside every package and keeps them per module.
+pub(crate) fn share_vue_types(enabled: bool) {
+    CURRENT.with_borrow_mut(|projection| projection.shared_vue_types = enabled);
+}
+
+/// Whether this projection reads the Vue type aliases from the program helpers.
+pub(crate) fn shares_vue_types() -> bool {
+    CURRENT.with_borrow(|projection| projection.shared_vue_types)
 }
 
 /// Whether this projection reaches shared helpers through the helper module.

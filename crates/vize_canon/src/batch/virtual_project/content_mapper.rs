@@ -226,7 +226,10 @@ fn transform_with_shared_sources(
     publish::publish_content_mapper_text(
         &mut code,
         diagnostic_ownership.as_ref(),
-        transform_options.shared_virtual_module(),
+        (
+            transform_options.shared_virtual_module(),
+            transform_options.shares_vue_types(),
+        ),
     );
 
     let unprefixed_len = code.len();

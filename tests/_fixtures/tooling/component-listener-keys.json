@@ -159,10 +159,14 @@
         "sha256": "246d1de1ffdddd664caa9352f443061b3d87a20bf7343842fefdfa0fd25effc0"
       },
       "after": {
-        "bytes": 23831,
-        "sha256": "b128baf0a235bf12129bd728c95342f8ddc05b4da91ef6fe512823157b1a63c9"
+        "bytes": 23919,
+        "sha256": "a72af628ef857d182d0d43fb336eae6bf15696fd4563b377ad719a4e07e7ce82"
       },
       "hunks": [
+        {
+          "before": "",
+          "after": "import type {} from \"./virtual-ts-vue-globals.js\" with { \"resolution-mode\": \"import\" };\n"
+        },
         {
           "before": "",
           "after": "  // The props an Options API `props` object declares, as its parent passes them.\n  // Program-wide, each props object is resolved once per program, not per SFC.\n  type $OptionsPropRequired<T> = T extends { required: true }\n    ? T extends { default: any }\n      ? T extends { type: BooleanConstructor }\n        ? true\n        : false\n      : true\n    : false;\n  type $OptionsPropShape<T extends Record<string, any>> = {\n    [K in keyof T as $OptionsPropRequired<T[K]> extends true ? K : never]-?: __RuntimePropCtor<\n      T[K]\n    >;\n  } & {\n    [K in keyof T as $OptionsPropRequired<T[K]> extends true ? never : K]?: __RuntimePropCtor<T[K]>;\n  };\n  // The type of an Options API instance member a template reads.\n  type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;\n  type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T>\n    ? $OptionsInstance<T>[K]\n    : any;\n"
