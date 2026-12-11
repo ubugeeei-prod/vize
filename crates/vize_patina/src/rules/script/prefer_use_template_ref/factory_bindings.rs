@@ -18,8 +18,9 @@ pub(crate) struct FactoryBindings<'s> {
 }
 
 impl<'s> FactoryBindings<'s> {
-    pub(super) fn collect(
-        program: &Program<'_>,
+    pub(super) fn collect<'a>(
+        program: &Program<'a>,
+        index: Option<&crate::script_index::ProgramIndex<'a>>,
         scoping: &'s Scoping,
         references: impl Iterator<Item = Span>,
     ) -> Self {
@@ -29,7 +30,7 @@ impl<'s> FactoryBindings<'s> {
             wanted: wanted.clone(),
             bindings: FxHashMap::default(),
         };
-        match ScriptPass::walk(bindings, Root::Program(program)) {
+        match ScriptPass::walk_in(index, bindings, Root::Program(program)) {
             Some((bindings, _)) => bindings,
             None => Self {
                 scoping,

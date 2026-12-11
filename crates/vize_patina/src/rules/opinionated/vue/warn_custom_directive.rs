@@ -281,6 +281,7 @@ fn options_register_directive(program: &Program<'_>, source: &str, name: &str) -
     let built = SemanticBuilder::new().with_build_nodes(true).build(program);
     let objects = crate::rules::script::vue_object::VueObjects::collect(
         program,
+        None,
         source,
         &built.semantic,
         true,

@@ -14,6 +14,7 @@
 //! `as` casts around the object are skipped, as upstream does; other wrappers
 //! are not.
 
+use crate::script_index::ProgramIndex;
 use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::{
     AstKind, AstType,
@@ -44,8 +45,10 @@ pub(crate) struct VueObjects {
 impl VueObjects {
     /// `export_default` is false for a `<script setup>` block or a standalone
     /// script, where upstream never treats `export default {}` as a component.
+    /// `index`, when it holds `program`, answers the scan without a walk.
     pub(crate) fn collect<'a>(
         program: &Program<'a>,
+        index: Option<&ProgramIndex<'a>>,
         source: &str,
         semantic: &Semantic<'a>,
         export_default: bool,
@@ -55,10 +58,10 @@ impl VueObjects {
             export_default,
             kinds: FxHashMap::default(),
         };
-        let mut kinds = ScriptPass::walk(collector, Root::Program(program))
+        let mut kinds = ScriptPass::walk_in(index, collector, Root::Program(program))
             .map(|(collector, _)| collector.kinds)
             .unwrap_or_default();
-        mark_objects(program, source, &mut kinds);
+        mark_objects(program, index, source, &mut kinds);
         Self { kinds }
     }
 
@@ -232,7 +235,12 @@ pub(super) fn skip_ts_as<'b, 'a>(expression: &'b Expression<'a>) -> &'b Expressi
 }
 
 /// Objects starting on the line after a `@vue/component` comment.
-fn mark_objects(program: &Program<'_>, source: &str, kinds: &mut FxHashMap<Span, VueObjectKind>) {
+fn mark_objects<'a>(
+    program: &Program<'a>,
+    index: Option<&ProgramIndex<'a>>,
+    source: &str,
+    kinds: &mut FxHashMap<Span, VueObjectKind>,
+) {
     let marked_lines: Vec<usize> = program
         .comments
         .iter()
@@ -247,7 +255,7 @@ fn mark_objects(program: &Program<'_>, source: &str, kinds: &mut FxHashMap<Span,
     if marked_lines.is_empty() {
         return;
     }
-    let spans = ScriptPass::walk(ObjectSpans(Vec::new()), Root::Program(program))
+    let spans = ScriptPass::walk_in(index, ObjectSpans(Vec::new()), Root::Program(program))
         .map(|(objects, _)| objects.0)
         .unwrap_or_default();
     for span in spans {

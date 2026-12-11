@@ -166,6 +166,7 @@ impl ScriptRule for PreferUseTemplateRef {
         let mut declarations = if let Some(built) = &options_semantic {
             let objects = VueObjects::collect(
                 program,
+                sfc.index_of(program),
                 source,
                 &built.semantic,
                 sfc.is_sfc && !sfc.is_script_setup,
@@ -174,7 +175,9 @@ impl ScriptRule for PreferUseTemplateRef {
                 collector,
                 objects: &objects,
             };
-            let Some((setup, _)) = ScriptPass::walk(setup, Root::Program(program)) else {
+            let Some((setup, _)) =
+                ScriptPass::walk_in(sfc.index_of(program), setup, Root::Program(program))
+            else {
                 return;
             };
             setup.collector.declarations
@@ -188,7 +191,8 @@ impl ScriptRule for PreferUseTemplateRef {
         }
         // `useTemplateRef` returns a readonly ref: a ref the script writes
         // keeps its `ref()`.
-        let writes = ScriptPass::walk(ValueWrites::default(), Root::Program(program))
+        let index = sfc.index_of(program);
+        let writes = ScriptPass::walk_in(index, ValueWrites::default(), Root::Program(program))
             .map(|(writes, _)| writes)
             .unwrap_or_default();
         let owned_semantic;
@@ -213,10 +217,11 @@ impl ScriptRule for PreferUseTemplateRef {
         };
         let written = scoping
             .filter(|_| has_writes)
-            .map(|scoping| WrittenBindings::collect(program, scoping, &writes.names));
+            .map(|scoping| WrittenBindings::collect(program, index, scoping, &writes.names));
         let bindings = scoping.filter(|_| has_imported).map(|scoping| {
             factory_bindings::FactoryBindings::collect(
                 program,
+                index,
                 scoping,
                 declarations
                     .iter()

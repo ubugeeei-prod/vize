@@ -122,7 +122,14 @@ impl ScriptRule for RequireValidDefaultProp {
                 check_prop(prop, offset, result);
             }
         }
-        macros::check_setup_defaults(program, source, offset, sfc.resolved_type_world, result);
+        macros::check_setup_defaults(
+            program,
+            sfc.index_of(program),
+            source,
+            offset,
+            sfc.resolved_type_world,
+            result,
+        );
     }
 }
 

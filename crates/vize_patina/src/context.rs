@@ -299,6 +299,15 @@ impl<'a> LintContext<'a> {
         self.sfc_scripts?.semantic_of(program)
     }
 
+    /// The shared pre-order index of `program`, when it is one of the SFC's
+    /// script blocks.
+    pub(crate) fn script_index_of(
+        &self,
+        program: &oxc_ast::ast::Program<'_>,
+    ) -> Option<&'a crate::script_index::ProgramIndex<'a>> {
+        self.sfc_scripts?.index_of(program)
+    }
+
     /// Set SSR mode.
     #[inline]
     pub fn set_ssr_mode(&mut self, mode: SsrMode) {

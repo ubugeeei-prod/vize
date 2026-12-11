@@ -194,6 +194,8 @@ fn entry_may_match(
 pub(super) struct RuleRuns<'a> {
     runs: Vec<RuleRun>,
     passes: Vec<(&'a Program<'a>, ScriptPass<'a>)>,
+    /// The SFC's script parses, which hold each block's shared node index.
+    scripts: Option<&'a dyn crate::linter::sfc_scripts::ScriptParses>,
 }
 
 enum RuleRun {
@@ -207,6 +209,7 @@ impl<'a> RuleRuns<'a> {
         Self {
             runs: Vec::new(),
             passes: Vec::new(),
+            scripts: None,
         }
     }
 
@@ -214,7 +217,13 @@ impl<'a> RuleRuns<'a> {
         self.runs.push(RuleRun::Done(lint));
     }
 
-    fn defer(&mut self, program: &'a Program<'a>, rule: PassRule<'a>) {
+    fn defer(
+        &mut self,
+        program: &'a Program<'a>,
+        scripts: Option<&'a dyn crate::linter::sfc_scripts::ScriptParses>,
+        rule: PassRule<'a>,
+    ) {
+        self.scripts = self.scripts.or(scripts);
         let index = match self
             .passes
             .iter()
@@ -234,13 +243,15 @@ impl<'a> RuleRuns<'a> {
 
     /// Run the shared traversals, then merge every result in rule order.
     pub(super) fn finish(self, linter: &Linter, result: &mut LintResult) {
+        let scripts = self.scripts;
         let mut passes: Vec<_> = self
             .passes
             .into_iter()
             .map(|(program, pass)| {
+                let index = scripts.and_then(|scripts| scripts.index_of(program));
                 profile!(
                     "patina.script_rule.pass",
-                    pass.run(crate::script_pass::Root::Program(program))
+                    pass.run_in(index, crate::script_pass::Root::Program(program))
                 )
                 .into_iter()
             })
@@ -335,7 +346,7 @@ fn run_builtin_script_rule<'a>(
                 props_rule.check_setup_runtime(&parsed.program, offset, &mut lint);
             });
         } else if let Some(pass_rule) = rule.pass_rule(&parsed.program, source, offset, sfc) {
-            runs.defer(&parsed.program, pass_rule);
+            runs.defer(&parsed.program, sfc.scripts, pass_rule);
             return;
         } else {
             profile!(

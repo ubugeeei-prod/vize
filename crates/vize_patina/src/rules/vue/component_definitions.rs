@@ -29,9 +29,10 @@ pub(super) trait DefinitionSink {
     fn name(&mut self, name: &str, start: u32, end: u32);
 }
 
-pub(super) fn scan_block(
+pub(super) fn scan_block<'a>(
     block: &SfcScriptBlock<'_>,
-    parsed: &ParserReturn<'_>,
+    parsed: &ParserReturn<'a>,
+    index: Option<&crate::script_index::ProgramIndex<'a>>,
     setup: bool,
     sink: &mut dyn DefinitionSink,
 ) {
@@ -41,7 +42,8 @@ pub(super) fn scan_block(
     if parsed.panicked || !parsed.diagnostics.is_empty() {
         return;
     }
-    ScriptPass::visit(
+    ScriptPass::visit_in(
+        index,
         Scanner {
             setup,
             offset: block.loc.start as u32,

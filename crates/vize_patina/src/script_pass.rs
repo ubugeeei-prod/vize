@@ -21,6 +21,7 @@
 //! Every rule writes into its own [`ScriptLintResult`], and callers merge those
 //! in rule order, so diagnostics, their order and fixes are unchanged.
 
+use oxc_allocator::UnstableAddress;
 use oxc_allocator::{Address, GetAddress};
 use oxc_ast::ast::{
     Argument, Expression, FunctionBody, Program, Statement, TSClassImplements, TSIndexSignature,
@@ -28,6 +29,8 @@ use oxc_ast::ast::{
     TSTypeParameterDeclaration, TSTypeParameterInstantiation,
 };
 use oxc_ast::{AstKind, AstType};
+
+use crate::script_index::{IndexedNode, ProgramIndex};
 use oxc_ast_visit::{Visit, walk};
 
 use crate::rules::script::ScriptLintResult;
@@ -135,6 +138,11 @@ impl KindSet {
             *word |= other;
         }
         Self(words)
+    }
+
+    #[inline]
+    fn is_empty(self) -> bool {
+        self.0.iter().all(|&word| word == 0)
     }
 
     #[inline]
@@ -333,6 +341,7 @@ impl<'a> ScriptPass<'a> {
             &mut rules,
             std::slice::from_mut(result),
             Root::Program(program),
+            None,
         );
     }
 
@@ -344,9 +353,21 @@ impl<'a> ScriptPass<'a> {
     where
         S: Into<PassRule<'a>> + TryFrom<PassRule<'a>>,
     {
+        Self::walk_in(None, state, root)
+    }
+
+    /// [`ScriptPass::walk`], replaying `index` when it holds `root`.
+    pub(crate) fn walk_in<'n, S>(
+        index: Option<&ProgramIndex<'n>>,
+        state: S,
+        root: Root<'_, 'n>,
+    ) -> Option<(S, ScriptLintResult)>
+    where
+        S: Into<PassRule<'a>> + TryFrom<PassRule<'a>>,
+    {
         let mut rules = [state.into()];
         let mut results = [ScriptLintResult::default()];
-        run_slice(&mut rules, &mut results, root);
+        run_slice(&mut rules, &mut results, root, index);
         let [rule] = rules;
         let [result] = results;
         Some((S::try_from(rule).ok()?, result))
@@ -355,9 +376,18 @@ impl<'a> ScriptPass<'a> {
     /// Run one rule state over `root` for its effects, such as a state that
     /// writes into a borrowed result.
     pub(crate) fn visit(state: impl Into<PassRule<'a>>, root: Root<'_, '_>) {
+        Self::visit_in(None, state, root);
+    }
+
+    /// [`ScriptPass::visit`], replaying `index` when it holds `root`.
+    pub(crate) fn visit_in<'n>(
+        index: Option<&ProgramIndex<'n>>,
+        state: impl Into<PassRule<'a>>,
+        root: Root<'_, 'n>,
+    ) {
         let mut rules = [state.into()];
         let mut results = [ScriptLintResult::default()];
-        run_slice(&mut rules, &mut results, root);
+        run_slice(&mut rules, &mut results, root, index);
     }
 
     /// Walk `statements` in order for one rule state, calling `before` with
@@ -389,24 +419,39 @@ impl<'a> ScriptPass<'a> {
         Some((S::try_from(rule).ok()?, result))
     }
 
-    /// Walk `root` once for every added rule.
-    pub(crate) fn run(mut self, root: Root<'_, '_>) -> Vec<ScriptLintResult> {
+    /// Walk `root` once for every added rule, replaying `index` instead when
+    /// it holds `root`.
+    pub(crate) fn run_in<'n>(
+        mut self,
+        index: Option<&ProgramIndex<'n>>,
+        root: Root<'_, 'n>,
+    ) -> Vec<ScriptLintResult> {
         let mut results = Vec::with_capacity(self.rules.len());
         results.resize_with(self.rules.len(), ScriptLintResult::default);
-        run_slice(&mut self.rules, &mut results, root);
+        run_slice(&mut self.rules, &mut results, root, index);
         results
     }
 }
 
-/// Walk `root` for `rules`, each writing into the result at its index.
-fn run_slice(rules: &mut [PassRule<'_>], results: &mut [ScriptLintResult], root: Root<'_, '_>) {
+/// Walk `root` for `rules`, each writing into the result at its index. With an
+/// index holding `root`, replay it instead of walking the tree.
+fn run_slice<'n>(
+    rules: &mut [PassRule<'_>],
+    results: &mut [ScriptLintResult],
+    root: Root<'_, 'n>,
+    index: Option<&ProgramIndex<'n>>,
+) {
+    let indexed = index.and_then(|index| Some((index, root.range_in(index)?)));
     // Rules beyond one bit table take further traversals of the same tree.
     for (rules, results) in rules
         .chunks_mut(MAX_RULES)
         .zip(results.chunks_mut(MAX_RULES))
     {
         let mut walker = Walker::new(rules, results);
-        root.walk(&mut walker);
+        match indexed {
+            Some((index, (start, end))) => walker.replay(index.nodes(), start, end, index),
+            None => root.walk(&mut walker),
+        }
         walker.finish();
     }
 }
@@ -422,6 +467,33 @@ pub(crate) enum Root<'r, 'a> {
 }
 
 impl<'n> Root<'_, 'n> {
+    /// The index positions `[start, end)` that replay this root, when `index`
+    /// holds it as one contiguous run.
+    fn range_in(self, index: &ProgramIndex<'_>) -> Option<(u32, u32)> {
+        let end_of = |position: u32| {
+            index
+                .nodes()
+                .get(position as usize)
+                .map(|node| (position, node.end))
+        };
+        match self {
+            Root::Program(program) => index
+                .indexes(program)
+                .then(|| (0, index.nodes().len() as u32)),
+            Root::Expression(expression) => end_of(index.position_of(expression.address())?),
+            Root::Argument(argument) => end_of(index.position_of(argument.address())?),
+            Root::FunctionBody(body) => end_of(index.position_of(body.unstable_address())?),
+            Root::Statements(statements) => {
+                let (Some(first), Some(last)) = (statements.first(), statements.last()) else {
+                    return Some((0, 0));
+                };
+                let (start, _) = end_of(index.position_of(first.address())?)?;
+                let (_, end) = end_of(index.position_of(last.address())?)?;
+                (start <= end).then_some((start, end))
+            }
+        }
+    }
+
     fn walk(self, walker: &mut Walker<'_, '_, 'n>) {
         match self {
             Root::Program(program) => walker.visit_program(program),
@@ -677,6 +749,160 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
         }
         if self.skipping != 0 {
             self.unmark(ty, kind.address());
+        }
+    }
+
+    /// Replay `nodes[start..end]`, the subtree of a root, as a walk of that
+    /// root dispatches it. Type-syntax depths count from the root.
+    fn replay(
+        &mut self,
+        nodes: &[IndexedNode<'n>],
+        start: u32,
+        end: u32,
+        index: &ProgramIndex<'n>,
+    ) {
+        let Some(root) = nodes.get(start as usize) else {
+            return;
+        };
+        let base = (root.ts_type_depth, root.type_syntax_depth);
+        if self.ancestors.is_none() && self.leave_any.is_empty() {
+            self.replay_kinds(nodes, start, end, base, index);
+        } else {
+            self.replay_all(nodes, start, end, base);
+        }
+    }
+
+    /// Set type-syntax depths for a node, relative to the replayed root.
+    #[inline]
+    fn place(&mut self, node: &IndexedNode<'n>, base: (u16, u16)) {
+        let ts = node.ts_type_depth.saturating_sub(base.0);
+        let syntax = node.type_syntax_depth.saturating_sub(base.1);
+        if (ts > 0) != (self.ts_type_depth > 0) || (syntax > 0) != (self.type_syntax_depth > 0) {
+            self.ts_type_depth = u32::from(ts);
+            self.type_syntax_depth = u32::from(syntax);
+            self.reblock();
+        }
+    }
+
+    /// Every enter and leave event in order, for rules reading leaves or
+    /// ancestors.
+    fn replay_all(&mut self, nodes: &[IndexedNode<'n>], start: u32, end: u32, base: (u16, u16)) {
+        let mut open: Vec<u32> = Vec::new();
+        for position in start..end {
+            while let Some(&top) = open.last()
+                && nodes
+                    .get(top as usize)
+                    .is_some_and(|node| node.end <= position)
+            {
+                open.pop();
+                if let Some(node) = nodes.get(top as usize) {
+                    self.place(node, base);
+                    self.leave_node(node.kind);
+                }
+            }
+            if let Some(node) = nodes.get(position as usize) {
+                self.place(node, base);
+                self.enter_node(node.kind);
+                open.push(position);
+            }
+        }
+        while let Some(top) = open.pop() {
+            if let Some(node) = nodes.get(top as usize) {
+                self.place(node, base);
+                self.leave_node(node.kind);
+            }
+        }
+    }
+
+    /// Enter events of the kinds the rules read, for rules reading neither
+    /// leaves nor ancestors: merged in pre-order from the index's per-kind
+    /// lists, or a scan of the range when the rules read many kinds.
+    fn replay_kinds(
+        &mut self,
+        nodes: &[IndexedNode<'n>],
+        start: u32,
+        end: u32,
+        base: (u16, u16),
+        index: &ProgramIndex<'n>,
+    ) {
+        const MERGED: usize = 8;
+        let mut lists: [&[u32]; MERGED] = [&[]; MERGED];
+        let mut count = 0;
+        for kind in (0..crate::script_index::KINDS).filter(|&kind| self.enter_any.has(kind)) {
+            let list = index.kind_positions(kind, start, end);
+            if list.is_empty() {
+                continue;
+            }
+            let Some(slot) = lists.get_mut(count) else {
+                count = MERGED + 1;
+                break;
+            };
+            *slot = list;
+            count += 1;
+        }
+        let mut skip_until = [0u32; MAX_RULES];
+        if count > MERGED {
+            for position in start..end {
+                self.replay_enter(nodes, position, base, &mut skip_until);
+            }
+            return;
+        }
+        let lists = lists.get_mut(..count).unwrap_or_default();
+        loop {
+            let mut next: Option<(usize, u32)> = None;
+            for (which, list) in lists.iter().enumerate() {
+                if let Some(&position) = list.first()
+                    && next.is_none_or(|(_, best)| position < best)
+                {
+                    next = Some((which, position));
+                }
+            }
+            let Some((which, position)) = next else {
+                break;
+            };
+            if let Some(list) = lists.get_mut(which) {
+                *list = list.get(1..).unwrap_or_default();
+            }
+            self.replay_enter(nodes, position, base, &mut skip_until);
+        }
+    }
+
+    /// Dispatch the enter event of `nodes[position]` to rules not skipping
+    /// past it.
+    #[inline]
+    fn replay_enter(
+        &mut self,
+        nodes: &[IndexedNode<'n>],
+        position: u32,
+        base: (u16, u16),
+        skip_until: &mut [u32; MAX_RULES],
+    ) {
+        let Some(node) = nodes.get(position as usize) else {
+            return;
+        };
+        let ty = node.kind.ty();
+        if !self.enter_any.contains(ty) {
+            return;
+        }
+        self.place(node, base);
+        let mut rules = self.listening(self.table(ty, true));
+        while rules != 0 {
+            let rule_index = rules.trailing_zeros() as usize;
+            rules &= rules - 1;
+            if skip_until
+                .get(rule_index)
+                .is_some_and(|&until| position < until)
+            {
+                continue;
+            }
+            if let (Some(rule), Some(result)) = (
+                self.rules.get_mut(rule_index),
+                self.results.get_mut(rule_index),
+            ) && rule.enter(node.kind, &[], result) == Walk::Skip
+                && let Some(until) = skip_until.get_mut(rule_index)
+            {
+                *until = node.end;
+            }
         }
     }
 

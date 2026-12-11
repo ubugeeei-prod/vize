@@ -214,7 +214,13 @@ pub(super) fn for_block_emits<'a>(
         }
     }
 
-    let objects = VueObjects::collect(block.program, block.source, semantic, sibling.is_none());
+    let objects = VueObjects::collect(
+        block.program,
+        ctx.script_index_of(block.program),
+        block.source,
+        semantic,
+        sibling.is_none(),
+    );
     let options = OptionsEmits {
         objects: &objects,
         entries: Vec::new(),

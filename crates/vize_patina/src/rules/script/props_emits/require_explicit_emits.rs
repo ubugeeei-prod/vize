@@ -122,6 +122,7 @@ impl ScriptRule for RequireExplicitEmits {
         };
         let objects = VueObjects::collect(
             program,
+            sfc.index_of(program),
             source,
             semantic,
             sfc.is_sfc && !sfc.is_script_setup,

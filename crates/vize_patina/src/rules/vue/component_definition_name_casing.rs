@@ -163,13 +163,25 @@ impl Rule for ComponentDefinitionNameCasing {
                 && may_name_component(script.content.as_bytes())
                 && let Some(parsed) = scripts.script()
             {
-                scan_block(script, parsed, false, &mut findings);
+                scan_block(
+                    script,
+                    parsed,
+                    scripts.index_of(&parsed.program),
+                    false,
+                    &mut findings,
+                );
             }
             if let Some(script) = descriptor.script_setup.as_ref()
                 && may_name_component(script.content.as_bytes())
                 && let Some(parsed) = scripts.script_setup()
             {
-                scan_block(script, parsed, true, &mut findings);
+                scan_block(
+                    script,
+                    parsed,
+                    scripts.index_of(&parsed.program),
+                    true,
+                    &mut findings,
+                );
             }
         }
         let casing = self.casing.label();

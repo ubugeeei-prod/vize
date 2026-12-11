@@ -98,7 +98,8 @@ impl ScriptRule for NoBooleanDefault {
             check_component_options(options, offset, result);
             seen.insert(options.span().start);
         }
-        ScriptPass::visit(
+        ScriptPass::visit_in(
+            sfc.index_of(program),
             DefineComponentVisitor {
                 offset,
                 result,

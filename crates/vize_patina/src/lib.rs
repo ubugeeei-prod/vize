@@ -153,6 +153,7 @@ mod preset;
 mod rule;
 pub mod rule_contracts;
 pub mod rules;
+mod script_index;
 mod script_pass;
 pub mod style;
 mod tag_policy;

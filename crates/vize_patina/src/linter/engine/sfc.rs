@@ -8,7 +8,7 @@ use super::{
 };
 use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
-use crate::linter::sfc_scripts::{ScriptParses, ScriptSemantics, lint_scripts};
+use crate::linter::sfc_scripts::{IndexesOnly, ScriptParses, ScriptSemantics, lint_scripts};
 use crate::markup::LintInput;
 use vize_l0::dialect::VueDialect;
 use vize_l0::{Allocator, ToCompactString, profile};
@@ -224,6 +224,7 @@ impl Linter {
             shared_descriptor.map(|descriptor| lint_scripts(&script_allocator, descriptor));
         let semantics = scripts.as_ref().map(ScriptSemantics::new);
         let shared = shared_descriptor.zip(semantics.as_ref());
+        let level_scripts = semantics.as_ref().map(IndexesOnly);
 
         // SFC-level rules run before the template is lowered and analyzed. A
         // pass shared from here would stay alive through both, so they keep
@@ -236,12 +237,9 @@ impl Linter {
                     self.lint_sfc_level(
                         source,
                         filename,
-                        shared_descriptor
-                            .zip(scripts.as_ref())
-                            .map(|(descriptor, scripts)| (
-                                descriptor,
-                                scripts as &dyn ScriptParses
-                            )),
+                        shared_descriptor.zip(level_scripts.as_ref()).map(
+                            |(descriptor, scripts)| (descriptor, scripts as &dyn ScriptParses)
+                        ),
                     )
                 )
             });

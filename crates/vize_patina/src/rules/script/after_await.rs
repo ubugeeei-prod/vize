@@ -93,7 +93,9 @@ pub(super) fn find(
     if sfc.is_sfc && !sfc.is_script_setup {
         components.collect_export_default(program);
     }
-    let Some((components, _)) = ScriptPass::walk(components, Root::Program(program)) else {
+    let Some((components, _)) =
+        ScriptPass::walk_in(sfc.index_of(program), components, Root::Program(program))
+    else {
         return Vec::new();
     };
     let mut findings = components.findings;

@@ -31,6 +31,7 @@ pub(super) fn collect(ctx: &LintContext<'_>) -> FxHashSet<CompactString> {
                 &parsed.program,
                 source,
                 ctx.script_semantic_of(&parsed.program),
+                ctx.script_index_of(&parsed.program),
                 &mut names,
             );
         }
@@ -44,6 +45,7 @@ pub(super) fn collect(ctx: &LintContext<'_>) -> FxHashSet<CompactString> {
             &parsed.program,
             source,
             ctx.script_semantic_of(&parsed.program),
+            ctx.script_index_of(&parsed.program),
             &mut names,
         );
     }
@@ -121,11 +123,13 @@ fn collect_vue_objects<'a>(
     program: &'a Program<'a>,
     source: &str,
     shared: Option<&'a SemanticBuilderReturn<'a>>,
+    index: Option<&'a crate::script_index::ProgramIndex<'a>>,
     names: &mut FxHashSet<CompactString>,
 ) {
     let built = BlockSemantic::of(shared, program, true);
-    let objects = VueObjects::collect(program, source, &built.semantic, true);
-    ScriptPass::visit(
+    let objects = VueObjects::collect(program, index, source, &built.semantic, true);
+    ScriptPass::visit_in(
+        index,
         VueObjectBindingCollector {
             objects: &objects,
             names,

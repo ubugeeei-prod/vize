@@ -252,6 +252,7 @@ pub(crate) struct WrittenBindings<'s> {
 impl<'s> WrittenBindings<'s> {
     pub(super) fn collect(
         program: &Program<'s>,
+        index: Option<&crate::script_index::ProgramIndex<'s>>,
         scoping: &'s Scoping,
         names: &'s FxHashSet<CompactString>,
     ) -> Self {
@@ -261,7 +262,7 @@ impl<'s> WrittenBindings<'s> {
             bindings: FxHashSet::default(),
             unresolved: FxHashSet::default(),
         };
-        match ScriptPass::walk(written, Root::Program(program)) {
+        match ScriptPass::walk_in(index, written, Root::Program(program)) {
             Some((written, _)) => written,
             None => Self {
                 scoping,

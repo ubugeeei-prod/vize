@@ -55,7 +55,7 @@ use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::{AstKind, AstType};
 use vize_l0::CompactString;
 
-use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use super::compiler_macro_is_shadowed;
 use super::props_source::{PropDescriptor, for_each_runtime_props};
 use crate::diagnostic::{LintDiagnostic, Severity};
@@ -86,25 +86,48 @@ impl ScriptRule for RequirePropTypes {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        for_each_runtime_props(program, |source| {
-            // Array-form entries declare only a name — always untyped.
-            for literal in source.array_names() {
-                report(literal.value.as_str(), literal.span, offset, result);
-            }
-            // Object-form entries are typed unless their value is `null` / an
-            // empty-or-typeless descriptor.
-            for prop in source.object_props() {
-                if !prop_has_type(prop) {
-                    report(prop.name, prop.span, offset, result);
-                }
-            }
-        });
-        if !compiler_macro_is_shadowed(program, "defineModel") {
-            ScriptPass::visit(
-                DefineModelVisitor { offset, result },
-                Root::Program(program),
-            );
+        check(program, None, offset, result);
+    }
+
+    fn check_program_with_sfc<'a>(
+        &self,
+        program: &'a Program<'a>,
+        _source: &str,
+        offset: usize,
+        sfc: SfcScriptContext<'_>,
+        result: &mut ScriptLintResult,
+    ) {
+        check(program, sfc.index_of(program), offset, result);
+    }
+}
+
+/// Report untyped runtime props and `defineModel` declarations, replaying
+/// `index` for the model scan when it holds `program`.
+fn check<'a>(
+    program: &'a Program<'a>,
+    index: Option<&crate::script_index::ProgramIndex<'a>>,
+    offset: usize,
+    result: &mut ScriptLintResult,
+) {
+    for_each_runtime_props(program, |source| {
+        // Array-form entries declare only a name — always untyped.
+        for literal in source.array_names() {
+            report(literal.value.as_str(), literal.span, offset, result);
         }
+        // Object-form entries are typed unless their value is `null` / an
+        // empty-or-typeless descriptor.
+        for prop in source.object_props() {
+            if !prop_has_type(prop) {
+                report(prop.name, prop.span, offset, result);
+            }
+        }
+    });
+    if !compiler_macro_is_shadowed(program, "defineModel") {
+        ScriptPass::visit_in(
+            index,
+            DefineModelVisitor { offset, result },
+            Root::Program(program),
+        );
     }
 }
 

@@ -54,6 +54,7 @@ impl ScriptRefUses {
         if let Some(parsed) = scripts.script() {
             uses.scan(
                 &parsed.program,
+                scripts.index_of(&parsed.program),
                 Self::block_content(descriptor.script.as_ref()),
                 true,
             );
@@ -61,6 +62,7 @@ impl ScriptRefUses {
         if let Some(parsed) = scripts.script_setup() {
             uses.scan(
                 &parsed.program,
+                scripts.index_of(&parsed.program),
                 Self::block_content(descriptor.script_setup.as_ref()),
                 false,
             );
@@ -73,13 +75,19 @@ impl ScriptRefUses {
         block.map_or("", |block| block.content.as_ref())
     }
 
-    fn scan(&mut self, program: &Program<'_>, source: &str, export_default: bool) {
+    fn scan<'a>(
+        &mut self,
+        program: &Program<'a>,
+        index: Option<&crate::script_index::ProgramIndex<'a>>,
+        source: &str,
+        export_default: bool,
+    ) {
         let built = SemanticBuilder::new().with_build_nodes(true).build(program);
         let semantic = &built.semantic;
         if !export_default {
             self.collect_setup_bindings(program, semantic);
         }
-        let objects = VueObjects::collect(program, source, semantic, export_default);
+        let objects = VueObjects::collect(program, index, source, semantic, export_default);
         let mut visitor = RefUseVisitor {
             uses: self,
             objects: &objects,

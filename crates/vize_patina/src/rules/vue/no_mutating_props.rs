@@ -269,6 +269,7 @@ impl Rule for NoMutatingProps {
                     script_setup.content.as_ref(),
                     &parsed.program,
                     ctx.script_semantic_of(&parsed.program),
+                    ctx.script_index_of(&parsed.program),
                 ),
             )
         };

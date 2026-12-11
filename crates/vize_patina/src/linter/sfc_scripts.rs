@@ -12,6 +12,8 @@ use oxc_span::SourceType;
 use vize_atelier_sfc::SfcDescriptor;
 use vize_atelier_sfc::croquis::SfcScriptParses;
 
+use crate::script_index::ProgramIndex;
+
 /// The descriptor's script parses, in the lint language.
 pub(crate) type SfcScripts<'a> = SfcScriptParses<'a, 'a>;
 
@@ -43,6 +45,12 @@ pub(crate) trait ScriptParses {
         let _ = program;
         None
     }
+    /// The pre-order node index of `program`, built once per block on first
+    /// use, so the analyses reading a block replay it instead of walking.
+    fn index_of(&self, program: &Program<'_>) -> Option<&ProgramIndex<'_>> {
+        let _ = program;
+        None
+    }
 }
 
 impl ScriptParses for SfcScriptParses<'_, '_> {
@@ -61,6 +69,8 @@ pub(crate) struct ScriptSemantics<'s, 'a> {
     parses: &'s SfcScripts<'a>,
     script: OnceCell<SemanticBuilderReturn<'s>>,
     script_setup: OnceCell<SemanticBuilderReturn<'s>>,
+    script_index: OnceCell<ProgramIndex<'s>>,
+    script_setup_index: OnceCell<ProgramIndex<'s>>,
 }
 
 impl<'s, 'a> ScriptSemantics<'s, 'a> {
@@ -69,6 +79,8 @@ impl<'s, 'a> ScriptSemantics<'s, 'a> {
             parses,
             script: OnceCell::new(),
             script_setup: OnceCell::new(),
+            script_index: OnceCell::new(),
+            script_setup_index: OnceCell::new(),
         }
     }
 
@@ -99,6 +111,38 @@ impl ScriptParses for ScriptSemantics<'_, '_> {
         })?;
         let parsed = parsed?;
         Some(cell.get_or_init(|| build(&parsed.program, true)))
+    }
+
+    fn index_of(&self, program: &Program<'_>) -> Option<&ProgramIndex<'_>> {
+        let (cell, parsed) = [
+            (&self.script_setup_index, self.parses.parsed_script_setup()),
+            (&self.script_index, self.parses.parsed_script()),
+        ]
+        .into_iter()
+        .find(|(_, parsed)| {
+            parsed.is_some_and(|parsed| std::ptr::addr_eq(&parsed.program, program))
+        })?;
+        let parsed = parsed?;
+        Some(cell.get_or_init(|| ProgramIndex::build(&parsed.program)))
+    }
+}
+
+/// The shared parses and node indexes without the shared semantic passes, for
+/// rules that run before the template is lowered: a semantic pass shared
+/// from there would stay alive through lowering, an index is small.
+pub(crate) struct IndexesOnly<'r, 's, 'a>(pub(crate) &'r ScriptSemantics<'s, 'a>);
+
+impl ScriptParses for IndexesOnly<'_, '_, '_> {
+    fn script(&self) -> Option<&ParserReturn<'_>> {
+        self.0.script()
+    }
+
+    fn script_setup(&self) -> Option<&ParserReturn<'_>> {
+        self.0.script_setup()
+    }
+
+    fn index_of(&self, program: &Program<'_>) -> Option<&ProgramIndex<'_>> {
+        self.0.index_of(program)
     }
 }
 

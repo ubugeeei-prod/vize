@@ -21,8 +21,9 @@ use super::{
 mod annotation;
 mod infer;
 
-pub(super) fn check_setup_defaults(
-    program: &Program<'_>,
+pub(super) fn check_setup_defaults<'a>(
+    program: &Program<'a>,
+    index: Option<&crate::script_index::ProgramIndex<'a>>,
     source: &str,
     offset: usize,
     world: Option<&vize_croquis::types::ResolvedTypeWorld>,
@@ -38,7 +39,7 @@ pub(super) fn check_setup_defaults(
         model_shadowed: super::super::compiler_macro_is_shadowed(program, "defineModel"),
         defaults_shadowed: super::super::compiler_macro_is_shadowed(program, "withDefaults"),
     };
-    ScriptPass::visit(visitor, Root::Program(program));
+    ScriptPass::visit_in(index, visitor, Root::Program(program));
 }
 
 pub(crate) struct SetupDefaults<'a, 'w, 'out> {

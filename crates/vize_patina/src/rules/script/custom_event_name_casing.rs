@@ -152,6 +152,7 @@ impl ScriptRule for CustomEventNameCasing {
             .flatten();
         let objects = VueObjects::collect(
             program,
+            sfc.index_of(program),
             _source,
             semantic,
             sfc.is_sfc && !sfc.is_script_setup,

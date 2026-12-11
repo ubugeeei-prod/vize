@@ -6,7 +6,13 @@ fn check_options_api<'a>(
     result: &mut ScriptLintResult,
 ) {
     let built = SemanticBuilder::new().with_build_nodes(true).build(program);
-    let objects = VueObjects::collect(program, source, &built.semantic, sfc.is_sfc);
+    let objects = VueObjects::collect(
+        program,
+        sfc.index_of(program),
+        source,
+        &built.semantic,
+        sfc.is_sfc,
+    );
     let mut template_used = FxHashSet::default();
     if let Some(template) = sfc.template_source {
         collect_template_emitted_events(template, "", &mut template_used);

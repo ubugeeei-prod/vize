@@ -53,14 +53,26 @@ impl Rule for MatchComponentFileName {
             && !script.content.is_empty()
             && let Some(parsed) = scripts.script()
         {
-            scan_block(script, parsed, false, &mut scan);
+            scan_block(
+                script,
+                parsed,
+                scripts.index_of(&parsed.program),
+                false,
+                &mut scan,
+            );
         }
         if let Some(script) = descriptor.script_setup.as_ref()
             && script.src.is_none()
             && !script.content.is_empty()
             && let Some(parsed) = scripts.script_setup()
         {
-            scan_block(script, parsed, true, &mut scan);
+            scan_block(
+                script,
+                parsed,
+                scripts.index_of(&parsed.program),
+                true,
+                &mut scan,
+            );
         }
         if scan.count > 1 {
             return;

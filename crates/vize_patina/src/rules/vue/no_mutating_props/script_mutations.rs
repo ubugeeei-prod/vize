@@ -39,6 +39,7 @@ pub(super) fn find_prop_mutations<'a>(
     source: &str,
     program: &'a Program<'a>,
     shared: Option<&'a SemanticBuilderReturn<'a>>,
+    index: Option<&'a crate::script_index::ProgramIndex<'a>>,
 ) -> Vec<ScriptPropMutation> {
     if memchr::memmem::find(source.as_bytes(), b"defineProps").is_none() {
         return Vec::new();
@@ -58,7 +59,7 @@ pub(super) fn find_prop_mutations<'a>(
         prop_symbols: &prop_symbols,
         mutations: Vec::new(),
     };
-    let mut mutations = ScriptPass::walk(collector, Root::Program(program))
+    let mut mutations = ScriptPass::walk_in(index, collector, Root::Program(program))
         .map(|(collector, _)| collector.mutations)
         .unwrap_or_default();
     mutations.sort_unstable_by_key(|mutation| (mutation.span.start, mutation.span.end));

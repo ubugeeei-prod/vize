@@ -126,6 +126,16 @@ pub struct SfcScriptContext<'a> {
 }
 
 impl<'a> SfcScriptContext<'a> {
+    /// The pre-order node index the engine shares for `program`, when
+    /// `program` is one of this SFC's block parses.
+    #[inline]
+    pub(crate) fn index_of(
+        &self,
+        program: &oxc_ast::ast::Program<'_>,
+    ) -> Option<&'a crate::script_index::ProgramIndex<'a>> {
+        self.scripts?.index_of(program)
+    }
+
     /// The parsed template together with the offset needed to report inside it.
     ///
     /// Both are present or neither is useful, so rules that report at a
