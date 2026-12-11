@@ -5,7 +5,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use crate::rules::vue_next_tick::{parent, vue_import_bindings, vue_imports};
+use crate::rules::vue_next_tick::{vue_import_bindings, vue_imports};
 use oxc_ast::{
     AstKind,
     ast::{BindingIdentifier, BindingPattern, CallExpression, Expression, IdentifierReference},
@@ -47,7 +47,15 @@ impl Rule for NextTickStyle {
             imported.namespaces.extend(names(namespaces));
         });
         let mut findings = Vec::new();
-        collect_script_programs(ctx, |program, offset, _| {
+        collect_script_programs(ctx, |program, offset, source| {
+            // Every match spells `nextTick` in this block unless another block
+            // imports it under a different name, so other blocks skip the pass.
+            if imported.named.is_empty()
+                && !source.contains("nextTick")
+                && !source.contains("\\u")
+            {
+                return;
+            }
             let built = BlockSemantic::of(ctx.script_semantic_of(program), program, true);
             let (named, namespaces) = vue_imports(program);
             let block = Block {
@@ -94,14 +102,14 @@ impl Block<'_, '_> {
     /// The `nextTick` or `$nextTick` identifier of a Vue `nextTick` call, which
     /// eslint-plugin-vue reports: an import from `vue`, `Vue.nextTick` or a
     /// namespace import's member, and `$nextTick` on `this` or a `this` alias.
-    /// Only parentheses are looked through, as upstream sees none.
+    /// Parentheses and TypeScript wrappers do not change which function is called.
     fn next_tick_name(&self, call: &CallExpression<'_>) -> Option<Span> {
-        match call.callee.without_parentheses() {
+        match call.callee.get_inner_expression() {
             Expression::Identifier(identifier) => self
                 .is_import(identifier, self.named, &self.imported.named)
                 .then_some(identifier.span),
             Expression::StaticMemberExpression(member) => {
-                let receiver = member.object.without_parentheses();
+                let receiver = member.object.get_inner_expression();
                 let matched = match (member.property.name.as_str(), receiver) {
                     ("$nextTick", Expression::ThisExpression(_)) => true,
                     ("$nextTick", Expression::Identifier(identifier)) => {
@@ -156,26 +164,35 @@ impl Block<'_, '_> {
                     if declarator.kind.is_const()
                         && matches!(declarator.id, BindingPattern::BindingIdentifier(_))
                         && matches!(
-                            declarator.init.as_ref().map(Expression::without_parentheses),
+                            declarator.init.as_ref().map(Expression::get_inner_expression),
                             Some(Expression::ThisExpression(_))
                         )
             )
     }
 
-    /// eslint-plugin-vue's `isAwaitedPromise`: the parent of the call,
-    /// parentheses aside, awaits it or reads a property that is the identifier
-    /// `then`. Upstream does not check `computed`, so `call[then]` counts and
-    /// `call["then"]` does not.
+    /// Whether the call's Promise reaches an `await` or a `.then` access. The
+    /// value is followed through parentheses, optional chains and TypeScript
+    /// wrappers, which pass it on unchanged; `call["then"]` reads `then`, while
+    /// `call[then]` reads whatever the variable holds.
     fn promise_is_consumed(&self, call: NodeId) -> bool {
         let nodes = self.semantic.nodes();
-        match nodes.kind(parent(nodes, call)) {
-            AstKind::AwaitExpression(_) => true,
-            AstKind::StaticMemberExpression(member) => member.property.name == "then",
-            AstKind::ComputedMemberExpression(member) => matches!(
-                member.expression.without_parentheses(),
-                Expression::Identifier(property) if property.name == "then"
-            ),
-            _ => false,
+        let mut node = call;
+        loop {
+            node = nodes.parent_id(node);
+            match nodes.kind(node) {
+                AstKind::ParenthesizedExpression(_)
+                | AstKind::ChainExpression(_)
+                | AstKind::TSAsExpression(_)
+                | AstKind::TSSatisfiesExpression(_)
+                | AstKind::TSNonNullExpression(_)
+                | AstKind::TSTypeAssertion(_) => {}
+                AstKind::AwaitExpression(_) => return true,
+                AstKind::StaticMemberExpression(member) => return member.property.name == "then",
+                AstKind::ComputedMemberExpression(member) => {
+                    return member.static_property_name().is_some_and(|name| name == "then");
+                }
+                _ => return false,
+            }
         }
     }
 }

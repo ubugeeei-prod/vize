@@ -97,7 +97,7 @@ export default {
 }
 
 #[test]
-fn the_parent_node_decides_whether_the_promise_is_consumed() {
+fn an_await_or_a_then_access_on_the_value_consumes_the_promise() {
     let source = r"<script>
 export default {
   async mounted() {
@@ -116,13 +116,13 @@ export default {
 </script><template />";
     assert_eq!(
         reported_lines(source),
-        [10, 11, 12, 13],
-        "an `await` or a `then` identifier directly on the call consumes it"
+        [9, 10, 11],
+        "an `await` or a `then` access on the call's value consumes it"
     );
 }
 
 #[test]
-fn only_parentheses_are_looked_through_around_the_callee() {
+fn typescript_wrappers_around_the_callee_are_looked_through() {
     let source = "<script lang=\"ts\">
 import { nextTick } from 'vue'
 export default {
@@ -130,10 +130,29 @@ export default {
     ;(nextTick as any)(() => undefined)
     ;(this.$nextTick as any)(() => undefined)
     ;(nextTick)(() => undefined)
+    nextTick!(() => undefined)
   },
 }
 </script><template />";
-    assert_eq!(reported_lines(source), [7]);
+    assert_eq!(reported_lines(source), [5, 6, 7, 8]);
+}
+
+#[test]
+fn typescript_wrappers_and_optional_calls_pass_the_promise_on() {
+    let source = "<script lang=\"ts\">
+import { nextTick } from 'vue'
+export default {
+  async mounted() {
+    await (nextTick() as Promise<void>)
+    ;(nextTick() satisfies Promise<void>).then(done)
+    nextTick()!.then(done)
+    await nextTick?.()
+    ;(nextTick?.()).then(done)
+    nextTick() as Promise<void>
+  },
+}
+</script><template />";
+    assert_eq!(reported_lines(source), [10]);
 }
 
 #[test]

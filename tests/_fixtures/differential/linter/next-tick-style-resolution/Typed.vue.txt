@@ -29,11 +29,6 @@ export default {
       await nextTick(typed)
       nextTick().then(typed)
     },
-    wrapped() {
-      ;(nextTick as Done)()
-      nextTick!()
-      ;(this.$nextTick as Done)()
-    },
   },
 }
 </script>

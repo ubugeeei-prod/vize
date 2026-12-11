@@ -57,7 +57,7 @@ export default defineConfig({}).withVue({
 
 ## eslint-plugin-vue との差異
 
-Vize のほうが多く報告します。`<script setup>` やコンポーネント定義の外にある呼び出しを含め、すべての script ブロックを検査し、`vue` の名前空間インポートに対する `nextTick` も対象にします。eslint-plugin-vue はコンポーネントのオプションオブジェクト内の呼び出しだけを検査します。また、実行時にはインポートを呼び出すのに eslint-plugin-vue のスコープ解析では隠れる呼び出しも報告します。関数本体や `switch` ブロックが同じ名前を宣言している場合の引数の既定値と `switch` の判別式、型エイリアス・インターフェース・型パラメーターとだけ名前が重なる場合、`import { "nextTick" as tick }` です。逆に、`this[$nextTick](cb)` や `Vue[nextTick](cb)` のような計算されたメンバーの呼び出しと、型のみのインポートは Vize では報告しません。eslint-plugin-vue は報告した呼び出しを自動修正しますが、Vize は修正せずに報告します。
+Vize のほうが多く報告します。`<script setup>` やコンポーネント定義の外にある呼び出しを含め、すべての script ブロックを検査し、`vue` の名前空間インポートに対する `nextTick` も対象にします。eslint-plugin-vue はコンポーネントのオプションオブジェクト内の呼び出しだけを検査します。また、実行時にはインポートを呼び出すのに eslint-plugin-vue のスコープ解析では隠れる呼び出しも報告します。関数本体や `switch` ブロックが同じ名前を宣言している場合の引数の既定値と `switch` の判別式、型エイリアス・インターフェース・型パラメーターとだけ名前が重なる場合、`import { "nextTick" as tick }` です。さらに `(nextTick as any)(cb)` のように呼び出し先を包む TypeScript の式も透過して扱い、`then` が変数である `nextTick()[then](done)` も報告します。逆に、`this[$nextTick](cb)` や `Vue[nextTick](cb)` のような計算されたメンバーの呼び出し、型のみのインポート、そして `await nextTick?.()` や `(nextTick() as Promise<void>).then(done)` のように、オプショナル呼び出し・TypeScript の式・`["then"]` を通して await または `.then` される Promise は Vize では報告しません。eslint-plugin-vue は報告した呼び出しを自動修正しますが、Vize は修正せずに報告します。
 
 ## 関連ページ
 
