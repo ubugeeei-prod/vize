@@ -50,15 +50,6 @@ pub(in crate::targets::dom::artifact) fn pieces<'a>(
     bindings: &'a [BindingOp<'a>],
     skip_is: bool,
 ) -> Result<StdVec<Piece<'a>>, EmitError> {
-    pieces_with_model_names(attributes, bindings, skip_is, false)
-}
-
-pub(in crate::targets::dom::artifact) fn pieces_with_model_names<'a>(
-    attributes: &'a [Attribute<'a>],
-    bindings: &'a [BindingOp<'a>],
-    skip_is: bool,
-    jsx_model_modifier_names: bool,
-) -> Result<StdVec<Piece<'a>>, EmitError> {
     let mut out = StdVec::new();
     for attr in attributes.iter() {
         if skip_is && attr.name == "is" {
@@ -72,9 +63,7 @@ pub(in crate::targets::dom::artifact) fn pieces_with_model_names<'a>(
                 if skip_is && matches!(bind.name, Some(DynamicName::Static("is"))) => {}
             BindingOp::Bind(bind) => out.push(Piece::Bind(bind)),
             BindingOp::On(on) => out.push(Piece::On(on)),
-            BindingOp::Model(model_op) => {
-                model::expand(model_op, &mut out, jsx_model_modifier_names)?
-            }
+            BindingOp::Model(model_op) => model::expand(model_op, &mut out)?,
             BindingOp::VueHtml(html) => out.push(Piece::VueHtml(html)),
             BindingOp::VueText(text) => out.push(Piece::VueText(text)),
             BindingOp::SlotContent(_) | BindingOp::SlotsObject(_) => {}

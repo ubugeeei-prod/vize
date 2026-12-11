@@ -4,10 +4,11 @@ use vize_l0::pass::NoObserver;
 use vize_l0::{Allocator, String};
 use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
 use vize_l1_to_l2::{LegacyCaps, Lowered as L2Lowered};
-use vize_l2::artifact::{L2TemplateParts, OpFamily};
+use vize_l2::artifact::L2TemplateParts;
 use vize_l2::expr::ExprRef;
 use vize_l2::op::{
     BindingOp, ComponentOp, DynamicName, ElementOp, ModelOp, Op, Region, VueDirectiveOp,
+    model::MODIFIER_PROP,
 };
 use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_with_options};
 
@@ -47,7 +48,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
         allocator,
         artifact: L2TemplateParts {
             scopes: l2.scopes,
-            features: l2.features.observing(OpFamily::JsxModelModifierNames),
+            features: l2.features,
             ..L2TemplateParts::new(l2.source, l2.root)
         },
         op_count: l2.op_count,
@@ -301,13 +302,14 @@ fn component_model_is_supported(model: &ModelOp<'_>) -> bool {
         .iter()
         .any(|attribute| attribute.name == "element-kind" && attribute.value == Some("component"));
     has_component_kind
-        && model.attributes.iter().all(|attribute| {
-            if attribute.name == "element-kind" {
-                attribute.value == Some("component")
-            } else {
-                attribute.value.is_none()
-            }
-        })
+        && model
+            .attributes
+            .iter()
+            .all(|attribute| match (attribute.name, attribute.value) {
+                ("element-kind", value) => value == Some("component"),
+                (MODIFIER_PROP, Some(_)) | (_, None) => true,
+                _ => false,
+            })
         && model.contract.read.source() == model.contract.write.source()
         && model.contract.read.span() == model.contract.write.span()
         && matches!(model.contract.read, ExprRef::Js(_))

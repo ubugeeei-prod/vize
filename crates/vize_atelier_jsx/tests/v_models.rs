@@ -338,3 +338,31 @@ fn explicit_model_value_argument_uses_its_own_modifier_prop() {
     assert_eq!(render_with_source_maps(source, false), expected);
     assert_eq!(render_with_source_maps(source, true), expected);
 }
+
+#[test]
+fn ordinary_sfc_keeps_its_template_model_modifier_contract() {
+    use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/jsx-explicit-model-value-control-12324/Layout.vue.txt"
+    );
+    let parse = SfcParseOptions {
+        filename: "Layout.vue".into(),
+        ..Default::default()
+    };
+    let descriptor = parse_sfc(source, parse.clone()).expect("authored SFC model control");
+    let mut options = SfcCompileOptions {
+        parse,
+        ..Default::default()
+    };
+    options.template.ssr = true;
+    options.template.compiler_options = Some(Default::default());
+    let result = compile_sfc(&descriptor, options).expect("ordinary SFC compiler");
+    assert_eq!(result.errors.len(), 0, "{:?}", result.errors);
+    assert_eq!(result.warnings.len(), 0, "{:?}", result.warnings);
+    assert_eq!(
+        result.code.as_str(),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/jsx-explicit-model-value-control-12324/module.expected.txt"
+        )
+    );
+}

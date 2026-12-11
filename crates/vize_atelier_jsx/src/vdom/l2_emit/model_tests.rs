@@ -42,6 +42,34 @@ fn component_v_model_static_arg_modifiers_emit_from_l2() {
     assert_eq!(l2.code, relief.code);
 }
 
+#[test]
+fn explicit_default_model_modifier_uses_lowered_name_in_both_routes() {
+    let source = r#"const A = () => <Input v-model={[value, "modelValue", ["trim"]]} />;"#;
+    let l2 = compile_case(
+        source,
+        EmitRoute::ForceL2,
+        "explicit modifier prop projects to L2",
+    );
+    let relief = compile_case(
+        source,
+        EmitRoute::ForceRelief,
+        "explicit modifier prop on Relief",
+    );
+    let expected = r#"export function render(_ctx, _cache) {
+  const _component_Input = _resolveComponent("Input")
+
+  return (_openBlock(), _createBlock(_component_Input, {
+    modelValue: value,
+    "onUpdate:modelValue": $event => ((value) = $event),
+    modelValueModifiers: { trim: true }
+  }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]))
+}"#
+    .replace("\n\n  return", "\n  \n  return");
+    assert_eq!(l2.preamble, relief.preamble);
+    assert_eq!(l2.code, expected);
+    assert_eq!(relief.code, expected);
+}
+
 #[derive(Clone, Copy)]
 enum EmitRoute {
     ForceL2,

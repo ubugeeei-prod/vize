@@ -2427,48 +2427,6 @@
       }
     },
     {
-      "id": "compiler/sfc/jsx-listener-template-control",
-      "state": "active",
-      "targets": ["ssr"],
-      "inputs": {
-        "root": "jsx-listener-template-control",
-        "files": [
-          {
-            "path": "Layout.vue.txt",
-            "role": "entry",
-            "sha256": "4fa42d0167439e8a5fc7e4587fc5ffd79e5888ce2730785f1312b850c3913f3f"
-          }
-        ]
-      },
-      "reference": {
-        "path": "jsx-listener-template-control/module.expected.txt",
-        "sha256": "0e2bf17d60bee489082253391bdeeaa6437104b75a069d5887f2c0e1460f8c2e",
-        "source": "Original ordinary-template SSR packet from compiler/sfc/jsx-vdom-template-control-6890. Added capture, once and passive event bindings do not emit server event listeners; the complete source-built CLI packet must remain unchanged. Client template handler closures remain covered by the existing Vapor event and source-map suites."
-      },
-      "adapters": {
-        "legacy": "compiler-cli-ssr-v1",
-        "native": null,
-        "reasons": {
-          "native": "Ordinary SFC/SSR control for JSX-only handler-value evaluation; no whole-product native SFC admission is claimed."
-        }
-      },
-      "comparison": {
-        "contract": "compiler-ssr-module-bytes-v1",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
-      },
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template"],
-            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
-          }
-        ]
-      }
-    },
-    {
       "id": "compiler/sfc/jsx-explicit-model-value-control-12324",
       "state": "active",
       "targets": ["ssr"],
@@ -2492,6 +2450,48 @@
         "native": null,
         "reasons": {
           "native": "Template control for shared model props. JSX VDOM behavior is covered separately by the source-built entry and mounted Babel oracle."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/jsx-listener-template-control",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "jsx-listener-template-control",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "4fa42d0167439e8a5fc7e4587fc5ffd79e5888ce2730785f1312b850c3913f3f"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-listener-template-control/module.expected.txt",
+        "sha256": "0e2bf17d60bee489082253391bdeeaa6437104b75a069d5887f2c0e1460f8c2e",
+        "source": "Original ordinary-template SSR packet from compiler/sfc/jsx-vdom-template-control-6890. Added capture, once and passive event bindings do not emit server event listeners; the complete source-built CLI packet must remain unchanged. Client template handler closures remain covered by the existing Vapor event and source-map suites."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Ordinary SFC/SSR control for JSX-only handler-value evaluation; no whole-product native SFC admission is claimed."
         }
       },
       "comparison": {

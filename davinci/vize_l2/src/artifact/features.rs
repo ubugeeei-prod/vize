@@ -58,8 +58,6 @@ pub enum OpFamily {
     /// A `class` binding whose value reaches the runtime as authored and is
     /// normalized as `createVNode` does.
     RuntimeClass,
-    /// JSX component models spell an authored `modelValue` name like any named model.
-    JsxModelModifierNames,
 }
 
 /// Feature bits the lowering observed while building L2.
@@ -114,12 +112,6 @@ impl LoweringFeatures {
         self.holds(OpFamily::RuntimeClass)
     }
 
-    /// Whether this JSX VDOM artifact distinguishes explicit `modelValue` in modifier keys.
-    #[must_use]
-    pub const fn has_jsx_model_modifier_names(self) -> bool {
-        self.holds(OpFamily::JsxModelModifierNames)
-    }
-
     /// The same bits with `family` observed.
     #[must_use]
     pub const fn observing(self, family: OpFamily) -> Self {
@@ -143,7 +135,6 @@ impl OpFamily {
             OpFamily::Model => 1 << 4,
             OpFamily::ChildValue => 1 << 5,
             OpFamily::RuntimeClass => 1 << 6,
-            OpFamily::JsxModelModifierNames => 1 << 7,
         }
     }
 }
@@ -152,7 +143,7 @@ impl OpFamily {
 mod tests {
     use super::{LoweringFeatures, OpFamily};
 
-    const EVERY: [OpFamily; 8] = [
+    const EVERY: [OpFamily; 7] = [
         OpFamily::If,
         OpFamily::For,
         OpFamily::SlotCarrier,
@@ -160,7 +151,6 @@ mod tests {
         OpFamily::Model,
         OpFamily::ChildValue,
         OpFamily::RuntimeClass,
-        OpFamily::JsxModelModifierNames,
     ];
 
     #[test]

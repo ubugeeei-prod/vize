@@ -13,7 +13,9 @@ use oxc_ast::ast::{
 use oxc_span::GetSpan;
 use vize_l0::{Box, Vec};
 use vize_l2::artifact::OpFamily;
-use vize_l2::op::{Attribute, BindingContract, BindingOp, DynamicName, ModelOp};
+use vize_l2::op::{
+    Attribute, BindingContract, BindingOp, DynamicName, ModelOp, model::MODIFIER_PROP,
+};
 
 use super::attributes::{Owner, Props};
 use super::directives::ArraySpelling;
@@ -149,6 +151,16 @@ fn push<'a>(
         value: Some(element_kind),
         span: span(at),
     });
+    if element_kind == COMPONENT
+        && model.argument == Some("modelValue")
+        && !model.modifiers.is_empty()
+    {
+        attributes.push(Attribute {
+            name: MODIFIER_PROP,
+            value: Some("modelValueModifiers"),
+            span: span(at),
+        });
+    }
     for modifier in &model.modifiers {
         attributes.push(Attribute {
             name: modifier,

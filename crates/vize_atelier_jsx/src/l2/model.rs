@@ -2,7 +2,7 @@ use vize_l0::{Allocator, Box, Vec};
 use vize_l2::artifact::{LoweringFeatures, OpFamily};
 use vize_l2::{
     expr::ExprRef,
-    op::{Attribute, BindingContract, BindingOp, DynamicName, ModelOp},
+    op::{Attribute, BindingContract, BindingOp, DynamicName, ModelOp, model::MODIFIER_PROP},
 };
 use vize_relief::{DirectiveNode, ElementType, ExpressionNode};
 
@@ -44,6 +44,15 @@ fn lower_component_model<'a>(
         value: Some("component"),
         span: directive.loc.span,
     });
+    if matches!(argument, Some(DynamicName::Static("modelValue")))
+        && !directive.modifiers.is_empty()
+    {
+        attributes.push(Attribute {
+            name: MODIFIER_PROP,
+            value: Some("modelValueModifiers"),
+            span: directive.loc.span,
+        });
+    }
     for modifier in &directive.modifiers {
         attributes.push(Attribute {
             name: modifier.content,

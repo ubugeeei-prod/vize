@@ -30,13 +30,11 @@ pub(super) fn admit(model: &ModelOp<'_>) -> Result<(), EmitError> {
 pub(super) fn expand<'a>(
     model: &'a ModelOp<'a>,
     out: &mut StdVec<Piece<'a>>,
-    jsx_model_modifier_names: bool,
 ) -> Result<(), EmitError> {
     js_source(model)?;
     let span = model.span;
     if is_component(model) {
-        let argument = argument(model)?;
-        let prop = argument.unwrap_or(ModelName::Static("modelValue"));
+        let prop = argument(model)?.unwrap_or(ModelName::Static("modelValue"));
         out.push(Piece::ModelValue {
             name: prop,
             model,
@@ -47,13 +45,13 @@ pub(super) fn expand<'a>(
             model,
             span,
         });
-        let modifiers = component_modifiers(model);
+        let modifiers: StdVec<_> = model.modifiers().collect();
         if !modifiers.is_empty() {
             out.push(Piece::ModelModifiers {
-                name: model_key::modifiers_key(
-                    prop,
-                    jsx_model_modifier_names && argument.is_some(),
-                ),
+                name: match model.modifier_prop() {
+                    Some(key) => model_key::ModelModifiersKey::Static(String::from(key)),
+                    None => model_key::modifiers_key(prop),
+                },
                 modifiers,
                 span,
             });
@@ -298,18 +296,9 @@ fn attr<'a>(model: &'a ModelOp<'a>, name: &str) -> Option<&'a str> {
         .and_then(|attribute| attribute.value)
 }
 
-fn component_modifiers<'a>(model: &'a ModelOp<'a>) -> StdVec<&'a str> {
-    model
-        .attributes
-        .iter()
-        .filter(|attribute| attribute.name != KIND)
-        .map(|attribute| attribute.name)
-        .collect()
-}
-
 fn element_modifiers<'a>(model: &'a ModelOp<'a>) -> StdVec<&'a str> {
-    component_modifiers(model)
-        .into_iter()
+    model
+        .modifiers()
         .filter(|modifier| matches!(*modifier, "lazy" | "number" | "trim"))
         .collect()
 }

@@ -55,6 +55,29 @@ pub struct ModelOp<'a> {
     pub span: Span,
 }
 
+/// The attribute that carries a lowering-selected component modifier prop name.
+/// Unlike a valueless modifier flag, its value is the property to emit.
+pub const MODIFIER_PROP: &str = "modifier-prop";
+
+impl<'a> ModelOp<'a> {
+    /// A component modifier prop explicitly named by the lowering.
+    #[must_use]
+    pub fn modifier_prop(&self) -> Option<&'a str> {
+        self.attributes
+            .iter()
+            .find(|attribute| attribute.name == MODIFIER_PROP && attribute.value.is_some())
+            .and_then(|attribute| attribute.value)
+    }
+
+    /// Modifier flags only; valued attributes carry lowering metadata.
+    pub fn modifiers(&self) -> impl Iterator<Item = &'a str> + Clone + '_ {
+        self.attributes
+            .iter()
+            .filter(|attribute| attribute.value.is_none())
+            .map(|attribute| attribute.name)
+    }
+}
+
 /// See [`crate::op`] for the guard rationale.
 #[cfg(target_pointer_width = "64")]
 const _: () = {

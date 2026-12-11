@@ -248,16 +248,21 @@ impl Emitter<'_, '_, '_, '_, '_, '_> {
         if dynamic_arg {
             return Ok(());
         }
-        let modifiers = match model.attributes.split_first() {
-            Some((kind, modifiers)) if kind.name == "element-kind" => modifiers,
-            _ => return Err(LegacyReason::Binding.into()),
-        };
-        if modifiers.is_empty() {
+        if !model
+            .attributes
+            .first()
+            .is_some_and(|kind| kind.name == "element-kind")
+        {
+            return Err(LegacyReason::Binding.into());
+        }
+        // SSR retains its established prop names; only collect the model flags.
+        let modifiers = model.modifiers();
+        if modifiers.clone().next().is_none() {
             return Ok(());
         }
         if modifiers
-            .iter()
-            .any(|modifier| !is_valid_js_identifier(modifier.name))
+            .clone()
+            .any(|modifier| !is_valid_js_identifier(modifier))
         {
             return Err(LegacyReason::Binding.into());
         }
@@ -266,8 +271,7 @@ impl Emitter<'_, '_, '_, '_, '_, '_> {
             _ => cstr!("{prop}Modifiers"),
         };
         let flags = modifiers
-            .iter()
-            .map(|modifier| cstr!("{}: true", modifier.name))
+            .map(|modifier| cstr!("{modifier}: true"))
             .collect::<std::vec::Vec<_>>();
         let object = cstr!("{{ {} }}", flags.join(", "));
         entries.push(component_prop_entry(&key, &object, false));
