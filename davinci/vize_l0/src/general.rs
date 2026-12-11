@@ -93,6 +93,11 @@ pub fn is_model_listener(key: &str) -> bool {
 #[inline]
 pub fn camelize(s: &str) -> String {
     let mut result = String::with_capacity(s.len());
+    push_camelized(&mut result, s);
+    result
+}
+
+fn push_camelized(result: &mut String, s: &str) {
     let mut start = 0;
     for at in memchr::memchr_iter(b'-', s.as_bytes()) {
         if let Some(&next) = s
@@ -108,7 +113,6 @@ pub fn camelize(s: &str) -> String {
         }
     }
     result.push_str(s.get(start..).unwrap_or_default());
-    result
 }
 
 /// Convert camelCase to kebab-case
@@ -164,16 +168,16 @@ pub fn to_handler_key(s: &str) -> String {
     result
 }
 
-/// `on` + `capitalize(camelize(s))`. A name without a hyphen is its own
-/// camelized form, so it skips the intermediate copy.
+/// `on` + `capitalize(camelize(s))`, camelized straight into the key.
 pub fn camelized_handler_key(s: &str) -> String {
-    if s.is_empty() {
-        return String::new("on");
+    let mut key = String::with_capacity(s.len() + 2);
+    key.push_str("on");
+    push_camelized(&mut key, s);
+    // capitalize uppercases an ASCII first character only.
+    if let Some(first) = key.as_mut_str().get_mut(2..3) {
+        first.make_ascii_uppercase();
     }
-    if memchr::memchr(b'-', s.as_bytes()).is_none() {
-        return to_handler_key(s);
-    }
-    to_handler_key(&camelize(s))
+    key
 }
 
 #[cfg(test)]
