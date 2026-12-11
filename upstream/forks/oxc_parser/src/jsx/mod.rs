@@ -78,9 +78,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     ///     used for telling `JSXClosingElement` to parse the next jsx child or not
     ///     true when inside jsx element, false when at top level expression
     fn parse_jsx_element(&mut self, span: u32, in_jsx_child: bool) -> ArenaBox<'a, JSXElement<'a>> {
-        if self.stack_is_low() {
-            return self.on_new_stack_segment(|p| p.parse_jsx_element(span, in_jsx_child));
-        }
         let (opening_element, self_closing) = self.parse_jsx_opening_element(span, in_jsx_child);
         let (children, closing_element) = if self_closing {
             (ArenaVec::new_in(self), None)
@@ -276,9 +273,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
                     // <> open nested fragment
                     if kind == Kind::RAngle {
-                        let child = JSXChild::Fragment(
-                            self.with_stack(|parser| parser.parse_jsx_fragment(span, true)),
-                        );
+                        let child = JSXChild::Fragment(self.parse_jsx_fragment(span, true));
                         children.push(child);
                         continue;
                     }

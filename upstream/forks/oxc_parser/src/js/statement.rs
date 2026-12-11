@@ -132,9 +132,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         &mut self,
         stmt_ctx: StatementContext,
     ) -> Statement<'a> {
-        if self.stack_is_low() {
-            return self.on_new_stack_segment(|p| p.parse_statement_list_item(stmt_ctx));
-        }
         let has_no_side_effects_comment =
             self.lexer.trivia_builder.previous_token_has_no_side_effects_comment();
         let pure_comment_index = self.lexer.trivia_builder.previous_token_has_pure_comment();
