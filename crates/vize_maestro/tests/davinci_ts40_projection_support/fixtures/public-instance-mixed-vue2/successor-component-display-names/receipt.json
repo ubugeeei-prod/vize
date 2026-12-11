@@ -3,7 +3,7 @@
   "pullRequest": 14700,
   "nativeAcceptanceCredit": false,
   "predecessor": {
-    "path": "successor-normal-script-emits-14651/projection-record.txt",
+    "path": "successor-prop-value-helpers-14686/projection-record.txt",
     "bytes": 2326,
     "sha256": "4967f2243499fd7aab09243598023564716b79f37f57090eae4bfdf43098709f"
   },
