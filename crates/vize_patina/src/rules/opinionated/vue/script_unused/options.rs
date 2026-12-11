@@ -54,7 +54,14 @@ impl Pattern {
     }
 
     pub(super) fn matches(&self, name: &str) -> bool {
-        self.regex.is_match(name)
+        // This is the documented default for variables and arguments. Keep
+        // construction and every configurable regex on their original path,
+        // but avoid a lazy-DFA cache for this single literal prefix.
+        if self.source == "^_" {
+            name.starts_with('_')
+        } else {
+            self.regex.is_match(name)
+        }
     }
 
     pub(super) fn source(&self) -> &str {
@@ -166,4 +173,93 @@ pub(super) fn allowance(kind: &str, pattern: Option<&Pattern>) -> String {
 /// The `reportUsedIgnorePattern` suffix.
 pub(super) fn used_allowance(kind: &str, pattern: &Pattern) -> String {
     cstr!(" Used {kind} must not match /{}/u", pattern.source())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_default_prefix_matches_regex_on_complete_names() {
+        let pattern = Pattern::compile("^_").unwrap();
+        let reference = Regex::new("^_").unwrap();
+        for name in [
+            "",
+            "_",
+            "__",
+            "_value",
+            "value_",
+            "unused",
+            "0_",
+            "é",
+            "_日本語",
+            "_🍣",
+            "_\nnext",
+            "\n_unused",
+            "\0_",
+            "_\0",
+            "\r_",
+            "_\r\nnext",
+        ] {
+            assert_eq!(pattern.matches(name), reference.is_match(name), "{name:?}");
+        }
+    }
+
+    #[test]
+    fn configured_patterns_retain_all_regex_semantics() {
+        for source in [
+            "^unused",
+            "^ARG42",
+            "^a9_",
+            "^",
+            "^_+",
+            "^tmp$",
+            "^[a-z]",
+            "(?i)^unused",
+            "(?m)^_",
+            "^a|b",
+            "^é",
+            "^🍣",
+            "^a\\d",
+            "^\\_",
+            "^a.b",
+            "^a?",
+            "^a{2}",
+            "_",
+            "unused",
+            "a$",
+            "(?:^_)",
+        ] {
+            let pattern = Pattern::compile(source).unwrap();
+            let reference = Regex::new(source).unwrap();
+            for name in [
+                "", "_", "__", "a", "aa", "a2", "b", "tmp", "unused", "UNUSED", "é", "🍣", "x\n_",
+            ] {
+                assert_eq!(
+                    pattern.matches(name),
+                    reference.is_match(name),
+                    "{source}/{name:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn trimming_invalid_patterns_and_diagnostic_spelling_stay_exact() {
+        for source in ["", " \n\t ", "[", "^(", "^\\"] {
+            assert!(Pattern::compile(source).is_none(), "{source:?}");
+        }
+        for source in ["  ^_ \n", " ^unused \n"] {
+            let pattern = Pattern::compile(source).unwrap();
+            assert_eq!(pattern.source(), source.trim());
+            assert_eq!(
+                allowance("vars", Some(&pattern)),
+                cstr!(" Allowed unused vars must match /{}/u", source.trim())
+            );
+            assert_eq!(
+                used_allowance("vars", &pattern),
+                cstr!(" Used vars must not match /{}/u", source.trim())
+            );
+        }
+    }
 }
