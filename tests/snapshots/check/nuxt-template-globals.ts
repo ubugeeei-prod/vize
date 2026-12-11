@@ -124,13 +124,11 @@ function diagnosticsFor(result: VizeCheckJson, file: string): string[] {
   return result.files.find((entry) => entry.file === file)?.diagnostics ?? [];
 }
 
-// The rendered strict-context type inside Vize's TS2339 text. The code,
-// severity, and authored range agree with vue-tsc; only the quoted synthetic
-// type name differs.
-const STRICT_TEMPLATE_CONTEXT_TYPE = "$StrictTemplateContext";
-
+// Vize's TS2339 text for a name a strict template cannot resolve. The code,
+// severity, and authored range agree with vue-tsc; the wording names the
+// component instance instead of a generated type.
 function missingProperty(name: string): string {
-  return `Property '${name}' does not exist on type '${STRICT_TEMPLATE_CONTEXT_TYPE}'.`;
+  return `Property '${name}' does not exist on the component instance.`;
 }
 
 const WRONG_ARGUMENT = "Argument of type 'number' is not assignable to parameter of type 'string'.";

@@ -51,7 +51,7 @@ const staleListMemberDiagnostic = {
   severity: 1,
   code: 2339,
   source: "vize/types",
-  message: "Property 'list' does not exist on type '$This'.",
+  message: "Property 'list' does not exist on the component instance.",
 };
 
 test("vue-element-admin data-key-only rename keeps every published range inside the document", async () => {
