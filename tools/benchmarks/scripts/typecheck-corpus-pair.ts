@@ -145,6 +145,17 @@ export function resolveVueTsc(): { bin: string; vueTsc: string; typescript: stri
   };
 }
 
+/**
+ * The workflow's `allow_output_change` input, read from the dispatch payload:
+ * the corpus job passes its inputs through the event rather than the command.
+ */
+function dispatchAllowsOutputChange(): boolean {
+  const event = process.env.GITHUB_EVENT_PATH;
+  if (!event) return false;
+  const value = JSON.parse(readFileSync(event, "utf8")).inputs?.allow_output_change;
+  return value === true || value === "true";
+}
+
 function main(): void {
   const { values } = parseArgs({
     options: {
@@ -158,6 +169,9 @@ function main(): void {
       // Comma-separated corpus ids; all four by default.
       corpora: { type: "string", default: "" },
       floors: { type: "boolean", default: false },
+      // Measure past a deliberate message change; the changed lanes are listed
+      // in diagnostic-changes.json and the full lists stay in diagnostics/.
+      "allow-output-change": { type: "boolean", default: false },
       work: { type: "string" },
       out: { type: "string" },
     },
@@ -244,7 +258,17 @@ function main(): void {
       `${key}: probe ${probe.files} SFCs, ${probe.bytes} bytes, ${run.diagnostics.length} diagnostics`,
     );
   }
-  assertProbeDiagnosticIdentity(probes, corpora, PAIR_HOSTS);
+  if (values["allow-output-change"] || dispatchAllowsOutputChange()) {
+    const changed = [...probes.keys()]
+      .filter((key) => key.endsWith("-vize-head"))
+      .filter(
+        (key) =>
+          probes.get(key)?.fingerprint !== probes.get(key.replace(/-head$/u, "-base"))?.fingerprint,
+      )
+      .map((key) => key.replace(/-vize-head$/u, ""));
+    writeFileSync(join(out, "diagnostic-changes.json"), `${JSON.stringify(changed, null, 1)}\n`);
+    console.log(`allowed diagnostic changes: ${changed.join(", ") || "none"}`);
+  } else assertProbeDiagnosticIdentity(probes, corpora, PAIR_HOSTS);
 
   const projections = corpora.map((corpus) => {
     const side = (variant: Variant) => {
