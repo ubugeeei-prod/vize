@@ -836,6 +836,10 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             return Err(error.into_diagnostic().into());
         }
         self.check_unfinished_errors();
+        // Most expressions parse cleanly: skip building an empty diagnostic list.
+        if self.lexer.errors.is_empty() && self.errors.is_empty() {
+            return Ok(expr);
+        }
         let errors = self
             .lexer
             .errors
