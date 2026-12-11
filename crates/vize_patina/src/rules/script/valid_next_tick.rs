@@ -44,13 +44,14 @@
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::linter::sfc_scripts::BlockSemantic;
+use crate::rules::vue_next_tick::{parent, resolves_to, vue_imports};
 use oxc_ast::{
     AstKind,
-    ast::{Expression, ImportDeclarationSpecifier, Program, Statement},
+    ast::{Expression, Program},
 };
-use oxc_semantic::{AstNodes, Semantic, SemanticBuilderReturn};
+use oxc_semantic::{AstNodes, SemanticBuilderReturn};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::{node::NodeId, symbol::SymbolId};
+use oxc_syntax::node::NodeId;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/valid-next-tick",
@@ -167,54 +168,6 @@ fn check<'a>(
                 .with_help(HELP),
         );
     }
-}
-
-fn vue_imports(program: &Program<'_>) -> (Vec<SymbolId>, Vec<SymbolId>) {
-    let mut named = Vec::new();
-    let mut namespaces = Vec::new();
-    for statement in &program.body {
-        let Statement::ImportDeclaration(import) = statement else {
-            continue;
-        };
-        if import.import_kind.is_type() || import.source.value.as_str() != "vue" {
-            continue;
-        }
-        for specifier in import.specifiers.iter().flatten() {
-            match specifier {
-                ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                    if !specifier.import_kind.is_type()
-                        && specifier.imported.name() == "nextTick" =>
-                {
-                    named.extend(specifier.local.symbol_id.get());
-                }
-                ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier) => {
-                    namespaces.extend(specifier.local.symbol_id.get());
-                }
-                _ => {}
-            }
-        }
-    }
-    (named, namespaces)
-}
-
-fn resolves_to(
-    semantic: &Semantic<'_>,
-    reference: Option<oxc_syntax::reference::ReferenceId>,
-    symbols: &[SymbolId],
-) -> bool {
-    reference
-        .and_then(|reference| semantic.scoping().get_reference(reference).symbol_id())
-        .is_some_and(|symbol| symbols.contains(&symbol))
-}
-
-/// The nearest ancestor that is not a parenthesized expression; ESTree, which
-/// the reference rule walks, has no parentheses.
-fn parent(nodes: &AstNodes<'_>, node: NodeId) -> NodeId {
-    let mut parent = nodes.parent_id(node);
-    while matches!(nodes.kind(parent), AstKind::ParenthesizedExpression(_)) {
-        parent = nodes.parent_id(parent);
-    }
-    parent
 }
 
 /// Check one `nextTick` reference: `node` is the identifier or member
