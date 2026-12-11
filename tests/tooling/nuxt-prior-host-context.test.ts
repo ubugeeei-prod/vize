@@ -115,15 +115,19 @@ void test("a failed historical Vite build removes only its borrowed dependency l
     fs.mkdirSync(packageDirectory, { recursive: true });
     fs.writeFileSync(path.join(packageDirectory, "package.json"), manifest);
     let calls = 0;
+    const failure = new Error("controlled build failure; no runtime acceptance credit");
     const failed = (command: string, args: string[], cwd: string) => {
       calls++;
       assert.equal(command, "vp");
       assert.deepEqual(args, ["pack"]);
       assert.equal(cwd, packageDirectory);
       assert(fs.lstatSync(modules).isSymbolicLink());
-      throw new Error("controlled build failure; no runtime acceptance credit");
+      throw failure;
     };
-    assert.throws(() => buildPriorVite(current, prior, priorNuxtSource, directory, failed));
+    assert.throws(
+      () => buildPriorVite(current, prior, priorNuxtSource, directory, failed),
+      (error) => error === failure,
+    );
     assert.equal(calls, 1);
     assert.equal(fs.existsSync(modules), false);
     assert.equal(fs.readFileSync(path.join(packageDirectory, "package.json"), "utf8"), manifest);
