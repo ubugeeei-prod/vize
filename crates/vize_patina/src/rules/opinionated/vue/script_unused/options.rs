@@ -38,7 +38,8 @@ pub(super) enum Destructuring {
 
 pub(super) struct Pattern {
     source: String,
-    regex: Regex,
+    // None is reserved for a nonempty, anchored ASCII literal prefix.
+    regex: Option<Regex>,
 }
 
 impl Pattern {
@@ -47,14 +48,28 @@ impl Pattern {
         if source.is_empty() {
             return None;
         }
-        Regex::new(source).ok().map(|regex| Self {
+        let literal_prefix = source.strip_prefix('^').is_some_and(|prefix| {
+            !prefix.is_empty()
+                && prefix
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+        });
+        let regex = if literal_prefix {
+            None
+        } else {
+            Some(Regex::new(source).ok()?)
+        };
+        Some(Self {
             source: source.to_compact_string(),
             regex,
         })
     }
 
     pub(super) fn matches(&self, name: &str) -> bool {
-        self.regex.is_match(name)
+        match &self.regex {
+            Some(regex) => regex.is_match(name),
+            None => name.starts_with(&self.source[1..]),
+        }
     }
 
     pub(super) fn source(&self) -> &str {
@@ -166,4 +181,125 @@ pub(super) fn allowance(kind: &str, pattern: Option<&Pattern>) -> String {
 /// The `reportUsedIgnorePattern` suffix.
 pub(super) fn used_allowance(kind: &str, pattern: &Pattern) -> String {
     cstr!(" Used {kind} must not match /{}/u", pattern.source())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn anchored_ascii_literal_prefixes_match_the_regex_on_whole_names() {
+        let names = [
+            "",
+            "_",
+            "__",
+            "_value",
+            "value_",
+            "unused",
+            "unused2",
+            "unused\nnext",
+            "a9_",
+            "ARG42",
+            "arg42",
+            "0",
+            "09",
+            "é",
+            "_日本語",
+            "unused🍣",
+            "\n_unused",
+            "\0_",
+        ];
+        // Enumerate every 1-3 byte word over representative literal characters,
+        // as well as the real default and a longer configured prefix.
+        let mut prefixes = vec![
+            "_".to_compact_string(),
+            "unused".to_compact_string(),
+            "ARG42".to_compact_string(),
+        ];
+        for a in ["a", "Z", "0", "9", "_"] {
+            prefixes.push(a.to_compact_string());
+            for b in ["a", "Z", "0", "9", "_"] {
+                prefixes.push(cstr!("{a}{b}"));
+                for c in ["a", "Z", "0", "9", "_"] {
+                    prefixes.push(cstr!("{a}{b}{c}"));
+                }
+            }
+        }
+        for prefix in prefixes {
+            let source = cstr!("^{prefix}");
+            let pattern = Pattern::compile(&source).unwrap();
+            let reference = Regex::new(&source).unwrap();
+            assert!(pattern.regex.is_none(), "{source}");
+            assert_eq!(pattern.source(), source);
+            let suffix = cstr!("{prefix}suffix");
+            let unicode = cstr!("{prefix}日本語🍣\nnext");
+            let non_prefix = cstr!("before{prefix}");
+            for name in names.into_iter().chain([
+                prefix.as_str(),
+                suffix.as_str(),
+                unicode.as_str(),
+                non_prefix.as_str(),
+            ]) {
+                assert_eq!(
+                    pattern.matches(name),
+                    reference.is_match(name),
+                    "{source}/{name:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn all_other_patterns_keep_regex_syntax_and_matching() {
+        for source in [
+            "^",
+            "^_+",
+            "^tmp$",
+            "^[a-z]",
+            "(?i)^unused",
+            "(?m)^_",
+            "^a|b",
+            "^é",
+            "^🍣",
+            "^a\\d",
+            "^\\_",
+            "^a.b",
+            "^a?",
+            "^a{2}",
+            "_",
+            "unused",
+            "a$",
+            "(?:^_)",
+        ] {
+            let pattern = Pattern::compile(source).unwrap();
+            let reference = Regex::new(source).unwrap();
+            assert!(pattern.regex.is_some(), "{source}");
+            for name in [
+                "", "_", "__", "a", "aa", "a2", "b", "tmp", "UNUSED", "é", "🍣", "x\n_",
+            ] {
+                assert_eq!(
+                    pattern.matches(name),
+                    reference.is_match(name),
+                    "{source}/{name:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn trimming_empty_invalid_and_diagnostic_spelling_are_unchanged() {
+        for source in ["", " \n\t ", "[", "^(", "^\\"] {
+            assert!(Pattern::compile(source).is_none(), "{source:?}");
+        }
+        let pattern = Pattern::compile("  ^unused \n").unwrap();
+        assert_eq!(pattern.source(), "^unused");
+        assert_eq!(
+            allowance("vars", Some(&pattern)),
+            " Allowed unused vars must match /^unused/u"
+        );
+        assert_eq!(
+            used_allowance("vars", &pattern),
+            " Used vars must not match /^unused/u"
+        );
+    }
 }
