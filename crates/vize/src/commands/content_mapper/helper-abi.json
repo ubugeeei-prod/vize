@@ -21,6 +21,9 @@
     "$ListenerArgs",
     "$ListenerContract",
     "$NavigationSlots",
+    "$OptionsBinding",
+    "$OptionsInstance",
+    "$OptionsPropShape",
     "$PropChecker",
     "$PropValue",
     "$PropValueOr",
@@ -142,15 +145,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+          "sha256": "ca58b661219c60d804bf354b4ca2a680e89576a03e81da44972f0c3585e3e5e0"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+          "sha256": "ca58b661219c60d804bf354b4ca2a680e89576a03e81da44972f0c3585e3e5e0"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+          "sha256": "ca58b661219c60d804bf354b4ca2a680e89576a03e81da44972f0c3585e3e5e0"
         }
       ]
     },
@@ -210,7 +213,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+          "sha256": "ca58b661219c60d804bf354b4ca2a680e89576a03e81da44972f0c3585e3e5e0"
         }
       ]
     },
@@ -266,7 +269,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+          "sha256": "ca58b661219c60d804bf354b4ca2a680e89576a03e81da44972f0c3585e3e5e0"
         }
       ]
     }

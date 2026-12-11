@@ -463,6 +463,24 @@ export type $SlotChildren<__S, __K extends PropertyKey> =
 export type $ProvidedSlotChildren<__T extends unknown[]> = __T extends [infer __Only]
   ? __Only | __T
   : __T;
+// Options API helpers. Shared, each is declared once per program instead of
+// once per SFC, so a template's bindings and props resolve through one alias.
+type $OptionsPropRequired<T> = T extends { required: true }
+  ? T extends { default: any }
+    ? T extends { type: BooleanConstructor }
+      ? true
+      : false
+    : true
+  : false;
+export type $OptionsPropShape<T extends Record<string, any>> = {
+  [K in keyof T as $OptionsPropRequired<T[K]> extends true ? K : never]-?: __RuntimePropCtor<T[K]>;
+} & {
+  [K in keyof T as $OptionsPropRequired<T[K]> extends true ? never : K]?: __RuntimePropCtor<T[K]>;
+};
+export type $OptionsInstance<T> = T extends abstract new (...args: any) => infer I ? I : any;
+export type $OptionsBinding<T, K extends string> = K extends keyof $OptionsInstance<T>
+  ? $OptionsInstance<T>[K]
+  : any;
 
 import type * as __vizeListenerTypes from "./virtual-ts-listeners.js" with {
   "resolution-mode": "import",

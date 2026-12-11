@@ -88,4 +88,7 @@ shared_type_refs! {
     EMIT_PROPS => ("__EmitProps", "__EmitProps"),
     TEMPLATE_REF_UNWRAP => ("__U", "$TemplateRefUnwrap"),
     TEMPLATE_REF_UNWRAP_NARROWED => ("__UN", "$TemplateRefUnwrapNarrowed"),
+    OPTIONS_PROP_SHAPE => ("$OptionsPropShape", "$OptionsPropShape"),
+    OPTIONS_INSTANCE => ("$OptionsInstance", "$OptionsInstance"),
+    OPTIONS_BINDING => ("$OptionsBinding", "$OptionsBinding"),
 }

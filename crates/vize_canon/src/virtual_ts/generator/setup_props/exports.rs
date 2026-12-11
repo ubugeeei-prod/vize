@@ -1,5 +1,6 @@
 use super::{OptionsApiPropsSource, SetupPropsPlan, append_default_props};
 use crate::virtual_ts::generated_names as names;
+use crate::virtual_ts::helpers::shared_types::OPTIONS_PROP_SHAPE;
 use vize_carton::{append, cstr};
 
 impl SetupPropsPlan {
@@ -44,10 +45,8 @@ impl SetupPropsPlan {
                 names::export_type("Props")
             };
             let setup = names::setup_return("");
-            append!(
-                *ts,
-                "{head} = $OptionsPropShape<{setup}[\"__vize_options_props\"]>"
-            );
+            let shape = names::shared(OPTIONS_PROP_SHAPE);
+            append!(*ts, "{head} = {shape}<{setup}[\"__vize_options_props\"]>");
             append_default_props(ts, source);
             ts.push_str(";\n");
             if !self.module_scope_declares_props {

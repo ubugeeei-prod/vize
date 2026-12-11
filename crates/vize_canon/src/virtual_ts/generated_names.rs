@@ -41,6 +41,8 @@ struct Projection {
     forwarded: Vec<(String, &'static str, &'static [&'static str])>,
     /// How the SFC's own module binds `Emits`.
     emits: ModuleEmits,
+    /// Shared helpers are declared once per program by the helper module.
+    shared_helpers: bool,
 }
 
 impl Projection {
@@ -110,6 +112,7 @@ fn bind_names<'a>(
         shadowed: Vec::new(),
         forwarded: Vec::new(),
         emits: ModuleEmits::Unbound,
+        shared_helpers: false,
     };
     Binding(Some(CURRENT.with_borrow_mut(|current| {
         std::mem::replace(current, projection)
@@ -125,6 +128,26 @@ fn fresh(projection: &Projection, base: &str) -> Option<String> {
     (1usize..)
         .map(|suffix| cstr!("{base}_{suffix}"))
         .find(|candidate| !bound(candidate) && !authored(candidate))
+}
+
+/// Reach the helpers the shared helper module declares through it, instead of
+/// declaring them again in this module. A batch or shared Content Mapper
+/// projection has that module in its program; a standalone one does not.
+pub(crate) fn share_helpers(enabled: bool) {
+    CURRENT.with_borrow_mut(|projection| projection.shared_helpers = enabled);
+}
+
+/// Whether this projection reaches shared helpers through the helper module.
+pub(crate) fn shares_helpers() -> bool {
+    CURRENT.with_borrow(|projection| projection.shared_helpers)
+}
+
+/// The spelling of a shared helper in this projection: the helper module's
+/// declaration when it is shared, the module's own otherwise.
+pub(crate) fn shared(
+    reference: crate::virtual_ts::helpers::shared_types::SharedTypeRef,
+) -> &'static str {
+    reference.select(shares_helpers())
 }
 
 /// A module declaration the generator owns: its declaration and every
