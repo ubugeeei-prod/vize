@@ -220,6 +220,22 @@ defineOptions({ name: "AppStyles03" });
 
 /* Responsive */
 @media (max-width: 1024px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .main-tabs {
+    flex: 1 1 23rem;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .main-tab {
+    min-height: 44px;
+  }
+
   .main {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
@@ -236,11 +252,39 @@ defineOptions({ name: "AppStyles03" });
   }
 }
 
+@media (max-width: 900px) and (max-height: 450px) and (orientation: landscape) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  /* A fixed height keeps the stacked panels from growing to their content. */
+  .main {
+    flex: none;
+    height: 32rem;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
     gap: 12px;
     padding: 12px 16px;
+  }
+
+  .main-tabs {
+    display: grid;
+    flex: none;
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .main-tab {
+    min-width: 0;
+    padding-inline: 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .logo {
@@ -315,6 +359,12 @@ defineOptions({ name: "AppStyles03" });
   .footer {
     padding: 10px 16px;
     font-size: 0.6875rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .main-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
