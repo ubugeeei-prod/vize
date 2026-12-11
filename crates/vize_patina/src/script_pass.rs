@@ -140,6 +140,23 @@ impl KindSet {
         Self(words)
     }
 
+    /// The kinds in the set, ascending.
+    fn kinds(self) -> impl Iterator<Item = usize> {
+        self.0
+            .into_iter()
+            .enumerate()
+            .flat_map(|(word_index, word)| {
+                let mut bits = word;
+                std::iter::from_fn(move || {
+                    (bits != 0).then(|| {
+                        let bit = bits.trailing_zeros() as usize;
+                        bits &= bits - 1;
+                        word_index * 64 + bit
+                    })
+                })
+            })
+    }
+
     #[inline]
     fn is_empty(self) -> bool {
         self.0.iter().all(|&word| word == 0)
@@ -214,6 +231,12 @@ macro_rules! pass_rules {
         )+
 
         impl<'a> PassRule<'a> {
+            /// Whether the rule reads leave events, which a replay can only
+            /// give by visiting every node in order.
+            pub(crate) fn reads_tree_order(&self) -> bool {
+                !self.interest().leave.is_empty()
+            }
+
             fn interest(&self) -> Interest {
                 match &self.0 {
                     $(PassRuleState::$variant(_) => <$state as NodeRule<'static>>::INTEREST,)+
@@ -584,13 +607,13 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             }
             match &mut table {
                 Some(table) => {
-                    for (kind, slot) in table.enter.iter_mut().enumerate() {
-                        if interest.enter.has(kind) {
+                    for kind in interest.enter.kinds() {
+                        if let Some(slot) = table.enter.get_mut(kind) {
                             *slot |= bit;
                         }
                     }
-                    for (kind, slot) in table.leave.iter_mut().enumerate() {
-                        if interest.leave.has(kind) {
+                    for kind in interest.leave.kinds() {
+                        if let Some(slot) = table.leave.get_mut(kind) {
                             *slot |= bit;
                         }
                     }
@@ -765,7 +788,7 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             return;
         };
         let base = (root.ts_type_depth, root.type_syntax_depth);
-        if self.ancestors.is_none() && self.leave_any.is_empty() {
+        if self.leave_any.is_empty() {
             self.replay_kinds(nodes, start, end, base, index);
         } else {
             self.replay_all(nodes, start, end, base);
@@ -814,9 +837,9 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
         }
     }
 
-    /// Enter events of the kinds the rules read, for rules reading neither
-    /// leaves nor ancestors: merged in pre-order from the index's per-kind
-    /// lists, or a scan of the range when the rules read many kinds.
+    /// Enter events of the kinds the rules read, for rules not reading leaves:
+    /// merged in pre-order from the index's per-kind lists, or a scan of the
+    /// range when the rules read many kinds. Ancestors come from parent links.
     fn replay_kinds(
         &mut self,
         nodes: &[IndexedNode<'n>],
@@ -842,8 +865,14 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
         }
         let mut skip_until = [0u32; MAX_RULES];
         if count > MERGED {
-            for position in start..end {
-                self.replay_enter(nodes, position, base, &mut skip_until);
+            let kinds = index
+                .kinds()
+                .get(start as usize..end as usize)
+                .unwrap_or_default();
+            for (position, &kind) in (start..end).zip(kinds) {
+                if self.enter_any.has(usize::from(kind)) {
+                    self.replay_enter(nodes, position, start, base, &mut skip_until);
+                }
             }
             return;
         }
@@ -863,17 +892,19 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             if let Some(list) = lists.get_mut(which) {
                 *list = list.get(1..).unwrap_or_default();
             }
-            self.replay_enter(nodes, position, base, &mut skip_until);
+            self.replay_enter(nodes, position, start, base, &mut skip_until);
         }
     }
 
     /// Dispatch the enter event of `nodes[position]` to rules not skipping
-    /// past it.
+    /// past it, with its ancestors below the replay root `start` when a rule
+    /// reads them.
     #[inline]
     fn replay_enter(
         &mut self,
         nodes: &[IndexedNode<'n>],
         position: u32,
+        start: u32,
         base: (u16, u16),
         skip_until: &mut [u32; MAX_RULES],
     ) {
@@ -886,6 +917,22 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
         }
         self.place(node, base);
         let mut rules = self.listening(self.table(ty, true));
+        if rules == 0 {
+            return;
+        }
+        if let Some(ancestors) = &mut self.ancestors {
+            ancestors.clear();
+            let mut parent = node.parent;
+            while parent != u32::MAX
+                && parent >= start
+                && let Some(enclosing) = nodes.get(parent as usize)
+            {
+                ancestors.push(enclosing.kind);
+                parent = enclosing.parent;
+            }
+            ancestors.reverse();
+        }
+        let empty: &[AstKind<'n>] = &[];
         while rules != 0 {
             let rule_index = rules.trailing_zeros() as usize;
             rules &= rules - 1;
@@ -895,10 +942,11 @@ impl<'p, 'a, 'n> Walker<'p, 'a, 'n> {
             {
                 continue;
             }
+            let ancestors = self.ancestors.as_deref().unwrap_or(empty);
             if let (Some(rule), Some(result)) = (
                 self.rules.get_mut(rule_index),
                 self.results.get_mut(rule_index),
-            ) && rule.enter(node.kind, &[], result) == Walk::Skip
+            ) && rule.enter(node.kind, ancestors, result) == Walk::Skip
                 && let Some(until) = skip_until.get_mut(rule_index)
             {
                 *until = node.end;

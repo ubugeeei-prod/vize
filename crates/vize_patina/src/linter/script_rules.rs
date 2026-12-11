@@ -193,7 +193,10 @@ fn entry_may_match(
 /// share a traversal ([`ScriptPass`]) have run over their program.
 pub(super) struct RuleRuns<'a> {
     runs: Vec<RuleRun>,
-    passes: Vec<(&'a Program<'a>, ScriptPass<'a>)>,
+    /// One pass per program for rules reading only enter events, which replay
+    /// just their kinds from the block's index, and one for rules reading
+    /// tree order, which replay every node.
+    passes: Vec<(&'a Program<'a>, bool, ScriptPass<'a>)>,
     /// The SFC's script parses, which hold each block's shared node index.
     scripts: Option<&'a dyn crate::linter::sfc_scripts::ScriptParses>,
 }
@@ -224,18 +227,20 @@ impl<'a> RuleRuns<'a> {
         rule: PassRule<'a>,
     ) {
         self.scripts = self.scripts.or(scripts);
+        let tree_order = rule.reads_tree_order();
         let index = match self
             .passes
             .iter()
-            .position(|(pass_program, _)| std::ptr::eq(*pass_program, program))
-        {
+            .position(|(pass_program, pass_order, _)| {
+                std::ptr::eq(*pass_program, program) && *pass_order == tree_order
+            }) {
             Some(index) => index,
             None => {
-                self.passes.push((program, ScriptPass::new()));
+                self.passes.push((program, tree_order, ScriptPass::new()));
                 self.passes.len() - 1
             }
         };
-        if let Some((_, pass)) = self.passes.get_mut(index) {
+        if let Some((_, _, pass)) = self.passes.get_mut(index) {
             pass.add(rule);
             self.runs.push(RuleRun::Pass(index));
         }
@@ -247,7 +252,7 @@ impl<'a> RuleRuns<'a> {
         let mut passes: Vec<_> = self
             .passes
             .into_iter()
-            .map(|(program, pass)| {
+            .map(|(program, _, pass)| {
                 let index = scripts.and_then(|scripts| scripts.index_of(program));
                 profile!(
                     "patina.script_rule.pass",

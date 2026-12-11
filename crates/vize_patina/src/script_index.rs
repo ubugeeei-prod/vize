@@ -34,6 +34,8 @@ pub(crate) struct IndexedNode<'a> {
     pub(crate) kind: AstKind<'a>,
     /// One past the last node of this node's subtree.
     pub(crate) end: u32,
+    /// The enclosing node's position, `u32::MAX` for the program.
+    pub(crate) parent: u32,
     /// `TSType` subtrees and any type syntax enclosing the node.
     pub(crate) ts_type_depth: u16,
     pub(crate) type_syntax_depth: u16,
@@ -43,6 +45,8 @@ pub(crate) struct IndexedNode<'a> {
 pub(crate) struct ProgramIndex<'a> {
     program: Address,
     nodes: Vec<IndexedNode<'a>>,
+    /// Each node's kind, one byte per node, for scans over many kinds.
+    kinds: Vec<u8>,
     /// Node positions grouped by kind, ascending within each kind.
     positions: Vec<u32>,
     /// `positions[starts[k]..starts[k + 1]]` are the positions of kind `k`.
@@ -76,6 +80,7 @@ impl<'a> ProgramIndex<'a> {
                 *count += previous;
             }
         }
+        let kinds = nodes.iter().map(|node| node.kind.ty() as u8).collect();
         let starts = counts;
         let mut next = counts;
         let mut positions = vec![0u32; nodes.len()];
@@ -90,6 +95,7 @@ impl<'a> ProgramIndex<'a> {
         Self {
             program: program.unstable_address(),
             nodes,
+            kinds,
             positions,
             starts,
             by_address: OnceCell::new(),
@@ -98,6 +104,10 @@ impl<'a> ProgramIndex<'a> {
 
     pub(crate) fn nodes(&self) -> &[IndexedNode<'a>] {
         &self.nodes
+    }
+
+    pub(crate) fn kinds(&self) -> &[u8] {
+        &self.kinds
     }
 
     /// Positions of nodes of kind `kind` within `[start, end)`, ascending.
@@ -160,10 +170,12 @@ impl Builder<'_> {
 impl<'a> Visit<'a> for Builder<'a> {
     #[inline]
     fn enter_node(&mut self, kind: AstKind<'a>) {
+        let parent = self.open.last().copied().unwrap_or(u32::MAX);
         self.open.push(self.nodes.len() as u32);
         self.nodes.push(IndexedNode {
             kind,
             end: 0,
+            parent,
             ts_type_depth: self.ts_type_depth,
             type_syntax_depth: self.type_syntax_depth,
         });
