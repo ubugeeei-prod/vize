@@ -64,6 +64,10 @@ runs:
       with: { comparison-base: "${{ github.sha }}" }
     - name: Install CSS formatter reference browser
       uses: ./.github/actions/install-formatter-css-browser
+    - name: Clear prior instance-global source-host observations
+      if: ${{ always() }}
+      shell: bash
+      run: rm -rf -- target/differential/instance-globals-source-host
     - name: Select the exhaustive full tooling inventory
       shell: bash
       run: node tools/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json"

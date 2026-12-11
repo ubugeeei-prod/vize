@@ -90,6 +90,12 @@ runs {
       uses = "./.github/actions/install-formatter-css-browser"
     }
     new Dynamic {
+      name = "Clear prior instance-global source-host observations"
+      `if` = "${{ always() }}"
+      shell = "bash"
+      run = "rm -rf -- target/differential/instance-globals-source-host"
+    }
+    new Dynamic {
       name = "Select the exhaustive full tooling inventory"
       shell = "bash"
       run = #"node tools/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json""#

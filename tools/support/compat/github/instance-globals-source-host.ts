@@ -119,8 +119,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       toolingTestFiles(),
       process.env.VIZE_TOOLING_TEST_SHARD,
     );
-    // Sticky worker disks must not upload a previous run's source-host receipt.
-    fs.rmSync(evidence, { recursive: true, force: true });
     fs.appendFileSync(process.env.GITHUB_OUTPUT!, `required=${required}\n`);
   } else {
     assert.equal(process.argv[2], "build");
