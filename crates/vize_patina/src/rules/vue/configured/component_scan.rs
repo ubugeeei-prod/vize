@@ -1,10 +1,8 @@
 //! Shared walks over component option objects.
 
-use oxc_ast::ast::{
-    CallExpression, ExportDefaultDeclaration, ExportDefaultDeclarationKind, Expression,
-    ObjectExpression, PropertyKey,
-};
-use oxc_ast_visit::{Visit, walk};
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
+use oxc_ast::ast::{ExportDefaultDeclarationKind, Expression, ObjectExpression, PropertyKey};
+use oxc_ast::{AstKind, AstType};
 use oxc_span::{GetSpan, Span};
 use vize_l0::String;
 
@@ -46,30 +44,42 @@ fn each_component_object(
     program: &oxc_ast::ast::Program<'_>,
     mut visit: impl FnMut(&ObjectExpression<'_>),
 ) {
-    struct Walk<F>(F);
-    impl<'a, F: FnMut(&ObjectExpression<'_>)> Visit<'a> for Walk<F> {
-        skip_type_syntax!('a);
+    ScriptPass::visit(ComponentObjects(&mut visit), Root::Program(program));
+}
 
-        fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
-            if matches!(
-                callee_name(&call.callee),
-                Some("defineComponent" | "defineNuxtComponent" | "defineOptions")
-            ) && let Some(oxc_ast::ast::Argument::ObjectExpression(object)) =
-                call.arguments.first()
-            {
-                (self.0)(object);
-            }
-            walk::walk_call_expression(self, call);
-        }
+/// Component option objects: `defineComponent`/`defineNuxtComponent`/
+/// `defineOptions` arguments and `export default` objects.
+pub(crate) struct ComponentObjects<'f>(&'f mut dyn FnMut(&ObjectExpression<'_>));
 
-        fn visit_export_default_declaration(&mut self, declaration: &ExportDefaultDeclaration<'a>) {
-            if let Some(object) = object_of_export(&declaration.declaration) {
-                (self.0)(object);
+impl<'n> NodeRule<'n> for ComponentObjects<'_> {
+    const ENTER: &'static [AstType] = &[AstType::CallExpression, AstType::ExportDefaultDeclaration];
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'n>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::CallExpression(call) => {
+                if matches!(
+                    callee_name(&call.callee),
+                    Some("defineComponent" | "defineNuxtComponent" | "defineOptions")
+                ) && let Some(oxc_ast::ast::Argument::ObjectExpression(object)) =
+                    call.arguments.first()
+                {
+                    (self.0)(object);
+                }
             }
-            walk::walk_export_default_declaration(self, declaration);
+            AstKind::ExportDefaultDeclaration(declaration) => {
+                if let Some(object) = object_of_export(&declaration.declaration) {
+                    (self.0)(object);
+                }
+            }
+            _ => {}
         }
+        Walk::Children
     }
-    Walk(&mut visit).visit_program(program);
 }
 
 pub(super) fn callee_name<'a>(callee: &'a Expression<'a>) -> Option<&'a str> {

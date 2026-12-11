@@ -74,7 +74,7 @@ mod valid_v_text;
 
 // Strongly recommended rules
 mod component_definition_name_casing;
-mod component_definitions;
+pub(crate) mod component_definitions;
 mod component_file_name_casing;
 mod html_end_tags;
 mod html_quotes;

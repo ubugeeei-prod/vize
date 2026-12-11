@@ -9,7 +9,7 @@ pub(crate) mod await_call;
 mod blocks;
 mod component_names;
 mod component_options;
-mod component_scan;
+pub(crate) mod component_scan;
 mod max_props;
 mod max_template_depth;
 pub(crate) mod props_scan;

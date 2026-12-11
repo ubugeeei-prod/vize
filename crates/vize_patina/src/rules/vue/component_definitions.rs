@@ -10,14 +10,12 @@
 
 pub(super) mod casing;
 
+use crate::script_pass::{NodeRule, Root, ScriptPass, TypeSyntax, Walk};
 use oxc_ast::ast::{
     Argument, CallExpression, ExportDefaultDeclaration, Expression, MemberExpression,
     NewExpression, ObjectExpression, ObjectPropertyKind, PropertyKey,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_export_default_declaration, walk_new_expression},
-};
+use oxc_ast::{AstKind, AstType};
 use oxc_parser::ParserReturn;
 use oxc_span::Span;
 use vize_atelier_sfc::SfcScriptBlock;
@@ -35,7 +33,7 @@ pub(super) fn scan_block(
     block: &SfcScriptBlock<'_>,
     parsed: &ParserReturn<'_>,
     setup: bool,
-    sink: &mut impl DefinitionSink,
+    sink: &mut dyn DefinitionSink,
 ) {
     if block.src.is_some() || block.content.is_empty() {
         return;
@@ -43,21 +41,23 @@ pub(super) fn scan_block(
     if parsed.panicked || !parsed.diagnostics.is_empty() {
         return;
     }
-    let mut scanner = Scanner {
-        setup,
-        offset: block.loc.start as u32,
-        sink,
-    };
-    scanner.visit_program(&parsed.program);
+    ScriptPass::visit(
+        Scanner {
+            setup,
+            offset: block.loc.start as u32,
+            sink,
+        },
+        Root::Program(&parsed.program),
+    );
 }
 
-struct Scanner<'scan, S> {
+pub(crate) struct Scanner<'scan> {
     setup: bool,
     offset: u32,
-    sink: &'scan mut S,
+    sink: &'scan mut dyn DefinitionSink,
 }
 
-impl<S: DefinitionSink> Scanner<'_, S> {
+impl Scanner<'_> {
     fn count_object(&mut self, object: &ObjectExpression<'_>) {
         self.sink.definition();
         self.verify_name_property(object);
@@ -148,10 +148,8 @@ impl<S: DefinitionSink> Scanner<'_, S> {
     }
 }
 
-impl<'a, S: DefinitionSink> Visit<'a> for Scanner<'_, S> {
-    skip_type_syntax!('a);
-
-    fn visit_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
+impl<'a> Scanner<'_> {
+    fn on_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
         if !self.setup
             && let Some(Expression::ObjectExpression(object)) = it
                 .declaration
@@ -160,26 +158,46 @@ impl<'a, S: DefinitionSink> Visit<'a> for Scanner<'_, S> {
         {
             self.count_object(object);
         }
-        walk_export_default_declaration(self, it);
     }
 
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
+    fn on_call_expression(&mut self, it: &CallExpression<'a>) {
         match it.callee.get_inner_expression() {
             Expression::Identifier(identifier) => {
                 self.note_identifier_call(identifier.name.as_str(), it);
             }
             _ => self.note_member_call(it),
         }
-        walk_call_expression(self, it);
     }
 
-    fn visit_new_expression(&mut self, it: &NewExpression<'a>) {
+    fn on_new_expression(&mut self, it: &NewExpression<'a>) {
         if identifier_name(&it.callee) == Some("Vue")
             && let Some(object) = it.arguments.first().and_then(object_argument)
         {
             self.count_object(object);
         }
-        walk_new_expression(self, it);
+    }
+}
+
+impl<'a> NodeRule<'a> for Scanner<'_> {
+    const ENTER: &'static [AstType] = &[
+        AstType::ExportDefaultDeclaration,
+        AstType::CallExpression,
+        AstType::NewExpression,
+    ];
+    const TYPES: TypeSyntax = TypeSyntax::RuntimeOnly;
+
+    fn enter(
+        &mut self,
+        kind: AstKind<'a>,
+        _result: &mut crate::rules::script::ScriptLintResult,
+    ) -> Walk {
+        match kind {
+            AstKind::ExportDefaultDeclaration(it) => self.on_export_default_declaration(it),
+            AstKind::CallExpression(it) => self.on_call_expression(it),
+            AstKind::NewExpression(it) => self.on_new_expression(it),
+            _ => {}
+        }
+        Walk::Children
     }
 }
 
