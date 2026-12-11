@@ -88,6 +88,7 @@ for (const [name, version] of [
   ["vue", "3.5.43"],
   ["vite", "8.3.1"],
   ["@vizejs/nuxt", "0.429.0"],
+  ["@vizejs/vite-plugin", "0.429.0"],
   ["@vizejs/native", "0.429.0"],
 ]) {
   versions[name] = JSON.parse(
@@ -162,7 +163,10 @@ try {
     fs.mkdirSync(directory);
     for (const [name, source] of [
       ["nuxt", arm === "prior" ? path.join(priorPackage, "dist") : candidateNuxt],
-      ["vite-plugin", candidateVite],
+      [
+        "vite-plugin",
+        arm === "prior" ? path.join(dependencies, "@vizejs/vite-plugin/dist") : candidateVite,
+      ],
     ]) {
       const target = path.join(nodeModules, "@vizejs", name, "dist");
       fs.rmSync(target, { recursive: true });
@@ -224,6 +228,10 @@ try {
       nuxtTree: git("rev-parse", `${prior}:npm/framework/nuxt`),
       archiveSha256: sha256(fs.readFileSync(priorArchive)),
       dist: packageHashes(path.join(priorPackage, "dist")),
+      vite: {
+        version: versions["@vizejs/vite-plugin"],
+        dist: packageHashes(path.join(dependencies, "@vizejs/vite-plugin/dist")),
+      },
     },
     candidatePackages: packages,
     scopes,

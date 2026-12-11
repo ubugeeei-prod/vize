@@ -113,10 +113,30 @@ void test("the original driver, prefetch algorithm and complete failed prior log
   const callAnchor = 'execFileSync("tar", ["-xf", priorArchive, "-C", priorRoot]);\n';
   assert.equal(prior.toString().split(importAnchor).length, 2);
   assert.equal(prior.toString().split(callAnchor).length, 2);
-  const expected = prior
+  let expected = prior
     .toString()
     .replace(importAnchor, importAnchor + imported)
     .replace(callAnchor, callAnchor + call);
+  // The original historical Nuxt algorithm now pairs with the already locked
+  // public Vite plugin. Current Vite can independently repair its old manifest.
+  const historicalVite = [
+    [
+      '  ["@vizejs/nuxt", "0.429.0"],\n',
+      '  ["@vizejs/nuxt", "0.429.0"],\n  ["@vizejs/vite-plugin", "0.429.0"],\n',
+    ],
+    [
+      '      ["vite-plugin", candidateVite],\n',
+      '      [\n        "vite-plugin",\n        arm === "prior" ? path.join(dependencies, "@vizejs/vite-plugin/dist") : candidateVite,\n      ],\n',
+    ],
+    [
+      '      dist: packageHashes(path.join(priorPackage, "dist")),\n',
+      '      dist: packageHashes(path.join(priorPackage, "dist")),\n      vite: {\n        version: versions["@vizejs/vite-plugin"],\n        dist: packageHashes(path.join(dependencies, "@vizejs/vite-plugin/dist")),\n      },\n',
+    ],
+  ];
+  for (const [before, after] of historicalVite) {
+    assert.equal(expected.split(before).length, 2);
+    expected = expected.replace(before, after);
+  }
   assert.deepEqual(
     fs.readFileSync(path.join(root, "tools/support/compat/nuxt/prefetch-manifest-build.mjs")),
     Buffer.from(expected),
