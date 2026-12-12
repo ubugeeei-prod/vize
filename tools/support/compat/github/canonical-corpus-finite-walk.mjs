@@ -159,11 +159,13 @@ export function qualifyFiniteSources(original, files, nodes, children, boundary)
 export function qualifyProbeVectors(artifact, identity, expected, parseNativeVector) {
   const vector = readFileSync(join(artifact, "native-vector.nul"));
   const paths = parseNativeVector(vector);
-  const originalVector = readFileSync(join(artifact, "original-kernel-vector.nul"));
-  const originalPaths = parseNativeVector(originalVector);
-  assert.equal(digest(originalVector), identity.nativeWalk.originalVectorSha256);
-  assert.equal(originalPaths.length, 47056);
-  assert.equal(originalPaths.filter((path) => path.startsWith("jellyfin-vue/")).length, 5576);
+  const original = validateOriginalArchive(artifact, identity.nativeWalk, parseNativeVector);
+  // The original traversal's alias count depends on the witnessed host limit.
+  // Keep the entire archived observation rather than pinning another host's count.
+  const originalKernelJellyfinFiles = original.filter(([path]) =>
+    path.startsWith("jellyfin-vue/"),
+  ).length;
+  assert(originalKernelJellyfinFiles > 0, "Missing original Jellyfin kernel paths");
   assert.equal(identity.filesSha256, digest(JSON.stringify(expected)));
   assert.equal(paths.length, identity.files);
   assert.deepEqual(
@@ -171,5 +173,9 @@ export function qualifyProbeVectors(artifact, identity, expected, parseNativeVec
     expected.map(([path]) => path),
   );
   assert.equal(digest(vector), identity.nativeWalk.vectorSha256);
-  return { vector, paths };
+  return {
+    vector,
+    paths,
+    census: { originalKernelFiles: original.length, originalKernelJellyfinFiles },
+  };
 }

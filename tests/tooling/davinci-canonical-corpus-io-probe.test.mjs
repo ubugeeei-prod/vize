@@ -14,6 +14,7 @@ import {
   probeVariant,
 } from "../../tools/support/compat/github/canonical-corpus-io-probe.mjs";
 import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
+import { qualifyProbeVectors } from "../../tools/support/compat/github/canonical-corpus-finite-walk.mjs";
 import { parseNativeVector } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
 import { observerProcesses } from "../../tools/support/compat/github/canonical-corpus-shard-plan.ts";
 
@@ -47,18 +48,73 @@ void test("serialized IO evidence retains source custody without becoming a snap
     tree: "b".repeat(40),
     runId: 123,
     attempt: 2,
+    files: 3,
   });
   const summaries = [
     { name: "full-short", success: true },
     { name: "full-manifest", success: false },
   ];
-  const receipt = JSON.parse(JSON.stringify(diagnosticReceipt(identity, summaries)));
+  const census = { originalKernelFiles: 4, originalKernelJellyfinFiles: 3 };
+  const receipt = JSON.parse(JSON.stringify(diagnosticReceipt(identity, summaries, census)));
   assert.equal(receipt.schema, "vize.canonical-corpus-io-diagnostic");
   for (const key of ["repository", "sha", "tree", "runId", "attempt"])
     assert.equal(receipt[key], identity[key]);
   assert.deepEqual(receipt.summaries, summaries);
+  assert.equal(receipt.files, 3);
+  assert.equal(receipt.originalKernelFiles, 4);
+  assert.equal(receipt.originalKernelJellyfinFiles, 3);
   assert.equal(receipt.success, false, "A failing original case cannot be reported as successful");
   assert.equal(identity.schema, "vize.canonical-corpus-identity");
+});
+
+void test("probe qualification observes the archived census without pinning host loop depth", () => {
+  const bytes = Buffer.from("<template>source</template>\n");
+  const pathsAtDepth = (depth) => [
+    "Other.vue",
+    ...Array.from(
+      { length: depth },
+      (_, index) => `jellyfin-vue/${"packaging/deb/root/".repeat(depth - index - 1)}Source.vue`,
+    ),
+  ];
+  const asVector = (paths) => Buffer.from(`${paths.join("\0")}\0`);
+  const finitePaths = pathsAtDepth(2);
+  const vector = asVector(finitePaths);
+  const finite = finitePaths.map((path) => expected(path, bytes));
+  for (const depth of [3, 5]) {
+    const artifact = mkdtempSync(join(temporary, "probe-census-"));
+    const originalPaths = pathsAtDepth(depth);
+    const originalVector = asVector(originalPaths);
+    const originalFiles = originalPaths.map((path) => expected(path, bytes));
+    writeFileSync(join(artifact, "native-vector.nul"), vector);
+    writeFileSync(join(artifact, "original-kernel-vector.nul"), originalVector);
+    writeFileSync(join(artifact, "original-kernel-files.json"), JSON.stringify(originalFiles));
+    const identity = {
+      files: finite.length,
+      filesSha256: hash(JSON.stringify(finite)),
+      nativeWalk: {
+        vectorSha256: hash(vector),
+        originalVectorSha256: hash(originalVector),
+        originalFilesSha256: hash(JSON.stringify(originalFiles)),
+      },
+    };
+    const qualify = () => qualifyProbeVectors(artifact, identity, finite, parseNativeVector);
+    assert.deepEqual(qualify(), {
+      vector,
+      paths: finitePaths,
+      census: { originalKernelFiles: depth + 1, originalKernelJellyfinFiles: depth },
+    });
+
+    // A shorter host observation is allowed, but a shorter copy of this
+    // run's recorded vector is not.
+    writeFileSync(join(artifact, "original-kernel-vector.nul"), asVector(originalPaths.slice(1)));
+    assert.throws(qualify, /Original kernel vector changed/);
+    writeFileSync(join(artifact, "original-kernel-vector.nul"), originalVector);
+    writeFileSync(
+      join(artifact, "original-kernel-files.json"),
+      JSON.stringify(originalFiles.slice(1)),
+    );
+    assert.throws(qualify, /Original kernel bytes changed/);
+  }
 });
 
 void test("literal manifest spelling survives every source operation and prefix observation", () => {
