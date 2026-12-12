@@ -1,0 +1,24 @@
+{
+  "schema": "vize.v1-vdom-five-case-fixtures.v1",
+  "sourceKind": "sfc-tsx",
+  "files": {
+    "boundary.vue.txt": "8e38f08c407af44c1fe2af7e288c6c2981c346ac35b69e6b7ce2c5ffc5adb2a1",
+    "positive.vue.txt": "6c8cb9f288c5cf2bcaa0f8085c51b8805c62484d732b24d38b48e8042a06f5bb",
+    "runtime/package-lock.json": "7c0899f08904e7c8059af12392111310edcc11fdd6729b484b24a17f7117b3b2",
+    "runtime/package.json": "b9590429c26f548bd2e00f532ab83340e81b9894ed97fe1cf694536a3167d3ef"
+  },
+  "oracle": {
+    "path": "oracle.json",
+    "sha256": "99efab5b959dea4e585285cdfec62fd2bd4606a9df7a57b095d2c1f9d2f49dd4"
+  },
+  "baseline": {
+    "version": "0.886.0",
+    "source": "f1a06b5ec3a38512720e191b8c193d0c3e89ff68",
+    "tag": "367748b5b83f0c936645a97b45dc43b57f4cb2f2",
+    "nativeSha256": "919f74be33644d54a4a719c64ebb584923ea3d4c6ec67014679178d50ebc61ad",
+    "platform": "aarch64-apple-darwin",
+    "node": "26.13.0",
+    "independentObservations": 2
+  },
+  "scope": "Closed VDOM/SFC-TSX oracle observed twice on the identified public 0.886.0 image. Raw SFC and JSX DTOs, actual Vite lowerSfcJsx consumer output and maps, independent Vue/Babel output, diagnostics, edits, topology and ordering are retained. Untouched final modules execute directly; reference .mts uses native Node type stripping. No candidate qualification or other source or host credit; no CI update mode."
+}

@@ -6,7 +6,7 @@ import type { V1Case } from "./support-matrix.ts";
 
 export const VDOM_COMBINATION = "compiler-vdom-vue3/sfc-js";
 export const VDOM_FIXTURE = "tests/fixtures/qualification/v1-vdom-five-case";
-export const VDOM_SOURCE_KINDS = ["sfc-js", "sfc-ts"] as const;
+export const VDOM_SOURCE_KINDS = ["sfc-js", "sfc-ts", "sfc-jsx", "sfc-tsx"] as const;
 export type VdomSourceKind = (typeof VDOM_SOURCE_KINDS)[number];
 
 export function compilerFiveCaseConfiguration(sourceKind: string = "sfc-js") {
@@ -15,9 +15,11 @@ export function compilerFiveCaseConfiguration(sourceKind: string = "sfc-js") {
   return {
     sourceKind: kind,
     combination: `compiler-vdom-vue3/${kind}`,
-    fixture: kind === "sfc-js" ? VDOM_FIXTURE : `${VDOM_FIXTURE}-ts`,
+    fixture: kind === "sfc-js" ? VDOM_FIXTURE : `${VDOM_FIXTURE}-${kind.slice(4)}`,
     receiptPrefix: `compiler-vdom-${kind}`,
-    referenceExtension: kind === "sfc-ts" ? "mts" : "mjs",
+    referenceExtension: kind === "sfc-ts" || kind === "sfc-tsx" ? "mts" : "mjs",
+    jsx: kind === "sfc-jsx" || kind === "sfc-tsx",
+    baselineVersion: kind === "sfc-jsx" || kind === "sfc-tsx" ? "0.886.0" : "0.885.0",
   };
 }
 export const VDOM_TOPOLOGIES = ["unicode-space", "crlf", "symlink"] as const;

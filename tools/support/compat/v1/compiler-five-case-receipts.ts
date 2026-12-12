@@ -48,6 +48,18 @@ function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
         details: row.native!.errorDetails ?? null,
         warnings: row.native!.warnings,
         reference: row.reference.errors,
+        ...(row.jsx
+          ? {
+              jsxCalls: row.jsx.nativeCalls.map(({ result, failure }) => ({
+                errors: result?.errors,
+                warnings: result?.warnings,
+                failure,
+              })),
+              nativeFailure: row.jsx.nativeFailure,
+              nativeMessages: row.jsx.nativeMessages,
+              referenceFailure: row.jsx.referenceFailure,
+            }
+          : {}),
       })),
     ),
     authoredRangesSha256: digestV1FiveCaseValue(
@@ -55,6 +67,16 @@ function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
         map: row.native!.map,
         probe: row.authoredProbe,
         diagnostics: row.native!.errorDetails ?? null,
+        ...(row.jsx
+          ? {
+              jsx: {
+                nativeMaps: row.jsx.nativeCalls.map(({ result }) => result?.map),
+                nativeMap: row.jsx.nativeModule?.map,
+                referenceMap: row.jsx.referenceModule?.map,
+                probe: row.jsx.nativeProbe,
+              },
+            }
+          : {}),
       })),
     ),
     editsSha256: digestV1FiveCaseValue({
@@ -71,6 +93,7 @@ function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
         referenceCode: row.reference.code,
         nativeRuntime: row.nativeRuntime,
         referenceRuntime: row.referenceRuntime,
+        ...(row.jsx ? { jsx: row.jsx } : {}),
       })),
     ),
     orderingSha256: digestV1FiveCaseValue(rows.map((row) => row.id)),

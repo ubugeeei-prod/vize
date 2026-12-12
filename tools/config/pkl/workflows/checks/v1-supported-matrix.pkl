@@ -94,6 +94,14 @@ jobs {
             `source-kind` = "sfc-ts"
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-ts"
           }
+          new Dynamic {
+            `source-kind` = "sfc-jsx"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case-jsx"
+          }
+          new Dynamic {
+            `source-kind` = "sfc-tsx"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case-tsx"
+          }
         }
       }
     }
