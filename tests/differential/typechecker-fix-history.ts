@@ -77,7 +77,7 @@ export function selectFixHistoryAuthorities(
     record.sourceProducerSha256,
     `immutable artifact SHA256 mismatch: ${producer}`,
   );
-  // #14472 already owns the complete h() successor. Keep that qualified
+  // The complete h() successor already has a qualified owner. Keep that
   // authority, and verify it agrees with the existing lazy-return history.
   const hPropsPack = "component-render-h-props-9855";
   const hProps = fixtures.find((row) => row.pack === hPropsPack);
