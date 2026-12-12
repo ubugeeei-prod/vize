@@ -76,7 +76,10 @@ fn an_actual_read_error_is_returned_unchanged_without_retry() {
     impl Read for Broken {
         fn read(&mut self, _buffer: &mut [u8]) -> io::Result<usize> {
             self.0 += 1;
-            Err(io::Error::new(io::ErrorKind::BrokenPipe, "original peer failure"))
+            Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                "original peer failure",
+            ))
         }
     }
     let mut reader = RetryInterrupted(Broken(0));

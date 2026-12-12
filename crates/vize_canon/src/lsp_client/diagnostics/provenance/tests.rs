@@ -159,7 +159,8 @@ impl Peer {
         let worker = thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
             stream.set_read_timeout(Some(PEER_TIMEOUT)).unwrap();
-            let mut reader = BufReader::new(transport::RetryInterrupted(stream.try_clone().unwrap()));
+            let mut reader =
+                BufReader::new(transport::RetryInterrupted(stream.try_clone().unwrap()));
             let mut writer = BufWriter::new(stream);
             serve_peer(
                 &mut reader,
