@@ -132,6 +132,26 @@ fn test_ignores_property_access() {
 }
 
 #[test]
+fn property_prefilter_preserves_spread_computed_and_escaped_global_reads() {
+    for source in [
+        r#"<div :data-value="copy(...window)"></div>"#,
+        r#"<div :data-value="copy(...[window])"></div>"#,
+        r#"<div :data-value="state?.[window]"></div>"#,
+        r#"<div :data-value="\u0077indow.innerWidth"></div>"#,
+    ] {
+        let messages = lint_with_ssr(source);
+        assert_eq!(messages.len(), 1, "{source}: {messages:?}");
+        assert!(messages[0].contains("'window'"), "{source}: {messages:?}");
+    }
+    for source in [
+        r#"<div :data-value="state.window"></div>"#,
+        r#"<div :data-value="state?.window"></div>"#,
+    ] {
+        assert!(lint_with_ssr(source).is_empty(), "{source}");
+    }
+}
+
+#[test]
 fn test_detects_actual_global_in_style_value() {
     // { top: window.scrollY } - 'window' is a real global reference
     let result = lint_with_ssr(r#"<div :style="{ top: window.scrollY + 'px' }"></div>"#);

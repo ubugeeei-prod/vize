@@ -231,13 +231,22 @@ impl NoBrowserGlobalsInSsr {
         if text.contains('\\') {
             return true;
         }
+        let mut token_reads = |from: usize, end: usize| {
+            // A named member is not a free read. Keep spread operands:
+            // `object.window` differs from `copy(...window)`.
+            let bytes = text.as_bytes();
+            let property = from > 0
+                && bytes.get(from - 1) == Some(&b'.')
+                && (from < 2 || bytes.get(from - 2) != Some(&b'.'));
+            !property && text.get(from..end).is_some_and(&mut is_global)
+        };
         let mut start = None;
         for (index, &byte) in text.as_bytes().iter().enumerate() {
             let word = byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$';
             match (word, start) {
                 (true, None) => start = Some(index),
                 (false, Some(from)) => {
-                    if text.get(from..index).is_some_and(&mut is_global) {
+                    if token_reads(from, index) {
                         return true;
                     }
                     start = None;
@@ -245,9 +254,7 @@ impl NoBrowserGlobalsInSsr {
                 _ => {}
             }
         }
-        start
-            .and_then(|from| text.get(from..))
-            .is_some_and(is_global)
+        start.is_some_and(|from| token_reads(from, text.len()))
     }
 
     /// A script or template binding shadows a browser global of the same name.
