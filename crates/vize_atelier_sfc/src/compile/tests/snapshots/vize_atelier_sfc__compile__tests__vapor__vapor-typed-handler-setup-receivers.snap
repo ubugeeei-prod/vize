@@ -1,0 +1,36 @@
+---
+source: crates/vize_atelier_sfc/src/compile/tests/vapor.rs
+expression: result.code.as_str()
+---
+import { defineVaporComponent as _defineVaporComponent } from 'vue'
+import { createComponentWithFallback as _createComponentWithFallback, on as _on, template as _template } from 'vue';
+
+const t0 = _template("<button>Go</button>")
+
+function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {
+  const _component_Child = _ctx.Child
+  const n0 = _createComponentWithFallback(_component_Child, { onKeydown: () => ((event) => $setup.emit("key", event.key)) }, null, false)
+  const n1 = t0()
+  _on(n1, "click", (event) => $setup.emit("key", event.type))
+  return [n0, n1]
+}
+const __vaporRender = render
+
+import Child from './Child.vue'
+
+
+export default /*@__PURE__*/_defineVaporComponent({
+  __name: 'anonymous',
+  emits: ["key"],
+  render: __vaporRender,
+  setup(__props, { expose: __expose, emit: __emit }) {
+  __expose();
+
+const emit = __emit
+
+const __returned__ = { Child, emit }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+})

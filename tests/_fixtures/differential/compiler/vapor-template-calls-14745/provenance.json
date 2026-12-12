@@ -1,0 +1,14 @@
+{
+  "issue": "https://github.com/ubugeeei-prod/vize/issues/14745",
+  "author": "Q16solver",
+  "capture": {
+    "native": "0.882.0",
+    "vue": "3.6.0-rc.19",
+    "happyDom": "21.0.4",
+    "node": "v26.13.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "reproducerSha256": "d420044340f515e5cf2490905438f5377490d5c016ffbb169d7b702da6fbf576",
+  "expectedTransition": "Exactly seven dev-module signatures gain the existing raw setup receiver, and their single unqualified probe call changes receiver. Every prod module, four lexical/member/value controls and both existing no-call/statement controls remain byte-identical."
+}

@@ -62,13 +62,28 @@ pub fn rewritten_identifier_spans<'a>(
     authored: &'a str,
     emitted: &str,
 ) -> Option<Vec<RewrittenIdentifier<'a>>> {
+    rewritten_identifier_spans_with_prefix(authored, emitted, None)
+}
+
+/// Recover an expression using the actual collision-safe receiver selected by
+/// its emitter, in addition to the ordinary context rewrite alphabet.
+pub(super) fn rewritten_identifier_spans_with_prefix<'a>(
+    authored: &'a str,
+    emitted: &str,
+    receiver_prefix: Option<&str>,
+) -> Option<Vec<RewrittenIdentifier<'a>>> {
     let (original, output) = (authored.as_bytes(), emitted.as_bytes());
     let inserted = output.len().checked_sub(original.len())?;
     let width = inserted + 1;
     if (original.len() + 1).saturating_mul(width) > MAX_CELLS {
         return None;
     }
-    let tokens = || PREFIXES.iter().chain(SUFFIXES.iter()).map(|t| t.as_bytes());
+    let prefixes = || PREFIXES.iter().copied().chain(receiver_prefix);
+    let tokens = || {
+        prefixes()
+            .chain(SUFFIXES.iter().copied())
+            .map(str::as_bytes)
+    };
     // feasible[i * width + k]: authored[i..] aligns with emitted[i + k..].
     let mut feasible = vec![false; (original.len() + 1) * width];
     let cell = |feasible: &[bool], index: usize| feasible.get(index).copied().unwrap_or(false);
@@ -111,7 +126,7 @@ pub fn rewritten_identifier_spans<'a>(
         let token = tokens().find(|t| {
             k + t.len() <= inserted && at.starts_with(t) && cell(&feasible, i * width + k + t.len())
         })?;
-        let is_prefix = PREFIXES.iter().any(|p| p.as_bytes() == token);
+        let is_prefix = prefixes().any(|p| p.as_bytes() == token);
         let name = identifier_at(authored, i);
         if is_prefix && !name.is_empty() {
             spans.push(RewrittenIdentifier {
@@ -190,6 +205,54 @@ mod tests {
         assert_eq!(spans("_ctx.a", "_ctx.a"), Some(vec![]));
         assert_eq!(spans("_x", "_ctx._x"), Some(vec![(0, 0, "_x")]));
         assert_eq!(spans("c", "_ctx.c"), Some(vec![(0, 0, "c")]));
+    }
+
+    #[test]
+    fn the_selected_receiver_preserves_every_identifier_link() {
+        use super::rewritten_identifier_spans_with_prefix;
+        for (output, prefix, argument) in [
+            ("$setup.probe(_ctx.label)", "$setup.", 13),
+            ("$setup_.probe(_ctx.label)", "$setup_.", 14),
+            ("$setup__.probe(_ctx.label)", "$setup__.", 15),
+        ] {
+            assert_eq!(
+                rewritten_identifier_spans_with_prefix("probe(label)", output, Some(prefix)),
+                Some(vec![
+                    RewrittenIdentifier {
+                        emitted: 0,
+                        authored: 0,
+                        name: "probe",
+                        prefix_len: prefix.len()
+                    },
+                    RewrittenIdentifier {
+                        emitted: argument,
+                        authored: 6,
+                        name: "label",
+                        prefix_len: 5
+                    },
+                ])
+            );
+        }
+        assert_eq!(
+            rewritten_identifier_spans("probe(label)", "$setup_.probe(_ctx.label)"),
+            None
+        );
+        assert_eq!(
+            rewritten_identifier_spans_with_prefix(
+                "$setup_.probe",
+                "$setup_.probe",
+                Some("$setup_.")
+            ),
+            Some(vec![])
+        );
+        assert_eq!(
+            rewritten_identifier_spans_with_prefix(
+                "probe(label)",
+                "$other.probe(_ctx.label)",
+                Some("$setup_.")
+            ),
+            None
+        );
     }
 
     #[test]

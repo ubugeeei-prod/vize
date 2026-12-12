@@ -29,7 +29,7 @@ pub(super) fn resolve_expression(ctx: &GenerateContext<'_>, expr: &str) -> Strin
         return ctx.resolve_simple_reference(trimmed);
     }
 
-    if let Some(resolved) = resolve_with_oxc(ctx, trimmed, false) {
+    if let Some(resolved) = resolve_with_oxc(ctx, trimmed) {
         return resolved;
     }
 
@@ -42,19 +42,28 @@ pub(super) fn resolve_expression(ctx: &GenerateContext<'_>, expr: &str) -> Strin
 /// The lane's one type-erasure boundary: literal, simple-path and retained
 /// (JS-module-proven) expressions never reach here, every other authored
 /// text, or a callback wrapping it, does.
-pub(super) fn resolve_with_oxc(
-    ctx: &GenerateContext<'_>,
-    expr: &str,
-    inline_handler: bool,
-) -> Option<String> {
+pub(super) fn resolve_with_oxc(ctx: &GenerateContext<'_>, expr: &str) -> Option<String> {
     let erased = ctx
         .is_ts
         .then(|| vize_atelier_core::steps::erase_typescript(expr, false));
     let expr = erased.as_deref().unwrap_or(expr);
+    // The authored dialect decides ambiguous text (`a < b > (c)` is a JS
+    // comparison); text that only parses as TypeScript keeps its historical
+    // TS resolution so a JavaScript source still retains its bytes.
+    resolve_in_dialect(ctx, expr, ctx.is_ts).or_else(|| {
+        if ctx.is_ts {
+            None
+        } else {
+            resolve_in_dialect(ctx, expr, true)
+        }
+    })
+}
+
+fn resolve_in_dialect(ctx: &GenerateContext<'_>, expr: &str, typescript: bool) -> Option<String> {
     let allocator = vize_atelier_core::expr_parse_probe::parse_arena();
     let source_type = SourceType::default()
         .with_module(true)
-        .with_typescript(true);
+        .with_typescript(typescript);
 
     let mut wrapped = String::with_capacity(expr.len() + 3);
     wrapped.push('(');
@@ -64,7 +73,7 @@ pub(super) fn resolve_with_oxc(
 
     let parser = Parser::new(&allocator, wrapped.as_str(), source_type);
     if let Ok(parsed) = parser.parse_expression() {
-        let mut collector = ExpressionRewriteCollector::new(ctx, inline_handler);
+        let mut collector = ExpressionRewriteCollector::new(ctx);
         collector.visit_expression(&parsed);
         return Some(apply_rewrites(expr, collector.rewrites, 1));
     }
@@ -73,7 +82,7 @@ pub(super) fn resolve_with_oxc(
     let parser = Parser::new(&allocator, expr, source_type);
     let parsed = parser.parse();
     if parsed.diagnostics.is_empty() {
-        let mut collector = ExpressionRewriteCollector::new(ctx, inline_handler);
+        let mut collector = ExpressionRewriteCollector::new(ctx);
         collector.visit_program(&parsed.program);
         return Some(apply_rewrites(expr, collector.rewrites, 0));
     }
@@ -181,12 +190,12 @@ pub(super) struct ExpressionRewriteCollector<'a, 'ctx> {
 }
 
 impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
-    pub(super) fn new(ctx: &'a GenerateContext<'ctx>, inline_handler: bool) -> Self {
+    pub(super) fn new(ctx: &'a GenerateContext<'ctx>) -> Self {
         Self {
             ctx,
             rewrites: std::vec::Vec::new(),
             local_scopes: std::vec::Vec::new(),
-            setup_call_receiver: inline_handler && ctx.setup_handler_receiver.is_some(),
+            setup_call_receiver: ctx.setup_handler_receiver.is_some(),
         }
     }
 
@@ -233,7 +242,7 @@ impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
 
     /// Only an unqualified call changes its receiver when prefixed. Member
     /// calls, such as `store.save()`, already call with their original receiver.
-    fn setup_call_rewrite(&self, name: &str) -> Option<String> {
+    pub(super) fn setup_call_rewrite(&self, name: &str) -> Option<String> {
         let receiver = self.ctx.setup_handler_receiver.as_deref()?;
         if !self.is_free_reference(name)
             || self.is_local(receiver)
@@ -260,6 +269,21 @@ impl<'a, 'ctx> ExpressionRewriteCollector<'a, 'ctx> {
         Some(cstr!("{receiver}.{name}"))
     }
 
+    pub(super) fn push_setup_callee_rewrite(
+        &mut self,
+        callee: &oxc_ast_types::IdentifierReference<'_>,
+    ) -> bool {
+        let Some(replacement) = self.setup_call_rewrite(callee.name.as_str()) else {
+            return false;
+        };
+        self.rewrites.push(Rewrite {
+            start: callee.span.start as usize,
+            end: callee.span.end as usize,
+            replacement,
+        });
+        true
+    }
+
     fn push_identifier_rewrite(&mut self, ident: &oxc_ast_types::IdentifierReference<'_>) {
         if let Some(replacement) = self.replacement_for_identifier(ident.name.as_str()) {
             self.rewrites.push(Rewrite {
@@ -280,13 +304,8 @@ impl<'a, 'ctx> Visit<'_> for ExpressionRewriteCollector<'a, 'ctx> {
         if self.setup_call_receiver
             && let oxc_ast_types::Expression::Identifier(callee) =
                 call.callee.get_inner_expression()
-            && let Some(replacement) = self.setup_call_rewrite(callee.name.as_str())
+            && self.push_setup_callee_rewrite(callee)
         {
-            self.rewrites.push(Rewrite {
-                start: callee.span.start as usize,
-                end: callee.span.end as usize,
-                replacement,
-            });
             for argument in &call.arguments {
                 self.visit_argument(argument);
             }

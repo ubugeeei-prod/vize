@@ -33,7 +33,7 @@ pub(super) fn generate_set_event(ctx: &mut GenerateContext, set_event: &SetEvent
             || is_event_handler_reference_node(value)
         {
             let mut body = EmitDocument::plain("e => ");
-            body.push_spanned(&ctx.spanned_expression_node(value));
+            body.push_spanned(&ctx.spanned_handler_reference_node(value));
             body.push_str("(e)");
             body
         } else if is_typescript_function_expression_node(value) {

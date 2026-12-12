@@ -29,6 +29,7 @@ use vize_l0::{Allocator, String, config::VueVersion};
 mod compile_history {
     mod css_v_bind;
     pub(crate) mod project;
+    pub(crate) mod snapshot_successors;
     pub(crate) mod vite;
     mod wildcard_exports;
 }
@@ -460,6 +461,7 @@ fn full_current_compile_results() {
     // Every case runs before the error counts are judged, so one run reports
     // all mismatches as an `id -> observed` JSON object.
     let mut mismatched = serde_json::Map::new();
+    let mut failed_snapshots = Vec::new();
     for case in cases {
         assert_eq!(case.history.len(), 40, "full historical commit identity");
         // Snapshot all public fields via Debug; the only rewrite is the
@@ -481,17 +483,14 @@ fn full_current_compile_results() {
         if first.errors() != case.errors {
             mismatched.insert(case.id.as_str().into(), first.errors().into());
         }
-        let snapshot = match case.id.as_str() {
-            "c1d-type-props-with-defaults-required-flags-671" => "with-defaults-capture-14447",
-            "c6-bare-static-then-dynamic-219f599" => "style-bare-before-binding-14742",
-            "c6-bare-dynamic-then-static-219f599" => "style-binding-before-bare-14742",
-            id => id,
-        };
-        insta::assert_snapshot!(snapshot, first_bytes);
+        let snapshot = compile_history::snapshot_successors::snapshot(case.id.as_str());
+        // Retain every actual mismatch in one run; no snapshot panic can confer a pass.
+        if std::panic::catch_unwind(|| insta::assert_snapshot!(snapshot, first_bytes)).is_err() {
+            failed_snapshots.push(case.id);
+        }
     }
-    assert!(
-        mismatched.is_empty(),
-        "observed error counts differ: {}",
-        serde_json::Value::Object(mismatched)
+    compile_history::snapshot_successors::require_outcomes(
+        serde_json::Value::Object(mismatched),
+        &failed_snapshots,
     );
 }

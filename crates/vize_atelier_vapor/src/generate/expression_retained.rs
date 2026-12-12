@@ -1,12 +1,10 @@
 //! Retained-AST fast path for the vapor expression resolver (Davinci P1-7).
 //!
-//! The legacy resolver (`expression.rs`) parses `(expr)` with the TS module
-//! dialect into a throwaway arena. The retained parse (P1-5) is TS with the
-//! unambiguous module goal — the only dialect delta is the module goal, so
-//! the gate reuses `vize_atelier_core::retained::js_module_compatible`,
-//! which is deliberately over-conservative here (it also rejects TS-syntax
-//! expressions; those stay on the vapor fallback parse — recorded in
-//! `plan/phase-1.md` P1-7).
+//! The string resolver parses `(expr)` using the template's authored dialect.
+//! The retained parse (P1-5) uses TS with the unambiguous module goal, so
+//! `vize_atelier_core::retained::js_module_compatible` conservatively rejects
+//! dialect-sensitive expressions. Those use the string resolver instead;
+//! JavaScript comparisons must never acquire a generic call's receiver.
 //!
 //! Span note: the legacy wrapper shifts identifier spans by one, undone via
 //! `apply_rewrites(.., offset: 1)`; the retained AST is content-relative, so
@@ -52,21 +50,48 @@ pub(super) fn resolve_expression_node(
         // trimmed text, so shift by the leading whitespace (tokens never
         // live in the surrounding whitespace).
         let lead = trimmed.as_ptr().addr() - expr.as_ptr().addr();
-        let mut collector = ExpressionRewriteCollector::new(ctx, false);
+        let mut collector = ExpressionRewriteCollector::new(ctx);
         collector.visit_expression(js.ast);
         let resolved = apply_rewrites(trimmed, collector.rewrites, lead);
         #[cfg(any(test, feature = "legacy-differential"))]
-        assert_resolve_agrees(ctx, trimmed, &resolved, false, false);
+        assert_resolve_agrees(ctx, trimmed, &resolved, false);
         return resolved;
     }
 
-    if let Some(resolved) = resolve_with_oxc(ctx, trimmed, false) {
+    if let Some(resolved) = resolve_with_oxc(ctx, trimmed) {
         return resolved;
     }
 
     // Match the string entry: parse failure is a terminal opaque passthrough,
     // never another attempt to infer JavaScript from token-shaped substrings.
     trimmed.to_compact_string()
+}
+
+/// A reference that the event writer will call with its generated event argument.
+/// Preserve its authored token span and lexical scopes without parsing a wrapper.
+pub(super) fn resolve_handler_reference_node(
+    ctx: &GenerateContext<'_>,
+    node: &SimpleExpressionNode<'_>,
+) -> String {
+    if ctx.setup_handler_receiver.is_none() {
+        return resolve_expression_node(ctx, node);
+    }
+    let trimmed = node.content.trim();
+    let mut collector = ExpressionRewriteCollector::new(ctx);
+    if is_simple_path_expression(trimmed)
+        && let Some(reference) = collector.setup_call_rewrite(trimmed)
+    {
+        return reference;
+    }
+    if let Some(js) = vize_atelier_core::retained::retained_whole_expression(node)
+        && vize_atelier_core::retained::js_module_compatible(&js)
+        && let oxc_ast::ast::Expression::Identifier(callee) = js.ast.get_inner_expression()
+        && collector.push_setup_callee_rewrite(callee)
+    {
+        let lead = trimmed.as_ptr().addr() - node.content.as_ptr().addr();
+        return apply_rewrites(trimmed, collector.rewrites, lead);
+    }
+    resolve_expression_node(ctx, node)
 }
 
 /// Emit a model assignment callback from its authored target. Its implicit
@@ -81,12 +106,12 @@ pub(super) fn resolve_model_update_node(
         && vize_atelier_core::retained::js_module_compatible(&js)
     {
         let lead = node.content.len() - node.content.trim_start().len();
-        let mut collector = ExpressionRewriteCollector::new(ctx, false);
+        let mut collector = ExpressionRewriteCollector::new(ctx);
         collector.add_event_parameter();
         collector.visit_expression(js.ast);
         let resolved = apply_rewrites(target, collector.rewrites, lead);
         #[cfg(any(test, feature = "legacy-differential"))]
-        assert_resolve_agrees(ctx, target, &resolved, true, false);
+        assert_resolve_agrees(ctx, target, &resolved, true);
         return cstr!("$event => (({resolved}) = $event)");
     }
     if is_simple_path_expression(target) && !target.contains("$event") {
@@ -109,12 +134,12 @@ pub(super) fn resolve_inline_handler_node(
         && vize_atelier_core::retained::js_module_compatible(&js)
     {
         let lead = node.content.len() - node.content.trim_start().len();
-        let mut collector = ExpressionRewriteCollector::new(ctx, true);
+        let mut collector = ExpressionRewriteCollector::new(ctx);
         collector.add_event_parameter();
         collector.visit_expression(js.ast);
         let resolved = apply_rewrites(handler, collector.rewrites, lead);
         #[cfg(any(test, feature = "legacy-differential"))]
-        assert_resolve_agrees(ctx, handler, &resolved, true, true);
+        assert_resolve_agrees(ctx, handler, &resolved, true);
         return cstr!("$event => ({resolved})");
     }
     // For a statement body or unsupported retained dialect, bind before the
@@ -134,7 +159,7 @@ pub(super) fn resolve_inline_handler_node(
     } else {
         cstr!("$event => {{\n{handler}\n}}")
     };
-    resolve_with_oxc(ctx, &callback, true).unwrap_or(callback)
+    resolve_with_oxc(ctx, &callback).unwrap_or(callback)
 }
 
 /// Davinci P1-7 differential lane: the retained walk must reproduce the
@@ -143,20 +168,14 @@ pub(super) fn resolve_inline_handler_node(
 /// uncounted arena instead — lane-only work stays off the production
 /// re-parse floor. Divergence panics, never averages.
 #[cfg(any(test, feature = "legacy-differential"))]
-fn assert_resolve_agrees(
-    ctx: &GenerateContext<'_>,
-    expr: &str,
-    retained: &str,
-    event_local: bool,
-    inline_handler: bool,
-) {
+fn assert_resolve_agrees(ctx: &GenerateContext<'_>, expr: &str, retained: &str, event_local: bool) {
     use oxc_parser::Parser;
     use oxc_span::SourceType;
 
     let allocator = oxc_allocator::Allocator::default();
     let source_type = SourceType::default()
         .with_module(true)
-        .with_typescript(true);
+        .with_typescript(ctx.is_ts);
     let mut wrapped = String::with_capacity(expr.len() + 3);
     wrapped.push('(');
     wrapped.push_str(expr);
@@ -168,7 +187,7 @@ fn assert_resolve_agrees(
         .parse_expression()
         .ok()
         .map(|parsed| {
-            let mut collector = ExpressionRewriteCollector::new(ctx, inline_handler);
+            let mut collector = ExpressionRewriteCollector::new(ctx);
             if event_local {
                 collector.add_event_parameter();
             }

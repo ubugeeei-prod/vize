@@ -32,7 +32,7 @@ fn render(lang: &str, template: &str, is_ts: bool) -> String {
     let mut out = String::default();
     let mut inside = false;
     for line in result.code.lines() {
-        inside |= line == "function render(_ctx, $props, $emit, $attrs, $slots) {";
+        inside |= line.starts_with("function render(");
         if inside {
             out.push_str(line);
             out.push('\n');
@@ -52,7 +52,7 @@ fn typescript_template_expressions_leave_the_vapor_lane_as_javascript() {
             r#"<div @click="(e: MouseEvent): void => pick(e)">{{ pick<string> }}</div>"#,
             true
         ),
-        "function render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _on(n0, \"click\", (e) => _ctx.pick(e))\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.pick)))\n  return n0\n}\n"
+        "function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _on(n0, \"click\", (e) => $setup.pick(e))\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.pick)))\n  return n0\n}\n"
     );
 }
 
@@ -67,6 +67,6 @@ fn javascript_template_expressions_keep_their_bytes() {
     );
     assert_eq!(
         render(r#" lang="ts""#, template, true),
-        "function render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.a(_ctx.c))))\n  return n0\n}\n"
+        "function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString($setup.a(_ctx.c))))\n  return n0\n}\n"
     );
 }

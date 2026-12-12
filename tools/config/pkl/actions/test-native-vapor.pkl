@@ -89,6 +89,24 @@ runs {
       run = ci.actionScript("capture-original-trim-models-with-all-three-real-runtime-targets.sh")
     }
     new Dynamic {
+      name = "Install the reported Vue Vapor receiver runtime cohort"
+      `if` = "${{ !cancelled() }}"
+      shell = "bash"
+      `working-directory` = "tests/_fixtures/differential/compiler/vapor-template-calls-14745/runtime"
+      run = "npm ci --ignore-scripts --no-audit --no-fund"
+    }
+    new Dynamic {
+      name = "Capture and mount original template call receivers"
+      `if` = "${{ !cancelled() }}"
+      shell = "bash"
+      env {
+        VIZE_NATIVE_VAPOR_REQUIRE_CAPTURE = "1"
+        VIZE_NATIVE_VAPOR_TEMPLATE_CALL_CAPTURE = "${{ runner.temp }}/native-vapor-template-calls.json"
+        VIZE_NATIVE_VAPOR_TEMPLATE_CALL_RUNTIME_CAPTURE = "${{ runner.temp }}/native-vapor-template-calls-runtime.json"
+      }
+      run = ci.actionScript("capture-and-mount-original-template-call-receivers.sh")
+    }
+    new Dynamic {
       name = "Upload original Vapor module and runtime captures"
       `if` = "${{ always() }}"
       uses = ci.uploadArtifact
@@ -96,6 +114,8 @@ runs {
         name = "native-vapor-${{ github.sha }}-${{ github.run_attempt }}"
         path = """
         ${{ runner.temp }}/native-vapor-modules.json
+        ${{ runner.temp }}/native-vapor-template-calls.json
+        ${{ runner.temp }}/native-vapor-template-calls-runtime.json*
         ${{ runner.temp }}/native-vapor-modules.json.class-successor.json
         ${{ runner.temp }}/native-vapor-modules.json.class-cases.json
         ${{ runner.temp }}/native-vapor-class-runtime.*
