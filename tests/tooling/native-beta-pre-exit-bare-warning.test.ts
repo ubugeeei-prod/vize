@@ -215,3 +215,33 @@ void test("pre-exit observations refuse foreign identities, rewritten output, co
         );
     }
 });
+
+void test("both captured stdout globs must complete before the warning", () => {
+  for (const index of authorities.keys()) {
+    const args = fixture(index);
+    const last = Buffer.from(JSON.stringify(args[1].at(-1)));
+    const glob = args[3].filter(
+      (row) => row.op === "write" && row.fd === 1 && Buffer.from(row.data).includes(last),
+    );
+    assert.equal(glob.length, 1);
+    const warning = args[3].find((row) => row.op === "write" && row.fd === 2)!;
+    assert.ok(warning.completion);
+    // A synthetic delayed endpoint control, never a new captured receipt.
+    glob[0]!.completion = warning.completion;
+    assert.throws(
+      () => observeHistoricalTerminalStderr(...args),
+      /observed completion must precede later observed entry/,
+    );
+  }
+});
+
+void test("unknown cancellation attempts cannot borrow a genuine captured completion", () => {
+  for (const index of authorities.keys()) {
+    const args = fixture(index);
+    const completion = args[3].find((row) => row.op === "write" && row.fd === 2)!.completion;
+    assert.ok(completion);
+    args[5].unknownWrites[0]!.completion = completion;
+    assert.throws(() => observePreExitBareWarning(...args));
+    assert.throws(() => observeHistoricalTerminalStderr(...args));
+  }
+});

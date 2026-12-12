@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { deserialize, serialize } from "node:v8";
 import { gunzipSync } from "node:zlib";
+import { timedPackets } from "./support/native-beta-dto/stable-watcher-timing.ts";
 import {
   matchesCompletedStdoutSeparatorRootWarning,
   observeCompletedStdoutSeparatorRootWarning,
@@ -158,4 +159,24 @@ void test("foreign identities, changed bytes, incomplete channels and lost raw o
     assert.throws(() => observeCompletedStdoutSeparatorRootWarning(...args));
     assert.throws(() => observeRootWatchWarning(...args));
   }
+});
+
+void test("the captured stdout separator must complete before the warning", () => {
+  const args = fixture();
+  const packet = timedPackets(args[3], "write", 1).at(-1)!;
+  assert.deepEqual(packet.packet, args[1].at(-1));
+  const part = packet.parts.at(-1)!;
+  const separator = args[3].filter(
+    (row) => row.op === "write" && row.fd === 1 && row.tid === part.tid && row.line === part.line,
+  );
+  assert.equal(separator.length, 1);
+  const warning = args[3].find((row) => row.op === "write" && row.fd === 2)!;
+  assert.ok(warning.completion);
+  // Borrow the captured later endpoint as a delayed-stdout negative control;
+  // this altered tuple is never emitted as an executable receipt.
+  separator[0]!.completion = warning.completion;
+  assert.throws(
+    () => observeRootWatchWarning(...args),
+    /observed completion must precede later observed entry/,
+  );
 });
