@@ -7,11 +7,11 @@ import { createComponentWithFallback as _createComponentWithFallback, on as _on,
 
 const t0 = _template("<button>Go</button>")
 
-function render(_ctx, $props, $emit, $attrs, $slots) {
+function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {
   const _component_Child = _ctx.Child
-  const n0 = _createComponentWithFallback(_component_Child, { onKeydown: () => ((event) => _ctx.emit("key", event.key)) }, null, false)
+  const n0 = _createComponentWithFallback(_component_Child, { onKeydown: () => ((event) => $setup.emit("key", event.key)) }, null, false)
   const n1 = t0()
-  _on(n1, "click", (event) => _ctx.emit("key", event.type))
+  _on(n1, "click", (event) => $setup.emit("key", event.type))
   return [n0, n1]
 }
 const __vaporRender = render
