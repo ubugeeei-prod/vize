@@ -24,7 +24,6 @@ import {
 } from "../../tools/support/compat/v1/compiler-five-case-runtime.ts";
 import {
   compilerFiveCaseConfiguration,
-  VDOM_FIXTURE,
   VDOM_SOURCE_KINDS,
   type VdomSourceKind,
   type CompilerBackend,
@@ -566,13 +565,14 @@ void test("the real source producer uploads bundles before same-run partial admi
   const producer = workflow.jobs["compiler-vdom-five-case"];
   assert.equal(producer.needs, "inventory-contract");
   assert.equal(producer.strategy["fail-fast"], false);
-  assert.deepEqual(producer.strategy.matrix.include, [
-    ...configurations.map((cfg) => ({
+  assert.deepEqual(
+    producer.strategy.matrix.include,
+    configurations.map((cfg) => ({
       backend: cfg.backend,
       "source-kind": cfg.sourceKind,
       fixture: cfg.fixture,
     })),
-  ]);
+  );
   assert.equal(producer.env.COMPILER_BACKEND, "${{ matrix.backend }}");
   assert.equal(producer.env.COMPILER_SOURCE_KIND, "${{ matrix.source-kind }}");
   assert.equal(producer.env.COMPILER_FIXTURE, "${{ matrix.fixture }}");

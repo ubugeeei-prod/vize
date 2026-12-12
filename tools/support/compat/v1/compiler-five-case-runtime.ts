@@ -20,8 +20,8 @@ interface FixtureWindow extends Record<string, unknown> {
   };
 }
 interface VueRuntime {
-  createApp(component: unknown): { mount(element: Element): void; unmount(): void };
-  createVaporApp?(component: unknown): { mount(element: Element): void; unmount(): void };
+  createApp: (component: unknown) => { mount(element: Element): void; unmount(): void };
+  createVaporApp?: (component: unknown) => { mount(element: Element): void; unmount(): void };
   nextTick(): Promise<void>;
 }
 interface ReferenceCompiler {
