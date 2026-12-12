@@ -68,6 +68,7 @@ export function observePreExitBareWarning(...args: Args) {
   assert.equal(attempt.iovecs, null);
   assert.equal(attempt.outcome, "unknown");
   assert.equal(attempt.returnedBytes, null);
+  assert.equal(attempt.completion, undefined);
   assert.ok(attempt.rawResult === "?" || attempt.rawResult === "? <unavailable>");
   assert.deepEqual(attempt.data, cancellation);
   assert.equal(attempt.requestedBytes, cancellation.length);
@@ -137,7 +138,8 @@ export function observePreExitBareWarning(...args: Args) {
   requireObservedEntryBefore(group, terminalPoint(exits.get(attempt.tid)!));
   assert.ok(micros(eof.at) < micros(stderr.at) && micros(stderr.at) < micros(attempt.at));
   assert.ok(micros(attempt.at) < micros(group.at));
-  for (const part of actor.header!.parts) requireCompletedBefore(part, stderr);
+  for (const packet of actor.output.slice(-2))
+    for (const part of packet.parts) requireCompletedBefore(part, stderr);
   assert.ok(
     isDeepStrictEqual(Buffer.concat(actor.stderr.map((row) => Buffer.from(row.data))), warning),
   );

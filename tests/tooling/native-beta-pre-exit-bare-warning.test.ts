@@ -194,6 +194,13 @@ void test("pre-exit observations refuse foreign identities, rewritten output, co
     (args) => {
       args[4] = [];
     },
+    (args) => {
+      Reflect.set(args[5].unknownWrites[0]!, "completion", {
+        merged: true,
+        returnedAt: args[5].exitGroups[0]!.at,
+        returnedBy: null,
+      });
+    },
   ];
   for (const index of authorities.keys())
     for (const [mutationIndex, mutate] of mutations.entries()) {

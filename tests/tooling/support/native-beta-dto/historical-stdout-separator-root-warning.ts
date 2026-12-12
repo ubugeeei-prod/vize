@@ -155,7 +155,8 @@ export function observeCompletedStdoutSeparatorRootWarning(...args: Args) {
   }
   requireCompletedBefore(actor.eof, stderr[0]!);
   requireCompletedBefore(stderr[0]!, group);
-  for (const part of actor.header!.parts) requireCompletedBefore(part, stderr[0]!);
+  for (const packet of actor.output.slice(-3))
+    for (const part of packet.parts) requireCompletedBefore(part, stderr[0]!);
 
   return {
     schema: "vize.nativeStableWatcher.completedStdoutSeparatorRootWarning.v1",

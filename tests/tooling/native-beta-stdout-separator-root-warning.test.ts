@@ -91,6 +91,12 @@ void test("the exact stdout-separator observation preserves whole input and gran
     "registrationPass",
   ] as const)
     assert.equal(result[key], false);
+  assert.equal(result.stderrOutputComplete, true);
+  assert.equal(result.rawIOComplete, true);
+  assert.equal(
+    result.completedStderr.hex,
+    Buffer.from("1 paths ineligible for watching\n").toString("hex"),
+  );
   assert.deepEqual(serialize(args), before);
   assert.deepEqual(observeRootWatchWarning(...fixture()), result);
   assert.throws(
