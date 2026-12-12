@@ -187,7 +187,7 @@ void test("JSX and TSX keep raw SFC, native JSX and independent consumer modules
         packet.observations[0]!.jsx!.referenceModule!.map = null;
       },
       (packet) => {
-        packet.observations[0]!.jsx!.nativeMessages.push({ level: "warn", message: "unexpected" });
+        packet.observations[0]!.jsx!.nativeMessages.push({ level: "warn", args: ["unexpected"] });
       },
       (packet) => {
         packet.observations[2]!.jsx!.nativeCalls.push(structuredClone(row.jsx!.nativeCalls[0]!));
