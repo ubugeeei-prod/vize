@@ -205,7 +205,9 @@ impl NoBrowserGlobalsInSsr {
     }
 
     /// Check if a name is a browser-only global using croquis analysis
-    #[inline]
+    // Keep the binding query shared by the interpolation/directive token
+    // probes instead of duplicating it into every caller after LTO.
+    #[inline(never)]
     fn is_browser_global_binding(ctx: &LintContext<'_>, name: &str) -> bool {
         if UNIVERSAL_GLOBALS.contains(&name) {
             return false;
