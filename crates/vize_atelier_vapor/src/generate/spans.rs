@@ -191,7 +191,16 @@ impl GenerateContext<'_> {
             return EmitDocument::from(resolved);
         }
         let mut piece = EmitDocument::default();
-        piece.push_expression(&resolved, node.loc.span, self.source);
+        let receiver_prefix = self
+            .setup_handler_receiver
+            .as_ref()
+            .map(|receiver| vize_carton::cstr!("{receiver}."));
+        piece.push_expression_with_prefix(
+            &resolved,
+            node.loc.span,
+            self.source,
+            receiver_prefix.as_deref(),
+        );
         piece
     }
 

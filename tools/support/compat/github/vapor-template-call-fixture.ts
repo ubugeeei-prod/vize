@@ -12,6 +12,20 @@ export const VAPOR_TEMPLATE_CALL_CASE = {
     "Complete source-built public Rust SFC adapter modules for nine reported positions and four scope/member/value controls, with independent Vue 3.6.0-rc.19 mounted runtime checks. This fixture registration itself grants no runtime, NAPI, SSR, native L4 or whole-product qualification credit.",
   sources: [
     {
+      path: "crates/vize_atelier_core/src/codegen/document.rs",
+      beforeSha256: "0e77b3ad5593c49aa8b9e6d43e2d91e6a960d1034ed2a93260b1327db1c6bb98",
+      afterSha256: "a2c98935dc2d6a649feb4be4c7862d08709a9b1ec533e24db02889d872ab06cf",
+      beforeFixture:
+        "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/core_document.rs.txt",
+    },
+    {
+      path: "crates/vize_atelier_core/src/codegen/rewrite_spans.rs",
+      beforeSha256: "1d7b6b76b107d4b6d5ae1d028ac5d7566022165e021f6b1cf63fc47a84d8d193",
+      afterSha256: "ddf93ebfb778c879c21fbba2ee11ab1855551a9c70b9e67ebdfb57df2cd175b4",
+      beforeFixture:
+        "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/core_rewrite_spans.rs.txt",
+    },
+    {
       path: "crates/vize_atelier_sfc/src/compile/tests/vapor.rs",
       beforeSha256: "a9c6712dd2044a2ae38cff8f0556b782dde4ce7011e24d06aacb5e79541194c3",
       afterSha256: "88aa28134810151b204aa60a301b55a0cec84e0da824f04b307b11cca6bad368",
@@ -49,7 +63,7 @@ export const VAPOR_TEMPLATE_CALL_CASE = {
     {
       path: "crates/vize_atelier_vapor/src/generate/spans.rs",
       beforeSha256: "26c3ef9884702566989dac2c8609031bbd9bdb9c497e50d877aef2b9e3e60e0d",
-      afterSha256: "345bd530088fdf6626b29e7ea15eb50d7e262a335bd5fe67dc5d7f79fc660e14",
+      afterSha256: "6ce1b753de7125d60a6ccc215112de1c45ffd60fb0b3396b6e89130b96b53c2f",
       beforeFixture:
         "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/spans.rs.txt",
     },
@@ -76,7 +90,7 @@ export const VAPOR_TEMPLATE_CALL_CASE = {
   },
   witness: {
     path: "crates/vize_atelier_sfc/tests/vapor_template_call_receivers.rs",
-    sha256: "bbc083e63b022358a47cc726524d8bef66c4804a25530eadedf1a68186e98829",
+    sha256: "dbaacbd1935f4bbf107fe90c4b13b77da15a544506f32fe5418c2cb2157c7d3a",
     package: "vize_atelier_sfc",
     target: "vapor_template_call_receivers",
     selector: "template_calls_use_the_raw_setup_receiver_in_every_reported_position",

@@ -231,3 +231,85 @@ fn successors_change_only_seven_call_receivers_and_preserve_every_other_module_b
         }
     }
 }
+
+#[test]
+fn collision_safe_setup_receivers_keep_named_template_map_tokens() {
+    use oxc_sourcemap::SourceMap;
+    fn position(text: &str, offset: usize) -> (u32, u32) {
+        let head = text.get(..offset).expect("position boundary");
+        (
+            head.matches('\n').count() as u32,
+            (offset - head.rfind('\n').map_or(0, |at| at + 1)) as u32,
+        )
+    }
+    for (bindings, receiver) in [
+        ("", "$setup"),
+        ("const $setup = 1;\n", "$setup_"),
+        ("const $setup = 1; const $setup_ = 2;\n", "$setup__"),
+    ] {
+        let source = format!(
+            "<script setup vapor>\n{bindings}const probe = function (value) {{ return value }}\nconst label = 'ok'\n</script>\n<template><div :title=\"probe(label)\" /></template>"
+        );
+        let run = |maps| {
+            let mut options = options("ReceiverMap.vue", false);
+            options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
+                source_map: maps,
+                ..Default::default()
+            });
+            let descriptor = parse_sfc(&source, options.parse.clone()).expect("map source");
+            let result = compile_sfc_for_adapter(
+                &descriptor,
+                options,
+                TemplateSyntaxMode::Standard,
+                CustomElementMatcher::default(),
+                CodegenOptions {
+                    source_map: maps,
+                    ..Default::default()
+                },
+                SfcScriptOutputMode::SeparateTemplate,
+            )
+            .expect("mapped Vapor SFC");
+            assert_eq!(result.errors.len(), 0);
+            assert_eq!(result.warnings.len(), 0);
+            result
+        };
+        let (plain, mapped) = (run(false), run(true));
+        assert_eq!(plain.code, mapped.code, "maps are additive for {receiver}");
+        let call = format!("{receiver}.probe(_ctx.label)");
+        let generated = mapped.code.find(&call).expect("actual selected receiver");
+        let authored = source.find("probe(label)").expect("authored call");
+        let json = serde_json::to_string(&mapped.map.expect("SFC source map")).expect("map JSON");
+        let map = SourceMap::from_json_string(&json).expect("decoded source map");
+        let begin = position(mapped.code.as_str(), generated);
+        let end = position(mapped.code.as_str(), generated + call.len());
+        let tokens: Vec<_> = map
+            .get_tokens()
+            .filter_map(|token| {
+                let dst = (token.get_dst_line(), token.get_dst_col());
+                (begin <= dst && dst < end)
+                    .then(|| {
+                        token.get_name().map(|name| {
+                            (
+                                name.to_owned(),
+                                (token.get_src_line(), token.get_src_col()),
+                                dst,
+                            )
+                        })
+                    })
+                    .flatten()
+            })
+            .collect();
+        assert_eq!(
+            tokens,
+            vec![
+                ("probe".to_owned(), position(&source, authored), begin),
+                (
+                    "label".to_owned(),
+                    position(&source, authored + 6),
+                    position(mapped.code.as_str(), generated + receiver.len() + 7)
+                ),
+            ],
+            "complete named call map for {receiver}"
+        );
+    }
+}

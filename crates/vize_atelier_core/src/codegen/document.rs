@@ -16,7 +16,6 @@
 use vize_l0::{Span, String};
 
 use self::text::Text;
-use super::rewrite_spans::rewritten_identifier_spans;
 use super::source_map::SourceMapBuilder;
 
 mod text;
@@ -212,10 +211,22 @@ impl EmitDocument {
     /// Append an emitted expression authored at `span` of `source_text`, with
     /// its whole-expression and rewritten-identifier links.
     pub fn push_expression(&mut self, code: &str, span: Span, source_text: &str) {
+        self.push_expression_with_prefix(code, span, source_text, None);
+    }
+
+    /// Append an expression with its emitter-selected, collision-safe receiver
+    /// prefix. Authored bytes still take priority over inserted prefixes.
+    pub fn push_expression_with_prefix(
+        &mut self,
+        code: &str,
+        span: Span,
+        source_text: &str,
+        receiver_prefix: Option<&str>,
+    ) {
         if self.recording {
             let base = self.cursor();
             self.links.extend(
-                expression_links(code, span, source_text)
+                expression_links_with_prefix(code, span, source_text, receiver_prefix)
                     .iter()
                     .map(|link| link.rebased(base)),
             );
@@ -334,17 +345,32 @@ impl EmitDocument {
 
 /// Links for an emitted expression authored at `span`: the whole expression
 /// plus every identifier the context rewrite scoped (named, see
-/// [`rewritten_identifier_spans`]). When an identifier starts the expression,
+/// [`super::rewrite_spans::rewritten_identifier_spans`]). When an identifier starts the expression,
 /// the whole-expression link keeps its range but yields its segment to the
 /// identifier. An expression without an authored span (the empty stub
 /// location of a synthesized node) has no links.
 pub fn expression_links(code: &str, span: Span, source_text: &str) -> Vec<SpanLink> {
+    expression_links_with_prefix(code, span, source_text, None)
+}
+
+fn expression_links_with_prefix(
+    code: &str,
+    span: Span,
+    source_text: &str,
+    receiver_prefix: Option<&str>,
+) -> Vec<SpanLink> {
     if span.start >= span.end {
         return Vec::new();
     }
     let authored = source_text.get(span.start as usize..span.end as usize);
     let identifiers = authored
-        .and_then(|authored| rewritten_identifier_spans(authored, code))
+        .and_then(|authored| {
+            super::rewrite_spans::rewritten_identifier_spans_with_prefix(
+                authored,
+                code,
+                receiver_prefix,
+            )
+        })
         .unwrap_or_default();
     let covers_start = identifiers
         .first()
