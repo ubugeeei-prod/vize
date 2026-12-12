@@ -317,7 +317,7 @@ vue/no-unused-script-vars	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	re
 vue/no-unused-setup-bindings	L2 semantic	relief-visitor+sfc-descriptor	legacy-rule	atelier_sfc,croquis,relief	-	facts/unused_setup_bindings.rs
 vue/no-unused-vars	L2 semantic	relief-visitor	legacy-rule	croquis,relief	-	vue/no_unused_vars.rs
 vue/no-use-v-else-with-v-for	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_use_v_else_with_v_for.rs
-vue/no-use-v-if-with-v-for	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_use_v_if_with_v_for.rs
+vue/no-use-v-if-with-v-for	L2 semantic	relief-visitor	legacy-rule	croquis,relief	-	vue/no_use_v_if_with_v_for.rs
 vue/no-useless-concat	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	vue/compatibility_template/core_rules/no_useless_concat.rs
 vue/no-useless-mustaches	L1 syntax	relief-visitor	legacy-rule	relief	-	opinionated/vue/no_useless_mustaches.rs
 vue/no-useless-template-attributes	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_useless_template_attributes.rs

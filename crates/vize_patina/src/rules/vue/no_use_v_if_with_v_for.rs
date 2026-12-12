@@ -28,9 +28,8 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::parse_v_for_variables;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_croquis::drawer::retained_expression_refs;
+use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-use-v-if-with-v-for",
@@ -60,75 +59,85 @@ fn check_element<'a>(
     element: &ElementNode<'a>,
     allow_using_iteration_var: bool,
 ) {
-    let mut v_if_info = None;
-    let mut v_for_info = None;
+    if element.props.len() < 2 {
+        return;
+    }
+    // Most elements have no loop. Defer looking for the condition until the
+    // loop exists; reverse lookup retains the last-directive behavior.
+    let Some(v_for) = element.props.iter().rev().find_map(|prop| match prop {
+        PropNode::Directive(directive) if directive.name == "for" => Some(&**directive),
+        _ => None,
+    }) else {
+        return;
+    };
+    let Some(v_if) = element.props.iter().rev().find_map(|prop| match prop {
+        PropNode::Directive(directive) if directive.name == "if" => Some(&**directive),
+        _ => None,
+    }) else {
+        return;
+    };
+    check_pair(ctx, v_if, v_for, allow_using_iteration_var);
+}
 
-    // Collect v-if and v-for info
-    for prop in element.props.iter() {
-        if let PropNode::Directive(dir) = prop {
-            match dir.name {
-                "if" => {
-                    v_if_info = Some((dir.loc.clone(), dir.exp.as_ref()));
+// Most elements do not have both directives. Keep reference collection and
+// diagnostic construction out of the hot element hook.
+#[cold]
+#[inline(never)]
+fn check_pair<'a>(
+    ctx: &mut LintContext<'a>,
+    v_if: &DirectiveNode<'a>,
+    v_for: &DirectiveNode<'a>,
+    allow_using_iteration_var: bool,
+) {
+    let aliases = v_for
+        .exp
+        .as_ref()
+        .map(parse_v_for_variables)
+        .unwrap_or_default();
+    // Only a free value reference can refer to an iteration alias: a
+    // shadowing callback parameter, property key or literal is not one.
+    // Refuse an incomplete expression rather than granting the exception.
+    let v_if_uses_v_for_var = !aliases.is_empty()
+        && v_if
+            .exp
+            .as_ref()
+            .and_then(|expression| match expression {
+                ExpressionNode::Simple(simple) => {
+                    let retained = simple.js_ast?.as_expression()?;
+                    if retained.raw != simple.content {
+                        return None;
+                    }
+                    retained_expression_refs(&retained)
                 }
-                "for" => {
-                    v_for_info = Some((dir.loc.clone(), dir.exp.as_ref()));
-                }
-                _ => {}
-            }
-        }
+                ExpressionNode::Compound(_) => None,
+            })
+            .is_some_and(|references| {
+                references
+                    .iter()
+                    .any(|reference| aliases.contains(&reference.name))
+            });
+
+    if allow_using_iteration_var && v_if_uses_v_for_var {
+        return;
     }
 
-    // Check if both exist
-    if let (Some((v_if_loc, v_if_exp)), Some((v_for_loc, v_for_exp))) = (v_if_info, v_for_info) {
-        // Extract v-for variables
-        let v_for_vars: Vec<String> = v_for_exp
-            .map(|exp| {
-                parse_v_for_variables(exp)
-                    .into_iter()
-                    .map(|s| s.to_compact_string())
-                    .collect()
-            })
-            .unwrap_or_default();
+    let message = if v_if_uses_v_for_var {
+        ctx.t("vue/no-use-v-if-with-v-for.message_perf")
+    } else {
+        ctx.t("vue/no-use-v-if-with-v-for.message_access")
+    };
+    let help = ctx.t("vue/no-use-v-if-with-v-for.help");
 
-        // Check if v-if uses any v-for variables. Match resolved
-        // identifiers, not raw substrings, so `v-for="item in items"`
-        // plus `v-if="itemCount > 0"` does not misclassify `itemCount`
-        // as a reference to `item`. (#968)
-        let v_if_uses_v_for_var = if let Some(exp) = v_if_exp {
-            let v_if_content = match exp {
-                ExpressionNode::Simple(s) => s.content,
-                ExpressionNode::Compound(_) => "",
-            };
-            v_for_vars
-                .iter()
-                .any(|var| expression_references_identifier(v_if_content, var.as_str()))
-        } else {
-            false
-        };
-
-        if allow_using_iteration_var && v_if_uses_v_for_var {
-            return;
-        }
-
-        let message = if v_if_uses_v_for_var {
-            ctx.t("vue/no-use-v-if-with-v-for.message_perf")
-        } else {
-            ctx.t("vue/no-use-v-if-with-v-for.message_access")
-        };
-
-        let help = ctx.t("vue/no-use-v-if-with-v-for.help");
-
-        let diagnostic = LintDiagnostic::warn(
+    ctx.report(
+        LintDiagnostic::warn(
             META.name,
             message.as_ref(),
-            v_if_loc.span.start,
-            v_if_loc.span.end,
+            v_if.loc.span.start,
+            v_if.loc.span.end,
         )
         .with_help(help.as_ref())
-        .with_label("v-for is here", v_for_loc.span.start, v_for_loc.span.end);
-
-        ctx.report(diagnostic);
-    }
+        .with_label("v-for is here", v_for.loc.span.start, v_for.loc.span.end),
+    );
 }
 
 impl Rule for NoUseVIfWithVFor {
@@ -264,6 +273,46 @@ mod tests {
     }
 
     #[test]
+    fn configured_policy_requires_a_free_loop_alias_reference() {
+        const SOURCE: &str = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/linter/v-if-iteration-references-12020/ConfiguredLoop.vue.txt",
+        ));
+        let result = create_configured_linter(true).lint_sfc(SOURCE, "ConfiguredLoop.vue");
+        let expected = [
+            r#"v-if="state.item""#,
+            r#"v-if="'item' === selectedName""#,
+            r#"v-if="ready /* item */""#,
+            r#"v-if="others.some(item => item.active)""#,
+            r#"v-if="({ item: enabled }).item""#,
+            r#"v-if="ié""#,
+            r#"v-if="check(...[state.item])""#,
+            r#"v-if="others.some(item => check(...[item]))""#,
+            r#"v-if="(state as typeof item).enabled""#,
+            r#"v-if="eval(code) && item.active""#,
+        ];
+        assert_eq!(
+            result
+                .diagnostics
+                .iter()
+                .map(|diagnostic| {
+                    (
+                        diagnostic.rule_name,
+                        &SOURCE[diagnostic.start as usize..diagnostic.end as usize],
+                    )
+                })
+                .collect::<Vec<_>>(),
+            expected.map(|directive| ("vue/no-use-v-if-with-v-for", directive)),
+        );
+        assert_eq!(
+            create_linter()
+                .lint_sfc(SOURCE, "ConfiguredLoop.vue")
+                .warning_count,
+            18
+        );
+    }
+
+    #[test]
     fn configured_policy_allows_iteration_variable_references_only() {
         let linter = create_configured_linter(true);
         let allowed = linter.lint_template(
@@ -282,36 +331,4 @@ mod tests {
             "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables"
         );
     }
-}
-
-/// Returns true if `expression` references `name` as a distinct identifier
-/// (rather than appearing only as a substring of another identifier).
-/// Walks the expression text byte-by-byte and respects identifier boundaries.
-fn expression_references_identifier(expression: &str, name: &str) -> bool {
-    if name.is_empty() || expression.is_empty() {
-        return false;
-    }
-    let bytes = expression.as_bytes();
-    let needle = name.as_bytes();
-    let mut i = 0;
-    while i + needle.len() <= bytes.len() {
-        if bytes.get(i..i + needle.len()) == Some(needle) {
-            let prev_is_ident = i
-                .checked_sub(1)
-                .and_then(|prev| bytes.get(prev))
-                .is_some_and(|&byte| is_ident_byte(byte));
-            let next = bytes.get(i + needle.len()).copied();
-            let next_is_ident = matches!(next, Some(b) if is_ident_byte(b));
-            if !prev_is_ident && !next_is_ident {
-                return true;
-            }
-        }
-        i += 1;
-    }
-    false
-}
-
-#[inline]
-fn is_ident_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b == b'$'
 }

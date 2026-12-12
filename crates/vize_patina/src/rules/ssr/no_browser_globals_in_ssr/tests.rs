@@ -385,3 +385,28 @@ fn byte_token_scan_matches_the_character_split() {
         assert!(!NoBrowserGlobalsInSsr::is_browser_global_static(name));
     }
 }
+
+#[test]
+fn property_prefilter_preserves_spread_computed_and_escaped_global_reads() {
+    for source in [
+        r#"<div :data-value="copy(...window)"></div>"#,
+        r#"<div :data-value="copy(...[window])"></div>"#,
+        r#"<div :data-value="state?.[window]"></div>"#,
+        r#"<div :data-value="\u0077indow.innerWidth"></div>"#,
+    ] {
+        let messages = lint_with_ssr(source);
+        assert_eq!(
+            messages,
+            vec![CompactString::from(
+                "'window' is a browser-only global and is not available in SSR",
+            )],
+            "{source}",
+        );
+    }
+    for source in [
+        r#"<div :data-value="state.window"></div>"#,
+        r#"<div :data-value="state?.window"></div>"#,
+    ] {
+        assert!(lint_with_ssr(source).is_empty(), "{source}");
+    }
+}
