@@ -1,4 +1,4 @@
-// Preserve #3936's original corpus and the prior Vue-import successor. The
+// Preserve the original corpus and the prior Vue-import successor. The
 // independent source-built capture removes exactly 14 owned ambient helpers.
 import assert from "node:assert/strict";
 import fs from "node:fs";

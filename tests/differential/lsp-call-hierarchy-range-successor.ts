@@ -1,5 +1,5 @@
-// Preserve the original #6272 packet while admitting only two source-proven
-// caller ranges captured from the source-built LSP for #14469.
+// Preserve the original packet while admitting only two source-proven
+// caller ranges captured from the source-built LSP.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";

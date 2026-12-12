@@ -1,4 +1,4 @@
-// Retain the original fix-history packets while admitting only the #14176
+// Retain the original fix-history packets while admitting only the
 // Vue API import edits captured from the source-built LSP in Actions.
 import assert from "node:assert/strict";
 import fs from "node:fs";
