@@ -111,6 +111,16 @@ export const watcherSuccessor = {
 // Exact current source/runtime dependencies; historical producer archives remain immutable.
 export const postAckDependencies = [
   [
+    "tests/tooling/support/native-beta-dto/sdk-shutdown-ack-order.ts",
+    "641fc0b9d74fb196dbb6bf5c34e041c2bbf33dd71e11e733d5eeb6de7a2c18f8",
+    "07539074ca397e9dde3473081936368ba7875dd6c35cf9ef72327d88870ef9e4",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.fa006d73d06d.ts",
+    "fa006d73d06d8c7e6716ab32bd29ccfbd41d02d47266287ba33442962c4fe375",
+    "84a4ea82f38e0338f770d8e041684b35b0382eb89426ee2f362d35ad6d0c4dc0",
+  ],
+  [
     "tests/tooling/support/native-beta-dto/historical-sdk-cancellation-warning.ts",
     "05952ab8c39c646d0c90699b795e654763166d532ba039655632147a78eddcd0",
     "5278fb607995862107640fc26637d9bb8cfe5dfe6ac317753d2569dc8565a20b",
@@ -168,8 +178,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
-    "fa006d73d06d8c7e6716ab32bd29ccfbd41d02d47266287ba33442962c4fe375",
-    "84a4ea82f38e0338f770d8e041684b35b0382eb89426ee2f362d35ad6d0c4dc0",
+    "b22ab4c391500dfe8eb4ebe78a92e733771dd28945cf9e77b3161880fbf75843",
+    "2926a7ef9db4b734b2415f06a7e17c476d472f80a97a149c4e3f3573e3e1010a",
   ],
   [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",

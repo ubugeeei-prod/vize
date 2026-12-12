@@ -53,3 +53,22 @@ microseconds after the exit request; the result remains `?`, without any
 inferred delivered bytes. The original undecoded teardown operation is also
 retained. The old audit dispatch is frozen byte-for-byte, and the strict new
 observer grants no native, functional, registration or lifecycle credit.
+
+The sibling `native-sdk-shutdown-ack-order` preserves the fifth capture from
+[run 48996545407](https://github.com/ubugeeei-prod/vize/actions/runs/48996545407),
+artifact 16626605797, archive SHA-256
+`ad57eb6b5a64d0a95a66aab3dd436cc83f30296c44f0b2220a82c5f895351a80`.
+The original 1,050,423,793-byte merged trace has SHA-256
+`be965b7964585f66133c73d8700678324ae1288faa451ed39149c45e9fa218fe`.
+The entire ZIP SHA-256/CRC and trace size/hash were checked; all seven complete
+owner states independently reproduce the original Actions JSON. Owner 20261's
+whole tuple is 10,752,855 bytes, SHA-256
+`c6ba16e759b19cb3bccd81f3c64276bc153ec6015e81bc6011c71c01e9ae9e49`.
+
+The observed ACK completion line lies between the explicit EOF-read entry and
+return. The ACK itself has no separate explicit return timestamp, which stays
+null. Its exact 32-byte stderr warning request also has an unknown `?` result;
+zero stderr bytes completed. The SDK registration remains unanswered. The new
+observation retains the actual ACK/EOF completion order and all source rows,
+without changing the old explicit-overlap observer or granting any native,
+functional, registration, lifecycle or I/O-completeness qualification.

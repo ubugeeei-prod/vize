@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { nativeBetaDtoProducerCustody } from "../../tools/support/compat/github/native-beta-dto-fixtures.ts";
 
 const dependencies = [
+  "tests/tooling/support/native-beta-dto/sdk-shutdown-ack-order.ts",
+  "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.fa006d73d06d.ts",
   "tests/tooling/support/native-beta-dto/historical-sdk-cancellation-warning.ts",
   "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/audit-wire.7f3bd02cd6ca.ts",
 ];
