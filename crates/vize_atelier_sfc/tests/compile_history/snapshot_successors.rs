@@ -1,6 +1,6 @@
 //! Closed successors preserve historical modules and admit only raw setup call receivers.
 
-pub(super) fn snapshot(id: &str) -> &str {
+pub(crate) fn snapshot(id: &str) -> &str {
     match id {
         "c1d-type-props-with-defaults-required-flags-671" => "with-defaults-capture-14447",
         "c6-bare-static-then-dynamic-219f599" => "style-bare-before-binding-14742",
@@ -10,7 +10,7 @@ pub(super) fn snapshot(id: &str) -> &str {
     }
 }
 
-pub(super) fn require_outcomes(errors: serde_json::Value, failed_snapshots: &[vize_l0::String]) {
+pub(crate) fn require_outcomes(errors: serde_json::Value, failed_snapshots: &[vize_l0::String]) {
     assert!(
         failed_snapshots.is_empty(),
         "snapshot IDs: {failed_snapshots:?}"
