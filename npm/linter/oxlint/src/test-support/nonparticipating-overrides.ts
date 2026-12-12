@@ -148,6 +148,14 @@ export function qualifyNonparticipatingOverrides(context: Context): void {
         tsError: true,
       },
       {
+        name: "mixed-html-and-override-error",
+        targets: ["src", "tests"],
+        config,
+        status: 1,
+        html: true,
+        tsError: true,
+      },
+      {
         name: "qualified-prefixed-source-globs",
         targets: ["src"],
         config: {
@@ -250,7 +258,7 @@ export function qualifyNonparticipatingOverrides(context: Context): void {
         assert.equal(at(joined[0], "severity"), "warning");
       } else assert.deepEqual(joined, normal);
     }
-    assert.equal(observations.filter((row) => row.kind === "process").length, 16);
+    assert.equal(observations.filter((row) => row.kind === "process").length, 18);
     receipt.complete = true;
     persist();
   } finally {

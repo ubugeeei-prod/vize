@@ -395,8 +395,15 @@ capture.qualified.formats = ["default", "json", "unix", "stylish"];
 assert.deepEqual(targetLedger.qualified, targetCounterLaw);
 capture.targets = targetLedger.qualified;
 qualifyNonparticipatingOverrides({
-  packageDir, repository, engine, custody, environment,
-  save(receipt) { capture.nonparticipatingOverrides = receipt; save(); },
+  packageDir,
+  repository,
+  engine,
+  custody,
+  environment,
+  save(receipt) {
+    capture.nonparticipatingOverrides = receipt;
+    save();
+  },
 });
 finishCapture(capture);
 save();
