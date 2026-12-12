@@ -33,15 +33,14 @@ pub(super) fn bind_skips_normalize(
         return false;
     }
     let static_value = static_bind_value(value) || legacy_static_style_object(value);
-    // The identifier arm is the shipped `is_constant_simple_expression`
-    // proper, and it never looks at a static `style` attribute beside the
-    // bound one. The literal arms keep the merge condition they were
-    // measured with.
+    // A constant binding can omit the helper only when it stands alone.
+    // Merging a static attribute creates an array, which the optimized DOM
+    // element helpers require us to normalize before the runtime patches it.
     let constant_value = !static_value && constant_bind_value(value, scope);
     if !is_plain_element {
         return static_value || constant_value;
     }
-    (!has_static_style && static_value) || constant_value
+    !has_static_style && (static_value || constant_value)
 }
 
 fn static_bind_value(value: &BindValue<'_>) -> bool {
