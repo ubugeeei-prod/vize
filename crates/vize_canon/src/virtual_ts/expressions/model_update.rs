@@ -26,7 +26,8 @@ pub(in crate::virtual_ts) fn is_model_prop(usage: &ComponentUsage, prop: &Passed
         })
 }
 
-/// Emit `type … = <payload>; void ((value: …) => { <target> = value; });`.
+/// Check the assignment in an immediately invoked closure so TypeScript
+/// carries the enclosing template guard into the write without leaking locals.
 pub(super) fn append_model_update_check(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
@@ -79,7 +80,10 @@ pub(super) fn append_model_update_check(
     let target_start = ts.len();
     ts.push_str(target);
     let target_end = ts.len();
-    ts.push_str(" = __vize_model_value; });\n");
+    append!(
+        *ts,
+        " = __vize_model_value; }})((undefined as unknown as {payload}));\n"
+    );
     source_context.record_model_write_back(usage, prop, target_start..target_end);
     mappings.push(VizeMapping {
         gen_range: statement_start..ts.len(),
