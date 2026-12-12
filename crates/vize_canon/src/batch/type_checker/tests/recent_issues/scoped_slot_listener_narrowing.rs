@@ -54,3 +54,39 @@ fn scoped_slot_alias_stays_narrowed_in_listener_callback() {
         )])
     );
 }
+
+#[test]
+fn guarded_model_member_writes_keep_template_narrowing() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "guarded-model-member-writes-keep-template-narrowing",
+        &[
+            (
+                "src/Narrow.vue",
+                r##"<script setup lang="ts">
+import {ref} from 'vue'
+import Field from './Field.vue'
+const state = { draft: ref<{name:string}|null>(null) }
+const item = ref<{kind:'a',text:string}|{kind:'b'}>({kind:'b'})
+</script>
+<template>
+<Field v-if="state.draft.value" v-model="state.draft.value.name" />
+<Field v-if="item.kind === 'a'" v-model="item.text" />
+</template>"##,
+            ),
+            (
+                "src/Field.vue",
+                r##"<script setup lang="ts">
+const value = defineModel<string>({required:true})
+</script>
+<template><input v-model="value" /></template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+}
