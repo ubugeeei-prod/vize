@@ -150,7 +150,7 @@ export async function captureCompilerFiveCases(
           const jsx = jsxConsumer ? emptyJsxConsumerPacket() : null;
           if (result && result.errors.length === 0) {
             if (jsx && jsxConsumer) {
-              jsxConsumer.lowerNative(jsx, filename, sourceKind, result.code, result.map!);
+              jsxConsumer.lowerNative(jsx, filename, sourceKind, result.code, result.map);
               if (jsx.nativeModule) {
                 try {
                   jsx.nativeProbe = {

@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 
 import type { JsxCompileOptionsNapi, JsxCompileResultNapi } from "../../../../npm/native/index.js";
-import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
+import { parseSourceMap, type SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
 import type { VdomSourceKind } from "./compiler-five-case-plan.ts";
 import { compilerDiagnostic } from "./compiler-five-case-runtime.ts";
 
@@ -138,7 +138,7 @@ export async function compilerJsxConsumer(
     filename: string,
     sourceKind: VdomSourceKind,
     code: string,
-    map: string,
+    map: string | undefined,
   ): void {
     const messages = packet.nativeMessages;
     const log =
@@ -163,7 +163,7 @@ export async function compilerJsxConsumer(
         },
         filename,
         { lang: sourceKind === "sfc-tsx" ? "tsx" : "jsx", line: 1 },
-        { code, map: JSON.parse(map) as SourceMapV3 },
+        { code, map: parseSourceMap(map) },
         { ssr: false },
       );
     } catch (error) {
