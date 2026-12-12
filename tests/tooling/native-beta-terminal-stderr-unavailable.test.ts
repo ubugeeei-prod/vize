@@ -192,6 +192,7 @@ test("unavailable pre-exit-request observation retains exact completed and unkno
   const f = fixture(),
     result = observe(f);
   assert.equal(result.schema, "vize.nativeStableWatcher.unavailablePreExitRequestStderr.v1");
+  assert.ok("attemptedStderr" in result);
   for (const key of [
     "stderrOutputComplete",
     "rawIOComplete",
@@ -237,6 +238,7 @@ test("unavailable cancellation keeps the completed stderr watch log as separate 
   };
   f.terminal.exitGroups[0]!.line = 30;
   const result = observe(f);
+  assert.ok("attemptedStderr" in result);
   assert.equal(result.watchLogTransport, "stderr");
   assert.equal(result.header, null);
   assert.equal(result.completedStderr.bytes, Buffer.byteLength(header) + 32);
