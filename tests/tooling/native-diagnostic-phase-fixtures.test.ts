@@ -152,7 +152,17 @@ test("the reviewed provenance peer retains the admitted bodies and both source a
     "all four admitted test bodies remain live",
   );
   assert.deepEqual(validate().ids, [DIAGNOSTIC_PHASE_ID]);
-  for (const changed of [source, archive]) {
+  const completed =
+    "tests/_fixtures/byte-custody/crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.completed-peer.rs";
+  const reader = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests/transport.rs";
+  assert.deepEqual(
+    validate(rows, (side, path) =>
+      side === "head" && path === source ? fs.readFileSync(completed) : read(side, path),
+    ).ids,
+    [DIAGNOSTIC_PHASE_ID],
+    "the exact previous completed peer remains independently admissible",
+  );
+  for (const changed of [source, archive, reader, completed]) {
     assert.throws(() =>
       validate(rows, (side, path) =>
         side === "head" && path === changed
