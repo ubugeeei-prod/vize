@@ -28,7 +28,7 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::parse_v_for_variables;
-use vize_croquis::drawer::extract_identifier_refs_retained_only;
+use vize_croquis::drawer::retained_expression_refs;
 use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
@@ -102,7 +102,10 @@ fn check_pair<'a>(
             .and_then(|expression| match expression {
                 ExpressionNode::Simple(simple) => {
                     let retained = simple.js_ast?.as_expression()?;
-                    extract_identifier_refs_retained_only(simple.content, &retained)
+                    if retained.raw != simple.content {
+                        return None;
+                    }
+                    retained_expression_refs(&retained)
                 }
                 ExpressionNode::Compound(_) => None,
             })
@@ -281,6 +284,10 @@ mod tests {
             r#"v-if="others.some(item => item.active)""#,
             r#"v-if="({ item: enabled }).item""#,
             r#"v-if="ié""#,
+            r#"v-if="check(...[state.item])""#,
+            r#"v-if="others.some(item => check(...[item]))""#,
+            r#"v-if="(state as typeof item).enabled""#,
+            r#"v-if="eval(code) && item.active""#,
         ];
         assert_eq!(
             result
@@ -299,7 +306,7 @@ mod tests {
             create_linter()
                 .lint_sfc(SOURCE, "ConfiguredLoop.vue")
                 .warning_count,
-            10
+            18
         );
     }
 

@@ -9,4 +9,12 @@
   <div v-for="item in items" v-if="others.some(item => item.active)" />
   <div v-for="item in items" v-if="({ item: enabled }).item" />
   <div v-for="i in items" v-if="ié" />
+  <div v-for="item in items" v-if="check(item, ...flags)" />
+  <div v-for="item in items" v-if="this.check(item)" />
+  <div v-for="item in items" v-if="check(...[item])" />
+  <div v-for="item in items" v-if="(item as typeof unrelated).enabled" />
+  <div v-for="item in items" v-if="check(...[state.item])" />
+  <div v-for="item in items" v-if="others.some(item => check(...[item]))" />
+  <div v-for="item in items" v-if="(state as typeof item).enabled" />
+  <div v-for="item in items" v-if="eval(code) && item.active" />
 </template>
