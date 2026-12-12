@@ -47,10 +47,23 @@ pub(super) fn resolve_with_oxc(ctx: &GenerateContext<'_>, expr: &str) -> Option<
         .is_ts
         .then(|| vize_atelier_core::steps::erase_typescript(expr, false));
     let expr = erased.as_deref().unwrap_or(expr);
+    // The authored dialect decides ambiguous text (`a < b > (c)` is a JS
+    // comparison); text that only parses as TypeScript keeps its historical
+    // TS resolution so a JavaScript source still retains its bytes.
+    resolve_in_dialect(ctx, expr, ctx.is_ts).or_else(|| {
+        if ctx.is_ts {
+            None
+        } else {
+            resolve_in_dialect(ctx, expr, true)
+        }
+    })
+}
+
+fn resolve_in_dialect(ctx: &GenerateContext<'_>, expr: &str, typescript: bool) -> Option<String> {
     let allocator = vize_atelier_core::expr_parse_probe::parse_arena();
     let source_type = SourceType::default()
         .with_module(true)
-        .with_typescript(ctx.is_ts);
+        .with_typescript(typescript);
 
     let mut wrapped = String::with_capacity(expr.len() + 3);
     wrapped.push('(');
