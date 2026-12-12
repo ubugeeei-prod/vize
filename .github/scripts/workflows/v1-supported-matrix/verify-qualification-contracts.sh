@@ -9,3 +9,5 @@ node --test \
   tests/tooling/v1-qualification-admission.test.ts \
   tests/tooling/full-qualification-release-channel.test.ts \
   tests/tooling/v1-compiler-five-case.test.ts
+node tools/support/typescript/check-project.ts tools/tsconfig.json
+node tools/support/typescript/check-project.ts tests/tsconfig.json

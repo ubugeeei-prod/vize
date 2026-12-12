@@ -1,0 +1,24 @@
+{
+  "schema": "vize.v1-vdom-five-case-fixtures.v1",
+  "files": {
+    "boundary.vue.txt": "6a17fc9fa3dd5302b941bf7a5e87aa2f0aec6c4ba4581f333f7c8c86a1bddb33",
+    "positive.vue.txt": "0d4dc659ddf5d88304e882d732552c07acb6f42b67d1a00d7e908a7448772f35",
+    "runtime/package-lock.json": "09ca3a21599ef853caa847b195c04fcd349249a145eaf33759fd8c2de1f65946",
+    "runtime/package.json": "0e3e68c2591e9cfa2287de95df736c909ec1aef57378bcf24c28c6f687a9b43c"
+  },
+  "oracle": {
+    "path": "oracle.json",
+    "sha256": "74a2521f58431f25a63cd68e7b5c829c2b65da00265c8ca32ea521c0e1098603"
+  },
+  "baseline": {
+    "version": "0.885.0",
+    "source": "7f3b603b20fa25640c3d688b7f4507b7e7bad470",
+    "tag": "76281b906c62c7ea8712d4909dcc7c5c68ae41a6",
+    "nativeSha256": "c4a8a1cd386c08a7e5e537e8819ee59040bf9f6be1e635613dfce26b515d9a80",
+    "platform": "aarch64-apple-darwin",
+    "node": "26.13.0",
+    "independentObservations": 2
+  },
+  "scope": "Closed VDOM/SFC-TS oracle observed twice on the identified public 0.885.0 image. Complete emitted native JavaScript and independent Vue TypeScript are retained. Untouched Vue modules execute as .mts using native Node type stripping; runtime laws, all diagnostics, maps, edits, topology and ordering remain closed. No candidate qualification or other source language credit; no CI update mode.",
+  "sourceKind": "sfc-ts"
+}

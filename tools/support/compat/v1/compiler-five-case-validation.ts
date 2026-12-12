@@ -6,11 +6,12 @@ import path from "node:path";
 import { V1_CASES } from "./support-matrix.ts";
 import {
   compilerFilename,
+  compilerFiveCaseConfiguration,
   compilerFiveCaseInputs,
   expectedCompilerFailure,
-  VDOM_FIXTURE,
   VDOM_MODES,
   VDOM_TOPOLOGIES,
+  type VdomSourceKind,
 } from "./compiler-five-case-plan.ts";
 import { assertCompilerErrors } from "./compiler-five-case-runtime.ts";
 import type { captureCompilerFiveCases } from "./compiler-five-case-worker.ts";
@@ -24,16 +25,18 @@ export function fileSha256(file: string): string {
 
 interface FixtureManifest {
   schema: string;
+  sourceKind?: VdomSourceKind;
   files: Record<string, string>;
   oracle: { path: string; sha256: string };
   baseline: { version: string; source: string; tag: string; nativeSha256: string };
 }
 
-export function readCompilerOracle(root: string) {
-  const directory = path.join(root, VDOM_FIXTURE);
+export function readCompilerOracle(root: string, sourceKind: VdomSourceKind = "sfc-js") {
+  const directory = path.join(root, compilerFiveCaseConfiguration(sourceKind).fixture);
   const manifestFile = path.join(directory, "manifest.json");
   const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as FixtureManifest;
   assert.equal(manifest.schema, "vize.v1-vdom-five-case-fixtures.v1");
+  assert.equal(manifest.sourceKind ?? "sfc-js", sourceKind, "closed fixture source language");
   assert.equal(manifest.baseline.version, "0.885.0");
   assert.match(manifest.baseline.source, /^[0-9a-f]{40}$/u);
   assert.match(manifest.baseline.tag, /^[0-9a-f]{40}$/u);
@@ -50,7 +53,7 @@ export function readCompilerOracle(root: string) {
   const oracleFile = path.join(directory, manifest.oracle.path);
   assert.equal(fileSha256(oracleFile), manifest.oracle.sha256, "closed whole-packet oracle");
   const oracle = JSON.parse(readFileSync(oracleFile, "utf8")) as CompilerOracle;
-  assertCompilerObservations(root, oracle);
+  assertCompilerObservations(root, oracle, sourceKind);
   return {
     manifest,
     oracle,
@@ -59,7 +62,12 @@ export function readCompilerOracle(root: string) {
 }
 
 /** Check independently specified runtime, diagnostic and topology laws before any golden comparison. */
-export function assertCompilerObservations(root: string, packet: CompilerOracle): void {
+export function assertCompilerObservations(
+  root: string,
+  packet: CompilerOracle,
+  sourceKind: VdomSourceKind = "sfc-js",
+): void {
+  compilerFiveCaseConfiguration(sourceKind);
   assert.equal(packet.schema, "vize.v1-vdom-five-case-observations.v1");
   assert.deepEqual(packet.versions, { compiler: "3.5.35", vue: "3.5.42", happyDom: "21.0.4" });
   const ids = VDOM_TOPOLOGIES.flatMap((topology) =>
@@ -73,7 +81,7 @@ export function assertCompilerObservations(root: string, packet: CompilerOracle)
   for (const row of packet.observations) {
     const topology = VDOM_TOPOLOGIES.find((value) => value === row.topology);
     assert.ok(topology);
-    const inputs = compilerFiveCaseInputs(root, topology);
+    const inputs = compilerFiveCaseInputs(root, topology, sourceKind);
     const expectedSource =
       row.case === "negative"
         ? inputs.negative
@@ -128,8 +136,10 @@ export function assertCompilerOracle(
   root: string,
   packet: CompilerPacket,
   oracle: CompilerOracle,
+  sourceKind: VdomSourceKind = "sfc-js",
 ): void {
-  assertCompilerObservations(root, packet);
+  assert.equal(packet.sourceKind, sourceKind, "actual observed source language");
+  assertCompilerObservations(root, packet, sourceKind);
   assert.deepEqual(
     { schema: packet.schema, versions: packet.versions, observations: packet.observations },
     oracle,

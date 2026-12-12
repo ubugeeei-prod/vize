@@ -6,6 +6,20 @@ import type { V1Case } from "./support-matrix.ts";
 
 export const VDOM_COMBINATION = "compiler-vdom-vue3/sfc-js";
 export const VDOM_FIXTURE = "tests/fixtures/qualification/v1-vdom-five-case";
+export const VDOM_SOURCE_KINDS = ["sfc-js", "sfc-ts"] as const;
+export type VdomSourceKind = (typeof VDOM_SOURCE_KINDS)[number];
+
+export function compilerFiveCaseConfiguration(sourceKind: string = "sfc-js") {
+  const kind = VDOM_SOURCE_KINDS.find((value) => value === sourceKind);
+  assert.ok(kind, `unknown compiler source kind: ${sourceKind}`);
+  return {
+    sourceKind: kind,
+    combination: `compiler-vdom-vue3/${kind}`,
+    fixture: kind === "sfc-js" ? VDOM_FIXTURE : `${VDOM_FIXTURE}-ts`,
+    receiptPrefix: `compiler-vdom-${kind}`,
+    referenceExtension: kind === "sfc-ts" ? "mts" : "mjs",
+  };
+}
 export const VDOM_TOPOLOGIES = ["unicode-space", "crlf", "symlink"] as const;
 export type VdomTopology = (typeof VDOM_TOPOLOGIES)[number];
 export const VDOM_MODES = ["development", "production"] as const;
@@ -33,9 +47,14 @@ export function uniqueEdit(source: string, before: string, after: string): Input
   return { startUtf16, before, after };
 }
 
-export function compilerFiveCaseInputs(root: string, topology: VdomTopology) {
+export function compilerFiveCaseInputs(
+  root: string,
+  topology: VdomTopology,
+  sourceKind: VdomSourceKind = "sfc-js",
+) {
+  const configuration = compilerFiveCaseConfiguration(sourceKind);
   const read = (name: string) => {
-    const original = readFileSync(path.join(root, VDOM_FIXTURE, name), "utf8");
+    const original = readFileSync(path.join(root, configuration.fixture, name), "utf8");
     assert.ok(!original.includes("\r"), "fixture sources use LF; CRLF is an explicit topology");
     return topology === "crlf" ? original.replaceAll("\n", "\r\n") : original;
   };
