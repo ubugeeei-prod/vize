@@ -116,15 +116,40 @@ test("manifest freshness, closed contracts and strict v1 admission stay present"
       (step: { name?: string }) =>
         step.name === "Verify closed support, boundary and identity inventories",
     ).run,
-    "node --test tests/tooling/v1-supported-matrix.test.ts tests/tooling/v1-exact-candidate.test.ts",
+    '. "${{ env.VIZE_CI_FILES }}/verify-qualification-contracts.sh"',
   );
-  const enforce = steps.find(
-    (step: { name?: string }) => step.name === "Enforce complete exact-candidate qualification",
+  const contracts = readFileSync(
+    path.join(
+      root,
+      ".github/scripts/workflows/v1-supported-matrix/verify-qualification-contracts.sh",
+    ),
+    "utf8",
   );
-  assert.equal(enforce.if, "${{ inputs.enforce_complete }}");
+  for (const file of [
+    "tests/tooling/v1-supported-matrix.test.ts",
+    "tests/tooling/v1-exact-candidate.test.ts",
+    "tests/tooling/v1-five-case-receipts.test.ts",
+    "tests/tooling/v1-admission.test.ts",
+    "tests/tooling/v1-qualification-admission.test.ts",
+    "tests/tooling/full-qualification-release-channel.test.ts",
+  ]) {
+    assert.match(contracts, new RegExp(file.replaceAll(".", "\\.")));
+  }
+  // Completeness is enforced after receipts are joined, not against the static inventory.
   assert.equal(
-    enforce.run,
-    "node tools/commands/release/v1-support-matrix.ts --check --enforce-complete",
+    steps.some(
+      (step: { name?: string }) => step.name === "Enforce complete exact-candidate qualification",
+    ),
+    false,
   );
   assert.equal(v1.jobs.admission.with.enforce_complete, "${{ inputs.enforce_complete }}");
+  const hostAdmission = readFileSync(
+    path.join(root, "tools/ci/workflows/02-v1-admission/scripts/admit-every-required-host-row.sh"),
+    "utf8",
+  );
+  assert.match(
+    hostAdmission,
+    /if \[ "\$ENFORCE_COMPLETE" = true \]; then args\+=\(--enforce-complete\); fi/,
+  );
+  assert.match(hostAdmission, /node tools\/commands\/release\/v1-qualification-admission\.ts/);
 });
