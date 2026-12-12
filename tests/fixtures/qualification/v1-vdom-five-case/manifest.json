@@ -1,0 +1,23 @@
+{
+  "schema": "vize.v1-vdom-five-case-fixtures.v1",
+  "files": {
+    "boundary.vue.txt": "bd42f062cce40bb3e5cbef51434bf1257e8ad4fe19313eff96103d4fd5cd1973",
+    "positive.vue.txt": "e15236039e1054c73ef4c4874e6d60517520918c76cd492e65a439ed1f7c9aaa",
+    "runtime/package-lock.json": "09ca3a21599ef853caa847b195c04fcd349249a145eaf33759fd8c2de1f65946",
+    "runtime/package.json": "0e3e68c2591e9cfa2287de95df736c909ec1aef57378bcf24c28c6f687a9b43c"
+  },
+  "oracle": {
+    "path": "oracle.json",
+    "sha256": "8505abea9ff84411c603a99a0d19284825625772200516390494a6913c5ec720"
+  },
+  "baseline": {
+    "version": "0.885.0",
+    "source": "7f3b603b20fa25640c3d688b7f4507b7e7bad470",
+    "tag": "76281b906c62c7ea8712d4909dcc7c5c68ae41a6",
+    "nativeSha256": "c4a8a1cd386c08a7e5e537e8819ee59040bf9f6be1e635613dfce26b515d9a80",
+    "platform": "aarch64-apple-darwin",
+    "node": "26.13.0",
+    "independentObservations": 2
+  },
+  "scope": "Closed full native compiler packets and independent Vue35/compiler plus Vue42/runtime laws for VDOM/SFC-JS only. Runtime errors, input edit journey, Unicode/CRLF/symlink topology, forward/inverse declaration mappings and whole diagnostics are checked. This released baseline is an oracle, not a candidate qualification receipt. No CI update mode."
+}

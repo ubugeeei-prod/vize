@@ -86,7 +86,8 @@ void test("the qualification manifest workflow calls admission for the same exac
   );
   const caller = workflow("v1-supported-matrix.yml").jobs.admission;
   assert.deepEqual(caller, {
-    needs: "inventory-contract",
+    needs: ["inventory-contract", "compiler-vdom-five-case"],
+    if: "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}",
     uses: "./.github/workflows/02-v1-admission.yml",
     with: {
       candidate_sha: "${{ github.event.pull_request.head.sha || github.sha }}",

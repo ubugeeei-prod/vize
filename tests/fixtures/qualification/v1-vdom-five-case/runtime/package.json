@@ -1,0 +1,11 @@
+{
+  "name": "vize-v1-vdom-five-case-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@vue/compiler-sfc": "3.5.35",
+    "happy-dom": "21.0.4",
+    "vue": "3.5.42"
+  }
+}

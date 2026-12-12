@@ -1,0 +1,163 @@
+import assert from "node:assert/strict";
+import { spawnSync, execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+import { isEntrypoint } from "../../support/command-runtime.ts";
+import {
+  compilerFiveCaseBundles,
+  type CompilerAttempt,
+} from "../../support/compat/v1/compiler-five-case-receipts.ts";
+import {
+  fileSha256,
+  readCompilerOracle,
+  type CompilerPacket,
+} from "../../support/compat/v1/compiler-five-case-validation.ts";
+import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
+import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
+import { VDOM_FIXTURE } from "../../support/compat/v1/compiler-five-case-plan.ts";
+
+interface BuildReceipt {
+  schema: string;
+  source: string;
+  runId: string;
+  runAttempt: string;
+  node: string;
+  platform: string;
+  arch: string;
+  identity: { kind: string; token: string };
+  binary: { filename: string; sha256: string };
+  sourceFiles: Record<string, string>;
+}
+
+function positiveEnvironment(name: string): number {
+  const value = process.env[name] ?? "";
+  assert.match(value, /^[1-9][0-9]*$/u, name);
+  const number = Number(value);
+  assert.ok(Number.isSafeInteger(number));
+  return number;
+}
+
+function main(): void {
+  assert.equal(
+    process.env.GITHUB_ACTIONS,
+    "true",
+    "qualification requires the actual Actions source build",
+  );
+  assert.equal(process.platform, "linux");
+  assert.equal(process.arch, "x64");
+  assert.match(process.version, /^v24\./u);
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  assert.match(source, /^[0-9a-f]{40}$/u);
+  assert.equal(source, process.env.SOURCE_SHA, "exact candidate checkout");
+  execFileSync("git", ["diff", "--exit-code", "HEAD", "--"], { cwd: root, stdio: "pipe" });
+  const identity = {
+    candidate: source,
+    run: positiveEnvironment("GITHUB_RUN_ID"),
+    runAttempt: positiveEnvironment("GITHUB_RUN_ATTEMPT"),
+  };
+  const nativeDirectory = path.join(root, "npm/native");
+  const receiptFile = path.join(nativeDirectory, ".artifacts/native/build-token-receipt.json");
+  const receipt = JSON.parse(readFileSync(receiptFile, "utf8")) as BuildReceipt;
+  assert.equal(receipt.schema, "vize.native-image-build-token.v1");
+  assert.equal(receipt.source, source);
+  assert.equal(receipt.runId, String(identity.run));
+  assert.equal(receipt.runAttempt, String(identity.runAttempt));
+  assert.equal(receipt.node, process.version);
+  assert.equal(receipt.platform, process.platform);
+  assert.equal(receipt.arch, process.arch);
+  assert.equal(receipt.identity.kind, "native");
+  assert.match(receipt.identity.token, /^[0-9a-f]{32}$/u);
+  assert.equal(path.basename(receipt.binary.filename), receipt.binary.filename);
+  const binary = realpathSync(path.join(nativeDirectory, receipt.binary.filename));
+  assert.equal(fileSha256(binary), receipt.binary.sha256);
+  assert.ok(Object.hasOwn(receipt.sourceFiles, "crates/vize_vitrine/build.rs"));
+  assert.ok(Object.hasOwn(receipt.sourceFiles, "npm/native/scripts/native-build-receipt.mjs"));
+  for (const [file, sha] of Object.entries(receipt.sourceFiles))
+    assert.equal(fileSha256(path.join(root, file)), sha, file);
+  const fixture = readCompilerOracle(root);
+  const dependencyFiles = [
+    "Cargo.lock",
+    "pnpm-lock.yaml",
+    `${VDOM_FIXTURE}/runtime/package-lock.json`,
+  ];
+  const dependencySha256 = digestV1FiveCaseValue(
+    Object.fromEntries(dependencyFiles.map((file) => [file, fileSha256(path.join(root, file))])),
+  );
+  const output = path.join(root, ".qualification/v1-compiler-five-case");
+  assert.equal(existsSync(output), false, "refuse stale qualification output");
+  const raw = path.join(output, "raw");
+  mkdirSync(raw, { recursive: true });
+  writeFileSync(path.join(raw, "source-build.json"), readFileSync(receiptFile));
+  const attempts: CompilerAttempt[] = [];
+  const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
+  for (const lane of ["source", "candidate"]) {
+    const directory = path.join(raw, lane);
+    const argv = [worker, root, nativeDirectory, directory];
+    const result = spawnSync(process.execPath, argv, {
+      cwd: root,
+      encoding: "buffer",
+      timeout: 180_000,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    const attempt = {
+      status: result.status,
+      signal: result.signal,
+      processError: result.error?.message ?? null,
+      stdoutBase64: result.stdout?.toString("base64") ?? "",
+      stderrBase64: result.stderr?.toString("base64") ?? "",
+    };
+    writeFileSync(
+      path.join(raw, `${lane}-process.json`),
+      `${JSON.stringify({ argv, ...attempt }, null, 2)}\n`,
+    );
+    const packetFile = path.join(directory, "packet.json");
+    attempts.push({
+      ...attempt,
+      packet: existsSync(packetFile)
+        ? (JSON.parse(readFileSync(packetFile, "utf8")) as CompilerPacket)
+        : null,
+    });
+  }
+  const context = {
+    ...identity,
+    job: process.env.GITHUB_JOB ?? "",
+    fixtureSha256: fixture.fixtureSha256,
+    dependencySha256,
+    binarySha256: receipt.binary.sha256,
+    buildToken: receipt.identity.token,
+  };
+  // Both raw process attempts and all observations precede the verdict.
+  writeFileSync(
+    path.join(raw, "report.json"),
+    `${JSON.stringify({ context, attempts }, null, 2)}\n`,
+  );
+  for (const attempt of attempts)
+    if (attempt.packet)
+      assert.equal(
+        realpathSync(attempt.packet.nativeIdentity.path),
+        binary,
+        "loaded source image, never a registry fallback",
+      );
+  const bundles = compilerFiveCaseBundles(
+    root,
+    buildV1SupportMatrix(),
+    context,
+    fixture.oracle,
+    attempts,
+  );
+  assert.equal(fileSha256(binary), receipt.binary.sha256, "source image unchanged during capture");
+  const directory = path.join(output, "bundles");
+  mkdirSync(directory);
+  for (const bundle of bundles)
+    writeFileSync(
+      path.join(directory, `compiler-vdom-sfc-js-${bundle.shardIndex}.json`),
+      `${JSON.stringify(bundle, null, 2)}\n`,
+    );
+  console.log(
+    `Produced 5 actual VDOM/SFC-JS selectors from 60 compiler observations; all other selectors remain unproved`,
+  );
+}
+
+if (isEntrypoint(import.meta.url)) main();
