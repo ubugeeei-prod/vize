@@ -13,7 +13,10 @@ void test(
   (t) => {
     assert.match(publicVersion ?? "", /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-windows-js-config-"));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    // Windows can retain executable handles briefly after the CLI exits.
+    t.after(() =>
+      fs.rmSync(root, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 }),
+    );
     fs.writeFileSync(path.join(root, "package.json"), '{"private":true}\n');
     const install = spawnSync(
       `npm install --save-dev --save-exact --no-audit --no-fund vize@${publicVersion}`,
@@ -74,7 +77,9 @@ void test(
     const root = fs.realpathSync.native(
       fs.mkdtempSync(path.join(os.tmpdir(), "vize-windows-tsrs-14636-")),
     );
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    t.after(() =>
+      fs.rmSync(root, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 }),
+    );
     fs.writeFileSync(
       path.join(root, "package.json"),
       JSON.stringify({
@@ -187,7 +192,9 @@ void test(
   (t) => {
     assert.match(publicVersion ?? "", /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-windows-node-path-14646-"));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    t.after(() =>
+      fs.rmSync(root, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 }),
+    );
     const child = path.join(root, "child");
     fs.mkdirSync(child);
     for (const [cwd, name, version] of [
