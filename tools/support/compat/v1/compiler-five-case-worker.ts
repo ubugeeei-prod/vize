@@ -39,7 +39,7 @@ export interface CompilerObservation {
   filesystem: { symlink: boolean; resolved: string };
   inputEdit: InputEdit | null;
   native: SfcCompileResultNapi | null;
-  nativeFailure: unknown | null;
+  nativeFailure: unknown;
   reference: { code: string | null; errors: unknown[] };
   authoredProbe: unknown;
   nativeRuntime: RuntimePacket | null;
@@ -101,7 +101,7 @@ export async function captureCompilerFiveCases(
         assert.equal(source.includes("\r\n"), topology === "crlf");
         for (const mode of VDOM_MODES) {
           let result: SfcCompileResultNapi | null = null;
-          let nativeFailure: unknown | null = null;
+          let nativeFailure: unknown = null;
           try {
             result = native.compileSfc(source, {
               filename,

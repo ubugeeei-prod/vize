@@ -47,7 +47,7 @@ export interface RuntimePacket {
   clicked: string | null;
   unmounted: string | null;
   warnings: string[][];
-  error: unknown | null;
+  error: unknown;
 }
 
 export function authoredPosition(source: string, offset: number): Position {
