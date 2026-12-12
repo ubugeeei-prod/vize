@@ -228,25 +228,35 @@ impl NoBrowserGlobalsInSsr {
     /// byte of a non-ASCII character is outside that set, so scanning bytes
     /// splits exactly where scanning characters does.
     fn may_read(text: &str, mut is_global: impl FnMut(&str) -> bool) -> bool {
-        if text.contains('\\') {
-            return true;
-        }
-        let mut token_reads = |from: usize, end: usize| {
+        Self::may_read_at(text, |_, name| is_global(name))
+    }
+
+    fn may_read_binding(ctx: &LintContext<'_>, text: &str) -> bool {
+        Self::may_read_at(text, |from, name| {
             // A named member is not a free read. Keep spread operands:
             // `object.window` differs from `copy(...window)`.
             let bytes = text.as_bytes();
             let property = from > 0
                 && bytes.get(from - 1) == Some(&b'.')
                 && (from < 2 || bytes.get(from - 2) != Some(&b'.'));
-            !property && text.get(from..end).is_some_and(&mut is_global)
-        };
+            !property && Self::is_browser_global_binding(ctx, name)
+        })
+    }
+
+    fn may_read_at(text: &str, mut is_global: impl FnMut(usize, &str) -> bool) -> bool {
+        if text.contains('\\') {
+            return true;
+        }
         let mut start = None;
         for (index, &byte) in text.as_bytes().iter().enumerate() {
             let word = byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$';
             match (word, start) {
                 (true, None) => start = Some(index),
                 (false, Some(from)) => {
-                    if token_reads(from, index) {
+                    if text
+                        .get(from..index)
+                        .is_some_and(|name| is_global(from, name))
+                    {
                         return true;
                     }
                     start = None;
@@ -254,7 +264,7 @@ impl NoBrowserGlobalsInSsr {
                 _ => {}
             }
         }
-        start.is_some_and(|from| token_reads(from, text.len()))
+        start.is_some_and(|from| text.get(from..).is_some_and(|name| is_global(from, name)))
     }
 
     /// A script or template binding shadows a browser global of the same name.
@@ -332,7 +342,7 @@ impl Rule for NoBrowserGlobalsInSsr {
             ExpressionNode::Simple(s) => s.content,
             ExpressionNode::Compound(_) => return, // Skip compound expressions for now
         };
-        if !Self::may_read(content, |name| Self::is_browser_global_binding(ctx, name)) {
+        if !Self::may_read_binding(ctx, content) {
             return;
         }
         let identifiers = Self::runtime_identifiers(content, None);
@@ -369,7 +379,7 @@ impl Rule for NoBrowserGlobalsInSsr {
                 ExpressionNode::Simple(s) => s.content,
                 ExpressionNode::Compound(_) => return, // Skip compound expressions
             };
-            if !Self::may_read(content, |name| Self::is_browser_global_binding(ctx, name)) {
+            if !Self::may_read_binding(ctx, content) {
                 return;
             }
             let identifiers = Self::runtime_identifiers(content, Some(directive.name));

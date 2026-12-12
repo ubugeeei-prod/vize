@@ -132,26 +132,6 @@ fn test_ignores_property_access() {
 }
 
 #[test]
-fn property_prefilter_preserves_spread_computed_and_escaped_global_reads() {
-    for source in [
-        r#"<div :data-value="copy(...window)"></div>"#,
-        r#"<div :data-value="copy(...[window])"></div>"#,
-        r#"<div :data-value="state?.[window]"></div>"#,
-        r#"<div :data-value="\u0077indow.innerWidth"></div>"#,
-    ] {
-        let messages = lint_with_ssr(source);
-        assert_eq!(messages.len(), 1, "{source}: {messages:?}");
-        assert!(messages[0].contains("'window'"), "{source}: {messages:?}");
-    }
-    for source in [
-        r#"<div :data-value="state.window"></div>"#,
-        r#"<div :data-value="state?.window"></div>"#,
-    ] {
-        assert!(lint_with_ssr(source).is_empty(), "{source}");
-    }
-}
-
-#[test]
 fn test_detects_actual_global_in_style_value() {
     // { top: window.scrollY } - 'window' is a real global reference
     let result = lint_with_ssr(r#"<div :style="{ top: window.scrollY + 'px' }"></div>"#);
@@ -403,5 +383,30 @@ fn byte_token_scan_matches_the_character_split() {
         "CanvasRenderingContext2DXXXXXXXXX",
     ] {
         assert!(!NoBrowserGlobalsInSsr::is_browser_global_static(name));
+    }
+}
+
+#[test]
+fn property_prefilter_preserves_spread_computed_and_escaped_global_reads() {
+    for source in [
+        r#"<div :data-value="copy(...window)"></div>"#,
+        r#"<div :data-value="copy(...[window])"></div>"#,
+        r#"<div :data-value="state?.[window]"></div>"#,
+        r#"<div :data-value="\u0077indow.innerWidth"></div>"#,
+    ] {
+        let messages = lint_with_ssr(source);
+        assert_eq!(
+            messages,
+            vec![CompactString::from(
+                "'window' is a browser-only global and is not available in SSR",
+            )],
+            "{source}",
+        );
+    }
+    for source in [
+        r#"<div :data-value="state.window"></div>"#,
+        r#"<div :data-value="state?.window"></div>"#,
+    ] {
+        assert!(lint_with_ssr(source).is_empty(), "{source}");
     }
 }
