@@ -9,19 +9,58 @@
 
 (defvar vize-real--cases nil)
 
+(defun vize-real--complete-entries (transcript)
+  "Parse newline-terminated packets in TRANSCRIPT, rejecting corrupt full lines.
+The real server can still be appending the last packet while Eglot polls.
+Leave that unterminated suffix for the next read, even if it is valid JSON."
+  (with-temp-buffer
+    (insert transcript)
+    (goto-char (point-min))
+    (let ((start (point)) entries)
+      (while (search-forward "\n" nil t)
+        (let ((line (buffer-substring-no-properties start (1- (point)))))
+          (unless (= (length line) 0)
+            (push (json-parse-string line :object-type 'plist :array-type 'array
+                                     :null-object nil :false-object :json-false)
+                  entries)))
+        (setq start (point)))
+      (nreverse entries))))
+
 (defun vize-real--entries ()
   "Read complete packets retained by the transparent real-server tap."
-  (let ((file (getenv "VIZE_CONFORMANCE_TRANSCRIPT")) entries)
+  (let ((file (getenv "VIZE_CONFORMANCE_TRANSCRIPT")))
     (when (file-exists-p file)
       (with-temp-buffer
         (insert-file-contents file)
-        (dolist (line (split-string (buffer-string) "\n" t))
-          (condition-case nil
-              (push (json-parse-string line :object-type 'plist :array-type 'array
-                                       :null-object nil :false-object :json-false)
-                    entries)
-            (json-parse-error nil)))))
-    (nreverse entries)))
+        (vize-real--complete-entries (buffer-string))))))
+
+(ert-deftest vize-real-transcript-waits-for-every-partial-packet-prefix ()
+  (let* ((first "{\"session\":1,\"text\":\"雪🌸\"}\n")
+         (second "{\"session\":2,\"text\":\"quote \\\" and newline \\n\"}\n")
+         (first-entry (car (vize-real--complete-entries first))))
+    (dotimes (end (length first))
+      (should-not (vize-real--complete-entries (substring first 0 end))))
+    (dotimes (end (length second))
+      (should (equal (vize-real--complete-entries
+                      (concat first (substring second 0 end)))
+                     (list first-entry))))
+    (should (equal (mapcar (lambda (entry) (plist-get entry :session))
+                          (vize-real--complete-entries (concat first second)))
+                   '(1 2)))))
+
+(ert-deftest vize-real-transcript-rejects-corrupt-completed-lines ()
+  (should-error (vize-real--complete-entries "{\"session\":1}\n{\"session\":\n")
+                :type 'json-error)
+  (should-error (vize-real--complete-entries "{\"session\":1}\nnot-json\n")
+                :type 'json-error))
+
+(ert-deftest vize-real-transcript-preserves-order-and-empty-startup ()
+  (should-not (vize-real--complete-entries ""))
+  (should-not (vize-real--complete-entries "\n"))
+  (should (equal (mapcar (lambda (entry) (plist-get entry :session))
+                        (vize-real--complete-entries
+                         "\n{\"session\":2}\n{\"session\":1}\n{\"session\":3}"))
+                 '(2 1))))
 
 (defun vize-real--wait (label predicate)
   "Allow the real client to process input until PREDICATE satisfies LABEL."
