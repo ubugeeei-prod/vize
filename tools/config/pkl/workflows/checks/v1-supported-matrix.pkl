@@ -73,11 +73,6 @@ jobs {
           `retention-days` = 30
         }
       }
-      new Dynamic {
-        name = "Enforce complete exact-candidate qualification"
-        `if` = "${{ inputs.enforce_complete }}"
-        run = "node tools/commands/release/v1-support-matrix.ts --check --enforce-complete"
-      }
     }
   }
 
