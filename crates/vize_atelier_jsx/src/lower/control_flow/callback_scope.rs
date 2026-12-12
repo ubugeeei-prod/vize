@@ -6,8 +6,9 @@
 //! function owner is tracked separately from explicit bindings.
 
 use oxc_ast::ast::{
-    AccessorProperty, BindingIdentifier, BindingPattern, CallExpression, Expression, Function,
-    IdentifierReference, NewTarget, PropertyDefinition, Statement, StaticBlock, ThisExpression,
+    AccessorProperty, BindingIdentifier, BindingPattern, CallExpression, Expression,
+    FormalParameters, Function, IdentifierReference, NewTarget, PropertyDefinition, Statement,
+    StaticBlock, ThisExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
@@ -81,6 +82,17 @@ pub(super) fn module_helper_binding_collision(scopes: &Scoping) -> bool {
                 .values()
                 .any(|symbol| alias(scopes.symbol_name(*symbol)))
         })
+}
+
+/// The generated render closure has fixed parameters. Do not move a newly
+/// admitted call into that closure if it could capture an authored reference.
+pub(super) fn module_render_parameter_reference(scopes: &Scoping) -> bool {
+    let parameter = |name: &str| matches!(name, "_ctx" | "_cache");
+    scopes
+        .root_unresolved_references()
+        .keys()
+        .any(|name| parameter(name.as_str()))
+        || scopes.symbol_names().any(parameter)
 }
 
 struct HelperBindings<'s> {
@@ -166,16 +178,22 @@ pub(super) fn supports_tag(element: &oxc_ast::ast::JSXElement<'_>) -> bool {
         && !matches!(name, "slot" | "template" | "style")
 }
 
-/// The raw callee/parameter chunks cannot contain another render hole.
-/// Do not rescan the callback body: its one return element is checked separately.
-pub(super) fn single_render_hole(call: &CallExpression<'_>, function: &Function<'_>) -> bool {
+/// Only the final return element is lowered; all other chunks remain authored JS.
+pub(super) fn single_render_hole(
+    call: &CallExpression<'_>,
+    params: &FormalParameters<'_>,
+    prefix: &[Statement<'_>],
+) -> bool {
     let mut header = SupportedMarkup {
         supported: true,
         opaque_expression: true,
         root_profile: false,
     };
     header.visit_expression(&call.callee);
-    header.visit_formal_parameters(&function.params);
+    header.visit_formal_parameters(params);
+    for statement in prefix {
+        header.visit_statement(statement);
+    }
     header.supported
 }
 

@@ -190,20 +190,21 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             return None;
         }
         let argument = call.arguments.first()?.as_expression()?;
+        let callback = unwrap_parens(argument);
+        let structural = map_callback_is_structural(callback);
         if self.retains_native_map_callbacks()
-            && let Expression::FunctionExpression(function) = unwrap_parens(argument)
-            && let Some(child) = self.retained_map_call(call, function)
+            && let Some(child) = self.retained_map_call(call, callback, structural)
         {
             return Some(child);
         }
-        if !map_callback_is_structural(unwrap_parens(argument)) {
+        if !structural {
             if super::child::contains_jsx(argument) {
                 self.reject(call.span, MAP_CALLBACK_SHAPE);
             }
             return None;
         }
         // The callback's params (value, index) and returned JSX.
-        let (params, body_jsx_child) = match unwrap_parens(argument) {
+        let (params, body_jsx_child) = match callback {
             Expression::ArrowFunctionExpression(arrow) => {
                 (&arrow.params, self.arrow_return_child(arrow)?)
             }
@@ -249,37 +250,61 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         Some(TemplateChildNode::For(self.boxed(for_node)))
     }
 
-    /// Preserve the actual callback boundary and call receiver. Raw authored
-    /// chunks are never interpreted as incomplete standalone JS expressions.
+    /// Preserve the actual callback boundary and call receiver, with one JSX return.
     fn retained_map_call(
         &mut self,
         call: &CallExpression<'_>,
-        function: &Function<'_>,
+        callback: &Expression<'_>,
+        structural: bool,
     ) -> Option<TemplateChildNode<'a>> {
-        if call.optional
-            || function.r#async
-            || function.generator
-            || function.params.items.len() > 2
-            || function.params.rest.is_some()
-        {
+        if call.optional {
             return None;
         }
-        let [Statement::ReturnStatement(returned)] = function.body.as_ref()?.statements.as_slice()
-        else {
-            return None;
-        };
-        let Expression::JSXElement(element) = unwrap_parens(returned.argument.as_ref()?) else {
-            return None;
-        };
         let scopes = self.scoping()?;
-        if !callback_scope::requires_owner(call, Some(scopes))
-            || !callback_scope::single_render_hole(call, function)
-            || callback_scope::helper_binding_collision(function, scopes)
+        let (params, prefix, returned) = match callback {
+            Expression::FunctionExpression(function)
+                if !function.r#async
+                    && !function.generator
+                    && (!structural || callback_scope::requires_owner(call, Some(scopes))) =>
+            {
+                let [prefix @ .., Statement::ReturnStatement(returned)] =
+                    function.body.as_ref()?.statements.as_slice()
+                else {
+                    return None;
+                };
+                if callback_scope::helper_binding_collision(function, scopes) {
+                    return None;
+                }
+                (&function.params, prefix, returned.argument.as_ref()?)
+            }
+            Expression::ArrowFunctionExpression(arrow)
+                if !arrow.r#async && !structural && arrow.scope_id.get().is_some() =>
+            {
+                let (prefix, returned) = match arrow.body.statements.as_slice() {
+                    [Statement::ExpressionStatement(statement)] if arrow.expression => {
+                        (&[][..], &statement.expression)
+                    }
+                    [prefix @ .., Statement::ReturnStatement(returned)] if !arrow.expression => {
+                        (prefix, returned.argument.as_ref()?)
+                    }
+                    _ => return None,
+                };
+                (&arrow.params, prefix, returned)
+            }
+            _ => return None,
+        };
+        let Expression::JSXElement(element) = unwrap_parens(returned) else {
+            return None;
+        };
+        if !callback_scope::single_render_hole(call, params, prefix)
             || !callback_scope::supports_element(element)
         {
             return None;
         }
-        if self.module_helper_binding_collision() || !self.call_root_is_supported() {
+        if (!structural && callback_scope::module_render_parameter_reference(scopes))
+            || self.module_helper_binding_collision()
+            || !self.call_root_is_supported()
+        {
             return None;
         }
         let body = boxed_in(self.bump(), self.lower_element_node(element));
