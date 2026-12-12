@@ -243,5 +243,5 @@ const emit = defineEmits<{ key: [key: string] }>()
         "a typed inline handler was wrapped as a statement:\n{}",
         result.code
     );
-    insta::assert_snapshot!(result.code.as_str());
+    insta::assert_snapshot!("vapor-typed-handler-setup-receivers", result.code.as_str());
 }

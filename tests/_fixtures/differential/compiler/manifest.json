@@ -8470,6 +8470,12 @@
       "scope": "Complete source-built public Rust SFC adapter modules for nine reported positions and four scope/member/value controls, with independent Vue 3.6.0-rc.19 mounted runtime checks. This fixture registration itself grants no runtime, NAPI, SSR, native L4 or whole-product qualification credit.",
       "sources": [
         {
+          "path": "crates/vize_atelier_sfc/src/compile/tests/vapor.rs",
+          "beforeSha256": "a9c6712dd2044a2ae38cff8f0556b782dde4ce7011e24d06aacb5e79541194c3",
+          "afterSha256": "88aa28134810151b204aa60a301b55a0cec84e0da824f04b307b11cca6bad368",
+          "beforeFixture": "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/typed_vapor_tests.rs.txt"
+        },
+        {
           "path": "crates/vize_atelier_vapor/src/generate/class_name.rs",
           "beforeSha256": "183cd7e57a9563ec549c85eac134cfc96545c190876ddbf911cc6596d89a0461",
           "afterSha256": "c6b0c40c4e24726a3f48564928607a3cf54f082ffc5c6c6bff10bb27132671e2",
