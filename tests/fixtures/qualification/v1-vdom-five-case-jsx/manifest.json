@@ -9,7 +9,7 @@
   },
   "oracle": {
     "path": "oracle.json",
-    "sha256": "9fbf7b27f9c38347274d7fb97d7fd885e9e92a1716f073d89bd7129f12b4682d"
+    "sha256": "0c5988560f9ab42d531b77e8ba32f8b45c0a561cd4d1eac76ad4b0d126adc73c"
   },
   "baseline": {
     "version": "0.886.0",
@@ -20,5 +20,5 @@
     "node": "26.13.0",
     "independentObservations": 2
   },
-  "scope": "Closed VDOM/SFC-JSX oracle observed twice on the identified public 0.886.0 image. Raw SFC and JSX DTOs, actual Vite lowerSfcJsx consumer output and maps, independent Vue/Babel output, diagnostics, edits, topology and ordering are retained. Untouched final modules execute directly. No candidate qualification or other source or host credit; no CI update mode."
+  "scope": "Closed VDOM/SFC-JSX oracle observed twice on the identified public 0.886.0 image. Raw SFC and JSX DTOs, actual Vite compileFile output, generateOutputWithMap assembly, lowerSfcJsx consumer output and maps, independent Vue/Babel output, diagnostics, edits, topology and ordering are retained. Untouched final modules execute directly. No candidate qualification or other source or host credit; no CI update mode."
 }

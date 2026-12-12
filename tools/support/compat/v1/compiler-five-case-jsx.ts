@@ -4,7 +4,12 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 
-import type { JsxCompileOptionsNapi, JsxCompileResultNapi } from "../../../../npm/native/index.js";
+import type {
+  JsxCompileOptionsNapi,
+  JsxCompileResultNapi,
+  SfcCompileOptionsNapi,
+  SfcCompileResultNapi,
+} from "../../../../npm/native/index.js";
 import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
 import type { VdomSourceKind } from "./compiler-five-case-plan.ts";
 import { compilerDiagnostic } from "./compiler-five-case-runtime.ts";
@@ -38,6 +43,40 @@ interface SfcJsxConsumer {
     options: { ssr: boolean },
   ): { code: string; map: SourceMapV3 | null };
 }
+interface CompiledSfc extends Record<string, unknown> {
+  code: string;
+  map?: string;
+  scopeId: string;
+  hasScoped: boolean;
+}
+interface AssemblyOptions {
+  isProduction: boolean;
+  isDev: false;
+  ssr: false;
+  extractCss: false;
+  customElement: false;
+  filePath: string;
+}
+interface SfcCompiler {
+  compileFile(
+    file: string,
+    cache: Map<string, CompiledSfc>,
+    options: Record<string, unknown>,
+    source: string,
+  ): CompiledSfc;
+}
+interface SfcAssembler {
+  generateOutputWithMap(
+    compiled: CompiledSfc,
+    options: AssemblyOptions,
+  ): { code: string; map: SourceMapV3 | null };
+}
+export interface SfcNativeCall {
+  source: string;
+  options: SfcCompileOptionsNapi | null;
+  result: SfcCompileResultNapi | null;
+  failure: unknown;
+}
 export interface JsxNativeCall {
   source: string;
   options: JsxCompileOptionsNapi | null;
@@ -45,6 +84,10 @@ export interface JsxNativeCall {
   failure: unknown;
 }
 export interface JsxConsumerPacket {
+  nativeSfcCalls: SfcNativeCall[];
+  compiledModule: CompiledSfc | null;
+  assemblyOptions: AssemblyOptions | null;
+  assembledModule: { code: string; map: SourceMapV3 | null } | null;
   nativeCalls: JsxNativeCall[];
   nativeModule: { code: string; map: SourceMapV3 | null } | null;
   nativeFailure: unknown;
@@ -56,6 +99,10 @@ export interface JsxConsumerPacket {
 
 export function emptyJsxConsumerPacket(): JsxConsumerPacket {
   return {
+    nativeSfcCalls: [],
+    compiledModule: null,
+    assemblyOptions: null,
+    assembledModule: null,
     nativeCalls: [],
     nativeModule: null,
     nativeFailure: null,
@@ -102,7 +149,27 @@ export async function compilerJsxConsumer(
   };
   assert.deepEqual(versions, { babel: "7.29.0", vueJsx: "2.0.1", syntaxTypescript: "7.28.6" });
   const original = native.compileJsx;
+  const originalSfc = native.compileSfc;
   let active: JsxNativeCall[] | null = null;
+  let activeSfc: SfcNativeCall[] | null = null;
+  const captureSfc = (source: string, options?: SfcCompileOptionsNapi): SfcCompileResultNapi => {
+    const call: SfcNativeCall = {
+      source,
+      options: structuredClone(options ?? null),
+      result: null,
+      failure: null,
+    };
+    try {
+      const result = originalSfc(source, options);
+      call.result = structuredClone(result);
+      return result;
+    } catch (error) {
+      call.failure = compilerDiagnostic(error, stacks);
+      throw error;
+    } finally {
+      activeSfc?.push(call);
+    }
+  };
   const capture = (source: string, options?: JsxCompileOptionsNapi): JsxCompileResultNapi => {
     const call: JsxNativeCall = {
       source,
@@ -122,6 +189,7 @@ export async function compilerJsxConsumer(
     }
   };
   assert.ok(Reflect.set(native, "compileJsx", capture));
+  assert.ok(Reflect.set(native, "compileSfc", captureSfc));
   const hook = registerHooks({
     resolve(specifier, context, next) {
       return specifier === "@vizejs/native"
@@ -132,13 +200,19 @@ export async function compilerJsxConsumer(
   const product = (await import(
     pathToFileURL(path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts")).href
   )) as SfcJsxConsumer;
+  const compiler = (await import(
+    pathToFileURL(path.join(root, "npm/builder/vite/src/compiler.ts")).href
+  )) as SfcCompiler;
+  const assembler = (await import(
+    pathToFileURL(path.join(root, "npm/builder/vite/src/utils/index.ts")).href
+  )) as SfcAssembler;
 
   function lowerNative(
     packet: JsxConsumerPacket,
     filename: string,
     sourceKind: VdomSourceKind,
-    code: string,
-    map: string,
+    source: string,
+    production: boolean,
   ): void {
     const messages = packet.nativeMessages;
     const log =
@@ -147,7 +221,31 @@ export async function compilerJsxConsumer(
         messages.push({ level, args: structuredClone(args) });
       };
     active = packet.nativeCalls;
+    activeSfc = packet.nativeSfcCalls;
     try {
+      const compiled = compiler.compileFile(
+        filename,
+        new Map(),
+        {
+          sourceMap: true,
+          templateSourceMap: true,
+          inlineTemplate: true,
+          isProd: production,
+        },
+        source,
+      );
+      packet.compiledModule = structuredClone(compiled);
+      const assemblyOptions: AssemblyOptions = {
+        isProduction: production,
+        isDev: false,
+        ssr: false,
+        extractCss: false,
+        customElement: false,
+        filePath: filename,
+      };
+      packet.assemblyOptions = structuredClone(assemblyOptions);
+      const assembled = assembler.generateOutputWithMap(compiled, assemblyOptions);
+      packet.assembledModule = structuredClone(assembled);
       packet.nativeModule = product.lowerSfcJsx(
         {
           mergedOptions: { jsxMode: "vdom", jsxCompat: "native", vapor: false },
@@ -163,13 +261,14 @@ export async function compilerJsxConsumer(
         },
         filename,
         { lang: sourceKind === "sfc-tsx" ? "tsx" : "jsx", line: 1 },
-        { code, map: JSON.parse(map) as SourceMapV3 },
+        assembled,
         { ssr: false },
       );
     } catch (error) {
       packet.nativeFailure = compilerDiagnostic(error, stacks);
     } finally {
       active = null;
+      activeSfc = null;
     }
   }
 
@@ -206,6 +305,7 @@ export async function compilerJsxConsumer(
     close() {
       hook.deregister();
       assert.ok(Reflect.set(native, "compileJsx", original));
+      assert.ok(Reflect.set(native, "compileSfc", originalSfc));
     },
   };
 }

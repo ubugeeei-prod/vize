@@ -9,7 +9,7 @@
   },
   "oracle": {
     "path": "oracle.json",
-    "sha256": "0545f6f9a593aec4ed53096315b9138e46c5b41231b1df677ce7580c5068baa5"
+    "sha256": "e6fd14183d3d5ca717fd1df489ec8fe92d287fe47a51af0325dff8b0e5070aae"
   },
   "baseline": {
     "version": "0.886.0",
@@ -20,5 +20,5 @@
     "node": "26.13.0",
     "independentObservations": 2
   },
-  "scope": "Closed VDOM/SFC-TSX oracle observed twice on the identified public 0.886.0 image. Raw SFC and JSX DTOs, actual Vite lowerSfcJsx consumer output and maps, independent Vue/Babel output, diagnostics, edits, topology and ordering are retained. Untouched final modules execute directly; reference .mts uses native Node type stripping. No candidate qualification or other source or host credit; no CI update mode."
+  "scope": "Closed VDOM/SFC-TSX oracle observed twice on the identified public 0.886.0 image. Raw SFC and JSX DTOs, actual Vite compileFile output, generateOutputWithMap assembly, lowerSfcJsx consumer output and maps, independent Vue/Babel output, diagnostics, edits, topology and ordering are retained. Untouched final modules execute directly; reference .mts uses native Node type stripping. No candidate qualification or other source or host credit; no CI update mode."
 }

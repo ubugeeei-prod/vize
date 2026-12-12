@@ -1,6 +1,7 @@
 // Protocol tests only. Image/environment envelopes below are synthetic and
 // never uploaded as product qualification. The real source producer runs in Actions.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -144,6 +145,10 @@ void test("JSX and TSX keep raw SFC, native JSX and independent consumer modules
     assert.match(row.native!.code, /<span>\{count.value\}<\/span>/u);
     assert.match(row.reference.code!, /<span>\{count.value\}<\/span>/u);
     assert.doesNotMatch(row.jsx!.nativeModule!.code, /<span>/u);
+    assert.match(row.jsx!.assembledModule!.code, /const _sfc_main =/u);
+    assert.match(row.jsx!.assembledModule!.code, /export default _sfc_main;/u);
+    assert.match(row.jsx!.nativeCalls[0]!.source, /const _sfc_main =/u);
+    assert.match(row.jsx!.nativeModule!.code, /export default _sfc_main;/u);
     assert.doesNotMatch(row.jsx!.referenceModule!.code, /<span>/u);
     if (kind === "sfc-tsx") {
       assert.match(row.jsx!.referenceModule!.code, /ref<number>/u);
@@ -152,6 +157,21 @@ void test("JSX and TSX keep raw SFC, native JSX and independent consumer modules
     const mutations: Array<(packet: CompilerPacket) => void> = [
       (packet) => {
         delete packet.observations[0]!.jsx;
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeSfcCalls = [];
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeSfcCalls[0]!.result!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.compiledModule!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.assembledModule!.code = row.native!.code;
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.assembledModule!.map = null;
       },
       (packet) => {
         packet.observations[0]!.jsx!.nativeCalls = [];
@@ -201,6 +221,46 @@ void test("JSX and TSX keep raw SFC, native JSX and independent consumer modules
       mutate(changed.packet!);
       assert.throws(() => bundle([attempt(kind), changed], kind));
     }
+  }
+});
+
+void test("Git checkouts preserve every pinned fixture with autocrlf enabled or disabled", () => {
+  const temporary = mkdtempSync(path.join(os.tmpdir(), "vize-v1-checkout-custody-"));
+  try {
+    execFileSync("git", ["init", "-q", temporary]);
+    cpSync(path.join(root, ".gitattributes"), path.join(temporary, ".gitattributes"));
+    const directories = VDOM_SOURCE_KINDS.map(
+      (kind) => compilerFiveCaseConfiguration(kind).fixture,
+    );
+    for (const directory of directories)
+      cpSync(path.join(root, directory), path.join(temporary, directory), {
+        recursive: true,
+        filter: (file) => path.basename(file) !== "node_modules",
+      });
+    execFileSync("git", ["-c", "core.autocrlf=false", "add", ".gitattributes", ...directories], {
+      cwd: temporary,
+    });
+    for (const conversion of ["false", "true"]) {
+      const checkout = path.join(temporary, `checkout-${conversion}`);
+      execFileSync(
+        "git",
+        [
+          "-c",
+          `core.autocrlf=${conversion}`,
+          "checkout-index",
+          "--all",
+          `--prefix=${checkout}${path.sep}`,
+        ],
+        { cwd: temporary },
+      );
+      for (const kind of VDOM_SOURCE_KINDS) {
+        const checked = readCompilerOracle(checkout, kind);
+        assert.equal(checked.fixtureSha256, fixtures[kind].fixtureSha256);
+        assert.deepEqual(checked.oracle, fixtures[kind].oracle);
+      }
+    }
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
   }
 });
 

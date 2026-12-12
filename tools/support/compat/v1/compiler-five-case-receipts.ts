@@ -55,6 +55,12 @@ function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
                 warnings: result?.warnings,
                 failure,
               })),
+              sfcCalls: row.jsx.nativeSfcCalls.map(({ result, failure }) => ({
+                errors: result?.errors,
+                details: result?.errorDetails,
+                warnings: result?.warnings,
+                failure,
+              })),
               nativeFailure: row.jsx.nativeFailure,
               nativeMessages: row.jsx.nativeMessages,
               referenceFailure: row.jsx.referenceFailure,
@@ -71,6 +77,9 @@ function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
           ? {
               jsx: {
                 nativeMaps: row.jsx.nativeCalls.map(({ result }) => result?.map),
+                sfcMaps: row.jsx.nativeSfcCalls.map(({ result }) => result?.map),
+                compiledMap: row.jsx.compiledModule?.map,
+                assembledMap: row.jsx.assembledModule?.map,
                 nativeMap: row.jsx.nativeModule?.map,
                 referenceMap: row.jsx.referenceModule?.map,
                 probe: row.jsx.nativeProbe,

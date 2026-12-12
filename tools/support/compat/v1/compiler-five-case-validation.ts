@@ -129,6 +129,26 @@ export function assertCompilerObservations(
         assert.equal(row.jsx.nativeFailure, null);
         assert.equal(row.jsx.referenceFailure, null);
         assert.deepEqual(row.jsx.nativeMessages, []);
+        assert.equal(row.jsx.nativeSfcCalls.length, 1, "one actual product SFC compile");
+        const sfc = row.jsx.nativeSfcCalls[0]!;
+        assert.equal(sfc.source, row.source);
+        assert.equal(sfc.failure, null);
+        assert.ok(sfc.result?.map);
+        assert.deepEqual(sfc.result.errors, []);
+        assert.deepEqual(sfc.result.warnings, []);
+        assert.equal(row.jsx.compiledModule?.code, sfc.result.code);
+        assert.equal(row.jsx.compiledModule?.map, sfc.result.map);
+        assert.deepEqual(row.jsx.assemblyOptions, {
+          isProduction: row.mode === "production",
+          isDev: false,
+          ssr: false,
+          extractCss: false,
+          customElement: false,
+          filePath: row.filename,
+        });
+        assert.ok(row.jsx.assembledModule?.map);
+        assert.match(row.jsx.assembledModule.code, /const _sfc_main =/u);
+        assert.match(row.jsx.assembledModule.code, /export default _sfc_main;/u);
         assert.equal(row.jsx.nativeCalls.length, 1, "one actual native JSX call");
         const call = row.jsx.nativeCalls[0]!;
         assert.match(call.source, /<span>\{count.value\}<\/span>/u);
@@ -147,6 +167,8 @@ export function assertCompilerObservations(
         assert.deepEqual(call.result.scopedStyles, []);
         assert.ok(call.result.map);
         assert.ok(row.jsx.nativeModule?.code && row.jsx.nativeModule.map);
+        assert.match(row.jsx.nativeModule.code, /const _sfc_main =/u);
+        assert.match(row.jsx.nativeModule.code, /export default _sfc_main;/u);
         assert.ok(row.jsx.referenceModule?.code && row.jsx.referenceModule.map);
         assert.ok(row.jsx.nativeProbe && typeof row.jsx.nativeProbe === "object");
         assert.deepEqual(Object.keys(row.jsx.nativeProbe), ["value"], "final authored mapping");
