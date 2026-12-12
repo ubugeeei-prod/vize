@@ -90,3 +90,41 @@ const value = defineModel<string>({required:true})
     let diagnostics = result.expect("native diagnostics");
     assert!(diagnostics.is_empty(), "{diagnostics:?}");
 }
+
+#[test]
+fn model_write_does_not_widen_later_props_in_the_same_guard() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "model-write-does-not-widen-later-props-in-the-same-guard",
+        &[
+            (
+                "src/App.vue",
+                r##"<script setup lang="ts">
+import Field from './Field.vue'
+const state: { name: string | undefined } = { name: 'Ada' }
+const strict = { name: 'Ada' }
+</script>
+<template>
+  <Field v-if="state.name" v-model="state.name" :label="state.name.toUpperCase()" :format="() => ''" />
+  <Field v-model="strict.name" label="test" :format="() => ''" />
+</template>"##,
+            ),
+            (
+                "src/Field.vue",
+                r##"<script setup lang="ts">
+defineProps<{label: string, format: () => string}>()
+defineModel<string>()
+</script>
+<template><div /></template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+    assert_eq!(diagnostics[0].1, Some(2322));
+    assert!(diagnostics[0].2.contains("undefined"), "{diagnostics:?}");
+}
