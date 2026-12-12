@@ -123,12 +123,12 @@ export const postAckDependencies = [
   // Explicit finite observations retain the exact previous dispatch and authority bytes.
   [
     "tests/tooling/support/native-beta-dto/historical-stdout-separator-root-warning.ts",
-    "5761090bc37bfbbf3b910338d7913dd18409cb937e382a7c4b3505f7df88da71",
+    "10cc470771455f125c9449a59fe3eb67a485686eddc475a1e8104bdd9dd42083",
     "519019a1046f869389a79546023a697acaf0ec1ae1ebf588176767976339a791",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-pre-exit-bare-warning.ts",
-    "e33fe8e8d06400fa6d0d49d0dcc40269634d685a18c953fbe2dc32ce2a8c89a6",
+    "acbdaec0d28c667a3773b3aa1d15c64eae27c13d604b858fb21bbdf5f1d1d28e",
     "54bf21292c6ddfaf9c489d759f3b0659fec2d8bef31a9dffb92dd376c6508468",
   ],
   [
@@ -158,7 +158,7 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "0bc8e21920ce1de8a95a83972fccb716c1c4b78bc2af037ba82049296c8a1ffd",
+    "3d6fcd519d4165a0a9fb757efd316d72a917a674bcb7ecd5f10b6987ace254e4",
     "5c5a58bf0139f5c7db61ee36dba8e2b7e93b4ce8535fb6131ad16078a0746f7a",
   ],
   [

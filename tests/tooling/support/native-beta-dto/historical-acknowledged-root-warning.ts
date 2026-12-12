@@ -209,7 +209,10 @@ export function observeRootWatchWarning(...args: Args) {
   const bytes = Buffer.concat(
     args[3].filter((row) => row.op === "write" && row.fd === 2).map((row) => Buffer.from(row.data)),
   );
-  if (matchesCompletedStdoutSeparatorRootWarning(bytes, args[1]))
+  const previousRootFiles =
+    args[5].unknownWrites.length === 0 &&
+    verifyNativeRelations(args[0], args[1], args[2])?.boundary === "historical-root-files";
+  if (!previousRootFiles && matchesCompletedStdoutSeparatorRootWarning(bytes, args[1]))
     return observeCompletedStdoutSeparatorRootWarning(...args);
   return observePreviousRootWatchWarning(...args);
 }
