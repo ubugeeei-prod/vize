@@ -142,9 +142,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -202,9 +200,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -348,9 +344,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -408,9 +402,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -774,9 +766,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -835,9 +825,7 @@
               "title",
               "onClick"
             ],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -981,9 +969,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -1042,9 +1028,7 @@
               "title",
               "onClick"
             ],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -1420,9 +1404,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -1480,9 +1462,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -1630,9 +1610,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -1690,9 +1668,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -1836,9 +1812,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n</script>\r\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\r\n"
             ],
@@ -1896,9 +1870,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "crlf/Probe.vue.tsx"
-            ],
+            "sources": ["crlf/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -2042,9 +2014,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n</script>\r\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\r\n"
             ],
@@ -2102,9 +2072,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "crlf/Probe.vue.tsx"
-            ],
+            "sources": ["crlf/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -2468,9 +2436,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ const count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n</script>\r\n<template><button title=\"雪🌸\" @click=\"bump\"><Label />{{ count }}</button></template>\r\n"
             ],
@@ -2529,9 +2495,7 @@
               "title",
               "onClick"
             ],
-            "sources": [
-              "crlf/Probe.vue.tsx"
-            ],
+            "sources": ["crlf/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -2675,9 +2639,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ const count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n</script>\r\n<template><button title=\"雪🌸\" @click=\"bump\"><Label />{{ count }}</button></template>\r\n"
             ],
@@ -2736,9 +2698,7 @@
               "title",
               "onClick"
             ],
-            "sources": [
-              "crlf/Probe.vue.tsx"
-            ],
+            "sources": ["crlf/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -3114,9 +3074,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n</script>\r\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\r\n"
             ],
@@ -3174,9 +3132,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "crlf/Probe.vue.tsx"
-            ],
+            "sources": ["crlf/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -3324,9 +3280,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n</script>\r\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\r\n"
             ],
@@ -3384,9 +3338,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "crlf/Probe.vue.tsx"
-            ],
+            "sources": ["crlf/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref<number>(1);\r\nconst bump = () => count.value++;\r\nconst Label = () => <span>{count.value}</span>;\r\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -3530,9 +3482,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -3590,9 +3540,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "symlink/Probe.vue.tsx"
-            ],
+            "sources": ["symlink/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -3736,9 +3684,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -3796,9 +3742,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "symlink/Probe.vue.tsx"
-            ],
+            "sources": ["symlink/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -4162,9 +4106,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -4223,9 +4165,7 @@
               "title",
               "onClick"
             ],
-            "sources": [
-              "symlink/Probe.vue.tsx"
-            ],
+            "sources": ["symlink/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -4369,9 +4309,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -4430,9 +4368,7 @@
               "title",
               "onClick"
             ],
-            "sources": [
-              "symlink/Probe.vue.tsx"
-            ],
+            "sources": ["symlink/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -4808,9 +4744,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -4868,9 +4802,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "symlink/Probe.vue.tsx"
-            ],
+            "sources": ["symlink/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
@@ -5018,9 +4950,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script setup lang=\"tsx\">\nimport { ref } from \"vue\";\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n</script>\n<template><button @click=\"bump\"><Label />{{ count }}</button></template>\n"
             ],
@@ -5078,9 +5008,7 @@
               "_cache",
               "onClick"
             ],
-            "sources": [
-              "symlink/Probe.vue.tsx"
-            ],
+            "sources": ["symlink/Probe.vue.tsx"],
             "sourcesContent": [
               "import { defineComponent as _defineComponent } from 'vue'\nimport { createVNode as _createVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref<number>(1);\nconst bump = () => count.value++;\nconst Label = () => <span>{count.value}</span>;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, [\n    _createVNode(Label),\n    _createTextVNode(_toDisplayString(count.value), 1 /* TEXT */)\n  ]))\n}\n}\n\n})"
             ],
