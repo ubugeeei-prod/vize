@@ -54,3 +54,36 @@ fn an_imported_props_name_is_never_redeclared_by_the_contract() {
         ]
     );
 }
+
+#[test]
+fn reserved_prop_from_a_reexported_namespace_type() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "reserved-prop-from-a-reexported-namespace-type",
+        &[
+            (
+                "src/Props.vue",
+                r##"<script setup lang="ts">
+import type {PublicProps} from './index'
+const props=defineProps<PublicProps>()
+</script>
+<template><div v-if="package.count">{{ package.count }}</div></template>"##,
+            ),
+            ("src/index.ts", r##"export type * from './aliases'"##),
+            (
+                "src/aliases.ts",
+                r##"import type { Model } from './types'; export type PublicProps = Model.Detail.View"##,
+            ),
+            (
+                "src/types.ts",
+                r##"export namespace Model { export namespace Detail {export type View = {package: {count:number}}} }"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+}
