@@ -1,3 +1,4 @@
+import { delayStdoutCompletion } from "./support/native-beta-stdout-order-control.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -234,7 +235,7 @@ void test("both captured stdout globs must complete before the warning", () => {
     const warning = args[3].find((row) => row.op === "write" && row.fd === 2)!;
     assert.ok(warning.completion);
     // A synthetic delayed endpoint control, never a new captured receipt.
-    glob[0]!.completion = warning.completion;
+    delayStdoutCompletion(glob[0]!, warning);
     assert.throws(
       () => observeHistoricalTerminalStderr(...args),
       /observed completion must precede later observed entry/,
