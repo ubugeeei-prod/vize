@@ -59,22 +59,24 @@ fn check_element<'a>(
     element: &ElementNode<'a>,
     allow_using_iteration_var: bool,
 ) {
-    let mut v_if = None;
-    let mut v_for = None;
-
-    for prop in &element.props {
-        if let PropNode::Directive(directive) = prop {
-            match directive.name {
-                "if" => v_if = Some(&**directive),
-                "for" => v_for = Some(&**directive),
-                _ => {}
-            }
-        }
+    if element.props.len() < 2 {
+        return;
     }
-
-    if let (Some(v_if), Some(v_for)) = (v_if, v_for) {
-        check_pair(ctx, v_if, v_for, allow_using_iteration_var);
-    }
+    // Most elements have no loop. Defer looking for the condition until the
+    // loop exists; reverse lookup retains the last-directive behavior.
+    let Some(v_for) = element.props.iter().rev().find_map(|prop| match prop {
+        PropNode::Directive(directive) if directive.name == "for" => Some(&**directive),
+        _ => None,
+    }) else {
+        return;
+    };
+    let Some(v_if) = element.props.iter().rev().find_map(|prop| match prop {
+        PropNode::Directive(directive) if directive.name == "if" => Some(&**directive),
+        _ => None,
+    }) else {
+        return;
+    };
+    check_pair(ctx, v_if, v_for, allow_using_iteration_var);
 }
 
 // Most elements do not have both directives. Keep reference collection and
