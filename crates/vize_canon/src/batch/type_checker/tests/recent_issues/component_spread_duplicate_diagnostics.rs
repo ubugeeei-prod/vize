@@ -89,3 +89,34 @@ function onBlur(): void {}
         "one authored prop error must produce one attribute-local diagnostic: {snapshot:#?}"
     );
 }
+
+#[test]
+fn generic_spread_with_explicit_omitted_prop() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "generic-spread-with-explicit-omitted-prop",
+        &[
+            (
+                "src/Base.vue",
+                r##"<script setup lang="ts" generic="T extends object">
+defineProps<{ data:T; type:string; active?: boolean }>()
+</script>
+<template><input :type="type" /></template>"##,
+            ),
+            (
+                "src/Forward.vue",
+                r##"<script setup lang="ts" generic="T extends object">
+import Base from './Base.vue'
+const props = defineProps<Omit<{data:T; type:string; active?:boolean},'type'>>()
+</script>
+<template><Base v-bind="props" type="text" /></template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+}
