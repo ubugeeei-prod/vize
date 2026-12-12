@@ -157,6 +157,11 @@ function main(): void {
     path.join(raw, "report.json"),
     `${JSON.stringify({ context, attempts }, null, 2)}\n`,
   );
+  assert.equal(
+    execFileSync("git", ["diff", "--binary", "HEAD", "--"], { cwd: root, encoding: "utf8" }),
+    productDiff,
+    "source inputs and generated native facade unchanged during capture",
+  );
   for (const attempt of attempts)
     if (attempt.packet)
       assert.equal(

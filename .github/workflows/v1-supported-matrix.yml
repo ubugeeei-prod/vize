@@ -88,6 +88,10 @@ jobs:
             fixture: tests/fixtures/qualification/v1-vdom-five-case
           - source-kind: sfc-ts
             fixture: tests/fixtures/qualification/v1-vdom-five-case-ts
+          - source-kind: sfc-jsx
+            fixture: tests/fixtures/qualification/v1-vdom-five-case-jsx
+          - source-kind: sfc-tsx
+            fixture: tests/fixtures/qualification/v1-vdom-five-case-tsx
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       COMPILER_SOURCE_KIND: ${{ matrix.source-kind }}

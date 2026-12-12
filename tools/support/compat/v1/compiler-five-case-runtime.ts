@@ -195,7 +195,7 @@ export async function compilerRuntime(directory: string, stacks: string[] = []) 
     }
   }
 
-  function sourceMap(source: string, filename: string, result: SfcCompileResultNapi) {
+  function sourceMap(source: string, filename: string, result: { code: string; map?: string }) {
     assert.equal(typeof result.map, "string", "every probe requests an authored module map");
     const map = JSON.parse(result.map!);
     assert.deepEqual(map.sources, [filename]);

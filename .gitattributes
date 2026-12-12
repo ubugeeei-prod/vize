@@ -323,3 +323,6 @@ crates/vize_musea/benches/fixtures/inline-badge.expected.json.txt -text
 
 # Original Router project source and whole-fact witnesses retain their literal bytes.
 tests/_fixtures/davinci-routes/** -text
+
+# Five-case qualification fixtures are hash-pinned; plan-generated CRLF topology stays explicit.
+tests/fixtures/qualification/v1-vdom-five-case*/** -text

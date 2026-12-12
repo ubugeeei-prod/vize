@@ -1,0 +1,7 @@
+<script setup lang="jsx">
+import { ref } from "vue";
+const count = ref(1);
+const bump = () => count.value++;
+const Label = () => <span>{count.value}</span>;
+</script>
+<template><button @click="bump"><Label />{{ count }}</button></template>

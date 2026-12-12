@@ -1,0 +1,14 @@
+{
+  "name": "vize-v1-vdom-jsx-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@babel/core": "7.29.0",
+    "@babel/plugin-syntax-typescript": "7.28.6",
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@vue/babel-plugin-jsx": "2.0.1",
+    "@vue/compiler-sfc": "3.5.35",
+    "happy-dom": "21.0.4",
+    "vue": "3.5.42"
+  }
+}

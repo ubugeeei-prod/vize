@@ -29,6 +29,11 @@ import {
   compilerRuntime,
   type RuntimePacket,
 } from "./compiler-five-case-runtime.ts";
+import {
+  compilerJsxConsumer,
+  emptyJsxConsumerPacket,
+  type JsxConsumerPacket,
+} from "./compiler-five-case-jsx.ts";
 
 export interface CompilerObservation {
   id: string;
@@ -45,6 +50,7 @@ export interface CompilerObservation {
   authoredProbe: unknown;
   nativeRuntime: RuntimePacket | null;
   referenceRuntime: RuntimePacket | null;
+  jsx?: JsxConsumerPacket;
 }
 
 export async function captureCompilerFiveCases(
@@ -79,6 +85,15 @@ export async function captureCompilerFiveCases(
     path.join(root, configuration.fixture, "runtime"),
     exceptionStacks,
   );
+  const jsxConsumer = configuration.jsx
+    ? await compilerJsxConsumer(
+        root,
+        nativeDirectory,
+        native,
+        path.join(root, configuration.fixture, "runtime"),
+        exceptionStacks,
+      )
+    : null;
   const inputRoot = path.join(output, "inputs");
   const modules = path.join(output, "modules");
   mkdirSync(modules, { recursive: true });
@@ -132,13 +147,39 @@ export async function captureCompilerFiveCases(
           let nativeRuntime: RuntimePacket | null = null;
           let referenceRuntime: RuntimePacket | null = null;
           const stem = path.join(modules, id.replaceAll("/", "-"));
-          if (result && result.errors.length === 0)
-            nativeRuntime = await runtime.mount(result.code, `${stem}-native.mjs`);
-          if (reference.code !== null && reference.errors.length === 0)
-            referenceRuntime = await runtime.mount(
-              reference.code!,
-              `${stem}-vue.${configuration.referenceExtension}`,
-            );
+          const jsx = jsxConsumer ? emptyJsxConsumerPacket() : null;
+          if (result && result.errors.length === 0) {
+            if (jsx && jsxConsumer) {
+              jsxConsumer.lowerNative(jsx, filename, sourceKind, source, mode === "production");
+              if (jsx.nativeModule) {
+                try {
+                  jsx.nativeProbe = {
+                    value: runtime.sourceMap(source, filename, {
+                      code: jsx.nativeModule.code,
+                      map: JSON.stringify(jsx.nativeModule.map),
+                    }),
+                  };
+                } catch (error) {
+                  jsx.nativeProbe = { error: compilerDiagnostic(error, exceptionStacks) };
+                }
+                nativeRuntime = await runtime.mount(jsx.nativeModule.code, `${stem}-native.mjs`);
+              }
+            } else nativeRuntime = await runtime.mount(result.code, `${stem}-native.mjs`);
+          }
+          if (reference.code !== null && reference.errors.length === 0) {
+            if (jsx && jsxConsumer) {
+              jsxConsumer.lowerReference(jsx, filename, sourceKind, reference.code);
+              if (jsx.referenceModule)
+                referenceRuntime = await runtime.mount(
+                  jsx.referenceModule.code,
+                  `${stem}-vue.${configuration.referenceExtension}`,
+                );
+            } else
+              referenceRuntime = await runtime.mount(
+                reference.code,
+                `${stem}-vue.${configuration.referenceExtension}`,
+              );
+          }
           observations.push({
             id,
             topology,
@@ -154,6 +195,7 @@ export async function captureCompilerFiveCases(
             authoredProbe,
             nativeRuntime,
             referenceRuntime,
+            ...(jsx ? { jsx } : {}),
           });
         }
       }
@@ -176,13 +218,14 @@ export async function captureCompilerFiveCases(
     return {
       schema: "vize.v1-vdom-five-case-observations.v1",
       sourceKind,
-      versions: runtime.versions,
+      versions: { ...runtime.versions, ...jsxConsumer?.versions },
       nativeIdentity,
       environment,
       exceptionStacks,
       observations,
     };
   } finally {
+    jsxConsumer?.close();
     runtime.close();
   }
 }
