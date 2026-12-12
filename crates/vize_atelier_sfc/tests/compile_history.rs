@@ -483,6 +483,8 @@ fn full_current_compile_results() {
         }
         let snapshot = match case.id.as_str() {
             "c1d-type-props-with-defaults-required-flags-671" => "with-defaults-capture-14447",
+            "c6-bare-static-then-dynamic-219f599" => "style-bare-before-binding-14742",
+            "c6-bare-dynamic-then-static-219f599" => "style-binding-before-bare-14742",
             id => id,
         };
         insta::assert_snapshot!(snapshot, first_bytes);

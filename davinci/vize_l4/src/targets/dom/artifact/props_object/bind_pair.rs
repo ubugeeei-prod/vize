@@ -133,7 +133,7 @@ fn emit_ref_for<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str) {
 
 fn static_style_piece<'a>(pieces: &'a [Piece<'a>]) -> Option<(&'a Attribute<'a>, &'a str)> {
     pieces.iter().find_map(|piece| match piece {
-        Piece::Attr(attr) if attr.name == "style" => attr.value.map(|value| (*attr, value)),
+        Piece::Attr(attr) if attr.name == "style" => Some((*attr, attr.value.unwrap_or(""))),
         _ => None,
     })
 }

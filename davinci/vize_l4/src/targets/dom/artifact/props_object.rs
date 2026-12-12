@@ -233,7 +233,7 @@ fn skip_emitted_key(
     match piece {
         Piece::Attr(attr) => {
             (skip_class && attr.name == "class")
-                || (skip_style && attr.name == "style" && attr.value.is_some())
+                || (skip_style && attr.name == "style")
                 || (skip_key && attr.name == "key" && !keep_template_if_static_key)
         }
         Piece::Bind(bind) if skip_key && super::props_bind::is_key_bind_name(bind) => true,
