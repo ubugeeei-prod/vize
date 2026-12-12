@@ -4,7 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { asArray, asRecord, at, readJson, type JsonRecord } from "../../tools/support/json-value.ts";
+import {
+  asArray,
+  asRecord,
+  at,
+  readJson,
+  type JsonRecord,
+} from "../../tools/support/json-value.ts";
 
 const capture = process.env.VIZE_NATIVE_VAPOR_TEMPLATE_CALL_CAPTURE;
 const output = process.env.VIZE_NATIVE_VAPOR_TEMPLATE_CALL_RUNTIME_CAPTURE;
