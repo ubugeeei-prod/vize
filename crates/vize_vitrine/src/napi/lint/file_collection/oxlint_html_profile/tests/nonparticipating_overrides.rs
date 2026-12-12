@@ -11,7 +11,7 @@ const REPORTED: &[u8] = include_bytes!(concat!(
 ));
 
 #[test]
-fn positive_ordinary_source_suffixes_exclude_every_native_original() {
+fn positive_ordinary_source_suffixes_exclude_every_html_original() {
     for pattern in [
         "tests/**/*.ts",
         "**/tests/**/*.ts",
@@ -29,13 +29,13 @@ fn positive_ordinary_source_suffixes_exclude_every_native_original() {
         "src/ordinary.html.ts",
     ] {
         assert!(
-            override_scope::excludes_native_originals(&json!([
+            override_scope::excludes_html_originals(&json!([
                 {"files":[pattern], "rules":{"typescript/no-non-null-assertion":"error"}}
             ])),
             "{pattern}"
         );
     }
-    assert!(override_scope::excludes_native_originals(&json!([])));
+    assert!(override_scope::excludes_html_originals(&json!([])));
     for value in [
         json!(null),
         json!({}),
@@ -47,10 +47,7 @@ fn positive_ordinary_source_suffixes_exclude_every_native_original() {
         json!([{"files":["**/*.ts"],"rules":null}]),
         json!([{"files":["**/*.ts"],"extends":[]}]),
     ] {
-        assert!(
-            !override_scope::excludes_native_originals(&value),
-            "{value}"
-        );
+        assert!(!override_scope::excludes_html_originals(&value), "{value}");
     }
     for pattern in [
         "*.html",
@@ -69,7 +66,7 @@ fn positive_ordinary_source_suffixes_exclude_every_native_original() {
         "",
     ] {
         assert!(
-            !override_scope::excludes_native_originals(&json!([
+            !override_scope::excludes_html_originals(&json!([
                 {"files":[pattern], "rules":{}}
             ])),
             "{pattern}"
@@ -105,44 +102,40 @@ fn reported_overrides_preserve_original_selection_bytes_and_refusals_on_every_ho
             cli_ignore_patterns: &[],
             custom_ignore_filename: ".eslintignore",
         };
-        for (selected, expected, bytes) in [
+        let selected = select(request()).unwrap();
+        assert_eq!(selected.originals.len(), 1);
+        assert_eq!(
+            selected.originals[0].cwd_relative,
+            Path::new("src/Original.html")
+        );
+        assert_eq!(selected.originals[0].bytes, html);
+        let original_config = selected
+            .sources
+            .iter()
+            .find(|source| source.path == config)
+            .unwrap();
+        assert_eq!(original_config.bytes.as_deref(), Some(REPORTED));
+        let tsrx_refusal = select_tsrx(request(), REPORTED).unwrap_err();
+        assert_eq!(tsrx_refusal.kind, RefusalKind::ConfigOverrides);
+        assert_eq!(tsrx_refusal.original_bytes.as_deref(), Some(REPORTED));
+        for (bytes, expected_kind) in [
             (
-                select(request()).unwrap(),
-                "src/Original.html",
-                html.as_slice(),
+                br#"{"overrides":[{"files":["**/*.html"],"rules":{}}]}"#.as_slice(),
+                RefusalKind::ConfigOverrides,
             ),
             (
-                select_tsrx(request(), REPORTED).unwrap(),
-                "src/Original.tsrx",
-                tsrx.as_slice(),
+                br#"{"overrides":[{"files":["!**/*.ts"],"rules":{}}]}"#.as_slice(),
+                RefusalKind::ConfigOverrides,
             ),
-        ] {
-            assert_eq!(selected.originals.len(), 1);
-            assert_eq!(selected.originals[0].cwd_relative, Path::new(expected));
-            assert_eq!(selected.originals[0].bytes, bytes);
-            let original_config = selected
-                .sources
-                .iter()
-                .find(|source| source.path == config)
-                .unwrap();
-            assert_eq!(original_config.bytes.as_deref(), Some(REPORTED));
-        }
-        for bytes in [
-            br#"{"overrides":[{"files":["**/*.html"],"rules":{}}]}"#.as_slice(),
-            br#"{"overrides":[{"files":["!**/*.ts"],"rules":{}}]}"#.as_slice(),
-            br#"{"extends":[],"overrides":[{"files":["**/*.ts"],"rules":{}}]}"#.as_slice(),
+            (
+                br#"{"extends":[],"overrides":[{"files":["**/*.ts"],"rules":{}}]}"#.as_slice(),
+                RefusalKind::ConfigInheritance,
+            ),
         ] {
             fs::write(&config, bytes).unwrap();
             let refusal = select(request()).unwrap_err();
             assert_eq!(refusal.original_bytes.as_deref(), Some(bytes));
-            assert_eq!(
-                refusal.kind,
-                if bytes.starts_with(br#"{"extends"#) {
-                    RefusalKind::ConfigInheritance
-                } else {
-                    RefusalKind::ConfigOverrides
-                }
-            );
+            assert_eq!(refusal.kind, expected_kind);
         }
         fs::write(&config, REPORTED).unwrap();
     }

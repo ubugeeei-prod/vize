@@ -1,11 +1,11 @@
-//! Admit only closed positive source globs that cannot select an HTML or TSRX original.
+//! Admit only closed positive source globs that cannot select an HTML original.
 //!
 //! This does not resolve an override. Ordinary source overrides stay with the real
 //! Oxlint host; matching or ambiguous native-original overrides remain unqualified.
 
 use serde_json::Value;
 
-pub(super) fn excludes_native_originals(value: &Value) -> bool {
+pub(super) fn excludes_html_originals(value: &Value) -> bool {
     let Some(entries) = value.as_array() else {
         return false;
     };

@@ -253,7 +253,14 @@ fn select_with_extensions<T>(
         originals: Vec::new(),
         sources: admitted.git_sources,
     };
-    let (config, plan) = policy::root_config(&request, &mut selection, decode)?;
+    // The HTML bridge qualifies this closed subset. TSRX carrier overrides
+    // retain their existing refusal until their own effective config is qualified.
+    let (config, plan) = policy::root_config(
+        &request,
+        &mut selection,
+        extensions == ["html", "htm"].as_slice(),
+        decode,
+    )?;
     envelope::record_ancestors(
         &request,
         &admitted.target,
