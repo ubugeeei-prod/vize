@@ -12,6 +12,7 @@ use super::{Origin, Original, Refusal, RefusalKind, Request, Selection, SourceRo
 pub(super) fn root_config<T>(
     request: &Request<'_>,
     selection: &mut Selection,
+    allow_nonparticipating_overrides: bool,
     decode: impl FnOnce(&Path, &[u8]) -> Result<(serde_json::Value, T), Refusal>,
 ) -> Result<(Gitignore, T), Refusal> {
     let path = request.root_json;
@@ -57,10 +58,11 @@ pub(super) fn root_config<T>(
             "inherited configuration is unqualified".into(),
         ));
     }
-    if object
-        .get("overrides")
-        .is_some_and(|value| value.as_array().is_none_or(|array| !array.is_empty()))
-    {
+    if object.get("overrides").is_some_and(|value| {
+        value.as_array().is_none_or(|array| !array.is_empty())
+            && (!allow_nonparticipating_overrides
+                || !super::override_scope::excludes_html_originals(value))
+    }) {
         return Err(invalid(
             RefusalKind::ConfigOverrides,
             "configuration overrides are unqualified".into(),

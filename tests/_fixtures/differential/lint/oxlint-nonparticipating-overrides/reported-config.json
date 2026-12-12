@@ -1,0 +1,16 @@
+{
+  "jsPlugins": [
+    "oxlint-plugin-vize"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "tests/**/*.ts",
+        "src/**/testing/**/*.ts"
+      ],
+      "rules": {
+        "typescript/no-non-null-assertion": "error"
+      }
+    }
+  ]
+}
