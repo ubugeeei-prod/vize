@@ -9,6 +9,18 @@ import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
 import type { VdomSourceKind } from "./compiler-five-case-plan.ts";
 import { compilerDiagnostic } from "./compiler-five-case-runtime.ts";
 
+interface SfcJsxProduct {
+  lowerSfcJsx(
+    state: {
+      mergedOptions: { jsxMode: "vdom"; jsxCompat: "native"; vapor: false };
+      logger: Record<string, unknown>;
+    },
+    filePath: string,
+    script: { lang: "jsx" | "tsx"; line: number },
+    emitted: { code: string; map: SourceMapV3 | null },
+    options: { ssr: boolean },
+  ): { code: string; map: SourceMapV3 | null };
+}
 interface BabelApi {
   transformSync(
     code: string,
@@ -108,7 +120,7 @@ export async function compilerJsxConsumer(
   });
   const product = (await import(
     pathToFileURL(path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts")).href
-  )) as typeof import("../../../../npm/builder/vite/src/plugin/sfc-jsx.ts");
+  )) as SfcJsxProduct;
 
   function lowerNative(
     packet: JsxConsumerPacket,
@@ -118,8 +130,8 @@ export async function compilerJsxConsumer(
     map: string,
   ): void {
     const messages = packet.nativeMessages;
-    const log = (level: string) => (message: string) => {
-      messages.push({ level, message });
+    const log = (level: string) => (...args: unknown[]) => {
+      messages.push({ level, message: String(args[0]) });
     };
     active = packet.nativeCalls;
     try {
