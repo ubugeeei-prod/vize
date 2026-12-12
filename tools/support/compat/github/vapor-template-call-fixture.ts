@@ -90,7 +90,7 @@ export const VAPOR_TEMPLATE_CALL_CASE = {
   },
   witness: {
     path: "crates/vize_atelier_sfc/tests/vapor_template_call_receivers.rs",
-    sha256: "dbaacbd1935f4bbf107fe90c4b13b77da15a544506f32fe5418c2cb2157c7d3a",
+    sha256: "a468607a75d179b29bfbf22c63ce2fe536b1a0ed95688cc4e511d80b938ea68d",
     package: "vize_atelier_sfc",
     target: "vapor_template_call_receivers",
     selector: "template_calls_use_the_raw_setup_receiver_in_every_reported_position",

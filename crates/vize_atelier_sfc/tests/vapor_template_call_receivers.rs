@@ -283,7 +283,7 @@ fn collision_safe_setup_receivers_keep_named_template_map_tokens() {
         let begin = position(mapped.code.as_str(), generated);
         let end = position(mapped.code.as_str(), generated + call.len());
         let tokens: Vec<_> = map
-            .get_tokens()
+            .get_source_view_tokens()
             .filter_map(|token| {
                 let dst = (token.get_dst_line(), token.get_dst_col());
                 (begin <= dst && dst < end)
