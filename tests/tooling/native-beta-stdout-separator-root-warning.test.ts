@@ -1,4 +1,3 @@
-import { delayStdoutCompletion } from "./support/native-beta-stdout-order-control.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -179,8 +178,18 @@ void test("the captured stdout separator must complete before the warning", () =
   assert.equal(separator.length, 1);
   const warning = args[3].find((row) => row.op === "write" && row.fd === 2)!;
   assert.ok(warning.completion);
-  // Synthetic delayed completion with its own entry identity; never a receipt.
-  delayStdoutCompletion(separator[0]!, warning);
+  // Delay the separator's own completion to the warning's captured endpoint as a negative
+  // control; this altered tuple is never emitted as an executable receipt.
+  const own = separator[0]!.mergedEntry,
+    later = warning.completion.merged;
+  assert.ok(own && later);
+  const delayed = Object.freeze({
+    captureSha256: own.captureSha256,
+    entryLine: own.line,
+    completionLine: later.completionLine,
+  });
+  registerMergedCompletion(delayed);
+  separator[0]!.completion = { returnedAt: null, returnedBy: null, merged: delayed };
   assert.throws(
     () => observeRootWatchWarning(...args),
     /observed completion must precede later observed entry/,
