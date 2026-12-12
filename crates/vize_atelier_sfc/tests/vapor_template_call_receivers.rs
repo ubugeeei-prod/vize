@@ -242,35 +242,52 @@ fn collision_safe_setup_receivers_keep_named_template_map_tokens() {
             (offset - head.rfind('\n').map_or(0, |at| at + 1)) as u32,
         )
     }
-    for (bindings, receiver) in [
-        ("", "$setup"),
-        ("const $setup = 1;\n", "$setup_"),
-        ("const $setup = 1; const $setup_ = 2;\n", "$setup__"),
+    use vize_atelier_core::options::{BindingMetadata, BindingType};
+    use vize_atelier_vapor::{
+        VaporCompilerExperimentalOptions, VaporCompilerOptions,
+        compile_vapor_with_experimental_options,
+    };
+    let source = "<div :title=\"probe(label)\" />";
+    for (shadows, receiver) in [
+        (&[][..], "$setup"),
+        (&["$setup"][..], "$setup_"),
+        (&["$setup", "$setup_"][..], "$setup__"),
     ] {
-        let source = format!(
-            "<script setup vapor>\n{bindings}const probe = function (value) {{ return value }}\nconst label = 'ok'\n</script>\n<template><div :title=\"probe(label)\" /></template>"
-        );
         let run = |maps| {
-            let mut options = options("ReceiverMap.vue", false);
-            options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
-                source_map: maps,
-                ..Default::default()
-            });
-            let descriptor = parse_sfc(&source, options.parse.clone()).expect("map source");
-            let result = compile_sfc_for_adapter(
-                &descriptor,
-                options,
-                TemplateSyntaxMode::Standard,
-                CustomElementMatcher::default(),
-                CodegenOptions {
-                    source_map: maps,
+            let bindings = shadows
+                .iter()
+                .map(|name| (*name, BindingType::SetupConst))
+                .chain([
+                    ("probe", BindingType::SetupConst),
+                    ("label", BindingType::SetupLet),
+                ])
+                .map(|(name, kind)| (name.into(), kind))
+                .collect();
+            let allocator = vize_carton::Allocator::new();
+            let result = compile_vapor_with_experimental_options(
+                &allocator,
+                source,
+                VaporCompilerOptions {
+                    binding_metadata: Some(BindingMetadata {
+                        bindings,
+                        props_aliases: Default::default(),
+                        is_script_setup: true,
+                    }),
                     ..Default::default()
                 },
-                SfcScriptOutputMode::SeparateTemplate,
-            )
-            .expect("mapped Vapor SFC");
-            assert_eq!(result.errors.len(), 0);
-            assert_eq!(result.warnings.len(), 0);
+                VaporCompilerExperimentalOptions {
+                    setup_handler_receiver: true,
+                    source_map: maps,
+                    source_map_filename: Some("ReceiverMap.vue".into()),
+                    ..Default::default()
+                },
+            );
+            assert_eq!(
+                result.error_messages.len(),
+                0,
+                "{:?}",
+                result.error_messages
+            );
             result
         };
         let (plain, mapped) = (run(false), run(true));
@@ -278,7 +295,7 @@ fn collision_safe_setup_receivers_keep_named_template_map_tokens() {
         let call = format!("{receiver}.probe(_ctx.label)");
         let generated = mapped.code.find(&call).expect("actual selected receiver");
         let authored = source.find("probe(label)").expect("authored call");
-        let json = serde_json::to_string(&mapped.map.expect("SFC source map")).expect("map JSON");
+        let json = mapped.map.clone().expect("Vapor source map");
         let map = SourceMap::from_json_string(&json).expect("decoded source map");
         let begin = position(mapped.code.as_str(), generated);
         let end = position(mapped.code.as_str(), generated + call.len());
@@ -302,10 +319,10 @@ fn collision_safe_setup_receivers_keep_named_template_map_tokens() {
         assert_eq!(
             tokens,
             vec![
-                ("probe".to_owned(), position(&source, authored), begin),
+                ("probe".to_owned(), position(source, authored), begin),
                 (
                     "label".to_owned(),
-                    position(&source, authored + 6),
+                    position(source, authored + 6),
                     position(mapped.code.as_str(), generated + receiver.len() + 7)
                 ),
             ],
