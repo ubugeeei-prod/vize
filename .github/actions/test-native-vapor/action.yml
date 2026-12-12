@@ -70,6 +70,19 @@ runs:
         VIZE_NATIVE_MODEL_TRIM_PRIMARY_CAPTURE: ${{ runner.temp }}/native-original-input-model-trim-primary
         VIZE_NATIVE_MODEL_TRIM_RUNTIME_CAPTURE: ${{ runner.temp }}/native-original-input-model-trim-runtime
       run: . "$GITHUB_ACTION_PATH/scripts/capture-original-trim-models-with-all-three-real-runtime-targets.sh"
+    - name: Install the reported Vue Vapor receiver runtime cohort
+      if: ${{ !cancelled() }}
+      shell: bash
+      working-directory: tests/_fixtures/differential/compiler/vapor-template-calls-14745/runtime
+      run: npm ci --ignore-scripts --no-audit --no-fund
+    - name: Capture and mount original template call receivers
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        VIZE_NATIVE_VAPOR_REQUIRE_CAPTURE: "1"
+        VIZE_NATIVE_VAPOR_TEMPLATE_CALL_CAPTURE: ${{ runner.temp }}/native-vapor-template-calls.json
+        VIZE_NATIVE_VAPOR_TEMPLATE_CALL_RUNTIME_CAPTURE: ${{ runner.temp }}/native-vapor-template-calls-runtime.json
+      run: . "$GITHUB_ACTION_PATH/scripts/capture-and-mount-original-template-call-receivers.sh"
     - name: Upload original Vapor module and runtime captures
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -77,6 +90,8 @@ runs:
         name: native-vapor-${{ github.sha }}-${{ github.run_attempt }}
         path: |
           ${{ runner.temp }}/native-vapor-modules.json
+          ${{ runner.temp }}/native-vapor-template-calls.json
+          ${{ runner.temp }}/native-vapor-template-calls-runtime.json*
           ${{ runner.temp }}/native-vapor-modules.json.class-successor.json
           ${{ runner.temp }}/native-vapor-modules.json.class-cases.json
           ${{ runner.temp }}/native-vapor-class-runtime.*

@@ -1,0 +1,112 @@
+{
+  "issue": 14745,
+  "reported": 9,
+  "controls": 4,
+  "fixtures": [
+    {
+      "id": "none",
+      "filename": "none.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><button>go</button></div>\n</template>",
+      "reported": true,
+      "changed": false,
+      "sha256": "0b72bacb7a31dd15be39dd5fe3f8d416108ed79ebf7aca0d96a0a52ebf8c937a"
+    },
+    {
+      "id": "handler-statement",
+      "filename": "handler-statement.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><button @click=\"probe()\">go</button></div>\n</template>",
+      "reported": true,
+      "changed": false,
+      "sha256": "4989cc86b68ea5093bd2aa076daf414baa16adef9c7ea06d0d657ded04ce8ced"
+    },
+    {
+      "id": "handler-arrow",
+      "filename": "handler-arrow.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n  <div>\n    <button @click=\"(e) => probe(e)\">go</button>\n  </div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "fb18b4f56cebc9674aae5a91d2f067ee7aabec7a4ae800ab5e38bcdb7fcb3dc4"
+    },
+    {
+      "id": "handler-bare",
+      "filename": "handler-bare.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><button @click=\"probe\">go</button></div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "b927d28f26f1fc24382e5d23a5f481ededeecadbdee34c027ad8bcb6224660fa"
+    },
+    {
+      "id": "attr-binding",
+      "filename": "attr-binding.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><button :title=\"probe()\">go</button></div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "8a277cf6fb4d7bf94695329b3a0e643ba56941f57b8b501d5fee584703b4b093"
+    },
+    {
+      "id": "interpolation",
+      "filename": "interpolation.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><p>{{ probe() }}</p><button>go</button></div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "9b09d04ccd1ec5fda7c803a5548bf08f51a1767e8f36ebd2de19a6ed4498e16c"
+    },
+    {
+      "id": "v-if",
+      "filename": "v-if.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><span v-if=\"probe()\">x</span><button>go</button></div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "6ac9fe6fce582bee74a94a3c3b77fa092d430adb8020dd25bc8653228047db38"
+    },
+    {
+      "id": "v-show",
+      "filename": "v-show.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><span v-show=\"probe()\">x</span><button>go</button></div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "f6bfddad0590dca0ee53b1e530ce4941172617e0311f95449ea399c23af8599b"
+    },
+    {
+      "id": "v-for",
+      "filename": "v-for.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n<div><span v-for=\"item in probe()\">x</span><button>go</button></div>\n</template>",
+      "reported": true,
+      "changed": true,
+      "sha256": "2a56e4c69d464bb05def3ddcb9b15f40472c2c2f701f7237cefad19e3885a50b"
+    },
+    {
+      "id": "member-reference",
+      "filename": "member-reference.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\nconst object = { probe }\n</script>\n\n<template>\n<div><button @click=\"object.probe\">go</button></div>\n</template>",
+      "reported": false,
+      "changed": false,
+      "sha256": "f8652cc67dc2ef599d5cdcfe4264f4f3496329c5e35737f822cd3b573801f833"
+    },
+    {
+      "id": "lexical-shadow",
+      "filename": "lexical-shadow.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n\n</script>\n\n<template>\n<div><button @click=\"() => { const probe = () => undefined; return probe() }\">go</button></div>\n</template>",
+      "reported": false,
+      "changed": false,
+      "sha256": "94e07c39dc2643638957b3a71a80908f1ca2e8bc5f21af9539ee9fa0bfa88317"
+    },
+    {
+      "id": "template-alias",
+      "filename": "template-alias.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\nconst probes = [probe]\n</script>\n\n<template>\n<div><span v-for=\"probe in probes\" :title=\"probe()\"></span><button>go</button></div>\n</template>",
+      "reported": false,
+      "changed": false,
+      "sha256": "3eb9630f7ad2d2d9dde2ddbe1bb9425e7981303da601365d4e81df0c5ff0dccd"
+    },
+    {
+      "id": "value-read",
+      "filename": "value-read.vue",
+      "source": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n\n</script>\n\n<template>\n<div><button :title=\"probe\">go</button></div>\n</template>",
+      "reported": false,
+      "changed": false,
+      "sha256": "acc3c9aaf21a00c1bd7881d2d1814e954c4867534fc0f84027bd12cec87da444"
+    }
+  ],
+  "malformed": "<script setup vapor>\nconst probe = function () {\n  return this && this.$id\n}\n</script>\n\n<template>\n  <div>\n    <button @click=\"(e) => probe(e)\">go</button>\n  \n</template>"
+}

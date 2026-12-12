@@ -1,0 +1,163 @@
+// Compiles each position SFC in positions/ with Vize and with @vue/compiler-sfc, mounts each output on the
+// vue runtime-vapor build in happy-dom, clicks the button, and prints the Vue warnings. Vize is
+// @vizejs/native unless the VIZE environment variable names another installed package, such as vize-0880.
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire, registerHooks } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const OUT = path.join(HERE, "out");
+const POSITION_DIR = path.join(HERE, "positions");
+const POSITIONS = ["none", "handler-statement", "handler-arrow", "handler-bare", "attr-binding", "interpolation", "v-if", "v-show", "v-for"];
+const VIZE_NAME = process.env.VIZE || "@vizejs/native";
+
+const vueSfc = require("@vue/compiler-sfc");
+const vize = require(VIZE_NAME);
+const readVersion = (dir) => JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).version;
+const VUE_ROOT = path.dirname(require.resolve("vue"));
+const VUE_RUNTIME = path.join(VUE_ROOT, "dist", "vue.runtime-with-vapor.esm-browser.js");
+const VUE_VERSION = readVersion(VUE_ROOT);
+const VIZE_VERSION = readVersion(path.join(HERE, "node_modules", VIZE_NAME));
+
+function sourceOfTruthCheck() {
+  const source = fs.readFileSync(path.join(HERE, "broken.vue"), "utf8");
+  const { descriptor } = vueSfc.parse(source, { filename: "broken.vue" });
+  const vueResult = vueSfc.compileTemplate({ source: descriptor.template.content, filename: "broken.vue", id: "broken", vapor: descriptor.vapor });
+  let vizeErrors;
+  try {
+    vizeErrors = vize.compileSfc(source, { filename: "broken.vue", vapor: true }).errors.map(String);
+  } catch (error) {
+    vizeErrors = [`thrown: ${error.message}`];
+  }
+  console.log("== source of truth check: broken.vue has an unclosed div");
+  console.log(`  Vue : ${vueResult.errors.map(String).join(" | ") || "no errors"}`);
+  console.log(`  Vize: ${vizeErrors.join(" | ") || "no errors"}`);
+}
+
+function compileVue(source, name, inline) {
+  const { descriptor } = vueSfc.parse(source, { filename: `${name}.vue` });
+  const script = vueSfc.compileScript(descriptor, { id: name, inlineTemplate: inline, isProd: inline });
+  if (inline) return { script: script.content };
+  const template = vueSfc.compileTemplate({
+    source: descriptor.template.content,
+    filename: `${name}.vue`,
+    id: name,
+    vapor: descriptor.vapor,
+    compilerOptions: { bindingMetadata: script.bindings },
+  });
+  if (template.errors.length > 0) throw new Error(template.errors.map(String).join("\n"));
+  return { script: script.content, template: template.code };
+}
+
+function compileVize(source, name, inline) {
+  const result = vize.compileSfc(source, { filename: `${name}.vue`, vapor: true, isProd: inline, inlineTemplate: inline });
+  if (result.errors.length > 0) throw new Error(result.errors.join("\n"));
+  return result.code;
+}
+
+// The Vue dev output is two modules: the script, and the template's render, joined by an entry.
+function compileAll(name) {
+  const source = fs.readFileSync(path.join(POSITION_DIR, `${name}.vue`), "utf8");
+  const vueDev = compileVue(source, name, false);
+  const vueBuild = compileVue(source, name, true);
+  return {
+    "vize-dev.mjs": compileVize(source, name, false),
+    "vize-build.mjs": compileVize(source, name, true),
+    "vue-dev-script.mjs": vueDev.script,
+    "vue-dev-template.mjs": vueDev.template,
+    "vue-dev-entry.mjs": `import script from "./vue-dev-script.mjs";\nimport { render } from "./vue-dev-template.mjs";\nexport default { ...script, render };\n`,
+    "vue-build.mjs": vueBuild.script,
+  };
+}
+
+// The lines that mention the probe call, without the probe definition and its return lines.
+function callLines(code) {
+  return code
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /probe/.test(line) && !/const probe|__returned__|this\.\$id/.test(line));
+}
+
+function receiverOf(lines) {
+  const text = lines.join("\n");
+  if (/_ctx\.probe/.test(text)) return "_ctx.probe";
+  if (/\$setup\.probe/.test(text)) return "$setup.probe";
+  return lines.length > 0 ? "probe (no receiver)" : "no probe reference";
+}
+
+// Each output is a full module with a default export, so mounting needs no further wiring.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "vue") return { url: pathToFileURL(VUE_RUNTIME).href, shortCircuit: true };
+    return nextResolve(specifier, context);
+  },
+});
+
+const { Window } = await import("happy-dom");
+const win = new Window();
+for (const key of ["document", "navigator", "Node", "Element", "HTMLElement", "SVGElement", "Text", "Comment", "DocumentFragment", "Event", "MouseEvent", "CustomEvent", "MutationObserver", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"]) {
+  Object.defineProperty(globalThis, key, { value: win[key], configurable: true, writable: true });
+}
+Object.defineProperty(globalThis, "window", { value: win, configurable: true, writable: true });
+
+const shim = await import(pathToFileURL(VUE_RUNTIME).href);
+
+async function mountOutput(file) {
+  const mod = await import(pathToFileURL(file).href);
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.map(String).join(" "));
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  try {
+    const app = shim.createVaporApp(mod.default);
+    app.mount(container);
+    const atMount = warnings.length;
+    container.querySelector("button").click();
+    const afterClick = warnings.length - atMount;
+    app.unmount();
+    return { atMount, afterClick, messages: warnings };
+  } catch (error) {
+    return { error: error.message, atMount: warnings.length, afterClick: 0, messages: warnings };
+  } finally {
+    console.warn = originalWarn;
+    container.remove();
+  }
+}
+
+sourceOfTruthCheck();
+console.log(`\nvue ${VUE_VERSION}, ${VIZE_NAME} ${VIZE_VERSION}, happy-dom`);
+
+const RUNS = ["vize-dev.mjs", "vue-dev-entry.mjs", "vize-build.mjs", "vue-build.mjs"];
+const rows = [];
+for (const name of POSITIONS) {
+  const dir = path.join(OUT, name);
+  fs.mkdirSync(dir, { recursive: true });
+  const outputs = compileAll(name);
+  for (const [file, code] of Object.entries(outputs)) fs.writeFileSync(path.join(dir, file), code);
+
+  const lines = Object.fromEntries(Object.entries(outputs).map(([file, code]) => [file, callLines(code)]));
+  console.log(`\n== ${name}`);
+  console.log(`  Vize dev call: ${lines["vize-dev.mjs"].join(" | ") || "none"}`);
+  console.log(`  Vue dev call : ${lines["vue-dev-template.mjs"].join(" | ") || "none"}`);
+
+  const result = {};
+  for (const run of RUNS) {
+    result[run] = await mountOutput(path.join(dir, run));
+    const r = result[run];
+    const detail = r.error ? `ERROR ${r.error}` : `mount ${r.atMount}, click ${r.afterClick}`;
+    console.log(`  ${run.padEnd(18)} ${detail}`);
+    for (const message of r.messages) console.log(`    console.warn: ${message.split("\n")[0].slice(0, 120)}`);
+  }
+  rows.push({ name, lines, result });
+}
+
+console.log("\n== table: receiver in the call, and warnings as mount / click");
+console.log("| position | Vize dev receiver | Vue dev receiver | Vize dev | Vue dev | Vize build | Vue build |");
+console.log("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |");
+for (const { name, lines, result } of rows) {
+  const cell = (r) => (r.error ? "error" : `${r.atMount} / ${r.afterClick}`);
+  console.log(`| ${name} | ${receiverOf(lines["vize-dev.mjs"])} | ${receiverOf(lines["vue-dev-template.mjs"])} | ${cell(result["vize-dev.mjs"])} | ${cell(result["vue-dev-entry.mjs"])} | ${cell(result["vize-build.mjs"])} | ${cell(result["vue-build.mjs"])} |`);
+}

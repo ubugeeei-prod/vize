@@ -171,6 +171,22 @@ impl GenerateContext<'_> {
     /// A resolved expression node, anchored when maps are on.
     pub(crate) fn spanned_expression_node(&self, node: &SimpleExpressionNode<'_>) -> EmitDocument {
         let resolved = self.resolve_expression_node(node);
+        self.spanned_expression_text(node, resolved)
+    }
+
+    pub(crate) fn spanned_handler_reference_node(
+        &self,
+        node: &SimpleExpressionNode<'_>,
+    ) -> EmitDocument {
+        let resolved = super::expression_retained::resolve_handler_reference_node(self, node);
+        self.spanned_expression_text(node, resolved)
+    }
+
+    fn spanned_expression_text(
+        &self,
+        node: &SimpleExpressionNode<'_>,
+        resolved: String,
+    ) -> EmitDocument {
         if self.spans.is_none() {
             return EmitDocument::from(resolved);
         }

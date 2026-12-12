@@ -56,6 +56,7 @@ import { newPatinaNativeIrApiCases } from "./patina-native-ir-api-fixtures.ts";
 import { newLevelConsumerCases } from "./level-consumer-fixtures.ts";
 import { nativeDtoCorrections } from "./snapshot-protocol7-fixtures.ts";
 import { newVaporHandlerReceiverCases } from "./vapor-handler-receiver-fixture.ts";
+import { newVaporTemplateCallCases } from "./vapor-template-call-fixture.ts";
 
 export type Product = "compiler" | "formatter" | "linter" | "lsp" | "typechecker";
 type Side = "base" | "head";
@@ -124,6 +125,7 @@ interface Manifest {
   compilerDomStackCases?: unknown;
   compilerDomStaticStyleCases?: unknown;
   vaporHandlerReceiverCases?: unknown;
+  vaporTemplateCallCases?: unknown;
   snapshotSourceCases?: unknown;
   projectLifetimeCases?: unknown;
 }
@@ -394,6 +396,15 @@ function checkProduct(
         : [];
     const domStackOnly =
       product === "compiler" && onlyCompilerDomApiChanges(compilerPaths, domStack);
+    const vaporTemplateCallIds =
+      product === "compiler"
+        ? newVaporTemplateCallCases(
+            before?.vaporTemplateCallCases,
+            manifest.vaporTemplateCallCases,
+            readFile,
+            compilerPaths,
+          )
+        : [];
     const levelConsumerOnly =
       product === "compiler" &&
       levelConsumers.ids.length > 0 &&
@@ -429,6 +440,7 @@ function checkProduct(
     const registered =
       (domStackOnly ||
         vaporReceiverIds.length > 0 ||
+        vaporTemplateCallIds.length > 0 ||
         cssOnly ||
         vaporOnly ||
         jsxOnly ||
@@ -449,6 +461,7 @@ function checkProduct(
         ...levelConsumers.ids,
         ...domStack.ids,
         ...vaporReceiverIds,
+        ...vaporTemplateCallIds,
         ...cssApi,
         ...vaporIds,
         ...jsxIds,
