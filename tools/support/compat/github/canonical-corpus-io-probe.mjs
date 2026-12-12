@@ -285,14 +285,14 @@ function pinnedMinimal(cwd, directory, collector) {
   };
 }
 
-export function diagnosticReceipt(identity, summaries) {
+export function diagnosticReceipt(identity, summaries, census) {
   return {
     ...identity,
     schema: "vize.canonical-corpus-io-diagnostic",
     version: 1,
     files: identity.files,
-    originalKernelFiles: 47056,
-    originalKernelJellyfinFiles: 5576,
+    originalKernelFiles: census.originalKernelFiles,
+    originalKernelJellyfinFiles: census.originalKernelJellyfinFiles,
     gitlinks: 149,
     summaries,
     success: summaries.every((summary) => summary.success),
@@ -324,7 +324,7 @@ export function runCanonicalProbe(cwd, output, env = process.env) {
     "Foreign Jellyfin pin",
   );
   const expected = json(join(artifact, "files.json"));
-  const { vector } = qualifyProbeVectors(artifact, identity, expected, parseNativeVector);
+  const { vector, census } = qualifyProbeVectors(artifact, identity, expected, parseNativeVector);
   const source = readFileSync(join(artifact, "native-collector-source.rs"));
   assert.equal(sha256(source), identity.nativeWalk.sourceSha256);
   assert.deepEqual(source, readFileSync(join(cwd, "tests/davinci_test_support/src/corpus.rs")));
@@ -369,7 +369,7 @@ export function runCanonicalProbe(cwd, output, env = process.env) {
       ...probeVariant({ ...probe, binary: tools.binary, directory: join(output, probe.name) }),
     });
   }
-  const receipt = diagnosticReceipt(actual, summaries);
+  const receipt = diagnosticReceipt({ ...actual, files: identity.files }, summaries, census);
   save(join(output, "receipt.json"), receipt);
   console.log(JSON.stringify(receipt));
   return receipt;
