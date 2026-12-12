@@ -19,6 +19,10 @@ import {
   matchesCompletedStdoutSeparatorRootWarning,
   observeCompletedStdoutSeparatorRootWarning,
 } from "./historical-stdout-separator-root-warning.ts";
+import {
+  matchesSdkCancellationWarning,
+  observeSdkCancellationWarning,
+} from "./historical-sdk-cancellation-warning.ts";
 export { historicalRootWarning } from "./historical-post-ack-root-warning.ts";
 
 const one = <T>(rows: readonly T[]) => {
@@ -201,6 +205,7 @@ export function observeAcknowledgedRootWarning(...args: Args) {
 
 /** Existing canceled/unobserved historical paths retain their original implementation. */
 export function observeRootWatchWarning(...args: Args) {
+  if (matchesSdkCancellationWarning(...args)) return observeSdkCancellationWarning(...args);
   const bytes = Buffer.concat(
     args[3].filter((row) => row.op === "write" && row.fd === 2).map((row) => Buffer.from(row.data)),
   );

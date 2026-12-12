@@ -34,3 +34,22 @@ functional, registration and lifecycle qualification flags remain false. The
 two unknown write outcomes also keep stderr/raw-I/O completeness false.
 Previous dispatchers and their authority are retained as authenticated frozen
 sources; their prior finite contracts remain independently exercised.
+
+The sibling `native-sdk-cancellation-warning` preserves another whole tuple
+from [run 48992221636](https://github.com/ubugeeei-prod/vize/actions/runs/48992221636),
+artifact 16623409271, archive SHA-256
+`49200fb09cdd2c62b73ccb970ebb6b5dbdb56be1ea244479397b921f55675d13`.
+Its original 1,050,433,625-byte merged trace has SHA-256
+`97516c1608174ce8a59c0c272221c59127a8168b06d101595c7b713d1f0000dc`.
+All seven whole owner states were independently reconstructed and compared
+against the original Actions JSON after whole archive SHA-256/CRC and trace
+length/hash verification. The sealed owner 20134 tuple is 10,752,578 bytes,
+SHA-256 `fe8961f6689a46581c4884e17cc3f2cec6c19a8023dce5f06825e197298b75a8`.
+
+This tuple retains the acknowledged root registration, all three stdout root
+logs, the unanswered SDK program-file registration and the completed 32-byte
+stderr warning. Its exact 127-byte cancellation request entered four
+microseconds after the exit request; the result remains `?`, without any
+inferred delivered bytes. The original undecoded teardown operation is also
+retained. The old audit dispatch is frozen byte-for-byte, and the strict new
+observer grants no native, functional, registration or lifecycle credit.

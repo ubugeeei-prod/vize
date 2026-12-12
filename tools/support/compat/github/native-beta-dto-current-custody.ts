@@ -82,7 +82,7 @@ export const watcherSuccessor = {
   terminalPath: "tests/tooling/support/native-beta-dto/terminal-stderr.ts",
   terminalSha256: "ee767719a928e26973880b793a8c7eda1567a349eb1d4f1361a686197a96ed8c",
   terminalRuntimeSha256: "6dc6110e2ef28d7afa099ca641e6cca912198d31fe19b8e6e58037a3d59c5f3f",
-  auditRuntimeSha256: "79aaf6bcf85f1c04b9790f5253c031c9c95882e4c362d85f4ee1e5ba2b7a7713",
+  auditRuntimeSha256: "9f4ed170ccf4c0cae075514bcaa0ccd08934e9a3f503e72b7b2681b823bd3750",
   typesPath: "tests/tooling/support/native-beta-dto/audit-wire-types.ts",
   typesSha256: "3904cfaf07e59b501c2361b65410877f22780bfdc365cedf74300bb6fb88d127",
   helperPath: "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
@@ -110,6 +110,16 @@ export const watcherSuccessor = {
 
 // Exact current source/runtime dependencies; historical producer archives remain immutable.
 export const postAckDependencies = [
+  [
+    "tests/tooling/support/native-beta-dto/historical-sdk-cancellation-warning.ts",
+    "a8087c3ec98edd1fbc7fad0d3f9092ef6e90242973f2cebf740dc95ff1382820",
+    "804c5c5acd09ca47e32e49b12e040a3a82c69e2bcdedc675fde57540392f7278",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/audit-wire.7f3bd02cd6ca.ts",
+    "7f3bd02cd6caa5b785103ef7c125187c76322ce8c6c705b662ac0c94af359978",
+    "79aaf6bcf85f1c04b9790f5253c031c9c95882e4c362d85f4ee1e5ba2b7a7713",
+  ],
   // Explicit finite observations retain the exact previous dispatch and authority bytes.
   [
     "tests/tooling/support/native-beta-dto/historical-stdout-separator-root-warning.ts",
@@ -148,8 +158,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "78b768f90dbc922a5c425658b56167234b8fced9c07e8723e1f26cb674cc6dc3",
-    "4c19f8c013e10389642576e1217a2803bf04e4eaf3d1f75c37e2307af0700917",
+    "0bc8e21920ce1de8a95a83972fccb716c1c4b78bc2af037ba82049296c8a1ffd",
+    "5c5a58bf0139f5c7db61ee36dba8e2b7e93b4ce8535fb6131ad16078a0746f7a",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",

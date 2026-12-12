@@ -419,7 +419,10 @@ if (baseline) {
     const terminal = nativeOwnerTerminalState(trace, receipt.nativeOwner);
     if (terminal.unknownWrites.length) {
       assert.ok(stableRegistrationBaseline, "Unknown native writes refuse current qualification");
-      if (terminal.unknownWrites[0]?.requestedBytes === historicalRootWarning.length) {
+      if (
+        terminal.unknownWrites[0]?.requestedBytes === historicalRootWarning.length ||
+        receipt.registrationRefusals === 1
+      ) {
         rootWarning(receipt, terminal);
         continue;
       }
