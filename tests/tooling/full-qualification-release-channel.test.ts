@@ -128,7 +128,10 @@ test("manifest freshness, closed contracts and strict v1 admission stay present"
   for (const file of [
     "tests/tooling/v1-supported-matrix.test.ts",
     "tests/tooling/v1-exact-candidate.test.ts",
+    "tests/tooling/v1-five-case-receipts.test.ts",
+    "tests/tooling/v1-admission.test.ts",
     "tests/tooling/v1-qualification-admission.test.ts",
+    "tests/tooling/full-qualification-release-channel.test.ts",
   ]) {
     assert.match(contracts, new RegExp(file.replaceAll(".", "\\.")));
   }

@@ -6,4 +6,5 @@ node --test \
   tests/tooling/v1-exact-candidate.test.ts \
   tests/tooling/v1-five-case-receipts.test.ts \
   tests/tooling/v1-admission.test.ts \
-  tests/tooling/v1-qualification-admission.test.ts
+  tests/tooling/v1-qualification-admission.test.ts \
+  tests/tooling/full-qualification-release-channel.test.ts
