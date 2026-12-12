@@ -29,7 +29,7 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::parse_v_for_variables;
 use vize_croquis::drawer::extract_identifier_refs_retained_only;
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-use-v-if-with-v-for",
@@ -59,68 +59,80 @@ fn check_element<'a>(
     element: &ElementNode<'a>,
     allow_using_iteration_var: bool,
 ) {
-    let mut v_if_info = None;
-    let mut v_for_info = None;
+    let mut v_if = None;
+    let mut v_for = None;
 
-    // Collect v-if and v-for info
-    for prop in element.props.iter() {
-        if let PropNode::Directive(dir) = prop {
-            match dir.name {
-                "if" => {
-                    v_if_info = Some((dir.loc.clone(), dir.exp.as_ref()));
-                }
-                "for" => {
-                    v_for_info = Some((dir.loc.clone(), dir.exp.as_ref()));
-                }
+    for prop in &element.props {
+        if let PropNode::Directive(directive) = prop {
+            match directive.name {
+                "if" => v_if = Some(&**directive),
+                "for" => v_for = Some(&**directive),
                 _ => {}
             }
         }
     }
 
-    // Check if both exist
-    if let (Some((v_if_loc, v_if_exp)), Some((v_for_loc, v_for_exp))) = (v_if_info, v_for_info) {
-        let aliases = v_for_exp.map(parse_v_for_variables).unwrap_or_default();
-        // Only a free value reference can refer to an iteration alias: a
-        // shadowing callback parameter, property key or literal is not one.
-        // Refuse an incomplete expression rather than granting the exception.
-        let v_if_uses_v_for_var = !aliases.is_empty()
-            && v_if_exp
-                .and_then(|expression| match expression {
-                    ExpressionNode::Simple(simple) => {
-                        let retained = simple.js_ast?.as_expression()?;
-                        extract_identifier_refs_retained_only(simple.content, &retained)
-                    }
-                    ExpressionNode::Compound(_) => None,
-                })
-                .is_some_and(|references| {
-                    references
-                        .iter()
-                        .any(|reference| aliases.contains(&reference.name))
-                });
+    if let (Some(v_if), Some(v_for)) = (v_if, v_for) {
+        check_pair(ctx, v_if, v_for, allow_using_iteration_var);
+    }
+}
 
-        if allow_using_iteration_var && v_if_uses_v_for_var {
-            return;
-        }
+// Most elements do not have both directives. Keep reference collection and
+// diagnostic construction out of the hot element hook.
+#[cold]
+#[inline(never)]
+fn check_pair<'a>(
+    ctx: &mut LintContext<'a>,
+    v_if: &DirectiveNode<'a>,
+    v_for: &DirectiveNode<'a>,
+    allow_using_iteration_var: bool,
+) {
+    let aliases = v_for
+        .exp
+        .as_ref()
+        .map(parse_v_for_variables)
+        .unwrap_or_default();
+    // Only a free value reference can refer to an iteration alias: a
+    // shadowing callback parameter, property key or literal is not one.
+    // Refuse an incomplete expression rather than granting the exception.
+    let v_if_uses_v_for_var = !aliases.is_empty()
+        && v_if
+            .exp
+            .as_ref()
+            .and_then(|expression| match expression {
+                ExpressionNode::Simple(simple) => {
+                    let retained = simple.js_ast?.as_expression()?;
+                    extract_identifier_refs_retained_only(simple.content, &retained)
+                }
+                ExpressionNode::Compound(_) => None,
+            })
+            .is_some_and(|references| {
+                references
+                    .iter()
+                    .any(|reference| aliases.contains(&reference.name))
+            });
 
-        let message = if v_if_uses_v_for_var {
-            ctx.t("vue/no-use-v-if-with-v-for.message_perf")
-        } else {
-            ctx.t("vue/no-use-v-if-with-v-for.message_access")
-        };
+    if allow_using_iteration_var && v_if_uses_v_for_var {
+        return;
+    }
 
-        let help = ctx.t("vue/no-use-v-if-with-v-for.help");
+    let message = if v_if_uses_v_for_var {
+        ctx.t("vue/no-use-v-if-with-v-for.message_perf")
+    } else {
+        ctx.t("vue/no-use-v-if-with-v-for.message_access")
+    };
+    let help = ctx.t("vue/no-use-v-if-with-v-for.help");
 
-        let diagnostic = LintDiagnostic::warn(
+    ctx.report(
+        LintDiagnostic::warn(
             META.name,
             message.as_ref(),
-            v_if_loc.span.start,
-            v_if_loc.span.end,
+            v_if.loc.span.start,
+            v_if.loc.span.end,
         )
         .with_help(help.as_ref())
-        .with_label("v-for is here", v_for_loc.span.start, v_for_loc.span.end);
-
-        ctx.report(diagnostic);
-    }
+        .with_label("v-for is here", v_for.loc.span.start, v_for.loc.span.end),
+    );
 }
 
 impl Rule for NoUseVIfWithVFor {
@@ -257,70 +269,38 @@ mod tests {
 
     #[test]
     fn configured_policy_requires_a_free_loop_alias_reference() {
-        let linter = create_configured_linter(true);
-        let cases = [
-            ("item in items", "item.active", None),
-            (
-                "item in items",
-                "others.some(other => other.id === item.id)",
-                None,
-            ),
-            (
-                "({ enabled }, index) in items",
-                "enabled && index > 0",
-                None,
-            ),
-            ("item in items", "state[item]", None),
-            ("item in items", "state.item", Some("state.item")),
-            (
-                "item in items",
-                "'item' === selectedName",
-                Some("'item' === selectedName"),
-            ),
-            (
-                "item in items",
-                "ready /* item */",
-                Some("ready /* item */"),
-            ),
-            (
-                "item in items",
-                "others.some(item => item.active)",
-                Some("others.some(item => item.active)"),
-            ),
-            (
-                "item in items",
-                "({ item: enabled }).item",
-                Some("({ item: enabled }).item"),
-            ),
-            ("i in items", "ié", Some("ié")),
+        const SOURCE: &str = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/linter/v-if-iteration-references-12020/ConfiguredLoop.vue.txt",
+        ));
+        let result = create_configured_linter(true).lint_sfc(SOURCE, "ConfiguredLoop.vue");
+        let expected = [
+            r#"v-if="state.item""#,
+            r#"v-if="'item' === selectedName""#,
+            r#"v-if="ready /* item */""#,
+            r#"v-if="others.some(item => item.active)""#,
+            r#"v-if="({ item: enabled }).item""#,
+            r#"v-if="ié""#,
         ];
-        for (iteration, condition, warned) in cases {
-            let source = vize_carton::cstr!(r#"<div v-for="{iteration}" v-if="{condition}"/>"#);
-            let result = linter.lint_template(&source, "test.vue");
-            let expected: Vec<_> = warned
-                .map(|value| vize_carton::cstr!(r#"v-if="{value}""#))
-                .into_iter()
-                .collect();
-            assert_eq!(
-                result
-                    .diagnostics
-                    .iter()
-                    .map(|diagnostic| {
-                        (
-                            diagnostic.rule_name,
-                            source
-                                .get(diagnostic.start as usize..diagnostic.end as usize)
-                                .unwrap(),
-                        )
-                    })
-                    .collect::<Vec<_>>(),
-                expected
-                    .iter()
-                    .map(|directive| ("vue/no-use-v-if-with-v-for", directive.as_str()))
-                    .collect::<Vec<_>>(),
-                "{source}"
-            );
-        }
+        assert_eq!(
+            result
+                .diagnostics
+                .iter()
+                .map(|diagnostic| {
+                    (
+                        diagnostic.rule_name,
+                        &SOURCE[diagnostic.start as usize..diagnostic.end as usize],
+                    )
+                })
+                .collect::<Vec<_>>(),
+            expected.map(|directive| ("vue/no-use-v-if-with-v-for", directive)),
+        );
+        assert_eq!(
+            create_linter()
+                .lint_sfc(SOURCE, "ConfiguredLoop.vue")
+                .warning_count,
+            10
+        );
     }
 
     #[test]

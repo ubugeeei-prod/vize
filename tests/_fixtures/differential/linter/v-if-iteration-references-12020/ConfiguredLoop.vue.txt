@@ -1,0 +1,12 @@
+<template>
+  <div v-for="item in items" v-if="item.active" />
+  <div v-for="item in items" v-if="others.some(other => other.id === item.id)" />
+  <div v-for="({ enabled }, index) in items" v-if="enabled && index > 0" />
+  <div v-for="item in items" v-if="state[item]" />
+  <div v-for="item in items" v-if="state.item" />
+  <div v-for="item in items" v-if="'item' === selectedName" />
+  <div v-for="item in items" v-if="ready /* item */" />
+  <div v-for="item in items" v-if="others.some(item => item.active)" />
+  <div v-for="item in items" v-if="({ item: enabled }).item" />
+  <div v-for="i in items" v-if="ié" />
+</template>

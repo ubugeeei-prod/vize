@@ -29791,6 +29791,37 @@
       }
     },
     {
+      "id": "linter/v-if-iteration-references-12020",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "v-if-iteration-references-12020",
+        "files": [
+          {
+            "path": "ConfiguredLoop.vue.txt",
+            "role": "independently-authored-reproduction",
+            "sha256": "e1482308b47f1ea539da41cb7d2535e0bca93cf96507570f05df096403e4fcae"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/v-on-event-autofix-6097",
       "state": "active",
       "targets": [
