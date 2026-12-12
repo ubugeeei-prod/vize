@@ -99,3 +99,48 @@ import Toolbar from './Toolbar.vue'
     let diagnostics = result.expect("native diagnostics");
     assert!(diagnostics.is_empty(), "{diagnostics:?}");
 }
+
+#[test]
+fn nested_outlets_keep_explicit_slot_keys() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "nested-outlets-keep-explicit-slot-keys",
+        &[
+            (
+                "src/App.vue",
+                r##"<script setup lang="ts">
+import Toolbar from './Toolbar.vue'
+</script>
+<template><Toolbar name="extra"><template #search="{ short }">{{ short.valueOf() }} {{ short.missing }}</template>
+  <template #extra="{ width }">{{ width.toFixed() }}</template>
+</Toolbar></template>
+"##,
+            ),
+            (
+                "src/Toolbar.vue",
+                r##"<script setup lang="ts">
+defineProps<{name:string}>()
+</script>
+<template>
+  <div v-for="n in 2" :key="n">
+    <slot name="search" :short="n === 1" />
+    <slot :name="name" :width="n" />
+  </div>
+</template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+    assert_eq!(diagnostics[0].1, Some(2339));
+    assert!(
+        diagnostics[0]
+            .2
+            .contains("'missing' does not exist on type 'boolean'"),
+        "{diagnostics:?}"
+    );
+}

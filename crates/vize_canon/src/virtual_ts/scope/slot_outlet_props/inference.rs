@@ -21,7 +21,8 @@ const INFERRED_SLOT_HELPERS: &str = r#"  type $InferredSlotKeys<U> = U extends a
   type $InferredSlotUnify<P> = $IsAny<P> extends true ? P : [P] extends [$InferredSlotIntersection<P>] ? P : $InferredSlotMerge<P>;
   type $InferredSlotPayload<S, K extends PropertyKey> = S extends any ? K extends keyof S ? NonNullable<S[K]> extends (props: infer P, ...args: any[]) => any ? P : never : never : never;
   type $InferredSlotMap<S, K extends PropertyKey> = [K] extends [never] ? {} : $InferredSlotIntersection<{ [P in K]: { [N in P]?: (props: $InferredSlotUnify<$InferredSlotPayload<S, P>>) => any } }[K]>;
-  type $NamedSlotOutlets<S> = S extends any ? string extends keyof S ? never : S : never;
+  // A nested scope may already combine explicit slots with a string index.
+  type $NamedSlotOutlets<S> = S extends any ? { [K in keyof S as string extends K ? never : K]: S[K] } : never;
   type $InferredSlots<S, Named = $NamedSlotOutlets<S>> = $InferredSlotMap<Named, $InferredSlotKeys<Named>> & (string extends $InferredSlotKeys<S> ? $InferredSlotMap<S, string> : {});
 "#;
 
