@@ -9,15 +9,12 @@ title: JSX & TSX
 > Vue JSX type checking is on by default; change it with `vue.typeChecker.jsxTypecheck` in `vite.config.*`. Projects that also use React JSX must turn it off.
 > HMR for standalone `.jsx`/`.tsx` modules is not wired yet.
 
-Vize compiles `.jsx` and `.tsx` Vue components through the compiler crates used by `.vue` files:
-VDOM and Vapor output, semantic analysis, type checking, lint, and the language server.
-VDOM modules retain authored imports, declarations, exports, parameters, and lexical component bindings.
+Vize uses its Vue compiler and tooling for `.jsx` and `.tsx`. VDOM output retains imports,
+declarations, exports, parameters, and lexical component bindings.
 
 ## Enabling JSX/TSX
 
-`.jsx` and `.tsx` files are routed through the Vize bundler plugins automatically — there is no
-opt-in flag to compile them. Any project already using a Vize bundler integration picks up JSX/TSX
-support:
+`.jsx` and `.tsx` files work without opting in when you use a Vize bundler integration:
 
 - `@vizejs/vite-plugin`
 - `@vizejs/unplugin` (rollup / webpack / esbuild)
@@ -29,15 +26,12 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({});
 ```
 
-Under the hood the plugins call the native/WASM `compileJsx` entry point (exposed from
-`@vizejs/native` and `@vizejs/wasm`), which lowers the source and returns render code plus any
-extracted scoped CSS.
+The plugins use `compileJsx` from `@vizejs/native` or `@vizejs/wasm` to emit render code and scoped CSS.
 
 ## Authoring API
 
-A Vize JSX/TSX component is a **plain function with typed parameters**. There are no macros and no
-`defineComponent` wrapper in the common case — the types are read directly from the function
-signature and erased from the runtime output (zero-cost).
+A Vize JSX/TSX component is a **plain function with typed parameters**. The compiler reads
+their types and erases them from runtime output; no macro or `defineComponent` wrapper is needed.
 
 - **Props** are the **typed first parameter**.
 - **Emits and slots** are the **typed second parameter**, a Vize-provided `Ctx<Emits, Slots>`
@@ -92,10 +86,8 @@ Default values are written as destructuring defaults; no separate `props` option
 const Badge = ({ count = 0 }: { count?: number }) => <span class="badge">{count}</span>;
 ```
 
-The component name is taken from the binding (`const Counter = …`) or the function declaration
-(`function Card() { … }`), exactly as you would expect. Everything else is React-like JSX — element
-nesting, fragments (`<>…</>`), expression children, and event props such as `onClick`. The only
-Vue-specific addition is the `<style scoped>` element described [below](#scoped-styles).
+The component name comes from its binding or function declaration. Vize supports JSX nesting,
+fragments, expression children, and event props, plus [`<style scoped>`](#scoped-styles).
 
 > VDOM block-body components declare runtime prop names from destructuring or inline object types.
 > Runtime validators, named type inference, and explicit `defineComponent` setup forms remain follow-ups.
@@ -103,8 +95,7 @@ Vue-specific addition is the `<style scoped>` element described [below](#scoped-
 
 ## Supported JSX surface
 
-The compiler lowers JSX to the same intermediate representation used by SFC templates, then sends that IR to the VDOM
-or Vapor backend. These forms are covered by the JSX/TSX test matrix:
+JSX shares SFC templates’ intermediate representation. The JSX/TSX test matrix covers:
 
 - fragments and nested elements
 - component tags, member-expression tags, and intrinsic HTML/SVG tags
