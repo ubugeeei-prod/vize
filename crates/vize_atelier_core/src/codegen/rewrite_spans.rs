@@ -33,6 +33,29 @@ const PREFIXES: [&str; 8] = [
 /// Tokens the rewrite inserts after an identifier reference.
 const SUFFIXES: [&str; 2] = [")", ".value"];
 
+/// Raw setup-state receiver; Vapor appends `_` until it avoids an authored
+/// binding, so `$setup_.`, `$setup__.`, ... are prefixes too.
+const SETUP_RECEIVER: &str = "$setup";
+
+/// Lengths of the rewrite tokens `at` starts with, each flagged when it is an
+/// accessor prefix.
+fn insertions(at: &[u8]) -> impl Iterator<Item = (usize, bool)> + '_ {
+    let fixed = PREFIXES
+        .iter()
+        .map(|t| (t, true))
+        .chain(SUFFIXES.iter().map(|t| (t, false)))
+        .filter(move |(t, _)| at.starts_with(t.as_bytes()))
+        .map(|(t, is_prefix)| (t.len(), is_prefix));
+    let renamed = at
+        .strip_prefix(SETUP_RECEIVER.as_bytes())
+        .map(|rest| rest.iter().take_while(|b| **b == b'_').count())
+        .filter(|&underscores| {
+            underscores > 0 && at.get(SETUP_RECEIVER.len() + underscores) == Some(&b'.')
+        })
+        .map(|underscores| (SETUP_RECEIVER.len() + underscores + 1, true));
+    fixed.chain(renamed)
+}
+
 /// Largest alignment table (authored bytes × inserted bytes) worth building.
 /// Beyond it the expression keeps only its whole-expression anchor.
 const MAX_CELLS: usize = 1 << 22;
@@ -68,7 +91,6 @@ pub fn rewritten_identifier_spans<'a>(
     if (original.len() + 1).saturating_mul(width) > MAX_CELLS {
         return None;
     }
-    let tokens = || PREFIXES.iter().chain(SUFFIXES.iter()).map(|t| t.as_bytes());
     // feasible[i * width + k]: authored[i..] aligns with emitted[i + k..].
     let mut feasible = vec![false; (original.len() + 1) * width];
     let cell = |feasible: &[bool], index: usize| feasible.get(index).copied().unwrap_or(false);
@@ -83,11 +105,8 @@ pub fn rewritten_identifier_spans<'a>(
             let keeps = same(i, k) && cell(&feasible, (i + 1) * width + k);
             let ends = i == original.len() && k == inserted;
             let inserts = || {
-                tokens().any(|t| {
-                    k + t.len() <= inserted
-                        && at.starts_with(t)
-                        && cell(&feasible, i * width + k + t.len())
-                })
+                insertions(at)
+                    .any(|(len, _)| k + len <= inserted && cell(&feasible, i * width + k + len))
             };
             let value = keeps || ends || inserts();
             if let Some(slot) = feasible.get_mut(i * width + k) {
@@ -108,20 +127,18 @@ pub fn rewritten_identifier_spans<'a>(
         }
         let at = output.get(i + k..).unwrap_or_default();
         // A feasible state always keeps a byte or inserts a token.
-        let token = tokens().find(|t| {
-            k + t.len() <= inserted && at.starts_with(t) && cell(&feasible, i * width + k + t.len())
-        })?;
-        let is_prefix = PREFIXES.iter().any(|p| p.as_bytes() == token);
+        let (token_len, is_prefix) = insertions(at)
+            .find(|&(len, _)| k + len <= inserted && cell(&feasible, i * width + k + len))?;
         let name = identifier_at(authored, i);
         if is_prefix && !name.is_empty() {
             spans.push(RewrittenIdentifier {
                 emitted: i + k,
                 authored: i,
                 name,
-                prefix_len: token.len(),
+                prefix_len: token_len,
             });
         }
-        k += token.len();
+        k += token_len;
     }
     Some(spans)
 }
@@ -171,6 +188,14 @@ mod tests {
         assert_eq!(
             spans("a(b)", "$setup.a(_unref(b))"),
             Some(vec![(0, 0, "a"), (9, 2, "b")])
+        );
+        assert_eq!(
+            spans("probe(label)", "$setup_.probe(_ctx.label)"),
+            Some(vec![(0, 0, "probe"), (14, 6, "label")])
+        );
+        assert_eq!(
+            rewritten_identifier_spans("a", "$setup__.a").map(|s| s[0].prefix_len),
+            Some(9)
         );
         assert_eq!(spans("n = n + 1", "n.value = n.value + 1"), Some(vec![]));
         assert_eq!(
