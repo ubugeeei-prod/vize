@@ -76,12 +76,22 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   compiler-vdom-five-case:
-    name: Produce actual VDOM SFC-JS five-case receipts
+    name: Produce actual VDOM ${{ matrix.source-kind }} five-case receipts
     needs: inventory-contract
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source-kind: sfc-js
+            fixture: tests/fixtures/qualification/v1-vdom-five-case
+          - source-kind: sfc-ts
+            fixture: tests/fixtures/qualification/v1-vdom-five-case-ts
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      COMPILER_SOURCE_KIND: ${{ matrix.source-kind }}
+      COMPILER_FIXTURE: ${{ matrix.fixture }}
       CARGO_INCREMENTAL: "0"
     steps:
       - name: Check out the workflow's scripts
@@ -132,13 +142,13 @@ jobs:
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/capture-compiler-source-image-authority.sh"
       - name: Install the pinned independent runtime
-        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-vdom-five-case/runtime
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime"
       - name: Observe both actual processes before five-case admission
         run: node tools/commands/release/v1-compiler-five-case.ts
       - name: Publish only verified five-case bundles
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}
+          name: v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.source-kind }}-${{ github.run_attempt }}
           path: .qualification/v1-compiler-five-case/bundles/*.json
           if-no-files-found: error
           retention-days: 90
@@ -146,7 +156,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-five-case-raw-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}
+          name: v1-five-case-raw-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.source-kind }}-${{ github.run_attempt }}
           path: |-
             .qualification/v1-compiler-five-case/raw
             npm/native/*.node

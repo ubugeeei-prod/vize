@@ -16,12 +16,13 @@ import { isEntrypoint } from "../../command-runtime.ts";
 import type { V1Case } from "./support-matrix.ts";
 import {
   compilerFilename,
+  compilerFiveCaseConfiguration,
   compilerFiveCaseInputs,
   editInput,
-  VDOM_FIXTURE,
   VDOM_MODES,
   VDOM_TOPOLOGIES,
   type InputEdit,
+  type VdomSourceKind,
 } from "./compiler-five-case-plan.ts";
 import {
   compilerDiagnostic,
@@ -50,7 +51,9 @@ export async function captureCompilerFiveCases(
   root: string,
   nativeDirectory: string,
   output: string,
+  sourceKind: VdomSourceKind = "sfc-js",
 ) {
+  const configuration = compilerFiveCaseConfiguration(sourceKind);
   mkdirSync(output, { recursive: true });
   const require = createRequire(path.join(nativeDirectory, "package.json"));
   const native = require("./index.js") as typeof import("../../../../npm/native/index.js");
@@ -72,7 +75,10 @@ export async function captureCompilerFiveCases(
     glibc: report.header.glibcVersionRuntime ?? null,
   };
   const exceptionStacks: string[] = [];
-  const runtime = await compilerRuntime(path.join(root, VDOM_FIXTURE, "runtime"), exceptionStacks);
+  const runtime = await compilerRuntime(
+    path.join(root, configuration.fixture, "runtime"),
+    exceptionStacks,
+  );
   const inputRoot = path.join(output, "inputs");
   const modules = path.join(output, "modules");
   mkdirSync(modules, { recursive: true });
@@ -88,7 +94,7 @@ export async function captureCompilerFiveCases(
         writeFileSync(target, "");
         symlinkSync("../target/Probe.vue", input);
       }
-      const inputs = compilerFiveCaseInputs(root, topology);
+      const inputs = compilerFiveCaseInputs(root, topology, sourceKind);
       const write = (source: string) => writeFileSync(input, source);
       const read = () => readFileSync(input, "utf8");
       async function observe(kind: V1Case, inputEdit: InputEdit | null = null) {
@@ -129,7 +135,10 @@ export async function captureCompilerFiveCases(
           if (result && result.errors.length === 0)
             nativeRuntime = await runtime.mount(result.code, `${stem}-native.mjs`);
           if (reference.code !== null && reference.errors.length === 0)
-            referenceRuntime = await runtime.mount(reference.code!, `${stem}-vue.mjs`);
+            referenceRuntime = await runtime.mount(
+              reference.code!,
+              `${stem}-vue.${configuration.referenceExtension}`,
+            );
           observations.push({
             id,
             topology,
@@ -166,6 +175,7 @@ export async function captureCompilerFiveCases(
     assert.equal(observations.length, 30);
     return {
       schema: "vize.v1-vdom-five-case-observations.v1",
+      sourceKind,
       versions: runtime.versions,
       nativeIdentity,
       environment,
@@ -178,9 +188,14 @@ export async function captureCompilerFiveCases(
 }
 
 if (isEntrypoint(import.meta.url)) {
-  const [root, nativeDirectory, output] = process.argv.slice(2);
+  const [root, nativeDirectory, output, kind = "sfc-js"] = process.argv.slice(2);
   assert.ok(root && nativeDirectory && output);
-  const packet = await captureCompilerFiveCases(root, nativeDirectory, output);
+  const packet = await captureCompilerFiveCases(
+    root,
+    nativeDirectory,
+    output,
+    compilerFiveCaseConfiguration(kind).sourceKind,
+  );
   writeFileSync(path.join(output, "packet.json"), `${JSON.stringify(packet, null, 2)}\n`);
   console.log(`Captured ${packet.observations.length} actual compiler observations`);
 }

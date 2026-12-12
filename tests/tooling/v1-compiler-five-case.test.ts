@@ -10,6 +10,7 @@ import { parse } from "yaml";
 import {
   compilerFiveCaseBundles,
   type CompilerAttempt,
+  type CompilerReceiptContext,
 } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
 import {
   readCompilerOracle,
@@ -20,7 +21,11 @@ import {
   authoredOffset,
   authoredPosition,
 } from "../../tools/support/compat/v1/compiler-five-case-runtime.ts";
-import { VDOM_FIXTURE } from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
+import {
+  compilerFiveCaseConfiguration,
+  VDOM_FIXTURE,
+  type VdomSourceKind,
+} from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
@@ -28,10 +33,12 @@ import { assertGeneratedNativeProducts } from "../../tools/commands/release/v1-c
 
 const root = path.resolve(import.meta.dirname, "../..");
 const fixture = readCompilerOracle(root);
+const typescriptFixture = readCompilerOracle(root, "sfc-ts");
 const matrix = buildV1SupportMatrix();
 const identity = { candidate: "1".repeat(40), run: 44_000_000_000, runAttempt: 1 };
-const context = {
+const context: CompilerReceiptContext = {
   ...identity,
+  sourceKind: "sfc-js",
   job: "protocol-test-only",
   fixtureSha256: fixture.fixtureSha256,
   dependencySha256: "2".repeat(64),
@@ -39,7 +46,8 @@ const context = {
   buildToken: "4".repeat(32),
 };
 
-function attempt(): CompilerAttempt {
+function attempt(sourceKind: VdomSourceKind = "sfc-js"): CompilerAttempt {
+  const selected = sourceKind === "sfc-js" ? fixture : typescriptFixture;
   return {
     status: 0,
     signal: null,
@@ -47,7 +55,8 @@ function attempt(): CompilerAttempt {
     stdoutBase64: "",
     stderrBase64: "",
     packet: {
-      ...structuredClone(fixture.oracle),
+      ...structuredClone(selected.oracle),
+      sourceKind,
       nativeIdentity: {
         path: "/synthetic/never-a-product.node",
         sha256: context.binarySha256,
@@ -59,9 +68,51 @@ function attempt(): CompilerAttempt {
   };
 }
 
-function bundle(attempts = [attempt(), attempt()]) {
-  return compilerFiveCaseBundles(root, matrix, context, fixture.oracle, attempts);
+function bundle(attempts = [attempt(), attempt()], sourceKind: VdomSourceKind = "sfc-js") {
+  const selected = sourceKind === "sfc-js" ? fixture : typescriptFixture;
+  return compilerFiveCaseBundles(
+    root,
+    matrix,
+    { ...context, sourceKind, fixtureSha256: selected.fixtureSha256 },
+    selected.oracle,
+    attempts,
+  );
 }
+
+void test("JavaScript and TypeScript receipts join only their ten actual selectors", () => {
+  const bundles = [...bundle(), ...bundle([attempt("sfc-ts"), attempt("sfc-ts")], "sfc-ts")];
+  const result = admitV1Qualification(matrix, identity, bundles, []);
+  assert.equal(result.counts.admittedCaseSelectors, 10);
+  assert.equal(result.counts.missingCaseSelectors, 430);
+  assert.equal(result.counts.completeRequiredRows, 0);
+  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.releaseReady, false);
+  assert.deepEqual(
+    [
+      ...new Set(
+        result.caseSelectors
+          .filter((row) => row.qualification === "complete")
+          .map((row) => row.combinationId),
+      ),
+    ].toSorted(),
+    ["compiler-vdom-vue3/sfc-js", "compiler-vdom-vue3/sfc-ts"],
+  );
+});
+
+void test("a language label or TypeScript oracle cannot grant JavaScript packets TypeScript credit", () => {
+  assert.throws(() => bundle([attempt(), attempt()], "sfc-ts"), /actual observed source language/u);
+  const relabeled = [attempt(), attempt()];
+  for (const value of relabeled) value.packet!.sourceKind = "sfc-ts";
+  assert.throws(() => bundle(relabeled, "sfc-ts"), /whole authored input/u);
+  assert.throws(() => compilerFiveCaseConfiguration("sfc-tsx"), /unknown compiler source kind/u);
+  assert.throws(() => compilerFiveCaseConfiguration("../sfc-ts"), /unknown compiler source kind/u);
+  const positive = typescriptFixture.oracle.observations[0]!;
+  assert.match(positive.source, /<script setup lang="ts">/u);
+  assert.match(positive.reference.code!, /ref<number>/u);
+  assert.match(positive.reference.code!, /_ctx: any/u);
+  assert.doesNotMatch(positive.native!.code, /ref<number>|_ctx: any/u);
+  assert.deepEqual(positive.referenceRuntime, positive.nativeRuntime);
+});
 
 void test("only the two actual native build products may differ from clean source inputs", () => {
   assertGeneratedNativeProducts([]);
@@ -172,6 +223,9 @@ void test("failed processes, stderr, foreign images and false runtime envelopes 
       value.packet = null;
     },
     (value) => {
+      value.packet!.sourceKind = "sfc-ts";
+    },
+    (value) => {
       value.packet!.nativeIdentity.sha256 = "5".repeat(64);
     },
     (value) => {
@@ -203,19 +257,22 @@ void test("failed processes, stderr, foreign images and false runtime envelopes 
 void test("edited fixtures and oracle files fail their custody checks without touching originals", () => {
   const temporary = mkdtempSync(path.join(os.tmpdir(), "vize-v1-fixture-custody-"));
   try {
-    const destination = path.join(temporary, VDOM_FIXTURE);
-    cpSync(path.join(root, VDOM_FIXTURE), destination, {
-      recursive: true,
-      filter: (file) => path.basename(file) !== "node_modules",
-    });
-    const source = path.join(destination, "positive.vue.txt");
-    const original = readFileSync(source);
-    writeFileSync(source, Buffer.concat([original, Buffer.from("\n")]));
-    assert.throws(() => readCompilerOracle(temporary), /fixture custody/u);
-    writeFileSync(source, original);
-    const oracle = path.join(destination, "oracle.json");
-    writeFileSync(oracle, `${readFileSync(oracle, "utf8")}\n`);
-    assert.throws(() => readCompilerOracle(temporary), /closed whole-packet oracle/u);
+    for (const sourceKind of ["sfc-js", "sfc-ts"] as const) {
+      const fixtureDirectory = compilerFiveCaseConfiguration(sourceKind).fixture;
+      const destination = path.join(temporary, fixtureDirectory);
+      cpSync(path.join(root, fixtureDirectory), destination, {
+        recursive: true,
+        filter: (file) => path.basename(file) !== "node_modules",
+      });
+      const source = path.join(destination, "positive.vue.txt");
+      const original = readFileSync(source);
+      writeFileSync(source, Buffer.concat([original, Buffer.from("\n")]));
+      assert.throws(() => readCompilerOracle(temporary, sourceKind), /fixture custody/u);
+      writeFileSync(source, original);
+      const oracle = path.join(destination, "oracle.json");
+      writeFileSync(oracle, `${readFileSync(oracle, "utf8")}\n`);
+      assert.throws(() => readCompilerOracle(temporary, sourceKind), /closed whole-packet oracle/u);
+    }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
@@ -225,8 +282,25 @@ void test("the real source producer uploads bundles before same-run partial admi
   const workflow = parse(
     readAutomationPrograms(".github/workflows/v1-supported-matrix.yml", "utf8"),
   );
+  const inventoryRuns = workflow.jobs["inventory-contract"].steps
+    .filter((step: { run?: string }) => step.run)
+    .map((step: { run: string }) => step.run)
+    .join("\n");
+  assert.ok(
+    inventoryRuns.includes("node tools/support/typescript/check-project.ts tools/tsconfig.json"),
+  );
+  assert.ok(
+    inventoryRuns.includes("node tools/support/typescript/check-project.ts tests/tsconfig.json"),
+  );
   const producer = workflow.jobs["compiler-vdom-five-case"];
   assert.equal(producer.needs, "inventory-contract");
+  assert.equal(producer.strategy["fail-fast"], false);
+  assert.deepEqual(producer.strategy.matrix.include, [
+    { "source-kind": "sfc-js", fixture: VDOM_FIXTURE },
+    { "source-kind": "sfc-ts", fixture: `${VDOM_FIXTURE}-ts` },
+  ]);
+  assert.equal(producer.env.COMPILER_SOURCE_KIND, "${{ matrix.source-kind }}");
+  assert.equal(producer.env.COMPILER_FIXTURE, "${{ matrix.fixture }}");
   assert.equal(producer.env.SOURCE_SHA, "${{ github.event.pull_request.head.sha || github.sha }}");
   const runs = producer.steps
     .filter((step: { run?: string }) => step.run)
@@ -246,7 +320,7 @@ void test("the real source producer uploads bundles before same-run partial admi
   );
   assert.equal(
     bundles.with.name,
-    "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}",
+    "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.source-kind }}-${{ github.run_attempt }}",
   );
   assert.equal(bundles.with.path, ".qualification/v1-compiler-five-case/bundles/*.json");
   const raw = producer.steps.find(

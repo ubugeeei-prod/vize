@@ -15,7 +15,7 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
-import { VDOM_FIXTURE } from "../../support/compat/v1/compiler-five-case-plan.ts";
+import { compilerFiveCaseConfiguration } from "../../support/compat/v1/compiler-five-case-plan.ts";
 
 interface BuildReceipt {
   schema: string;
@@ -53,6 +53,8 @@ function main(): void {
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
   assert.match(process.version, /^v24\./u);
+  const configuration = compilerFiveCaseConfiguration(process.env.COMPILER_SOURCE_KIND ?? "");
+  assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.match(source, /^[0-9a-f]{40}$/u);
@@ -91,11 +93,11 @@ function main(): void {
   assert.ok(Object.hasOwn(receipt.sourceFiles, "npm/native/scripts/native-build-receipt.mjs"));
   for (const [file, sha] of Object.entries(receipt.sourceFiles))
     assert.equal(fileSha256(path.join(root, file)), sha, file);
-  const fixture = readCompilerOracle(root);
+  const fixture = readCompilerOracle(root, configuration.sourceKind);
   const dependencyFiles = [
     "Cargo.lock",
     "pnpm-lock.yaml",
-    `${VDOM_FIXTURE}/runtime/package-lock.json`,
+    `${configuration.fixture}/runtime/package-lock.json`,
   ];
   const dependencySha256 = digestV1FiveCaseValue(
     Object.fromEntries(dependencyFiles.map((file) => [file, fileSha256(path.join(root, file))])),
@@ -115,7 +117,7 @@ function main(): void {
   const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {
     const directory = path.join(raw, lane);
-    const argv = [worker, root, nativeDirectory, directory];
+    const argv = [worker, root, nativeDirectory, directory, configuration.sourceKind];
     const result = spawnSync(process.execPath, argv, {
       cwd: root,
       encoding: "buffer",
@@ -143,6 +145,7 @@ function main(): void {
   }
   const context = {
     ...identity,
+    sourceKind: configuration.sourceKind,
     job: process.env.GITHUB_JOB ?? "",
     fixtureSha256: fixture.fixtureSha256,
     dependencySha256,
@@ -173,11 +176,11 @@ function main(): void {
   mkdirSync(directory);
   for (const bundle of bundles)
     writeFileSync(
-      path.join(directory, `compiler-vdom-sfc-js-${bundle.shardIndex}.json`),
+      path.join(directory, `${configuration.receiptPrefix}-${bundle.shardIndex}.json`),
       `${JSON.stringify(bundle, null, 2)}\n`,
     );
   console.log(
-    `Produced 5 actual VDOM/SFC-JS selectors from 60 compiler observations; all other selectors remain unproved`,
+    `Produced 5 actual VDOM/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
   );
 }
 

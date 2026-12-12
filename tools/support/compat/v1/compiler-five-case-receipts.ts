@@ -11,7 +11,7 @@ import {
   validateV1FiveCaseReceiptBundles,
   type V1FiveCaseRuntimeIdentity,
 } from "./five-case-receipts.ts";
-import { VDOM_COMBINATION } from "./compiler-five-case-plan.ts";
+import { compilerFiveCaseConfiguration, type VdomSourceKind } from "./compiler-five-case-plan.ts";
 import {
   assertCompilerOracle,
   type CompilerOracle,
@@ -29,6 +29,7 @@ export interface CompilerAttempt {
 }
 
 export interface CompilerReceiptContext extends V1QualificationIdentity {
+  sourceKind: VdomSourceKind;
   job: string;
   fixtureSha256: string;
   dependencySha256: string;
@@ -91,6 +92,7 @@ export function compilerFiveCaseBundles(
   oracle: CompilerOracle,
   attempts: readonly CompilerAttempt[],
 ) {
+  const configuration = compilerFiveCaseConfiguration(context.sourceKind);
   assert.equal(attempts.length, 2, "two independent actual processes");
   for (const attempt of attempts) {
     assert.equal(attempt.status, 0, "capture process status");
@@ -98,7 +100,7 @@ export function compilerFiveCaseBundles(
     assert.equal(attempt.processError, null);
     assert.equal(attempt.stderrBase64, "", "capture stderr must stay visible and empty");
     assert.ok(attempt.packet, "complete actual capture packet");
-    assertCompilerOracle(root, attempt.packet, oracle);
+    assertCompilerOracle(root, attempt.packet, oracle, context.sourceKind);
     assert.equal(attempt.packet.nativeIdentity.sha256, context.binarySha256, "actual loaded image");
     assert.equal(
       attempt.packet.nativeIdentity.token,
@@ -121,7 +123,9 @@ export function compilerFiveCaseBundles(
   };
   const plan = buildV1FiveCaseShardPlan(matrix, "release", 8);
   const receipts = V1_CASES.map((kind) => {
-    const selector = matrix.caseSelectors.find((row) => row.id === `${VDOM_COMBINATION}/${kind}`);
+    const selector = matrix.caseSelectors.find(
+      (row) => row.id === `${configuration.combination}/${kind}`,
+    );
     assert.ok(selector);
     const shard = plan.shards.find((row) => row.selectorIds.includes(selector.id));
     assert.ok(shard);
@@ -130,7 +134,7 @@ export function compilerFiveCaseBundles(
     assert.deepEqual(candidatePacket, sourcePacket, `${kind}: independent process behavior`);
     return sealV1FiveCaseReceipt({
       schema: V1_FIVE_CASE_RECEIPT_SCHEMA,
-      id: `compiler-vdom-sfc-js:${kind}`,
+      id: `${configuration.receiptPrefix}:${kind}`,
       selectorId: selector.id,
       selectorSha256: selector.selectorSha256,
       combinationId: selector.combinationId,
@@ -162,7 +166,7 @@ export function compilerFiveCaseBundles(
       : [
           sealV1FiveCaseReceiptBundle({
             schema: V1_FIVE_CASE_RECEIPT_BUNDLE_SCHEMA,
-            id: `compiler-vdom-sfc-js:shard-${shard.index}`,
+            id: `${configuration.receiptPrefix}:shard-${shard.index}`,
             sourceSha: context.candidate,
             candidateSha: context.candidate,
             mode: "release",

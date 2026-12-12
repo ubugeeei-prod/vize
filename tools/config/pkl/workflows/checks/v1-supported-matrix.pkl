@@ -78,12 +78,29 @@ jobs {
   }
 
   `compiler-vdom-five-case` {
-    name = "Produce actual VDOM SFC-JS five-case receipts"
+    name = "Produce actual VDOM ${{ matrix.source-kind }} five-case receipts"
     needs = "inventory-contract"
     `runs-on` = ci.linux
     `timeout-minutes` = 45
+    strategy {
+      `fail-fast` = false
+      matrix {
+        include = new Listing {
+          new Dynamic {
+            `source-kind` = "sfc-js"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case"
+          }
+          new Dynamic {
+            `source-kind` = "sfc-ts"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case-ts"
+          }
+        }
+      }
+    }
     env {
       SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+      COMPILER_SOURCE_KIND = "${{ matrix.source-kind }}"
+      COMPILER_FIXTURE = "${{ matrix.fixture }}"
       CARGO_INCREMENTAL = "0"
     }
     steps = new Listing {
@@ -115,13 +132,13 @@ jobs {
         shell = "bash"
         run = ci.workflowScript("capture-compiler-source-image-authority.sh")
       }
-      ci.command("Install the pinned independent runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-vdom-five-case/runtime")
+      ci.command("Install the pinned independent runtime", #"npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime""#)
       ci.command("Observe both actual processes before five-case admission", "node tools/commands/release/v1-compiler-five-case.ts")
       new Dynamic {
         name = "Publish only verified five-case bundles"
         uses = ci.uploadArtifact
         with {
-          name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}"
+          name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.source-kind }}-${{ github.run_attempt }}"
           path = ".qualification/v1-compiler-five-case/bundles/*.json"
           `if-no-files-found` = "error"
           `retention-days` = ci.receiptRetentionDays
@@ -132,7 +149,7 @@ jobs {
         `if` = "${{ !cancelled() }}"
         uses = ci.uploadArtifact
         with {
-          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}"
+          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.source-kind }}-${{ github.run_attempt }}"
           path = """
             .qualification/v1-compiler-five-case/raw
             npm/native/*.node
