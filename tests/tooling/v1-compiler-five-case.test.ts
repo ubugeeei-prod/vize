@@ -302,6 +302,7 @@ void test("the real source producer uploads bundles before same-run partial admi
     .filter((step: { run?: string }) => step.run)
     .map((step: { run: string }) => step.run)
     .join("\n");
+  assert.ok(inventoryRuns.includes("tests/tooling/v1-compiler-five-case-families.test.ts"));
   assert.ok(
     inventoryRuns.includes("node tools/support/typescript/check-project.ts tools/tsconfig.json"),
   );
