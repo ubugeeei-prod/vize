@@ -127,22 +127,24 @@ fn reported_overrides_preserve_original_selection_bytes_and_refusals_on_every_ho
                 .unwrap();
             assert_eq!(original_config.bytes.as_deref(), Some(REPORTED));
         }
-        for bytes in [
-            br#"{"overrides":[{"files":["**/*.html"],"rules":{}}]}"#.as_slice(),
-            br#"{"overrides":[{"files":["!**/*.ts"],"rules":{}}]}"#.as_slice(),
-            br#"{"extends":[],"overrides":[{"files":["**/*.ts"],"rules":{}}]}"#.as_slice(),
+        for (bytes, kind) in [
+            (
+                br#"{"overrides":[{"files":["**/*.html"],"rules":{}}]}"#.as_slice(),
+                RefusalKind::ConfigOverrides,
+            ),
+            (
+                br#"{"overrides":[{"files":["!**/*.ts"],"rules":{}}]}"#.as_slice(),
+                RefusalKind::ConfigOverrides,
+            ),
+            (
+                br#"{"extends":[],"overrides":[{"files":["**/*.ts"],"rules":{}}]}"#.as_slice(),
+                RefusalKind::ConfigInheritance,
+            ),
         ] {
             fs::write(&config, bytes).unwrap();
             let refusal = select(request()).unwrap_err();
             assert_eq!(refusal.original_bytes.as_deref(), Some(bytes));
-            assert_eq!(
-                refusal.kind,
-                if bytes.starts_with(br#"{"extends"#) {
-                    RefusalKind::ConfigInheritance
-                } else {
-                    RefusalKind::ConfigOverrides
-                }
-            );
+            assert_eq!(refusal.kind, kind);
         }
         fs::write(&config, REPORTED).unwrap();
     }
