@@ -22,7 +22,6 @@ import {
   nativeBetaDtoProtocolSource,
   newNativeBetaDtoProtocolCases,
 } from "./native-beta-dto-fixtures.ts";
-import { currentNativeBetaDtoObserver } from "./native-beta-dto-observer-successor.ts";
 import {
   LOGICAL_WORKSPACE_PROTOCOL_ID,
   newLogicalWorkspaceProtocolCases,
@@ -58,77 +57,20 @@ import { nativeDtoCorrections } from "./snapshot-protocol7-fixtures.ts";
 import { newVaporHandlerReceiverCases } from "./vapor-handler-receiver-fixture.ts";
 import { newVaporTemplateCallCases } from "./vapor-template-call-fixture.ts";
 
-export type Product = "compiler" | "formatter" | "linter" | "lsp" | "typechecker";
-type Side = "base" | "head";
-type ReadFile = (side: Side, path: string) => Buffer | null;
-
-export type ProductState =
-  | "adapter-or-manifest-missing"
-  | "invalid-manifest-or-input"
-  | "new-input-missing"
-  | "new-inputs-registered";
-
-export interface ProductReport {
-  product: Product;
-  state: ProductState;
-  cases: string[];
-  reason?: string;
-  currentObserverSuccessor?: NonNullable<
-    ReturnType<typeof currentNativeBetaDtoObserver>["evidence"]
-  >;
-}
-
-export interface LegacyFixReport {
-  state: "not-a-fix-pr" | "no-known-legacy-source" | "fixture-required";
-  products: ProductReport[];
-}
-
-interface ManifestCase {
-  id?: string;
-  state?: string;
-  targets?: unknown;
-  inputs?: { root?: string; files?: PinnedInput[] } | PinnedInput[];
-  adapters?: { legacy?: unknown; native?: unknown; reasons?: { native?: unknown } };
-  comparison?: { contract?: unknown; requiredFacets?: unknown };
-  reference?: { path?: string; sha256?: string; source?: unknown };
-  dialectCoverage?: DialectCoverage;
-}
-
-interface DialectCoverage {
-  state?: string;
-  evidence?: { dialects?: unknown }[];
-}
-
-interface PinnedInput {
-  path?: string;
-  role?: string;
-  sha256?: string;
-}
-
-interface Manifest {
-  schema?: unknown;
-  version?: unknown;
-  product?: unknown;
-  cases?: ManifestCase[];
-  protocolCases?: unknown;
-  languageProjectCases?: unknown;
-  runtimeCases?: unknown;
-  nativeDocumentIdentityCases?: unknown;
-  nativeDocumentIdentitySuccessors?: unknown;
-  cssApiCases?: unknown;
-  vaporStyleApiCases?: unknown;
-  jsxChildApiCases?: unknown;
-  jsxEntryCases?: unknown;
-  diagnosticPhaseCases?: unknown;
-  rustApiCases?: unknown;
-  levelConsumerCases?: unknown;
-  compilerDomStackCases?: unknown;
-  compilerDomStaticStyleCases?: unknown;
-  vaporHandlerReceiverCases?: unknown;
-  vaporTemplateCallCases?: unknown;
-  snapshotSourceCases?: unknown;
-  projectLifetimeCases?: unknown;
-}
+import type {
+  Product,
+  ReadFile,
+  ProductReport,
+  LegacyFixReport,
+  Manifest,
+  DialectCoverage,
+} from "./legacy-fix-fixture-types.ts";
+export type {
+  Product,
+  ProductState,
+  ProductReport,
+  LegacyFixReport,
+} from "./legacy-fix-fixture-types.ts";
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
 
