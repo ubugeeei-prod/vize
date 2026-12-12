@@ -15,6 +15,14 @@ import { requireExitTeardownUnfinished } from "./exit-teardown.ts";
 import { observeRegisteredUnavailableRootWarning } from "./historical-registered-unavailable-root-warning.ts";
 import { observeCompletedRootWarning } from "./historical-completed-root-warning.ts";
 import { verifyNativeRelations } from "./stable-watcher-boundary.ts";
+import {
+  matchesCompletedStdoutSeparatorRootWarning,
+  observeCompletedStdoutSeparatorRootWarning,
+} from "./historical-stdout-separator-root-warning.ts";
+import {
+  matchesSdkCancellationWarning,
+  observeSdkCancellationWarning,
+} from "./historical-sdk-cancellation-warning.ts";
 export { historicalRootWarning } from "./historical-post-ack-root-warning.ts";
 
 const one = <T>(rows: readonly T[]) => {
@@ -197,6 +205,19 @@ export function observeAcknowledgedRootWarning(...args: Args) {
 
 /** Existing canceled/unobserved historical paths retain their original implementation. */
 export function observeRootWatchWarning(...args: Args) {
+  if (matchesSdkCancellationWarning(...args)) return observeSdkCancellationWarning(...args);
+  const bytes = Buffer.concat(
+    args[3].filter((row) => row.op === "write" && row.fd === 2).map((row) => Buffer.from(row.data)),
+  );
+  const completedSeparator =
+    args[5].unknownWrites.length === 0 && verifyNativeRelations(args[0], args[1], args[2]) === null;
+  if (completedSeparator && matchesCompletedStdoutSeparatorRootWarning(bytes, args[1]))
+    return observeCompletedStdoutSeparatorRootWarning(...args);
+  return observePreviousRootWatchWarning(...args);
+}
+
+/** The previous dispatch remains independently exercised by its original fixtures. */
+export function observePreviousRootWatchWarning(...args: Args) {
   if (args[5].unknownWrites.length === 0) {
     const relation = verifyNativeRelations(args[0], args[1], args[2]);
     if (relation?.boundary === "historical-root-files") return observeCompletedRootWarning(...args);

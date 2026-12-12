@@ -43,9 +43,9 @@ export const watcherSuccessor = {
   terminalId: "before-stable-terminal-stderr-42309976393",
   unavailableTerminalId: "before-stable-unavailable-terminal-stderr-42311681980",
   unavailableTerminalPath: "tests/tooling/support/native-beta-dto/terminal-stderr-unavailable.ts",
-  unavailableTerminalSha256: "947f9e0128d09f3be8278251993806033d16e0852edb99dcd8be38ca5978b9ac",
+  unavailableTerminalSha256: "f7f6292304366984f92b199dde067f01463025f0091decf7bcd83a6cc67866f5",
   unavailableTerminalRuntimeSha256:
-    "c507d408f15af0360d6757fd7393605e3e23415ec7d39745598970180d44ec53",
+    "cf3f1554e9a24b68c06c17b7f063c1f0dab773f9c7b42830215307ff855bd450",
   mixedEofId: "before-stable-unproven-eof-return-41171790405",
   lateRootId: "before-stable-late-root-program-41176048826",
   lateRootPath: "tests/tooling/support/native-beta-dto/stable-watcher-late-root.ts",
@@ -82,7 +82,7 @@ export const watcherSuccessor = {
   terminalPath: "tests/tooling/support/native-beta-dto/terminal-stderr.ts",
   terminalSha256: "ee767719a928e26973880b793a8c7eda1567a349eb1d4f1361a686197a96ed8c",
   terminalRuntimeSha256: "6dc6110e2ef28d7afa099ca641e6cca912198d31fe19b8e6e58037a3d59c5f3f",
-  auditRuntimeSha256: "79aaf6bcf85f1c04b9790f5253c031c9c95882e4c362d85f4ee1e5ba2b7a7713",
+  auditRuntimeSha256: "9f4ed170ccf4c0cae075514bcaa0ccd08934e9a3f503e72b7b2681b823bd3750",
   typesPath: "tests/tooling/support/native-beta-dto/audit-wire-types.ts",
   typesSha256: "3904cfaf07e59b501c2361b65410877f22780bfdc365cedf74300bb6fb88d127",
   helperPath: "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
@@ -111,6 +111,52 @@ export const watcherSuccessor = {
 // Exact current source/runtime dependencies; historical producer archives remain immutable.
 export const postAckDependencies = [
   [
+    "tests/tooling/support/native-beta-dto/sdk-shutdown-ack-order.ts",
+    "641fc0b9d74fb196dbb6bf5c34e041c2bbf33dd71e11e733d5eeb6de7a2c18f8",
+    "07539074ca397e9dde3473081936368ba7875dd6c35cf9ef72327d88870ef9e4",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.fa006d73d06d.ts",
+    "fa006d73d06d8c7e6716ab32bd29ccfbd41d02d47266287ba33442962c4fe375",
+    "84a4ea82f38e0338f770d8e041684b35b0382eb89426ee2f362d35ad6d0c4dc0",
+  ],
+  [
+    "tests/tooling/support/native-beta-dto/historical-sdk-cancellation-warning.ts",
+    "05952ab8c39c646d0c90699b795e654763166d532ba039655632147a78eddcd0",
+    "5278fb607995862107640fc26637d9bb8cfe5dfe6ac317753d2569dc8565a20b",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/audit-wire.7f3bd02cd6ca.ts",
+    "7f3bd02cd6caa5b785103ef7c125187c76322ce8c6c705b662ac0c94af359978",
+    "79aaf6bcf85f1c04b9790f5253c031c9c95882e4c362d85f4ee1e5ba2b7a7713",
+  ],
+  // Explicit finite observations retain the exact previous dispatch and authority bytes.
+  [
+    "tests/tooling/support/native-beta-dto/historical-stdout-separator-root-warning.ts",
+    "c25dfa62e51ed24c591b37cce5f00c3e2ee090ab763cc0fd149d692eb7b94831",
+    "d3cb07ca1d52d55c41a982e2bde9c2ae66be9b0166e33477a0bb70d47a52a10a",
+  ],
+  [
+    "tests/tooling/support/native-beta-dto/historical-pre-exit-bare-warning.ts",
+    "2e2b122169f477f2a92e9fbcdce668b383bfdaad356f2a2a7e12f06f01f98d89",
+    "adf14e2405dbcf86ccb818e5c0dfa44d60ec2e766ec85cac66076948853afce4",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.e5e0b350b4ee.ts",
+    "e5e0b350b4ee534f7fa45ee1c94c1c8542fa70ec821c1296a5744e2024d450c6",
+    "3090e498cdca2ced53601fb231e4f2cc1b4d251f05ac16a025722d0d5195ab98",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/terminal-stderr-unavailable.ts",
+    "947f9e0128d09f3be8278251993806033d16e0852edb99dcd8be38ca5978b9ac",
+    "c507d408f15af0360d6757fd7393605e3e23415ec7d39745598970180d44ec53",
+  ],
+  [
+    "tests/_fixtures/byte-custody/tools/support/compat/github/native-beta-dto-current-custody.b1322776e4cd.ts",
+    "b1322776e4cdbfca921a8c2a3ab3a92d581d9abdb840c716907eafe2bd9e4ded",
+    "ee627e5e20a89fdfa17f13cefae18b20e75efa2825ae3bf84060ed5b0628334f",
+  ],
+  [
     "tests/tooling/support/native-beta-dto/historical-inflight-transcript.ts",
     "a7e8c78b1e9b021e735b9ffcb492291b78a5e150859b9c99626f2b95ff0aa398",
     "0e70c75b2099cd0d0a4f7908ed17144b5a1f5a62a4c7c1b99da211a46a93c9eb",
@@ -122,8 +168,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "e5e0b350b4ee534f7fa45ee1c94c1c8542fa70ec821c1296a5744e2024d450c6",
-    "3090e498cdca2ced53601fb231e4f2cc1b4d251f05ac16a025722d0d5195ab98",
+    "d29b37db00c3c3696e264661a5670e49caafaa8918e014b551d8109df9d079bf",
+    "e23e45e5055f5f943e03e9ef6d50b0a7c7af2d80a0eb2cd2b1fba0e9876c3af7",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",
@@ -132,8 +178,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
-    "fa006d73d06d8c7e6716ab32bd29ccfbd41d02d47266287ba33442962c4fe375",
-    "84a4ea82f38e0338f770d8e041684b35b0382eb89426ee2f362d35ad6d0c4dc0",
+    "b22ab4c391500dfe8eb4ebe78a92e733771dd28945cf9e77b3161880fbf75843",
+    "2926a7ef9db4b734b2415f06a7e17c476d472f80a97a149c4e3f3573e3e1010a",
   ],
   [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",

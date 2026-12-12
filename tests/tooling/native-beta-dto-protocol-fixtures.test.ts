@@ -258,14 +258,15 @@ void test("current observer successor requires its exact bounded runtime and act
     "tests/_fixtures/differential/typechecker/logical-workspace-overlay-revision-11145/input.json";
   assert.throws(() => validate([row], [], { [input]: null }));
   assert.throws(() => validate([row], [], { [input]: Buffer.from("{}\n") }));
-  for (const path of [
-    "tests/tooling/support/native-beta-dto/audit-wire-types.ts",
-    "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
-    "tests/tooling/support/native-beta-dto/beta-attached-route.ts",
+  const routeDependencies = [
     "tests/tooling/support/native-beta-dto/native-io.ts",
-    "tests/tooling/support/native-beta-dto/execve-handoff.ts",
     "tests/tooling/support/native-beta-dto/terminal-stderr.ts",
     "tests/tooling/support/native-beta-dto/terminal-stderr-unavailable.ts",
+    "tests/tooling/support/native-beta-dto/historical-stdout-separator-root-warning.ts",
+    "tests/tooling/support/native-beta-dto/historical-pre-exit-bare-warning.ts",
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.e5e0b350b4ee.ts",
+    "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/terminal-stderr-unavailable.ts",
+    "tests/_fixtures/byte-custody/tools/support/compat/github/native-beta-dto-current-custody.b1322776e4cd.ts",
     "tests/tooling/support/native-beta-dto/configuration-membership.ts",
     "tests/tooling/support/native-beta-dto/semantic-route.ts",
     "tests/tooling/support/native-beta-dto/logical-revision.ts",
@@ -281,8 +282,15 @@ void test("current observer successor requires its exact bounded runtime and act
     "tests/tooling/support/native-beta-dto/role-disposition.ts",
     "tests/tooling/support/native-beta-dto/stable-watcher-timing.ts",
     "tests/tooling/support/native-beta-dto/stable-watcher-mixed.ts",
-    "tests/tooling/support/native-beta-dto/stable-watcher-ack-fragment.ts",
     "tests/tooling/support/native-beta-dto/stable-watcher-late-root.ts",
+  ];
+  for (const path of [
+    "tests/tooling/support/native-beta-dto/audit-wire-types.ts",
+    "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
+    "tests/tooling/support/native-beta-dto/beta-attached-route.ts",
+    "tests/tooling/support/native-beta-dto/execve-handoff.ts",
+    ...routeDependencies,
+    "tests/tooling/support/native-beta-dto/stable-watcher-ack-fragment.ts",
     "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs",
     "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
     ...["client.bin", "server.bin", "identity.json"].map(
@@ -316,27 +324,7 @@ void test("current observer successor requires its exact bounded runtime and act
   ])
     assert.throws(() => validate([row], [], { [types]: Buffer.from(mutation) }));
   const route = "tests/tooling/support/native-beta-dto/beta-attached-route.ts";
-  for (const path of [
-    "tests/tooling/support/native-beta-dto/native-io.ts",
-    "tests/tooling/support/native-beta-dto/terminal-stderr.ts",
-    "tests/tooling/support/native-beta-dto/terminal-stderr-unavailable.ts",
-    "tests/tooling/support/native-beta-dto/configuration-membership.ts",
-    "tests/tooling/support/native-beta-dto/semantic-route.ts",
-    "tests/tooling/support/native-beta-dto/logical-revision.ts",
-    "tests/tooling/support/native-beta-dto/logical-batch.ts",
-    "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts",
-    "tests/tooling/support/native-beta-dto/logical-beta4-cleanup.ts",
-    "tools/support/compat/davinci/toml-lite.ts",
-    "tests/tooling/support/native-beta-dto/logical-attached-route.ts",
-    "tools/support/compat/github/native-beta-dto-current-custody.ts",
-    "tests/tooling/support/native-beta-dto/historical-root-watch-warning.ts",
-    "tests/tooling/support/native-beta-dto/historical-inflight-root-warning.ts",
-    "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",
-    "tests/tooling/support/native-beta-dto/role-disposition.ts",
-    "tests/tooling/support/native-beta-dto/stable-watcher-timing.ts",
-    "tests/tooling/support/native-beta-dto/stable-watcher-mixed.ts",
-    "tests/tooling/support/native-beta-dto/stable-watcher-late-root.ts",
-  ])
+  for (const path of routeDependencies)
     assert.throws(() =>
       validate([row], [], {
         [path]: Buffer.concat([

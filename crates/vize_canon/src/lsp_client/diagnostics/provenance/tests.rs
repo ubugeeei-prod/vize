@@ -22,6 +22,8 @@ const SNAPSHOT: &str = "n0000000000000001";
 const PROJECT: &str = "p./workspace/tsconfig.json";
 const PEER_TIMEOUT: Duration = Duration::from_secs(10);
 
+mod transport;
+
 #[derive(Debug)]
 enum PeerExitReason {
     ReleaseAcknowledged,
@@ -157,7 +159,8 @@ impl Peer {
         let worker = thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
             stream.set_read_timeout(Some(PEER_TIMEOUT)).unwrap();
-            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut reader =
+                BufReader::new(transport::RetryInterrupted(stream.try_clone().unwrap()));
             let mut writer = BufWriter::new(stream);
             serve_peer(
                 &mut reader,

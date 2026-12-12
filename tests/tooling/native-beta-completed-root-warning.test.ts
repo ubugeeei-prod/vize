@@ -5,7 +5,11 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { deserialize, serialize } from "node:v8";
 import { observeCompletedRootWarning } from "./support/native-beta-dto/historical-completed-root-warning.ts";
-import { observeRootWatchWarning } from "./support/native-beta-dto/historical-acknowledged-root-warning.ts";
+import { matchesCompletedStdoutSeparatorRootWarning } from "./support/native-beta-dto/historical-stdout-separator-root-warning.ts";
+import {
+  observeRootWatchWarning,
+  observePreviousRootWatchWarning,
+} from "./support/native-beta-dto/historical-acknowledged-root-warning.ts";
 import { buildRoleDisposition } from "./support/native-beta-dto/role-disposition.ts";
 import {
   registerMergedPoint,
@@ -259,3 +263,45 @@ for (const [name, mutate] of mutations)
     mutate(args);
     assert.throws(() => observeCompletedRootWarning(...args));
   });
+
+void test("the acknowledged stdout matcher cannot shadow the existing unacknowledged route", () => {
+  const args = fixture();
+  const reply = object(args[1].find((packet) => object(packet).id === 3));
+  const config = object(reply.result).configFilePath;
+  assert.equal(typeof config, "string");
+  const root = String(config).slice(0, -"/tsconfig.json".length);
+  const request = Buffer.from(JSON.stringify(args[1].at(-1)));
+  const writes = args[3].filter(
+    (row) => row.op === "write" && row.fd === 1 && Buffer.from(row.data).includes(request),
+  );
+  assert.equal(writes.length, 1);
+  const logs = [
+    `Added new watch: root files for ${String(config)} watcher 6.0`,
+    `\t${root}/**/*`,
+    "",
+  ].map((message) => ({
+    jsonrpc: "2.0",
+    method: "window/logMessage",
+    params: { type: 3, message },
+  }));
+  // Synthetic dispatch control: append complete framed logs to the copied
+  // root request write. This is not stored or admitted as a real capture.
+  args[1] = [...args[1], ...logs];
+  writes[0]!.data = Buffer.concat([
+    Buffer.from(writes[0]!.data),
+    ...logs.map((packet) => {
+      const body = Buffer.from(JSON.stringify(packet));
+      return Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`), body]);
+    }),
+  ]);
+  assert.equal(
+    matchesCompletedStdoutSeparatorRootWarning(
+      Buffer.from("1 paths ineligible for watching\n"),
+      args[1],
+    ),
+    true,
+  );
+  const previous = observePreviousRootWatchWarning(...args);
+  assert.equal(previous.kind, "completed-root-warning-without-received-ack");
+  assert.deepEqual(observeRootWatchWarning(...args), previous);
+});

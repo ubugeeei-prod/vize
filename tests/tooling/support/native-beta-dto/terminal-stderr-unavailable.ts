@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { observeTerminalStableStderr } from "./terminal-stderr.ts";
+import {
+  matchesPreExitBareWarning,
+  observePreExitBareWarning,
+} from "./historical-pre-exit-bare-warning.ts";
 import { createHash } from "node:crypto";
 import {
   stableWatchActor,
@@ -204,6 +208,15 @@ export function observeUnavailableTerminalStableStderr(
 
 /** Disjoint baseline shapes; neither branch changes the native parser or candidate rules. */
 export function observeHistoricalTerminalStderr(
+  ...args: Parameters<typeof observeTerminalStableStderr>
+) {
+  return matchesPreExitBareWarning(...args)
+    ? observePreExitBareWarning(...args)
+    : observePreviousHistoricalTerminalStderr(...args);
+}
+
+/** Preserve both previously registered terminal implementations unchanged. */
+export function observePreviousHistoricalTerminalStderr(
   ...args: Parameters<typeof observeTerminalStableStderr>
 ) {
   return args[5].unknownWrites[0]?.rawResult === "? <unavailable>"

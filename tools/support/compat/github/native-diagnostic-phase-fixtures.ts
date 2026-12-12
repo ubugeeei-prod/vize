@@ -16,6 +16,12 @@ const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex")
 const provenanceSource = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs";
 const admittedProvenanceSha256 = "dbd8a5a77d56d263de219be32431e24602d55672e8d9ef6905e38a89a5cedd28";
 const completedPeerSha256 = "d5a67c3503ad0d7641ed43f38883861a0ef3a04c72091fb1ab30db5efa9fda99";
+const completedPeerArchive =
+  "tests/_fixtures/byte-custody/crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.completed-peer.rs";
+const interruptedPeerSha256 = "d15cc0a9badf6f84acb286a357fce4971b8079003320f17707408d9091bb07a7";
+const interruptedReaderSource =
+  "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests/transport.rs";
+const interruptedReaderSha256 = "3b368a9cdda355c630b3ad127f2abcdf1080e5977988a3ded8cd9503c0040375";
 const provenanceSelectors = new Set([
   "lsp_client::diagnostics::provenance::tests::warm_provenance_read_retains_phase_from_one_current_snapshot_and_exact_rpc_order",
   "lsp_client::diagnostics::provenance::tests::an_unsupported_kind_cannot_publish_a_partial_warm_result_or_reprobe_the_api",
@@ -67,10 +73,16 @@ function consumer(read: ReadFile, value: unknown) {
     if (hash(current) === admittedProvenanceSha256) {
       bytes = current;
     } else {
-      // One reviewed fixture successor retains the four original test bodies.
+      // Reviewed fixture successors retain the four original test bodies.
       // Historical admission still authenticates its exact original whole file;
       // current Rust execution is qualified independently by the normal CI lane.
-      assert.equal(hash(current), completedPeerSha256, "unreviewed provenance peer successor");
+      if (hash(current) !== completedPeerSha256) {
+        assert.equal(hash(current), interruptedPeerSha256, "unreviewed provenance peer successor");
+        // The reader is a separate source authority, not an unpinned helper
+        // that can silently change the original peer's transport behavior.
+        pinned(read, "head", interruptedReaderSource, interruptedReaderSha256);
+        pinned(read, "head", completedPeerArchive, completedPeerSha256);
+      }
       bytes = pinned(
         read,
         "head",
