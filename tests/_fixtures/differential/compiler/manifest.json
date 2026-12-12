@@ -8037,8 +8037,30 @@
       },
       "reference": {
         "path": "jsx-map-callback-list-body-12477/modules.expected.json",
-        "sha256": "d8fc0a8dbe744a9f9bb6d33ab49381a8cd0486c0ff6f4054f7ea1b9f6a5066a6",
-        "source": "Source-built vize_atelier_jsx compile_jsx with the #12477 fix: a block-body callback with statements before its return, and a callback with a third parameter, are error diagnostics on every target instead of a renderList that reads unbound names. The issue reproduction is the entry; the reference was reviewed against the issue."
+        "sha256": "53457ccb8cb063a54372ef6738f07064e7e7a6be33deeb319235f424ede97c7d",
+        "source": "Source-built vize_atelier_jsx compile_jsx on the original #12477 report: native client VDOM retains the original calls and emits the single JSX return in place; Vapor and both SSR targets still reject these shapes. The mounted Vue test compares array semantics with Babel."
+      }
+    },
+    {
+      "id": "compiler/jsx/map-callback-prefix-and-arguments-12477",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": ["vdom", "vapor", "vdom-ssr", "vapor-ssr"],
+      "inputs": {
+        "root": "jsx-map-callback-prefix-and-arguments-12477",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "5b6716a3d54b3e6609672acd2a79139954f9f788acbf3ab97b4336dde7339338"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-map-callback-prefix-and-arguments-12477/modules.expected.json",
+        "sha256": "f7cd576258d0f0248aff4a7866b0cac85f72a1d36c8c82ec39c06d763dded62a",
+        "source": "Native JSX single-return callback reproductions from #12477 plus a rest-parameter control. VDOM keeps the JavaScript call; negative non-VDOM controls remain explicit diagnostics."
       }
     },
     {

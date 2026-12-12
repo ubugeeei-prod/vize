@@ -166,6 +166,11 @@ The `.map(...)` callback aliases (`todo`, `index`) are kept in scope for generat
 LSP virtual TypeScript, so hover, completion, diagnostics, and rename operate on the same bindings
 you authored.
 
+Native client VDOM for `.jsx` also accepts a `.map` callback with statements before
+its final intrinsic element return, or with a third parameter or rest parameter. This
+path keeps JavaScript's actual `.map` call instead of converting it to `renderList`.
+It does not cover multiple JSX returns, JSX in callback parameters, TSX, or Vapor/SSR.
+
 ## Output mode: VDOM vs Vapor
 
 Each component compiles to either **Virtual DOM** output (Vue's default renderer) or

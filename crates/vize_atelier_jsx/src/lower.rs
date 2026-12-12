@@ -66,7 +66,7 @@ pub(crate) struct BabelLoweringOptions<'m> {
     /// as it withholds the `transformOn` / `enableObjectSlots` /
     /// `isCustomElement` inputs there.
     pub vdom_lane: bool,
-    /// Preserve authored classic callbacks in the unoptimized native JSX lane.
+    /// Preserve authored single-return callbacks in the unoptimized native JSX lane.
     /// Other producers keep their existing structural lowering contract.
     pub retain_classic_map_callbacks: bool,
 }

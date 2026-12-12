@@ -233,8 +233,8 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
         );
     }
     for callback in [
-        "function(value,index,all) { return <i>{arguments[1]}</i>; }",
-        "function(value,...rest) { return <i>{arguments[1]}</i>; }",
+        "function(value,index,all) { if (value) return <b/>; return <i>{all.length}</i>; }",
+        "function(value,...rest) { const other = <b/>; return <i>{other}</i>; }",
     ] {
         let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
         let arena = Allocator::default();
