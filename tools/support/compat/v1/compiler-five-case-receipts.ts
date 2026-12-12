@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+
+import { V1_CASES, type buildV1SupportMatrix, type V1Case } from "./support-matrix.ts";
+import {
+  buildV1FiveCaseShardPlan,
+  digestV1FiveCaseValue,
+  sealV1FiveCaseReceipt,
+  sealV1FiveCaseReceiptBundle,
+  V1_FIVE_CASE_RECEIPT_SCHEMA,
+  V1_FIVE_CASE_RECEIPT_BUNDLE_SCHEMA,
+  validateV1FiveCaseReceiptBundles,
+  type V1FiveCaseRuntimeIdentity,
+} from "./five-case-receipts.ts";
+import { VDOM_COMBINATION } from "./compiler-five-case-plan.ts";
+import {
+  assertCompilerOracle,
+  type CompilerOracle,
+  type CompilerPacket,
+} from "./compiler-five-case-validation.ts";
+import type { V1QualificationIdentity } from "./qualification-admission.ts";
+
+export interface CompilerAttempt {
+  status: number | null;
+  signal: string | null;
+  processError: string | null;
+  stdoutBase64: string;
+  stderrBase64: string;
+  packet: CompilerPacket | null;
+}
+
+export interface CompilerReceiptContext extends V1QualificationIdentity {
+  job: string;
+  fixtureSha256: string;
+  dependencySha256: string;
+  binarySha256: string;
+  buildToken: string;
+}
+
+function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
+  assert.ok(attempt.packet);
+  const rows = attempt.packet.observations.filter((row) => row.case === kind);
+  assert.equal(rows.length, 6);
+  return {
+    diagnosticsSha256: digestV1FiveCaseValue(
+      rows.map((row) => ({
+        errors: row.native!.errors,
+        details: row.native!.errorDetails ?? null,
+        warnings: row.native!.warnings,
+        reference: row.reference.errors,
+      })),
+    ),
+    authoredRangesSha256: digestV1FiveCaseValue(
+      rows.map((row) => ({
+        map: row.native!.map,
+        probe: row.authoredProbe,
+        diagnostics: row.native!.errorDetails ?? null,
+      })),
+    ),
+    editsSha256: digestV1FiveCaseValue({
+      compilerTextEdits: "not-applicable: compileSfc returns no authored edits",
+      observedInputEdits: rows.map((row) => ({
+        filename: row.filename,
+        edit: row.inputEdit,
+        source: row.source,
+      })),
+    }),
+    generatedOutputSha256: digestV1FiveCaseValue(
+      rows.map((row) => ({
+        native: row.native,
+        referenceCode: row.reference.code,
+        nativeRuntime: row.nativeRuntime,
+        referenceRuntime: row.referenceRuntime,
+      })),
+    ),
+    orderingSha256: digestV1FiveCaseValue(rows.map((row) => row.id)),
+    exitBehaviorSha256: digestV1FiveCaseValue({
+      status: attempt.status,
+      signal: attempt.signal,
+      processError: attempt.processError,
+      stdoutBase64: attempt.stdoutBase64,
+      stderrBase64: attempt.stderrBase64,
+      environment: attempt.packet.environment,
+    }),
+  };
+}
+
+export function compilerFiveCaseBundles(
+  root: string,
+  matrix: ReturnType<typeof buildV1SupportMatrix>,
+  context: CompilerReceiptContext,
+  oracle: CompilerOracle,
+  attempts: readonly CompilerAttempt[],
+) {
+  assert.equal(attempts.length, 2, "two independent actual processes");
+  for (const attempt of attempts) {
+    assert.equal(attempt.status, 0, "capture process status");
+    assert.equal(attempt.signal, null);
+    assert.equal(attempt.processError, null);
+    assert.equal(attempt.stderrBase64, "", "capture stderr must stay visible and empty");
+    assert.ok(attempt.packet, "complete actual capture packet");
+    assertCompilerOracle(root, attempt.packet, oracle);
+    assert.equal(attempt.packet.nativeIdentity.sha256, context.binarySha256, "actual loaded image");
+    assert.equal(
+      attempt.packet.nativeIdentity.token,
+      context.buildToken,
+      "actual loaded image token",
+    );
+    assert.equal(attempt.packet.environment.platform, "linux");
+    assert.equal(attempt.packet.environment.architecture, "x64");
+    assert.match(attempt.packet.environment.node, /^v24\./u);
+    assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
+  }
+  const runtime: V1FiveCaseRuntimeIdentity = {
+    name: "node",
+    version: attempts[0]!.packet!.environment.node.slice(1).split(".")[0]!,
+    target: "x86_64-unknown-linux-gnu",
+    os: "linux",
+    architecture: "x64",
+    libc: "glibc",
+    vue: "3.x",
+  };
+  const plan = buildV1FiveCaseShardPlan(matrix, "release", 8);
+  const receipts = V1_CASES.map((kind) => {
+    const selector = matrix.caseSelectors.find((row) => row.id === `${VDOM_COMBINATION}/${kind}`);
+    assert.ok(selector);
+    const shard = plan.shards.find((row) => row.selectorIds.includes(selector.id));
+    assert.ok(shard);
+    const sourcePacket = packetIdentity(attempts[0]!, kind);
+    const candidatePacket = packetIdentity(attempts[1]!, kind);
+    assert.deepEqual(candidatePacket, sourcePacket, `${kind}: independent process behavior`);
+    return sealV1FiveCaseReceipt({
+      schema: V1_FIVE_CASE_RECEIPT_SCHEMA,
+      id: `compiler-vdom-sfc-js:${kind}`,
+      selectorId: selector.id,
+      selectorSha256: selector.selectorSha256,
+      combinationId: selector.combinationId,
+      case: kind,
+      sourceSha: context.candidate,
+      candidateSha: context.candidate,
+      mode: "release",
+      runId: context.run,
+      runAttempt: context.runAttempt,
+      job: context.job,
+      shardIndex: shard.index,
+      shardTotal: shard.total,
+      outcome: "passed",
+      reason: null,
+      fixtureSha256: context.fixtureSha256,
+      dependencySha256: context.dependencySha256,
+      runtime,
+      runtimeSha256: digestV1FiveCaseValue(runtime),
+      sourceBinarySha256: context.binarySha256,
+      candidateBinarySha256: context.binarySha256,
+      sourcePacket,
+      candidatePacket,
+    });
+  });
+  const bundles = plan.shards.flatMap((shard) => {
+    const owned = receipts.filter((receipt) => receipt.shardIndex === shard.index);
+    return owned.length === 0
+      ? []
+      : [
+          sealV1FiveCaseReceiptBundle({
+            schema: V1_FIVE_CASE_RECEIPT_BUNDLE_SCHEMA,
+            id: `compiler-vdom-sfc-js:shard-${shard.index}`,
+            sourceSha: context.candidate,
+            candidateSha: context.candidate,
+            mode: "release",
+            runId: context.run,
+            runAttempt: context.runAttempt,
+            shardIndex: shard.index,
+            shardTotal: shard.total,
+            receipts: owned,
+          }),
+        ];
+  });
+  validateV1FiveCaseReceiptBundles(matrix, bundles);
+  return bundles;
+}

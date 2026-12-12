@@ -1,0 +1,3016 @@
+{
+  "schema": "vize.v1-vdom-five-case-observations.v1",
+  "versions": {
+    "compiler": "3.5.35",
+    "vue": "3.5.42",
+    "happyDom": "21.0.4"
+  },
+  "observations": [
+    {
+      "id": "unicode-space/positive/development",
+      "topology": "unicode-space",
+      "case": "positive",
+      "mode": "development",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "unicode-space/positive/production",
+      "topology": "unicode-space",
+      "case": "positive",
+      "mode": "production",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "unicode-space/negative/development",
+      "topology": "unicode-space",
+      "case": "negative",
+      "mode": "development",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button v-else @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: VElseNoAdjacentIf, message: \"v-else/v-else-if has no adjacent v-if.\", loc: Some(SourceLocation { start: Position { offset: 8, line: 1, column: 9 }, end: Position { offset: 14, line: 1, column: 15 }, source: \"v-else\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button v-else @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "v-else/v-else-if has no adjacent v-if.",
+            "code": "VElseNoAdjacentIf",
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        ],
+        "templateHash": "9d2ea0ad79517b2e",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "v-else/v-else-if has no adjacent v-if or v-else-if.\n\nunicode 雪🌸/Probe.vue\n4  |  const bump = () => count.value++;\n5  |  </script>\n6  |  <template><button v-else @click=\"bump\">{{ count }}</button></template>\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7  |  \n",
+            "code": 30,
+            "loc": {
+              "start": {
+                "column": 11,
+                "line": 6,
+                "offset": 118
+              },
+              "end": {
+                "column": 60,
+                "line": 6,
+                "offset": 167
+              },
+              "source": "<button v-else @click=\"bump\">{{ count }}</button>"
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "unicode-space/negative/production",
+      "topology": "unicode-space",
+      "case": "negative",
+      "mode": "production",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button v-else @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: VElseNoAdjacentIf, message: \"v-else/v-else-if has no adjacent v-if.\", loc: Some(SourceLocation { start: Position { offset: 8, line: 1, column: 9 }, end: Position { offset: 14, line: 1, column: 15 }, source: \"v-else\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button v-else @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "v-else/v-else-if has no adjacent v-if.",
+            "code": "VElseNoAdjacentIf",
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        ],
+        "templateHash": "9d2ea0ad79517b2e",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "v-else/v-else-if has no adjacent v-if or v-else-if.\n\nunicode 雪🌸/Probe.vue\n4  |  const bump = () => count.value++;\n5  |  </script>\n6  |  <template><button v-else @click=\"bump\">{{ count }}</button></template>\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7  |  \n",
+            "code": 30,
+            "loc": {
+              "start": {
+                "column": 11,
+                "line": 6,
+                "offset": 118
+              },
+              "end": {
+                "column": 60,
+                "line": 6,
+                "offset": 167
+              },
+              "source": "<button v-else @click=\"bump\">{{ count }}</button>"
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "unicode-space/boundary/development",
+      "topology": "unicode-space",
+      "case": "boundary",
+      "mode": "development",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\n/* 雪🌸 */ \nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,CAAC,EAAE,CAAC,GAAG,CAAC;AAAE,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AAC9B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC;IAAO,QAAO;IAAM,SAAO;sBAAS\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\n/* 雪🌸 */ const count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button title=\\\"雪🌸\\\" @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "e30f8a76a343fee5",
+        "scriptHash": "cabb5d447d9f3d19",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 463
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 16
+          },
+          "generated": {
+            "line": 11,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 16,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "unicode-space/boundary/production",
+      "topology": "unicode-space",
+      "case": "boundary",
+      "mode": "production",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\n/* 雪🌸 */ \nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,CAAC,EAAE,CAAC,GAAG,CAAC;AAAE,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AAC9B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC;IAAO,QAAO;IAAM,SAAO;sBAAS\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\n/* 雪🌸 */ const count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button title=\\\"雪🌸\\\" @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "e30f8a76a343fee5",
+        "scriptHash": "cabb5d447d9f3d19",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 463
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 16
+          },
+          "generated": {
+            "line": 11,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 16,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "unicode-space/malformed-edit/development",
+      "topology": "unicode-space",
+      "case": "malformed-edit",
+      "mode": "development",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count + }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count }}",
+        "after": "{{ count + }}"
+      },
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: InvalidExpression, message: \"Error parsing JavaScript expression: Unexpected token\", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 32, line: 1, column: 33 }, source: \"count +\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count + }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "Error parsing JavaScript expression: Unexpected token",
+            "code": "InvalidExpression",
+            "line": 6,
+            "column": 35,
+            "endLine": 6,
+            "endColumn": 42
+          }
+        ],
+        "templateHash": "69735e482c480d56",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "Error parsing JavaScript expression: Unexpected token (1:8)",
+            "code": 46,
+            "loc": {
+              "start": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "end": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "source": ""
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "unicode-space/malformed-edit/production",
+      "topology": "unicode-space",
+      "case": "malformed-edit",
+      "mode": "production",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count + }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count }}",
+        "after": "{{ count + }}"
+      },
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: InvalidExpression, message: \"Error parsing JavaScript expression: Unexpected token\", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 32, line: 1, column: 33 }, source: \"count +\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count + }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "Error parsing JavaScript expression: Unexpected token",
+            "code": "InvalidExpression",
+            "line": 6,
+            "column": 35,
+            "endLine": 6,
+            "endColumn": 42
+          }
+        ],
+        "templateHash": "69735e482c480d56",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "Error parsing JavaScript expression: Unexpected token (1:8)",
+            "code": 46,
+            "loc": {
+              "start": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "end": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "source": ""
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "unicode-space/repair/development",
+      "topology": "unicode-space",
+      "case": "repair",
+      "mode": "development",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count + }}",
+        "after": "{{ count }}"
+      },
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "unicode-space/repair/production",
+      "topology": "unicode-space",
+      "case": "repair",
+      "mode": "production",
+      "filename": "unicode 雪🌸/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "unicode 雪🌸/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count + }}",
+        "after": "{{ count }}"
+      },
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"unicode 雪🌸/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"unicode 雪🌸/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "unicode 雪🌸/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "crlf/positive/development",
+      "topology": "crlf",
+      "case": "positive",
+      "mode": "development",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "crlf/positive/production",
+      "topology": "crlf",
+      "case": "positive",
+      "mode": "production",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "crlf/negative/development",
+      "topology": "crlf",
+      "case": "negative",
+      "mode": "development",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button v-else @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: VElseNoAdjacentIf, message: \"v-else/v-else-if has no adjacent v-if.\", loc: Some(SourceLocation { start: Position { offset: 8, line: 1, column: 9 }, end: Position { offset: 14, line: 1, column: 15 }, source: \"v-else\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button v-else @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "v-else/v-else-if has no adjacent v-if.",
+            "code": "VElseNoAdjacentIf",
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        ],
+        "templateHash": "9d2ea0ad79517b2e",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "v-else/v-else-if has no adjacent v-if or v-else-if.\n\ncrlf/Probe.vue\n4  |  const bump = () => count.value++;\n5  |  </script>\n6  |  <template><button v-else @click=\"bump\">{{ count }}</button></template>\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7  |  \n",
+            "code": 30,
+            "loc": {
+              "start": {
+                "column": 11,
+                "line": 6,
+                "offset": 123
+              },
+              "end": {
+                "column": 60,
+                "line": 6,
+                "offset": 172
+              },
+              "source": "<button v-else @click=\"bump\">{{ count }}</button>"
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "crlf/negative/production",
+      "topology": "crlf",
+      "case": "negative",
+      "mode": "production",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button v-else @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: VElseNoAdjacentIf, message: \"v-else/v-else-if has no adjacent v-if.\", loc: Some(SourceLocation { start: Position { offset: 8, line: 1, column: 9 }, end: Position { offset: 14, line: 1, column: 15 }, source: \"v-else\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button v-else @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "v-else/v-else-if has no adjacent v-if.",
+            "code": "VElseNoAdjacentIf",
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        ],
+        "templateHash": "9d2ea0ad79517b2e",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "v-else/v-else-if has no adjacent v-if or v-else-if.\n\ncrlf/Probe.vue\n4  |  const bump = () => count.value++;\n5  |  </script>\n6  |  <template><button v-else @click=\"bump\">{{ count }}</button></template>\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7  |  \n",
+            "code": 30,
+            "loc": {
+              "start": {
+                "column": 11,
+                "line": 6,
+                "offset": 123
+              },
+              "end": {
+                "column": 60,
+                "line": 6,
+                "offset": 172
+              },
+              "source": "<button v-else @click=\"bump\">{{ count }}</button>"
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "crlf/boundary/development",
+      "topology": "crlf",
+      "case": "boundary",
+      "mode": "development",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ const count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button title=\"雪🌸\" @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\n/* 雪🌸 */ \nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,CAAC,EAAE,CAAC,GAAG,CAAC;AAAE,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AAC9B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC;IAAO,QAAO;IAAM,SAAO;sBAAS\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\n/* 雪🌸 */ const count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button title=\\\"雪🌸\\\" @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "templateHash": "e30f8a76a343fee5",
+        "scriptHash": "134df249f77cb7ed",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 463
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ \nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 16
+          },
+          "generated": {
+            "line": 11,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 16,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "crlf/boundary/production",
+      "topology": "crlf",
+      "case": "boundary",
+      "mode": "production",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ const count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button title=\"雪🌸\" @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\n/* 雪🌸 */ \nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,CAAC,EAAE,CAAC,GAAG,CAAC;AAAE,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AAC9B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC;IAAO,QAAO;IAAM,SAAO;sBAAS\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\n/* 雪🌸 */ const count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button title=\\\"雪🌸\\\" @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "templateHash": "e30f8a76a343fee5",
+        "scriptHash": "134df249f77cb7ed",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 463
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n/* 雪🌸 */ \nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 16
+          },
+          "generated": {
+            "line": 11,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 16,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "crlf/malformed-edit/development",
+      "topology": "crlf",
+      "case": "malformed-edit",
+      "mode": "development",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button @click=\"bump\">{{ count + }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 145,
+        "before": "{{ count }}",
+        "after": "{{ count + }}"
+      },
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: InvalidExpression, message: \"Error parsing JavaScript expression: Unexpected token\", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 32, line: 1, column: 33 }, source: \"count +\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button @click=\\\"bump\\\">{{ count + }}</button></template>\\r\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "Error parsing JavaScript expression: Unexpected token",
+            "code": "InvalidExpression",
+            "line": 6,
+            "column": 35,
+            "endLine": 6,
+            "endColumn": 42
+          }
+        ],
+        "templateHash": "69735e482c480d56",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "Error parsing JavaScript expression: Unexpected token (1:8)",
+            "code": 46,
+            "loc": {
+              "start": {
+                "column": 36,
+                "line": 6,
+                "offset": 148
+              },
+              "end": {
+                "column": 36,
+                "line": 6,
+                "offset": 148
+              },
+              "source": ""
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "crlf/malformed-edit/production",
+      "topology": "crlf",
+      "case": "malformed-edit",
+      "mode": "production",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button @click=\"bump\">{{ count + }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 145,
+        "before": "{{ count }}",
+        "after": "{{ count + }}"
+      },
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: InvalidExpression, message: \"Error parsing JavaScript expression: Unexpected token\", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 32, line: 1, column: 33 }, source: \"count +\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button @click=\\\"bump\\\">{{ count + }}</button></template>\\r\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "Error parsing JavaScript expression: Unexpected token",
+            "code": "InvalidExpression",
+            "line": 6,
+            "column": 35,
+            "endLine": 6,
+            "endColumn": 42
+          }
+        ],
+        "templateHash": "69735e482c480d56",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "Error parsing JavaScript expression: Unexpected token (1:8)",
+            "code": 46,
+            "loc": {
+              "start": {
+                "column": 36,
+                "line": 6,
+                "offset": 148
+              },
+              "end": {
+                "column": 36,
+                "line": 6,
+                "offset": 148
+              },
+              "source": ""
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "crlf/repair/development",
+      "topology": "crlf",
+      "case": "repair",
+      "mode": "development",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 145,
+        "before": "{{ count + }}",
+        "after": "{{ count }}"
+      },
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "crlf/repair/production",
+      "topology": "crlf",
+      "case": "repair",
+      "mode": "production",
+      "filename": "crlf/Probe.vue",
+      "source": "<script setup>\r\nimport { ref } from \"vue\";\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n</script>\r\n<template><button @click=\"bump\">{{ count }}</button></template>\r\n",
+      "filesystem": {
+        "symlink": false,
+        "resolved": "crlf/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 145,
+        "before": "{{ count + }}",
+        "after": "{{ count }}"
+      },
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"crlf/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"crlf/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\r\\nimport { ref } from \\\"vue\\\";\\r\\nconst count = ref(1);\\r\\nconst bump = () => count.value++;\\r\\n</script>\\r\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\r\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "a57948e7db214f73",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\r\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\r\nconst count = ref(1);\r\nconst bump = () => count.value++;\r\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "crlf/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "symlink/positive/development",
+      "topology": "symlink",
+      "case": "positive",
+      "mode": "development",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "symlink/positive/production",
+      "topology": "symlink",
+      "case": "positive",
+      "mode": "production",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "symlink/negative/development",
+      "topology": "symlink",
+      "case": "negative",
+      "mode": "development",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button v-else @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: VElseNoAdjacentIf, message: \"v-else/v-else-if has no adjacent v-if.\", loc: Some(SourceLocation { start: Position { offset: 8, line: 1, column: 9 }, end: Position { offset: 14, line: 1, column: 15 }, source: \"v-else\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button v-else @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "v-else/v-else-if has no adjacent v-if.",
+            "code": "VElseNoAdjacentIf",
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        ],
+        "templateHash": "9d2ea0ad79517b2e",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "v-else/v-else-if has no adjacent v-if or v-else-if.\n\nsymlink/Probe.vue\n4  |  const bump = () => count.value++;\n5  |  </script>\n6  |  <template><button v-else @click=\"bump\">{{ count }}</button></template>\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7  |  \n",
+            "code": 30,
+            "loc": {
+              "start": {
+                "column": 11,
+                "line": 6,
+                "offset": 118
+              },
+              "end": {
+                "column": 60,
+                "line": 6,
+                "offset": 167
+              },
+              "source": "<button v-else @click=\"bump\">{{ count }}</button>"
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "symlink/negative/production",
+      "topology": "symlink",
+      "case": "negative",
+      "mode": "production",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button v-else @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: VElseNoAdjacentIf, message: \"v-else/v-else-if has no adjacent v-if.\", loc: Some(SourceLocation { start: Position { offset: 8, line: 1, column: 9 }, end: Position { offset: 14, line: 1, column: 15 }, source: \"v-else\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button v-else @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "v-else/v-else-if has no adjacent v-if.",
+            "code": "VElseNoAdjacentIf",
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        ],
+        "templateHash": "9d2ea0ad79517b2e",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "v-else/v-else-if has no adjacent v-if or v-else-if.\n\nsymlink/Probe.vue\n4  |  const bump = () => count.value++;\n5  |  </script>\n6  |  <template><button v-else @click=\"bump\">{{ count }}</button></template>\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7  |  \n",
+            "code": 30,
+            "loc": {
+              "start": {
+                "column": 11,
+                "line": 6,
+                "offset": 118
+              },
+              "end": {
+                "column": 60,
+                "line": 6,
+                "offset": 167
+              },
+              "source": "<button v-else @click=\"bump\">{{ count }}</button>"
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "symlink/boundary/development",
+      "topology": "symlink",
+      "case": "boundary",
+      "mode": "development",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\n/* 雪🌸 */ \nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,CAAC,EAAE,CAAC,GAAG,CAAC;AAAE,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AAC9B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC;IAAO,QAAO;IAAM,SAAO;sBAAS\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\n/* 雪🌸 */ const count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button title=\\\"雪🌸\\\" @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "e30f8a76a343fee5",
+        "scriptHash": "cabb5d447d9f3d19",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 463
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 16
+          },
+          "generated": {
+            "line": 11,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 16,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "symlink/boundary/production",
+      "topology": "symlink",
+      "case": "boundary",
+      "mode": "production",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\n/* 雪🌸 */ const count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button title=\"雪🌸\" @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": null,
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\n/* 雪🌸 */ \nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,CAAC,EAAE,CAAC,GAAG,CAAC;AAAE,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AAC9B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC;IAAO,QAAO;IAAM,SAAO;sBAAS\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\n/* 雪🌸 */ const count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button title=\\\"雪🌸\\\" @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "e30f8a76a343fee5",
+        "scriptHash": "cabb5d447d9f3d19",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 463
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n/* 雪🌸 */ \nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    title: \"雪🌸\",\n    onClick: bump\n  }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 16
+          },
+          "generated": {
+            "line": 11,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 16,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button title=\"雪🌸\">1</button>",
+        "clicked": "<button title=\"雪🌸\">2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "symlink/malformed-edit/development",
+      "topology": "symlink",
+      "case": "malformed-edit",
+      "mode": "development",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count + }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count }}",
+        "after": "{{ count + }}"
+      },
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: InvalidExpression, message: \"Error parsing JavaScript expression: Unexpected token\", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 32, line: 1, column: 33 }, source: \"count +\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count + }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "Error parsing JavaScript expression: Unexpected token",
+            "code": "InvalidExpression",
+            "line": 6,
+            "column": 35,
+            "endLine": 6,
+            "endColumn": 42
+          }
+        ],
+        "templateHash": "69735e482c480d56",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "Error parsing JavaScript expression: Unexpected token (1:8)",
+            "code": 46,
+            "loc": {
+              "start": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "end": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "source": ""
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "symlink/malformed-edit/production",
+      "topology": "symlink",
+      "case": "malformed-edit",
+      "mode": "production",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count + }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count }}",
+        "after": "{{ count + }}"
+      },
+      "native": {
+        "code": "import { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn { ref, count, bump }\n}\n\n}",
+        "errors": [
+          "Template compilation errors: [CompilerError { code: InvalidExpression, message: \"Error parsing JavaScript expression: Unexpected token\", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 32, line: 1, column: 33 }, source: \"count +\" }) }]"
+        ],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\"AACA;;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count + }}</button></template>\\n\"],\"version\":3}",
+        "errorDetails": [
+          {
+            "message": "Error parsing JavaScript expression: Unexpected token",
+            "code": "InvalidExpression",
+            "line": 6,
+            "column": 35,
+            "endLine": 6,
+            "endColumn": 42
+          }
+        ],
+        "templateHash": "69735e482c480d56",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 28,
+          "defaultExportKeywordEnd": 42,
+          "defaultExportEnd": 209
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": null,
+        "errors": [
+          {
+            "name": "SyntaxError",
+            "message": "Error parsing JavaScript expression: Unexpected token (1:8)",
+            "code": 46,
+            "loc": {
+              "start": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "end": {
+                "column": 36,
+                "line": 6,
+                "offset": 143
+              },
+              "source": ""
+            }
+          }
+        ]
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 9,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": null,
+      "referenceRuntime": null
+    },
+    {
+      "id": "symlink/repair/development",
+      "topology": "symlink",
+      "case": "repair",
+      "mode": "development",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count + }}",
+        "after": "{{ count }}"
+      },
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    },
+    {
+      "id": "symlink/repair/production",
+      "topology": "symlink",
+      "case": "repair",
+      "mode": "production",
+      "filename": "symlink/Probe.vue",
+      "source": "<script setup>\nimport { ref } from \"vue\";\nconst count = ref(1);\nconst bump = () => count.value++;\n</script>\n<template><button @click=\"bump\">{{ count }}</button></template>\n",
+      "filesystem": {
+        "symlink": true,
+        "resolved": "target/Probe.vue"
+      },
+      "inputEdit": {
+        "startUtf16": 140,
+        "before": "{{ count + }}",
+        "after": "{{ count }}"
+      },
+      "native": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from 'vue'\n\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": [],
+        "warnings": [],
+        "hasScoped": false,
+        "styles": [],
+        "customBlocks": [],
+        "macroArtifacts": [],
+        "map": "{\"file\":\"symlink/Probe.vue\",\"mappings\":\";;AACA;;;;;;;AACA,MAAM,MAAM,EAAE,GAAG,CAAC,CAAC,CAAC;AACpB,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;;;SAEtB,oCAAC,WAAQ,SAAO,yBAAS\",\"names\":[],\"sources\":[\"symlink/Probe.vue\"],\"sourcesContent\":[\"<script setup>\\nimport { ref } from \\\"vue\\\";\\nconst count = ref(1);\\nconst bump = () => count.value++;\\n</script>\\n<template><button @click=\\\"bump\\\">{{ count }}</button></template>\\n\"],\"version\":3}",
+        "templateHash": "b1409c536ce766ed",
+        "scriptHash": "6e3f69174c28b346",
+        "moduleShape": {
+          "hasDefaultExport": true,
+          "hasSfcMainDefined": false,
+          "hasNamedRenderExport": false,
+          "hasNamedSsrRenderExport": false,
+          "defaultExportIsSfcMain": false,
+          "imports": [
+            {
+              "source": "vue",
+              "local": "_toDisplayString",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_openBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "_createElementBlock",
+              "namespace": false
+            },
+            {
+              "source": "vue",
+              "local": "ref",
+              "namespace": false
+            }
+          ],
+          "hasSideEffectImport": false,
+          "hasReexport": false,
+          "hasDynamicImport": false,
+          "defaultExportStart": 155,
+          "defaultExportKeywordEnd": 169,
+          "defaultExportEnd": 420
+        }
+      },
+      "nativeFailure": null,
+      "reference": {
+        "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { ref } from \"vue\";\n\nexport default {\n  __name: 'Probe',\n  setup(__props) {\n\nconst count = ref(1);\nconst bump = () => count.value++;\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: bump }, _toDisplayString(count.value), 1 /* TEXT */))\n}\n}\n\n}",
+        "errors": []
+      },
+      "authoredProbe": {
+        "value": {
+          "authored": {
+            "line": 3,
+            "column": 6
+          },
+          "generated": {
+            "line": 10,
+            "column": 6
+          },
+          "inverse": {
+            "source": "symlink/Probe.vue",
+            "line": 3,
+            "column": 6,
+            "name": null
+          }
+        }
+      },
+      "nativeRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      },
+      "referenceRuntime": {
+        "mounted": "<button>1</button>",
+        "clicked": "<button>2</button>",
+        "unmounted": "",
+        "warnings": [],
+        "error": null
+      }
+    }
+  ]
+}

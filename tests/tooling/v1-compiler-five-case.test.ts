@@ -1,0 +1,266 @@
+// Protocol tests only. Image/environment envelopes below are synthetic and
+// never uploaded as product qualification. The real source producer runs in Actions.
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { parse } from "yaml";
+
+import {
+  compilerFiveCaseBundles,
+  type CompilerAttempt,
+} from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
+import {
+  readCompilerOracle,
+  assertCompilerOracle,
+  type CompilerPacket,
+} from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
+import {
+  authoredOffset,
+  authoredPosition,
+} from "../../tools/support/compat/v1/compiler-five-case-runtime.ts";
+import { VDOM_FIXTURE } from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
+import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
+import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
+import { readAutomationPrograms } from "./support/automation-source.ts";
+import { assertGeneratedNativeProducts } from "../../tools/commands/release/v1-compiler-five-case.ts";
+
+const root = path.resolve(import.meta.dirname, "../..");
+const fixture = readCompilerOracle(root);
+const matrix = buildV1SupportMatrix();
+const identity = { candidate: "1".repeat(40), run: 44_000_000_000, runAttempt: 1 };
+const context = {
+  ...identity,
+  job: "protocol-test-only",
+  fixtureSha256: fixture.fixtureSha256,
+  dependencySha256: "2".repeat(64),
+  binarySha256: "3".repeat(64),
+  buildToken: "4".repeat(32),
+};
+
+function attempt(): CompilerAttempt {
+  return {
+    status: 0,
+    signal: null,
+    processError: null,
+    stdoutBase64: "",
+    stderrBase64: "",
+    packet: {
+      ...structuredClone(fixture.oracle),
+      nativeIdentity: {
+        path: "/synthetic/never-a-product.node",
+        sha256: context.binarySha256,
+        token: context.buildToken,
+      },
+      environment: { node: "v24.14.0", platform: "linux", architecture: "x64", glibc: "2.39" },
+      exceptionStacks: [],
+    },
+  };
+}
+
+function bundle(attempts = [attempt(), attempt()]) {
+  return compilerFiveCaseBundles(root, matrix, context, fixture.oracle, attempts);
+}
+
+void test("only the two actual native build products may differ from clean source inputs", () => {
+  assertGeneratedNativeProducts([]);
+  assertGeneratedNativeProducts(["npm/native/index.js", "npm/native/index.d.ts"]);
+  for (const file of [
+    "Cargo.lock",
+    "crates/vize_vitrine/src/napi.rs",
+    "npm/native/scripts/build-ci.mjs",
+    "npm/native/other.js",
+  ])
+    assert.throws(
+      () => assertGeneratedNativeProducts(["npm/native/index.d.ts", file]),
+      /source input changed/u,
+    );
+});
+
+void test("authored positions preserve zero-based UTF-16 columns and CRLF", () => {
+  const source = "雪🌸a\r\nb";
+  assert.deepEqual(authoredPosition(source, 3), { line: 1, column: 3 });
+  assert.equal(authoredOffset(source, 1, 0), 0);
+  assert.equal(authoredOffset(source, 1, 3), 3);
+  assert.deepEqual(authoredPosition(source, 6), { line: 2, column: 0 });
+  assert.equal(authoredOffset(source, 2, 0), 6);
+});
+
+void test("the frozen oracle covers all thirty actual case/topology/mode records", () => {
+  assert.equal(fixture.oracle.observations.length, 30);
+  for (const row of fixture.oracle.observations) {
+    assert.ok(row.native);
+    assert.equal(row.nativeFailure, null);
+    assert.deepEqual(Object.keys(row.authoredProbe as object), ["value"]);
+  }
+});
+
+void test("five partial selectors never grant another combination, host row or readiness", () => {
+  const bundles = bundle();
+  assert.equal(bundles.flatMap((row) => row.receipts).length, 5);
+  const result = admitV1Qualification(matrix, identity, bundles, []);
+  assert.equal(result.counts.admittedCaseSelectors, 5);
+  assert.equal(result.counts.missingCaseSelectors, 435);
+  assert.equal(result.counts.completeRequiredRows, 0);
+  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.releaseReady, false);
+  assert.deepEqual(
+    result.caseSelectors
+      .filter((row) => row.qualification === "complete")
+      .map((row) => row.combinationId),
+    Array(5).fill("compiler-vdom-vue3/sfc-js"),
+  );
+});
+
+void test("whole native output, ranges, ordering, input repairs and runtime observations cannot drift", () => {
+  const mutations: Array<(packet: CompilerPacket) => void> = [
+    (packet) => {
+      packet.observations[0]!.native!.code += "\n// changed";
+    },
+    (packet) => {
+      packet.observations[0]!.native!.css = ".unexpected {}";
+    },
+    (packet) => {
+      packet.observations[0]!.native!.map += " ";
+    },
+    (packet) => {
+      packet.observations[2]!.native!.errorDetails![0]!.column! += 1;
+    },
+    (packet) => {
+      packet.observations[0]!.nativeRuntime!.clicked = "<button>99</button>";
+    },
+    (packet) => {
+      packet.observations[0]!.native!.warnings.push("unexpected warning");
+    },
+    (packet) => {
+      packet.observations[8]!.inputEdit!.after += " ";
+    },
+    (packet) => {
+      packet.observations.reverse();
+    },
+    (packet) => {
+      packet.observations.pop();
+    },
+    (packet) => {
+      packet.observations[1] = packet.observations[0]!;
+    },
+  ];
+  for (const mutate of mutations) {
+    const changed = attempt();
+    mutate(changed.packet!);
+    assert.throws(() => assertCompilerOracle(root, changed.packet!, fixture.oracle));
+    assert.throws(() => bundle([attempt(), changed]));
+  }
+});
+
+void test("failed processes, stderr, foreign images and false runtime envelopes cannot emit receipts", () => {
+  const mutations: Array<(value: CompilerAttempt) => void> = [
+    (value) => {
+      value.status = 1;
+    },
+    (value) => {
+      value.signal = "SIGTERM";
+    },
+    (value) => {
+      value.processError = "spawn failure";
+    },
+    (value) => {
+      value.stderrBase64 = Buffer.from("unexpected stderr").toString("base64");
+    },
+    (value) => {
+      value.packet = null;
+    },
+    (value) => {
+      value.packet!.nativeIdentity.sha256 = "5".repeat(64);
+    },
+    (value) => {
+      value.packet!.nativeIdentity.token = "6".repeat(32);
+    },
+    (value) => {
+      value.packet!.environment.node = "v26.13.0";
+    },
+    (value) => {
+      value.packet!.environment.platform = "darwin";
+    },
+    (value) => {
+      value.packet!.environment.architecture = "arm64";
+    },
+    (value) => {
+      value.packet!.environment.glibc = null;
+    },
+  ];
+  for (const mutate of mutations) {
+    const changed = attempt();
+    mutate(changed);
+    assert.throws(() => bundle([attempt(), changed]));
+  }
+  const changed = attempt();
+  changed.stdoutBase64 = Buffer.from("different ordering").toString("base64");
+  assert.throws(() => bundle([attempt(), changed]), /independent process behavior/u);
+});
+
+void test("edited fixtures and oracle files fail their custody checks without touching originals", () => {
+  const temporary = mkdtempSync(path.join(os.tmpdir(), "vize-v1-fixture-custody-"));
+  try {
+    const destination = path.join(temporary, VDOM_FIXTURE);
+    cpSync(path.join(root, VDOM_FIXTURE), destination, {
+      recursive: true,
+      filter: (file) => path.basename(file) !== "node_modules",
+    });
+    const source = path.join(destination, "positive.vue.txt");
+    const original = readFileSync(source);
+    writeFileSync(source, Buffer.concat([original, Buffer.from("\n")]));
+    assert.throws(() => readCompilerOracle(temporary), /fixture custody/u);
+    writeFileSync(source, original);
+    const oracle = path.join(destination, "oracle.json");
+    writeFileSync(oracle, `${readFileSync(oracle, "utf8")}\n`);
+    assert.throws(() => readCompilerOracle(temporary), /closed whole-packet oracle/u);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+void test("the real source producer uploads bundles before same-run partial admission", () => {
+  const workflow = parse(
+    readAutomationPrograms(".github/workflows/v1-supported-matrix.yml", "utf8"),
+  );
+  const producer = workflow.jobs["compiler-vdom-five-case"];
+  assert.equal(producer.needs, "inventory-contract");
+  assert.equal(producer.env.SOURCE_SHA, "${{ github.event.pull_request.head.sha || github.sha }}");
+  const runs = producer.steps
+    .filter((step: { run?: string }) => step.run)
+    .map((step: { run: string }) => step.run);
+  assert.ok(runs.includes("vp run --filter './npm/native' build:ci"));
+  assert.ok(
+    runs.includes('GITHUB_SHA="$SOURCE_SHA" node npm/native/scripts/native-build-receipt.mjs'),
+  );
+  assert.ok(runs.includes("node tools/commands/release/v1-compiler-five-case.ts"));
+  assert.ok(
+    producer.steps.some(
+      (step: { with?: Record<string, string> }) => step.with?.["node-version"] === "24",
+    ),
+  );
+  const bundles = producer.steps.find(
+    (step: { name?: string }) => step.name === "Publish only verified five-case bundles",
+  );
+  assert.equal(
+    bundles.with.name,
+    "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}",
+  );
+  assert.equal(bundles.with.path, ".qualification/v1-compiler-five-case/bundles/*.json");
+  const raw = producer.steps.find(
+    (step: { name?: string }) =>
+      step.name === "Preserve both original process attempts and the actual source image",
+  );
+  assert.equal(raw.if, "${{ !cancelled() }}");
+  assert.match(raw.with.path, /npm\/native\/\*\.node/u);
+  assert.deepEqual(workflow.jobs.admission.needs, [
+    "inventory-contract",
+    "compiler-vdom-five-case",
+  ]);
+  assert.equal(
+    workflow.jobs.admission.if,
+    "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}",
+  );
+});

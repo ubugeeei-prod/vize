@@ -77,9 +77,82 @@ jobs {
     }
   }
 
+  `compiler-vdom-five-case` {
+    name = "Produce actual VDOM SFC-JS five-case receipts"
+    needs = "inventory-contract"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 45
+    env {
+      SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+      CARGO_INCREMENTAL = "0"
+    }
+    steps = new Listing {
+      ...ci.stageWorkflowScripts("v1-supported-matrix")
+      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
+      ci.workspaceVp()
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "24"; `package-manager-cache` = false }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "native-smoke-linux-x64-gnu"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      ci.use("./.github/actions/setup-rust-script")
+      ci.command("Require clean source inputs", "git diff --exit-code HEAD --")
+      ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
+      ci.command("Build the candidate's actual native image", "vp run --filter './npm/native' build:ci")
+      new Dynamic {
+        name = "Capture the actual source image authority"
+        shell = "bash"
+        run = ci.workflowScript("capture-compiler-source-image-authority.sh")
+      }
+      ci.command("Install the pinned independent runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-vdom-five-case/runtime")
+      ci.command("Observe both actual processes before five-case admission", "node tools/commands/release/v1-compiler-five-case.ts")
+      new Dynamic {
+        name = "Publish only verified five-case bundles"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/bundles/*.json"
+          `if-no-files-found` = "error"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+      new Dynamic {
+        name = "Preserve both original process attempts and the actual source image"
+        `if` = "${{ !cancelled() }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-compiler-vdom-sfc-js-${{ github.run_attempt }}"
+          path = """
+            .qualification/v1-compiler-five-case/raw
+            npm/native/*.node
+            npm/native/index.js
+            npm/native/index.d.ts
+            npm/native/.artifacts/native/build-token-receipt.json
+            """
+          archive = true
+          `include-hidden-files` = true
+          `if-no-files-found` = "warn"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+    }
+  }
+
   // Exact-candidate admission of the same source, from the receipts this run uploads.
   admission {
-    needs = "inventory-contract"
+    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case" }
+    `if` = "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}"
     uses = "./.github/workflows/02-v1-admission.yml"
     with {
       candidate_sha = "${{ github.event.pull_request.head.sha || github.sha }}"
