@@ -19,7 +19,7 @@ interface Context {
   engine: string;
   custody: { source: unknown; binary: { sha256: string }; calls: string };
   environment: NodeJS.ProcessEnv;
-  save(receipt: JsonRecord): void;
+  save: (receipt: JsonRecord) => void;
 }
 
 export function qualifyNonparticipatingOverrides(context: Context): void {
