@@ -53,7 +53,10 @@ function main(): void {
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
   assert.match(process.version, /^v24\./u);
-  const configuration = compilerFiveCaseConfiguration(process.env.COMPILER_SOURCE_KIND ?? "");
+  const configuration = compilerFiveCaseConfiguration(
+    process.env.COMPILER_SOURCE_KIND ?? "",
+    process.env.COMPILER_BACKEND ?? "vdom",
+  );
   assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
@@ -93,7 +96,7 @@ function main(): void {
   assert.ok(Object.hasOwn(receipt.sourceFiles, "npm/native/scripts/native-build-receipt.mjs"));
   for (const [file, sha] of Object.entries(receipt.sourceFiles))
     assert.equal(fileSha256(path.join(root, file)), sha, file);
-  const fixture = readCompilerOracle(root, configuration.sourceKind);
+  const fixture = readCompilerOracle(root, configuration.sourceKind, configuration.backend);
   const dependencyFiles = [
     "Cargo.lock",
     "pnpm-lock.yaml",
@@ -117,7 +120,14 @@ function main(): void {
   const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {
     const directory = path.join(raw, lane);
-    const argv = [worker, root, nativeDirectory, directory, configuration.sourceKind];
+    const argv = [
+      worker,
+      root,
+      nativeDirectory,
+      directory,
+      configuration.sourceKind,
+      configuration.backend,
+    ];
     const result = spawnSync(process.execPath, argv, {
       cwd: root,
       encoding: "buffer",
@@ -146,6 +156,7 @@ function main(): void {
   const context = {
     ...identity,
     sourceKind: configuration.sourceKind,
+    backend: configuration.backend,
     job: process.env.GITHUB_JOB ?? "",
     fixtureSha256: fixture.fixtureSha256,
     dependencySha256,
@@ -185,7 +196,7 @@ function main(): void {
       `${JSON.stringify(bundle, null, 2)}\n`,
     );
   console.log(
-    `Produced 5 actual VDOM/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
+    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
   );
 }
 

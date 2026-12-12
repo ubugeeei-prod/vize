@@ -1,0 +1,12 @@
+{
+  "name": "vize-v1-vapor-five-case-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@vue/compiler-sfc": "3.6.0-rc.19",
+    "@vue/compiler-vapor": "3.6.0-rc.19",
+    "happy-dom": "21.0.4",
+    "vue": "3.6.0-rc.19"
+  }
+}

@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import type { SfcCompileResultNapi } from "../../../../npm/native/index.js";
+import type { SfcCompileOptionsNapi, SfcCompileResultNapi } from "../../../../npm/native/index.js";
 import { isEntrypoint } from "../../command-runtime.ts";
 import type { V1Case } from "./support-matrix.ts";
 import {
@@ -23,6 +23,7 @@ import {
   VDOM_TOPOLOGIES,
   type InputEdit,
   type VdomSourceKind,
+  type CompilerBackend,
 } from "./compiler-five-case-plan.ts";
 import {
   compilerDiagnostic,
@@ -51,6 +52,7 @@ export interface CompilerObservation {
   nativeRuntime: RuntimePacket | null;
   referenceRuntime: RuntimePacket | null;
   jsx?: JsxConsumerPacket;
+  nativeOptions?: SfcCompileOptionsNapi;
 }
 
 export async function captureCompilerFiveCases(
@@ -58,8 +60,9 @@ export async function captureCompilerFiveCases(
   nativeDirectory: string,
   output: string,
   sourceKind: VdomSourceKind = "sfc-js",
+  backend: CompilerBackend = "vdom",
 ) {
-  const configuration = compilerFiveCaseConfiguration(sourceKind);
+  const configuration = compilerFiveCaseConfiguration(sourceKind, backend);
   mkdirSync(output, { recursive: true });
   const require = createRequire(path.join(nativeDirectory, "package.json"));
   const native = require("./index.js") as typeof import("../../../../npm/native/index.js");
@@ -84,6 +87,7 @@ export async function captureCompilerFiveCases(
   const runtime = await compilerRuntime(
     path.join(root, configuration.fixture, "runtime"),
     exceptionStacks,
+    backend,
   );
   const jsxConsumer = configuration.jsx
     ? await compilerJsxConsumer(
@@ -109,7 +113,7 @@ export async function captureCompilerFiveCases(
         writeFileSync(target, "");
         symlinkSync("../target/Probe.vue", input);
       }
-      const inputs = compilerFiveCaseInputs(root, topology, sourceKind);
+      const inputs = compilerFiveCaseInputs(root, topology, sourceKind, backend);
       const write = (source: string) => writeFileSync(input, source);
       const read = () => readFileSync(input, "utf8");
       async function observe(kind: V1Case, inputEdit: InputEdit | null = null) {
@@ -123,14 +127,17 @@ export async function captureCompilerFiveCases(
         for (const mode of VDOM_MODES) {
           let result: SfcCompileResultNapi | null = null;
           let nativeFailure: unknown = null;
+          const options: SfcCompileOptionsNapi = {
+            filename,
+            sourceMap: true,
+            templateSourceMap: true,
+            inlineTemplate: true,
+            isProd: mode === "production",
+            ...(configuration.vapor ? { vapor: true } : {}),
+          };
+          const nativeOptions = configuration.vapor ? structuredClone(options) : null;
           try {
-            result = native.compileSfc(source, {
-              filename,
-              sourceMap: true,
-              templateSourceMap: true,
-              inlineTemplate: true,
-              isProd: mode === "production",
-            });
+            result = native.compileSfc(source, options);
           } catch (error) {
             nativeFailure = compilerDiagnostic(error, exceptionStacks);
           }
@@ -196,6 +203,7 @@ export async function captureCompilerFiveCases(
             nativeRuntime,
             referenceRuntime,
             ...(jsx ? { jsx } : {}),
+            ...(nativeOptions ? { nativeOptions } : {}),
           });
         }
       }
@@ -216,8 +224,9 @@ export async function captureCompilerFiveCases(
     }
     assert.equal(observations.length, 30);
     return {
-      schema: "vize.v1-vdom-five-case-observations.v1",
+      schema: configuration.observationSchema,
       sourceKind,
+      ...(configuration.vapor ? { backend } : {}),
       versions: { ...runtime.versions, ...jsxConsumer?.versions },
       nativeIdentity,
       environment,
@@ -231,13 +240,15 @@ export async function captureCompilerFiveCases(
 }
 
 if (isEntrypoint(import.meta.url)) {
-  const [root, nativeDirectory, output, kind = "sfc-js"] = process.argv.slice(2);
+  const [root, nativeDirectory, output, kind = "sfc-js", target = "vdom"] = process.argv.slice(2);
   assert.ok(root && nativeDirectory && output);
+  const configuration = compilerFiveCaseConfiguration(kind, target);
   const packet = await captureCompilerFiveCases(
     root,
     nativeDirectory,
     output,
-    compilerFiveCaseConfiguration(kind).sourceKind,
+    configuration.sourceKind,
+    configuration.backend,
   );
   writeFileSync(path.join(output, "packet.json"), `${JSON.stringify(packet, null, 2)}\n`);
   console.log(`Captured ${packet.observations.length} actual compiler observations`);
