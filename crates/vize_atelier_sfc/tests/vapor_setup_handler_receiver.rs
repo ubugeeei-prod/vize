@@ -117,7 +117,7 @@ fn production_and_options_api_keep_the_context_receiver() {
 }
 
 #[test]
-fn handler_references_and_authored_callbacks_keep_the_existing_dispatch() {
+fn handler_references_and_authored_callbacks_use_raw_setup_dispatch() {
     let source = r#"<script setup vapor>
 const probe = (event) => event
 </script>
@@ -130,11 +130,11 @@ const probe = (event) => event
     assert_eq!(
         render_lines(&code),
         [
-            "function render(_ctx, $props, $emit, $attrs, $slots) {",
+            "function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {",
             "  const n0 = t0()",
             "  const n1 = t1()",
-            r#"  _on(n0, "click", e => _ctx.probe(e))"#,
-            r#"  _on(n1, "click", (e) => _ctx.probe(e))"#,
+            r#"  _on(n0, "click", e => $setup.probe(e))"#,
+            r#"  _on(n1, "click", (e) => $setup.probe(e))"#,
             "  return [n0, n1]",
             "}",
         ]

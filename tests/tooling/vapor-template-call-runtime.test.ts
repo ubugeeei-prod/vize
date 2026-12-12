@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
@@ -19,7 +19,7 @@ test(
     const receipts = [];
     for (const mode of ["development", "production"]) {
       const directory = `${output}.${mode}`;
-      const child = spawnSync(
+      const child: SpawnSyncReturns<string> = spawnSync(
         process.execPath,
         [
           fileURLToPath(new URL("./support/vapor-template-call-runtime.ts", import.meta.url)),

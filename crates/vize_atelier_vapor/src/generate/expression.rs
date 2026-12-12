@@ -50,7 +50,7 @@ pub(super) fn resolve_with_oxc(ctx: &GenerateContext<'_>, expr: &str) -> Option<
     let allocator = vize_atelier_core::expr_parse_probe::parse_arena();
     let source_type = SourceType::default()
         .with_module(true)
-        .with_typescript(true);
+        .with_typescript(ctx.is_ts);
 
     let mut wrapped = String::with_capacity(expr.len() + 3);
     wrapped.push('(');

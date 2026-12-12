@@ -1,12 +1,10 @@
 //! Retained-AST fast path for the vapor expression resolver (Davinci P1-7).
 //!
-//! The legacy resolver (`expression.rs`) parses `(expr)` with the TS module
-//! dialect into a throwaway arena. The retained parse (P1-5) is TS with the
-//! unambiguous module goal — the only dialect delta is the module goal, so
-//! the gate reuses `vize_atelier_core::retained::js_module_compatible`,
-//! which is deliberately over-conservative here (it also rejects TS-syntax
-//! expressions; those stay on the vapor fallback parse — recorded in
-//! `plan/phase-1.md` P1-7).
+//! The string resolver parses `(expr)` using the template's authored dialect.
+//! The retained parse (P1-5) uses TS with the unambiguous module goal, so
+//! `vize_atelier_core::retained::js_module_compatible` conservatively rejects
+//! dialect-sensitive expressions. Those use the string resolver instead;
+//! JavaScript comparisons must never acquire a generic call's receiver.
 //!
 //! Span note: the legacy wrapper shifts identifier spans by one, undone via
 //! `apply_rewrites(.., offset: 1)`; the retained AST is content-relative, so
@@ -177,7 +175,7 @@ fn assert_resolve_agrees(ctx: &GenerateContext<'_>, expr: &str, retained: &str, 
     let allocator = oxc_allocator::Allocator::default();
     let source_type = SourceType::default()
         .with_module(true)
-        .with_typescript(true);
+        .with_typescript(ctx.is_ts);
     let mut wrapped = String::with_capacity(expr.len() + 3);
     wrapped.push('(');
     wrapped.push_str(expr);

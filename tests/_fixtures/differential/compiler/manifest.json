@@ -8478,13 +8478,13 @@
         {
           "path": "crates/vize_atelier_vapor/src/generate/expression_retained.rs",
           "beforeSha256": "4924f7ea5119a0b986fb32864b47344cf9a227ba0a183540fff27bd66899bcdd",
-          "afterSha256": "fe24810883522ec336c85e3418d015615e2300fac5c1cf95c887d1463527f85d",
+          "afterSha256": "31d40e0b99d760881a18a80742f3b8b3d7440096f450f41d2d69d0fae04a324b",
           "beforeFixture": "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/expression_retained.rs.txt"
         },
         {
           "path": "crates/vize_atelier_vapor/src/generate/expression.rs",
           "beforeSha256": "47df059d36d8b72e7d23bfb29a0aedf6cf1bdb503c3420492c9a58dbb02f8eb0",
-          "afterSha256": "45ea6d64b64eddd1c2dedd7f269618b74a30d00c7bed8ff6df1f47d136cea3d9",
+          "afterSha256": "1813f0331186dc80479a7068ec02b09c6c35cc3f4f7eaf3ec12c353ef9ea05f9",
           "beforeFixture": "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/expression.rs.txt"
         },
         {
