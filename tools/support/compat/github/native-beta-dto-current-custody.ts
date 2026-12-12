@@ -124,12 +124,12 @@ export const postAckDependencies = [
   [
     "tests/tooling/support/native-beta-dto/historical-stdout-separator-root-warning.ts",
     "10cc470771455f125c9449a59fe3eb67a485686eddc475a1e8104bdd9dd42083",
-    "519019a1046f869389a79546023a697acaf0ec1ae1ebf588176767976339a791",
+    "4f7df9399df9f1165e5ba12f440cde4a588f13d818044b8af26d8cf5bcbfaf2e",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-pre-exit-bare-warning.ts",
     "acbdaec0d28c667a3773b3aa1d15c64eae27c13d604b858fb21bbdf5f1d1d28e",
-    "54bf21292c6ddfaf9c489d759f3b0659fec2d8bef31a9dffb92dd376c6508468",
+    "ca913cfc7f9c1431e42a322be3245a1c86e70c9cdb12dbceb4cfdccf16807b68",
   ],
   [
     "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.e5e0b350b4ee.ts",
@@ -159,7 +159,7 @@ export const postAckDependencies = [
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
     "3d6fcd519d4165a0a9fb757efd316d72a917a674bcb7ecd5f10b6987ace254e4",
-    "5c5a58bf0139f5c7db61ee36dba8e2b7e93b4ce8535fb6131ad16078a0746f7a",
+    "9a92760027d3ac3150fa5cf0cd9033ae4545cb824be732f35249bcfb8152624f",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",
