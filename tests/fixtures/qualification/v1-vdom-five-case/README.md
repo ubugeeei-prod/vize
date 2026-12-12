@@ -26,6 +26,11 @@ all product-facing diagnostic fields remain in the comparison. The receipt's
 runtime line is derived from the actual Node major; full patch and libc versions
 are sealed into the observed exit/environment packet.
 
+Source inputs must be clean before the build. Only its generated
+`npm/native/index.js` and `npm/native/index.d.ts` may differ afterward; their
+actual files, post-build hashes and complete source diff are retained. Any
+change to other tracked inputs rejects qualification.
+
 Five passed selectors do not qualify the other 435 selectors, any required host
 row, other source languages, Vapor or any other v1 blocker. Protocol unit tests
 use explicitly synthetic environment envelopes and never publish their bundles.

@@ -38,6 +38,12 @@ function positiveEnvironment(name: string): number {
   return number;
 }
 
+export function assertGeneratedNativeProducts(files: readonly string[]): void {
+  const generated = new Set(["npm/native/index.js", "npm/native/index.d.ts"]);
+  for (const file of files)
+    assert.ok(generated.has(file), `source input changed during native build: ${file}`);
+}
+
 function main(): void {
   assert.equal(
     process.env.GITHUB_ACTIONS,
@@ -51,7 +57,16 @@ function main(): void {
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.match(source, /^[0-9a-f]{40}$/u);
   assert.equal(source, process.env.SOURCE_SHA, "exact candidate checkout");
-  execFileSync("git", ["diff", "--exit-code", "HEAD", "--"], { cwd: root, stdio: "pipe" });
+  const changedProducts = execFileSync("git", ["diff", "--name-only", "-z", "HEAD", "--"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\0")
+    .filter(Boolean);
+  const productDiff = execFileSync("git", ["diff", "--binary", "HEAD", "--"], {
+    cwd: root,
+    encoding: "utf8",
+  });
   const identity = {
     candidate: source,
     run: positiveEnvironment("GITHUB_RUN_ID"),
@@ -90,6 +105,12 @@ function main(): void {
   const raw = path.join(output, "raw");
   mkdirSync(raw, { recursive: true });
   writeFileSync(path.join(raw, "source-build.json"), readFileSync(receiptFile));
+  writeFileSync(
+    path.join(raw, "source-build-products.json"),
+    `${JSON.stringify(changedProducts)}\n`,
+  );
+  writeFileSync(path.join(raw, "source-build-products.diff"), productDiff);
+  assertGeneratedNativeProducts(changedProducts);
   const attempts: CompilerAttempt[] = [];
   const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {

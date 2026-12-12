@@ -24,6 +24,7 @@ import { VDOM_FIXTURE } from "../../tools/support/compat/v1/compiler-five-case-p
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
+import { assertGeneratedNativeProducts } from "../../tools/commands/release/v1-compiler-five-case.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const fixture = readCompilerOracle(root);
@@ -61,6 +62,21 @@ function attempt(): CompilerAttempt {
 function bundle(attempts = [attempt(), attempt()]) {
   return compilerFiveCaseBundles(root, matrix, context, fixture.oracle, attempts);
 }
+
+void test("only the two actual native build products may differ from clean source inputs", () => {
+  assertGeneratedNativeProducts([]);
+  assertGeneratedNativeProducts(["npm/native/index.js", "npm/native/index.d.ts"]);
+  for (const file of [
+    "Cargo.lock",
+    "crates/vize_vitrine/src/napi.rs",
+    "npm/native/scripts/build-ci.mjs",
+    "npm/native/other.js",
+  ])
+    assert.throws(
+      () => assertGeneratedNativeProducts(["npm/native/index.d.ts", file]),
+      /source input changed/u,
+    );
+});
 
 void test("authored positions preserve zero-based UTF-16 columns and CRLF", () => {
   const source = "雪🌸a\r\nb";

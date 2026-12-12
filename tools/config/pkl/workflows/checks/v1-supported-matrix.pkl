@@ -136,6 +136,8 @@ jobs {
           path = """
             .qualification/v1-compiler-five-case/raw
             npm/native/*.node
+            npm/native/index.js
+            npm/native/index.d.ts
             npm/native/.artifacts/native/build-token-receipt.json
             """
           archive = true
