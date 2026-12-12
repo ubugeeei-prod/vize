@@ -6,6 +6,7 @@ pub(crate) fn snapshot(id: &str) -> &str {
         "c6-bare-static-then-dynamic-219f599" => "style-bare-before-binding-14742",
         "c6-bare-dynamic-then-static-219f599" => "style-binding-before-bare-14742",
         "c6-case-16-6208" => "vapor-factory-setup-call-receivers",
+        "c6-case-1-6217" => "vapor-history-setup-call-receivers",
         id => id,
     }
 }
@@ -23,7 +24,9 @@ pub(crate) fn require_outcomes(errors: serde_json::Value, failed_snapshots: &[vi
 
 #[test]
 fn setup_receiver_successors_preserve_every_unrelated_snapshot_byte() {
-    for (before, after, callee, count) in [
+    let old_signature = "function render(_ctx, $props, $emit, $attrs, $slots) {";
+    let new_signature = "function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {";
+    for (before, after, callee, count, signature_changes) in [
         (
             include_str!(
                 "../../src/compile/tests/snapshots/vize_atelier_sfc__compile__tests__vapor__script_setup_sfc_vapor_typed_inline_handler_is_the_handler.snap"
@@ -33,16 +36,29 @@ fn setup_receiver_successors_preserve_every_unrelated_snapshot_byte() {
             ),
             "emit",
             2,
+            true,
         ),
         (
             include_str!("../snapshots/compile_history__c6-case-16-6208.snap"),
             include_str!("../snapshots/compile_history__vapor-factory-setup-call-receivers.snap"),
             "makeHandler",
             1,
+            true,
+        ),
+        (
+            include_str!("../snapshots/compile_history__c6-case-1-6217.snap"),
+            include_str!("../snapshots/compile_history__vapor-history-setup-call-receivers.snap"),
+            "snapshot",
+            1,
+            false,
         ),
     ] {
-        let old_signature = "function render(_ctx, $props, $emit, $attrs, $slots) {";
-        let new_signature = "function render(_ctx, $props, $emit, $attrs, $slots, $setup = _ctx) {";
+        // A module whose handlers already admit `$setup` keeps its signature.
+        let (old_signature, new_signature) = if signature_changes {
+            (old_signature, new_signature)
+        } else {
+            (new_signature, new_signature)
+        };
         let old_call = format!("_ctx.{callee}(");
         let new_call = format!("$setup.{callee}(");
         assert_eq!(before.matches(old_signature).count(), 1);
