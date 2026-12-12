@@ -15,7 +15,7 @@ const sources = [
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const provenanceSource = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs";
 const admittedProvenanceSha256 = "dbd8a5a77d56d263de219be32431e24602d55672e8d9ef6905e38a89a5cedd28";
-const completedPeerSha256 = "d5a67c3503ad0d7641ed43f38883861a0ef3a04c72091fb1ab30db5efa9fda99";
+const completedPeerSha256 = "d15cc0a9badf6f84acb286a357fce4971b8079003320f17707408d9091bb07a7";
 const provenanceSelectors = new Set([
   "lsp_client::diagnostics::provenance::tests::warm_provenance_read_retains_phase_from_one_current_snapshot_and_exact_rpc_order",
   "lsp_client::diagnostics::provenance::tests::an_unsupported_kind_cannot_publish_a_partial_warm_result_or_reprobe_the_api",
