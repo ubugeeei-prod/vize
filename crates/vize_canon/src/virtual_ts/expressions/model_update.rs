@@ -77,7 +77,25 @@ pub(super) fn append_model_update_check(
     let statement_start = ts.len();
     append!(*ts, "{indent}void ((__vize_model_value: {payload}) => {{ ");
     let target_start = ts.len();
-    ts.push_str(target);
+    // The template variable carries the read type. Assign through the
+    // captured ref to preserve a computed setter with a wider input.
+    if template_binding_access
+        .setup_ref_captures
+        .iter()
+        .any(|name| name == target)
+        && !super::props_literal::binding_read::bound_in_template(
+            source_context.scopes,
+            template_binding_access.scope_id(),
+            target,
+        )
+    {
+        append!(
+            *ts,
+            "(undefined as unknown as (__R_{target} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{target} : {{ value: typeof {target} }})).value"
+        );
+    } else {
+        ts.push_str(target);
+    }
     let target_end = ts.len();
     ts.push_str(" = __vize_model_value; });\n");
     source_context.record_model_write_back(usage, prop, target_start..target_end);
