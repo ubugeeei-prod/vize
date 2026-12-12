@@ -22,7 +22,7 @@ use vize_croquis::{
 };
 use vize_l0::ts;
 
-mod binding_read;
+pub(super) mod binding_read;
 pub(crate) use binding_read::{flush as flush_binding_reads, reset as reset_binding_reads};
 mod dynamic_names;
 pub(crate) use dynamic_names::{append_camelized_key_alias, is_dynamic_name_binding};
