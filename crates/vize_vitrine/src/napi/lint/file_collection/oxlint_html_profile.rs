@@ -15,6 +15,7 @@ use vize_l0::{String, ToCompactString};
 
 mod envelope;
 mod git_metadata;
+mod override_scope;
 mod policy;
 #[cfg(test)]
 mod tests;
@@ -179,7 +180,7 @@ impl Refusal {
 
 /// One existing literal target and explicit regular JSON in cwd. The 1.78/1.86/1.96
 /// profiles require a regular Git marker; 1.81 also owns the no-VCS parent chain.
-/// No config discovery, inherited/override configs, symlinks, JJ/nested
+/// No config discovery, inherited or native-original override configs, symlinks, JJ/nested
 /// repositories, outside-cwd roots, non-POSIX/non-UTF8 paths, or wildcard targets.
 /// This returns HTML custody only; it does not produce any lint diagnostic packet.
 pub(crate) fn select(request: Request<'_>) -> Result<Selection, Refusal> {

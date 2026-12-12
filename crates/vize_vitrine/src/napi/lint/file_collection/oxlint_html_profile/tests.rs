@@ -14,6 +14,8 @@ use super::{HostProfile, Origin, Request, Selection, SourceRole, select};
 
 mod custody;
 mod git_metadata;
+#[cfg(unix)]
+mod nonparticipating_overrides;
 mod setup;
 #[cfg(unix)]
 mod tsrx;

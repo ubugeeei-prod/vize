@@ -19,6 +19,7 @@ import {
 import { presentationInputs } from "./cli/presentation-context.ts";
 import { mergeHtmlOutput, unavailableHtml } from "./cli/html-project-output.ts";
 import { targetFixtures, targetCounterLaw } from "./test-support/html-cli-targets.ts";
+import { qualifyNonparticipatingOverrides } from "./test-support/nonparticipating-overrides.ts";
 
 const packageDir = fileURLToPath(new URL("..", import.meta.url));
 const repository = path.resolve(packageDir, "../../..");
@@ -391,7 +392,11 @@ for (const fixture of [...fixtures, ...targetFixtures])
     }
   }
 capture.qualified.formats = ["default", "json", "unix", "stylish"];
-finishCapture(capture);
 assert.deepEqual(targetLedger.qualified, targetCounterLaw);
 capture.targets = targetLedger.qualified;
+qualifyNonparticipatingOverrides({
+  packageDir, repository, engine, custody, environment,
+  save(receipt) { capture.nonparticipatingOverrides = receipt; save(); },
+});
+finishCapture(capture);
 save();

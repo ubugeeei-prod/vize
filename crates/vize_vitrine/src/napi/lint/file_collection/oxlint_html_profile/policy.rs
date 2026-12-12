@@ -59,7 +59,7 @@ pub(super) fn root_config<T>(
     }
     if object
         .get("overrides")
-        .is_some_and(|value| value.as_array().is_none_or(|array| !array.is_empty()))
+        .is_some_and(|value| !super::override_scope::excludes_native_originals(value))
     {
         return Err(invalid(
             RefusalKind::ConfigOverrides,
