@@ -81,7 +81,8 @@ export function legacyProducts(paths: readonly string[]): Product[] {
       products.add("compiler");
       continue;
     }
-    if (!/^crates\/[^/]+\/src\//.test(path)) continue;
+    // Insta snapshots beside unit tests are test expectations, not product source.
+    if (!/^crates\/[^/]+\/src\//.test(path) || path.endsWith(".snap")) continue;
     if (path.startsWith("crates/vize_glyph/")) products.add("formatter");
     else if (path.startsWith("crates/vize_patina/")) products.add("linter");
     else if (path.startsWith("crates/vize_canon/")) products.add("typechecker");

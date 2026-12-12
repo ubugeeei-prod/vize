@@ -61,6 +61,10 @@ void test("known legacy product source paths are mapped without counting tests o
     ]),
     ["compiler", "formatter", "linter", "lsp", "typechecker"],
   );
+  assert.deepEqual(
+    legacyProducts(["crates/vize_atelier_sfc/src/compile/tests/snapshots/case.snap"]),
+    [],
+  );
 });
 
 void test("a fix without a new pinned input fails the requirement", () => {
