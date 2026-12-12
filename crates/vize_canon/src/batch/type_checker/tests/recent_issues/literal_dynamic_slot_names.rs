@@ -69,3 +69,33 @@ function takesHeader(value: { key: string }) {
         "literal template slot names should resolve typed payloads: {snapshot:#?}"
     );
 }
+
+#[test]
+fn named_slot_keeps_its_payload_beside_a_dynamic_outlet() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "named-slot-keeps-its-payload-beside-a-dynamic-outlet",
+        &[
+            (
+                "src/Toolbar.vue",
+                r##"<script setup lang="ts">
+defineProps<{name:string}>()
+</script>
+<template><slot name="search" :short="true" /><slot :name="name" :width="20" /></template>"##,
+            ),
+            (
+                "src/App.vue",
+                r##"<script setup lang="ts">
+import Toolbar from './Toolbar.vue'
+</script>
+<template><Toolbar name="extra"><template #search="{ short }">{{ short }}</template></Toolbar></template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+}

@@ -20,7 +20,9 @@ const INFERRED_SLOT_HELPERS: &str = r#"  type $InferredSlotKeys<U> = U extends a
   type $InferredSlotIntersection<U> = (U extends any ? (member: U) => void : never) extends (member: infer I) => void ? I : never;
   type $InferredSlotUnify<P> = $IsAny<P> extends true ? P : [P] extends [$InferredSlotIntersection<P>] ? P : $InferredSlotMerge<P>;
   type $InferredSlotPayload<S, K extends PropertyKey> = S extends any ? K extends keyof S ? NonNullable<S[K]> extends (props: infer P, ...args: any[]) => any ? P : never : never : never;
-  type $InferredSlots<S> = [$InferredSlotKeys<S>] extends [never] ? {} : $InferredSlotIntersection<{ [K in $InferredSlotKeys<S>]: { [N in K]?: (props: $InferredSlotUnify<$InferredSlotPayload<S, K>>) => any } }[$InferredSlotKeys<S>]>;
+  type $InferredSlotMap<S, K extends PropertyKey> = [K] extends [never] ? {} : $InferredSlotIntersection<{ [P in K]: { [N in P]?: (props: $InferredSlotUnify<$InferredSlotPayload<S, P>>) => any } }[K]>;
+  type $NamedSlotOutlets<S> = S extends any ? string extends keyof S ? never : S : never;
+  type $InferredSlots<S, Named = $NamedSlotOutlets<S>> = $InferredSlotMap<Named, $InferredSlotKeys<Named>> & (string extends $InferredSlotKeys<S> ? $InferredSlotMap<S, string> : {});
 "#;
 
 pub(super) fn emit_inferred_slot_helpers(ts: &mut crate::virtual_ts::TextBuf) {
