@@ -54,7 +54,7 @@ pub(super) fn append_component_slot_check_helpers(
     );
     push_lib_text(
         ts,
-        "  type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;\n",
+        "  type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : C extends (...args: any[]) => { __ctx?: { slots: infer __S } } ? unknown extends __S ? any : __S : any;\n",
     );
     // A generic component carries its slots only through the resolver its
     // parent calls with the use-site props. Read their names under both the
