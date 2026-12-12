@@ -7,7 +7,11 @@ import {
 } from "./historical-inflight-transcript.ts";
 import { historicalRootWarning } from "./historical-root-watch-warning.ts";
 import { stableWatchActor } from "./stable-watcher-boundary.ts";
-import { requireCompletedBefore, requireObservedEntryBefore } from "./native-io.ts";
+import {
+  requireCompletedBefore,
+  requireObservedEntryBefore,
+  type NativeTimedObservation,
+} from "./native-io.ts";
 import { micros } from "./stable-watcher-timing.ts";
 import { requireOriginalExplicitIoSpan } from "./native-completion-order.ts";
 
@@ -49,6 +53,17 @@ function terminalPoint<T extends { tid: number; at: string; line?: number }>(row
   assert.ok(typeof row.line === "number" && Number.isSafeInteger(row.line));
   return { ...row, line: row.line };
 }
+
+/** A packet part may order only with the completion parsed from its own merged entry. */
+const requireOwnCompletion = (row: NativeTimedObservation) => {
+  const entry = row.mergedEntry,
+    completion = row.completion?.merged;
+  assert.ok(entry && completion, "own merged completion required");
+  assert.equal(completion.captureSha256, entry.captureSha256);
+  assert.equal(completion.entryLine, entry.line, "completion must belong to its own entry");
+  assert.ok(entry.line <= completion.completionLine);
+  if (row.completion?.returnedBy?.basis === "explicit-resume") requireOriginalExplicitIoSpan(row);
+};
 
 /** A complete immutable-before observation, never native or lifecycle qualification. */
 export function observeCompletedStdoutSeparatorRootWarning(...args: Args) {
@@ -156,7 +171,10 @@ export function observeCompletedStdoutSeparatorRootWarning(...args: Args) {
   requireCompletedBefore(actor.eof, stderr[0]!);
   requireCompletedBefore(stderr[0]!, group);
   for (const packet of actor.output.slice(-3))
-    for (const part of packet.parts) requireCompletedBefore(part, stderr[0]!);
+    for (const part of packet.parts) {
+      requireOwnCompletion(part);
+      requireCompletedBefore(part, stderr[0]!);
+    }
 
   return {
     schema: "vize.nativeStableWatcher.completedStdoutSeparatorRootWarning.v1",

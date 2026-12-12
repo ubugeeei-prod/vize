@@ -153,7 +153,13 @@ void test("SDK cancellation refuses changed source, transcript, completion, orde
       args[1] = args[1].slice(0, -1);
     },
     (args) => {
+      const body = JSON.stringify(args[1].at(-2));
       args[1] = [...args[1].slice(0, -2), args[1].at(-1)];
+      const frame = Buffer.from(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
+      const blank = args[3]
+        .filter((row) => row.op === "write" && row.fd === 1 && Buffer.from(row.data).equals(frame))
+        .at(-1);
+      args[3] = args[3].filter((row) => row !== blank);
     },
     (args) => {
       args[6].precedingNonProtocolBytes = 0;

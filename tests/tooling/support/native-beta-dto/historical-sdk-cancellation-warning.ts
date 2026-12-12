@@ -7,7 +7,11 @@ import {
 } from "./historical-inflight-transcript.ts";
 import { verifyNativeRelations } from "./stable-watcher-boundary.ts";
 import { micros, timedPackets } from "./stable-watcher-timing.ts";
-import { requireCompletedBefore, requireObservedEntryBefore } from "./native-io.ts";
+import {
+  requireCompletedBefore,
+  requireObservedEntryBefore,
+  type NativeTimedObservation,
+} from "./native-io.ts";
 import { requireOriginalExplicitIoSpan } from "./native-completion-order.ts";
 import { requireExitTeardownUnfinished } from "./exit-teardown.ts";
 
@@ -22,6 +26,17 @@ const one = <T>(values: readonly T[]): T => {
 const terminalPoint = <T extends { line?: number }>(row: T) => {
   assert.ok(typeof row.line === "number" && Number.isSafeInteger(row.line));
   return { ...row, line: row.line };
+};
+
+/** A packet part may order only with the completion parsed from its own merged entry. */
+const requireOwnCompletion = (row: NativeTimedObservation) => {
+  const entry = row.mergedEntry,
+    completion = row.completion?.merged;
+  assert.ok(entry && completion, "own merged completion required");
+  assert.equal(completion.captureSha256, entry.captureSha256);
+  assert.equal(completion.entryLine, entry.line, "completion must belong to its own entry");
+  assert.ok(entry.line <= completion.completionLine);
+  if (row.completion?.returnedBy?.basis === "explicit-resume") requireOriginalExplicitIoSpan(row);
 };
 
 /** Dispatch only; the whole tuple and the distinct SDK refusal remain mandatory. */
@@ -139,8 +154,21 @@ export function observeSdkCancellationWarning(...args: Args) {
     requireCompletedBefore(row, terminalPoint(exits.get(row.tid)!));
   }
   assert.ok(members.has(attempt.tid));
+  // Every syscall owns a distinct merged line; a borrowed point collides with its actual owner.
+  const entry = attempt.mergedEntry;
+  assert.ok(entry);
+  for (const row of [...owner.exitGroups, ...owner.threadExits, ...io, ...eofReads]) {
+    assert.ok(row.mergedEntry);
+    assert.ok(
+      row.mergedEntry.captureSha256 !== entry.captureSha256 || row.mergedEntry.line !== entry.line,
+      "cancellation entry must belong to its own syscall",
+    );
+  }
   for (const part of [...rootAck.parts, ...shutdownAck.parts]) requireCompletedBefore(part, eof);
-  for (const part of sdkRequest.parts) requireCompletedBefore(part, stderr);
+  for (const part of sdkRequest.parts) {
+    requireOwnCompletion(part);
+    requireCompletedBefore(part, stderr);
+  }
   requireCompletedBefore(eof, stderr);
   requireCompletedBefore(stderr, group);
   requireObservedEntryBefore(group, attempt);

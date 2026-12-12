@@ -112,8 +112,8 @@ export const watcherSuccessor = {
 export const postAckDependencies = [
   [
     "tests/tooling/support/native-beta-dto/historical-sdk-cancellation-warning.ts",
-    "a8087c3ec98edd1fbc7fad0d3f9092ef6e90242973f2cebf740dc95ff1382820",
-    "804c5c5acd09ca47e32e49b12e040a3a82c69e2bcdedc675fde57540392f7278",
+    "05952ab8c39c646d0c90699b795e654763166d532ba039655632147a78eddcd0",
+    "5278fb607995862107640fc26637d9bb8cfe5dfe6ac317753d2569dc8565a20b",
   ],
   [
     "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/audit-wire.7f3bd02cd6ca.ts",
@@ -123,13 +123,13 @@ export const postAckDependencies = [
   // Explicit finite observations retain the exact previous dispatch and authority bytes.
   [
     "tests/tooling/support/native-beta-dto/historical-stdout-separator-root-warning.ts",
-    "10cc470771455f125c9449a59fe3eb67a485686eddc475a1e8104bdd9dd42083",
-    "4f7df9399df9f1165e5ba12f440cde4a588f13d818044b8af26d8cf5bcbfaf2e",
+    "c25dfa62e51ed24c591b37cce5f00c3e2ee090ab763cc0fd149d692eb7b94831",
+    "d3cb07ca1d52d55c41a982e2bde9c2ae66be9b0166e33477a0bb70d47a52a10a",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-pre-exit-bare-warning.ts",
-    "acbdaec0d28c667a3773b3aa1d15c64eae27c13d604b858fb21bbdf5f1d1d28e",
-    "ca913cfc7f9c1431e42a322be3245a1c86e70c9cdb12dbceb4cfdccf16807b68",
+    "2e2b122169f477f2a92e9fbcdce668b383bfdaad356f2a2a7e12f06f01f98d89",
+    "adf14e2405dbcf86ccb818e5c0dfa44d60ec2e766ec85cac66076948853afce4",
   ],
   [
     "tests/_fixtures/byte-custody/tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.e5e0b350b4ee.ts",
@@ -158,8 +158,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "3d6fcd519d4165a0a9fb757efd316d72a917a674bcb7ecd5f10b6987ace254e4",
-    "9a92760027d3ac3150fa5cf0cd9033ae4545cb824be732f35249bcfb8152624f",
+    "d29b37db00c3c3696e264661a5670e49caafaa8918e014b551d8109df9d079bf",
+    "e23e45e5055f5f943e03e9ef6d50b0a7c7af2d80a0eb2cd2b1fba0e9876c3af7",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",

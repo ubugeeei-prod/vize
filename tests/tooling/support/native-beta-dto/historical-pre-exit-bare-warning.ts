@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { stableWatchActor, micros } from "./stable-watcher-boundary.ts";
-import { requireCompletedBefore, requireObservedEntryBefore } from "./native-io.ts";
+import {
+  requireCompletedBefore,
+  requireObservedEntryBefore,
+  type NativeTimedObservation,
+} from "./native-io.ts";
 import { requireOriginalExplicitIoSpan } from "./native-completion-order.ts";
 import type { observeTerminalStableStderr } from "./terminal-stderr.ts";
 
@@ -18,6 +22,17 @@ const one = <T>(values: readonly T[]): T => {
 const terminalPoint = <T extends { line?: number }>(row: T) => {
   assert.ok(typeof row.line === "number" && Number.isSafeInteger(row.line));
   return { ...row, line: row.line };
+};
+
+/** A packet part may order only with the completion parsed from its own merged entry. */
+const requireOwnCompletion = (row: NativeTimedObservation) => {
+  const entry = row.mergedEntry,
+    completion = row.completion?.merged;
+  assert.ok(entry && completion, "own merged completion required");
+  assert.equal(completion.captureSha256, entry.captureSha256);
+  assert.equal(completion.entryLine, entry.line, "completion must belong to its own entry");
+  assert.ok(entry.line <= completion.completionLine);
+  if (row.completion?.returnedBy?.basis === "explicit-resume") requireOriginalExplicitIoSpan(row);
 };
 
 /** Dispatch only; the observer authenticates the complete immutable-before tuple. */
@@ -139,7 +154,10 @@ export function observePreExitBareWarning(...args: Args) {
   assert.ok(micros(eof.at) < micros(stderr.at) && micros(stderr.at) < micros(attempt.at));
   assert.ok(micros(attempt.at) < micros(group.at));
   for (const packet of actor.output.slice(-2))
-    for (const part of packet.parts) requireCompletedBefore(part, stderr);
+    for (const part of packet.parts) {
+      requireOwnCompletion(part);
+      requireCompletedBefore(part, stderr);
+    }
   assert.ok(
     isDeepStrictEqual(Buffer.concat(actor.stderr.map((row) => Buffer.from(row.data))), warning),
   );
