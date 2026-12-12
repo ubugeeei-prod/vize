@@ -56,7 +56,8 @@ jobs {
       ci.command("Reject a stale generated manifest", "node tools/commands/release/v1-support-matrix.ts --check")
       new Dynamic {
         name = "Verify closed support, boundary and identity inventories"
-        run = "node --test tests/tooling/v1-supported-matrix.test.ts tests/tooling/v1-exact-candidate.test.ts"
+        shell = "bash"
+        run = ci.workflowScript("verify-qualification-contracts.sh")
       }
       new Dynamic {
         name = "Retain the complete exact-head coverage plan"
