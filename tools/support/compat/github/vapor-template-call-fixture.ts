@@ -28,7 +28,7 @@ export const VAPOR_TEMPLATE_CALL_CASE = {
     {
       path: "crates/vize_atelier_vapor/src/generate/expression.rs",
       beforeSha256: "47df059d36d8b72e7d23bfb29a0aedf6cf1bdb503c3420492c9a58dbb02f8eb0",
-      afterSha256: "1813f0331186dc80479a7068ec02b09c6c35cc3f4f7eaf3ec12c353ef9ea05f9",
+      afterSha256: "e871759cd513f4531ad07ded47553f5489a5170c9b8dea3751b14ae11dac2766",
       beforeFixture:
         "tests/_fixtures/differential/compiler/vapor-template-calls-14745/source-before/expression.rs.txt",
     },
