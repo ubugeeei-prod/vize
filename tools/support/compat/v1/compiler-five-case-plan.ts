@@ -8,18 +8,40 @@ export const VDOM_COMBINATION = "compiler-vdom-vue3/sfc-js";
 export const VDOM_FIXTURE = "tests/fixtures/qualification/v1-vdom-five-case";
 export const VDOM_SOURCE_KINDS = ["sfc-js", "sfc-ts", "sfc-jsx", "sfc-tsx"] as const;
 export type VdomSourceKind = (typeof VDOM_SOURCE_KINDS)[number];
+export const COMPILER_BACKENDS = ["vdom", "vapor"] as const;
+export type CompilerBackend = (typeof COMPILER_BACKENDS)[number];
 
-export function compilerFiveCaseConfiguration(sourceKind: string = "sfc-js") {
+export function compilerFiveCaseConfiguration(
+  sourceKind: string = "sfc-js",
+  backend: string = "vdom",
+) {
   const kind = VDOM_SOURCE_KINDS.find((value) => value === sourceKind);
   assert.ok(kind, `unknown compiler source kind: ${sourceKind}`);
+  const target = COMPILER_BACKENDS.find((value) => value === backend);
+  assert.ok(target, `unknown compiler backend: ${backend}`);
+  const vapor = target === "vapor";
+  assert.ok(
+    !vapor || kind === "sfc-js" || kind === "sfc-ts",
+    "Vapor producer covers SFC JS/TS only",
+  );
+  const fixture = vapor ? "tests/fixtures/qualification/v1-vapor-five-case" : VDOM_FIXTURE;
   return {
     sourceKind: kind,
-    combination: `compiler-vdom-vue3/${kind}`,
-    fixture: kind === "sfc-js" ? VDOM_FIXTURE : `${VDOM_FIXTURE}-${kind.slice(4)}`,
-    receiptPrefix: `compiler-vdom-${kind}`,
+    backend: target,
+    vapor,
+    vue: vapor ? ("3.6+-vapor" as const) : ("3.x" as const),
+    combination: `${vapor ? "compiler-vapor-vue36" : "compiler-vdom-vue3"}/${kind}`,
+    fixture: kind === "sfc-js" ? fixture : `${fixture}-${kind.slice(4)}`,
+    fixtureSchema: `vize.v1-${target}-five-case-fixtures.v1`,
+    observationSchema: `vize.v1-${target}-five-case-observations.v1`,
+    receiptPrefix: `compiler-${target}-${kind}`,
     referenceExtension: kind === "sfc-ts" || kind === "sfc-tsx" ? "mts" : "mjs",
     jsx: kind === "sfc-jsx" || kind === "sfc-tsx",
-    baselineVersion: kind === "sfc-jsx" || kind === "sfc-tsx" ? "0.886.0" : "0.885.0",
+    baselineVersion: vapor
+      ? "0.887.0"
+      : kind === "sfc-jsx" || kind === "sfc-tsx"
+        ? "0.886.0"
+        : "0.885.0",
   };
 }
 export const VDOM_TOPOLOGIES = ["unicode-space", "crlf", "symlink"] as const;
@@ -53,8 +75,9 @@ export function compilerFiveCaseInputs(
   root: string,
   topology: VdomTopology,
   sourceKind: VdomSourceKind = "sfc-js",
+  backend: CompilerBackend = "vdom",
 ) {
-  const configuration = compilerFiveCaseConfiguration(sourceKind);
+  const configuration = compilerFiveCaseConfiguration(sourceKind, backend);
   const read = (name: string) => {
     const original = readFileSync(path.join(root, configuration.fixture, name), "utf8");
     assert.ok(!original.includes("\r"), "fixture sources use LF; CRLF is an explicit topology");

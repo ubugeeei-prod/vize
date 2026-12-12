@@ -1,0 +1,199 @@
+// Protocol tests only. Image/environment envelopes below are synthetic and
+// never uploaded as product qualification. The real source producer runs in Actions.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { CompilerPacket } from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
+import { compilerFiveCaseConfiguration } from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
+import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
+import {
+  attempt,
+  bundle,
+  configurations,
+  fixtures,
+  identity,
+  matrix,
+  vaporFixtures,
+} from "./support/v1-compiler-five-case.ts";
+
+void test("six renderer/language families join only thirty selectors without host or release credit", () => {
+  const bundles = configurations.flatMap(({ sourceKind, backend }) =>
+    bundle([attempt(sourceKind, backend), attempt(sourceKind, backend)], sourceKind, backend),
+  );
+  const result = admitV1Qualification(matrix, identity, bundles, []);
+  assert.equal(result.counts.admittedCaseSelectors, 30);
+  assert.equal(result.counts.missingCaseSelectors, 410);
+  assert.equal(result.counts.completeRequiredRows, 0);
+  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.releaseReady, false);
+  assert.deepEqual(
+    [
+      ...new Set(
+        result.caseSelectors
+          .filter((row) => row.qualification === "complete")
+          .map((row) => row.combinationId),
+      ),
+    ].toSorted(),
+    configurations.map((cfg) => cfg.combination).toSorted(),
+  );
+});
+
+void test("renderer labels cannot grant another backend credit or unsupported Vapor JSX credit", () => {
+  assert.throws(
+    () => compilerFiveCaseConfiguration("sfc-js", "other"),
+    /unknown compiler backend/u,
+  );
+  for (const kind of ["sfc-jsx", "sfc-tsx"])
+    assert.throws(() => compilerFiveCaseConfiguration(kind, "vapor"), /Vapor producer/u);
+  for (const kind of ["sfc-js", "sfc-ts"] as const) {
+    assert.throws(
+      () => bundle([attempt(kind), attempt(kind)], kind, "vapor"),
+      /actual observed renderer/u,
+    );
+    const relabeled = [attempt(kind), attempt(kind)];
+    for (const value of relabeled) value.packet!.backend = "vapor";
+    assert.throws(() => bundle(relabeled, kind, "vapor"));
+    assert.throws(() => bundle([attempt(kind, "vapor"), attempt(kind, "vapor")], kind));
+  }
+});
+
+void test("Vapor retains its complete compiler requests, aggregate authored diagnostics and independent lifecycle", () => {
+  for (const kind of ["sfc-js", "sfc-ts"] as const) {
+    const positive = vaporFixtures[kind].oracle.observations[0]!;
+    assert.match(positive.source, /<script setup vapor/u);
+    assert.equal(positive.nativeOptions!.vapor, true);
+    assert.match(positive.native!.code, /defineVaporComponent/u);
+    const negative = vaporFixtures[kind].oracle.observations[2]!;
+    assert.equal(negative.native!.errorDetails![0]!.code, "VAPOR_TEMPLATE_ERROR");
+    assert.equal(negative.native!.errorDetails![0]!.message, negative.native!.errors[0]);
+    if (kind === "sfc-ts") assert.match(positive.reference.code!, /ref<number>/u);
+    const mutations: Array<(packet: CompilerPacket) => void> = [
+      (packet) => {
+        packet.observations[0]!.nativeOptions!.vapor = false;
+      },
+      (packet) => {
+        delete packet.observations[0]!.nativeOptions;
+      },
+      (packet) => {
+        packet.observations[0]!.native!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.native!.map += " ";
+      },
+      (packet) => {
+        packet.observations[2]!.native!.errors[0] += " ";
+      },
+      (packet) => {
+        packet.observations[2]!.native!.errorDetails![0]!.code = "X_V_ELSE_NO_ADJACENT_IF";
+      },
+      (packet) => {
+        packet.observations[2]!.native!.errorDetails![0]!.column! += 1;
+      },
+      (packet) => {
+        packet.observations[0]!.authoredProbe = { error: "missing map" };
+      },
+      (packet) => {
+        packet.observations[0]!.reference.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.nativeRuntime!.clicked = "<button>1</button>";
+      },
+      (packet) => {
+        packet.observations[0]!.referenceRuntime!.warnings.push(["unexpected"]);
+      },
+      (packet) => {
+        packet.observations[8]!.inputEdit!.after += " ";
+      },
+    ];
+    for (const mutate of mutations) {
+      const changed = attempt(kind, "vapor");
+      mutate(changed.packet!);
+      assert.throws(() => bundle([attempt(kind, "vapor"), changed], kind, "vapor"));
+    }
+  }
+});
+
+void test("JSX and TSX keep raw SFC, native JSX and independent consumer modules closed", () => {
+  for (const kind of ["sfc-jsx", "sfc-tsx"] as const) {
+    const row = fixtures[kind].oracle.observations[0]!;
+    assert.match(row.native!.code, /<span>\{count.value\}<\/span>/u);
+    assert.match(row.reference.code!, /<span>\{count.value\}<\/span>/u);
+    assert.doesNotMatch(row.jsx!.nativeModule!.code, /<span>/u);
+    assert.match(row.jsx!.assembledModule!.code, /const _sfc_main =/u);
+    assert.match(row.jsx!.assembledModule!.code, /export default _sfc_main;/u);
+    assert.match(row.jsx!.nativeCalls[0]!.source, /const _sfc_main =/u);
+    assert.match(row.jsx!.nativeModule!.code, /export default _sfc_main;/u);
+    assert.doesNotMatch(row.jsx!.referenceModule!.code, /<span>/u);
+    if (kind === "sfc-tsx") {
+      assert.match(row.jsx!.referenceModule!.code, /ref<number>/u);
+      assert.doesNotMatch(row.jsx!.nativeModule!.code, /ref<number>/u);
+    }
+    const mutations: Array<(packet: CompilerPacket) => void> = [
+      (packet) => {
+        delete packet.observations[0]!.jsx;
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeSfcCalls = [];
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeSfcCalls[0]!.result!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.compiledModule!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.assembledModule!.code = row.native!.code;
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.assembledModule!.map = null;
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeCalls = [];
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeCalls[0]!.source += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeCalls[0]!.options!.lang = "js";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeCalls[0]!.result!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeCalls[0]!.result!.map += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeCalls[0]!.result!.errors.push("unexpected");
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeModule!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeModule!.map!.mappings += ";";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeProbe = { error: "map failure" };
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.referenceModule!.code += " ";
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.referenceModule!.map = null;
+      },
+      (packet) => {
+        packet.observations[0]!.jsx!.nativeMessages.push({ level: "warn", args: ["unexpected"] });
+      },
+      (packet) => {
+        packet.observations[2]!.jsx!.nativeCalls.push(structuredClone(row.jsx!.nativeCalls[0]!));
+      },
+      (packet) => {
+        packet.observations[0]!.nativeRuntime!.clicked = "<button><span>1</span>2</button>";
+      },
+    ];
+    for (const mutate of mutations) {
+      const changed = attempt(kind);
+      mutate(changed.packet!);
+      assert.throws(() => bundle([attempt(kind), changed], kind));
+    }
+  }
+});

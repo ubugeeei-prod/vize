@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 
 import type { SfcCompileResultNapi } from "../../../../npm/native/index.js";
 import type { V1Case } from "./support-matrix.ts";
+import type { CompilerBackend } from "./compiler-five-case-plan.ts";
 
 interface Element {
   innerHTML: string;
@@ -19,7 +20,8 @@ interface FixtureWindow extends Record<string, unknown> {
   };
 }
 interface VueRuntime {
-  createApp(component: unknown): { mount(element: Element): void; unmount(): void };
+  createApp: (component: unknown) => { mount(element: Element): void; unmount(): void };
+  createVaporApp?: (component: unknown) => { mount(element: Element): void; unmount(): void };
   nextTick(): Promise<void>;
 }
 interface ReferenceCompiler {
@@ -75,12 +77,18 @@ export function compilerDiagnostic(error: unknown, stacks?: string[]): unknown {
   ]);
 }
 
-export async function compilerRuntime(directory: string, stacks: string[] = []) {
+export async function compilerRuntime(
+  directory: string,
+  stacks: string[] = [],
+  backend: CompilerBackend = "vdom",
+) {
   const require = createRequire(path.join(directory, "package.json"));
   const version = (name: string) =>
     JSON.parse(readFileSync(require.resolve(`${name}/package.json`), "utf8")).version as string;
-  assert.equal(version("vue"), "3.5.42");
-  assert.equal(version("@vue/compiler-sfc"), "3.5.35");
+  const vapor = backend === "vapor";
+  assert.equal(version("vue"), vapor ? "3.6.0-rc.19" : "3.5.42");
+  assert.equal(version("@vue/compiler-sfc"), vapor ? "3.6.0-rc.19" : "3.5.35");
+  if (vapor) assert.equal(version("@vue/compiler-vapor"), "3.6.0-rc.19");
   assert.equal(version("happy-dom"), "21.0.4");
   const compiler = require("@vue/compiler-sfc") as ReferenceCompiler;
   const trace = require("@jridgewell/trace-mapping") as TraceApi;
@@ -116,7 +124,7 @@ export async function compilerRuntime(directory: string, stacks: string[] = []) 
   });
   const runtimeFile = path.join(
     path.dirname(require.resolve("vue/package.json")),
-    "dist/vue.runtime.esm-browser.js",
+    vapor ? "dist/vue.runtime-with-vapor.esm-browser.js" : "dist/vue.runtime.esm-browser.js",
   );
   const hook = registerHooks({
     resolve(specifier, context, next) {
@@ -126,6 +134,8 @@ export async function compilerRuntime(directory: string, stacks: string[] = []) 
     },
   });
   const vue = (await import(pathToFileURL(runtimeFile).href)) as VueRuntime;
+  const createApp = vapor ? vue.createVaporApp : vue.createApp;
+  assert.equal(typeof createApp, "function", "the actual requested renderer must be exported");
 
   async function mount(code: string, output: string): Promise<RuntimePacket> {
     writeFileSync(output, code);
@@ -146,7 +156,7 @@ export async function compilerRuntime(directory: string, stacks: string[] = []) 
     let app: ReturnType<VueRuntime["createApp"]> | undefined;
     try {
       const component = (await import(pathToFileURL(output).href)) as { default: unknown };
-      app = vue.createApp(component.default);
+      app = createApp!(component.default);
       app.mount(container);
       await vue.nextTick();
       packet.mounted = container.innerHTML;
@@ -228,12 +238,18 @@ export async function compilerRuntime(directory: string, stacks: string[] = []) 
       compiler: version("@vue/compiler-sfc"),
       vue: version("vue"),
       happyDom: version("happy-dom"),
+      ...(vapor ? { compilerVapor: version("@vue/compiler-vapor") } : {}),
     },
     close: () => hook.deregister(),
   };
 }
 
-export function assertCompilerErrors(source: string, kind: V1Case, result: SfcCompileResultNapi) {
+export function assertCompilerErrors(
+  source: string,
+  kind: V1Case,
+  result: SfcCompileResultNapi,
+  backend: CompilerBackend = "vdom",
+) {
   assert.deepEqual(result.warnings, []);
   if (kind !== "negative" && kind !== "malformed-edit") {
     assert.deepEqual(result.errors, []);
@@ -243,6 +259,25 @@ export function assertCompilerErrors(source: string, kind: V1Case, result: SfcCo
   assert.equal(result.errors.length, 1);
   assert.equal(result.errorDetails?.length, 1);
   const detail = result.errorDetails![0]!;
+  if (backend === "vapor") {
+    // Vapor's existing public SFC contract is an aggregate error covering the
+    // authored template content. Preserve its message/code/range verbatim.
+    const reason =
+      kind === "negative"
+        ? "v-else/v-else-if has no adjacent v-if."
+        : "Error parsing JavaScript expression: invalid expression";
+    const message = `Vapor template compilation errors: ${JSON.stringify([reason])}`;
+    assert.equal(detail.code, "VAPOR_TEMPLATE_ERROR");
+    assert.equal(detail.message, message);
+    assert.deepEqual(result.errors, [message]);
+    const start = authoredOffset(source, detail.line!, detail.column!);
+    const end = authoredOffset(source, detail.endLine!, detail.endColumn!);
+    const template = source.indexOf("<template>") + "<template>".length;
+    assert.ok(template >= "<template>".length);
+    assert.equal(start, template);
+    assert.equal(end, source.indexOf("</template>"));
+    return;
+  }
   assert.equal(detail.code, kind === "negative" ? "VElseNoAdjacentIf" : "InvalidExpression");
   const start = authoredOffset(source, detail.line!, detail.column!);
   const end = authoredOffset(source, detail.endLine!, detail.endColumn!);

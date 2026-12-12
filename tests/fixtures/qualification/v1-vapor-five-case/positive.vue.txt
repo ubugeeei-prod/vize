@@ -1,0 +1,6 @@
+<script setup vapor>
+import { ref } from "vue";
+const count = ref(1);
+const bump = () => count.value++;
+</script>
+<template><button @click="bump">{{ count }}</button></template>

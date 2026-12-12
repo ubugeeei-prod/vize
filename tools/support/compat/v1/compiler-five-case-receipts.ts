@@ -11,7 +11,11 @@ import {
   validateV1FiveCaseReceiptBundles,
   type V1FiveCaseRuntimeIdentity,
 } from "./five-case-receipts.ts";
-import { compilerFiveCaseConfiguration, type VdomSourceKind } from "./compiler-five-case-plan.ts";
+import {
+  compilerFiveCaseConfiguration,
+  type VdomSourceKind,
+  type CompilerBackend,
+} from "./compiler-five-case-plan.ts";
 import {
   assertCompilerOracle,
   type CompilerOracle,
@@ -30,6 +34,7 @@ export interface CompilerAttempt {
 
 export interface CompilerReceiptContext extends V1QualificationIdentity {
   sourceKind: VdomSourceKind;
+  backend?: CompilerBackend;
   job: string;
   fixtureSha256: string;
   dependencySha256: string;
@@ -102,6 +107,7 @@ function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
         referenceCode: row.reference.code,
         nativeRuntime: row.nativeRuntime,
         referenceRuntime: row.referenceRuntime,
+        ...(row.nativeOptions ? { nativeOptions: row.nativeOptions } : {}),
         ...(row.jsx ? { jsx: row.jsx } : {}),
       })),
     ),
@@ -124,7 +130,7 @@ export function compilerFiveCaseBundles(
   oracle: CompilerOracle,
   attempts: readonly CompilerAttempt[],
 ) {
-  const configuration = compilerFiveCaseConfiguration(context.sourceKind);
+  const configuration = compilerFiveCaseConfiguration(context.sourceKind, context.backend);
   assert.equal(attempts.length, 2, "two independent actual processes");
   for (const attempt of attempts) {
     assert.equal(attempt.status, 0, "capture process status");
@@ -132,7 +138,7 @@ export function compilerFiveCaseBundles(
     assert.equal(attempt.processError, null);
     assert.equal(attempt.stderrBase64, "", "capture stderr must stay visible and empty");
     assert.ok(attempt.packet, "complete actual capture packet");
-    assertCompilerOracle(root, attempt.packet, oracle, context.sourceKind);
+    assertCompilerOracle(root, attempt.packet, oracle, context.sourceKind, configuration.backend);
     assert.equal(attempt.packet.nativeIdentity.sha256, context.binarySha256, "actual loaded image");
     assert.equal(
       attempt.packet.nativeIdentity.token,
@@ -151,7 +157,7 @@ export function compilerFiveCaseBundles(
     os: "linux",
     architecture: "x64",
     libc: "glibc",
-    vue: "3.x",
+    vue: configuration.vue,
   };
   const plan = buildV1FiveCaseShardPlan(matrix, "release", 8);
   const receipts = V1_CASES.map((kind) => {

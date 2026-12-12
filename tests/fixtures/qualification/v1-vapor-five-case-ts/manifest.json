@@ -1,0 +1,25 @@
+{
+  "schema": "vize.v1-vapor-five-case-fixtures.v1",
+  "backend": "vapor",
+  "sourceKind": "sfc-ts",
+  "files": {
+    "boundary.vue.txt": "27c3a93a882245651afd101cf7e6a4cff9bc18bc19c7116988099aba2dd2a8f0",
+    "positive.vue.txt": "5a1b99bc2fcc10d37478fba48d860d7776738f60f41c39abd8d05cc355f05bb5",
+    "runtime/package-lock.json": "446b64dcf5a29cbbd48c5d0e64ab59144064c27efc051ae90d228af382dc8b10",
+    "runtime/package.json": "b2a1a083e3e7d428cdc82734c2b76495e4821dab1ab140b323ca26a12e2b362f"
+  },
+  "oracle": {
+    "path": "oracle.json",
+    "sha256": "968be3744c0648c7fbb0f97a8abefcfc238bdb97beea2d7d8dd4ccce1f3ae784"
+  },
+  "baseline": {
+    "version": "0.887.0",
+    "source": "cf2afd99d1d8a1b4727c61908ed87e54be63e0fa",
+    "tag": "717195477750ebeeaee9845a0a3422d99c0902e4",
+    "nativeSha256": "164b0644cdc758f0e8a78e6fe8fd3f7486cfed3390c4e875c0ee9a5296ce312b",
+    "platform": "aarch64-apple-darwin",
+    "node": "26.13.0",
+    "independentObservations": 2
+  },
+  "scope": "Closed whole native Vapor/sfc-ts packets and independent Vue/compiler-vapor 3.6.0-rc.19 lifecycle, raw aggregate diagnostics and bidirectional declaration-map laws. RC-only experimental coverage, not a canonical baseline, host receipt, maturity promotion or v1 readiness. No CI update mode."
+}
