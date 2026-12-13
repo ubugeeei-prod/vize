@@ -56,11 +56,16 @@ pub struct TailwindNoRestrictedClasses {
     invalid: Vec<String>,
 }
 
+/// Only an explicitly configured policy registers a module callback.
+pub(super) struct ConfiguredRestrictedClasses {
+    rule: TailwindNoRestrictedClasses,
+}
+
 impl TailwindNoRestrictedClasses {
     pub(super) fn configured(
         callees: Option<Vec<String>>,
         options: &TailwindRestrictedClassesOptions,
-    ) -> Self {
+    ) -> ConfiguredRestrictedClasses {
         let mut rule = Self {
             callees: Callees::new(callees),
             ..Self::default()
@@ -80,7 +85,7 @@ impl TailwindNoRestrictedClasses {
                 },
             }
         }
-        rule
+        ConfiguredRestrictedClasses { rule }
     }
 
     fn message(&self, class: &str) -> Option<String> {
@@ -160,16 +165,33 @@ impl Rule for TailwindNoRestrictedClasses {
     fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
         Some(self)
     }
-    fn as_module_script_rule(&self, source: &str) -> Option<&dyn crate::rules::script::ScriptRule> {
-        (!self.invalid.is_empty() || (!self.restrictions.is_empty() && source.contains('(')))
-            .then_some(self)
-    }
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
         self.check(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
     }
 }
 
-impl crate::rules::script::ScriptRule for TailwindNoRestrictedClasses {
+impl Rule for ConfiguredRestrictedClasses {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+    fn template_hooks(&self) -> RuleHooks {
+        RuleHooks::TEMPLATE
+    }
+    fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
+        Some(&self.rule)
+    }
+    fn as_module_script_rule(&self, source: &str) -> Option<&dyn crate::rules::script::ScriptRule> {
+        (!self.rule.invalid.is_empty()
+            || (!self.rule.restrictions.is_empty() && source.contains('(')))
+        .then_some(self)
+    }
+    fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
+        self.rule
+            .check(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
+    }
+}
+
+impl crate::rules::script::ScriptRule for ConfiguredRestrictedClasses {
     fn meta(&self) -> &'static crate::rules::script::ScriptRuleMeta {
         static SCRIPT_META: crate::rules::script::ScriptRuleMeta =
             crate::rules::script::ScriptRuleMeta {
@@ -192,14 +214,14 @@ impl crate::rules::script::ScriptRule for TailwindNoRestrictedClasses {
         context: crate::rules::script::ModuleScriptContext<'_>,
         result: &mut crate::rules::script::ScriptLintResult,
     ) {
-        let lists = class_lists::collect_program(source, program, &self.callees);
+        let lists = class_lists::collect_program(source, program, &self.rule.callees);
         let allocator = vize_l0::Allocator::default();
         let mut ctx = LintContext::new(&allocator, source, context.filename);
         ctx.current_rule = META.name;
         ctx.set_help_level(context.help_level);
         // The owning module applies directives and accounts for their use once.
         ctx.set_no_inline_config(true);
-        self.check_lists(&mut ctx, &lists);
+        self.rule.check_lists(&mut ctx, &lists);
         for mut diagnostic in ctx.diagnostics {
             diagnostic.start += offset as u32;
             diagnostic.end += offset as u32;
