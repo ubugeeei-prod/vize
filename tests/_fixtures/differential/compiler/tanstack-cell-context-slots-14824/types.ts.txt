@@ -1,0 +1,6 @@
+import type { CellContext } from '@tanstack/table-core'
+export type Slots<T> = {
+  empty?: () => any
+} & {
+  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any
+}

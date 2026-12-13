@@ -74414,6 +74414,60 @@
       }
     },
     {
+      "id": "typechecker/regression/tanstack-cell-context-slots-14824",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tanstack-cell-context-slots-14824/App.vue.txt",
+          "sha256": "1d2f8664490530ec7d722b505c770966f50c1a801a08b6d3f66c9b47feb39043",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "tanstack-cell-context-slots-14824/List.vue.txt",
+          "sha256": "cf4764914eae5be40fec10d5f8b66e222b129d942be8f132527843c4632afe6d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "tanstack-cell-context-slots-14824/types.ts.txt",
+          "sha256": "ae4316214c58910d6a5c82d354699ed0e4d44fb7e73ee5e56487f028b3942655",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "tanstack-cell-context-slots-14824/tsconfig.json.txt",
+          "sha256": "50e9d04a29c489a81b37541341e7e592a2ee86c311d630151aa1192f527d5499",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "tanstack-cell-context-slots-14824/tsconfig.mapper.json.txt",
+          "sha256": "52a9e0211c42690de2bc0d3ba4e767c8f820aee4b94703bd0a792b1878b48e79",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "tanstack-cell-context-slots-14824/cases.json",
+          "sha256": "e5bbc4284e6331ffe623472122fecd3324a811b0a44b97e81c9e575434804b40",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::tanstack_cell_context_slots_14824::tanstack_cell_context_slots_keep_typed_payloads_and_real_errors; twelve cases / 24 actual mapper and CLI packets. Exact table-core 8.21.3; independently pinned primary negatives and existing conservative computed/union guards. No native or v1 qualification credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/template-binding-navigation-followup",
       "state": "active",
       "targets": [
