@@ -68,6 +68,16 @@ fn generic_child_slot_props_are_inferred_inside_a_generic_parent() {
     );
 }
 
+macro_rules! closed_slots {
+    ($path:literal) => {
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/typechecker/closed-generic-slots-14770/",
+            $path
+        ))
+    };
+}
+
 #[test]
 fn computed_table_cell_names_keep_the_generic_row() {
     if resolve_test_tsgo_binary().is_none() {
@@ -141,6 +151,101 @@ fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
             "7:66:error Property 'missing' does not exist on type 'string'.".into(),
         )]
     );
+}
+
+#[test]
+fn closed_generic_slot_map_preserves_both_reported_payloads() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770",
+        &[
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", closed_slots!("Generic.vue.txt")),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(result, Some(Vec::new()));
+}
+
+#[test]
+fn closed_generic_slot_map_rejects_a_missing_member_of_the_inferred_row() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let parent = closed_slots!("Generic.vue.txt").replace("row.name", "row.missing");
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770-typed-negative",
+        &[
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", parent.as_str()),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(
+        result.expect("native diagnostics"),
+        vec![(
+            "src/Generic.vue".into(),
+            Some(2339),
+            "9:37:error Property 'missing' does not exist on type 'T'.".into(),
+        )]
+    );
+}
+
+#[test]
+fn closed_generic_slot_map_accepts_the_matching_authored_payload_annotation() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let parent = closed_slots!("Generic.vue.txt").replace("{row}", "{row}: {row:T}");
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770-annotated",
+        &[
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", parent.as_str()),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(result, Some(Vec::new()));
+}
+
+#[test]
+fn method_slots_keep_their_bivariant_annotation_contract() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770-method-variance",
+        &[
+            (
+                "src/Grid.vue",
+                r#"<script setup lang="ts" generic="T extends object">
+defineProps<{ items: T[] }>()
+defineSlots<{ default(p: { row: T }): unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }>()
+</script>
+<template><div/></template>"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts" generic="T extends object">
+import Grid from './Grid.vue'
+defineProps<{ items: T[] }>()
+const slotName = 'default' as const
+</script>
+<template><Grid :items="items"><template #[slotName]="{ row }: { row: T & { extra: string } }">{{ row.extra }}</template></Grid></template>"#,
+            ),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(result, Some(Vec::new()));
 }
 
 #[test]

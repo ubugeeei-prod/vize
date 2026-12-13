@@ -1,0 +1,31 @@
+{
+  "schema": "vize.keyedSlotResolverSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+  "before": {
+    "bytes": 20360,
+    "sha256": "ca3c5e1870cbdeb6bb1e3b0703284960e718b7391d57c15845daf26ef0388352"
+  },
+  "after": {
+    "bytes": 20441,
+    "sha256": "5553c2a8b7d84b2808fcdfde7ff54b2fdb813e8e5b1af3e1850f3711c2a66533"
+  },
+  "hunks": [
+    {
+      "before": "mod generic;\nmod named;\nuse generic::{generic_check_props_param, slot_resolver_field};\npub(super) use named::DefaultExport;\n\n",
+      "after": "mod generic;\nmod named;\nuse generic::{generic_check_props_param, slot_resolvers};\npub(super) use named::DefaultExport;\n\n"
+    },
+    {
+      "before": "#[expect(clippy::too_many_arguments, reason = \"independent emitter inputs\")]\npub(super) fn emit_default_export_declaration(\n    ts: &mut crate::virtual_ts::TextBuf,\n    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n",
+      "after": "#[expect(clippy::too_many_arguments, reason = \"independent emitter inputs\")]\npub(super) fn emit_default_export_declaration(\n    (ts, summary): (&mut crate::virtual_ts::TextBuf, &Croquis),\n    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n"
+    },
+    {
+      "before": "        };\n        let emit_props_separator = if emit_resolvers.is_empty() { \"\" } else { \" \" };\n        let slot_resolver =\n            slot_resolver_field(generic_decl, generic_names, slots_is_generic, props_type);\n        let ref_resolver = ref_resolver_type\n            .map(|resolver| vize_carton::cstr!(\"__vizeResolveRef?: {resolver}; \"))\n",
+      "after": "        };\n        let emit_props_separator = if emit_resolvers.is_empty() { \"\" } else { \" \" };\n        let slot_resolver = slot_resolvers(\n            summary,\n            generic_decl,\n            generic_names,\n            slots_is_generic,\n            props_type,\n        );\n        let ref_resolver = ref_resolver_type\n            .map(|resolver| vize_carton::cstr!(\"__vizeResolveRef?: {resolver}; \"))\n"
+    }
+  ]
+}

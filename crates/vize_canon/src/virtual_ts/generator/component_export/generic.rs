@@ -1,6 +1,25 @@
 use crate::virtual_ts::generated_names as names;
 use vize_carton::{String, append, cstr};
 
+pub(super) fn slot_resolvers(
+    summary: &vize_croquis::Croquis,
+    declaration: &str,
+    names: &str,
+    generic: bool,
+    props: &str,
+) -> String {
+    let mut fields = slot_resolver_field(declaration, names, generic, props);
+    if generic {
+        fields.push_str(&keyed_slot_resolver_field(
+            summary,
+            declaration,
+            names,
+            props,
+        ));
+    }
+    fields
+}
+
 /// The child-side slot resolver a parent's `v-slot` scope calls to instantiate
 /// this component's generic parameters from the authored props (#4147).
 ///
@@ -38,6 +57,54 @@ pub(super) fn slot_resolver_field(
     cstr!(
         "__vizeResolveSlots?: <{resolver_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {slots}<{generic_names}>; readonly __vizeOpenSlots?: {slots}<{open_arguments}>; "
     )
+}
+
+/// A value-level name selection retains the correlation that indexing an
+/// intersection of generic mapped callbacks can erase. Expand only complete,
+/// disjoint authored contracts; every other component keeps the existing map.
+fn keyed_slot_resolver_field(
+    summary: &vize_croquis::Croquis,
+    generic_decl: &str,
+    generic_names: &str,
+    props_type: &str,
+) -> String {
+    let Some(expression) = summary
+        .macros
+        .define_slots()
+        .and_then(|call| call.type_args.as_deref())
+    else {
+        return String::default();
+    };
+    let expression = expression
+        .strip_prefix('<')
+        .and_then(|s| s.strip_suffix('>'))
+        .unwrap_or(expression);
+    let Some(world) = summary.types.resolved_world() else {
+        return String::default();
+    };
+    let resolved = world.resolve_slot_signatures(expression, generic_decl);
+    if !resolved.complete || !resolved.has_pattern_keys {
+        return String::default();
+    }
+    let (partial, record) = (names::lib("Partial"), names::lib("Record"));
+    let mut field = cstr!(
+        "readonly __vizeResolveSlot?: <{generic_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {{ "
+    );
+    // Return the slot member itself: an authored method keeps the bivariant
+    // parameter check that annotated scopes rely on.
+    for signature in resolved.signatures {
+        let (key, payload) = (signature.key_type, signature.payload_type);
+        if signature.method {
+            append!(
+                field,
+                "(name: {key}): {{ __vizeSlot(props: {payload}): any }}[\"__vizeSlot\"]; "
+            );
+        } else {
+            append!(field, "(name: {key}): (props: {payload}) => any; ");
+        }
+    }
+    field.push_str("(name: string): unknown; }; ");
+    field
 }
 
 /// The prop parameter a parent's template calls on a generic child.

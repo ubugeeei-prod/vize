@@ -33,14 +33,14 @@ pub fn merge_resolved_props_into_croquis_with_sources(
 }
 
 /// [`merge_resolved_props_into_croquis_with_sources`] for a caller that reads
-/// the world only to expand typed `defineProps<T>()`.
+/// the world to expand typed `defineProps<T>()` and generic keyed slots.
 ///
 /// Property resolution is structural: it never follows the type of a member.
 /// A props type spelled in the SFC itself (an inline literal, or the SFC's
 /// own aliases and interfaces) therefore resolves from the root script alone,
-/// whatever its members import. Such a component gets a world that holds
-/// only its root module, and no dependency is resolved, read or parsed for
-/// it. Any other props type gets the full world, as before.
+/// whatever its members import. Generic typed slots additionally request a
+/// dependency only when their conservative lexical expansion encounters a
+/// missing imported module. Unsupported local slot syntax settles at the root.
 ///
 /// The world left on `croquis` may therefore lack every imported module. Do
 /// not hand that `croquis` to a reader that resolves member types across
@@ -53,6 +53,7 @@ pub fn merge_resolved_typed_props_into_croquis_with_sources(
     sources: &TypeSourceSnapshot,
 ) {
     let type_args = define_props_type_args(croquis).filter(|_| descriptor.script_setup.is_some());
+    let generic_slots = generic_slot_contract(croquis);
     let mut resolved = None;
     let world = descriptor_world_with(descriptor, |context, normal_script, is_tsx| {
         context.resolve_type_world_beyond_root(
@@ -67,7 +68,12 @@ pub fn merge_resolved_typed_props_into_croquis_with_sources(
                     .as_deref()
                     .map(|type_args| root.resolve_properties(type_args))
                     .filter(|resolved| resolved.complete);
-                resolved.is_some()
+                let slots_need_modules =
+                    generic_slots.as_ref().is_some_and(|(expression, generic)| {
+                        root.resolve_slot_signatures(expression, generic)
+                            .needs_modules
+                    });
+                (type_args.is_none() || resolved.is_some()) && !slots_need_modules
             },
         )
     });
@@ -156,6 +162,21 @@ fn define_props_type_args(croquis: &Croquis) -> Option<vize_carton::CompactStrin
             .and_then(|value| value.strip_suffix('>'))
             .unwrap_or(type_args),
     ))
+}
+
+fn generic_slot_contract(
+    croquis: &Croquis,
+) -> Option<(vize_carton::CompactString, vize_carton::CompactString)> {
+    let generic = croquis.scopes.iter().find_map(|scope| match scope.data() {
+        vize_croquis::ScopeData::ScriptSetup(setup) => setup.generic.clone(),
+        _ => None,
+    })?;
+    let expression = croquis.macros.define_slots()?.type_args.as_deref()?;
+    let expression = expression
+        .strip_prefix('<')
+        .and_then(|s| s.strip_suffix('>'))
+        .unwrap_or(expression);
+    Some((expression.into(), generic))
 }
 
 #[inline(never)]

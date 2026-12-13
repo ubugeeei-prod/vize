@@ -37,6 +37,7 @@ use super::emit::{
 };
 use super::slot_outlet_props::generate_scope_slot_outlet_checks;
 
+mod keyed;
 mod mapping;
 mod payload;
 
@@ -206,10 +207,15 @@ fn slot_payload_type(
     } else {
         cstr!("typeof {binding}")
     };
-    SlotTypes {
+    let types = SlotTypes {
         payload: cstr!("{slot_payload}<{payload_host}, {name_type}{provider}>"),
         member: slot_member_type(binding.as_str(), name_type.as_str()),
-    }
+    };
+    if !name_is_static && let Some(usage) = &host && summary.scopes.iter().any(|scope| {
+        matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
+    }) {
+        keyed::resolve(ts, ctx, usage, (&binding, &component_ref), types)
+    } else { types }
 }
 
 fn dynamic_slot_name_binding(indent: &str, binding: &str, name: &str) -> String {

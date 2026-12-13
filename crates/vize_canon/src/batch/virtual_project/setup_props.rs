@@ -29,16 +29,15 @@ pub(super) fn augment_type_based_props_from_script_context(
     path: &Path,
     cache: &RuntimePropResolveCache,
 ) {
-    // The batch projection consumes the resolved world only to expand typed
-    // `defineProps<T>()`. Building it for script-only SFCs, runtime props, or
-    // components without props walks and parses the type graph without
-    // contributing any generated TypeScript. Keep those common cases on the
-    // already-complete Croquis facts.
+    // Only typed props and generic typed slots consume the lexical world.
+    // Script-only SFCs and ordinary runtime props keep their Croquis facts.
     if croquis
         .macros
         .define_props()
         .and_then(|call| call.type_args.as_ref())
         .is_some()
+        || (croquis.macros.define_slots().and_then(|call| call.type_args.as_ref()).is_some()
+            && croquis.scopes.iter().any(|scope| matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())))
     {
         let path_string = path.to_string_lossy();
         merge_resolved_typed_props_into_croquis_with_sources(
@@ -207,6 +206,29 @@ mod tests {
             .map(|prop| (prop.name.as_str(), prop.required))
             .collect();
         assert_eq!(props, [("label", true), ("state", false)]);
+    }
+
+    #[test]
+    fn generic_slot_contracts_without_typed_props_have_a_root_world() {
+        let typed = augment(
+            "<script setup lang=\"ts\" generic=\"T extends object\">\
+             defineSlots<{ [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }>();</script>",
+        );
+        let world = typed
+            .types
+            .resolved_world()
+            .expect("typed generic slots need lexical types");
+        assert_eq!(world.modules.len(), 1);
+        let resolved = world.resolve_slot_signatures(
+            "{ [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }",
+            "T extends object",
+        );
+        assert!(resolved.complete);
+        let unsupported = augment(
+            "<script setup lang=\"ts\" generic=\"T\">import type { Unused } from './unused';\
+             defineSlots<T extends string ? {} : never>();</script>",
+        );
+        assert_eq!(unsupported.types.resolved_world().unwrap().modules.len(), 1);
     }
 
     #[test]
