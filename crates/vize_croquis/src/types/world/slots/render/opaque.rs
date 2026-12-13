@@ -29,9 +29,18 @@ impl Expansion<'_> {
         else {
             return false;
         };
-        entry.complete
-            && !entry.exports.contains_key("Ref")
-            && matches!(entry.star_exports.as_slice(), [star] if star.specifier == "@vue/runtime-dom" && star.module.is_none())
+        if !entry.complete || entry.exports.contains_key("Ref") {
+            return false;
+        }
+        // Vue 3.6 also re-exports runtime-vapor beside runtime-dom.
+        let dom = match entry.star_exports.as_slice() {
+            [dom] => dom,
+            [dom, vapor] if vapor.specifier == "@vue/runtime-vapor" && vapor.module.is_none() => {
+                dom
+            }
+            _ => return false,
+        };
+        dom.specifier == "@vue/runtime-dom" && dom.module.is_none()
     }
 
     pub(super) fn opaque_vue_reference(

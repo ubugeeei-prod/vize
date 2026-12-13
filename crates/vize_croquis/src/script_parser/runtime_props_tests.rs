@@ -229,6 +229,7 @@ fn parentheses_preserve_runtime_null_prop_context() {
                 nested: [Number, ((null))],
                 standalone: { type: (null) },
                 asserted: [String, (null as PropType<number>)],
+                qualified: { type: null as unknown as import('vue').PropType<number> },
             })
         "#,
     );
@@ -239,6 +240,7 @@ fn parentheses_preserve_runtime_null_prop_context() {
             ("nested", Some("number | null"), false),
             ("standalone", Some("any"), false),
             ("asserted", Some("string | number"), false),
+            ("qualified", Some("number"), false),
         ]
     );
 }
@@ -260,6 +262,17 @@ fn null_in_a_type_array_joins_the_union() {
         ]
     );
     for (source, expected) in [
+        (
+            "defineProps({ target: null, ...{ target: { type: Number, required: true } } })",
+            None,
+        ),
+        ("defineProps({ target: null, ...options })", None),
+        ("defineProps({ target: null, [key]: Number })", None),
+        ("defineProps({ ...options, target: null })", Some("any")),
+        (
+            "defineProps({ target: null, ...{ other: Number } })",
+            Some("any"),
+        ),
         ("defineProps({ target: { type: null, ...options } })", None),
         (
             "defineProps({ target: { type: String, ...labelWithDefault() } })",
