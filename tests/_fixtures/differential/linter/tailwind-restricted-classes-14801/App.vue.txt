@@ -1,0 +1,4 @@
+<template>
+  <div class="text-red-500" />
+  <div :class="active ? 'text-red-500' : 'text-current'" />
+</template>

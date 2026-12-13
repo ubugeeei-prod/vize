@@ -1,0 +1,9 @@
+export default { vue: { linter: {
+  preset: "incremental",
+  rules: { "ecosystem/tailwind-no-restricted-classes": "error" },
+  ruleOptions: {
+    "ecosystem/tailwind-no-restricted-classes": {
+      restrict: [{ pattern: "^text-red-500$", message: "Use a semantic color." }]
+    }
+  }
+} } }

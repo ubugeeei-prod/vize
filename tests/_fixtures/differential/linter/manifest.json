@@ -28731,6 +28731,48 @@
       }
     },
     {
+      "id": "linter/tailwind-restricted-classes-14801/original-and-controls",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "tailwind-restricted-classes-14801",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "unchanged-authored-reproduction-14801",
+            "sha256": "42291236c828343a8f7ee086f77ecd99f517dc75ae968449068e49a13683d960"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "role": "unchanged-authored-reproduction-14801",
+            "sha256": "e3770b3e5975c2305973b1a403c2efed6c29a77eb6943f7fde0183fd8954269b"
+          },
+          {
+            "path": "package.json.txt",
+            "role": "execution-metadata",
+            "sha256": "5bbbec757633dcbc268e91dd63a59bd3c09b9626ea5cedd3b6656379ed0cb643"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/template-control-characters",
       "state": "active",
       "targets": [

@@ -293,7 +293,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         + 1
         // Grouped v-model targets add two helper-driven calls. Their complete
         // rule assertions execute separately from this literal-only scan.
-        + 2,
+        + 2
+        // Restricted Tailwind class tests share one helper-driven lint call.
+        + 1,
     rule_fixture_skipped: 87
         + 4
         + 3
@@ -378,7 +380,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The bare-string target option helper is one scanner skip.
         + 1
         // Both grouped v-model target calls compose their source in a loop.
-        + 2,
+        + 2
+        // The restricted Tailwind class helper remains an explicit scanner skip.
+        + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
         + 31

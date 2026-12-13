@@ -42,6 +42,7 @@ mod slot_name_casing;
 mod stable;
 mod strict_boolean;
 mod tailwind;
+mod tailwind_restrictions;
 mod template_rules;
 pub(super) mod type_aware;
 mod v_bind_style;
@@ -103,6 +104,9 @@ pub use strict_boolean::StrictBooleanExpressionsOptions;
 pub use tailwind::{
     TailwindEntry, TailwindLineWrappingOptions, TailwindRuleOptions, TailwindSettings,
     TailwindUnknownClassesOptions,
+};
+pub use tailwind_restrictions::{
+    TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions,
 };
 pub use template_rules::{
     NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
@@ -282,6 +286,11 @@ pub struct ConfigLintRuleOptions {
     template_rules: TemplateRuleOptions,
     #[serde(flatten)]
     tailwind: TailwindRuleOptions,
+    #[serde(
+        rename = "ecosystem/tailwind-no-restricted-classes",
+        skip_serializing_if = "Option::is_none"
+    )]
+    tailwind_restrictions: Option<TailwindRestrictedClassesOptions>,
     /// Options for the typescript-eslint type-aware rules.
     #[serde(flatten)]
     type_aware: type_aware::TypeAwareRuleOptions,
@@ -353,6 +362,7 @@ impl ConfigLintRuleOptions {
             && self.configured.is_empty()
             && self.template_rules.is_empty()
             && self.tailwind.is_empty()
+            && self.tailwind_restrictions.is_none()
             && self.type_aware.is_empty()
     }
 

@@ -274,3 +274,5 @@ fn explicit_config_basename_does_not_change_vite_shape() {
         2,
     );
 }
+
+mod tailwind_restrictions;

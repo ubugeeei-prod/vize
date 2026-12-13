@@ -119,6 +119,9 @@ impl ConfigLintRuleOptions {
         self.configured.merge_from(&overlay.configured);
         self.template_rules.merge_from(&overlay.template_rules);
         self.tailwind.merge_from(&overlay.tailwind);
+        if let Some(options) = &overlay.tailwind_restrictions {
+            self.tailwind_restrictions = Some(options.clone());
+        }
         self.type_aware.merge_from(&overlay.type_aware);
     }
 }
