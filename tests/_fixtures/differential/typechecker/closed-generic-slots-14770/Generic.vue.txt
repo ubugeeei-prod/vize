@@ -1,0 +1,11 @@
+<script setup lang="ts" generic="T extends {name:string}">
+import Grid from './Grid.vue'
+defineProps<{items:T[]}>()
+const slotName='name-cell' as `${keyof T & string}-cell`
+</script>
+<template>
+<Grid :items="items">
+<template #group-label="{group}">{{group}}</template>
+<template #[slotName]="{row}">{{row.name}}</template>
+</Grid>
+</template>
