@@ -10,5 +10,5 @@ const __vize_native_slot_check_0_1 = 'b'
 <Rows :rows="rows"><template #cell-id="{ row }">{{ row.missing }}</template></Rows>
 <Rows :rows="rows"><template #cell-missing>invalid</template></Rows>
 <Rows v-if="enabled" :rows="rows"><template #missing>invalid</template></Rows>
-{{ __vize_native_slot_check_0 }}{{ __vize_native_slot_check_0_1 }}
+{{ __vize_native_slot_\u0063heck_0 }}{{ __vize_native_slot_\u0063heck_0_1 }}
 </template>

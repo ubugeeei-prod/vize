@@ -8,6 +8,7 @@ use super::component_props::ComponentPropSource;
 use crate::virtual_ts::{
     TextBuf,
     scope::{push_ts_single_quoted_literal, slot_navigation_source_range},
+    template_binding_access::TemplateBindingAccess,
     types::{VizeMapping, VizeSubSpan},
 };
 use vize_carton::{String, cstr};
@@ -17,6 +18,7 @@ pub(super) fn result_name(
     usage: &ComponentUsage,
     idx: usize,
     source: ComponentPropSource<'_>,
+    bindings: &TemplateBindingAccess<'_>,
 ) -> Option<String> {
     if !usage
         .slots
@@ -35,6 +37,9 @@ pub(super) fn result_name(
         .scopes
         .iter()
         .any(|scope| scope.has_binding(name.as_str()))
+        || bindings
+            .instance_summary()
+            .is_some_and(|summary| summary.has_binding(name.as_str()))
         || source
             .template
             .is_some_and(|text| text.contains(name.as_str()))
