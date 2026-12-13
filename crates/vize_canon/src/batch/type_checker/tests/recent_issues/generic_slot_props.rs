@@ -68,6 +68,16 @@ fn generic_child_slot_props_are_inferred_inside_a_generic_parent() {
     );
 }
 
+macro_rules! closed_slots {
+    ($path:literal) => {
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/typechecker/closed-generic-slots-14770/",
+            $path
+        ))
+    };
+}
+
 #[test]
 fn computed_table_cell_names_keep_the_generic_row() {
     if resolve_test_tsgo_binary().is_none() {
@@ -151,27 +161,9 @@ fn closed_generic_slot_map_preserves_both_reported_payloads() {
     let project = super::real_vue::create_project_case(
         "closed-generic-slots-14770",
         &[
-            (
-                "src/slots.ts",
-                include_str!(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/closed-generic-slot-map-preserves-both-reported-payloads/src/slots.ts.txt"
-                )),
-            ),
-            (
-                "src/Grid.vue",
-                include_str!(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/closed-generic-slot-map-preserves-both-reported-payloads/src/Grid.vue.txt"
-                )),
-            ),
-            (
-                "src/Generic.vue",
-                include_str!(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/closed-generic-slot-map-preserves-both-reported-payloads/src/Generic.vue.txt"
-                )),
-            ),
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", closed_slots!("Generic.vue.txt")),
         ],
     );
     let result = snapshot_project_diagnostics(&project);
