@@ -67,15 +67,18 @@ fn imported_slots_expand_in_their_own_module_and_keep_root_parameters() {
             signatures: vec![
                 super::ScopedSlotSignature {
                     key_type: "\"group-label\"".into(),
-                    payload_type: "{ group: (string) }".into()
+                    payload_type: "{ group: (string) }".into(),
+                    method: false,
                 },
                 super::ScopedSlotSignature {
                     key_type: "(`${(((keyof (T)) & (string)))}-cell`)".into(),
-                    payload_type: "({ row: (T) })".into()
+                    payload_type: "({ row: (T) })".into(),
+                    method: false,
                 },
                 super::ScopedSlotSignature {
                     key_type: "(`${(((keyof (T)) & (string)))}-header`)".into(),
-                    payload_type: "{ column: (string) }".into()
+                    payload_type: "{ column: (string) }".into(),
+                    method: false,
                 },
             ],
         }
@@ -96,6 +99,8 @@ fn ambiguous_or_incomplete_contracts_keep_the_entire_original_map() {
         "{ [K in `${string}-cell`]: (p: readonly T[]) => unknown }",
         "{ [K in `${string}-cell`]: (p: T, extra: string) => unknown }",
         "{ fixed: (p: T) => unknown } | { other: (p: T) => unknown }",
+        "{ [K in keyof T as `cell-${string}`]: (p: { row: T }) => unknown }",
+        "{ [K in keyof T as `cell-${string}` | `${K & string}`]: (p: T) => unknown }",
     ] {
         let result = world(module(&[])).resolve_slot_signatures(contract, "T");
         assert!(
@@ -137,4 +142,44 @@ fn literal_names_prove_disjointness_using_decoded_strings() {
     let result = world.resolve_slot_signatures("{ 'group\\x2dlabel': (p: { group: string }) => unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }", "T extends object");
     assert!(result.complete, "{result:?}");
     assert_eq!(result.signatures[0].key_type, "\"group-label\"");
+}
+
+#[test]
+fn distributive_remaps_and_method_slots_keep_their_shape() {
+    let world = world(module(&[]));
+    let result = world.resolve_slot_signatures(
+        "{ default(p: { row: T }): any } & { [K in keyof T as `cell-${K & string}`]: (p: { row: T }) => unknown }",
+        "T extends object",
+    );
+    assert!(result.complete, "{result:?}");
+    assert!(result.signatures[0].method && !result.signatures[1].method);
+    assert_eq!(
+        result.signatures[1].key_type,
+        "`cell-${((keyof (T)) & (string))}`"
+    );
+}
+
+#[test]
+fn exponential_alias_text_exhausts_the_byte_budget() {
+    let mut aliases = vec![("A0".to_string(), "{ a: X; b: X }".to_string())];
+    for index in 1..25 {
+        aliases.push((
+            format!("A{index}"),
+            format!("A{}<{{ a: X; b: X }}>", index - 1),
+        ));
+    }
+    let declarations: Vec<_> = aliases
+        .iter()
+        .map(|(name, body)| (name.as_str(), Some("<X>"), body.as_str()))
+        .collect();
+    let world = world(module(&declarations));
+    let shallow =
+        world.resolve_slot_signatures("{ [K in `${string}-cell`]: (p: A6<T>) => unknown }", "T");
+    assert!(shallow.complete, "{shallow:?}");
+    let result =
+        world.resolve_slot_signatures("{ [K in `${string}-cell`]: (p: A24<T>) => unknown }", "T");
+    assert!(
+        !result.complete && result.signatures.is_empty(),
+        "{result:?}"
+    );
 }

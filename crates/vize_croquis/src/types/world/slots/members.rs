@@ -1,9 +1,30 @@
 use oxc_ast::ast::{
     FormalParameters, PropertyKey, TSMappedType, TSMethodSignatureKind, TSSignature, TSType,
 };
+use oxc_span::GetSpan;
 use vize_carton::CompactString;
 
-use super::{Environment, Expansion, ScopedSlotSignature};
+use super::{Environment, Expansion, ScopedSlotSignature, text};
+
+/// Whether every name the remap produces is `never` when the key is `never`:
+/// the key itself, a single-hole template over it, or an intersection with it.
+fn preserves_domain(source: &str, ty: &TSType<'_>, key: &str) -> bool {
+    match ty {
+        TSType::TSParenthesizedType(inner) => preserves_domain(source, &inner.type_annotation, key),
+        TSType::TSTypeReference(reference) => {
+            reference.type_arguments.is_none()
+                && text(source, reference.type_name.span()).is_some_and(|name| name == key)
+        }
+        TSType::TSIntersectionType(intersection) => intersection
+            .types
+            .iter()
+            .any(|part| preserves_domain(source, part, key)),
+        TSType::TSTemplateLiteralType(template) => {
+            template.types.len() == 1 && preserves_domain(source, &template.types[0], key)
+        }
+        _ => false,
+    }
+}
 
 impl Expansion<'_> {
     pub(super) fn members(
@@ -15,7 +36,7 @@ impl Expansion<'_> {
     ) -> Option<Vec<ScopedSlotSignature>> {
         let mut result = Vec::new();
         for member in members {
-            let (key, payload) = match member {
+            let (key, payload, method) = match member {
                 TSSignature::TSPropertySignature(property) if !property.computed => (
                     &property.key,
                     self.callback(
@@ -24,6 +45,7 @@ impl Expansion<'_> {
                         &property.type_annotation.as_ref()?.type_annotation,
                         env,
                     )?,
+                    false,
                 ),
                 TSSignature::TSMethodSignature(method)
                     if !method.computed
@@ -34,6 +56,7 @@ impl Expansion<'_> {
                     (
                         &method.key,
                         self.parameter(module, source, &method.params, env)?,
+                        true,
                     )
                 }
                 _ => return None,
@@ -46,6 +69,7 @@ impl Expansion<'_> {
             result.push(ScopedSlotSignature {
                 key_type: CompactString::new(serde_json::to_string(name).ok()?),
                 payload_type: payload,
+                method,
             });
         }
         Some(result)
@@ -63,6 +87,11 @@ impl Expansion<'_> {
         let key = CompactString::new(mapped.key.name.as_str());
         bound.insert(key.clone(), Some(constraint.clone()));
         let key_type = if let Some(name) = &mapped.name_type {
+            // A remap that does not distribute over the key would report its
+            // names even when the mapped domain is empty.
+            if !preserves_domain(source, name, &key) {
+                return None;
+            }
             self.render(module, source, name, &bound)?
         } else {
             constraint
@@ -75,6 +104,7 @@ impl Expansion<'_> {
         Some(vec![ScopedSlotSignature {
             key_type,
             payload_type,
+            method: false,
         }])
     }
 

@@ -32,11 +32,12 @@ pub(super) fn resolve(
     }
     SlotTypes {
         payload: cstr!(
-            "unknown extends typeof {binding} ? {} : typeof {binding}",
+            "unknown extends typeof {binding} ? {} : typeof {binding} extends (props: infer __P) => any ? __P : {}",
+            original.payload,
             original.payload
         ),
         member: cstr!(
-            "unknown extends typeof {binding} ? {} : (props: typeof {binding}) => any",
+            "unknown extends typeof {binding} ? {} : typeof {binding}",
             original.member
         ),
     }

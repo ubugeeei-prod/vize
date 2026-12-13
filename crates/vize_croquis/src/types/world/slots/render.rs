@@ -23,7 +23,9 @@ impl Expansion<'_> {
                 let name = text(source, reference.type_name.span())?;
                 if let Some(value) = env.get(&name) {
                     return if reference.type_arguments.is_none() {
-                        value.clone()
+                        let value = value.as_ref()?;
+                        self.charge(value.len())?;
+                        Some(value.clone())
                     } else {
                         None
                     };
@@ -46,7 +48,9 @@ impl Expansion<'_> {
                     self.render_expression(&id.module, &declaration.body, &bound)
                 })();
                 self.visiting.remove(&id);
-                return result.map(|value| cstr!("({value})"));
+                let value = result?;
+                self.charge(value.len() + 2)?;
+                return Some(cstr!("({value})"));
             }
             TSType::TSParenthesizedType(inner) => children.push(&inner.type_annotation),
             TSType::TSIntersectionType(intersection) => children.extend(intersection.types.iter()),
@@ -91,11 +95,18 @@ impl Expansion<'_> {
         let mut replacements = Vec::with_capacity(children.len());
         for child in children {
             let rendered = self.render(module, source, child, env)?;
+            self.charge(rendered.len() + 2)?;
             // Parenthesize replacements so an alias union cannot change the
             // precedence of an indexed access, intersection or array type.
             replacements.push((child.span(), cstr!("({rendered})")));
         }
-        splice(source, ty.span(), &replacements)
+        let span = ty.span();
+        let replaced: usize = replacements
+            .iter()
+            .map(|(child, value)| value.len().saturating_sub(width(*child)))
+            .sum();
+        self.charge(width(span).saturating_add(replaced))?;
+        splice(source, span, &replacements)
     }
 
     fn render_expression(
@@ -115,6 +126,10 @@ impl Expansion<'_> {
         };
         self.render(module, &source, &alias.type_annotation, env)
     }
+}
+
+fn width(span: Span) -> usize {
+    span.end.saturating_sub(span.start) as usize
 }
 
 fn splice(

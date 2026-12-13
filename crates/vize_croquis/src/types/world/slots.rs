@@ -30,6 +30,8 @@ pub struct ScopedSlotSignatures {
 pub struct ScopedSlotSignature {
     pub key_type: CompactString,
     pub payload_type: CompactString,
+    /// Authored as a method signature, whose parameters stay bivariant.
+    pub method: bool,
 }
 
 type Environment = FxHashMap<CompactString, Option<CompactString>>;
@@ -38,6 +40,9 @@ struct Expansion<'a> {
     world: &'a ResolvedTypeWorld,
     visiting: FxHashSet<TypeDeclarationId>,
     remaining: usize,
+    /// Rendered text budget: alias chains can grow output exponentially in
+    /// few steps, so charge bytes before they are copied or appended.
+    bytes: usize,
     needs_modules: bool,
 }
 
@@ -56,6 +61,7 @@ impl ResolvedTypeWorld {
             world: self,
             visiting: FxHashSet::default(),
             remaining: 1024,
+            bytes: 1 << 16,
             needs_modules: false,
         };
         let signatures = expansion.contract(&self.root_module, expression, &environment);
@@ -81,6 +87,11 @@ impl Expansion<'_> {
     fn step(&mut self) -> Option<()> {
         self.remaining = self.remaining.checked_sub(1)?;
         (self.visiting.len() < 64).then_some(())
+    }
+
+    fn charge(&mut self, bytes: usize) -> Option<()> {
+        self.bytes = self.bytes.checked_sub(bytes)?;
+        Some(())
     }
 
     fn contract(
