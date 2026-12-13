@@ -234,22 +234,20 @@ fn emit_slot_references(
             );
             let navigation_slots = crate::virtual_ts::helpers::shared_types::NAVIGATION_SLOTS
                 .select(ctx.hoist_shared_preamble);
-            // Packaged generic functions carry their slots in the result's
-            // __ctx. A type-level probe instantiates them at the constraint
-            // and loses mapped keys; call the existing inference authority
-            // with this usage's props before checking an authored slot name.
-            let host_ref = cstr!("__vize_slots_host_nav_{idx}");
-            crate::virtual_ts::expressions::generate_slot_host_binding(
-                ts,
-                usage,
-                host_ref.as_str(),
-                component_ref.as_str(),
-                ctx.template_binding_access,
-                "  ",
-                (ctx.source_context(), ctx.hoist_shared_preamble),
+            // The mapped props check already calls a packaged generic function
+            // with this usage's props. Its captured return type preserves __ctx
+            // without another call, constructor or inert props copy.
+            let result = crate::virtual_ts::expressions::slot_navigation_result_name(
+                &ctx.summary.scopes,
+                idx,
+            );
+            let extract = crate::virtual_ts::generated_names::lib("Extract");
+            let non_nullable = crate::virtual_ts::generated_names::lib("NonNullable");
+            let native = cstr!(
+                "{extract}<{non_nullable}<typeof {result}>, {{ __ctx?: {{ slots: unknown }} }}>"
             );
             let slot_contract = cstr!(
-                "typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends new (...args: never[]) => unknown ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends (...args: never[]) => {{ __ctx?: {{ slots: unknown }} }} ? typeof {host_ref} : {navigation_slots}<typeof {component_ref}>"
+                "typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends new (...args: never[]) => unknown ? {navigation_slots}<typeof {component_ref}> : 0 extends (1 & typeof {result}) ? {navigation_slots}<typeof {component_ref}> : [{native}] extends [never] ? {navigation_slots}<typeof {component_ref}> : {native} extends {{ __ctx?: {{ slots: infer __S }} }} ? __S : {navigation_slots}<typeof {component_ref}>"
             );
             if ctx.type_only_slot_references {
                 vize_l0::emit_ts!(ts, "  type {slots_ref} = {slot_contract};\n");

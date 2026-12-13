@@ -169,8 +169,8 @@ import { Rows, Fixed } from './library'
 const rows = [{ id: 1 }]
 </script>
 <template>
-  <Rows :rows="rows"><template #cell.id /><template #toolbar /></Rows>
-  <Rows :rows="rows"><template #cell.missing /></Rows>
+  <Rows :rows="rows"><template #['cell.id'] /><template #toolbar /></Rows>
+  <Rows :rows="rows"><template #['cell.missing'] /></Rows>
   <Fixed><template #toolbar /></Fixed>
   <Fixed><template #missing /></Fixed>
 </template>
