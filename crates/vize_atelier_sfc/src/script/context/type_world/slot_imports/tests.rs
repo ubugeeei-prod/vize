@@ -85,3 +85,51 @@ fn settled_root_slot_contracts_do_not_resolve_a_vue_package() {
     assert!(world.modules[&world.root_module].direct_imports.is_empty());
     assert!(world.resolve_slot_signatures("Slots<T>", "T").complete);
 }
+
+#[test]
+fn the_installed_vue_ref_export_retains_its_real_declaration_identity() {
+    let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/node_modules/vue");
+    if !package.join("package.json").is_file() {
+        eprintln!("installed Vue package is absent; actual mapper host tests remain required");
+        return;
+    }
+    let project = tempfile::tempdir().unwrap();
+    fs::create_dir(project.path().join("node_modules")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(
+        package.canonicalize().unwrap(),
+        project.path().join("node_modules/vue"),
+    )
+    .unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(
+        package.canonicalize().unwrap(),
+        project.path().join("node_modules/vue"),
+    )
+    .unwrap();
+    fs::write(project.path().join("types.ts"), "import type { Ref } from 'vue'; export type Slots<T> = { empty?: () => any } & { [K in `${keyof T & string}-label`]?: (p: Ref<T>) => any }").unwrap();
+    let mut context =
+        ScriptCompileContext::new("import type { Slots } from './types'; defineSlots<Slots<T>>()");
+    context.has_define_slots_call = true;
+    let world = context.resolve_type_world_beyond_root(
+        None,
+        project.path().join("List.vue").to_str().unwrap(),
+        None,
+        false,
+        &TypeSourceSnapshot::default(),
+        |_| false,
+    );
+    let slots = world.resolve(&world.root_module, "Slots");
+    let payload = if let vize_croquis::types::TypeLookup::Found(id) = &slots {
+        Some(world.resolve(&id.module, "Ref"))
+    } else {
+        None
+    };
+    let root_vue = world.modules[&world.root_module].direct_imports.get("vue");
+    let resolved = world.resolve_slot_signatures("Slots<T>", "T");
+    assert!(
+        resolved.complete,
+        "modules={}, slots={slots:?}, payload={payload:?}, root_vue={root_vue:?}, resolved={resolved:?}",
+        world.modules.len()
+    );
+}
