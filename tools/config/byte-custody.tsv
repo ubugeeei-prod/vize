@@ -614,7 +614,7 @@ npm/cli/pkl/jsonschema/ImportSortSchemaDefinitions.pkl	sha256:76213bda37b762116a
 npm/cli/pkl/jsonschema/MuseaSchemaDefinitions.pkl	sha256:8452e4994c1fe9b8ef71c406ddd207ce246cd75375d289f4e5a858b74a717b93	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/schemas/vize-lib-registry.schema.json	sha256:1432c933985f37667050e71b306fe5e38f5de4b190b48718ff43ddbb81c1e091	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/scripts/emit-inference-exports.ts	sha256:72bb500e65187c53578c12c3edb5b6266125a7c33b3d984a25b3c0af59dba651	enforced	tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/emit-member-infer-update-20261108.json
-npm/cli/scripts/generate-content-mapper-types.ts	sha256:6897c48333f816fe8e58b613c39b13a84d168a08a95a8c7fd9f4854e02d0f3f0	enforced	tests/_fixtures/tooling/installed-wrapper-props-14187.json
+npm/cli/scripts/generate-content-mapper-types.ts	sha256:2aebf7f0f3a266ce66fae9480638a85481ccb86b5e21ca833dd84af497bd6a6d	enforced	tests/_fixtures/tooling/contributor-template-contracts-14763.json
 npm/cli/scripts/listener-argument-exports.ts	sha256:8c8378feab2eadc029f33fc28c2173943a39cd0bb3fbf3a43ec0053d7a3eac3c	enforced	tests/_fixtures/tooling/listener-contract-source.json
 npm/cli/scripts/slot-family-exports.ts	sha256:9ec7d2eea9830ef0b1cd817bd8e8bbe096068edea225c6579e3be13741ae41b1	enforced	tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/forwarded-slot-exports-13420.json
 npm/cli/src/config/pkl.d.ts	sha256:dfc5470676d36e11403ad5f88b243a2355bfc076b1aff725bc381ec1e07ec60a	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
