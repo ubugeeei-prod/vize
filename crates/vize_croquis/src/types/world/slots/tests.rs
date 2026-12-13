@@ -58,13 +58,28 @@ fn imported_slots_expand_in_their_own_module_and_keep_root_parameters() {
         ("Slots", Some("<Item>"), "{ 'group-label': (p: { group: string }) => unknown } & { [K in Cells<Item>]?: (p: Payload<Item>) => unknown } & { [K in Headers<Item>]?: (p: { column: string }) => unknown }"),
     ])));
     let result = world.resolve_slot_signatures("Slots<T>", "T extends { name: string }");
-    assert!(result.complete && result.has_pattern_keys, "{result:?}");
-    assert!(!result.needs_modules);
-    assert_eq!(result.signatures.len(), 3);
-    assert!(result.signatures[1].payload_type.contains("row: (T)"));
-    assert!(!result.signatures[1].payload_type.contains("wrong"));
-    assert!(result.signatures[1].key_type.contains("-cell"));
-    assert!(result.signatures[2].key_type.contains("-header"));
+    assert_eq!(
+        result,
+        super::ScopedSlotSignatures {
+            complete: true,
+            has_pattern_keys: true,
+            needs_modules: false,
+            signatures: vec![
+                super::ScopedSlotSignature {
+                    key_type: "\"group-label\"".into(),
+                    payload_type: "{ group: (string) }".into()
+                },
+                super::ScopedSlotSignature {
+                    key_type: "(`${(((keyof (T)) & (string)))}-cell`)".into(),
+                    payload_type: "({ row: (T) })".into()
+                },
+                super::ScopedSlotSignature {
+                    key_type: "(`${(((keyof (T)) & (string)))}-header`)".into(),
+                    payload_type: "{ column: (string) }".into()
+                },
+            ],
+        }
+    );
 }
 
 #[test]
