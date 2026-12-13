@@ -64,6 +64,11 @@ export const chineseRules1: Record<string, readonly [string, string, string]> = 
     "传给 cn() 的列表重复了 flex 类。",
     "列表中的每个类只出现一次。",
   ],
+  "ecosystem/tailwind-no-restricted-classes": [
+    "禁止项目限制的类名和模式",
+    "两个 text-red-500 都匹配项目禁止的类模式。",
+    "同一项目类策略允许 text-current。",
+  ],
   "ecosystem/tailwind-no-unknown-classes": [
     "禁止使用 Tailwind CSS 不会生成的类",
     "rounded-wer 是拼写错误，Tailwind 不会为它生成 CSS。",

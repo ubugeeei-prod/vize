@@ -1113,6 +1113,7 @@
   "ecosystem/tailwind-no-conflicting-classes.description": "禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类",
   "ecosystem/tailwind-no-duplicate-classes.description": "禁止 Tailwind CSS 类列表中出现重复的类",
   "ecosystem/tailwind-no-unnecessary-whitespace.description": "禁止 Tailwind CSS 类列表中出现多余的空白",
+  "ecosystem/tailwind-no-restricted-classes.description": "禁止项目限制的类名和模式",
   "ecosystem/tailwind-no-unknown-classes.description": "禁止使用 Tailwind CSS 不会生成的类",
   "ecosystem/void-link-require-href.description": "要求 Void Vue 的 Link 组件提供 `href`",
   "ecosystem/void-link-valid-method.description": "校验 Void Vue Link 组件的静态 method 属性",

@@ -5,43 +5,62 @@ description: "Disallow project-restricted class names and patterns in Vue templa
 
 # `ecosystem/tailwind-no-restricted-classes`
 
-Reserve class names for your project's design system. The rule checks complete static class tokens in attributes, `:class` strings, arrays, object keys, branches and configured class helper calls. It needs no Tailwind installation or CSS entry.
+Disallow project-restricted class names and patterns in Vue templates.
 
 | Default severity | Presets | Automatic fix | Options |
 | --- | --- | --- | --- |
-| `warning` | None | No | `restrict` |
+| `warning` | None | No | None |
 
-Enable the rule explicitly and list exact names or regular expressions. A pattern can include a project-specific message. Patterns use Rust regular-expression syntax; anchor them with `^` and `$` to match an exact token. The first matching entry reports each occurrence once. An invalid pattern produces a diagnostic.
+Applies to: Vue SFC templates and blocks, with script context where the rule requires it.
 
-```ts
-export default {
-  vue: {
-    linter: {
-      preset: "incremental",
-      rules: { "ecosystem/tailwind-no-restricted-classes": "error" },
-      ruleOptions: {
-        "ecosystem/tailwind-no-restricted-classes": {
-          restrict: [
-            "p-2",
-            { pattern: "^text-red-500$", message: "Use a semantic color." },
-          ],
-        },
-      },
-    },
-  },
-};
-```
+## Bad
 
-With that configuration, both occurrences below are reported. `text-current` remains allowed.
+Both text-red-500 tokens match the project's restricted class pattern.
 
-```vue
+```vue annotate="remove:2,3"
 <template>
   <div class="text-red-500" />
   <div :class="active ? 'text-red-500' : 'text-current'" />
 </template>
 ```
 
-The rule reports complete authored tokens. It skips pieces joined to interpolations and escaped spellings whose source differs from their value. It makes no automatic replacement. `linter.tailwind.callees` can override the built-in helper names.
+## Good
+
+text-current is allowed by the same project class policy.
+
+```vue annotate="add:2,3"
+<template>
+  <div class="text-current" />
+  <div :class="active ? 'text-current' : 'text-current'" />
+</template>
+```
+
+## Configuration (Vite+)
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    "preset": "incremental",
+    "rules": {
+      "ecosystem/tailwind-no-restricted-classes": "warn"
+    },
+    "ruleOptions": {
+      "ecosystem/tailwind-no-restricted-classes": {
+        "restrict": [
+          {
+            "pattern": "^text-red-500$",
+            "message": "Use a semantic color."
+          }
+        ]
+      }
+    }
+  },
+});
+```
+
+Then run `vp run lint`.
 
 ## Related
 

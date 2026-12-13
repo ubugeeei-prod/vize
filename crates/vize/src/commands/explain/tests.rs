@@ -81,6 +81,22 @@ fn every_page_in_every_locale_equals_its_committed_snapshot() {
             &format!("{addition}=== compiler/incorrectly-closed-comment\n"),
             1,
         );
+        let restriction = match locale {
+            Locale::En => include_str!(
+                "../../../../../tests/_fixtures/differential/linter/tailwind-restricted-classes-14801/explain-en.txt"
+            ),
+            Locale::Ja => include_str!(
+                "../../../../../tests/_fixtures/differential/linter/tailwind-restricted-classes-14801/explain-ja.txt"
+            ),
+            Locale::Zh => include_str!(
+                "../../../../../tests/_fixtures/differential/linter/tailwind-restricted-classes-14801/explain-zh.txt"
+            ),
+        };
+        let current = current.replacen(
+            "=== ecosystem/tailwind-no-unknown-classes\n",
+            &format!("{restriction}\n=== ecosystem/tailwind-no-unknown-classes\n"),
+            1,
+        );
         assert_eq!(pages.as_str(), current, "{} explain pages", locale.code());
     }
 }
@@ -92,7 +108,7 @@ fn the_generated_list_covers_every_compiler_code_and_rule_once() {
         .iter()
         .filter(|subject| matches!(subject, Subject::Rule(_)))
         .count();
-    assert_eq!((all.len() - rules, rules), (67 + 22 + 10 + 60, 383));
+    assert_eq!((all.len() - rules, rules), (67 + 22 + 10 + 60, 384));
     let mut codes: Vec<&str> = all.iter().map(Subject::code).collect();
     let total = codes.len();
     codes.sort_unstable();

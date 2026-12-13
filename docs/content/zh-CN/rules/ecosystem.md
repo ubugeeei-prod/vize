@@ -29,7 +29,7 @@ description: "面向 Nuxt、Vue Router、Pinia、Vue I18n、Vue Test Utils 和 V
 | <span id="nuxt-nuxt-config-keys-order"></span>[`nuxt/nuxt-config-keys-order`](./reference/nuxt-nuxt-config-keys-order.md) | 优先使用推荐的 Nuxt 配置属性顺序。 | `nuxt` | ✓ |
 | <span id="nuxt-prefer-import-meta"></span>[`nuxt/prefer-import-meta`](./reference/nuxt-prefer-import-meta.md) | 优先使用 `import.meta.*`，而不是 `process.*`。 | `nuxt` | ✓ |
 
-## 按需启用 (8)
+## 按需启用 (9)
 
 不属于任何预设。在传给 `withVue` 的 `linter.rules` 中按名称启用。
 
@@ -41,6 +41,7 @@ description: "面向 Nuxt、Vue Router、Pinia、Vue I18n、Vue Test Utils 和 V
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | 禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类。 |  |
 | <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | 禁止使用 Tailwind v4 已替换的 Tailwind CSS 类名。 | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | 禁止 Tailwind CSS 类列表中出现重复的类。 | ✓ |
+| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | 禁止项目限制的类名和模式。 |  |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | 禁止使用 Tailwind CSS 不会生成的类。 |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | 禁止 Tailwind CSS 类列表中出现多余的空白。 | ✓ |
 

@@ -17,6 +17,16 @@ const pair = (
 ): RuleExample => ({ bad, good, evidence, ...extra });
 
 export const overrides: Record<string, RuleExample> = {
+  "ecosystem/tailwind-no-restricted-classes": pair(
+    template(`  <div class="text-red-500" />
+  <div :class="active ? 'text-red-500' : 'text-current'" />`),
+    template(`  <div class="text-current" />
+  <div :class="active ? 'text-current' : 'text-current'" />`),
+    "crates/vize/tests/lint_execution_config_cli/tailwind_restrictions.rs",
+    {
+      ruleOptions: { restrict: [{ pattern: "^text-red-500$", message: "Use a semantic color." }] },
+    },
+  ),
   ...catalogueAdditionExamples,
   ...scopedOverrides,
   ...verifiedOverrides,

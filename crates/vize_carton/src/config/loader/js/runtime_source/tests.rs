@@ -39,11 +39,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "80980491a12163a07a84b8a0b3c83a8c351f991bff79e0a44db1b44634f5082f"
+        "e491f44805b5600bb3e2dd191739f2c685929474a04883ad0b24c293fb3f1117"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "135fc51066e35e81f312034f55f4fc41cbd8187515b50741612e04e1ff618b43"
+        "c5fb61cb9dce1d225ffec730f69b4e101bdffc03ec569e0f012ec1dfb3890cff"
     );
 }
 
@@ -352,5 +352,20 @@ fn pre_next_tick_style_runtime_keeps_its_whole_postimage() {
                 .as_bytes()
         ),
         "803398ffaf42d9513e3fe320e92ded582353b76923105e0ccd9da8e09e75e89a"
+    );
+}
+
+#[test]
+fn before_restricted_classes_runtime_keeps_its_complete_source_and_native_assembly() {
+    const BEFORE: &str = include_str!(
+        "../../../../../../../tests/_fixtures/differential/linter/tailwind-restricted-classes-14801/vite-runtime.before-restrictions.mjs.txt"
+    );
+    assert_eq!(
+        digest(BEFORE.as_bytes()),
+        "80980491a12163a07a84b8a0b3c83a8c351f991bff79e0a44db1b44634f5082f"
+    );
+    assert_eq!(
+        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        "135fc51066e35e81f312034f55f4fc41cbd8187515b50741612e04e1ff618b43"
     );
 }

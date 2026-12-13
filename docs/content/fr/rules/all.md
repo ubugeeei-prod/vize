@@ -378,7 +378,7 @@ description: "Toutes les règles du linter de Vize, regroupées par catégorie. 
 | <span id="vapor-prefer-static-class"></span>[`vapor/prefer-static-class`](./reference/vapor-prefer-static-class.md) | Préférer une classe statique à une liaison de classe dynamique pour les chaînes littérales. | `nuxt`, `opinionated` | ✓ |
 | <span id="vapor-require-vapor-attribute"></span>[`vapor/require-vapor-attribute`](./reference/vapor-require-vapor-attribute.md) | Suggérer l’ajout de l’attribut vapor à script setup. | `nuxt`, `opinionated` |  |
 
-## Règles de l’écosystème et de Nuxt (21)
+## Règles de l’écosystème et de Nuxt (22)
 
 | Règle | Ce qu’elle vérifie | Préréglage | Correction automatique |
 | --- | --- | --- | --- |
@@ -391,6 +391,7 @@ description: "Toutes les règles du linter de Vize, regroupées par catégorie. 
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | Interdire les classes Tailwind CSS qui se remplacent dans une même liste. | — |  |
 | <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | Interdire les noms de classes Tailwind CSS remplacés par Tailwind v4. | — | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Interdire les classes en double dans les listes de classes Tailwind CSS. | — | ✓ |
+| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | Interdit les noms et motifs de classes restreints par le projet. | — |  |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | Interdire les classes que Tailwind CSS ne génère pas. | — |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Interdire les espaces inutiles dans les listes de classes Tailwind CSS. | — | ✓ |
 | <span id="ecosystem-void-link-require-href"></span>[`ecosystem/void-link-require-href`](./reference/ecosystem-void-link-require-href.md) | Exiger `href` sur les composants Link de Void Vue. | `ecosystem` |  |

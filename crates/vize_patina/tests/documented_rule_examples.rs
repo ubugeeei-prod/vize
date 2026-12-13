@@ -51,7 +51,7 @@ fn verify_examples(type_aware: bool) {
     ];
     assert_eq!(
         paths.len(),
-        383 + operational_pages.len(),
+        384 + operational_pages.len(),
         "all current rule implementations and authored operational diagnostics"
     );
     for page in operational_pages {

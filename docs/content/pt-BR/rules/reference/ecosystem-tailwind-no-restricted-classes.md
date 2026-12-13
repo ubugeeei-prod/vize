@@ -1,0 +1,69 @@
+---
+title: "ecosystem/tailwind-no-restricted-classes"
+description: "Proíbe nomes e padrões de classes restritos pelo projeto."
+---
+
+# `ecosystem/tailwind-no-restricted-classes`
+
+Proíbe nomes e padrões de classes restritos pelo projeto.
+
+| Severidade padrão | Predefinições | Correção automática | Opções |
+| --- | --- | --- | --- |
+| `warning` | Nenhuma | Não | Nenhuma |
+
+Aplicável a: Templates e blocos de SFC Vue, com o contexto do script quando exigido pela regra.
+
+## Incorreto
+
+As duas ocorrências de text-red-500 correspondem ao padrão restrito do projeto.
+
+```vue annotate="remove:2,3"
+<template>
+  <div class="text-red-500" />
+  <div :class="active ? 'text-red-500' : 'text-current'" />
+</template>
+```
+
+## Correto
+
+A mesma política de classes do projeto permite text-current.
+
+```vue annotate="add:2,3"
+<template>
+  <div class="text-current" />
+  <div :class="active ? 'text-current' : 'text-current'" />
+</template>
+```
+
+## Configuração (Vite+)
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    "preset": "incremental",
+    "rules": {
+      "ecosystem/tailwind-no-restricted-classes": "warn"
+    },
+    "ruleOptions": {
+      "ecosystem/tailwind-no-restricted-classes": {
+        "restrict": [
+          {
+            "pattern": "^text-red-500$",
+            "message": "Use a semantic color."
+          }
+        ]
+      }
+    }
+  },
+});
+```
+
+Depois, execute `vp run lint`.
+
+## Páginas relacionadas
+
+- [Regras do ecossistema e Nuxt](../ecosystem.md)
+- [Todas as regras](../all.md)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs)
