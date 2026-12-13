@@ -243,6 +243,11 @@ fn deleted_package_targets_leave_no_root_or_importer_shadow_companions() {
             );
         }
     }
+    let mirrored_source = mirror.join("node_modules/@scope/dynamic/Widget.vue");
+    assert_eq!(
+        std::fs::read(&mirrored_source).unwrap(),
+        std::fs::read(&target).unwrap()
+    );
     std::fs::remove_file(&target).unwrap();
     let deleted =
         super::vue_document::build_vue_virtual_project(&host, source, Default::default()).unwrap();
@@ -258,6 +263,11 @@ fn deleted_package_targets_leave_no_root_or_importer_shadow_companions() {
             );
         }
     }
+    assert!(
+        !mirrored_source.exists(),
+        "retired package source remains resolvable"
+    );
+    expected_deleted.push(mirrored_source);
     expected_deleted.sort();
     let mut actual_deleted = deleted.materialized_changes.deleted;
     actual_deleted.sort();

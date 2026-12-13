@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import Toolbar from './Toolbar.vue'
+</script>
+<template><Toolbar name="extra"><template #search="{ short }">{{ short.valueOf() }} {{ short.missing }}</template>
+  <template #extra="{ width }">{{ width.toFixed() }}</template>
+</Toolbar></template>

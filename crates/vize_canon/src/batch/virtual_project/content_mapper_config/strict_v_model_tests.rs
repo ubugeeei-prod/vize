@@ -16,7 +16,7 @@ const PAGE: &str = include_str!(concat!(
 ));
 
 /// The write-back statement `model_update` emits for the bound target.
-const WRITE_BACK: &str = "climate = __vize_model_value;";
+const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").ComputedRef<unknown> ? { value: typeof climate } : __R_climate extends import(\"vue\").Ref<unknown> ? __R_climate : { value: typeof climate })).value = __";
 
 fn projection(vue_compiler_options: &str) -> vize_l0::String {
     let directory = tempfile::tempdir().unwrap();
@@ -92,9 +92,7 @@ fn write_back_owns_the_bound_target_diagnostics() {
     )
     .unwrap();
     let text = transform.text.as_str();
-    let write_back = text
-        .find("state.missing = __vize_model_value")
-        .expect("write-back");
+    let write_back = text.find("state.missing = __").expect("write-back");
     let literals = text
         .match_indices("\"modelValue\": state.missing")
         .map(|(at, _)| at + "\"modelValue\": ".len())

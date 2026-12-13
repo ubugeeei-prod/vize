@@ -35,6 +35,7 @@ for (const variant of ["embedded", "shared", "published"] as const) {
         "$SilentAny",
         "$RegisteredSlotProvider",
         "$SlotCallbackProps",
+        "$SlotPayloadForKey",
         "$NamedSlotPayload",
         "$SlotPayload",
       ]);

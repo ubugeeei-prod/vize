@@ -133,7 +133,11 @@ fn is_plain_identifier(value: &str) -> bool {
         && chars.all(|ch| ch == '_' || ch == '$' || ch.is_alphanumeric())
 }
 
-fn bound_in_template(scopes: &ScopeChain, start: ScopeId, name: &str) -> bool {
+pub(in crate::virtual_ts::expressions) fn bound_in_template(
+    scopes: &ScopeChain,
+    start: ScopeId,
+    name: &str,
+) -> bool {
     let mut current = Some(start);
     while let Some(id) = current {
         let Some(scope) = scopes.get_scope(id) else {

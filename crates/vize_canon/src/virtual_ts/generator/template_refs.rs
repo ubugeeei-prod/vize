@@ -1,4 +1,5 @@
 mod auto_imports;
+mod binding_access;
 mod deferred_bindings;
 mod narrowed_bindings;
 mod static_runtime_reads;

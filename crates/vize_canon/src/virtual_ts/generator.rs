@@ -74,7 +74,6 @@ use self::type_only_imports::syntactic_type_only_imported_names;
 use super::{
     macro_type_mappings::MacroTypeMappings,
     scope::{ScopeGenerationOptions, ScopeMappings, generate_scope_closures},
-    template_binding_access::TemplateBindingAccess,
     types::{
         DEFAULT_LIB_REFERENCES, VirtualTsGenerationOptions, VirtualTsOptions, VirtualTsOutput,
         VizeMapping, emit_lib_reference_directives,
@@ -436,8 +435,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                 let mut output_line = std::borrow::Cow::Borrowed(line);
                 setup_type_exports.strip_projected_modifiers(&mut output_line, line_start as u32);
 
-                // Close the `defineComponent(` wrap right after the wrapped
-                // options object's closing brace.
+                // Close the `defineComponent(` wrap after the options object's closing brace.
                 if let Some(close_offset) = pending_default.wrap_close
                     && close_offset > line_start
                     && close_offset <= line_end
@@ -612,7 +610,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             };
             let template_binding_access = profile!(
                 "canon.virtual_ts.collect_template_prop_names",
-                TemplateBindingAccess::for_template(parses, summary, &scope_options)
+                template_ref_unwraps.binding_access(parses, summary, &scope_options)
             );
             template_binding_access.emit_instance_receiver_alias(&mut ts);
             if check_options.any_enabled() {

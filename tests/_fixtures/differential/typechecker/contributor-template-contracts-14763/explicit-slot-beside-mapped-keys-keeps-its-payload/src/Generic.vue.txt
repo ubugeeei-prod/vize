@@ -1,0 +1,9 @@
+<script setup lang="ts" generic="T extends {name:string}">
+import Grid from './Grid.vue'
+defineProps<{items:T[]}>()
+</script>
+<template>
+<Grid :items="items">
+<template #group-label="{group}">{{group.toUpperCase()}} {{group.missing}}</template>
+</Grid>
+</template>

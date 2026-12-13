@@ -67,3 +67,121 @@ fn generic_child_slot_props_are_inferred_inside_a_generic_parent() {
         "{snapshot:?}"
     );
 }
+
+#[test]
+fn computed_table_cell_names_keep_the_generic_row() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "computed-table-cell-names",
+        &[
+            ("src/UiTable.vue", reported!("src/ui-table.vue.txt")),
+            (
+                "src/App.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/computed-table-cell-names-keep-the-generic-row/src/App.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    let rows = result.expect("native diagnostics");
+    assert_eq!(
+        rows,
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "9:28:error Property 'missing' does not exist on type 'T'.".into(),
+        )]
+    );
+}
+
+#[test]
+fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "explicit-slot-beside-mapped-keys",
+        &[
+            (
+                "src/slots.ts",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/slots.ts.txt"
+                )),
+            ),
+            (
+                "src/Grid.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Grid.vue.txt"
+                )),
+            ),
+            (
+                "src/Generic.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Generic.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(
+        diagnostics,
+        vec![(
+            "src/Generic.vue".into(),
+            Some(2339),
+            "7:66:error Property 'missing' does not exist on type 'string'.".into(),
+        )]
+    );
+}
+
+#[test]
+fn packaged_generic_slot_navigation_keeps_inferred_payload_errors() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "packaged-generic-slot-navigation-payload",
+        &[
+            (
+                "src/library.d.ts",
+                r#"type Slots<T> = { toolbar?: () => any } & {
+  [K in keyof T & string as `cell-${K}`]?: (props: { row: T }) => any
+};
+export declare const Rows: <T extends object>(props: { rows: T[] }) =>
+  { readonly __v_isVNode: true; __ctx?: { slots: Slots<T> } };
+"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts">
+import { Rows } from './library'
+const rows = [{ id: 1 }]
+</script>
+<template>
+  <Rows :rows="rows"><template #cell-id="{ row }">{{ row.id }}</template></Rows>
+  <Rows :rows="rows"><template #cell-id="{ row }">{{ row.missing }}</template></Rows>
+</template>
+"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(
+        diagnostics.expect("native diagnostics"),
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "7:58:error Property 'missing' does not exist on type '{ id: number; }'.".into(),
+        )]
+    );
+}

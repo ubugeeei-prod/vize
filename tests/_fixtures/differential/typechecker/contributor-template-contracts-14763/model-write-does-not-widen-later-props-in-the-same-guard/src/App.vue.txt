@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import Field from './Field.vue'
+const state: { name: string | undefined } = { name: 'Ada' }
+const strict = { name: 'Ada' }
+</script>
+<template>
+  <Field v-if="state.name" v-model="state.name" :label="state.name.toUpperCase()" :format="() => ''" />
+  <Field v-model="strict.name" label="test" :format="() => ''" />
+</template>

@@ -4,6 +4,7 @@ import { format } from "oxfmt";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { componentContractExports } from "./component-contract-exports.ts";
 import { slotPayloadExports } from "./slot-payload-exports.ts";
 import { emitInferenceExports } from "./emit-inference-exports.ts";
 import { listenerArgumentExports } from "./listener-argument-exports.ts";
@@ -482,6 +483,8 @@ for (const [file, contents] of await listenerArgumentExports(root, outputs))
 for (const [file, contents] of await instancePropExports(root, outputs))
   outputs.set(file, contents);
 for (const [file, contents] of await componentRawPropExports(root, outputs))
+  outputs.set(file, contents);
+for (const [file, contents] of await componentContractExports(root, outputs))
   outputs.set(file, contents);
 // Refuse every malformed or unknown input before replacing any SDK copy.
 for (const [relativePath, contents] of outputs) {

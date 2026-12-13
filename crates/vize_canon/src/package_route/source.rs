@@ -29,6 +29,23 @@ pub(super) fn resolve_sources(
     canonical_paths: &mut PackagePathCache,
 ) -> Vec<ResolvedPackageSource> {
     let mut resolved = Vec::new();
+    // Leave direct installed SFC exports to native TypeScript when the
+    // package supplies a declaration. Workspace links keep source semantics.
+    if base.extension().is_some_and(|ext| ext == "vue")
+        && super::inside_node_modules(&canonical_path(base, canonical_paths))
+    {
+        let declaration = base.with_extension("d.vue.ts");
+        record_if_file(
+            &declaration,
+            &declaration,
+            consulted,
+            &mut resolved,
+            canonical_paths,
+        );
+        if !resolved.is_empty() {
+            return resolved;
+        }
+    }
     // A declaration sidecar stands in for its runtime module even when that
     // module is absent, so probe it before requiring `base` on disk.
     for sidecar in declaration_sidecars(base) {

@@ -82,14 +82,14 @@ export type $RegisteredSlotProvider<
           ? G[L]
           : $SilentAny;
 type $SlotCallbackProps<F> = F extends (props: infer P, ...args: any[]) => any ? P : never;
+// Give a deferred key a string constraint inside each host branch.
+type $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;
 type $NamedSlotPayload<S, N> = [
-  S extends unknown ? (N extends keyof S ? $SlotCallbackProps<S[N]> : never) : never,
+  S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never,
 ] extends [never]
   ? any
   : S extends unknown
-    ? N extends keyof S
-      ? $SlotCallbackProps<S[N]>
-      : never
+    ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string>
     : never;
 export type $SlotPayload<S, N, C = $RegisteredSlotProvider<any, never>> =
   $IsAny<S> extends true
@@ -255,8 +255,12 @@ export type $ComponentEvents<C> = C extends {
     };
 export type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<$ComponentEvents<C>>;
 export type $IsLibraryGenericExport<C> = C extends
-  | { __vizeCheck: any }
-  | { readonly __vizeComponentMarker: true }
+  | {
+      __vizeCheck: any;
+    }
+  | {
+      readonly __vizeComponentMarker: true;
+    }
   ? false
   : C extends (...args: any[]) => infer __R
     ? 0 extends 1 & __R
@@ -264,7 +268,11 @@ export type $IsLibraryGenericExport<C> = C extends
       : "__ctx" extends keyof __R
         ? true
         : false
-    : false;
+    : C extends (...args: any[]) => {
+          __ctx?: unknown;
+        }
+      ? true
+      : false;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =
   NoInfer<C> extends { __vizeCheck: infer __F }
@@ -352,7 +360,13 @@ type $FallthroughSpreadGuard<
   P,
   A,
   __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>,
-> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };
+> = string extends keyof P
+  ? unknown
+  : [__K] extends [never]
+    ? unknown
+    : {
+        readonly __vizeInvalidFallthroughSpreadValues: __K;
+      };
 export type $FallthroughSpreadChecker<C, P> = <A>(
   props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>,
 ) => A;
@@ -427,15 +441,8 @@ type $EmptyVueNavigationSlots<C> =
         : any
       : any
   : any;
-type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any }
-  ? $IsAny<InstanceType<C>> extends true
-    ? $EmptyVueNavigationSlots<C>
-    : $IsAny<InstanceType<C>["$slots"]> extends true
-      ? any
-      : unknown extends InstanceType<C>["$slots"]
-        ? any
-        : InstanceType<C>["$slots"]
-  : any;
+// prettier-ignore
+type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;
 // prettier-ignore
 export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;
 type $RequiredSlotKeys<__S> = {

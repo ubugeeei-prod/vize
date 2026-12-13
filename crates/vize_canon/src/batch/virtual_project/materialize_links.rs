@@ -60,6 +60,32 @@ impl VirtualProject {
     ) -> Vec<PackageNodeModulesLink> {
         let mut passthrough: FxHashSet<PathBuf> = self.passthrough_files.keys().cloned().collect();
         passthrough.extend(self.installed_file_mirrors());
+        // A direct component import can need a generated probe while another
+        // export of the same installed package resolves natively. Preserve
+        // sibling files only when the mirror represents this exact install.
+        let installed: FxHashSet<_> = self
+            .package_shadow_manifests
+            .iter()
+            .filter_map(|(manifest, original)| {
+                let relative = manifest.strip_prefix(&self.virtual_root).ok()?;
+                if relative.file_name()? != "package.json"
+                    || !relative.starts_with("node_modules")
+                    || canonical_path(&self.project_root.join(relative)) != *original
+                {
+                    return None;
+                }
+                manifest.parent()
+            })
+            .collect();
+        if !installed.is_empty() {
+            passthrough.extend(
+                self.package_shadow_files
+                    .keys()
+                    .chain(self.package_shadow_manifests.keys())
+                    .filter(|file| file.ancestors().any(|dir| installed.contains(dir)))
+                    .cloned(),
+            );
+        }
         package_node_modules_links_with_passthrough(
             &self.project_root,
             self.runtime_package_root(),

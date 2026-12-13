@@ -1,0 +1,5 @@
+<script setup lang="ts" generic="T extends object">
+import Base from './Base.vue'
+const props = defineProps<Omit<{data:T; type:string; active?:boolean},'type'>>()
+</script>
+<template><Base v-bind="props" type="text" /></template>

@@ -69,3 +69,70 @@ function takesHeader(value: { key: string }) {
         "literal template slot names should resolve typed payloads: {snapshot:#?}"
     );
 }
+
+#[test]
+fn named_slot_keeps_its_payload_beside_a_dynamic_outlet() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "named-slot-keeps-its-payload-beside-a-dynamic-outlet",
+        &[
+            (
+                "src/Toolbar.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/Toolbar.vue.txt"
+                )),
+            ),
+            (
+                "src/App.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/App.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics, Vec::new());
+}
+
+#[test]
+fn nested_outlets_keep_explicit_slot_keys() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "nested-outlets-keep-explicit-slot-keys",
+        &[
+            (
+                "src/App.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/App.vue.txt"
+                )),
+            ),
+            (
+                "src/Toolbar.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/Toolbar.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(
+        diagnostics,
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "4:94:error Property 'missing' does not exist on type 'boolean'.".into(),
+        )]
+    );
+}

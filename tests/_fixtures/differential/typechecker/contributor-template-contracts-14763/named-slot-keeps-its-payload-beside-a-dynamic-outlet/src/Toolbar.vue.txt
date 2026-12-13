@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineProps<{name:string}>()
+</script>
+<template><slot name="search" :short="true" /><slot :name="name" :width="20" /></template>

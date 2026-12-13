@@ -89,3 +89,33 @@ function onBlur(): void {}
         "one authored prop error must produce one attribute-local diagnostic: {snapshot:#?}"
     );
 }
+
+#[test]
+fn generic_spread_with_explicit_omitted_prop() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "generic-spread-with-explicit-omitted-prop",
+        &[
+            (
+                "src/Base.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Base.vue.txt"
+                )),
+            ),
+            (
+                "src/Forward.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Forward.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics, Vec::new());
+}

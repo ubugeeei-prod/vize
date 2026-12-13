@@ -1,3 +1,4 @@
+import { withSlotKeyPayloadExpected } from "./slot-key-payload-export-surface.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
@@ -441,6 +442,7 @@ export function assertPublicSlotExportSurface(
   expected: ExportSurface,
   changes: readonly ProvenDefaultChange[] = PROVEN_DEFAULT_CHANGES,
 ) {
+  expected = withSlotKeyPayloadExpected(actual, expected);
   // Keep the complete original order in receipts. Module member lookup is by
   // name; compare every member's type/value/namespace role and full arity.
   // Only listed, oracle-proven defaults may differ; their old text must match.

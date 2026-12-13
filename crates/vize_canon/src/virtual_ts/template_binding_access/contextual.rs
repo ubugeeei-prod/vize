@@ -5,6 +5,7 @@ impl TemplateBindingAccess<'_> {
     /// belong to the semantic owner, including authored function scopes.
     pub(crate) fn contextual_reserved_bindings(&self) -> TemplateBindingAccess<'_> {
         TemplateBindingAccess {
+            setup_ref_captures: self.setup_ref_captures,
             names: Cow::Owned(
                 self.names
                     .iter()

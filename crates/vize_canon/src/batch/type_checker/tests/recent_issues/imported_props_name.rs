@@ -54,3 +54,47 @@ fn an_imported_props_name_is_never_redeclared_by_the_contract() {
         ]
     );
 }
+
+#[test]
+fn reserved_prop_from_a_reexported_namespace_type() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "reserved-prop-from-a-reexported-namespace-type",
+        &[
+            (
+                "src/Props.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/Props.vue.txt"
+                )),
+            ),
+            (
+                "src/index.ts",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/index.ts.txt"
+                )),
+            ),
+            (
+                "src/aliases.ts",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/aliases.ts.txt"
+                )),
+            ),
+            (
+                "src/types.ts",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/types.ts.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics, Vec::new());
+}

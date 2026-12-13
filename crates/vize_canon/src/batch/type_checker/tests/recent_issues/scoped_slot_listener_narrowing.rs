@@ -54,3 +54,70 @@ fn scoped_slot_alias_stays_narrowed_in_listener_callback() {
         )])
     );
 }
+
+#[test]
+fn guarded_model_member_writes_keep_template_narrowing() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "guarded-model-member-writes-keep-template-narrowing",
+        &[
+            (
+                "src/Narrow.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Narrow.vue.txt"
+                )),
+            ),
+            (
+                "src/Field.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Field.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics, Vec::new());
+}
+
+#[test]
+fn model_write_does_not_widen_later_props_in_the_same_guard() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "model-write-does-not-widen-later-props-in-the-same-guard",
+        &[
+            (
+                "src/App.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/App.vue.txt"
+                )),
+            ),
+            (
+                "src/Field.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/Field.vue.txt"
+                )),
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(
+        diagnostics,
+        vec![(
+            "src/App.vue".into(),
+            Some(2322),
+            "8:19:error Type 'string | undefined' is not assignable to type 'string'.\nType 'undefined' is not assignable to type 'string'.".into(),
+        )]
+    );
+}

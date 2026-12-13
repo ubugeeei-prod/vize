@@ -1,0 +1,12 @@
+<script setup lang="ts" generic="T extends { name: string }">
+import UiTable from './UiTable.vue'
+defineProps<{ items: T[], cols: (keyof T & string)[] }>()
+</script>
+<template>
+  <UiTable :data="items">
+    <template v-for="col in cols" :key="col" #[`${col}-cell`]="cell">
+      {{ cell.row.original.name }}
+      {{ cell.row.original.missing }}
+    </template>
+  </UiTable>
+</template>

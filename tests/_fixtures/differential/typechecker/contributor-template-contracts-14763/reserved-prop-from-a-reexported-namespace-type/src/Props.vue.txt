@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import type {PublicProps} from './index'
+const props=defineProps<PublicProps>()
+</script>
+<template><div v-if="package.count">{{ package.count }}</div></template>

@@ -1,0 +1,4 @@
+<script setup lang="ts">
+import Toolbar from './Toolbar.vue'
+</script>
+<template><Toolbar name="extra"><template #search="{ short }">{{ short }}</template></Toolbar></template>

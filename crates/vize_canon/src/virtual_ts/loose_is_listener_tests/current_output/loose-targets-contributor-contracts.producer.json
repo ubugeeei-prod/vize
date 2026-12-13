@@ -1,0 +1,47 @@
+{
+  "schema": "vize.looseListenerProjectionSuccessor.v1",
+  "producer": {
+    "workflowRun": 49063493403,
+    "attempt": 1,
+    "job": 150920909679,
+    "source": "12272441ec582cd94379fbf0c291d5117722456b",
+    "test": "virtual_ts::loose_is_listener_tests::loose_is_listener_projection_keeps_all_untyped_targets"
+  },
+  "before": {
+    "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-lazy-return.ts.txt",
+    "bytes": 73776,
+    "sha256": "8c76e7e212caa042b1614b9d4c781fe58f09e8a2861d5e328bc43ec5dc954f24"
+  },
+  "after": {
+    "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt",
+    "bytes": 73835,
+    "sha256": "2116ebb243e77b69658c1a1d2ea8d2c0a7b8247184fcb644756bce86a7ea13e9"
+  },
+  "credit": {
+    "native": false,
+    "performance": false
+  },
+  "scope": "Complete current Rust unit projection captured from Actions; original golden and original producer receipt retained.",
+  "previousSuccessor": {
+    "producer": {
+      "workflowRun": 49053314186,
+      "attempt": 1,
+      "job": 150888040900,
+      "source": "cc31dd236cdb40d3c9d5d7a5ffd29f44d19b8393",
+      "test": "virtual_ts::loose_is_listener_tests::loose_is_listener_projection_keeps_all_untyped_targets"
+    },
+    "after": {
+      "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt",
+      "bytes": 73934,
+      "sha256": "a8e7bcb119ec7673ab859de2239783e9eb2b6c200e6a2603be7d2cf030d5a19d"
+    }
+  },
+  "capture": {
+    "artifact": 16654954045,
+    "member": "canon-unit-projections/49063493403-1-12272441ec582cd94379fbf0c291d5117722456b/0cf38147d10adb8e41f44241cd7aeaaa64baee6828d4c2521a1772bd8340b8bd-165037.json",
+    "packetSha256": "86f24770f8c442a3d21f3074ee662be25c206d43ccf1ee4b7b049ec4b1ef86ca",
+    "binarySha256": "39744d8cf01df7c6ec2258d5133c0c212221240625510c91f15aeea86fe6eacf",
+    "unitSha256": "4afed2359711573e26a8525c992d32a4d7319c9d497496c1deb109693ac64a08",
+    "inputSha256": "0cf38147d10adb8e41f44241cd7aeaaa64baee6828d4c2521a1772bd8340b8bd"
+  }
+}

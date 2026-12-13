@@ -20,6 +20,19 @@ pub(crate) fn collect_template_prop_names(summary: &Croquis) -> FxHashSet<String
         })
         .unwrap_or_default();
 
+    // A re-exported props type can be opaque to local property extraction.
+    // Keep reserved template references on the typed props receiver so tsc
+    // can check them even when no local declaration enumerates the keys.
+    if summary
+        .macros
+        .define_props()
+        .is_some_and(|m| m.type_args.is_some())
+    {
+        for reference in super::super::script_facts::undefined_refs(summary) {
+            insert_reserved_prop_name(summary, &mut names, reference.name.as_str());
+        }
+    }
+
     for prop in &type_properties {
         insert_reserved_prop_name(summary, &mut names, prop.name.as_str());
     }
