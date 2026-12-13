@@ -117,9 +117,59 @@ fn augmented_native_listener_payloads_preserve_typed_and_unregistered_controls()
         "native-pointer-negative",
         &[POINTER_NEGATIVE],
     );
+    provider_controls(project.path(), &checker, &original_app, &original_global);
     fs::write(&app, &original_app).unwrap();
     fs::write(&global, &original_global).unwrap();
     assert_eq!(check(project.path(), &checker, "final-repair", &[]), clean);
+}
+
+fn provider_controls(project: &Path, checker: &Path, original_app: &str, original_global: &[u8]) {
+    let app = project.join("App.vue");
+    let global = project.join("global.d.ts");
+    fs::write(&app, original_app).unwrap();
+    fs::write(
+        &global,
+        "declare module 'vue' { export interface GlobalComponents {} }\n",
+    )
+    .unwrap();
+    check(project, checker, "missing-native-elements", &[UNREGISTERED]);
+    fs::write(&app, original_app.replace("CustomEvent<boolean>", "Event")).unwrap();
+    check(
+        project,
+        checker,
+        "missing-native-elements-event-handler",
+        &[],
+    );
+
+    let declaration = String::from_utf8(original_global.to_vec()).unwrap();
+    fs::write(
+        &global,
+        declaration.replace("(event: CustomEvent<boolean>) => void", "any"),
+    )
+    .unwrap();
+    fs::write(
+        &app,
+        original_app.replace("CustomEvent<boolean>", "CustomEvent<number>"),
+    )
+    .unwrap();
+    check(project, checker, "declared-any-provider", &[]);
+
+    fs::write(
+        &global,
+        declaration.replace(
+            "(event: CustomEvent<boolean>) => void",
+            "readonly ((event: CustomEvent<boolean>) => void)[]",
+        ),
+    )
+    .unwrap();
+    check(
+        project,
+        checker,
+        "array-provider-wrong-detail",
+        &[WRONG_DETAIL],
+    );
+    fs::write(&app, original_app).unwrap();
+    check(project, checker, "array-provider-positive", &[]);
 }
 
 const WRONG_DETAIL: &str = "error:6:31 [TS2345] Argument of type '(event: CustomEvent<number>) => void' is not assignable to parameter of type '(_e: CustomEvent<boolean>) => unknown'.\nTypes of parameters 'event' and '_e' are incompatible.\nType 'CustomEvent<boolean>' is not assignable to type 'CustomEvent<number>'.\nType 'boolean' is not assignable to type 'number'. (source: <template><div @panel-change=\"changed\" /></template>)";
