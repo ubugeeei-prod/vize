@@ -18,6 +18,16 @@ macro_rules! reported {
     };
 }
 
+macro_rules! closed_slots {
+    ($path:literal) => {
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/typechecker/closed-generic-slots-14770/",
+            $path
+        ))
+    };
+}
+
 /// The reporter's files pass, as do a plain `Record<string, F>`, an exact key
 /// union, Nuxt UI's whole `TableSlots` intersection and both dynamic slot
 /// names. The one control reads a member `TItem` lacks, which proves the
@@ -168,38 +178,9 @@ fn closed_generic_slot_map_preserves_both_reported_payloads() {
     let project = super::real_vue::create_project_case(
         "closed-generic-slots-14770",
         &[
-            (
-                "src/slots.ts",
-                r##"type Keys<T> = keyof T & string
-type Cell<T> = `${Keys<T>}-cell`
-type Header<T> = `${Keys<T>}-header`
-export type Slots<T> = {
- 'group-label'?: (p:{group:string})=>any
-} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }"##,
-            ),
-            (
-                "src/Grid.vue",
-                r##"<script setup lang="ts" generic="T extends object">
-defineProps<{items:T[]}>()
-import type { Slots } from "./slots"
-defineSlots<Slots<T>>()
-</script>
-<template><div/></template>"##,
-            ),
-            (
-                "src/Generic.vue",
-                r##"<script setup lang="ts" generic="T extends {name:string}">
-import Grid from './Grid.vue'
-defineProps<{items:T[]}>()
-const slotName='name-cell' as `${keyof T & string}-cell`
-</script>
-<template>
-<Grid :items="items">
-<template #group-label="{group}">{{group}}</template>
-<template #[slotName]="{row}">{{row.name}}</template>
-</Grid>
-</template>"##,
-            ),
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", closed_slots!("Generic.vue.txt")),
         ],
     );
     let result = snapshot_project_diagnostics(&project);
