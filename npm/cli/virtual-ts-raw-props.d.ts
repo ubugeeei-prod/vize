@@ -7,7 +7,7 @@ type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I
     ? Record<string, unknown>
     : __I extends { $props: infer __P }
       ? __P
-      : {}
+      : Record<string, unknown>
   : C extends (props: infer __P, ...args: any[]) => any
     ? __P
     : {};

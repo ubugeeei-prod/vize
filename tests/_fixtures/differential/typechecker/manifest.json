@@ -66560,6 +66560,50 @@
       "diagnostics": []
     },
     {
+      "id": "typechecker/global-html-element-attributes-14794/original-and-typed-vue-controls",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_canon_recent_issues_cli::global_html_element_contract::global_html_element_registration_accepts_attributes_without_relaxing_vue_props",
+      "inputs": [
+        {
+          "file": "App.vue",
+          "path": "global-html-element-attributes-14794/App.vue.txt",
+          "sha256": "bd31845dc93135285b47c50f9e3c83637af398bc84e411c746c686d67f32dd9f"
+        },
+        {
+          "file": "global.d.ts",
+          "path": "global-html-element-attributes-14794/global.d.ts.txt",
+          "sha256": "9730a0f272d4715d71c64a9b50336fc951160e3284c11278d5679c06f813921f"
+        },
+        {
+          "file": "package.json",
+          "path": "global-html-element-attributes-14794/package.json.txt",
+          "sha256": "5bbbec757633dcbc268e91dd63a59bd3c09b9626ea5cedd3b6656379ed0cb643"
+        },
+        {
+          "file": "tsconfig.json",
+          "path": "global-html-element-attributes-14794/tsconfig.json.txt",
+          "sha256": "50e9d04a29c489a81b37541341e7e592a2ee86c311d630151aa1192f527d5499"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "check_canon_recent_issues_cli::global_html_element_contract::global_html_element_registration_accepts_attributes_without_relaxing_vue_props; exact three authored files from issue 14794 plus execution-only package metadata; HTMLElement attributes, declared Vue positive/typed negative, and original repair. Input registration only; no native admission credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/hoisted-jsdoc-12985/reported-project",
       "state": "active",
       "targets": [
