@@ -383,6 +383,7 @@ fn literal_null_metadata_requires_the_final_runtime_prop_owner() {
 #[test]
 fn null_type_assertions_keep_their_own_type_authority() {
     for (source, expected) in [
+        ("defineProps({ target: { type: null! } })", None),
         (
             "defineProps({ target: { type: null as unknown as Alias<number> } })",
             None,

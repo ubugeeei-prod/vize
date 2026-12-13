@@ -313,7 +313,7 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             })
         }
         Expression::TSNonNullExpression(ts_non_null) => {
-            extract_runtime_prop_type(&ts_non_null.expression, source, reads_value)
+            non_null_runtime_prop_type(&ts_non_null.expression, source, reads_value)
         }
         Expression::ParenthesizedExpression(paren) => {
             extract_runtime_prop_type(&paren.expression, source, reads_value)
@@ -341,6 +341,20 @@ fn asserted_runtime_prop_type(
         if reference.type_arguments.is_none() && matches!(&reference.type_name,
             oxc_ast::ast::TSTypeName::IdentifierReference(name) if name.name == "const"));
     (value.as_str() != "any" || is_const).then_some(value)
+}
+
+fn non_null_runtime_prop_type(
+    expression: &Expression<'_>,
+    source: &str,
+    reads_value: &mut bool,
+) -> Option<CompactString> {
+    match expression {
+        Expression::NullLiteral(_) => None,
+        Expression::ParenthesizedExpression(inner) => {
+            non_null_runtime_prop_type(&inner.expression, source, reads_value)
+        }
+        _ => extract_runtime_prop_type(expression, source, reads_value),
+    }
 }
 
 fn extract_runtime_prop_type_from_array_element(
@@ -390,7 +404,7 @@ fn extract_runtime_prop_type_from_array_element(
             })
         }
         oxc_ast::ast::ArrayExpressionElement::TSNonNullExpression(ts_non_null) => {
-            extract_runtime_prop_type(&ts_non_null.expression, source, reads_value)
+            non_null_runtime_prop_type(&ts_non_null.expression, source, reads_value)
         }
         oxc_ast::ast::ArrayExpressionElement::ParenthesizedExpression(paren) => {
             match paren.expression.without_parentheses() {

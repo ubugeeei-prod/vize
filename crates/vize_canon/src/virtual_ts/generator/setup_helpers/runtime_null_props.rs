@@ -1,7 +1,7 @@
 //! Keep proven literal-null prop types on the setup macro's actual result.
 //! The shared helper ABI and all other runtime constructor paths stay intact.
 use oxc_ast::ast::{
-    CallExpression, Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey,
+    CallExpression, Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey, TSType,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
@@ -61,9 +61,18 @@ fn object<'a, 'b>(value: &'b Expression<'a>) -> Option<&'b ObjectExpression<'a>>
     match value {
         Expression::ObjectExpression(object) => Some(object),
         Expression::ParenthesizedExpression(inner) => object(&inner.expression),
+        Expression::TSAsExpression(inner) if is_const(&inner.type_annotation) => {
+            object(&inner.expression)
+        }
+        Expression::TSSatisfiesExpression(inner) => object(&inner.expression),
         _ => None,
     }
 }
+fn is_const(annotation: &TSType<'_>) -> bool {
+    matches!(annotation, TSType::TSTypeReference(reference) if reference.type_arguments.is_none()
+        && matches!(&reference.type_name, oxc_ast::ast::TSTypeName::IdentifierReference(name) if name.name == "const"))
+}
+
 fn name<'a>(key: &'a PropertyKey<'_>, computed: bool) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) if !computed => Some(id.name.as_str()),
@@ -75,6 +84,10 @@ fn null(value: &Expression<'_>) -> bool {
     match value {
         Expression::NullLiteral(_) => true,
         Expression::ParenthesizedExpression(inner) => null(&inner.expression),
+        Expression::TSAsExpression(inner) if is_const(&inner.type_annotation) => {
+            null(&inner.expression)
+        }
+        Expression::TSSatisfiesExpression(inner) => null(&inner.expression),
         _ => false,
     }
 }
@@ -155,6 +168,12 @@ mod tests {
     fn only_final_literal_null_owners_override_a_runtime_prop_type() {
         for (input, expected) in [
             ("{ target: null }", vec!["target"]),
+            ("{ target: null } as const", vec!["target"]),
+            ("{ target: { type: null } as const }", vec!["target"]),
+            (
+                "{ target: null } satisfies Record<string, unknown>",
+                vec!["target"],
+            ),
             (
                 "{ target: { type: (null), required: true } }",
                 vec!["target"],
