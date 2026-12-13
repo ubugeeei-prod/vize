@@ -1,0 +1,36 @@
+[
+  {
+    "file": "App.vue",
+    "messages": [
+      {
+        "ruleId": "ecosystem/tailwind-no-restricted-classes",
+        "ruleDocsPath": "docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md",
+        "severity": 2,
+        "message": "[vize:ecosystem/tailwind-no-restricted-classes] Restricted Tailwind CSS class `text-red-500`",
+        "line": 1,
+        "column": 23,
+        "endLine": 1,
+        "endColumn": 35
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  },
+  {
+    "file": "badge.ts",
+    "messages": [
+      {
+        "ruleId": "ecosystem/tailwind-no-restricted-classes",
+        "ruleDocsPath": "docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md",
+        "severity": 2,
+        "message": "[vize:ecosystem/tailwind-no-restricted-classes] Restricted Tailwind CSS class `text-red-500`",
+        "line": 1,
+        "column": 26,
+        "endLine": 1,
+        "endColumn": 38
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  }
+]

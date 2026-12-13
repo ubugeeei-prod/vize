@@ -11,7 +11,9 @@ Disallow project-restricted class names and patterns in Vue templates.
 | --- | --- | --- | --- |
 | `warning` | None | No | [Rule options](../options.md) |
 
-Applies to: Vue SFC templates.
+Applies to: Vue SFC templates and configured helper calls in standalone JavaScript/TypeScript modules.
+
+`linter.tailwind.callees` selects helpers such as `cn`. Unconfigured calls and allowed classes are ignored. No Tailwind CSS entry is required, and the rule offers no automatic fix.
 
 ## Bad
 
@@ -43,6 +45,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({
   linter: {
     "preset": "incremental",
+    "tailwind": { "callees": ["cn"] },
     "rules": {
       "ecosystem/tailwind-no-restricted-classes": "warn"
     },

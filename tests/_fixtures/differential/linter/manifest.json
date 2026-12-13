@@ -28773,6 +28773,53 @@
       }
     },
     {
+      "id": "linter/tailwind-restricted-helpers-14816/original-and-controls",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "tailwind-restricted-helpers-14816",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "unchanged-authored-reproduction-14816",
+            "sha256": "0f7c2b691edcc2f84da92af8e9dc7207be1fe140627d9a5a1909e3403b30c80c"
+          },
+          {
+            "path": "badge.ts.txt",
+            "role": "unchanged-authored-reproduction-14816",
+            "sha256": "04aff6cbf2211923b1c76ac90698259f0a1893ee736f0773cadd6af16b658bc2"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "role": "unchanged-authored-reproduction-14816",
+            "sha256": "2d75da83d56cd9d6ec3f91e2921587f2b5dd2dd598af69075341479a5ef57a92"
+          },
+          {
+            "path": "package.json.txt",
+            "role": "execution-metadata",
+            "sha256": "6e99de78dad0fc3bee13afad2d7b47cc766027ade4154525de991608796b6d9b"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/tailwind-standalone-helpers-14800",
       "state": "active",
       "targets": [

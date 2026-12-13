@@ -11,7 +11,9 @@ description: "禁止项目限制的类名和模式。"
 | --- | --- | --- | --- |
 | `warning` | 无 | 不支持 | [规则选项](/rules/options.md) |
 
-适用范围：Vue SFC 模板。
+适用范围：Vue SFC 模板，以及独立 JavaScript/TypeScript 模块中已配置的辅助函数调用。
+
+通过 `linter.tailwind.callees` 指定 `cn` 等辅助函数。未配置的调用和允许的类名不会被报告。此规则无需 Tailwind CSS 入口，也不提供自动修复。
 
 ## 错误示例
 
@@ -43,6 +45,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({
   linter: {
     "preset": "incremental",
+    "tailwind": { "callees": ["cn"] },
     "rules": {
       "ecosystem/tailwind-no-restricted-classes": "warn"
     },

@@ -11,7 +11,9 @@ Proíbe nomes e padrões de classes restritos pelo projeto.
 | --- | --- | --- | --- |
 | `warning` | Nenhuma | Não | [Opções das regras](/rules/options.md) |
 
-Aplicável a: Modelos de SFC Vue.
+Aplicável a: Modelos de SFC Vue e chamadas de funções configuradas em módulos JavaScript/TypeScript independentes.
+
+`linter.tailwind.callees` seleciona funções como `cn`. Chamadas não configuradas e classes permitidas são ignoradas. Não exige uma entrada CSS do Tailwind e não oferece correção automática.
 
 ## Incorreto
 
@@ -43,6 +45,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({
   linter: {
     "preset": "incremental",
+    "tailwind": { "callees": ["cn"] },
     "rules": {
       "ecosystem/tailwind-no-restricted-classes": "warn"
     },

@@ -1,0 +1,14 @@
+export default {
+  vue: {
+    linter: {
+      preset: 'incremental',
+      tailwind: { callees: ['cn'] },
+      rules: { 'ecosystem/tailwind-no-restricted-classes': 'error' },
+      ruleOptions: {
+        'ecosystem/tailwind-no-restricted-classes': {
+          restrict: ['text-red-500']
+        }
+      }
+    }
+  }
+}
