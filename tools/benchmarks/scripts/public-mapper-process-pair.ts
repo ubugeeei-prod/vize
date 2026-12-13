@@ -1,7 +1,6 @@
 /** Published versions, independent packages and balanced warm process cohorts. */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +16,7 @@ import { publicMapperProcessFixture } from "./public-mapper-process-fixture.ts";
 import {
   inputDigest,
   preparePublicProcessRoots,
+  publicProcessDriverRevision,
   installPublicProcessRole,
   publishedVersion,
   publicProcessRounds,
@@ -47,23 +47,7 @@ async function main() {
   const rounds = publicProcessRounds(values.runs ?? "3");
   const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
   const { root, out } = preparePublicProcessRoots(values.root!, values.out!, repository);
-  const revision = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repository, encoding: "utf8" });
-  assert.equal(revision.status, 0);
-  const dirty = spawnSync(
-    "git",
-    [
-      "status",
-      "--porcelain=v1",
-      "--",
-      "tools/benchmarks/scripts/public-mapper-process-*.ts",
-      "tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts",
-      "tools/benchmarks/scripts/typecheck-cold-pair-packets.ts",
-      "tools/benchmarks/scripts/typecheck-command.mjs",
-    ],
-    { cwd: repository, encoding: "utf8" },
-  );
-  assert.equal(dirty.status, 0);
-  assert.equal(dirty.stdout, "", "commit the measured driver before recording results");
+  const driverRevision = publicProcessDriverRevision(repository);
   const write = (name: string, value: unknown) =>
     writeFileSync(join(out, name), JSON.stringify(value, null, 2) + "\n");
   const fixture = publicMapperProcessFixture();
@@ -73,7 +57,7 @@ async function main() {
     rounds,
     measuredPassesPerRole: rounds * 2,
     sourceSha256: digest,
-    driverRevision: revision.stdout.trim(),
+    driverRevision,
     node: process.version,
     platform: process.platform,
     arch: process.arch,
@@ -109,20 +93,12 @@ async function main() {
   try {
     for (const role of ["base", "head"] as const) {
       writeProcessInputs(directories[role], fixture.files);
-      try {
-        authority[role] = await installPublicProcessRole(
-          directories[role],
-          out,
-          role,
-          versions[role],
-        );
-      } finally {
-        // Keep lock/SRI evidence even when post-install validation fails.
-        for (const file of ["package.json", "package-lock.json"]) {
-          const source = join(directories[role], file);
-          if (existsSync(source)) writeFileSync(join(out, `${role}-${file}`), readFileSync(source));
-        }
-      }
+      authority[role] = await installPublicProcessRole(
+        directories[role],
+        out,
+        role,
+        versions[role],
+      );
       const version = observePublicCommand(
         [join(directories[role], "node_modules/.bin/vize"), "--version"],
         directories[role],

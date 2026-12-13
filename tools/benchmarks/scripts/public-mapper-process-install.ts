@@ -1,5 +1,6 @@
 /** Fresh, independent registry graphs; installed packages are never patched. */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
@@ -36,7 +37,7 @@ export function writeProcessInputs(directory: string, files: Map<string, string>
   }
 }
 
-export async function installPublicProcessRole(
+async function validatePublicProcessRole(
   directory: string,
   out: string,
   build: string,
@@ -119,4 +120,41 @@ export function publicProcessRounds(value: string) {
   const count = Number(value);
   assert(count <= 10);
   return count;
+}
+
+export async function installPublicProcessRole(
+  directory: string,
+  out: string,
+  build: string,
+  version: string,
+) {
+  try {
+    return await validatePublicProcessRole(directory, out, build, version);
+  } finally {
+    for (const file of ["package.json", "package-lock.json"]) {
+      const source = join(directory, file);
+      if (existsSync(source)) writeFileSync(join(out, `${build}-${file}`), readFileSync(source));
+    }
+  }
+}
+
+export function publicProcessDriverRevision(repository: string) {
+  const revision = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repository, encoding: "utf8" });
+  assert.equal(revision.status, 0);
+  const dirty = spawnSync(
+    "git",
+    [
+      "status",
+      "--porcelain=v1",
+      "--",
+      "tools/benchmarks/scripts/public-mapper-process-*.ts",
+      "tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts",
+      "tools/benchmarks/scripts/typecheck-cold-pair-packets.ts",
+      "tools/benchmarks/scripts/typecheck-command.mjs",
+    ],
+    { cwd: repository, encoding: "utf8" },
+  );
+  assert.equal(dirty.status, 0);
+  assert.equal(dirty.stdout, "", "commit the measured driver before recording results");
+  return revision.stdout.trim();
 }

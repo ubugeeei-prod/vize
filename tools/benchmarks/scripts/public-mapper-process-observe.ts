@@ -22,13 +22,15 @@ export function observePublicCommand(
   phase: "seed" | "cold" | "warm",
   timed = false,
   env: NodeJS.ProcessEnv = process.env,
+  deadlineMs = 600_000,
 ) {
   assert(command.length > 0);
   mkdirSync(join(out, "invocations"), { recursive: true });
   const scratch = mkdtempSync(join(out, "invocations", "run-"));
   const metrics = join(scratch, "time.txt");
   if (timed) assert.equal(process.platform, "linux", "timed public pairs require GNU time");
-  const limitS = 600;
+  assert(Number.isInteger(deadlineMs) && deadlineMs > 0 && deadlineMs <= 600_000);
+  const limitS = deadlineMs / 1000;
   // coreutils timeout inside GNU time stops the whole mapper process tree;
   // spawnSync's own timeout is only a backstop.
   const executable = timed ? "/usr/bin/time" : command[0]!;
