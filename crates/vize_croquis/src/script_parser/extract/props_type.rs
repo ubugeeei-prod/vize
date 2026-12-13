@@ -15,6 +15,15 @@ pub(super) fn runtime_prop_type_from_ts_type(
                 .and_then(|args| args.params.first())
                 .and_then(|ty| type_source(ty, source))
         }
+        // A qualified Vue assertion owns the type even when the underlying
+        // expression is a double-cast null constructor.
+        TSType::TSImportType(import) if import.source.value == "vue" => {
+            let span = import.qualifier.as_ref()?.span();
+            if source.get(span.start as usize..span.end as usize)? != "PropType" {
+                return None;
+            }
+            type_source(import.type_arguments.as_ref()?.params.first()?, source)
+        }
         TSType::TSParenthesizedType(parenthesized) => {
             runtime_prop_type_from_ts_type(&parenthesized.type_annotation, source)
         }

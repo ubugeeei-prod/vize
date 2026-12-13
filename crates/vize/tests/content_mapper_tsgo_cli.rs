@@ -33,6 +33,7 @@ mod generic_constructor_slots;
 mod generic_slot_props_13239;
 mod global_component_listener_11373;
 mod global_components;
+mod imported_ref_slots_14815;
 mod incomplete_tags;
 mod inference_copy_bodies_11451_11452;
 mod javascript_check_js;

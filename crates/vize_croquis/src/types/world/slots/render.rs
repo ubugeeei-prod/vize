@@ -1,5 +1,7 @@
 //! Render supported types with declaration-scoped alias substitution. Source
 //! fragments outside substituted child types remain byte-for-byte authored.
+mod opaque;
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Statement, TSSignature, TSType, TSTypeOperatorOperator};
 use oxc_parser::Parser;
@@ -29,15 +31,30 @@ impl Expansion<'_> {
                     self.charge(value.len())?;
                     return Some(value.clone());
                 }
+                if self.is_forwarded_vue_ref(module, name) {
+                    // The barrel is intentionally not followed, but nested
+                    // opaque payloads still obey the same visiting/depth guard.
+                    let id = super::TypeDeclarationId {
+                        module: module.into(),
+                        name: name.into(),
+                    };
+                    if !self.visiting.insert(id.clone()) {
+                        return None;
+                    }
+                    let payload = self.opaque_vue_reference(module, source, reference, env);
+                    self.visiting.remove(&id);
+                    return self.wrap(&payload?);
+                }
                 let id = self.lookup(module, name)?;
                 let world = self.world;
                 let declaration = world.declaration(&id)?;
-                if declaration.kind != TypeDeclarationKind::Alias
-                    || !self.visiting.insert(id.clone())
-                {
+                if !self.visiting.insert(id.clone()) {
                     return None;
                 }
                 let result = (|| {
+                    if declaration.kind == TypeDeclarationKind::Interface {
+                        return self.opaque_vue_reference(module, source, reference, env);
+                    }
                     let bound = self.arguments(
                         module,
                         source,

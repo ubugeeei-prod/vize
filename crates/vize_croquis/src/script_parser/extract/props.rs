@@ -1,3 +1,6 @@
+mod owners;
+use owners::RuntimePropWrites;
+
 use oxc_ast::ast::{
     Argument, ArrayExpression, Expression, ObjectExpression, ObjectPropertyKind, PropertyKey,
     TSSignature, TSType,
@@ -136,14 +139,21 @@ fn extract_props_from_object(
     obj: &ObjectExpression<'_>,
     source: &str,
 ) {
-    for prop in obj.properties.iter() {
+    let mut writers = None;
+    for (index, prop) in obj.properties.iter().enumerate() {
         match prop {
             ObjectPropertyKind::ObjectProperty(p) => {
                 let Some(name) = runtime_object_property_name(&p.key) else {
                     continue;
                 };
                 let prop_type =
-                    extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values);
+                    extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values)
+                        .filter(|ty| {
+                            ty.as_str() != "any"
+                                || writers
+                                    .get_or_insert_with(|| RuntimePropWrites::collect(result, obj))
+                                    .is_final(name, index, 0)
+                        });
                 add_runtime_prop_with_declaration(
                     result,
                     PropDefinition {
@@ -160,14 +170,23 @@ fn extract_props_from_object(
                 let Expression::Identifier(identifier) = &spread.argument else {
                     continue;
                 };
-                let Some((props, reads_values)) = result
-                    .runtime_object_literals
-                    .get(identifier.name.as_str())
-                    .map(|literal| (literal.props.clone(), literal.reads_prop_values))
+                let Some(literal) = result.runtime_object_literals.get(identifier.name.as_str())
                 else {
                     continue;
                 };
-                result.reads_prop_values |= reads_values;
+                result.reads_prop_values |= literal.reads_prop_values;
+                let unknown = literal.last_unknown_writer.unwrap_or_default();
+                let mut props = literal.props.clone();
+                for (offset, prop) in props.iter_mut().enumerate() {
+                    if prop.prop_type.as_deref() == Some("any")
+                        && (offset < unknown
+                            || !writers
+                                .get_or_insert_with(|| RuntimePropWrites::collect(result, obj))
+                                .is_final(&prop.name, index, offset))
+                    {
+                        prop.prop_type = None;
+                    }
+                }
                 for prop in props {
                     add_runtime_prop(result, prop);
                 }
@@ -284,22 +303,62 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             }
             None
         }
-        Expression::TSAsExpression(ts_as) => {
-            runtime_prop_type_from_ts_type(&ts_as.type_annotation, source)
-                .or_else(|| extract_runtime_prop_type(&ts_as.expression, source, reads_value))
-        }
+        Expression::TSAsExpression(ts_as) => asserted_runtime_prop_type(
+            &ts_as.type_annotation,
+            &ts_as.expression,
+            source,
+            reads_value,
+        ),
         Expression::TSSatisfiesExpression(ts_satisfies) => {
             runtime_prop_type_from_ts_type(&ts_satisfies.type_annotation, source).or_else(|| {
                 extract_runtime_prop_type(&ts_satisfies.expression, source, reads_value)
             })
         }
         Expression::TSNonNullExpression(ts_non_null) => {
-            extract_runtime_prop_type(&ts_non_null.expression, source, reads_value)
+            non_null_runtime_prop_type(&ts_non_null.expression, source, reads_value)
         }
         Expression::ParenthesizedExpression(paren) => {
             extract_runtime_prop_type(&paren.expression, source, reads_value)
         }
         _ => None,
+    }
+}
+
+// Unresolved assertions own their type; do not invent any from an underlying
+// null after an alias/import/unknown cast. Const assertions retain the value.
+fn asserted_runtime_prop_type(
+    mut annotation: &TSType<'_>,
+    expression: &Expression<'_>,
+    source: &str,
+    reads_value: &mut bool,
+) -> Option<CompactString> {
+    while let TSType::TSParenthesizedType(inner) = annotation {
+        annotation = &inner.type_annotation;
+    }
+    if matches!(annotation, TSType::TSAnyKeyword(_)) {
+        return Some("any".into());
+    }
+    if let Some(asserted) = runtime_prop_type_from_ts_type(annotation, source) {
+        return Some(asserted);
+    }
+    let value = extract_runtime_prop_type(expression, source, reads_value)?;
+    let is_const = matches!(annotation, TSType::TSTypeReference(reference)
+        if reference.type_arguments.is_none() && matches!(&reference.type_name,
+            oxc_ast::ast::TSTypeName::IdentifierReference(name) if name.name == "const"));
+    (value.as_str() != "any" || is_const).then_some(value)
+}
+
+fn non_null_runtime_prop_type(
+    expression: &Expression<'_>,
+    source: &str,
+    reads_value: &mut bool,
+) -> Option<CompactString> {
+    match expression {
+        Expression::NullLiteral(_) => None,
+        Expression::ParenthesizedExpression(inner) => {
+            non_null_runtime_prop_type(&inner.expression, source, reads_value)
+        }
+        _ => extract_runtime_prop_type(expression, source, reads_value),
     }
 }
 
@@ -338,17 +397,19 @@ fn extract_runtime_prop_type_from_array_element(
         oxc_ast::ast::ArrayExpressionElement::ArrayExpression(_) => {
             Some(CompactString::new("unknown[]"))
         }
-        oxc_ast::ast::ArrayExpressionElement::TSAsExpression(ts_as) => {
-            runtime_prop_type_from_ts_type(&ts_as.type_annotation, source)
-                .or_else(|| extract_runtime_prop_type(&ts_as.expression, source, reads_value))
-        }
+        oxc_ast::ast::ArrayExpressionElement::TSAsExpression(ts_as) => asserted_runtime_prop_type(
+            &ts_as.type_annotation,
+            &ts_as.expression,
+            source,
+            reads_value,
+        ),
         oxc_ast::ast::ArrayExpressionElement::TSSatisfiesExpression(ts_satisfies) => {
             runtime_prop_type_from_ts_type(&ts_satisfies.type_annotation, source).or_else(|| {
                 extract_runtime_prop_type(&ts_satisfies.expression, source, reads_value)
             })
         }
         oxc_ast::ast::ArrayExpressionElement::TSNonNullExpression(ts_non_null) => {
-            extract_runtime_prop_type(&ts_non_null.expression, source, reads_value)
+            non_null_runtime_prop_type(&ts_non_null.expression, source, reads_value)
         }
         oxc_ast::ast::ArrayExpressionElement::ParenthesizedExpression(paren) => {
             match paren.expression.without_parentheses() {

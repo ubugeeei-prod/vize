@@ -15,6 +15,7 @@ mod declarations;
 mod emit_navigation;
 pub use emit_navigation::owned_emit_navigation_source_ranges;
 mod macro_results;
+mod runtime_null_props;
 mod script_jsx_refs;
 pub(super) use declarations::SetupHelperPlan;
 mod template_ref_registry;

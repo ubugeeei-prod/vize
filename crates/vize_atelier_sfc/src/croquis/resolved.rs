@@ -55,7 +55,10 @@ pub fn merge_resolved_typed_props_into_croquis_with_sources(
     let type_args = define_props_type_args(croquis).filter(|_| descriptor.script_setup.is_some());
     let generic_slots = generic_slot_contract(croquis);
     let mut resolved = None;
-    let world = descriptor_world_with(descriptor, |context, normal_script, is_tsx| {
+    let world = descriptor_world_with(descriptor, |mut context, normal_script, is_tsx| {
+        // This lightweight context is not analyzed; Croquis already owns the
+        // macro information needed to retain generic slot import identities.
+        context.has_define_slots_call = generic_slots.is_some();
         context.resolve_type_world_beyond_root(
             parses,
             filename,

@@ -229,6 +229,7 @@ fn parentheses_preserve_runtime_null_prop_context() {
                 nested: [Number, ((null))],
                 standalone: { type: (null) },
                 asserted: [String, (null as PropType<number>)],
+                qualified: { type: null as unknown as import('vue').PropType<number> },
             })
         "#,
     );
@@ -239,6 +240,7 @@ fn parentheses_preserve_runtime_null_prop_context() {
             ("nested", Some("number | null"), false),
             ("standalone", Some("any"), false),
             ("asserted", Some("string | number"), false),
+            ("qualified", Some("number"), false),
         ]
     );
 }
@@ -260,6 +262,17 @@ fn null_in_a_type_array_joins_the_union() {
         ]
     );
     for (source, expected) in [
+        (
+            "defineProps({ target: null, ...{ target: { type: Number, required: true } } })",
+            None,
+        ),
+        ("defineProps({ target: null, ...options })", None),
+        ("defineProps({ target: null, [key]: Number })", None),
+        ("defineProps({ ...options, target: null })", Some("any")),
+        (
+            "defineProps({ target: null, ...{ other: Number } })",
+            Some("any"),
+        ),
         ("defineProps({ target: { type: null, ...options } })", None),
         (
             "defineProps({ target: { type: String, ...labelWithDefault() } })",
@@ -295,6 +308,34 @@ fn null_in_a_type_array_joins_the_union() {
     }
 }
 
+#[test]
+fn recorded_spreads_preserve_only_effective_null_props() {
+    let parsed = parse_script_setup(
+        "const options = { target: null, ...{ target: Number } };
+         defineProps({ label: null, ...options })",
+    );
+    assert_eq!(
+        prop_types(&parsed),
+        [
+            ("label", Some("any"), false),
+            ("target", None, false),
+            ("target", Some("number"), false),
+        ]
+    );
+    let parsed = parse_script_setup(
+        "const options = { before: null, ...unknown, after: null };
+         defineProps({ label: null, ...options })",
+    );
+    assert_eq!(
+        prop_types(&parsed),
+        [
+            ("label", None, false),
+            ("before", None, false),
+            ("after", Some("any"), false),
+        ]
+    );
+}
+
 /// The props type is module scoped; Vue rejects setup locals in `defineProps`.
 #[test]
 fn setup_local_constructor_values_stay_untyped() {
@@ -322,4 +363,86 @@ fn setup_local_constructor_values_stay_untyped() {
             ("global", Some("__RuntimePropCtor<typeof Map>"), false),
         ]
     );
+}
+
+#[test]
+fn literal_null_metadata_requires_the_final_runtime_prop_owner() {
+    for (source, expected) in [
+        (
+            "defineProps({ target: null, ...options })",
+            vec![("target", None, false)],
+        ),
+        (
+            "defineProps({ ...options, target: null })",
+            vec![("target", Some("any"), false)],
+        ),
+        (
+            "defineProps({ target: null, target: Number })",
+            vec![("target", None, false), ("target", Some("number"), false)],
+        ),
+        (
+            "defineProps({ target: Number, target: null })",
+            vec![
+                ("target", Some("number"), false),
+                ("target", Some("any"), false),
+            ],
+        ),
+        (
+            "defineProps({ target: { type: null }, [key]: String })",
+            vec![("target", None, false)],
+        ),
+        (
+            "defineProps({ [key]: String, target: { type: null } })",
+            vec![("target", Some("any"), false)],
+        ),
+        (
+            "defineProps({ target: { type: null }, other: Number })",
+            vec![
+                ("target", Some("any"), false),
+                ("other", Some("number"), false),
+            ],
+        ),
+    ] {
+        let parsed = parse_script_setup(source);
+        assert_eq!(prop_types(&parsed), expected, "{source}");
+    }
+}
+
+#[test]
+fn null_type_assertions_keep_their_own_type_authority() {
+    for (source, expected) in [
+        ("defineProps({ target: { type: null! } })", None),
+        (
+            "defineProps({ target: { type: null as unknown as Alias<number> } })",
+            None,
+        ),
+        (
+            "defineProps({ target: { type: null as unknown as import('other').PropType<number> } })",
+            None,
+        ),
+        (
+            "defineProps({ target: { type: null as unknown as import('vue').PropType<number> } })",
+            Some("number"),
+        ),
+        (
+            "defineProps({ target: { type: null as any } })",
+            Some("any"),
+        ),
+        (
+            "defineProps({ target: { type: null as ((any)) } })",
+            Some("any"),
+        ),
+        ("defineProps({ target: { type: null as (Alias) } })", None),
+        (
+            "defineProps({ target: { type: null } as const })",
+            Some("any"),
+        ),
+    ] {
+        let parsed = parse_script_setup(source);
+        assert_eq!(
+            prop_types(&parsed),
+            [("target", expected, false)],
+            "{source}"
+        );
+    }
 }

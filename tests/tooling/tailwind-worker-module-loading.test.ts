@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
-const worker = readFileSync(
+const worker = fileURLToPath(
   new URL(
     "../../crates/vize_patina/src/rules/ecosystem/tailwind/design_system/worker.js",
     import.meta.url,
   ),
-  "utf8",
 );
 
 for (const format of ["cjs", "esm"]) {
@@ -62,7 +62,7 @@ for (const format of ["cjs", "esm"]) {
         const entry = path.join(root, "app.css");
         writeFileSync(entry, `@import ${JSON.stringify(specifier)};\n`);
         const request = { id: 1, entry, classes: ["p-2", "p-4"] };
-        const result = spawnSync(process.execPath, ["--input-type=module", "-e", worker], {
+        const result = spawnSync(process.execPath, [worker], {
           input: JSON.stringify(request) + "\n",
           encoding: "utf8",
           timeout: 30_000,

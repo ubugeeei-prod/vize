@@ -13,6 +13,7 @@ mod overlay_tests;
 mod parse;
 #[cfg(test)]
 mod scoped_props_tests;
+mod slot_imports;
 #[cfg(test)]
 mod snapshot_cache_tests;
 #[cfg(test)]
@@ -148,7 +149,11 @@ impl ScriptCompileContext {
         if settled(&world) {
             return world;
         }
-        walk_world(root, sources)
+        let mut world = walk_world(root, sources);
+        if self.has_define_slots_call {
+            slot_imports::retain_root_vue_identity(&mut world, sources);
+        }
+        world
     }
 
     // Root text belongs to this caller, including unsaved buffers and
