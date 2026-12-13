@@ -1,0 +1,14 @@
+<script setup>
+import { ref } from 'vue'
+import { vTooltip } from './tooltip'
+const label = ref('first')
+const ok = ref(true)
+</script>
+<template>
+  <div v-tooltip="label">
+    {{ label }}
+  </div>
+  <div v-tooltip="label">label: {{ label }}!</div>
+  <main><div v-tooltip="label">{{ label }}</div></main>
+  <div v-if="ok" v-tooltip="label">{{ label }}</div>
+</template>

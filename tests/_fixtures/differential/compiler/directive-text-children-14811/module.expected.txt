@@ -1,0 +1,31 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDirectiveProps as _ssrGetDirectiveProps } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<!--[--><div${_ssrRenderAttrs(_ssrGetDirectiveProps(_ctx, $setup["vTooltip"], $setup.label))}>${_ssrInterpolate($setup.label)}</div><div${_ssrRenderAttrs(_ssrGetDirectiveProps(_ctx, $setup["vTooltip"], $setup.label))}>label: ${_ssrInterpolate($setup.label)}!</div><main><div${_ssrRenderAttrs(_ssrGetDirectiveProps(_ctx, $setup["vTooltip"], $setup.label))}>${_ssrInterpolate($setup.label)}</div></main>`)
+  if ($setup.ok) {
+    _push(`<div${_ssrRenderAttrs(_ssrGetDirectiveProps(_ctx, $setup["vTooltip"], $setup.label))}>${_ssrInterpolate($setup.label)}</div>`)
+  } else {
+    _push(`<!---->`)
+  }
+  _push(`<!--]-->`)
+}
+import { ref } from 'vue'
+import { vTooltip } from './tooltip'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const label = ref('first')
+const ok = ref(true)
+
+const __returned__ = { ref, ok, vTooltip, label }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
