@@ -267,19 +267,20 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             has_type.then(|| CompactString::new(union.as_str()))
         }
         Expression::ObjectExpression(obj) => {
-            // The final effective option owns the type. An unknown later
-            // spread/key must not turn an earlier null into an unsafe any.
+            // A later spread may supply only a default. Keep concrete types,
+            // but don't infer any from a null that may have been overridden.
+            let mut may_override = false;
             for property in obj.properties.iter().rev() {
                 let ObjectPropertyKind::ObjectProperty(prop) = property else {
-                    return None;
+                    may_override = true;
+                    continue;
                 };
                 let name = runtime_object_property_name(&prop.key);
                 if name == Some("type") {
-                    return extract_runtime_prop_type(&prop.value, source, reads_value);
+                    return extract_runtime_prop_type(&prop.value, source, reads_value)
+                        .filter(|ty| !may_override || ty.as_str() != "any");
                 }
-                if prop.computed && name.is_none() {
-                    return None;
-                }
+                may_override |= prop.computed && name.is_none();
             }
             None
         }

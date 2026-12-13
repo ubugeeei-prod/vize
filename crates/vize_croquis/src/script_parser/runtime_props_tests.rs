@@ -262,6 +262,10 @@ fn null_in_a_type_array_joins_the_union() {
     for (source, expected) in [
         ("defineProps({ target: { type: null, ...options } })", None),
         (
+            "defineProps({ target: { type: String, ...labelWithDefault() } })",
+            Some("string"),
+        ),
+        (
             "defineProps({ target: { ...options, type: null } })",
             Some("any"),
         ),
