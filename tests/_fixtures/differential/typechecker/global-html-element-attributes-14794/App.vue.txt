@@ -1,0 +1,1 @@
+<template><demo-panel rounded :scale="2" /></template>

@@ -255,11 +255,11 @@ fn append_prop_check_helpers_text(
             "  type $ComponentCheckTail<C> = $IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & Record<string, unknown> : Record<string, unknown>;\n",
         );
     }
-    // Abstract component constructors carry the same instance props as concrete
-    // constructors. Only an authored `any` instance has no prop contract; keep
-    // typed instances closed rather than opening every constructor's attrs.
+    // Abstract and concrete Vue constructors share their instance prop contract.
+    // Constructors without `$props`, such as HTMLElement registrations, have no
+    // Vue prop contract; keep their attributes open and declared Vue props typed.
     ts.push_str(
-        "  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n",
+        "  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : Record<string, unknown> : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n",
     );
     // The last constructor of an intersection (Nuxt's `IslandComponent<T>`)
     // answers for the component. One without the marker infers `unknown`: the
