@@ -229,6 +229,7 @@ fn parentheses_preserve_runtime_null_prop_context() {
                 nested: [Number, ((null))],
                 standalone: { type: (null) },
                 asserted: [String, (null as PropType<number>)],
+                qualified: { type: null as unknown as import('vue').PropType<number> },
             })
         "#,
     );
@@ -239,6 +240,7 @@ fn parentheses_preserve_runtime_null_prop_context() {
             ("nested", Some("number | null"), false),
             ("standalone", Some("any"), false),
             ("asserted", Some("string | number"), false),
+            ("qualified", Some("number"), false),
         ]
     );
 }

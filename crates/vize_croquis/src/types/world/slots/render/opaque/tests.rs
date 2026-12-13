@@ -91,21 +91,28 @@ fn named_vue_interfaces_keep_export_identity_and_zero_parameter_arity() {
 
 #[test]
 fn vue_barrel_keeps_ref_without_following_transitive_packages() {
-    for (root, package, expected) in [
-        ("vue-entry", "@vue/runtime-dom", true),
-        ("other-vue", "@vue/runtime-dom", false),
-        ("vue-entry", "unrelated", false),
+    let dom = "@vue/runtime-dom";
+    let vapor = "@vue/runtime-vapor";
+    for (root, packages, expected) in [
+        ("vue-entry", &[dom][..], true),
+        ("vue-entry", &[dom, vapor], true),
+        ("other-vue", &[dom, vapor], false),
+        ("other-vue", &[dom], false),
+        ("vue-entry", &[vapor], false),
+        ("vue-entry", &[dom, "unrelated"], false),
     ] {
         let mut world = world(root);
         let entry = Arc::make_mut(world.modules.get_mut("vue-entry").unwrap());
         entry.exports.clear();
         entry.declarations.clear();
-        entry.star_exports.push(TypeModuleReference {
-            specifier: package.into(),
-            module: None,
-        });
+        for &package in packages {
+            entry.star_exports.push(TypeModuleReference {
+                specifier: package.into(),
+                module: None,
+            });
+        }
         let result = world.resolve_slot_signatures("Slots<T>", "T");
-        assert_eq!(result.complete, expected, "{root} {package}");
+        assert_eq!(result.complete, expected, "{root} {packages:?}");
         if expected {
             assert_eq!(
                 result.signatures[1].payload_type,
