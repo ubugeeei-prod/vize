@@ -28,23 +28,23 @@ pub(super) fn emit(ts: &mut crate::virtual_ts::TextBuf, keys: &str, hoisted: boo
     } else {
         "$BooleanKey"
     };
+    let extract = crate::virtual_ts::generated_names::lib("Extract");
+    let record = crate::virtual_ts::generated_names::lib("Record");
     let typed = vize_carton::cstr!(
-        "__DefineProps<__LooseRequired<_T>, Extract<{boolean_keys}<_T>, keyof __LooseRequired<_T>>>"
+        "__DefineProps<__LooseRequired<_T>, {extract}<{boolean_keys}<_T>, keyof __LooseRequired<_T>>>"
     );
     let runtime = vize_carton::cstr!(
         "__RuntimePropShape<_T> & {{ readonly [K in keyof _T & ({keys})]: any }}"
     );
-    let mut declaration = CompactString::default();
     if hoisted {
         append!(
-            declaration,
-            "  const defineProps = __vize_defineProps as {{\n    <_T = unknown>(): {typed};\n    <const _T extends readonly string[]>(_props: _T): {{ [K in _T[number]]?: any }};\n    <const _T extends Record<string, any>>(_props: _T): {runtime};\n  }};\n"
+            *ts,
+            "  const defineProps = __vize_defineProps as {{\n    <_T = unknown>(): {typed};\n    <const _T extends readonly string[]>(_props: _T): {{ [K in _T[number]]?: any }};\n    <const _T extends {record}<string, any>>(_props: _T): {runtime};\n  }};\n"
         );
     } else {
         append!(
-            declaration,
-            "  function defineProps<_T = unknown>(): {typed};\n  function defineProps<const _T extends readonly string[]>(_props: _T): {{ [K in _T[number]]?: any }};\n  function defineProps<const _T extends Record<string, any>>(_props: _T): {runtime};\n  function defineProps(_props?: any) {{ void _props; return undefined as any; }}\n"
+            *ts,
+            "  function defineProps<_T = unknown>(): {typed};\n  function defineProps<const _T extends readonly string[]>(_props: _T): {{ [K in _T[number]]?: any }};\n  function defineProps<const _T extends {record}<string, any>>(_props: _T): {runtime};\n  function defineProps(_props?: any) {{ void _props; return undefined as any; }}\n"
         );
     }
-    crate::virtual_ts::generated_names::push_lib_text(ts, &declaration);
 }

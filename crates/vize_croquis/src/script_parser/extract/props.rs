@@ -136,14 +136,17 @@ fn extract_props_from_object(
     obj: &ObjectExpression<'_>,
     source: &str,
 ) {
-    for prop in obj.properties.iter() {
+    let mut properties = obj.properties.iter();
+    while let Some(prop) = properties.next() {
+        let later = properties.as_slice();
         match prop {
             ObjectPropertyKind::ObjectProperty(p) => {
                 let Some(name) = runtime_object_property_name(&p.key) else {
                     continue;
                 };
                 let prop_type =
-                    extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values);
+                    extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values)
+                        .filter(|ty| ty.as_str() != "any" || !may_override_prop(later, name));
                 add_runtime_prop_with_declaration(
                     result,
                     PropDefinition {
@@ -168,12 +171,31 @@ fn extract_props_from_object(
                     continue;
                 };
                 result.reads_prop_values |= reads_values;
-                for prop in props {
+                for mut prop in props {
+                    if prop.prop_type.as_deref() == Some("any")
+                        && may_override_prop(later, &prop.name)
+                    {
+                        prop.prop_type = None;
+                    }
                     add_runtime_prop(result, prop);
                 }
             }
         }
     }
+}
+
+// Only the final writer can prove a null constructor. A dynamic key or
+// opaque spread can replace any earlier key, but not a later declaration.
+fn may_override_prop(properties: &[ObjectPropertyKind<'_>], name: &str) -> bool {
+    properties.iter().any(|property| match property {
+        ObjectPropertyKind::ObjectProperty(p) => {
+            runtime_object_property_name(&p.key).is_none_or(|key| key == name)
+        }
+        ObjectPropertyKind::SpreadProperty(spread) => match spread.argument.get_inner_expression() {
+            Expression::ObjectExpression(obj) => may_override_prop(&obj.properties, name),
+            _ => true,
+        },
+    })
 }
 
 /// Locate an inline type-literal prop at its written name and cover the rest of
