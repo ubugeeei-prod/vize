@@ -172,7 +172,7 @@ impl VirtualProject {
         }
         let declaration = stub.strip_prefix("declare ")?;
         let (name, _) = declaration.strip_prefix("const ")?.split_once(':')?;
-        self.declaration_roots
+        self.ambient_order
             .global_augmentation_names
             .contains(name.trim())
             .then_some(declaration)
