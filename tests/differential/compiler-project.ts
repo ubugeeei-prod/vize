@@ -15,6 +15,7 @@ export const MODULE_SCOPED_NAMES_PROJECT_ROOT = "imported-props-module-scoped-na
 export const CYCLIC_IMPORTS_PROJECT_ROOT = "cyclic-import-snapshot-reclamation";
 export const NESTED_INDEXED_ACCESS_PROJECT_ROOT = "imported-props-nested-indexed-access";
 export const IMPORTED_REF_SLOTS_PROJECT_ROOT = "imported-ref-slots-14815";
+export const PACKAGE_INTERFACE_SLOTS_PROJECT_ROOT = "tanstack-cell-context-slots-14824";
 export const COMPILER_PROJECT_ADAPTER = "compiler-cli-ssr-project-v1";
 export const COMPILER_PROJECT_CONTRACT = "compiler-ssr-project-module-bytes-v1";
 const inputs = [
@@ -142,6 +143,13 @@ const cohorts = new Map<
     {
       inputs: layoutAndTypesInputs,
       selector: "imported mapped slots using Ref<T>",
+    },
+  ],
+  [
+    PACKAGE_INTERFACE_SLOTS_PROJECT_ROOT,
+    {
+      inputs: layoutAndTypesInputs,
+      selector: "imported mapped slots using a package interface",
     },
   ],
   [

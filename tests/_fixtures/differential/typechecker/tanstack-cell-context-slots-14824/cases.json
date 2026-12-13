@@ -1,0 +1,155 @@
+[
+  {
+    "id": "original",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "repeat",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "inline-control",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "no-empty",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "no-empty-negative",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.missing }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,48): error TS2339: Property 'missing' does not exist on type 'T'.\n",
+    "primaryDiagnostics": [
+      {
+        "file": "App.vue",
+        "line": 8,
+        "column": 48,
+        "code": 2339,
+        "message": "Property 'missing' does not exist on type 'T'."
+      }
+    ],
+    "cliDiagnostics": [
+      "error:8:48 [TS2339] Property 'missing' does not exist on type 'T'. (source: <template #[key]=\"{ row }\">{{ row.original.missing }}</template>)"
+    ],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "aliased-context",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext as Context } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Context<T, unknown>) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "typed-negative",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.missing }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,48): error TS2339: Property 'missing' does not exist on type 'T'.\n",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [
+      "error:8:48 [TS2339] Property 'missing' does not exist on type 'T'. (source: <template #[key]=\"{ row }\">{{ row.original.missing }}</template>)"
+    ],
+    "authority": "no-empty-negative primary packet; full mixed contract must retain the same real error"
+  },
+  {
+    "id": "string-method-negative",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title.toFixed() }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,54): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [
+      "error:8:54 [TS2551] Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'? (source: <template #[key]=\"{ row }\">{{ row.original.title.toFixed() }}</template>)"
+    ],
+    "authority": "independent no-empty string-method negative primary packet"
+  },
+  {
+    "id": "computed-empty",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'empty' as const\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,25): error TS2339: Property 'row' does not exist on type 'unknown'.\n",
+    "primaryDiagnostics": [
+      {
+        "file": "App.vue",
+        "line": 8,
+        "column": 23,
+        "code": 2493,
+        "message": "Tuple type '[]' of length '0' has no element at index '0'."
+      },
+      {
+        "file": "App.vue",
+        "line": 8,
+        "column": 25,
+        "code": 2339,
+        "message": "Property 'row' does not exist on type 'undefined'."
+      }
+    ],
+    "cliDiagnostics": [
+      "error:8:25 [TS2339] Property 'row' does not exist on type 'unknown'. (source: <template #[key]=\"{ row }\">{{ row.original.title }}</template>)"
+    ],
+    "authority": "existing conservative computed/union slot-name policy; not Vue parity"
+  },
+  {
+    "id": "ambiguous-name",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as 'empty' | `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,25): error TS2339: Property 'row' does not exist on type 'unknown'.\n",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [
+      "error:8:25 [TS2339] Property 'row' does not exist on type 'unknown'. (source: <template #[key]=\"{ row }\">{{ row.original.title }}</template>)"
+    ],
+    "authority": "existing conservative computed/union slot-name policy; not Vue parity"
+  },
+  {
+    "id": "repaired",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  },
+  {
+    "id": "final-original",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { CellContext } from '@tanstack/table-core'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: CellContext<T, unknown>) => any\n}\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "primaryDiagnostics": [],
+    "cliDiagnostics": [],
+    "authority": "vue-tsc 3.4.0 / TypeScript 6.0.3 / Vue 3.5.47 / table-core 8.21.3"
+  }
+]
