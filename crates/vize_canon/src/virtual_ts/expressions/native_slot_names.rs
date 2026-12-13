@@ -51,11 +51,30 @@ pub(super) fn result_name(
 pub(super) fn append_capture(ts: &mut TextBuf, indent: &str, name: Option<&str>) {
     ts.push_str(indent);
     if let Some(name) = name {
-        vize_l0::emit_ts!(ts, "const {name} = ");
+        vize_l0::emit_ts!(ts, "var {name} = ");
     }
 }
 
-pub(super) fn append_checks(
+pub(crate) fn append_native_slot_name_checks(
+    ctx: &mut super::ComponentPropCheckContext<'_, '_>,
+    usage: &ComponentUsage,
+    idx: usize,
+    component: &str,
+    indent: &str,
+) {
+    if let Some(result) = result_name(usage, idx, ctx.source_context, ctx.template_binding_access) {
+        append_checks(
+            ctx.ts,
+            ctx.mappings,
+            usage,
+            (component, result.as_str()),
+            ctx.source_context,
+            indent,
+        );
+    }
+}
+
+fn append_checks(
     ts: &mut TextBuf,
     mappings: &mut Vec<VizeMapping>,
     usage: &ComponentUsage,

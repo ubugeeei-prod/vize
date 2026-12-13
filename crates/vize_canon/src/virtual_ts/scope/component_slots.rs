@@ -153,6 +153,18 @@ pub(super) fn generate_component_slot_checks(
         generate_strict_slot_child_checks(ctx, usage, idx, contract_name.as_str(), meta);
     }
 
+    // Slot-name diagnostics belong to the authored child template, after the
+    // opening tag's props/required-slot packet. They must not cut its EXPECT
+    // interval before the required-slot check. The captured var stays in this
+    // same usage closure across the separately replayed props and slots guards.
+    crate::virtual_ts::expressions::append_native_slot_name_checks(
+        ctx,
+        usage,
+        idx,
+        component_ref,
+        expr_indent.as_str(),
+    );
+
     if usage.vif_guard.is_some() {
         append_chained_vif_guard_close(ctx.ts, indent);
     }

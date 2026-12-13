@@ -123,16 +123,6 @@ pub(super) fn generate_generic_props_call(
         expr_indent.as_str(),
     );
     ts.push_str(");\n");
-    if let Some(result) = slot_result {
-        super::native_slot_names::append_checks(
-            ts,
-            mappings,
-            usage,
-            (component_ref, result.as_str()),
-            source_context,
-            expr_indent.as_str(),
-        );
-    }
     append_camelized_key_alias(
         ts,
         usage,
