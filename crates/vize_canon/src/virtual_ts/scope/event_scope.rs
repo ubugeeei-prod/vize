@@ -295,7 +295,20 @@ pub(super) fn generate_event_handler_scope(
 
         vize_l0::emit_ts!(ts, "{indent}}});\n");
     } else {
-        let event_type = native_listener_event_type(data);
+        let mut event_type =
+            crate::virtual_ts::generated_names::lib(get_dom_event_type(data.event_name.as_str()));
+        let listener = native_listener_key(data).map(|key| {
+            let alias = cstr!("__vize_native_listener_{scope_id}");
+            let parameters = crate::virtual_ts::generated_names::lib("Parameters");
+            // Infer the property before inspecting its call signatures. Inferring
+            // the parameter directly intersects union members and can yield never.
+            vize_l0::emit_ts!(
+                ts,
+                "{indent}type {alias} = import('vue').HTMLAttributes extends {{ '{key}'?: infer __L }} ? __L extends (event: any) => any ? __L : (event: {event_type}) => unknown : (event: {event_type}) => unknown;\n"
+            );
+            event_type = cstr!("{parameters}<{alias}>[0]");
+            alias
+        });
         let event_type = event_type.as_str();
         vize_l0::emit_ts!(ts, "{indent}void (({event_value}: {event_type}) => {{\n");
 
@@ -312,7 +325,7 @@ pub(super) fn generate_event_handler_scope(
                     check_emits: true,
                     event_type,
                     event_handler_contextless: None,
-                    event_handler_type: None,
+                    event_handler_type: listener.as_deref(),
                     // Native DOM listeners keep the plain-closure shape,
                     // so there is no declared name to anchor at.
                     event_listener_type: None,
@@ -330,9 +343,7 @@ pub(super) fn generate_event_handler_scope(
     }
 }
 
-fn native_listener_event_type(data: &EventHandlerScopeData) -> vize_carton::String {
-    let event_type =
-        crate::virtual_ts::generated_names::lib(get_dom_event_type(data.event_name.as_str()));
+fn native_listener_key(data: &EventHandlerScopeData) -> Option<vize_carton::String> {
     // Vue exposes user-defined native listeners through HTMLAttributes.
     // Keep the DOM table authoritative and the Event fallback for an
     // undeclared listener. Dynamic arguments have no static handler key.
@@ -346,11 +357,9 @@ fn native_listener_event_type(data: &EventHandlerScopeData) -> vize_carton::Stri
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
     {
         let key = capitalize(&camelize(name));
-        cstr!(
-            "(import('vue').HTMLAttributes extends {{ on{key}?: (event: infer __E) => any }} ? unknown extends __E ? {event_type} : __E : {event_type})"
-        )
+        Some(cstr!("on{key}"))
     } else {
-        event_type
+        None
     }
 }
 
@@ -361,7 +370,7 @@ mod tests {
         use crate::virtual_ts::generate_virtual_ts;
         use vize_croquis::{Analyzer, AnalyzerOptions};
         let script = "function changed(event: CustomEvent<boolean>) { void event.detail }";
-        let template = r#"<div @panel-change="changed" @click="changed" />"#;
+        let template = r#"<div @panel-change="changed" @click="changed" @panel-="changed" />"#;
         let allocator = vize_carton::Allocator::new();
         let (root, _) = vize_armature::parse(&allocator, template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
@@ -371,13 +380,14 @@ mod tests {
         let listeners: Vec<_> = output
             .code
             .lines()
-            .filter_map(|line| line.trim().strip_prefix("void ((__vize_event: "))
+            .filter(|line| line.trim().starts_with("type __vize_native_listener_"))
+            .map(|line| line.trim().split_once(" = ").unwrap().1)
             .collect();
         assert_eq!(
             listeners,
             [
-                "(import('vue').HTMLAttributes extends { onPanelChange?: (event: infer __E) => any } ? unknown extends __E ? Event : __E : Event)) => {",
-                "PointerEvent) => {",
+                "import('vue').HTMLAttributes extends { 'onPanelChange'?: infer __L } ? __L extends (event: any) => any ? __L : (event: Event) => unknown : (event: Event) => unknown;",
+                "import('vue').HTMLAttributes extends { 'onPanel-'?: infer __L } ? __L extends (event: any) => any ? __L : (event: Event) => unknown : (event: Event) => unknown;",
             ]
         );
     }

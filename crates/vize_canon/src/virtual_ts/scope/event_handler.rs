@@ -235,6 +235,20 @@ pub(super) fn generate_event_handler_expressions(
                     indent = handler_indent,
                 );
                 mapped_start..mapped_end
+            } else if let Some(handler_type) = ctx.event_handler_type
+                && (is_reference || inline_callback_arg.is_some())
+            {
+                // Check the declared native listener as a whole. Calling a union
+                // with a union of payloads would require an impossible intersection.
+                append!(
+                    *ts,
+                    "{handler_indent}void ((__vize_cb: {handler_type} | null | undefined) => __vize_cb)(("
+                );
+                let mapped_start = ts.len();
+                ts.push_str(content);
+                let mapped_end = ts.len();
+                ts.push_str("));  // handler expression\n");
+                mapped_start..mapped_end
             } else if is_reference || inline_callback_arg.is_some() {
                 let handler_name = cstr!("__vize_handler_{scope_id}_{}", expr.start);
                 append!(

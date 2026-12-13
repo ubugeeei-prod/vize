@@ -53,3 +53,44 @@ fn undeclared_native_listener_without_vue_still_requires_event() {
         assert_eq!(codes, [("src/App.vue", Some(2345))]);
     });
 }
+
+#[test]
+fn union_listener_accepts_each_declared_handler_but_rejects_other_payloads() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "dom-custom-listener-union-14793",
+        &[
+            (
+                "src/global.d.ts",
+                r#"import 'vue'
+declare module '@vue/runtime-dom' {
+  interface HTMLAttributes {
+    onPanelChange?: ((event: CustomEvent<boolean>) => void) | ((event: CustomEvent<number>) => void)
+  }
+}"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts">
+function flag(e: CustomEvent<boolean>) { void e.detail }
+function count(e: CustomEvent<number>) { void e.detail }
+function text(e: CustomEvent<string>) { void e.detail }
+</script>
+<template>
+  <div @panel-change="flag" />
+  <div @panel-change="count" />
+  <div @panel-change="text" />
+</template>"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&project).unwrap();
+    let _ = std::fs::remove_dir_all(project);
+    let errors: Vec<_> = diagnostics
+        .iter()
+        .map(|(file, code, message)| (file.as_str(), *code, message.split(':').next()))
+        .collect();
+    assert_eq!(errors, [("src/App.vue", Some(2345), Some("9"))]);
+}
