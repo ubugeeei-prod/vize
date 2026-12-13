@@ -68,17 +68,17 @@ fn imported_slots_expand_in_their_own_module_and_keep_root_parameters() {
                 super::ScopedSlotSignature {
                     key_type: "\"group-label\"".into(),
                     payload_type: "{ group: (string) }".into(),
-                    is_method: false,
+                    method: false,
                 },
                 super::ScopedSlotSignature {
                     key_type: "(`${(((keyof (T)) & (string)))}-cell`)".into(),
                     payload_type: "({ row: (T) })".into(),
-                    is_method: false,
+                    method: false,
                 },
                 super::ScopedSlotSignature {
                     key_type: "(`${(((keyof (T)) & (string)))}-header`)".into(),
                     payload_type: "{ column: (string) }".into(),
-                    is_method: false,
+                    method: false,
                 },
             ],
         }
@@ -101,6 +101,9 @@ fn ambiguous_or_incomplete_contracts_keep_the_entire_original_map() {
         "{ [K in keyof T as `cell-${string}`]: (p: { row: T }) => unknown }",
         "{ [K in keyof T as `cell-${K & string}`]: (p: { row: T }) => unknown }",
         "{ fixed: (p: T) => unknown } | { other: (p: T) => unknown }",
+        "{ [K in keyof T as `cell-${string}` | `${K & string}`]: (p: T) => unknown }",
+        "{ [K in 'a' | 'a-x' as `cell-${K & `${K}-x`}`]: (p: { row: T }) => unknown }",
+        "{ [K in 'a' | 'a-x' as `cell-${(K & string) & `${K}-x`}`]: (p: { row: T }) => unknown }",
     ] {
         let result = world(module(&[])).resolve_slot_signatures(contract, "T");
         assert!(
@@ -160,9 +163,37 @@ fn method_and_function_members_keep_distinct_annotation_variance() {
     assert_eq!(world.resolve_slot_signatures("{ method(p: { row: T }): unknown; function: (p: { row: T }) => unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }", "T extends object"), super::ScopedSlotSignatures {
         complete: true, has_pattern_keys: true, needs_modules: false,
         signatures: vec![
-            super::ScopedSlotSignature { key_type: "\"method\"".into(), payload_type: "{ row: (T) }".into(), is_method: true },
-            super::ScopedSlotSignature { key_type: "\"function\"".into(), payload_type: "{ row: (T) }".into(), is_method: false },
-            super::ScopedSlotSignature { key_type: "`${((keyof (T)) & (string))}-cell`".into(), payload_type: "{ row: (T) }".into(), is_method: false },
+            super::ScopedSlotSignature { key_type: "\"method\"".into(), payload_type: "{ row: (T) }".into(), method: true },
+            super::ScopedSlotSignature { key_type: "\"function\"".into(), payload_type: "{ row: (T) }".into(), method: false },
+            super::ScopedSlotSignature { key_type: "`${((keyof (T)) & (string))}-cell`".into(), payload_type: "{ row: (T) }".into(), method: false },
         ],
     });
+}
+
+#[test]
+fn repeated_alias_text_exhausts_the_copy_budget() {
+    let mut aliases = vec![(
+        CompactString::new("A0"),
+        CompactString::new("{ a: X; b: X }"),
+    )];
+    for index in 1..12 {
+        aliases.push((
+            vize_carton::cstr!("A{index}"),
+            vize_carton::cstr!("A{}<{{ a: X; b: X }}>", index - 1),
+        ));
+    }
+    let declarations: Vec<_> = aliases
+        .iter()
+        .map(|(name, body)| (name.as_str(), Some("<X>"), body.as_str()))
+        .collect();
+    let world = world(module(&declarations));
+    let shallow =
+        world.resolve_slot_signatures("{ [K in `${string}-cell`]: (p: A3<T>) => unknown }", "T");
+    assert!(shallow.complete, "{shallow:?}");
+    let result =
+        world.resolve_slot_signatures("{ [K in `${string}-cell`]: (p: A11<T>) => unknown }", "T");
+    assert!(
+        !result.complete && result.signatures.is_empty(),
+        "{result:?}"
+    );
 }

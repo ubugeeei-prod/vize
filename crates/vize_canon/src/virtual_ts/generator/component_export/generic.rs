@@ -90,28 +90,20 @@ fn keyed_slot_resolver_field(
     let mut field = cstr!(
         "readonly __vizeResolveSlot?: <{generic_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {{ "
     );
-    let method_names: Vec<_> = resolved
-        .signatures
-        .iter()
-        .filter(|signature| signature.is_method)
-        .map(|signature| signature.key_type.as_str())
-        .collect();
-    for signature in &resolved.signatures {
-        append!(
-            field,
-            "(name: {}): {}; ",
-            signature.key_type,
-            signature.payload_type
-        );
+    // Return the slot member itself: an authored method keeps the bivariant
+    // parameter check that annotated scopes rely on.
+    for signature in resolved.signatures {
+        let (key, payload) = (signature.key_type, signature.payload_type);
+        if signature.method {
+            append!(
+                field,
+                "(name: {key}): {{ __vizeSlot(props: {payload}): any }}[\"__vizeSlot\"]; "
+            );
+        } else {
+            append!(field, "(name: {key}): (props: {payload}) => any; ");
+        }
     }
     field.push_str("(name: string): unknown; }; ");
-    if !method_names.is_empty() {
-        append!(
-            field,
-            "readonly __vizeMethodSlotNames: {}; ",
-            method_names.join(" | ")
-        );
-    }
     field
 }
 

@@ -31,7 +31,8 @@ pub struct ScopedSlotSignatures {
 pub struct ScopedSlotSignature {
     pub key_type: CompactString,
     pub payload_type: CompactString,
-    pub is_method: bool,
+    /// Authored methods retain bivariant annotation checks.
+    pub method: bool,
 }
 
 type Environment = FxHashMap<CompactString, Option<CompactString>>;

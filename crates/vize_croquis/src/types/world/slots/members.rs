@@ -15,7 +15,7 @@ impl Expansion<'_> {
     ) -> Option<Vec<ScopedSlotSignature>> {
         let mut result = Vec::new();
         for member in members {
-            let (key, payload, is_method) = match member {
+            let (key, payload, method) = match member {
                 TSSignature::TSPropertySignature(property) if !property.computed => (
                     &property.key,
                     self.callback(
@@ -51,7 +51,7 @@ impl Expansion<'_> {
             result.push(ScopedSlotSignature {
                 key_type: CompactString::new(serde_json::to_string(name).ok()?),
                 payload_type: payload,
-                is_method,
+                method,
             });
         }
         Some(result)
@@ -81,7 +81,7 @@ impl Expansion<'_> {
         Some(vec![ScopedSlotSignature {
             key_type,
             payload_type,
-            is_method: false,
+            method: false,
         }])
     }
 
