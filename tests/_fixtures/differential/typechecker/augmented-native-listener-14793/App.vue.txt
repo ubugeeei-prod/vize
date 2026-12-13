@@ -1,0 +1,6 @@
+<script setup lang="ts">
+function changed(event: CustomEvent<boolean>) {
+  console.log(event.detail)
+}
+</script>
+<template><div @panel-change="changed" /></template>

@@ -110,7 +110,7 @@ fn event_belongs_to_transition(
     )
 }
 
-fn event_host_tag<'a>(
+pub(super) fn event_host_tag<'a>(
     template_source: Option<&'a str>,
     template_ast: Option<&'a RootNode<'_>>,
     directive_start: u32,
