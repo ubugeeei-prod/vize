@@ -166,3 +166,45 @@ fn missing_typescript_and_vue_targets_resolve_like_typescript() {
         Some(dir.join("Sfc.vue.d.ts")),
     );
 }
+
+#[test]
+fn installed_vue_components_prefer_their_published_declarations() {
+    let root = tempfile::tempdir().unwrap();
+    let package = root
+        .path()
+        .join("node_modules/@nuxt/ui/dist/runtime/components");
+    std::fs::create_dir_all(&package).unwrap();
+    let component = package.join("SelectMenu.vue");
+    let declaration = package.join("SelectMenu.vue.d.ts");
+    std::fs::write(&component, "<template><div /></template>").unwrap();
+    let resolve = || resolve_dependency_with_inputs("./SelectMenu.vue", &package, root.path(), &[]);
+
+    let (selected, inputs) = resolve();
+    assert_eq!(selected.as_ref(), Some(&component));
+    assert!(inputs.contains(&declaration));
+
+    std::fs::write(
+        &declaration,
+        "export interface SelectMenuItem { id: string }",
+    )
+    .unwrap();
+    assert_eq!(resolve().0, Some(declaration));
+}
+
+#[cfg(unix)]
+#[test]
+fn linked_workspace_components_keep_their_source_projection() {
+    let root = tempfile::tempdir().unwrap();
+    let workspace = root.path().join("ui");
+    let modules = root.path().join("node_modules");
+    std::fs::create_dir(&workspace).unwrap();
+    std::fs::create_dir(&modules).unwrap();
+    std::fs::write(workspace.join("Panel.vue"), "<template><div /></template>").unwrap();
+    std::fs::write(workspace.join("Panel.vue.d.ts"), "export {};").unwrap();
+    let linked = modules.join("ui");
+    std::os::unix::fs::symlink(&workspace, &linked).unwrap();
+    assert_eq!(
+        resolve_dependency("./Panel.vue", &linked, root.path(), &[]),
+        Some(linked.join("Panel.vue"))
+    );
+}

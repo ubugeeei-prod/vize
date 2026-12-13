@@ -263,7 +263,22 @@ fn probe_candidates_inner<const RECORD_INPUTS: bool>(
         Some("js" | "jsx") => (true, &["ts", "tsx", "d.ts", "js", "jsx"]),
         Some("mjs") => (true, &["mts", "d.mts", "mjs"]),
         Some("cjs") => (true, &["cts", "d.cts", "cjs"]),
-        _ if is_file(probes, base) => return (Some(base.to_path_buf()), inputs),
+        _ if is_file(probes, base) => {
+            // A packaged SFC can omit named types exposed by its declaration.
+            // Keep linked workspace components on their source projection.
+            if extension == Some("vue") && inside_node_modules(base) {
+                let declaration = base.with_extension("vue.d.ts");
+                if RECORD_INPUTS {
+                    inputs.push(declaration.clone());
+                }
+                if is_file(probes, &declaration)
+                    && canonical_key(base).is_some_and(|path| inside_node_modules(&path))
+                {
+                    return (Some(declaration), inputs);
+                }
+            }
+            return (Some(base.to_path_buf()), inputs);
+        }
         Some("ts") => (true, &["tsx", "d.ts"]),
         Some("tsx") => (true, &["ts", "d.ts"]),
         Some("mts") => (true, &["d.mts"]),

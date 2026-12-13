@@ -23,9 +23,7 @@ pub(super) fn rewrite_relative_dts_specifier(
     if !(path.starts_with("./") || path.starts_with("../")) {
         return None;
     }
-    // Use the same candidate order as reachability: an adjacent source file
-    // must win over a declaration, authored .js imports can resolve .d.ts, and
-    // a .vue import without its SFC resolves the .vue.d.ts beside it.
+    // Match reachability, including published declarations for packaged SFCs.
     let resolved = resolve_dependency(path, source_dir, project_root, &[])?;
     if !is_declaration_path(&resolved) {
         return None;
@@ -55,6 +53,15 @@ pub(crate) fn declaration_module_path(path: &Path) -> PathBuf {
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
         return path.to_path_buf();
     };
+    // TypeScript substitutes .ts for .js. Keep the .d so an older .vue.ts
+    // projection in a reused package mirror cannot shadow the declaration.
+    if name.ends_with(".vue.d.ts")
+        && path
+            .components()
+            .any(|part| part.as_os_str() == "node_modules")
+    {
+        return path.with_extension("js");
+    }
     for (suffix, runtime) in [(".d.ts", ""), (".d.mts", ".mjs"), (".d.cts", ".cjs")] {
         if let Some(stem) = name.strip_suffix(suffix) {
             return path.with_file_name(cstr!("{stem}{runtime}"));
@@ -69,4 +76,22 @@ fn is_declaration_path(path: &Path) -> bool {
         .is_some_and(|name| {
             name.ends_with(".d.ts") || name.ends_with(".d.mts") || name.ends_with(".d.cts")
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn packaged_vue_declarations_bypass_stale_component_projections() {
+        let package = Path::new("node_modules/@nuxt/ui");
+        assert_eq!(
+            declaration_module_path(&package.join("SelectMenu.vue.d.ts")),
+            package.join("SelectMenu.vue.d.js")
+        );
+        assert_eq!(
+            declaration_module_path(Path::new("src/Panel.vue.d.ts")),
+            Path::new("src/Panel.vue")
+        );
+    }
 }
