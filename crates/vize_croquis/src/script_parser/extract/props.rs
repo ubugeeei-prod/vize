@@ -301,10 +301,12 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             }
             None
         }
-        Expression::TSAsExpression(ts_as) => {
-            runtime_prop_type_from_ts_type(&ts_as.type_annotation, source)
-                .or_else(|| extract_runtime_prop_type(&ts_as.expression, source, reads_value))
-        }
+        Expression::TSAsExpression(ts_as) => asserted_runtime_prop_type(
+            &ts_as.type_annotation,
+            &ts_as.expression,
+            source,
+            reads_value,
+        ),
         Expression::TSSatisfiesExpression(ts_satisfies) => {
             runtime_prop_type_from_ts_type(&ts_satisfies.type_annotation, source).or_else(|| {
                 extract_runtime_prop_type(&ts_satisfies.expression, source, reads_value)
@@ -318,6 +320,27 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
         }
         _ => None,
     }
+}
+
+// Unresolved assertions own their type; do not invent any from an underlying
+// null after an alias/import/unknown cast. Const assertions retain the value.
+fn asserted_runtime_prop_type(
+    annotation: &TSType<'_>,
+    expression: &Expression<'_>,
+    source: &str,
+    reads_value: &mut bool,
+) -> Option<CompactString> {
+    if matches!(annotation, TSType::TSAnyKeyword(_)) {
+        return Some("any".into());
+    }
+    if let Some(asserted) = runtime_prop_type_from_ts_type(annotation, source) {
+        return Some(asserted);
+    }
+    let value = extract_runtime_prop_type(expression, source, reads_value)?;
+    let is_const = matches!(annotation, TSType::TSTypeReference(reference)
+        if reference.type_arguments.is_none() && matches!(&reference.type_name,
+            oxc_ast::ast::TSTypeName::IdentifierReference(name) if name.name == "const"));
+    (value.as_str() != "any" || is_const).then_some(value)
 }
 
 fn extract_runtime_prop_type_from_array_element(
@@ -355,10 +378,12 @@ fn extract_runtime_prop_type_from_array_element(
         oxc_ast::ast::ArrayExpressionElement::ArrayExpression(_) => {
             Some(CompactString::new("unknown[]"))
         }
-        oxc_ast::ast::ArrayExpressionElement::TSAsExpression(ts_as) => {
-            runtime_prop_type_from_ts_type(&ts_as.type_annotation, source)
-                .or_else(|| extract_runtime_prop_type(&ts_as.expression, source, reads_value))
-        }
+        oxc_ast::ast::ArrayExpressionElement::TSAsExpression(ts_as) => asserted_runtime_prop_type(
+            &ts_as.type_annotation,
+            &ts_as.expression,
+            source,
+            reads_value,
+        ),
         oxc_ast::ast::ArrayExpressionElement::TSSatisfiesExpression(ts_satisfies) => {
             runtime_prop_type_from_ts_type(&ts_satisfies.type_annotation, source).or_else(|| {
                 extract_runtime_prop_type(&ts_satisfies.expression, source, reads_value)

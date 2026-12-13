@@ -379,3 +379,36 @@ fn literal_null_metadata_requires_the_final_runtime_prop_owner() {
         assert_eq!(prop_types(&parsed), expected, "{source}");
     }
 }
+
+#[test]
+fn null_type_assertions_keep_their_own_type_authority() {
+    for (source, expected) in [
+        (
+            "defineProps({ target: { type: null as unknown as Alias<number> } })",
+            None,
+        ),
+        (
+            "defineProps({ target: { type: null as unknown as import('other').PropType<number> } })",
+            None,
+        ),
+        (
+            "defineProps({ target: { type: null as unknown as import('vue').PropType<number> } })",
+            Some("number"),
+        ),
+        (
+            "defineProps({ target: { type: null as any } })",
+            Some("any"),
+        ),
+        (
+            "defineProps({ target: { type: null } as const })",
+            Some("any"),
+        ),
+    ] {
+        let parsed = parse_script_setup(source);
+        assert_eq!(
+            prop_types(&parsed),
+            [("target", expected, false)],
+            "{source}"
+        );
+    }
+}
