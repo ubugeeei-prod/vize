@@ -2044,3 +2044,23 @@ fn test_native_event_handler_keeps_single_event_parameter() {
         output.code
     );
 }
+
+#[test]
+fn native_custom_listener_reads_augmented_vue_attributes() {
+    use vize_croquis::{Analyzer, AnalyzerOptions};
+    let script = "function changed(event: CustomEvent<boolean>) { void event.detail }";
+    let template = r#"<div @panel-change="changed" @click="changed" />"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, _) = vize_armature::parse(&allocator, template);
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_script_setup(script);
+    analyzer.analyze_template(&root);
+    let output = generate_virtual_ts(&analyzer.finish(), Some(script), Some(&root), 0);
+    assert!(
+        output
+            .code
+            .contains("HTMLAttributes extends { onPanelChange?: (event: infer __E)")
+    );
+    assert!(output.code.contains("(_e: PointerEvent)"));
+    assert!(!output.code.contains("onClick?: (event: infer __E)"));
+}

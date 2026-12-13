@@ -15,10 +15,10 @@
 //! `v-if` guard inside the closure (see `event_handler.rs`).
 
 use crate::virtual_ts::scope::ScopeMappings;
-use vize_carton::{append, profile};
+use vize_carton::{append, camelize, capitalize, cstr, profile};
 use vize_croquis::{EventHandlerScopeData, Scope};
 
-use crate::virtual_ts::helpers::get_dom_event_type;
+use crate::virtual_ts::helpers::{get_dom_event_type, is_known_dom_event_name};
 
 mod component_scope;
 mod event_targets;
@@ -297,6 +297,25 @@ pub(super) fn generate_event_handler_scope(
     } else {
         let event_type =
             crate::virtual_ts::generated_names::lib(get_dom_event_type(data.event_name.as_str()));
+        // Vue exposes user-defined native listeners through HTMLAttributes.
+        // Keep the DOM table authoritative and the Event fallback for an
+        // undeclared listener. Dynamic arguments have no static handler key.
+        let name = data.event_name.as_str();
+        let event_type = if !data.event_name_is_dynamic
+            && data.target_component.is_none()
+            && !is_known_dom_event_name(name)
+            && !name.is_empty()
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+        {
+            let key = capitalize(&camelize(name));
+            cstr!(
+                "(import('vue').HTMLAttributes extends {{ on{key}?: (event: infer __E) => any }} ? unknown extends __E ? {event_type} : __E : {event_type})"
+            )
+        } else {
+            event_type
+        };
         let event_type = event_type.as_str();
         vize_l0::emit_ts!(ts, "{indent}void (({event_value}: {event_type}) => {{\n");
 
