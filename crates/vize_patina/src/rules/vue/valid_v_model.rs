@@ -242,6 +242,17 @@ fn is_optional_chaining_member_expression(expression: &OxcExpression<'_>) -> boo
 }
 
 fn is_maybe_null_object_member_expression(mut expression: &OxcExpression<'_>) -> bool {
+    // A whole-target assertion does not change the object the member reads.
+    loop {
+        expression = match expression {
+            OxcExpression::ParenthesizedExpression(parenthesized) => &parenthesized.expression,
+            OxcExpression::TSAsExpression(ts_as) => &ts_as.expression,
+            OxcExpression::TSSatisfiesExpression(ts_satisfies) => &ts_satisfies.expression,
+            OxcExpression::TSNonNullExpression(ts_non_null) => &ts_non_null.expression,
+            OxcExpression::TSTypeAssertion(ts_assertion) => &ts_assertion.expression,
+            _ => break,
+        };
+    }
     loop {
         while let OxcExpression::ParenthesizedExpression(parenthesized) = expression {
             expression = &parenthesized.expression;

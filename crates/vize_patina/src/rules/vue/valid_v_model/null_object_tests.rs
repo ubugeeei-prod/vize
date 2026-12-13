@@ -18,6 +18,9 @@ fn grouped_optional_and_null_objects_report_the_complete_expression() {
         "((row?.child).value).deep",
         "(null).value",
         "(read?.()).value",
+        "((row?.child).value as string)",
+        "(row?.child).value satisfies string",
+        "(row?.child).value!",
     ] {
         let source = cstr!("{prefix}{expression}\" />");
         let result = create_linter().lint_template(source.as_str(), "test.vue");
