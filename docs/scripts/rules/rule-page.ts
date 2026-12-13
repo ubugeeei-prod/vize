@@ -321,6 +321,7 @@ export function ruleConfiguration(rule: RuleMetadata, example: RuleExample) {
     ...(example.typeAware || rule.name.startsWith("type/") ? { typeAware: true } : {}),
     ...(example.ruleOptions ? { ruleOptions: { [rule.name]: example.ruleOptions } } : {}),
     ...(TAILWIND_ENTRY_RULES.has(rule.name) ? { tailwind: { entry: "./src/app.css" } } : {}),
+    ...(example.tailwind ? { tailwind: example.tailwind } : {}),
   };
 }
 
@@ -342,6 +343,7 @@ interface RuleCopy {
   bad: string;
   good: string;
   scope: string;
+  scopeNote?: string;
   note?: string;
 }
 
@@ -357,6 +359,7 @@ function ruleCopy(rule: RuleMetadata, example: RuleExample, locale: RuleLocale):
       bad: explanation.bad[locale],
       good: explanation.good[locale],
       scope: scopeLabel(rule, example, ja),
+      scopeNote: example.scopeNote?.[locale],
       note: ja ? example.noteJa : example.note,
     };
   }
@@ -366,6 +369,7 @@ function ruleCopy(rule: RuleMetadata, example: RuleExample, locale: RuleLocale):
     bad: t.bad,
     good: t.good,
     scope: t.line(scopeLabel(rule, example, false)),
+    scopeNote: example.scopeNote && t.line(example.scopeNote.en),
     note: example.note && t.block(example.note),
   };
 }
@@ -396,6 +400,7 @@ export function renderRulePage(rule: RuleMetadata, example: RuleExample, locale:
     `${text.appliesTo}${colon(locale)}${sentence(copy.scope, locale)}`,
     "",
   ];
+  if (copy.scopeNote) lines.push(copy.scopeNote, "");
   if (example.availability)
     lines.push(
       "> [!WARNING]",
