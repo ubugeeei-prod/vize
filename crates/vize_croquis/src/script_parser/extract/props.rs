@@ -236,6 +236,9 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
     reads_value: &mut bool,
 ) -> Option<CompactString> {
     match value {
+        // Vue's InferPropType treats a lone null constructor as any. Keep
+        // array members on their separate null-union path below (#14812).
+        Expression::NullLiteral(_) => Some(CompactString::new("any")),
         Expression::Identifier(id) => runtime_ctor_type(id.name.as_str())
             .map(CompactString::new)
             .or_else(|| runtime_value_prop_type(value, reads_value)),
@@ -263,14 +266,24 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             }
             has_type.then(|| CompactString::new(union.as_str()))
         }
-        Expression::ObjectExpression(obj) => obj.properties.iter().find_map(|prop| {
-            let ObjectPropertyKind::ObjectProperty(prop) = prop else {
-                return None;
-            };
-            (runtime_object_property_name(&prop.key) == Some("type"))
-                .then(|| extract_runtime_prop_type(&prop.value, source, reads_value))
-                .flatten()
-        }),
+        Expression::ObjectExpression(obj) => {
+            // A later spread may supply only a default. Keep concrete types,
+            // but don't infer any from a null that may have been overridden.
+            let mut may_override = false;
+            for property in obj.properties.iter().rev() {
+                let ObjectPropertyKind::ObjectProperty(prop) = property else {
+                    may_override = true;
+                    continue;
+                };
+                let name = runtime_object_property_name(&prop.key);
+                if name == Some("type") {
+                    return extract_runtime_prop_type(&prop.value, source, reads_value)
+                        .filter(|ty| !may_override || ty.as_str() != "any");
+                }
+                may_override |= prop.computed && name.is_none();
+            }
+            None
+        }
         Expression::TSAsExpression(ts_as) => {
             runtime_prop_type_from_ts_type(&ts_as.type_annotation, source)
                 .or_else(|| extract_runtime_prop_type(&ts_as.expression, source, reads_value))
@@ -317,8 +330,7 @@ fn extract_runtime_prop_type_from_array_element(
         }
         // Vue accepts `null` beside the constructors of a type array and
         // infers it as a member of the union: `[String, null]` is
-        // `string | null`. A lone `type: null` is not an element and stays
-        // untyped, as Vue types it `any`.
+        // `string | null`. A lone `type: null` instead means `any`.
         oxc_ast::ast::ArrayExpressionElement::NullLiteral(_) => Some(CompactString::new("null")),
         oxc_ast::ast::ArrayExpressionElement::ObjectExpression(_) => {
             Some(CompactString::new("Record<string, unknown>"))
@@ -339,7 +351,10 @@ fn extract_runtime_prop_type_from_array_element(
             extract_runtime_prop_type(&ts_non_null.expression, source, reads_value)
         }
         oxc_ast::ast::ArrayExpressionElement::ParenthesizedExpression(paren) => {
-            extract_runtime_prop_type(&paren.expression, source, reads_value)
+            match paren.expression.without_parentheses() {
+                Expression::NullLiteral(_) => Some(CompactString::new("null")),
+                inner => extract_runtime_prop_type(inner, source, reads_value),
+            }
         }
         _ => None,
     }
