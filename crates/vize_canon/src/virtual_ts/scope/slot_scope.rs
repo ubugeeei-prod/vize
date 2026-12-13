@@ -207,16 +207,15 @@ fn slot_payload_type(
     } else {
         cstr!("typeof {binding}")
     };
-    let mut payload = cstr!("{slot_payload}<{payload_host}, {name_type}{provider}>");
+    let types = SlotTypes {
+        payload: cstr!("{slot_payload}<{payload_host}, {name_type}{provider}>"),
+        member: slot_member_type(binding.as_str(), name_type.as_str()),
+    };
     if !name_is_static && let Some(usage) = &host && summary.scopes.iter().any(|scope| {
         matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
     }) {
-        payload = keyed::payload(ts, ctx, usage, (&binding, &component_ref, &payload));
-    }
-    SlotTypes {
-        payload,
-        member: slot_member_type(binding.as_str(), name_type.as_str()),
-    }
+        keyed::resolve(ts, ctx, usage, (&binding, &component_ref), types)
+    } else { types }
 }
 
 fn dynamic_slot_name_binding(indent: &str, binding: &str, name: &str) -> String {

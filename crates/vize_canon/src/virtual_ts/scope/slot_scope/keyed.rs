@@ -1,14 +1,15 @@
-use vize_carton::{String, cstr};
+use vize_carton::cstr;
 use vize_croquis::analysis::ComponentUsage;
 
-use super::SlotPayloadContext;
+use super::{SlotPayloadContext, SlotTypes};
 
-pub(super) fn payload(
+pub(super) fn resolve(
     ts: &mut crate::virtual_ts::TextBuf,
     ctx: &SlotPayloadContext<'_>,
     usage: &ComponentUsage,
-    (host, component, original): (&str, &str, &str),
-) -> String {
+    (host, component): (&str, &str),
+    original: SlotTypes,
+) -> SlotTypes {
     let mut binding = cstr!("{host}_keyed");
     while ctx
         .summary
@@ -29,5 +30,14 @@ pub(super) fn payload(
             ctx.source_context,
         );
     }
-    cstr!("unknown extends typeof {binding} ? {original} : typeof {binding}")
+    SlotTypes {
+        payload: cstr!(
+            "unknown extends typeof {binding} ? {} : typeof {binding}",
+            original.payload
+        ),
+        member: cstr!(
+            "unknown extends typeof {binding} ? {} : (props: typeof {binding}) => any",
+            original.member
+        ),
+    }
 }

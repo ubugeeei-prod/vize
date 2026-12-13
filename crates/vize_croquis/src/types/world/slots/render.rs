@@ -1,7 +1,7 @@
 //! Render supported types with declaration-scoped alias substitution. Source
 //! fragments outside substituted child types remain byte-for-byte authored.
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Statement, TSSignature, TSType};
+use oxc_ast::ast::{Statement, TSSignature, TSType, TSTypeOperatorOperator};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 use vize_carton::{CompactString, cstr};
@@ -22,11 +22,11 @@ impl Expansion<'_> {
             TSType::TSTypeReference(reference) => {
                 let name = text(source, reference.type_name.span())?;
                 if let Some(value) = env.get(&name) {
-                    return reference
-                        .type_arguments
-                        .is_none()
-                        .then(|| value.clone())
-                        .flatten();
+                    return if reference.type_arguments.is_none() {
+                        value.clone()
+                    } else {
+                        None
+                    };
                 }
                 let id = self.lookup(module, &name)?;
                 let declaration = self.world.declaration(&id)?.clone();
@@ -56,7 +56,11 @@ impl Expansion<'_> {
                 children.push(&indexed.object_type);
                 children.push(&indexed.index_type);
             }
-            TSType::TSTypeOperatorType(operator) => children.push(&operator.type_annotation),
+            TSType::TSTypeOperatorType(operator)
+                if operator.operator == TSTypeOperatorOperator::Keyof =>
+            {
+                children.push(&operator.type_annotation)
+            }
             TSType::TSTemplateLiteralType(template) => children.extend(template.types.iter()),
             TSType::TSTypeLiteral(literal) => {
                 for member in &literal.members {

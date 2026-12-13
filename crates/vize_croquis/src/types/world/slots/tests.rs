@@ -78,6 +78,8 @@ fn ambiguous_or_incomplete_contracts_keep_the_entire_original_map() {
         "{ [K in `${string}-cell`]: <U>(p: U) => unknown }",
         "{ [K in `${string}-${string}`]: (p: T) => unknown }",
         "{ [K in `${string}-cell`]: (p?: T) => unknown }",
+        "{ [K in `${string}-cell`]: (p: readonly T[]) => unknown }",
+        "{ [K in `${string}-cell`]: (p: T, extra: string) => unknown }",
         "{ fixed: (p: T) => unknown } | { other: (p: T) => unknown }",
     ] {
         let result = world(module(&[])).resolve_slot_signatures(contract, "T");

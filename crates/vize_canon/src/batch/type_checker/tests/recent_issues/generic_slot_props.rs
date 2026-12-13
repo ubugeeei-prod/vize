@@ -198,6 +198,25 @@ fn closed_generic_slot_map_rejects_a_missing_member_of_the_inferred_row() {
 }
 
 #[test]
+fn closed_generic_slot_map_accepts_the_matching_authored_payload_annotation() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let parent = closed_slots!("Generic.vue.txt").replace("{row}", "{row}: {row:T}");
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770-annotated",
+        &[
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", parent.as_str()),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(result, Some(Vec::new()));
+}
+
+#[test]
 fn packaged_generic_slot_navigation_keeps_inferred_payload_errors() {
     if resolve_test_tsgo_binary().is_none() {
         return;

@@ -17,7 +17,12 @@ pub(super) fn disjoint(signatures: &[ScopedSlotSignature]) -> Option<bool> {
     domains
         .iter()
         .enumerate()
-        .all(|(index, left)| domains[..index].iter().all(|right| separate(left, right)))
+        .all(|(index, left)| {
+            domains
+                .iter()
+                .take(index)
+                .all(|right| separate(left, right))
+        })
         .then(|| {
             domains
                 .iter()
@@ -51,8 +56,8 @@ fn domain_ast(ty: &TSType<'_>) -> Option<Domain> {
             if template.types.len() == 1 && template.quasis.len() == 2 =>
         {
             Some(Domain::Template(
-                CompactString::new(template.quasis[0].value.cooked.as_ref()?.as_str()),
-                CompactString::new(template.quasis[1].value.cooked.as_ref()?.as_str()),
+                CompactString::new(template.quasis.first()?.value.cooked.as_ref()?.as_str()),
+                CompactString::new(template.quasis.get(1)?.value.cooked.as_ref()?.as_str()),
             ))
         }
         _ => None,

@@ -105,6 +105,9 @@ impl Expansion<'_> {
         params: &FormalParameters<'_>,
         env: &Environment,
     ) -> Option<CompactString> {
+        if params.items.len() != 1 || params.rest.is_some() {
+            return None;
+        }
         let first = params.items.first()?;
         if first.optional {
             return None;

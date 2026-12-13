@@ -186,6 +186,9 @@ impl Expansion<'_> {
         let mut result = Environment::default();
         if let (Some(parameters), Some(args)) = (&alias.type_parameters, args) {
             for (parameter, argument) in parameters.params.iter().zip(&args.params) {
+                if parameter.r#in || parameter.out || parameter.r#const {
+                    return None;
+                }
                 let value = self.render(module, source, argument, env)?;
                 result.insert(
                     CompactString::new(parameter.name.name.as_str()),
