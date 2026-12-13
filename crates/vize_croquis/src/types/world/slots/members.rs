@@ -112,18 +112,27 @@ impl Expansion<'_> {
         params: &FormalParameters<'_>,
         env: &Environment,
     ) -> Option<CompactString> {
-        if params.items.len() != 1 || params.rest.is_some() {
+        if params.items.len() > 1 || params.rest.is_some() {
             return None;
+        }
+        if params.items.is_empty() {
+            // A zero-argument callback has an unknown destructured payload.
+            // Its separate arity keeps the generated member parameterless.
+            self.charge("unknown".len())?;
+            self.parameter_counts.push(0);
+            return Some(CompactString::new("unknown"));
         }
         let first = params.items.first()?;
         if first.optional {
             return None;
         }
-        self.render(
+        let payload = self.render(
             module,
             source,
             &first.type_annotation.as_ref()?.type_annotation,
             env,
-        )
+        )?;
+        self.parameter_counts.push(1);
+        Some(payload)
     }
 }

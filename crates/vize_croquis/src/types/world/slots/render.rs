@@ -159,6 +159,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 9,
             needs_modules: false,
+            parameter_counts: Vec::new(),
         };
         let environment = Environment::from_iter([("T".into(), Some("0123456789".into()))]);
         let source = "type Probe = T";

@@ -1,0 +1,10 @@
+type Key<T> = keyof T & string
+type Label<T> = `${Key<T>}-label`
+type Hint<T> = `${Key<T>}-hint`
+export type Slots<T> = {
+  empty?: () => any
+} & {
+  [K in Label<T>]?: (props: { item: T }) => any
+} & {
+  [K in Hint<T>]?: (props: { item: T }) => any
+}
