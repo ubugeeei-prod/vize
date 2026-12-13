@@ -133,7 +133,13 @@ fn provider_controls(project: &Path, checker: &Path, original_app: &str, origina
     )
     .unwrap();
     check(project, checker, "missing-native-elements", &[UNREGISTERED]);
-    fs::write(&app, original_app.replace("CustomEvent<boolean>", "Event")).unwrap();
+    fs::write(
+        &app,
+        original_app
+            .replace("CustomEvent<boolean>", "Event")
+            .replace("event.detail", "event.type"),
+    )
+    .unwrap();
     check(
         project,
         checker,
