@@ -81,7 +81,7 @@ impl TailwindNoRestrictedClasses {
                     range.end,
                 );
                 if let Some(message) = message
-                    && let Some(help) = ctx.help_level().process(message)
+                    && let Some(help) = ctx.help_level().process(&message.replace("$0", class))
                 {
                     diagnostic = diagnostic.with_help(help);
                 }

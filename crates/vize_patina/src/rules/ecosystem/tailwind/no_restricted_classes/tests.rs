@@ -15,7 +15,7 @@ fn lint(source: &str, json: &str) -> LintResult {
 const OPTIONS: &str = r#"{
     "tailwind": {"callees": ["styles"]},
     "ecosystem/tailwind-no-restricted-classes": {"restrict": [
-        {"pattern": "^(hover:)?text-red-500$", "message": "Use a token."},
+        {"pattern": "^(hover:)?text-red-500$", "message": "Replace $0 with a token."},
         {"pattern": "^text-red-500$"}
     ]}
 }"#;
@@ -29,7 +29,13 @@ fn spans_cover_only_restricted_tokens_and_overlaps_report_once() {
         .iter()
         .map(|diag| {
             assert!(diag.fix.is_none());
-            &source[diag.start as usize..diag.end as usize]
+            let token = &source[diag.start as usize..diag.end as usize];
+            assert!(
+                diag.help
+                    .as_deref()
+                    .is_some_and(|help| help.contains(token))
+            );
+            token
         })
         .collect();
     assert_eq!(
