@@ -307,7 +307,7 @@ fn emit_slot_references(
     }
 }
 
-pub(super) fn slot_navigation_source_range(
+pub(crate) fn slot_navigation_source_range(
     template_source: Option<&str>,
     slot: &SlotUsage,
 ) -> Option<Range<usize>> {

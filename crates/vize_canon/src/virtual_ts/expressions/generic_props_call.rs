@@ -94,7 +94,10 @@ pub(super) fn generate_generic_props_call(
         cstr!("__{component_type_name}_Check_{idx}")
     };
     ts.push_str(expr_indent.as_str());
-    if usage.slots.iter().any(|slot| !slot.name_is_dynamic) {
+    if usage.slots.iter().any(|slot| {
+        crate::virtual_ts::scope::slot_navigation_source_range(source_context.template, slot)
+            .is_some()
+    }) {
         let result = slot_navigation_result_name(source_context.scopes, idx);
         // `var` retains the inferred declaration type outside an authored
         // guard. Navigation reads only its type, including before this call;

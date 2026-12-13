@@ -186,7 +186,7 @@ const rows = [{ id: 1 }]
             (
                 "src/App.vue".into(),
                 Some(2339),
-                "7:32:error Property 'cell.missing' does not exist on type 'Slots<{ id: number; }>'.".into(),
+                "7:35:error Property 'cell.missing' does not exist on type 'Slots<{ id: number; }>'.".into(),
             ),
             (
                 "src/App.vue".into(),
