@@ -295,27 +295,7 @@ pub(super) fn generate_event_handler_scope(
 
         vize_l0::emit_ts!(ts, "{indent}}});\n");
     } else {
-        let event_type =
-            crate::virtual_ts::generated_names::lib(get_dom_event_type(data.event_name.as_str()));
-        // Vue exposes user-defined native listeners through HTMLAttributes.
-        // Keep the DOM table authoritative and the Event fallback for an
-        // undeclared listener. Dynamic arguments have no static handler key.
-        let name = data.event_name.as_str();
-        let event_type = if !data.event_name_is_dynamic
-            && data.target_component.is_none()
-            && !is_known_dom_event_name(name)
-            && !name.is_empty()
-            && name
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
-        {
-            let key = capitalize(&camelize(name));
-            cstr!(
-                "(import('vue').HTMLAttributes extends {{ on{key}?: (event: infer __E) => any }} ? unknown extends __E ? {event_type} : __E : {event_type})"
-            )
-        } else {
-            event_type
-        };
+        let event_type = native_listener_event_type(data);
         let event_type = event_type.as_str();
         vize_l0::emit_ts!(ts, "{indent}void (({event_value}: {event_type}) => {{\n");
 
@@ -347,5 +327,58 @@ pub(super) fn generate_event_handler_scope(
         );
 
         vize_l0::emit_ts!(ts, "{indent}}});\n");
+    }
+}
+
+fn native_listener_event_type(data: &EventHandlerScopeData) -> vize_carton::String {
+    let event_type =
+        crate::virtual_ts::generated_names::lib(get_dom_event_type(data.event_name.as_str()));
+    // Vue exposes user-defined native listeners through HTMLAttributes.
+    // Keep the DOM table authoritative and the Event fallback for an
+    // undeclared listener. Dynamic arguments have no static handler key.
+    let name = data.event_name.as_str();
+    if !data.event_name_is_dynamic
+        && data.target_component.is_none()
+        && !is_known_dom_event_name(name)
+        && !name.is_empty()
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+    {
+        let key = capitalize(&camelize(name));
+        cstr!(
+            "(import('vue').HTMLAttributes extends {{ on{key}?: (event: infer __E) => any }} ? unknown extends __E ? {event_type} : __E : {event_type})"
+        )
+    } else {
+        event_type
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn native_custom_listener_reads_augmented_vue_attributes() {
+        use crate::virtual_ts::generate_virtual_ts;
+        use vize_croquis::{Analyzer, AnalyzerOptions};
+        let script = "function changed(event: CustomEvent<boolean>) { void event.detail }";
+        let template = r#"<div @panel-change="changed" @click="changed" />"#;
+        let allocator = vize_carton::Allocator::new();
+        let (root, _) = vize_armature::parse(&allocator, template);
+        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+        analyzer.analyze_script_setup(script);
+        analyzer.analyze_template(&root);
+        let output = generate_virtual_ts(&analyzer.finish(), Some(script), Some(&root), 0);
+        let listeners: Vec<_> = output
+            .code
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("void ((__vize_event: "))
+            .collect();
+        assert_eq!(
+            listeners,
+            [
+                "(import('vue').HTMLAttributes extends { onPanelChange?: (event: infer __E) => any } ? unknown extends __E ? Event : __E : Event)) => {",
+                "PointerEvent) => {",
+            ]
+        );
     }
 }
