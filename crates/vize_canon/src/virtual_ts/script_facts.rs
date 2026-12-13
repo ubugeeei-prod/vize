@@ -4,7 +4,7 @@
 //! only way `virtual_ts` consults `Bindings` and `UndefinedRefs`, so the
 //! struct fields stay producer storage.
 
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 
 use vize_croquis::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand, UndefinedRefs,
@@ -29,6 +29,8 @@ impl AnalysisConsumer for CanonUndefinedRefs {
 struct CachedBindings {
     summary: *const Croquis,
     table: AnalysisTable<Bindings>,
+    /// Prepared on the first undefined-name query of this projection.
+    undefined_names: OnceCell<AnalysisTable<UndefinedRefs>>,
 }
 
 thread_local! {
@@ -79,6 +81,7 @@ pub(super) fn cache_bindings(summary: &Croquis) -> BindingsScope {
     let current = CachedBindings {
         summary: std::ptr::from_ref(summary),
         table: prepare_bindings(summary).unwrap_or_default(),
+        undefined_names: OnceCell::new(),
     };
     let previous = CACHED_BINDINGS.with_borrow_mut(|cache| cache.replace(current));
     BindingsScope(previous)
@@ -161,7 +164,50 @@ pub(super) fn binding_span(summary: &Croquis, name: &str) -> Option<(u32, u32)> 
     with_bindings(summary, |bindings| bindings.span(name))
 }
 
-/// Undefined template names in the drawer's walk order.
+fn prepare_undefined_refs(summary: &Croquis) -> AnalysisTable<UndefinedRefs> {
+    #[cfg(test)]
+    undefined_preparation_count(true);
+    CroquisFacts::new(summary)
+        .prepare_owned::<CanonUndefinedRefs, UndefinedRefs>()
+        .unwrap_or_default()
+}
+
+#[cfg(test)]
+fn undefined_preparation_count(increment: bool) -> usize {
+    thread_local! {
+        static COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+    COUNT.with(|count| {
+        if increment {
+            count.set(count.get() + 1);
+        }
+        count.get()
+    })
+}
+
+/// Whether the drawer reported an unresolved template read of exactly `name`.
+///
+/// Inside a projection scope the table is prepared once and borrowed.
+pub(super) fn has_undefined_ref(summary: &Croquis, name: &str) -> bool {
+    let contains = |refs: &AnalysisTable<UndefinedRefs>| {
+        refs.iter()
+            .any(|(_, reference)| reference.name.as_str() == name)
+    };
+    CACHED_BINDINGS.with_borrow(|cache| {
+        match cache
+            .as_ref()
+            .filter(|cached| std::ptr::eq(cached.summary, summary))
+        {
+            Some(cached) => contains(
+                cached
+                    .undefined_names
+                    .get_or_init(|| prepare_undefined_refs(summary)),
+            ),
+            None => contains(&prepare_undefined_refs(summary)),
+        }
+    })
+}
+
 pub(super) fn undefined_refs(summary: &Croquis) -> Vec<UndefinedRef> {
     let mut facts = CroquisFacts::new(summary);
     let view = facts.prepare::<CanonUndefinedRefs>();
@@ -176,7 +222,10 @@ pub(super) fn undefined_refs(summary: &Croquis) -> Vec<UndefinedRef> {
 
 #[cfg(test)]
 mod tests {
-    use super::{binding_type, cache_bindings, preparation_count};
+    use super::{
+        binding_type, cache_bindings, has_undefined_ref, preparation_count,
+        undefined_preparation_count,
+    };
     use vize_croquis::{BindingType, Croquis};
 
     #[test]
@@ -215,5 +264,27 @@ mod tests {
             drop(crate::virtual_ts::generated_names::bind(None, &summary));
         }
         assert_eq!(preparation_count(false) - before, 2);
+    }
+
+    #[test]
+    fn one_projection_prepares_undefined_refs_once_with_exact_names() {
+        let allocator = vize_carton::Allocator::new();
+        let (root, _) = vize_armature::parse(&allocator, "<div>{{ missing }}</div>");
+        let mut analyzer =
+            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+        analyzer.analyze_script_setup("");
+        analyzer.analyze_template(&root);
+        let summary = analyzer.finish();
+        let before = undefined_preparation_count(false);
+        {
+            let _scope = cache_bindings(&summary);
+            for _ in 0..100 {
+                assert!(has_undefined_ref(&summary, "missing"));
+                assert!(!has_undefined_ref(&summary, "missin"));
+            }
+        }
+        assert_eq!(undefined_preparation_count(false) - before, 1);
+        assert!(has_undefined_ref(&summary, "missing"));
+        assert_eq!(undefined_preparation_count(false) - before, 2);
     }
 }

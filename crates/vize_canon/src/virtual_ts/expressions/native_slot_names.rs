@@ -1,0 +1,111 @@
+//! Native functional slot names from the existing, props-instantiated call.
+//!
+//! The mapped props check already calls the actual generic export. Capture its
+//! result and check names in that same lexical closure, without another props
+//! copy, constructor, resolver call or constraint-only generic instantiation.
+
+use super::component_props::ComponentPropSource;
+use crate::virtual_ts::{
+    TextBuf,
+    scope::{push_ts_single_quoted_literal, slot_navigation_source_range},
+    template_binding_access::TemplateBindingAccess,
+    types::{VizeMapping, VizeSubSpan},
+};
+use vize_carton::{String, cstr};
+use vize_croquis::croquis::ComponentUsage;
+
+pub(super) fn result_name(
+    usage: &ComponentUsage,
+    idx: usize,
+    source: ComponentPropSource<'_>,
+    bindings: &TemplateBindingAccess<'_>,
+) -> Option<String> {
+    if !usage
+        .slots
+        .iter()
+        .any(|slot| slot_navigation_source_range(source.template, slot).is_some())
+    {
+        return None;
+    }
+    let base = cstr!("__vize_native_slot_check_{idx}");
+    let mut name = base.clone();
+    let mut suffix = 0usize;
+    // Script-setup bindings are not all stored in ScopeChain. Reserve every
+    // authored template read too, including undefined reads: introducing the
+    // capture must neither shadow a real binding nor make a missing one valid.
+    while source
+        .scopes
+        .iter()
+        .any(|scope| scope.has_binding(name.as_str()))
+        || bindings.reserves_generated_name(name.as_str())
+        || source
+            .template
+            .is_some_and(|text| text.contains(name.as_str()))
+    {
+        suffix += 1;
+        name = cstr!("{base}_{suffix}");
+    }
+    Some(name)
+}
+
+pub(super) fn append_capture(ts: &mut TextBuf, indent: &str, name: Option<&str>) {
+    ts.push_str(indent);
+    if let Some(name) = name {
+        vize_l0::emit_ts!(ts, "var {name} = ");
+    }
+}
+
+pub(crate) fn append_native_slot_name_checks(
+    ctx: &mut super::ComponentPropCheckContext<'_, '_>,
+    usage: &ComponentUsage,
+    idx: usize,
+    component: &str,
+    indent: &str,
+) {
+    if let Some(result) = result_name(usage, idx, ctx.source_context, ctx.template_binding_access) {
+        append_checks(
+            ctx.ts,
+            ctx.mappings,
+            usage,
+            (component, result.as_str()),
+            ctx.source_context,
+            indent,
+        );
+    }
+}
+
+fn append_checks(
+    ts: &mut TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    usage: &ComponentUsage,
+    (component, result): (&str, &str),
+    source: ComponentPropSource<'_>,
+    indent: &str,
+) {
+    // Generated SFCs and native constructors keep their existing navigation
+    // authority. Only a real functional return's known __ctx.slots closes the
+    // extra check; void, never, any, unknown and missing providers remain open.
+    let contract = cstr!(
+        "0 extends (1 & typeof {component}) ? any : typeof {component} extends {{ readonly __vizeComponentMarker: true }} ? any : typeof {component} extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof {result}) ? any : (typeof {result} extends infer R ? R extends {{ __ctx?: {{ slots: unknown }} }} ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends {{ __ctx?: {{ slots: infer S }} }} ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any"
+    );
+    for slot in &usage.slots {
+        let Some(range) = slot_navigation_source_range(source.template, slot) else {
+            continue;
+        };
+        vize_l0::emit_ts!(ts, "{indent}void (undefined as unknown as ({contract})[");
+        let start = ts.len();
+        let name_range = push_ts_single_quoted_literal(ts, slot.name.as_str());
+        let end = ts.len();
+        ts.push_str("]);\n");
+        let src_range =
+            (source.offset as usize + range.start)..(source.offset as usize + range.end);
+        mappings.push(VizeMapping {
+            gen_range: start..end,
+            src_range: src_range.clone(),
+            sub_spans: vec![VizeSubSpan {
+                gen_range: name_range,
+                src_range,
+            }],
+        });
+    }
+}

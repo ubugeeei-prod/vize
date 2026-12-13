@@ -269,12 +269,13 @@ defineProps<{
   // @vize-map: prop -> 12:26
   const __vize_prop_check_0_class: __TrendChart_0_prop_class = props["class"];
   void __vize_prop_check_0_class;
-  (undefined as unknown as __TrendChart_Check_0)({
+  var __vize_native_slot_check_0 = (undefined as unknown as __TrendChart_Check_0)({
     "class": props["class"],
   });
   type $SlotContract_0 = $StructuralSlots<typeof TrendChart>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, { readonly "area-gradient": true; }> = {};
   void __vize_required_slots_0;
+  void (undefined as unknown as (0 extends (1 & typeof TrendChart) ? any : typeof TrendChart extends { readonly __vizeComponentMarker: true } ? any : typeof TrendChart extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_0) ? any : (typeof __vize_native_slot_check_0 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['area-gradient']);
 
   // Mark used components as referenced
   void TrendChart;

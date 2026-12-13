@@ -8,6 +8,8 @@
 
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
 
+mod native_functional_slots;
+
 macro_rules! reported {
     ($path:literal) => {
         include_str!(concat!(

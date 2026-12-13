@@ -12,6 +12,8 @@ mod component_navigation;
 mod component_prop_checker;
 mod component_prop_expressions;
 mod component_prop_navigation;
+pub(crate) use component_navigation::push_ts_single_quoted_literal;
+pub(crate) use component_prop_navigation::slot_navigation_source_range;
 mod component_props;
 mod component_ref_props;
 mod component_slots;

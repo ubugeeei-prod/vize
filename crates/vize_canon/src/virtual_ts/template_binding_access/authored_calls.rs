@@ -9,6 +9,14 @@ use vize_carton::{FxHashSet, String};
 use vize_croquis::Croquis;
 
 impl<'a> TemplateBindingAccess<'a> {
+    /// Reserve real script bindings and normalized undefined template reads.
+    pub(crate) fn reserves_generated_name(&self, name: &str) -> bool {
+        self.summary.is_some_and(|summary| {
+            super::super::script_facts::contains_binding(summary, name)
+                || super::super::script_facts::has_undefined_ref(summary, name)
+        })
+    }
+
     pub(crate) fn for_template(
         parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
         summary: &'a Croquis,

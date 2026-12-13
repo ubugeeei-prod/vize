@@ -1,0 +1,10 @@
+import type { VNode } from 'vue'
+interface CalendarProps<R extends boolean, M extends boolean> { range?: R; multiple?: M }
+export interface CalendarSlots { heading?: (props: { label: string }) => unknown }
+declare const Calendar: <R extends boolean, M extends boolean>(
+  props: NonNullable<Awaited<typeof setup>>['props'],
+  context?: Pick<NonNullable<Awaited<typeof setup>>, 'slots'>,
+  exposed?: unknown,
+  setup?: Promise<{ props: CalendarProps<R, M>; slots: CalendarSlots }>,
+) => VNode & { __ctx?: NonNullable<Awaited<typeof setup>> }
+export default Calendar

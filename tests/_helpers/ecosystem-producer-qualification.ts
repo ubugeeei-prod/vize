@@ -11,6 +11,7 @@ import {
   beforeAuthoredOptionsMetadata,
   beforeSharedInstanceProps,
 } from "./instance-props-output-transition.ts";
+import { beforeNativeFunctionSlotNames } from "./native-function-slot-navigation-transition.ts";
 import { beforeSharedOptionsHelpers } from "./shared-options-helpers-output-transition.ts";
 import {
   runVizeCheckJsonWithReceipt,
@@ -286,12 +287,15 @@ function assertRun(
     ...receipt.parsed,
     files: receipt.parsed.files.map((file) => ({
       ...file,
-      virtualTs: beforeAuthoredOptionsMetadata(
-        beforeSharedInstanceProps(
-          beforeAuthoredPropTypes(
-            beforeComponentDisplayNames(beforeSharedOptionsHelpers(file.virtualTs ?? "")),
+      virtualTs: beforeNativeFunctionSlotNames(
+        beforeAuthoredOptionsMetadata(
+          beforeSharedInstanceProps(
+            beforeAuthoredPropTypes(
+              beforeComponentDisplayNames(beforeSharedOptionsHelpers(file.virtualTs ?? "")),
+            ),
           ),
         ),
+        normalizeVirtualTs,
       ),
     })),
   };

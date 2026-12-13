@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-pub(super) fn push_ts_single_quoted_literal(
+pub(crate) fn push_ts_single_quoted_literal(
     ts: &mut crate::virtual_ts::TextBuf,
     value: &str,
 ) -> Range<usize> {
