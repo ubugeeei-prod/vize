@@ -44,10 +44,13 @@ pub(super) fn append_ref_callback_helper(
     }
     // Compare the built-in instance contract without instantiating unused
     // recursive global augmentations. The returned instance still retains
-    // every ComponentCustomProperties member and checks authored reads.
+    // every ComponentCustomProperties member and checks authored reads. Keys
+    // are filtered one by one rather than with `Omit`: a custom index
+    // signature such as `[key: `$${string}`]` would otherwise absorb and erase
+    // every built-in `$` member.
     crate::virtual_ts::generated_names::push_lib_text(
         ts,
-        "  // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade to the bare instance, never error.\n  type $ComponentRefContract = import('vue').ComponentPublicInstance;\n  // @ts-ignore TS2694/TS2307: older Vue declarations may omit ComponentCustomProperties.\n  type $ComponentRefCompatibility = Omit<$ComponentRefContract, keyof import('vue').ComponentCustomProperties>;\n  type $ComponentRefEmit = { $emit: <_S extends string>(event: _S & (string extends _S ? unknown : never), ...args: any[]) => void };\n  type $ComponentRefValue<_C> = ",
+        "  // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade to the bare instance, never error.\n  type $ComponentRefContract = import('vue').ComponentPublicInstance;\n  // @ts-ignore TS2694/TS2307: older Vue declarations may omit ComponentCustomProperties.\n  type $ComponentRefCustom = import('vue').ComponentCustomProperties;\n  type $ComponentRefCustomKeys = keyof { [_K in keyof $ComponentRefCustom as {} extends { [_P in _K]: 0 } ? never : _K]: 0 };\n  type $ComponentRefCompatibility = { [_K in keyof $ComponentRefContract as {} extends { [_P in _K]: 0 } ? never : _K extends $ComponentRefCustomKeys ? never : _K]: $ComponentRefContract[_K] };\n  type $ComponentRefEmit = { $emit: <_S extends string>(event: _S & (string extends _S ? unknown : never), ...args: any[]) => void };\n  type $ComponentRefValue<_C> = ",
     );
     if hoisted {
         ts.push_str(TEMPLATE_COMPONENT_REF.select(true));
