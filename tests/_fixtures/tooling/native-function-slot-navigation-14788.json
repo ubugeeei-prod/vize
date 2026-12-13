@@ -1,0 +1,120 @@
+{
+  "schema": "vize.nativeFunctionalSlotNavigationSource.v1",
+  "issues": [14788],
+  "scope": "Three complete observed UiLibraries modules, after the existing historical transitions and original owner path rule. Exact same-closure capture and supplemental slot-name check only. Original authored inputs, complete diagnostics and frozen qualification expectations remain unchanged.",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "observation": {
+    "run": 49080148746,
+    "job": 150973615618,
+    "compiledHead": "11a73d48c96486e3291f2be8a2da6e55e823c464",
+    "tree": "9ee9e171da344b9706df0f03b8ffddc2a1a1b642",
+    "provider": {
+      "path": "/home/runner/_work/vize/vize/target/ci/vize",
+      "realpath": "/home/runner/_work/vize/vize/target/ci/vize",
+      "sha256": "37f7c37a07223f45ff1706cb546d0e84a9ec17baec6002e4e0c4a75a5c809925",
+      "version": {
+        "status": 0,
+        "stderr": "",
+        "stdout": "vize 0.474.0-dev\n"
+      }
+    },
+    "providerUnchanged": true,
+    "artifact": {
+      "id": 16662216069,
+      "name": "ecosystem-producer-tooling-6-49080148746-1",
+      "sha256": "342fe94a1bf40e62def42808cfe0982c1fbd4b121c8c7b3500b46f14edcc20ac"
+    },
+    "sourceBuildReceiptSha256": "09059c6d045594e57264c620494c736c4eb17d4734318b309b1f449559d7f2e7",
+    "sourceUseReceiptSha256": "7f2a1d9622cf99d88384a8c8f390a9accc53a501e491b8148da16126cf665cd6",
+    "receiptSha256": "18c4b4706017f4cc8880a58df7cdafb0cf06835dab03854fd77c64461cd4019f"
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/native_slot_names.rs",
+      "bytes": 4167,
+      "sha256": "621fe2369a79e7b80457151ad90f433aac98ba003ae3f78c61a1a3da2cdf62cf"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/generic_props_call.rs",
+      "bytes": 19057,
+      "sha256": "ed55d4370e4775efb15e2836c02c829fcd7ef3277b17a834fe15d36dc8db4792"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_slots.rs",
+      "bytes": 9530,
+      "sha256": "492735b0785f8b2b2789247b9e033c1365703853e7aa09ecdbe567e9f867eef8"
+    }
+  ],
+  "modules": [
+    {
+      "phase": "baseline",
+      "path": "src/UiLibraries.vue",
+      "before": {
+        "bytes": 103473,
+        "sha256": "ca6a27adb73e1ec4a0689380b037dc3e032dce8019af9cec507a492671691419"
+      },
+      "after": {
+        "bytes": 104090,
+        "sha256": "6dd7a0d25e2d3a02ce28d0ab4faa1a29df4d78da89aeb32bb3df20f1e7d870dd"
+      },
+      "hunks": [
+        {
+          "before": "  (undefined as unknown as __UCard_Check_15)({\n",
+          "after": "  var __vize_native_slot_check_15 = (undefined as unknown as __UCard_Check_15)({\n"
+        },
+        {
+          "before": "",
+          "after": "  void (undefined as unknown as (0 extends (1 & typeof UCard) ? any : typeof UCard extends { readonly __vizeComponentMarker: true } ? any : typeof UCard extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_15) ? any : (typeof __vize_native_slot_check_15 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['header']);\n"
+        }
+      ]
+    },
+    {
+      "phase": "positive",
+      "path": "src/UiLibraries.vue",
+      "before": {
+        "bytes": 105893,
+        "sha256": "4240410f6f84df58e6f96c8d6c84ee3defa6d17a137c49845db390e25534d52b"
+      },
+      "after": {
+        "bytes": 106510,
+        "sha256": "508ea1f0deb1eb450d6b0d3b220fba8841e1d47c753426e5eb7670d826e8a590"
+      },
+      "hunks": [
+        {
+          "before": "  (undefined as unknown as __UCard_Check_15)({\n",
+          "after": "  var __vize_native_slot_check_15 = (undefined as unknown as __UCard_Check_15)({\n"
+        },
+        {
+          "before": "",
+          "after": "  void (undefined as unknown as (0 extends (1 & typeof UCard) ? any : typeof UCard extends { readonly __vizeComponentMarker: true } ? any : typeof UCard extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_15) ? any : (typeof __vize_native_slot_check_15 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['header']);\n"
+        }
+      ]
+    },
+    {
+      "phase": "negative",
+      "path": "src/UiLibraries.vue",
+      "before": {
+        "bytes": 105855,
+        "sha256": "485d8659dc2f47b8577a5f8c57773587cf33494545d3498160517cc6fab2602e"
+      },
+      "after": {
+        "bytes": 106472,
+        "sha256": "b1e500448aeaac611bb8eb3dff71f82dcba7725fc2c97a6d9c3b85396f9fd4e6"
+      },
+      "hunks": [
+        {
+          "before": "  (undefined as unknown as __UCard_Check_15)({\n",
+          "after": "  var __vize_native_slot_check_15 = (undefined as unknown as __UCard_Check_15)({\n"
+        },
+        {
+          "before": "",
+          "after": "  void (undefined as unknown as (0 extends (1 & typeof UCard) ? any : typeof UCard extends { readonly __vizeComponentMarker: true } ? any : typeof UCard extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_15) ? any : (typeof __vize_native_slot_check_15 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['header']);\n"
+        }
+      ]
+    }
+  ]
+}

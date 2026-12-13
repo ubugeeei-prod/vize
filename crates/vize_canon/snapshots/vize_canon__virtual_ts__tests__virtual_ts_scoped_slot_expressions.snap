@@ -258,12 +258,13 @@ const items = ['a', 'b']
   // @vize-map: prop -> 8:22
   const __vize_prop_check_0_items: __MyList_0_prop_items = items;
   void __vize_prop_check_0_items;
-  (undefined as unknown as __MyList_Check_0)({
+  var __vize_native_slot_check_0 = (undefined as unknown as __MyList_Check_0)({
     "items": (undefined as unknown as __vize_binding_read)(items),
   });
   type $SlotContract_0 = $StructuralSlots<typeof MyList>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, { readonly "default": true; }> = {};
   void __vize_required_slots_0;
+  void (undefined as unknown as (0 extends (1 & typeof MyList) ? any : typeof MyList extends { readonly __vizeComponentMarker: true } ? any : typeof MyList extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_0) ? any : (typeof __vize_native_slot_check_0 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['default']);
   type __vize_binding_read = { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V };
 
   // Mark used components as referenced
