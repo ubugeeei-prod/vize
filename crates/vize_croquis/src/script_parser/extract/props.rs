@@ -191,10 +191,12 @@ fn may_override_prop(properties: &[ObjectPropertyKind<'_>], name: &str) -> bool 
         ObjectPropertyKind::ObjectProperty(p) => {
             runtime_object_property_name(&p.key).is_none_or(|key| key == name)
         }
-        ObjectPropertyKind::SpreadProperty(spread) => match spread.argument.get_inner_expression() {
-            Expression::ObjectExpression(obj) => may_override_prop(&obj.properties, name),
-            _ => true,
-        },
+        ObjectPropertyKind::SpreadProperty(spread) => {
+            match spread.argument.get_inner_expression() {
+                Expression::ObjectExpression(obj) => may_override_prop(&obj.properties, name),
+                _ => true,
+            }
+        }
     })
 }
 

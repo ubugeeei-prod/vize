@@ -35,7 +35,9 @@ impl Expansion<'_> {
         // Vue 3.6 also re-exports runtime-vapor beside runtime-dom.
         let dom = match entry.star_exports.as_slice() {
             [dom] => dom,
-            [dom, vapor] if vapor.specifier == "@vue/runtime-vapor" && vapor.module.is_none() => dom,
+            [dom, vapor] if vapor.specifier == "@vue/runtime-vapor" && vapor.module.is_none() => {
+                dom
+            }
             _ => return false,
         };
         dom.specifier == "@vue/runtime-dom" && dom.module.is_none()
