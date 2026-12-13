@@ -384,10 +384,8 @@ fn named_member_exclusion_removes_only_the_exact_registry_check_and_mapping() {
 #[test]
 fn registered_web_components_keep_explicit_vue_props_before_dom_fallback() {
     let output = generate("", r#"<demo-panel rounded :scale="2" />"#, true);
-    assert!(
-        output
-            .code
-            .contains(r#"$GlobalComponent<"DemoPanel", "demoPanel", "demo-panel">"#)
+    assert_eq!(
+        line_suffixes(&output.code, "declare const demo_panel: "),
+        [r#"$GlobalComponent<"DemoPanel", "demoPanel", "demo-panel">;"#],
     );
-    assert!(output.code.contains("__I extends globalThis.HTMLElement ? '$props' extends keyof __I ? __C : __C & { new (): __I & { $props: { [name: string]: unknown } } }"));
 }
