@@ -68,6 +68,8 @@ pub(crate) struct ReactiveGetterContext {
 #[derive(Debug, Clone, Default)]
 pub(crate) struct RuntimeObjectLiteral {
     pub props: Vec<PropDefinition>,
+    /// Number of recorded props preceding the last dynamic key or unresolved spread.
+    pub last_unknown_writer: Option<usize>,
     pub emits: Vec<EmitDefinition>,
     pub emit_validator_signatures: FxHashMap<CompactString, Vec<CompactString>>,
     pub emit_validator_type_annotations: FxHashMap<CompactString, Vec<CompactString>>,

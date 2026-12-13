@@ -139,7 +139,7 @@ fn extract_props_from_object(
     obj: &ObjectExpression<'_>,
     source: &str,
 ) {
-    let mut writes = None;
+    let mut writers = None;
     for (index, prop) in obj.properties.iter().enumerate() {
         match prop {
             ObjectPropertyKind::ObjectProperty(p) => {
@@ -150,9 +150,9 @@ fn extract_props_from_object(
                     extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values)
                         .filter(|ty| {
                             ty.as_str() != "any"
-                                || !writes
-                                    .get_or_insert_with(|| RuntimePropWrites::collect(obj))
-                                    .may_override(index, name)
+                                || writers
+                                    .get_or_insert_with(|| RuntimePropWrites::collect(result, obj))
+                                    .is_final(name, index, 0)
                         });
                 add_runtime_prop_with_declaration(
                     result,
@@ -170,22 +170,24 @@ fn extract_props_from_object(
                 let Expression::Identifier(identifier) = &spread.argument else {
                     continue;
                 };
-                let Some((props, reads_values)) = result
-                    .runtime_object_literals
-                    .get(identifier.name.as_str())
-                    .map(|literal| (literal.props.clone(), literal.reads_prop_values))
+                let Some(literal) = result.runtime_object_literals.get(identifier.name.as_str())
                 else {
                     continue;
                 };
-                result.reads_prop_values |= reads_values;
-                for mut prop in props {
+                result.reads_prop_values |= literal.reads_prop_values;
+                let unknown = literal.last_unknown_writer.unwrap_or_default();
+                let mut props = literal.props.clone();
+                for (offset, prop) in props.iter_mut().enumerate() {
                     if prop.prop_type.as_deref() == Some("any")
-                        && writes
-                            .get_or_insert_with(|| RuntimePropWrites::collect(obj))
-                            .may_override(index, &prop.name)
+                        && (offset < unknown
+                            || !writers
+                                .get_or_insert_with(|| RuntimePropWrites::collect(result, obj))
+                                .is_final(&prop.name, index, offset))
                     {
                         prop.prop_type = None;
                     }
+                }
+                for prop in props {
                     add_runtime_prop(result, prop);
                 }
             }

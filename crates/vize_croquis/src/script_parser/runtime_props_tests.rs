@@ -308,6 +308,34 @@ fn null_in_a_type_array_joins_the_union() {
     }
 }
 
+#[test]
+fn recorded_spreads_preserve_only_effective_null_props() {
+    let parsed = parse_script_setup(
+        "const options = { target: null, ...{ target: Number } };
+         defineProps({ label: null, ...options })",
+    );
+    assert_eq!(
+        prop_types(&parsed),
+        [
+            ("label", Some("any"), false),
+            ("target", None, false),
+            ("target", Some("number"), false),
+        ]
+    );
+    let parsed = parse_script_setup(
+        "const options = { before: null, ...unknown, after: null };
+         defineProps({ label: null, ...options })",
+    );
+    assert_eq!(
+        prop_types(&parsed),
+        [
+            ("label", None, false),
+            ("before", None, false),
+            ("after", Some("any"), false),
+        ]
+    );
+}
+
 /// The props type is module scoped; Vue rejects setup locals in `defineProps`.
 #[test]
 fn setup_local_constructor_values_stay_untyped() {
