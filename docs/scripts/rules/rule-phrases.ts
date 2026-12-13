@@ -33,6 +33,13 @@ const common = {
     "Templates e blocos de SFC Vue, com o contexto do script quando exigido pela regra",
     "Templates et blocs des SFC Vue, avec le contexte du script requis par la règle",
   ],
+  "Vue SFC templates": ["Vue SFC 模板", "Modelos de SFC Vue", "Templates des SFC Vue"],
+  "Run the generated task: `vp run lint`, or `vp run vize:lint` when `package.json` already has a `lint` script. If that name is already a `package.json` script or a `run.tasks` entry, choose an unused name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.":
+    [
+      "运行生成的任务：`vp run lint`；如果 `package.json` 中已有 `lint` 脚本，则运行 `vp run vize:lint`。如果该名称已被 `package.json` 脚本或 `run.tasks` 条目占用，请通过 `defineConfig` 第二个参数中的 `options.tasks` 选择一个未使用的名称，例如传入 `{ tasks: { lint: 'vize-lint' } }`，然后运行 `vp run vize-lint`。",
+      "Execute a tarefa gerada: `vp run lint`, ou `vp run vize:lint` quando `package.json` já tem um script `lint`. Se esse nome já é um script de `package.json` ou uma entrada de `run.tasks`, escolha um nome ainda não utilizado com `options.tasks` no segundo argumento de `defineConfig`, por exemplo `{ tasks: { lint: 'vize-lint' } }`, e execute `vp run vize-lint`.",
+      "Exécutez la tâche générée : `vp run lint`, ou `vp run vize:lint` lorsque `package.json` a déjà un script `lint`. Si ce nom est déjà un script de `package.json` ou une entrée de `run.tasks`, choisissez un nom inutilisé avec `options.tasks` dans le second argument de `defineConfig`, par exemple `{ tasks: { lint: 'vize-lint' } }`, puis exécutez `vp run vize-lint`.",
+    ],
   "No rule-specific options. Severity and preset selection are configurable.": [
     "没有规则专属选项。可以配置严重程度和预设。",
     "Sem opções específicas da regra. A severidade e a seleção de predefinições são configuráveis.",

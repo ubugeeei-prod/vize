@@ -63,6 +63,7 @@ pub use model::{
     NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
     NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
+pub use model::{TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions};
 pub use model::{
     TailwindEntry, TailwindLineWrappingOptions, TailwindRuleOptions, TailwindSettings,
     TailwindUnknownClassesOptions,

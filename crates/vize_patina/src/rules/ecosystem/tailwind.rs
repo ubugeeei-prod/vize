@@ -19,6 +19,7 @@ mod enforce_consistent_line_wrapping;
 mod no_conflicting_classes;
 mod no_deprecated_classes;
 mod no_duplicate_classes;
+mod no_restricted_classes;
 mod no_unknown_classes;
 mod no_unnecessary_whitespace;
 mod settings;
@@ -35,12 +36,14 @@ pub use enforce_consistent_line_wrapping::TailwindEnforceConsistentLineWrapping;
 pub use no_conflicting_classes::TailwindNoConflictingClasses;
 pub use no_deprecated_classes::TailwindNoDeprecatedClasses;
 pub use no_duplicate_classes::TailwindNoDuplicateClasses;
+pub use no_restricted_classes::TailwindNoRestrictedClasses;
 pub use no_unknown_classes::TailwindNoUnknownClasses;
 pub use no_unnecessary_whitespace::TailwindNoUnnecessaryWhitespace;
 
 /// Register the Tailwind rules for explicit opt-in.
 pub(crate) fn register_opt_in(registry: &mut RuleRegistry) {
-    let rules: [Box<dyn Rule>; 8] = [
+    let rules: [Box<dyn Rule>; 9] = [
+        Box::new(TailwindNoRestrictedClasses::default()),
         Box::new(TailwindNoUnnecessaryWhitespace::default()),
         Box::new(TailwindNoDuplicateClasses::default()),
         Box::new(TailwindNoUnknownClasses::default()),
@@ -93,5 +96,25 @@ pub(crate) fn configure(registry: &mut RuleRegistry, options: &TailwindRuleOptio
         if registry.has_rule(rule.meta().name) {
             registry.replace(rule);
         }
+    }
+}
+
+/// Class restrictions preserve the stable public TailwindRuleOptions layout.
+pub(crate) fn configure_restrictions(
+    registry: &mut RuleRegistry,
+    options: &vize_l0::config::ConfigLintRuleOptions,
+) {
+    let Some(restrictions) = options.tailwind_restricted_classes() else {
+        return;
+    };
+    if registry.has_rule("ecosystem/tailwind-no-restricted-classes") {
+        registry.replace(Box::new(TailwindNoRestrictedClasses::configured(
+            options
+                .tailwind()
+                .settings
+                .as_ref()
+                .and_then(|settings| settings.callees.clone()),
+            restrictions,
+        )));
     }
 }

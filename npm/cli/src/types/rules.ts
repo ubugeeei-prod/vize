@@ -54,6 +54,7 @@ export const LINT_RULE_NAMES = [
   "ecosystem/tailwind-no-conflicting-classes",
   "ecosystem/tailwind-no-deprecated-classes",
   "ecosystem/tailwind-no-duplicate-classes",
+  "ecosystem/tailwind-no-restricted-classes",
   "ecosystem/tailwind-no-unknown-classes",
   "ecosystem/tailwind-no-unnecessary-whitespace",
   "ecosystem/void-link-require-href",

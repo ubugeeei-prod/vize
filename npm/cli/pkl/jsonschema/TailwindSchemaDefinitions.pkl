@@ -32,6 +32,30 @@ settingsDef: JsonSchema = new JsonSchema {
 
 /// Rule options merged into `linter.ruleOptions`.
 ruleOptionProperties: Mapping<String, JsonSchema> = new {
+  ["ecosystem/tailwind-no-restricted-classes"] = new JsonSchema {
+    type = "object"
+    properties {
+      ["restrict"] = new JsonSchema {
+        description = "Exact class names or regular expressions with project-specific messages; first match wins"
+        type = "array"
+        items = new JsonSchema {
+          oneOf = new Listing {
+            new JsonSchema { type = "string" }
+            new JsonSchema {
+              type = "object"
+              required = new Listing { "pattern" }
+              properties {
+                ["pattern"] = new JsonSchema { type = "string" }
+                ["message"] = new JsonSchema { type = "string" }
+              }
+              additionalProperties = false
+            }
+          }
+        }
+      }
+    }
+    additionalProperties = false
+  }
   ["ecosystem/tailwind-no-unknown-classes"] = new JsonSchema {
     type = "object"
     properties {

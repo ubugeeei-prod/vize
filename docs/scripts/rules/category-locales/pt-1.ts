@@ -59,6 +59,11 @@ export const portugueseRules1: Record<string, readonly [string, string, string]>
     "A lista passada para cn() repete a classe flex.",
     "Cada classe aparece uma única vez na lista.",
   ],
+  "ecosystem/tailwind-no-restricted-classes": [
+    "Proíbe nomes e padrões de classes restritos pelo projeto",
+    "As duas ocorrências de text-red-500 correspondem ao padrão restrito do projeto.",
+    "A mesma política de classes do projeto permite text-current.",
+  ],
   "ecosystem/tailwind-no-unknown-classes": [
     "Proibir classes que o Tailwind CSS não gera",
     "rounded-wer é um erro de digitação para o qual o Tailwind não gera CSS.",

@@ -1,0 +1,29 @@
+[
+  {
+    "file": "App.vue",
+    "messages": [
+      {
+        "ruleId": "ecosystem/tailwind-no-restricted-classes",
+        "ruleDocsPath": "docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md",
+        "severity": 2,
+        "message": "[vize:ecosystem/tailwind-no-restricted-classes] Restricted Tailwind CSS class `text-red-500`. Use a semantic color.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "ecosystem/tailwind-no-restricted-classes",
+        "ruleDocsPath": "docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md",
+        "severity": 2,
+        "message": "[vize:ecosystem/tailwind-no-restricted-classes] Restricted Tailwind CSS class `text-red-500`. Use a semantic color.",
+        "line": 3,
+        "column": 26,
+        "endLine": 3,
+        "endColumn": 38
+      }
+    ],
+    "errorCount": 2,
+    "warningCount": 0
+  }
+]

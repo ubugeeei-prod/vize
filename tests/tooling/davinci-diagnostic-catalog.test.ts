@@ -146,9 +146,9 @@ test("TS-53: unresolved metadata constants fail without counting aliases as new 
   );
 });
 
-test("TS-53: every one of the 383 lint rules has a description in every locale", () => {
+test("TS-53: every one of the 384 lint rules has a description in every locale", () => {
   const rules = parseRules();
-  assert.equal(rules.size, 383, "the parser reads every RuleMeta-family declaration");
+  assert.equal(rules.size, 384, "the parser reads every RuleMeta-family declaration");
   assert.deepEqual(ruleProblems(rules, legacyTranslations(), catalogEntries()), []);
 });
 
@@ -281,10 +281,22 @@ function explainCodes(locale: string): string[] {
     "vapor-side-effect-tags",
     `explain-${locale}.txt`,
   );
+  const restriction = read(
+    "tests",
+    "_fixtures",
+    "differential",
+    "linter",
+    "tailwind-restricted-classes-14801",
+    `explain-${locale}.txt`,
+  );
   return historical
     .replace(
       "=== compiler/incorrectly-closed-comment\n",
       `${added}=== compiler/incorrectly-closed-comment\n`,
+    )
+    .replace(
+      "=== ecosystem/tailwind-no-unknown-classes\n",
+      `${restriction}=== ecosystem/tailwind-no-unknown-classes\n`,
     )
     .split("\n")
     .filter((line) => line.startsWith("=== "))

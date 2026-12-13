@@ -2909,6 +2909,36 @@
           },
           "additionalProperties": false
         },
+        "ecosystem/tailwind-no-restricted-classes": {
+          "type": "object",
+          "properties": {
+            "restrict": {
+              "description": "Exact class names or regular expressions with project-specific messages; first match wins",
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "pattern": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": ["pattern"]
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "ecosystem/tailwind-no-unknown-classes": {
           "type": "object",
           "properties": {

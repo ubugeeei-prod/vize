@@ -77,6 +77,68 @@ fn static_class_edges_and_gaps_are_reported_and_fixed() {
 }
 
 #[test]
+fn object_keys_keep_whitespace_diagnostics_without_colliding_fixes() {
+    for source in [
+        r#"<div :class="{ ' flex ': on, flex: false }" />"#,
+        r#"<div :class="{ ...{ ' flex ': on, flex: false } }" />"#,
+        r#"<div :class="{ ' flex ': on, ['flex']: false }" />"#,
+        r#"<div :class="{ ' flex ': on, [dynamic]: false }" />"#,
+        r#"<div :class="{ ' flex ': on, ...other }" />"#,
+        r#"<div :class="{ ' flex ': on, 'flex  ': false }" />"#,
+        r#"<div :class="{ ' __proto__ ': on }" />"#,
+    ] {
+        let result =
+            linter(TailwindNoUnnecessaryWhitespace::default()).lint_template(source, "test.vue");
+        let actual = result
+            .diagnostics
+            .iter()
+            .map(|d| {
+                (
+                    &source[d.start as usize..d.end as usize],
+                    d.message.as_str(),
+                    d.fix.is_some(),
+                )
+            })
+            .collect::<Vec<_>>();
+        let mut expected = vec![(" ", "Unnecessary whitespace in class list", false); 2];
+        if source.contains("'flex  '") {
+            expected.push(("  ", "Unnecessary whitespace in class list", false));
+        }
+        assert_eq!(actual, expected, "{source}");
+    }
+}
+
+#[test]
+fn noncolliding_object_keys_keep_their_whitespace_fixes() {
+    let source = r#"<div :class="{ ' flex ': on, hidden: false }" />"#;
+    let (found, fixed) = check(source);
+    assert_eq!(found, [(" ", "".into()), (" ", "".into())]);
+    assert_eq!(fixed, r#"<div :class="{ 'flex': on, hidden: false }" />"#);
+}
+
+#[test]
+fn helper_condition_values_are_not_class_strings() {
+    for source in [
+        r#"<div :class="clsx({ 'p-2': ' ' })" />"#,
+        r#"<div :class="clsx({ ...{ 'p-2': ' ' } })" />"#,
+        r#"<div :class="cn({ 'p-2': on ? ' ' : '  ', 'p-4': [' x '] })" />"#,
+        r#"<div :class="{ ...[' flex  p-2 '], ...' flex  p-2 ' }" />"#,
+    ] {
+        assert_eq!(check(source), (vec![], source.into()), "{source}");
+    }
+}
+
+#[test]
+fn tv_variant_values_remain_class_lists() {
+    let source = r#"<div :class="tv({ base: ' flex ', variants: { size: { sm: ' p-2 ' } }, defaultVariants: { size: ' sm ' }, compoundVariants: [{ size: ' sm ', class: ' x ' }] })()" />"#;
+    let (_, fixed) = check(source);
+    assert_eq!(
+        fixed,
+        r#"<div :class="tv({ base: 'flex', variants: { size: { sm: 'p-2' } }, defaultVariants: { size: ' sm ' }, compoundVariants: [{ size: ' sm ', class: 'x' }] })()" />"#
+    );
+}
+
+#[test]
 fn class_binding_strings_keys_arrays_and_branches_are_checked() {
     let source = r#"<div :class="[' a', { 'b  c': on }, on ? 'd  e' : 'f ', `g  ${h}`]">x</div>"#;
     let (found, fixed) = check(source);

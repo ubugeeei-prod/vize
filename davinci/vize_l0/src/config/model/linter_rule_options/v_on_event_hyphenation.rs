@@ -30,6 +30,23 @@ impl VOnEventHyphenationConfig {
     }
 }
 
+impl super::ConfigLintRuleOptions {
+    /// Configured style for `vue/v-on-event-hyphenation`.
+    #[inline]
+    pub fn v_on_event_hyphenation(&self) -> Option<HyphenationStyle> {
+        self.v_on_event_hyphenation
+            .as_ref()
+            .map(VOnEventHyphenationConfig::style)
+    }
+
+    /// Configured event-name style and literal substring exemptions.
+    pub fn v_on_event_hyphenation_options(&self) -> Option<VOnEventHyphenationOptions> {
+        self.v_on_event_hyphenation
+            .as_ref()
+            .map(VOnEventHyphenationConfig::options)
+    }
+}
+
 /// `ignore` entries are case-sensitive substrings, as in eslint-plugin-vue.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "RawOptions")]

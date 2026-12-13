@@ -20,7 +20,7 @@ pub(super) fn class_lists<'a>(
 ) -> Vec<ClassList<'a>> {
     let mut lists = Vec::new();
     document.walk_elements(&mut |element| {
-        class_lists::collect(source, &element, &config.callees, &mut lists);
+        class_lists::collect(source, &element, &config.callees, false, &mut lists);
     });
     lists
 }
