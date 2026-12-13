@@ -34,11 +34,11 @@ const common = {
     "Templates et blocs des SFC Vue, avec le contexte du script requis par la règle",
   ],
   "Vue SFC templates": ["Vue SFC 模板", "Modelos de SFC Vue", "Templates des SFC Vue"],
-  "If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. If it defines both `lint` and `vize:lint`, rename the generated task with `options.tasks` by passing `{ tasks: { lint: 'vize-lint' } }` as the second `defineConfig` argument, then run `vp run vize-lint`. Otherwise, run `vp run lint`.":
+  "If `package.json` has no `lint` script, run `vp run lint`. If it has `lint` but no `vize:lint`, run `vp run vize:lint`. If it has both, choose an unused generated task name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.":
     [
-      "如果 `package.json` 已定义 `lint` 脚本，请运行 `vp run vize:lint` 来选择生成的 Vize 任务。如果同时定义了 `lint` 和 `vize:lint`，请将 `{ tasks: { lint: 'vize-lint' } }` 作为 `defineConfig` 的第二个参数传入，通过 `options.tasks` 重命名生成的任务，然后运行 `vp run vize-lint`。否则运行 `vp run lint`。",
-      "Se `package.json` já define um script `lint`, execute `vp run vize:lint` para selecionar a tarefa Vize gerada. Se define `lint` e `vize:lint`, renomeie a tarefa gerada com `options.tasks`, passando `{ tasks: { lint: 'vize-lint' } }` como segundo argumento de `defineConfig`, e execute `vp run vize-lint`. Caso contrário, execute `vp run lint`.",
-      "Si `package.json` définit déjà un script `lint`, exécutez `vp run vize:lint` pour choisir la tâche Vize générée. S’il définit à la fois `lint` et `vize:lint`, renommez la tâche générée avec `options.tasks` en passant `{ tasks: { lint: 'vize-lint' } }` comme second argument de `defineConfig`, puis exécutez `vp run vize-lint`. Sinon, exécutez `vp run lint`.",
+      "如果 `package.json` 中没有 `lint` 脚本，请运行 `vp run lint`。如果有 `lint` 但没有 `vize:lint`，请运行 `vp run vize:lint`。如果两者都有，请通过 `defineConfig` 第二个参数中的 `options.tasks` 选择一个未使用的生成任务名，例如传入 `{ tasks: { lint: 'vize-lint' } }`，然后运行 `vp run vize-lint`。",
+      "Se `package.json` não tem um script `lint`, execute `vp run lint`. Se tem `lint`, mas não `vize:lint`, execute `vp run vize:lint`. Se tem ambos, escolha um nome de tarefa gerada ainda não utilizado com `options.tasks` no segundo argumento de `defineConfig`, por exemplo `{ tasks: { lint: 'vize-lint' } }`, e execute `vp run vize-lint`.",
+      "Si `package.json` n’a pas de script `lint`, exécutez `vp run lint`. S’il a `lint` mais pas `vize:lint`, exécutez `vp run vize:lint`. S’il a les deux, choisissez un nom de tâche générée inutilisé avec `options.tasks` dans le second argument de `defineConfig`, par exemple `{ tasks: { lint: 'vize-lint' } }`, puis exécutez `vp run vize-lint`.",
     ],
   "No rule-specific options. Severity and preset selection are configurable.": [
     "没有规则专属选项。可以配置严重程度和预设。",
