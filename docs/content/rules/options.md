@@ -4,9 +4,8 @@ title: Rule Options
 
 # Rule Options
 
-With Vite+, configure `linter.ruleOptions` inside `withVue` in `vite.config.ts` and run
-`vp run lint`. The standalone compatibility config uses the same values under
-`linter.ruleOptions`.
+With Vite+, set `linter.ruleOptions` inside `withVue` in `vite.config.ts` and run `vp run lint`.
+The standalone compatibility config uses the same values under `linter.ruleOptions`.
 
 `linter.ruleOptions` holds typed project-local settings for rules that accept options. Unknown
 option fields are rejected, and later matching config entries replace the full option object for the

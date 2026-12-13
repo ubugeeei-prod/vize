@@ -13,6 +13,8 @@ description: "禁止使用与配置模式匹配的 Tailwind CSS 类。"
 
 适用范围：Vue SFC 模板和代码块，包括规则所需的脚本上下文。
 
+如果项目已有 `lint` 脚本，请使用 `vp run vize:lint` 代替 `vp run lint`。
+
 ## 错误示例
 
 text-red-500 匹配禁止使用的模式。

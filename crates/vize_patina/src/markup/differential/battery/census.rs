@@ -290,6 +290,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         + 3
         // The bare-string target option tests lint through one helper-driven
         // call.
+        + 1
+        // Restricted Tailwind classes use one additional helper-driven call.
         + 1,
     rule_fixture_skipped: 87
         + 4
@@ -373,6 +375,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Restricted component tag inputs are asserted by their dedicated units.
         + 3
         // The bare-string target option helper is one scanner skip.
+        + 1
+        // The restricted Tailwind helper passes its source as a variable.
         + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49

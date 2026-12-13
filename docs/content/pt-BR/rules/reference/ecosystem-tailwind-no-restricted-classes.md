@@ -13,6 +13,8 @@ Proibir classes do Tailwind CSS que correspondam aos padrões configurados.
 
 Aplicável a: Templates e blocos de SFC Vue, com o contexto do script quando exigido pela regra.
 
+Se o projeto já tiver um script `lint`, use `vp run vize:lint` no lugar de `vp run lint`.
+
 ## Incorreto
 
 A classe text-red-500 corresponde ao padrão restrito.

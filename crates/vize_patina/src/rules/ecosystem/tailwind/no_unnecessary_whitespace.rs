@@ -134,9 +134,9 @@ fn wanted_run(
     }
     let separates = match (at_start, at_end) {
         // The whole list is whitespace: one space only between two values.
-        (true, true) => list.leading == Edge::Joined && list.trailing == Edge::Joined,
-        (true, false) => list.leading == Edge::Joined,
-        (false, true) => list.trailing == Edge::Joined,
+        (true, true) => list.leading != Edge::Open && list.trailing != Edge::Open,
+        (true, false) => list.leading != Edge::Open,
+        (false, true) => list.trailing != Edge::Open,
         (false, false) => true,
     };
     if separates {

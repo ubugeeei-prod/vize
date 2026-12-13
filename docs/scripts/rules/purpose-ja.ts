@@ -57,7 +57,8 @@ export const purposeJa: Readonly<Record<string, string>> = {
   "ecosystem/tailwind-no-deprecated-classes": "Tailwind v4 で置き換えられたクラス名を検出します。",
   "ecosystem/tailwind-no-duplicate-classes":
     "Tailwind CSS のクラスリストで重複したクラスを検出します。",
-  "ecosystem/tailwind-no-restricted-classes": "設定したパターンに一致する Tailwind CSS クラスを禁止する。",
+  "ecosystem/tailwind-no-restricted-classes":
+    "設定したパターンに一致する Tailwind CSS クラスを禁止する。",
   "ecosystem/tailwind-no-unknown-classes": "Tailwind CSS が生成しないクラスを検出します。",
   "ecosystem/tailwind-no-unnecessary-whitespace":
     "Tailwind CSS のクラスリストにある不要な空白を検出します。",

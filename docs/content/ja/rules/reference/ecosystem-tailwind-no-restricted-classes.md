@@ -13,6 +13,8 @@ description: "設定したパターンに一致する Tailwind CSS クラスを�
 
 適用範囲：Vue SFC のテンプレートと各ブロック。ルールに必要な script の文脈も例に含めています。
 
+既存の `lint` スクリプトがある場合は、`vp run lint` の代わりに `vp run vize:lint` を実行します。
+
 ## 悪い例
 
 text-red-500 は禁止パターンに一致します。

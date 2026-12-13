@@ -13,6 +13,8 @@ Interdire les classes Tailwind CSS qui correspondent aux motifs configurés.
 
 Champ d’application : Templates et blocs des SFC Vue, avec le contexte du script requis par la règle.
 
+Si le projet possède déjà un script `lint`, utilisez `vp run vize:lint` à la place de `vp run lint`.
+
 ## Mauvais
 
 La classe text-red-500 correspond au motif interdit.

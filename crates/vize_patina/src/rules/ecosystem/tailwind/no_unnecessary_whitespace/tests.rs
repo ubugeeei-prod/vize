@@ -53,6 +53,7 @@ fn single_spaced_lists_are_valid() {
         r#"<div class="">x</div>"#,
         r#"<div :class="['flex p-2', { 'font-bold': bold }]">x</div>"#,
         r#"<div :class="`p-${size} flex`">x</div>"#,
+        r#"<div :class="'flex ' + ' p-2'">x</div>"#,
         r#"<div :class="'p-2 ' + extra">x</div>"#,
         r#"<div :class="cn('flex', active && 'font-bold')">x</div>"#,
         "<div class=\"\n  flex\n  items-center\n\">x</div>",

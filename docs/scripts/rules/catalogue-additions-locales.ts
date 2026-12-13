@@ -200,6 +200,8 @@ const note = (id: string): string => {
 
 export const catalogueAdditionNotes: Record<TranslatedLocale, Record<string, string>> = {
   "zh-CN": {
+    "If the project already has a `lint` script, use `vp run vize:lint` instead of `vp run lint`.":
+      "如果项目已有 `lint` 脚本，请使用 `vp run vize:lint` 代替 `vp run lint`。",
     "List component names whose rendered subtree always supplies accessible anchor content. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.":
       "列出其渲染子树始终提供可访问链接内容的组件名。PascalCase 与 kebab-case 写法等价。选项不会启用规则；后续配置层会替换整个列表，[] 会清除继承的名称。",
     "List component names that render a native form control and therefore satisfy label nesting. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.":
@@ -234,6 +236,8 @@ export const catalogueAdditionNotes: Record<TranslatedLocale, Record<string, str
       "这条按需启用的规则检查 Vue 2 的 `model` 选项。只接受静态键 `prop` 和 `event`，不验证它们的值。Vue 3 使用较新的组件 `v-model` 约定，而不是这个选项。",
   },
   "pt-BR": {
+    "If the project already has a `lint` script, use `vp run vize:lint` instead of `vp run lint`.":
+      "Se o projeto já tiver um script `lint`, use `vp run vize:lint` no lugar de `vp run lint`.",
     "List component names whose rendered subtree always supplies accessible anchor content. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.":
       "Liste os componentes cuja subárvore renderizada sempre fornece conteúdo acessível ao link. As grafias PascalCase e kebab-case são equivalentes. As opções não ativam a regra; camadas posteriores substituem a lista inteira, e [] remove os nomes herdados.",
     "List component names that render a native form control and therefore satisfy label nesting. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.":
@@ -268,6 +272,8 @@ export const catalogueAdditionNotes: Record<TranslatedLocale, Record<string, str
       "Esta regra opcional verifica a opção `model` do Vue 2. Apenas as chaves estáticas `prop` e `event` são aceitas; seus valores não são validados. O Vue 3 usa o contrato mais recente de `v-model` de componentes em vez dessa opção.",
   },
   fr: {
+    "If the project already has a `lint` script, use `vp run vize:lint` instead of `vp run lint`.":
+      "Si le projet possède déjà un script `lint`, utilisez `vp run vize:lint` à la place de `vp run lint`.",
     "List component names whose rendered subtree always supplies accessible anchor content. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.":
       "Listez les composants dont le sous-arbre rendu fournit toujours un contenu de lien accessible. Les écritures PascalCase et kebab-case sont équivalentes. Les options n'activent pas la règle ; les couches suivantes remplacent la liste entière et [] efface les noms hérités.",
     "List component names that render a native form control and therefore satisfy label nesting. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.":

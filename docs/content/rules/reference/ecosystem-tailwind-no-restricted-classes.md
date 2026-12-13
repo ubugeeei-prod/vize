@@ -13,6 +13,8 @@ Disallow Tailwind CSS classes matching configured patterns.
 
 Applies to: Vue SFC templates and blocks, with script context where the rule requires it.
 
+If the project already has a `lint` script, use `vp run vize:lint` instead of `vp run lint`.
+
 ## Bad
 
 The configured pattern excludes text-red-500.

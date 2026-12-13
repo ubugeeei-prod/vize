@@ -19,7 +19,12 @@ export const runtimeOverrides: Record<string, RuleExample> = {
     template('  <div class="flex text-red-500">Notice</div>'),
     template('  <div class="flex text-current">Notice</div>'),
     "crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs",
-    { ruleOptions: { restrict: [{ pattern: "^text-red-500$" }] } },
+    {
+      ruleOptions: { restrict: [{ pattern: "^text-red-500$" }] },
+      note: "If the project already has a `lint` script, use `vp run vize:lint` instead of `vp run lint`.",
+      noteJa:
+        "既存の `lint` スクリプトがある場合は、`vp run lint` の代わりに `vp run vize:lint` を実行します。",
+    },
   ),
   "a11y/anchor-has-content": pair(
     template('<a href="/app"></a>'),
