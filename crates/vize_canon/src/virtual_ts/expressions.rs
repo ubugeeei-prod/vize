@@ -24,6 +24,7 @@ mod generic_props_call;
 mod implied_guard;
 mod incomplete;
 mod keyed_slot;
+mod native_slot_names;
 pub(crate) use keyed_slot::generate_keyed_slot_binding;
 mod model_modifiers;
 pub(super) mod model_update;

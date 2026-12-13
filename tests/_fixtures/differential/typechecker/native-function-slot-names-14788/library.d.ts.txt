@@ -1,0 +1,5 @@
+type Slots<T> = { toolbar?: () => any } & {
+  [K in keyof T & string as `cell-${K}`]?: (props: { row: T }) => any
+};
+export declare const Rows: <T extends object>(props: { rows: T[] }) =>
+  { readonly __v_isVNode: true; __ctx?: { slots: Slots<T> } };

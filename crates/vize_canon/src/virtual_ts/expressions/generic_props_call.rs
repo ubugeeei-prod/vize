@@ -59,6 +59,7 @@ pub(super) fn generate_generic_props_call(
         append_chained_vif_guard_open(ts, indent, guard, "Inference-only guard");
     }
 
+    let slot_result = super::native_slot_names::result_name(usage, idx, source_context);
     // A root slot host's props already read its captured constructor result.
     if !relaxed_required
         && super::bound_props::applies(usage, component_ref, source_context.scopes)
@@ -90,11 +91,13 @@ pub(super) fn generate_generic_props_call(
                 );
             },
         );
-        vize_l0::emit_ts!(ts, "{expr_indent}(undefined as unknown as {checker})(");
+        super::native_slot_names::append_capture(ts, expr_indent.as_str(), slot_result.as_deref());
+        vize_l0::emit_ts!(ts, "(undefined as unknown as {checker})(");
     } else {
+        super::native_slot_names::append_capture(ts, expr_indent.as_str(), slot_result.as_deref());
         vize_l0::emit_ts!(
             ts,
-            "{expr_indent}(undefined as unknown as __{component_type_name}_Check_{idx})("
+            "(undefined as unknown as __{component_type_name}_Check_{idx})("
         );
     }
     let check_spread_values = typed_fallthrough_values && !usage.spread_props.is_empty();
@@ -119,6 +122,16 @@ pub(super) fn generate_generic_props_call(
         expr_indent.as_str(),
     );
     ts.push_str(");\n");
+    if let Some(result) = slot_result {
+        super::native_slot_names::append_checks(
+            ts,
+            mappings,
+            usage,
+            (component_ref, result.as_str()),
+            source_context,
+            expr_indent.as_str(),
+        );
+    }
     append_camelized_key_alias(
         ts,
         usage,

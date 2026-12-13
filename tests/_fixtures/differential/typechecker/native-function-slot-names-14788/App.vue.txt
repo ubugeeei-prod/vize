@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import Calendar from './calendar'
+</script>
+<template>
+<Calendar><template #heading>valid</template></Calendar>
+<Calendar><template #missingSlot>invalid</template></Calendar>
+</template>

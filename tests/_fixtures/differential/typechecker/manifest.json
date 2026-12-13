@@ -67260,6 +67260,74 @@
       }
     },
     {
+      "id": "typechecker/native-function-slot-names-14788/fixed-slot-names-on-generic-native-exports-are-checked",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_slot_props::native_functional_slots::fixed_slot_names_on_generic_native_exports_are_checked",
+      "inputs": [
+        {
+          "file": "src/calendar.d.ts",
+          "path": "native-function-slot-names-14788/calendar.d.ts.txt",
+          "sha256": "c09a1052ac6c9546beeadeb25ba01f9a1009954953165211de7a8df3d45d7c2c"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "native-function-slot-names-14788/App.vue.txt",
+          "sha256": "ff99432b58fbbd774e49ada95b361cdbd6ee2a0db092234f7ecbf1f5e05fc952"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::native_functional_slots::fixed_slot_names_on_generic_native_exports_are_checked; fixed CalendarSlots through a four-argument generic native __ctx export: accept heading and retain the complete TS2339 missingSlot diagnostic. Input registration only; no native parity credit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/native-function-slot-names-14788/mapped-slot-names-follow-props-inside-their-guard",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_slot_props::native_functional_slots::mapped_slot_names_follow_props_inside_their_guard",
+      "inputs": [
+        {
+          "file": "src/library.d.ts",
+          "path": "native-function-slot-names-14788/library.d.ts.txt",
+          "sha256": "ac26f03481445bd8dcecd28ec1969c66a4cd57753504eb56474cfeab0cbc0068"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "native-function-slot-names-14788/Mapped.vue.txt",
+          "sha256": "a67cf47b13502811328b6bd6d3dbb83a7a3b64f88424cc1c7f424921ba92c8f3"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::native_functional_slots::mapped_slot_names_follow_props_inside_their_guard; infer cell-id and its row from actual props, reject unbound cell-missing and guarded missing names, and preserve authored temporary-name collisions. Input registration only; no native parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/nested-function-guard-11853",
       "state": "active",
       "targets": [
