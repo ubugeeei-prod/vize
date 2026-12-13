@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { runInThisContext } from "node:vm";
 
 import { compile } from "@vizejs/native";
 import * as Vue from "vue";
@@ -83,9 +84,9 @@ const cases = [
 for (const fixture of cases) {
   void test(`#14811 ${fixture.name}: directive text updates agree with Vue`, async () => {
     const result = compile(fixture.template, { mode: "function", prefixIdentifiers: true });
-    const render = new Function("Vue", result.preamble + "\n" + result.code + "\nreturn render")(
-      Vue,
-    );
+    const render = runInThisContext(
+      `(function (Vue) {\n${result.preamble}\n${result.code}\nreturn render\n})`,
+    )(Vue);
     const observed = [];
     for (const renderFunction of [
       Vue.compile(fixture.template, { prefixIdentifiers: true }),
