@@ -306,8 +306,8 @@ fn installed_vue_declaration_avoids_a_partial_package_shadow() {
         )
     };
     let (target, inputs) = resolve();
-    assert_eq!(target, Some(component));
-    assert!(inputs.contains(&declaration));
+    assert_eq!(target, Some(component.clone()));
+    assert_eq!(inputs, vec![component, declaration.clone()]);
     write(&package, "Panel.vue.d.ts", "export type Item = string;");
     assert_eq!(resolve().0, Some(declaration.clone()));
     assert_eq!(

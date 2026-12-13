@@ -181,7 +181,7 @@ fn installed_vue_components_prefer_their_published_declarations() {
 
     let (selected, inputs) = resolve();
     assert_eq!(selected.as_ref(), Some(&component));
-    assert!(inputs.contains(&declaration));
+    assert_eq!(inputs, vec![component.clone(), declaration.clone()]);
 
     std::fs::write(
         &declaration,

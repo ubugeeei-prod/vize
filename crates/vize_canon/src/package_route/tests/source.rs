@@ -228,7 +228,7 @@ fn installed_vue_export_uses_the_native_arbitrary_extension_declaration() {
             .resolve(&root, "ui/Panel.vue", PackageSourceOptions::default())
             .unwrap()
     };
-    assert!(resolve().source_paths.contains(&source));
+    assert_eq!(resolve().source_paths, vec![source]);
     let declaration = package.join("Panel.d.vue.ts");
     std::fs::write(&declaration, "export default class Panel {}").unwrap();
     assert_eq!(resolve().source_paths, vec![declaration]);
