@@ -1,26 +1,35 @@
 //! Explicit `files` precede wildcard inputs in the order the configuration names them.
 
 use std::path::PathBuf;
-use vize_carton::{FxHashMap, String};
+use vize_carton::{FxHashMap, FxHashSet, String};
 
 use super::VirtualProject;
+
+#[derive(Default)]
+pub(in crate::batch::virtual_project) struct DeclarationRoots {
+    pub(in crate::batch::virtual_project) global_augmentation_names: FxHashSet<String>,
+    pub(in crate::batch::virtual_project) explicit_file_order: Vec<PathBuf>,
+}
 
 impl VirtualProject {
     /// Keep the first spelling of each configured root; absent roots never replace members.
     pub fn set_program_root_order(&mut self, paths: impl IntoIterator<Item = PathBuf>) {
-        self.program_root_order = paths
+        self.declaration_roots.explicit_file_order = paths
             .into_iter()
             .map(|path| vize_carton::path::canonicalize_non_verbatim(&path))
             .collect();
     }
 
     pub(super) fn order_program_root_includes(&self, includes: &mut [String]) {
-        if self.program_root_order.is_empty() {
+        if self.declaration_roots.explicit_file_order.is_empty() {
             return;
         }
         let mut positions = FxHashMap::default();
-        for path in &self.program_root_order {
-            let Some(file) = self.virtual_files.get(path) else {
+        for path in &self.declaration_roots.explicit_file_order {
+            let Some(virtual_path) = self.original_index.get(path) else {
+                continue;
+            };
+            let Some(file) = self.virtual_files.get(virtual_path) else {
                 continue;
             };
             let Ok(relative) = file.virtual_path.strip_prefix(&self.virtual_root) else {

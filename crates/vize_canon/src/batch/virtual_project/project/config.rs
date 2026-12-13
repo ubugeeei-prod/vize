@@ -143,7 +143,7 @@ impl VirtualProject {
         &mut self,
         names: impl IntoIterator<Item = vize_carton::String>,
     ) {
-        self.global_augmentation_names = names.into_iter().collect();
+        self.declaration_roots.global_augmentation_names = names.into_iter().collect();
     }
 
     pub(crate) fn set_virtual_ts_check_options(&mut self, options: VirtualTsCheckOptions) {
