@@ -175,8 +175,10 @@ fn extract_props_from_object(
                 for (index, prop) in props.iter_mut().enumerate() {
                     if prop.prop_type.as_deref() == Some("any")
                         && (index < unknown
-                            || literal.props[index + 1..]
+                            || literal
+                                .props
                                 .iter()
+                                .skip(index + 1)
                                 .any(|next| next.name == prop.name)
                             || may_override_prop(result, later, &prop.name))
                     {
