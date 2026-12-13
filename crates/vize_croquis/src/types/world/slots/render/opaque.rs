@@ -1,4 +1,4 @@
-//! Preserve exported Vue interfaces rather than structurally expanding them.
+//! Preserve imported interfaces rather than structurally expanding them.
 #[cfg(test)]
 mod tests;
 
@@ -43,7 +43,7 @@ impl Expansion<'_> {
         dom.specifier == "@vue/runtime-dom" && dom.module.is_none()
     }
 
-    pub(super) fn opaque_vue_reference(
+    pub(super) fn opaque_import_reference(
         &mut self,
         module: &str,
         source: &str,
@@ -60,7 +60,13 @@ impl Expansion<'_> {
             return None;
         }
         let binding = owner.imports.get(name)?;
-        if binding.target.specifier != "vue" {
+        let specifier = binding.target.specifier.as_str();
+        if specifier.is_empty()
+            || specifier.starts_with('/')
+            || !specifier
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"@/._-".contains(&b))
+        {
             return None;
         }
         let target = binding.target.module.as_ref()?;
@@ -77,15 +83,17 @@ impl Expansion<'_> {
             return None;
         }
         let root = self.world.modules.get(&self.world.root_module)?;
-        let root_target = root.direct_imports.get("vue").or_else(|| {
-            root.imports
-                .values()
-                .find_map(|binding| (binding.target.specifier == "vue").then_some(&binding.target))
+        let root_target = root.direct_imports.get(specifier).or_else(|| {
+            root.imports.values().find_map(|binding| {
+                (binding.target.specifier == specifier).then_some(&binding.target)
+            })
         })?;
         if root_target.module.as_ref() != Some(target) {
             return None;
         }
-        let mut result = self.source("import(\"vue\").", exported, "")?;
+        let mut result = self.source("import(\"", specifier, "\").")?;
+        self.charge(exported.len())?;
+        result.push_str(exported);
         if let Some(arguments) = reference.type_arguments.as_ref() {
             self.charge(2)?;
             result.push('<');

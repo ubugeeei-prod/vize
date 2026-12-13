@@ -184,3 +184,20 @@ fn opaque_arguments_still_refuse_mapped_key_dependence_and_recursive_aliases() {
         assert_eq!(counts, Vec::<usize>::new(), "{payload}");
     }
 }
+
+#[test]
+fn opaque_slot_imports_reject_absolute_paths_and_unsafe_specifiers() {
+    for specifier in ["/absolute", "pkg\"suffix", "pkg\\path"] {
+        let mut world = world("vue-entry");
+        let root = Arc::make_mut(world.modules.get_mut("root").unwrap());
+        let mut target = root.direct_imports.remove("vue").unwrap();
+        target.specifier = specifier.into();
+        root.direct_imports.insert(specifier.into(), target.clone());
+        let owner = Arc::make_mut(world.modules.get_mut("owner").unwrap());
+        owner.imports.get_mut("Reference").unwrap().target = target;
+        assert!(
+            !world.resolve_slot_signatures("Slots<T>", "T").complete,
+            "{specifier}"
+        );
+    }
+}

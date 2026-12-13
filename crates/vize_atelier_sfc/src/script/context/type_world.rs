@@ -151,7 +151,7 @@ impl ScriptCompileContext {
         }
         let mut world = walk_world(root, sources);
         if self.has_define_slots_call {
-            slot_imports::retain_root_vue_identity(&mut world, sources);
+            slot_imports::retain_root_slot_imports(&mut world, sources);
         }
         world
     }
