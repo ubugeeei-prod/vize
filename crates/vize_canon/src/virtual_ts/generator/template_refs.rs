@@ -1,4 +1,5 @@
 mod auto_imports;
+mod binding_access;
 mod deferred_bindings;
 mod narrowed_bindings;
 mod static_runtime_reads;
@@ -339,20 +340,6 @@ impl TemplateRefUnwraps {
         } else {
             "props"
         }
-    }
-
-    pub(super) fn binding_access<'a>(
-        &'a self,
-        parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
-        summary: &'a Croquis,
-        options: &crate::virtual_ts::scope::ScopeGenerationOptions<'a, '_>,
-    ) -> crate::virtual_ts::template_binding_access::TemplateBindingAccess<'a> {
-        let mut access =
-            crate::virtual_ts::template_binding_access::TemplateBindingAccess::for_template(
-                parses, summary, options,
-            );
-        access.setup_ref_captures = &self.setup_bindings;
-        access
     }
 
     pub(super) fn setup_spread_bindings(&self) -> &[String] {
