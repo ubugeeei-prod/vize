@@ -1,4 +1,4 @@
-//! #14791: configured Nuxt declarations retain their original global authority.
+//! Configured Nuxt declarations retain their original global authority.
 use crate::check_canon_recent_issues_cli::{
     link_workspace_vue, resolve_test_corsa_path, workspace_root,
 };

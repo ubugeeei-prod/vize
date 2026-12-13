@@ -1,4 +1,4 @@
-//! #14779: separate physical Vue installs select inline helpers; a callback
+//! Separate physical Vue installs select inline helpers; a callback
 //! ref must not instantiate an unused recursive global property.
 
 use std::path::{Path, PathBuf};

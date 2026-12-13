@@ -1,4 +1,4 @@
-//! #14169: consume only emitted declarations through ordinary TypeScript
+//! Consume only emitted declarations through ordinary TypeScript
 //! resolution, with no `.vue` sources, mapper, or ambient wildcard shim.
 
 use super::*;

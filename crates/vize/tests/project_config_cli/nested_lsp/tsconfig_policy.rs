@@ -1,4 +1,4 @@
-//! Whole public CLI/editor reports for the four-file #14635 reproduction.
+//! Whole public CLI/editor reports for the four-file project reproduction.
 use super::{LspProcess, Value, file_uri, finish, json, write};
 use std::{
     fs,

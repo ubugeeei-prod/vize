@@ -1,4 +1,4 @@
-//! #14280: import-only generated declarations retain their configured effects.
+//! Import-only generated declarations retain their configured effects.
 #![expect(clippy::unwrap_used, reason = "fixture assertions panic")]
 #![expect(clippy::disallowed_macros, reason = "fixtures use std formatting")]
 
