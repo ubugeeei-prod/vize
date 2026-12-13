@@ -8,7 +8,6 @@
 use sha2::{Digest, Sha256};
 use std::path::Path;
 
-#[path = "../../../../support/keyed_slot_resolver_source.rs"]
 mod keyed_slot_resolver_source;
 
 const RECORD: &str = "tests/_fixtures/tooling/component-display-names-source.json";
