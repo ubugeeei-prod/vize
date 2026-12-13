@@ -35,9 +35,22 @@ test(
     assert.equal(result.status, 124);
     assert.equal(result.time?.status, 124);
     assert(existsSync(marker + ".started"), "the descendant actually started");
+    const descendant = Number(readFileSync(marker + ".started", "utf8"));
+    assert(Number.isInteger(descendant) && descendant > 0, "the descendant recorded its PID");
     const manifest = JSON.parse(readFileSync(join(root, result.packet.manifest), "utf8"));
     assert.equal(manifest.exitCode, 124);
-    await setTimeout(1500);
+    const deadline = Date.now() + 3000;
+    while (isAlive(descendant) && Date.now() < deadline) await setTimeout(50);
+    assert(!isAlive(descendant), "the timed-out descendant must have exited");
     assert(!existsSync(marker), "the timed-out descendant must not finish later");
   },
 );
+
+function isAlive(pid: number): boolean {
+  try {
+    // An exited but not yet reaped orphan is a zombie; it can no longer run.
+    return !/^\d+ \(.*\) Z /.test(readFileSync(`/proc/${pid}/stat`, "utf8"));
+  } catch {
+    return false;
+  }
+}
