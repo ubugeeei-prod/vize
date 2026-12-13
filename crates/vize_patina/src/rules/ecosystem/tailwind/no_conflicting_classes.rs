@@ -25,6 +25,7 @@
 //! </template>
 //! ```
 
+use super::class_lists::{ClassList, module_lists};
 use super::document;
 use super::settings::TailwindConfig;
 use crate::context::LintContext;
@@ -32,6 +33,7 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
+use crate::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use vize_l0::{FxHashMap, String, cstr};
 use vize_relief::RootNode;
 
@@ -62,10 +64,14 @@ impl TailwindNoConflictingClasses {
         }
         let source = ctx.source;
         let lists = document::class_lists(source, document, &self.config);
-        let Some(facts) = document::facts(ctx, &self.config, &lists, false) else {
+        self.check_lists(ctx, &lists);
+    }
+
+    fn check_lists(&self, ctx: &mut LintContext<'_>, lists: &[ClassList<'_>]) {
+        let Some(facts) = document::facts(ctx, &self.config, lists, false) else {
             return;
         };
-        for list in &lists {
+        for list in lists {
             let mut earlier = FxHashMap::<&str, &str>::default();
             for (start, class) in list.complete_classes() {
                 let Some(signature) = facts
@@ -148,12 +154,53 @@ impl Rule for TailwindNoConflictingClasses {
         RuleHooks::TEMPLATE
     }
 
+    fn as_module_script_rule(&self, source: &str) -> Option<&dyn ScriptRule> {
+        source.contains('(').then_some(self)
+    }
+
     fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
         Some(self)
     }
 
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
         self.check(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
+    }
+}
+
+impl ScriptRule for TailwindNoConflictingClasses {
+    fn meta(&self) -> &'static ScriptRuleMeta {
+        static SCRIPT: ScriptRuleMeta = ScriptRuleMeta {
+            name: META.name,
+            description: META.description,
+            default_severity: META.default_severity,
+        };
+        &SCRIPT
+    }
+
+    fn uses_ast(&self) -> bool {
+        true
+    }
+
+    fn check_module<'a>(
+        &self,
+        program: &'a oxc_ast::ast::Program<'a>,
+        source: &str,
+        filename: &str,
+        offset: usize,
+        result: &mut ScriptLintResult,
+    ) {
+        let lists = module_lists(source, program, &self.config.callees);
+        if lists.is_empty() {
+            return;
+        }
+        let allocator = vize_l0::Allocator::default();
+        let mut ctx = LintContext::new(&allocator, source, filename);
+        ctx.current_rule = META.name;
+        self.check_lists(&mut ctx, &lists);
+        for mut diagnostic in ctx.diagnostics {
+            crate::context::offset_diagnostic(&mut diagnostic, offset as u32);
+            result.add_diagnostic(diagnostic);
+        }
     }
 }
 

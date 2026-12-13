@@ -134,6 +134,24 @@ pub(super) fn collect<'a>(
     });
 }
 
+/// Standalone modules use source-relative spans and only helper calls
+/// introduce class lists. Unrelated string literals are never class lists.
+pub(super) fn module_lists<'s>(
+    source: &'s str,
+    program: &oxc_ast::ast::Program<'_>,
+    callees: &Callees,
+) -> Vec<ClassList<'s>> {
+    let mut lists = Vec::new();
+    Collector {
+        source,
+        authored_range: &|span| Some(ByteRange::new(span.start, span.end)),
+        callees,
+        lists: &mut lists,
+    }
+    .visit_program(program);
+    lists
+}
+
 /// The value of `class="..."` when its authored text is its value.
 fn static_class<'a>(source: &'a str, binding: &MarkupBinding<'a>) -> Option<ClassList<'a>> {
     let value = binding.static_value()?;

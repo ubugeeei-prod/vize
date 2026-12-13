@@ -238,6 +238,10 @@ helper calls in any `v-bind` expression. `linter.tailwind` holds the settings th
 | `entry` | none | The Tailwind v4 CSS entry, the file that has `@import "tailwindcss"`. A relative path is found from the linted file's directory upwards. A map from file globs to entries gives each app of a monorepo its own entry; the first matching glob wins. |
 | `callees` | `cc`, `clb`, `clsx`, `cn`, `cnb`, `ctl`, `cva`, `cx`, `dcnb`, `objstr`, `tv`, `twJoin`, `twMerge` | Helper functions whose arguments are class lists. A list replaces the built-in names. |
 
+The conflict rule also checks class lists in helper calls in standalone JavaScript
+and TypeScript modules. It uses the same `callees` and resolves the CSS entry
+relative to the module. Separate arguments and conditional branches stay independent.
+
 The unknown, conflicting, deprecated, canonical and class-order rules ask Tailwind's own design
 system for the entry, through the project's `tailwindcss` and `@tailwindcss/node` (installed with
 `@tailwindcss/vite`, `@tailwindcss/postcss` or `@tailwindcss/cli`). Theme values, `@utility`,

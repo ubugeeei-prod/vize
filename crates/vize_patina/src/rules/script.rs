@@ -203,6 +203,20 @@ pub trait ScriptRule: Send + Sync {
         let _ = (program, source, offset, result);
     }
 
+    /// Check a standalone module with its authored filename. Rules resolving
+    /// project files relative to this module can reuse the shared parse.
+    fn check_module<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        filename: &str,
+        offset: usize,
+        result: &mut ScriptLintResult,
+    ) {
+        let _ = filename;
+        self.check_program(program, source, offset, result);
+    }
+
     /// Check an already-parsed script program together with cross-block SFC
     /// context (see [`SfcScriptContext`]).
     ///

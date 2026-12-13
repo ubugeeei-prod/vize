@@ -80,3 +80,36 @@ fn helper_and_binding_lists_are_checked_like_static_ones() {
         ]
     );
 }
+
+#[test]
+fn standalone_helpers_use_the_modules_entry_and_authored_ranges() {
+    use super::super::class_lists::Callees;
+    use crate::Linter;
+    use crate::rule::RuleRegistry;
+
+    let project = Project::new(FACTS, None);
+    let mut settings = config();
+    settings.callees = Callees::new(Some(vec!["styles".into()]));
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(TailwindNoConflictingClasses::configured(settings)));
+    let linter = Linter::with_registry(registry);
+    let source = r#"const label = "é p-2 p-4";
+cn("p-2 p-4");
+styles(big ? "p-2" : "p-4");
+styles("p-2 hover:p-4");
+export const badge = styles("p-2 p-4");"#;
+    for extension in ["js", "ts", "tsx"] {
+        let path = project
+            .component
+            .replace("Card.vue", &format!("badge.{extension}"));
+        let result = linter.lint_script(source, &path);
+        assert_eq!(
+            found(source, &result),
+            [("p-4", "`p-4` overrides `p-2`: both set `padding`".into())]
+        );
+        assert_eq!(
+            result.diagnostics[0].start as usize,
+            source.rfind("p-4").unwrap()
+        );
+    }
+}
