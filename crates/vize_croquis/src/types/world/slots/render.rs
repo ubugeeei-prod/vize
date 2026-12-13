@@ -31,6 +31,10 @@ impl Expansion<'_> {
                     self.charge(value.len())?;
                     return Some(value.clone());
                 }
+                if self.is_forwarded_vue_ref(module, name) {
+                    let payload = self.opaque_vue_reference(module, source, reference, env)?;
+                    return self.wrap(&payload);
+                }
                 let id = self.lookup(module, name)?;
                 let world = self.world;
                 let declaration = world.declaration(&id)?;
