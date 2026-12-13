@@ -97,7 +97,7 @@ import Toolbar from './Toolbar.vue'
     let result = super::super::snapshot_project_diagnostics(&project);
     let _ = std::fs::remove_dir_all(&project);
     let diagnostics = result.expect("native diagnostics");
-    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    assert_eq!(diagnostics, Vec::new());
 }
 
 #[test]
@@ -135,12 +135,12 @@ defineProps<{name:string}>()
     let result = super::super::snapshot_project_diagnostics(&project);
     let _ = std::fs::remove_dir_all(project);
     let diagnostics = result.expect("native diagnostics");
-    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
-    assert_eq!(diagnostics[0].1, Some(2339));
-    assert!(
-        diagnostics[0]
-            .2
-            .contains("'missing' does not exist on type 'boolean'"),
-        "{diagnostics:?}"
+    assert_eq!(
+        diagnostics,
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "4:94:error Property 'missing' does not exist on type 'boolean'.".into(),
+        )]
     );
 }

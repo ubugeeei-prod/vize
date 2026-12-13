@@ -18,59 +18,6 @@ macro_rules! reported {
     };
 }
 
-#[test]
-fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
-    if super::super::resolve_test_tsgo_binary().is_none() {
-        return;
-    }
-    let project = super::real_vue::create_project_case(
-        "explicit-slot-beside-mapped-keys",
-        &[
-            (
-                "src/slots.ts",
-                r##"type Keys<T> = keyof T & string
-type Cell<T> = `${Keys<T>}-cell`
-type Header<T> = `${Keys<T>}-header`
-export type Slots<T> = {
- 'group-label'?: (p:{group:string})=>any
-} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }"##,
-            ),
-            (
-                "src/Grid.vue",
-                r##"<script setup lang="ts" generic="T extends object">
-defineProps<{items:T[]}>()
-import type { Slots } from "./slots"
-defineSlots<Slots<T>>()
-</script>
-<template><div/></template>"##,
-            ),
-            (
-                "src/Generic.vue",
-                r##"<script setup lang="ts" generic="T extends {name:string}">
-import Grid from './Grid.vue'
-defineProps<{items:T[]}>()
-</script>
-<template>
-<Grid :items="items">
-<template #group-label="{group}">{{group.toUpperCase()}} {{group.missing}}</template>
-</Grid>
-</template>"##,
-            ),
-        ],
-    );
-    let result = super::super::snapshot_project_diagnostics(&project);
-    let _ = std::fs::remove_dir_all(&project);
-    let diagnostics = result.expect("native diagnostics");
-    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
-    assert_eq!(diagnostics[0].1, Some(2339));
-    assert!(
-        diagnostics[0]
-            .2
-            .contains("'missing' does not exist on type 'string'"),
-        "{diagnostics:?}"
-    );
-}
-
 /// The reporter's files pass, as do a plain `Record<string, F>`, an exact key
 /// union, Nuxt UI's whole `TableSlots` intersection and both dynamic slot
 /// names. The one control reads a member `TItem` lacks, which proves the
@@ -150,10 +97,112 @@ defineProps<{ items: T[], cols: (keyof T & string)[] }>()
     let result = snapshot_project_diagnostics(&project);
     let _ = std::fs::remove_dir_all(project);
     let rows = result.expect("native diagnostics");
-    assert_eq!(rows.len(), 1, "{rows:?}");
-    assert_eq!(rows[0].1, Some(2339));
-    assert!(
-        rows[0].2.contains("'missing' does not exist on type 'T'"),
-        "{rows:?}"
+    assert_eq!(
+        rows,
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "9:28:error Property 'missing' does not exist on type 'T'.".into(),
+        )]
     );
+}
+
+#[test]
+fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "explicit-slot-beside-mapped-keys",
+        &[
+            (
+                "src/slots.ts",
+                r##"type Keys<T> = keyof T & string
+type Cell<T> = `${Keys<T>}-cell`
+type Header<T> = `${Keys<T>}-header`
+export type Slots<T> = {
+ 'group-label'?: (p:{group:string})=>any
+} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }"##,
+            ),
+            (
+                "src/Grid.vue",
+                r##"<script setup lang="ts" generic="T extends object">
+defineProps<{items:T[]}>()
+import type { Slots } from "./slots"
+defineSlots<Slots<T>>()
+</script>
+<template><div/></template>"##,
+            ),
+            (
+                "src/Generic.vue",
+                r##"<script setup lang="ts" generic="T extends {name:string}">
+import Grid from './Grid.vue'
+defineProps<{items:T[]}>()
+</script>
+<template>
+<Grid :items="items">
+<template #group-label="{group}">{{group.toUpperCase()}} {{group.missing}}</template>
+</Grid>
+</template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(
+        diagnostics,
+        vec![(
+            "src/Generic.vue".into(),
+            Some(2339),
+            "7:66:error Property 'missing' does not exist on type 'string'.".into(),
+        )]
+    );
+}
+
+#[test]
+fn closed_generic_slot_map_preserves_both_reported_payloads() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770",
+        &[
+            (
+                "src/slots.ts",
+                r##"type Keys<T> = keyof T & string
+type Cell<T> = `${Keys<T>}-cell`
+type Header<T> = `${Keys<T>}-header`
+export type Slots<T> = {
+ 'group-label'?: (p:{group:string})=>any
+} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }"##,
+            ),
+            (
+                "src/Grid.vue",
+                r##"<script setup lang="ts" generic="T extends object">
+defineProps<{items:T[]}>()
+import type { Slots } from "./slots"
+defineSlots<Slots<T>>()
+</script>
+<template><div/></template>"##,
+            ),
+            (
+                "src/Generic.vue",
+                r##"<script setup lang="ts" generic="T extends {name:string}">
+import Grid from './Grid.vue'
+defineProps<{items:T[]}>()
+const slotName='name-cell' as `${keyof T & string}-cell`
+</script>
+<template>
+<Grid :items="items">
+<template #group-label="{group}">{{group}}</template>
+<template #[slotName]="{row}">{{row.name}}</template>
+</Grid>
+</template>"##,
+            ),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(result, Some(Vec::new()));
 }

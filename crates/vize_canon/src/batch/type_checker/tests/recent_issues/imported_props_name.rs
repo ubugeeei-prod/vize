@@ -85,5 +85,5 @@ const props=defineProps<PublicProps>()
     let result = super::super::snapshot_project_diagnostics(&project);
     let _ = std::fs::remove_dir_all(&project);
     let diagnostics = result.expect("native diagnostics");
-    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    assert_eq!(diagnostics, Vec::new());
 }
