@@ -197,6 +197,9 @@ fn model_expression_error<'a>(
     if is_optional_chaining_member_expression(&expression) {
         return Some(("vue/valid-v-model.optional_chain", &simple.loc));
     }
+    if is_maybe_null_object_member_expression(&expression) {
+        return Some(("vue/valid-v-model.null_object", &simple.loc));
+    }
     (!is_assignable_model_target(&expression))
         .then_some(("vue/valid-v-model.invalid_expression", &simple.loc))
 }
@@ -238,9 +241,48 @@ fn is_optional_chaining_member_expression(expression: &OxcExpression<'_>) -> boo
     }
 }
 
+fn is_maybe_null_object_member_expression(mut expression: &OxcExpression<'_>) -> bool {
+    // A whole-target assertion does not change the object the member reads.
+    loop {
+        expression = match expression {
+            OxcExpression::ParenthesizedExpression(parenthesized) => &parenthesized.expression,
+            OxcExpression::TSAsExpression(ts_as) => &ts_as.expression,
+            OxcExpression::TSSatisfiesExpression(ts_satisfies) => &ts_satisfies.expression,
+            OxcExpression::TSNonNullExpression(ts_non_null) => &ts_non_null.expression,
+            OxcExpression::TSTypeAssertion(ts_assertion) => &ts_assertion.expression,
+            _ => break,
+        };
+    }
+    loop {
+        while let OxcExpression::ParenthesizedExpression(parenthesized) = expression {
+            expression = &parenthesized.expression;
+        }
+        expression = match expression {
+            OxcExpression::StaticMemberExpression(member) => &member.object,
+            OxcExpression::ComputedMemberExpression(member) => &member.object,
+            OxcExpression::PrivateFieldExpression(member) => &member.object,
+            _ => return false,
+        };
+        while let OxcExpression::ParenthesizedExpression(parenthesized) = expression {
+            expression = &parenthesized.expression;
+        }
+        if matches!(
+            expression,
+            OxcExpression::ChainExpression(_) | OxcExpression::NullLiteral(_)
+        ) {
+            return true;
+        }
+        // Follow only member objects. A fallback or an authored assertion
+        // changes the object contract and keeps its existing acceptance.
+    }
+}
+
 #[cfg(test)]
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 mod assignment_target_tests;
+
+#[cfg(test)]
+mod null_object_tests;
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,4 @@
+export default { vue: { linter: {
+  preset: "incremental",
+  rules: { "vue/valid-v-model": "error" }
+} } }
