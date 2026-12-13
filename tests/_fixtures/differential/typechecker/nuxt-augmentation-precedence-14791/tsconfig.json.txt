@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": [
+    ".nuxt/types/imports.d.ts",
+    ".nuxt/types/i18n.d.ts",
+    "App.vue"
+  ]
+}

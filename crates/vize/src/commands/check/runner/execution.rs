@@ -127,53 +127,48 @@ fn resolve_program_dialect(
 }
 
 /// Nuxt import manifests the program's tsconfig selects through `files` or
-/// `include`, and the program roots extended by those Nuxt detection does not
-/// supply itself.
+/// `include`, and the explicit root order that determines declaration precedence.
 ///
-/// Input collection keeps generated manifests out of the roots because a
-/// detected Nuxt project turns them into its own auto-import stubs. Outside
-/// a detected project nothing replaces them, so dropping a selected one hid
-/// the globals it declares and reported TS2304 where `tsc` accepts (#13093).
+/// Keep selected manifests as native roots too: moving an earlier augmentation
+/// into a later stub changes which declaration TypeScript chooses (#14791).
 /// Every selected manifest, loaded or supplied as stubs, still declares the
 /// program's globals, so all of them decide `useTemplateRef` ownership.
 fn with_selected_import_manifests<'a>(
     files: &'a [PathBuf],
     project_root: &std::path::Path,
     tsconfig_path: Option<&std::path::Path>,
-    nuxt_project_root: &std::path::Path,
-) -> (std::borrow::Cow<'a, [PathBuf]>, Vec<PathBuf>) {
+) -> (std::borrow::Cow<'a, [PathBuf]>, Vec<PathBuf>, Vec<PathBuf>) {
     let Some(tsconfig_path) = tsconfig_path else {
-        return (std::borrow::Cow::Borrowed(files), Vec::new());
+        return (std::borrow::Cow::Borrowed(files), Vec::new(), Vec::new());
     };
+    let mut cache = crate::commands::check::tsconfig_inputs::TsconfigInputCache::default();
     let selected = crate::commands::check::tsconfig_inputs::collect_selected_nuxt_import_manifests(
         project_root,
         tsconfig_path,
-        &mut crate::commands::check::tsconfig_inputs::TsconfigInputCache::default(),
+        &mut cache,
     );
+    let order =
+        crate::commands::check::tsconfig_inputs::configured_root_order(tsconfig_path, &mut cache);
     let unsupplied = selected
         .iter()
-        .filter(|manifest| {
-            !files.contains(manifest)
-                && !nuxt::supplies_generated_declaration(nuxt_project_root, manifest)
-        })
+        .filter(|manifest| !files.contains(manifest))
         .cloned()
         .collect::<Vec<_>>();
     if unsupplied.is_empty() {
-        return (std::borrow::Cow::Borrowed(files), selected);
+        return (std::borrow::Cow::Borrowed(files), selected, order);
     }
     let files = files.iter().cloned().chain(unsupplied).collect();
-    (std::borrow::Cow::Owned(files), selected)
+    (std::borrow::Cow::Owned(files), selected, order)
 }
 
 pub(super) fn prepare_program(
     input: ProgramExecutionInput<'_>,
     settings: &CheckerSettings,
 ) -> Result<PendingProgram, String> {
-    let (program_files, selected_manifests) = with_selected_import_manifests(
+    let (program_files, selected_manifests, root_order) = with_selected_import_manifests(
         input.files,
         input.project_root,
         input.tsconfig_path.as_deref(),
-        input.nuxt_project_root,
     );
     let dialect = resolve_program_dialect(
         settings.dialect,
@@ -253,6 +248,7 @@ pub(super) fn prepare_program(
         .set_persistent_storage_owner(&input.program_root, input.tsconfig_path.as_deref())
         .map_err(|error| cstr!("{}", error))?;
     checker.set_global_augmentation_names(nuxt_detection.global_augmentation_names);
+    checker.set_program_root_order(root_order);
     checker.set_server_count(settings.servers);
     checker.set_checker_count(settings.checkers);
     checker.set_program_concurrency(settings.program_concurrency);

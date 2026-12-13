@@ -1,0 +1,1 @@
+export function useTranslation(language: string) { return (text: string) => language + text; }

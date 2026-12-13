@@ -60,6 +60,22 @@ pub(crate) use ownership::{
 };
 pub(crate) use shared_walk::ProgramInputWalk;
 pub(crate) use spec::TsconfigDeclarationOptions;
+
+/// Explicit roots retain configuration order, including inherited `files` entries.
+pub(crate) fn configured_root_order(
+    tsconfig: &Path,
+    cache: &mut TsconfigInputCache,
+) -> Vec<PathBuf> {
+    cache
+        .load(tsconfig)
+        .map(|spec| {
+            spec.files
+                .iter()
+                .map(|file| glob::normalize_input_path(&file.resolve()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
 pub(crate) use type_references::{
     collect_tsconfig_type_packages, reference_type_packages, resolve_type_package_declaration_files,
 };

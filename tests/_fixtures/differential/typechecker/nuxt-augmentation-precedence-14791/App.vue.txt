@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const { enabled, translation } = await useTranslation("status", "en");
+</script>
+<template><div v-if="enabled">{{ translation.text }}</div></template>

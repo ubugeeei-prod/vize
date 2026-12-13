@@ -1,0 +1,1 @@
+export async function useTranslation(status: string, language: string) { return { enabled: status.length > 0, translation: { text: language }, toggle: async () => {} }; }

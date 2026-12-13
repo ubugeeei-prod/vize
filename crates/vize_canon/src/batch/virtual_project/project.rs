@@ -51,6 +51,7 @@ impl VirtualProject {
             alias_rewrite_policy: Default::default(),
             virtual_ts_options: Default::default(),
             global_augmentation_names: FxHashSet::default(),
+            program_root_order: Vec::new(),
             diagnostic_paths: FxHashSet::default(),
             foreign_sources: FxHashSet::default(),
             foreign_declaration_files: FxHashSet::default(),
