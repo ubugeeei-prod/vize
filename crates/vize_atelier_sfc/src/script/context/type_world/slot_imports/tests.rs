@@ -1,3 +1,5 @@
+mod packages;
+
 use super::super::super::{ScriptCompileContext, TypeSourceSnapshot};
 use std::{fs, path::Path};
 
