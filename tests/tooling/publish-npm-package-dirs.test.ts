@@ -154,6 +154,7 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
           PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
           VIZE_REPO_ROOT: root,
           NPM_FAKE_VERSION: "1.0.0",
+          NPM_FAKE_STATE_PATH: path.join(root, "npm-state.json"),
         },
       },
     );
