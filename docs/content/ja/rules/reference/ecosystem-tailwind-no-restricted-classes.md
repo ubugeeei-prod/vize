@@ -45,7 +45,6 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({
   linter: {
     "preset": "incremental",
-    "tailwind": { "callees": ["cn"] },
     "rules": {
       "ecosystem/tailwind-no-restricted-classes": "warn"
     },
@@ -58,6 +57,11 @@ export default defineConfig({}).withVue({
           }
         ]
       }
+    },
+    "tailwind": {
+      "callees": [
+        "cn"
+      ]
     }
   },
 });
