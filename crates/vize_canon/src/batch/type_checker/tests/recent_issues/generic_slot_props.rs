@@ -67,3 +67,40 @@ fn generic_child_slot_props_are_inferred_inside_a_generic_parent() {
         "{snapshot:?}"
     );
 }
+
+#[test]
+fn computed_table_cell_names_keep_the_generic_row() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "computed-table-cell-names",
+        &[
+            ("src/UiTable.vue", reported!("src/ui-table.vue.txt")),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts" generic="T extends { name: string }">
+import UiTable from './UiTable.vue'
+defineProps<{ items: T[], cols: (keyof T & string)[] }>()
+</script>
+<template>
+  <UiTable :data="items">
+    <template v-for="col in cols" :key="col" #[`${col}-cell`]="cell">
+      {{ cell.row.original.name }}
+      {{ cell.row.original.missing }}
+    </template>
+  </UiTable>
+</template>"#,
+            ),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    let rows = result.expect("native diagnostics");
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert_eq!(rows[0].1, Some(2339));
+    assert!(
+        rows[0].2.contains("'missing' does not exist on type 'T'"),
+        "{rows:?}"
+    );
+}
