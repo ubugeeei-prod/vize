@@ -26,7 +26,8 @@ pub(in crate::virtual_ts) fn is_model_prop(usage: &ComponentUsage, prop: &Passed
         })
 }
 
-/// Emit `type … = <payload>; void ((value: …) => { <target> = value; });`.
+/// Check the write under the current guard. End that branch before it can
+/// widen a narrowed target in later props sharing the same guard.
 pub(super) fn append_model_update_check(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
@@ -75,11 +76,14 @@ pub(super) fn append_model_update_check(
     );
 
     let statement_start = ts.len();
-    append!(*ts, "{indent}void ((__vize_model_value: {payload}) => {{ ");
+    append!(
+        *ts,
+        "{indent}if (false as boolean) {{ const __vize_model_value = undefined as unknown as {payload}; "
+    );
     let target_start = ts.len();
     ts.push_str(target);
     let target_end = ts.len();
-    ts.push_str(" = __vize_model_value; });\n");
+    ts.push_str(" = __vize_model_value; throw 0; }\n");
     source_context.record_model_write_back(usage, prop, target_start..target_end);
     mappings.push(VizeMapping {
         gen_range: statement_start..ts.len(),
