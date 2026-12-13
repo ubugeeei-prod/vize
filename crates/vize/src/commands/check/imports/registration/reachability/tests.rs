@@ -287,3 +287,38 @@ fn cross_program_alias_agreement_keeps_equal_winners_with_distinct_proof_paths_a
 }
 
 mod options;
+
+#[test]
+fn installed_vue_declaration_avoids_a_partial_package_shadow() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path().canonicalize().unwrap();
+    let package = root.join("node_modules/ui");
+    let importer = write(&package, "index.d.ts", "export * from './Panel.vue';");
+    let component = write(&package, "Panel.vue", "<template />");
+    let declaration = package.join("Panel.vue.d.ts");
+    let resolve = || {
+        resolve_local::<true>(
+            &importer,
+            "./Panel.vue",
+            &mut CanonicalPathCache::default(),
+            options(),
+            None,
+        )
+    };
+    let (target, inputs) = resolve();
+    assert_eq!(target, Some(component));
+    assert!(inputs.contains(&declaration));
+    write(&package, "Panel.vue.d.ts", "export type Item = string;");
+    assert_eq!(resolve().0, Some(declaration.clone()));
+    assert_eq!(
+        resolve_local::<false>(
+            &importer,
+            "./Panel.vue",
+            &mut CanonicalPathCache::default(),
+            options(),
+            None,
+        )
+        .0,
+        Some(declaration)
+    );
+}

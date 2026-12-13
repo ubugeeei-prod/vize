@@ -213,3 +213,23 @@ fn symlinked_workspace_build_export_falls_back_to_src_entry() {
                 == Some("built/index.ts".into())
     }));
 }
+
+#[test]
+fn installed_vue_export_uses_the_native_arbitrary_extension_declaration() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let package = root.join("node_modules/ui");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(package.join("package.json"), r#"{"exports":{"./*":"./*"}}"#).unwrap();
+    let source = package.join("Panel.vue");
+    std::fs::write(&source, "<template />").unwrap();
+    let resolve = || {
+        PackageRouteResolver::default()
+            .resolve(&root, "ui/Panel.vue", PackageSourceOptions::default())
+            .unwrap()
+    };
+    assert!(resolve().source_paths.contains(&source));
+    let declaration = package.join("Panel.d.vue.ts");
+    std::fs::write(&declaration, "export default class Panel {}").unwrap();
+    assert_eq!(resolve().source_paths, vec![declaration]);
+}

@@ -159,3 +159,52 @@ fn a_mirrored_installed_file_reached_through_a_pnpm_link_keeps_its_store_sibling
         "the rest of the store stays linked",
     );
 }
+
+#[test]
+fn installed_component_probe_keeps_the_native_package_entry() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let package = root.join("node_modules/tiny-ui");
+    fs::create_dir_all(&package).unwrap();
+    fs::write(
+        package.join("package.json"),
+        r#"{"name":"tiny-ui","exports":{".":"./index.d.ts","./Panel.vue":"./Panel.vue"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        package.join("Panel.vue"),
+        "<template><section /></template>",
+    )
+    .unwrap();
+    fs::write(
+        package.join("Button.vue"),
+        "<template><button /></template>",
+    )
+    .unwrap();
+    fs::write(
+        package.join("Button.vue.d.ts"),
+        "declare const Button: import('vue').DefineComponent; export default Button;",
+    )
+    .unwrap();
+    let entry = "export { default as Button } from './Button.vue';";
+    fs::write(package.join("index.d.ts"), entry).unwrap();
+    let importer = root.join("App.vue");
+    fs::write(&importer, "<script setup lang='ts'>import Panel from 'tiny-ui/Panel.vue'</script><template><Panel /></template>").unwrap();
+
+    // Only the raw component requires a synthetic route. The root import
+    // must remain available to the native resolver in the same program.
+    let mut project = VirtualProject::new(&root).unwrap();
+    project.register_path(&importer).unwrap();
+    project.reconcile_package_routes_for_importers(&[importer]);
+    project.register_package_route_targets().unwrap();
+    project.finalize_package_routes().unwrap();
+    project.materialize().unwrap();
+    let mirror = project.virtual_root().join("node_modules/tiny-ui");
+    assert!(mirror.join("Panel.d.vue.ts").is_file());
+    assert_eq!(
+        fs::read_to_string(mirror.join("index.d.ts")).unwrap(),
+        entry
+    );
+    assert!(mirror.join("Button.vue.d.ts").is_file());
+    assert!(!package.join("Panel.d.vue.ts").exists());
+}

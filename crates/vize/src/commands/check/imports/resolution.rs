@@ -101,7 +101,17 @@ fn probe_import_base(
     mut inputs: Option<&mut Vec<PathBuf>>,
 ) -> Option<PathBuf> {
     if ImportFileOptions::path_has_typescript_source_extension(base) && base.is_file() {
-        return Some(canonical_paths.canonicalize(base));
+        let source = canonical_paths.canonicalize(base);
+        // A published declaration can resolve natively. Treating its runtime
+        // component as source forces a partial mirror of the whole package.
+        if source.extension().is_some_and(|ext| ext == "vue") && is_node_modules_path(&source) {
+            let declaration = source.with_extension("vue.d.ts");
+            record_consulted(inputs.as_deref_mut(), &declaration);
+            if declaration.is_file() {
+                return Some(canonical_paths.canonicalize(&declaration));
+            }
+        }
+        return Some(source);
     }
     if let Some(rewritten) = rewrite_js_to_ts(
         base,
