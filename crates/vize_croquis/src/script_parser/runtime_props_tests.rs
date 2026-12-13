@@ -220,7 +220,29 @@ fn builtin_constructors_keep_their_spelling() {
     );
 }
 
-/// `null` in a type array is a member of the union, as Vue infers it; a lone
+#[test]
+fn parentheses_preserve_runtime_null_prop_context() {
+    let result = parse_script_setup(
+        r#"
+            defineProps({
+                wrapped: { type: [String, (null)] },
+                nested: [Number, ((null))],
+                standalone: { type: (null) },
+                asserted: [String, (null as PropType<number>)],
+            })
+        "#,
+    );
+    assert_eq!(
+        prop_types(&result),
+        [
+            ("wrapped", Some("string | null"), false),
+            ("nested", Some("number | null"), false),
+            ("standalone", Some("any"), false),
+            ("asserted", Some("string | number"), false),
+        ]
+    );
+}
+
 /// A lone `type: null` is any; array null members retain their union type.
 #[test]
 fn null_in_a_type_array_joins_the_union() {
