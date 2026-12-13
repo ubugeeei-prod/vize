@@ -1,5 +1,7 @@
 /** Pure statistics, strace attribution and Markdown for `typecheck-cold-pair.ts`. */
 
+import type { DiagnosticPacket } from "./typecheck-cold-pair-packets.ts";
+
 export type CheckSample = {
   wallMs: number;
   /** User + system seconds of the whole process tree (GNU time) or of vize alone (Windows). */
@@ -12,6 +14,7 @@ export type CheckSample = {
   exitCode: number;
   outputBytes: number;
   outputSha: string;
+  packet?: DiagnosticPacket;
   mirrorFiles: number;
   mirrorBytes: number;
 };

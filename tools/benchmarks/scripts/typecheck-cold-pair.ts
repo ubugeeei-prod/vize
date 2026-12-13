@@ -23,7 +23,6 @@
  */
 
 import { spawn, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import {
   type Dirent,
   createReadStream,
@@ -61,6 +60,7 @@ import {
   summarizeCell,
 } from "./typecheck-cold-pair-report.ts";
 import { sampleTree } from "./typecheck-cold-pair-process.ts";
+import { retainDiagnosticPacket } from "./typecheck-cold-pair-packets.ts";
 import { type ScaleKind, generateScaleProject, writeProject } from "./scale-project-generator.ts";
 
 type Build = { id: string; bin: string };
@@ -192,13 +192,14 @@ function checkCache(
   };
 }
 
-async function runOnce(
+export async function runOnce(
   build: Build,
   project: Project,
   checker: Checker,
   checkers: CheckerWidth,
   root: string,
   cacheRoot: string,
+  out: string,
   cacheRun: CacheRun,
 ): Promise<CheckSample> {
   const { tag } = cacheRun;
@@ -214,6 +215,7 @@ async function runOnce(
   let vizeHwmMiB: number | undefined;
   let childHwmMiB: number | undefined;
   let processWallMs: number | undefined;
+  let stderrBytes: Buffer = Buffer.alloc(0);
   if (windows) {
     // Windows PowerShell passes Start-Process one command line. Quote each CRT argument
     // before handing it across, including embedded quotes and trailing backslashes.
@@ -266,14 +268,15 @@ async function runOnce(
     );
     const sampler = linux && child.pid ? sampleTree(child.pid) : undefined;
     const chunks: Buffer[] = [];
-    let stderr = "";
+    const errors: Buffer[] = [];
     child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
-    child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+    child.stderr.on("data", (chunk: Buffer) => errors.push(chunk));
     exitCode = await new Promise<number>((done) => child.on("close", (code) => done(code ?? -1)));
     const peaks = sampler?.stop();
     vizeHwmMiB = peaks?.vize;
     childHwmMiB = peaks?.children;
     writeFileSync(output, Buffer.concat(chunks));
+    stderrBytes = Buffer.concat(errors);
     if (linux) {
       // GNU time first notes a non-zero exit (vize reports diagnostics with 1).
       const last = readFileSync(metrics, "utf8").trim().split("\n").pop() ?? "";
@@ -281,6 +284,7 @@ async function runOnce(
       cpuSeconds = (user ?? NaN) + (system ?? NaN);
       peakMiB = (maxKiB ?? NaN) / 1024;
     } else {
+      const stderr = stderrBytes.toString("utf8");
       const user = Number(/([\d.]+) user/u.exec(stderr)?.[1]);
       const system = Number(/([\d.]+) sys/u.exec(stderr)?.[1]);
       cpuSeconds = user + system;
@@ -289,6 +293,21 @@ async function runOnce(
   }
   const wallMs = processWallMs ?? performance.now() - start;
   const bytes = readFileSync(output);
+  if (windows) stderrBytes = readFileSync(`${output}.err`);
+  const packet = retainDiagnosticPacket(
+    out,
+    {
+      build: build.id,
+      command: [build.bin, ...checkArguments(project.tsconfig, checker.path, checkers)],
+      cwd: project.dir,
+      cacheTag: tag,
+      phase: cacheRun.reset ? (cacheRun.retain ? "seed" : "cold") : "warm",
+      exitCode,
+      stderrSource: windows || linux ? "process" : "process-and-bsd-time",
+    },
+    bytes,
+    stderrBytes,
+  );
   const mirror = treeSize(cache.dir);
   if (!cacheRun.retain) rmSync(cache.dir, { recursive: true, force: true });
   return {
@@ -299,7 +318,8 @@ async function runOnce(
     childHwmMiB,
     exitCode,
     outputBytes: bytes.length,
-    outputSha: createHash("sha256").update(bytes).digest("hex"),
+    outputSha: packet.stdout.sha256,
+    packet,
     mirrorFiles: mirror.files,
     mirrorBytes: mirror.bytes,
   };
@@ -408,7 +428,7 @@ async function main(): Promise<void> {
     const cold = new Map<string, CheckSample[]>(builds.map((build) => [build.id, []]));
     const warm = new Map<string, CheckSample[]>(builds.map((build) => [build.id, []]));
     for (const build of builds) {
-      await runOnce(build, project, checker, checkers, root, cacheRoot, {
+      await runOnce(build, project, checker, checkers, root, cacheRoot, out, {
         tag: `warm-${project.name}-${build.id}`,
         reset: true,
         retain: true,
@@ -418,14 +438,14 @@ async function main(): Promise<void> {
       const order = run % 2 === 0 ? builds : [...builds].reverse();
       for (const build of order) {
         cold.get(build.id)?.push(
-          await runOnce(build, project, checker, checkers, root, cacheRoot, {
+          await runOnce(build, project, checker, checkers, root, cacheRoot, out, {
             tag: `cold-${project.name}-${build.id}-${run}`,
             reset: true,
             retain: false,
           }),
         );
         warm.get(build.id)?.push(
-          await runOnce(build, project, checker, checkers, root, cacheRoot, {
+          await runOnce(build, project, checker, checkers, root, cacheRoot, out, {
             tag: `warm-${project.name}-${build.id}`,
             reset: false,
             retain: true,

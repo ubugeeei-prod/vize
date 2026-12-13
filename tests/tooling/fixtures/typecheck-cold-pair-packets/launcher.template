@@ -1,0 +1,2 @@
+#!/bin/sh
+exec @@NODE@@ @@PRODUCER@@ @@STDOUT@@ @@STDERR@@ "$@"
