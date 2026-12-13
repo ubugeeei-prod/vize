@@ -26,6 +26,7 @@ pub(crate) struct SetupHelperPlan {
     pub(super) with_defaults_docs: bool,
     /// Hoisted editor modules keep their own `__DefineProps` owner alias.
     module_local_props: bool,
+    runtime_null_props: Option<CompactString>,
 }
 
 impl SetupHelperPlan {
@@ -148,6 +149,7 @@ pub(super) fn emit(
         && !typed_refs
         && !plan.active_template_ref
         && !preserve_with_defaults_docs
+        && plan.runtime_null_props.is_none()
     {
         push_lib_text(
             ts,
@@ -171,7 +173,11 @@ pub(super) fn emit(
         if shadowed.contains(helper.name) {
             continue;
         }
-        if helper.name == "defineProps" && generic_props {
+        if helper.name == "defineProps"
+            && let Some(keys) = &plan.runtime_null_props
+        {
+            super::runtime_null_props::emit(ts, keys, hoisted, generic_props);
+        } else if helper.name == "defineProps" && generic_props {
             push_lib_text(
                 ts,
                 if hoisted {
@@ -235,6 +241,7 @@ fn shadowed_helpers(
         }),
         with_defaults_docs: false,
         module_local_props: false,
+        runtime_null_props: super::runtime_null_props::keys(summary),
     };
     if !SETUP_MACRO_HELPERS
         .iter()
