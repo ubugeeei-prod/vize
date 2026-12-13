@@ -70,6 +70,7 @@ mod reported_library_components;
 mod reported_model_events_11390_11391;
 mod reported_model_props_11359;
 mod runtime_null_prop;
+mod runtime_null_use_14812;
 mod runtime_required_wrappers;
 mod script_syntax_isolation;
 mod semantic_compile_errors_12522;

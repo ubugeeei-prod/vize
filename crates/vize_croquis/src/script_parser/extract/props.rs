@@ -236,6 +236,9 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
     reads_value: &mut bool,
 ) -> Option<CompactString> {
     match value {
+        // Vue's InferPropType treats a lone null constructor as any. Keep
+        // array members on their separate null-union path below (#14812).
+        Expression::NullLiteral(_) => Some(CompactString::new("any")),
         Expression::Identifier(id) => runtime_ctor_type(id.name.as_str())
             .map(CompactString::new)
             .or_else(|| runtime_value_prop_type(value, reads_value)),
@@ -317,8 +320,7 @@ fn extract_runtime_prop_type_from_array_element(
         }
         // Vue accepts `null` beside the constructors of a type array and
         // infers it as a member of the union: `[String, null]` is
-        // `string | null`. A lone `type: null` is not an element and stays
-        // untyped, as Vue types it `any`.
+        // `string | null`. A lone `type: null` instead means `any`.
         oxc_ast::ast::ArrayExpressionElement::NullLiteral(_) => Some(CompactString::new("null")),
         oxc_ast::ast::ArrayExpressionElement::ObjectExpression(_) => {
             Some(CompactString::new("Record<string, unknown>"))

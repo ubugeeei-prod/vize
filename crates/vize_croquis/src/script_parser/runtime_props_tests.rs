@@ -221,7 +221,7 @@ fn builtin_constructors_keep_their_spelling() {
 }
 
 /// `null` in a type array is a member of the union, as Vue infers it; a lone
-/// `type: null` accepts anything and stays untyped.
+/// A lone `type: null` is any; array null members retain their union type.
 #[test]
 fn null_in_a_type_array_joins_the_union() {
     let result = parse_script_setup(
@@ -233,8 +233,8 @@ fn null_in_a_type_array_joins_the_union() {
             ("id", Some("string | null"), false),
             ("count", Some("number | null"), false),
             ("only", Some("null"), false),
-            ("any", None, false),
-            ("bare", None, false),
+            ("any", Some("any"), false),
+            ("bare", Some("any"), false),
         ]
     );
 }
