@@ -180,3 +180,22 @@ fn standalone_module_paths_policy_and_suppressions_are_retained() {
     let off = linter.with_disabled_rules(vec![super::META.name.into()]);
     assert!(off.lint_script(source, &filename).diagnostics.is_empty());
 }
+
+#[test]
+fn standalone_tsx_directives_are_applied_once_by_the_module_owner() {
+    let project = Project::new(FACTS, None);
+    let linter = module_linter(&project, None).with_report_unused_disable_directives(true);
+    let filename = project.component.replace(".vue", ".tsx");
+    let source =
+        "// eslint-disable-next-line ecosystem/tailwind-no-conflicting-classes\ncn('p-2 p-4');";
+    // The directive suppresses a real finding, so it is used. An inner JSX
+    // context must not consume it before the module's usage accounting.
+    assert_eq!(found(source, &linter.lint_script(source, &filename)), []);
+    let unfiltered = linter
+        .with_no_inline_config(true)
+        .lint_script(source, &filename);
+    assert_eq!(
+        found(source, &unfiltered),
+        [("p-4", "`p-4` overrides `p-2`: both set `padding`".into()),]
+    );
+}

@@ -199,6 +199,9 @@ impl crate::rules::script::ScriptRule for TailwindNoConflictingClasses {
         let mut ctx = LintContext::new(&allocator, source, context.filename);
         ctx.current_rule = META.name;
         ctx.set_help_level(context.help_level);
+        // The module owner applies directives once after all script producers
+        // join, including unused-directive tracking and --no-inline-config.
+        ctx.set_no_inline_config(true);
         self.check_lists(&mut ctx, &lists);
         for mut diagnostic in ctx.diagnostics {
             diagnostic.start += offset as u32;
