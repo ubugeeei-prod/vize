@@ -69,7 +69,7 @@ test(
     const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
     const fixture = new URL("./fixtures/typecheck-cold-pair-packets/producer.cjs", import.meta.url);
     const launcher = readFileSync(
-      new URL("./fixtures/typecheck-cold-pair-packets/launcher.sh.in", import.meta.url),
+      new URL("./fixtures/typecheck-cold-pair-packets/launcher.template", import.meta.url),
       "utf8",
     )
       .replaceAll("@@NODE@@", quote(process.execPath))
