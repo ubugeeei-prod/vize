@@ -7,7 +7,7 @@ pub(super) fn standalone_tailwind_conflict_domain(pages: &str) -> vize_l0::Strin
     let (prefix, rest) = pages.split_once(HEADING).unwrap();
     let (section, suffix) = rest.split_once("\n=== ").unwrap();
     assert_eq!(section.matches(BEFORE).count(), 1);
-    assert!(!section.contains(AFTER));
+    assert_eq!(section.matches(AFTER).count(), 0);
     vize_l0::cstr!(
         "{prefix}{HEADING}{}\n=== {suffix}",
         section.replacen(BEFORE, AFTER, 1)
