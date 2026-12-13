@@ -67,15 +67,18 @@ fn imported_slots_expand_in_their_own_module_and_keep_root_parameters() {
             signatures: vec![
                 super::ScopedSlotSignature {
                     key_type: "\"group-label\"".into(),
-                    payload_type: "{ group: (string) }".into()
+                    payload_type: "{ group: (string) }".into(),
+                    is_method: false,
                 },
                 super::ScopedSlotSignature {
                     key_type: "(`${(((keyof (T)) & (string)))}-cell`)".into(),
-                    payload_type: "({ row: (T) })".into()
+                    payload_type: "({ row: (T) })".into(),
+                    is_method: false,
                 },
                 super::ScopedSlotSignature {
                     key_type: "(`${(((keyof (T)) & (string)))}-header`)".into(),
-                    payload_type: "{ column: (string) }".into()
+                    payload_type: "{ column: (string) }".into(),
+                    is_method: false,
                 },
             ],
         }
@@ -95,6 +98,8 @@ fn ambiguous_or_incomplete_contracts_keep_the_entire_original_map() {
         "{ [K in `${string}-cell`]: (p?: T) => unknown }",
         "{ [K in `${string}-cell`]: (p: readonly T[]) => unknown }",
         "{ [K in `${string}-cell`]: (p: T, extra: string) => unknown }",
+        "{ [K in keyof T as `cell-${string}`]: (p: { row: T }) => unknown }",
+        "{ [K in keyof T as `cell-${K & string}`]: (p: { row: T }) => unknown }",
         "{ fixed: (p: T) => unknown } | { other: (p: T) => unknown }",
     ] {
         let result = world(module(&[])).resolve_slot_signatures(contract, "T");
@@ -137,4 +142,27 @@ fn literal_names_prove_disjointness_using_decoded_strings() {
     let result = world.resolve_slot_signatures("{ 'group\\x2dlabel': (p: { group: string }) => unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }", "T extends object");
     assert!(result.complete, "{result:?}");
     assert_eq!(result.signatures[0].key_type, "\"group-label\"");
+}
+
+#[test]
+fn an_oversized_alias_discards_the_whole_partly_expanded_contract() {
+    let body = format!("{{ value: '{}' }}", "x".repeat(64 * 1024));
+    let world = world(module(&[("Large", None, &body)]));
+    assert_eq!(
+        world.resolve_slot_signatures("{ fixed: (p: { id: T }) => unknown } & { [K in `${keyof T & string}-cell`]: (p: Large) => unknown }", "T extends object"),
+        super::ScopedSlotSignatures::default(),
+    );
+}
+
+#[test]
+fn method_and_function_members_keep_distinct_annotation_variance() {
+    let world = world(module(&[]));
+    assert_eq!(world.resolve_slot_signatures("{ method(p: { row: T }): unknown; function: (p: { row: T }) => unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }", "T extends object"), super::ScopedSlotSignatures {
+        complete: true, has_pattern_keys: true, needs_modules: false,
+        signatures: vec![
+            super::ScopedSlotSignature { key_type: "\"method\"".into(), payload_type: "{ row: (T) }".into(), is_method: true },
+            super::ScopedSlotSignature { key_type: "\"function\"".into(), payload_type: "{ row: (T) }".into(), is_method: false },
+            super::ScopedSlotSignature { key_type: "`${((keyof (T)) & (string))}-cell`".into(), payload_type: "{ row: (T) }".into(), is_method: false },
+        ],
+    });
 }

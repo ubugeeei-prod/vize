@@ -217,6 +217,38 @@ fn closed_generic_slot_map_accepts_the_matching_authored_payload_annotation() {
 }
 
 #[test]
+fn method_slots_keep_their_bivariant_annotation_contract() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770-method-variance",
+        &[
+            (
+                "src/Grid.vue",
+                r#"<script setup lang="ts" generic="T extends object">
+defineProps<{ items: T[] }>()
+defineSlots<{ default(p: { row: T }): unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }>()
+</script>
+<template><div/></template>"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts" generic="T extends object">
+import Grid from './Grid.vue'
+defineProps<{ items: T[] }>()
+const slotName = 'default' as const
+</script>
+<template><Grid :items="items"><template #[slotName]="{ row }: { row: T & { extra: string } }">{{ row.extra }}</template></Grid></template>"#,
+            ),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(result, Some(Vec::new()));
+}
+
+#[test]
 fn packaged_generic_slot_navigation_keeps_inferred_payload_errors() {
     if resolve_test_tsgo_binary().is_none() {
         return;

@@ -90,7 +90,13 @@ fn keyed_slot_resolver_field(
     let mut field = cstr!(
         "readonly __vizeResolveSlot?: <{generic_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {{ "
     );
-    for signature in resolved.signatures {
+    let method_names: Vec<_> = resolved
+        .signatures
+        .iter()
+        .filter(|signature| signature.is_method)
+        .map(|signature| signature.key_type.as_str())
+        .collect();
+    for signature in &resolved.signatures {
         append!(
             field,
             "(name: {}): {}; ",
@@ -99,6 +105,13 @@ fn keyed_slot_resolver_field(
         );
     }
     field.push_str("(name: string): unknown; }; ");
+    if !method_names.is_empty() {
+        append!(
+            field,
+            "readonly __vizeMethodSlotNames: {}; ",
+            method_names.join(" | ")
+        );
+    }
     field
 }
 

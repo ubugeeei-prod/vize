@@ -15,7 +15,7 @@ impl Expansion<'_> {
     ) -> Option<Vec<ScopedSlotSignature>> {
         let mut result = Vec::new();
         for member in members {
-            let (key, payload) = match member {
+            let (key, payload, is_method) = match member {
                 TSSignature::TSPropertySignature(property) if !property.computed => (
                     &property.key,
                     self.callback(
@@ -24,6 +24,7 @@ impl Expansion<'_> {
                         &property.type_annotation.as_ref()?.type_annotation,
                         env,
                     )?,
+                    false,
                 ),
                 TSSignature::TSMethodSignature(method)
                     if !method.computed
@@ -34,6 +35,7 @@ impl Expansion<'_> {
                     (
                         &method.key,
                         self.parameter(module, source, &method.params, env)?,
+                        true,
                     )
                 }
                 _ => return None,
@@ -43,9 +45,13 @@ impl Expansion<'_> {
                 PropertyKey::StringLiteral(literal) => literal.value.as_str(),
                 _ => return None,
             };
+            // JSON may escape each input byte, then the CompactString owns a
+            // second copy. Reserve both before either serialization or copy.
+            self.charge(name.len().checked_mul(6)?.checked_add(2)?.checked_mul(2)?)?;
             result.push(ScopedSlotSignature {
                 key_type: CompactString::new(serde_json::to_string(name).ok()?),
                 payload_type: payload,
+                is_method,
             });
         }
         Some(result)
@@ -58,15 +64,15 @@ impl Expansion<'_> {
         mapped: &TSMappedType<'_>,
         env: &Environment,
     ) -> Option<Vec<ScopedSlotSignature>> {
-        let constraint = self.render(module, source, &mapped.constraint, env)?;
-        let mut bound = env.clone();
+        // A remap may produce names even when its source domain is empty.
+        // Until that condition is represented, retain the whole original map.
+        if mapped.name_type.is_some() {
+            return None;
+        }
+        let key_type = self.render(module, source, &mapped.constraint, env)?;
+        let mut bound = self.clone_environment(env)?;
+        self.charge(mapped.key.name.len())?;
         let key = CompactString::new(mapped.key.name.as_str());
-        bound.insert(key.clone(), Some(constraint.clone()));
-        let key_type = if let Some(name) = &mapped.name_type {
-            self.render(module, source, name, &bound)?
-        } else {
-            constraint
-        };
         // A callback referring to the selected mapped key cannot use the
         // entire key domain as a replacement. Preserve the old path instead.
         bound.insert(key, None);
@@ -75,6 +81,7 @@ impl Expansion<'_> {
         Some(vec![ScopedSlotSignature {
             key_type,
             payload_type,
+            is_method: false,
         }])
     }
 

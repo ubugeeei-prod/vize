@@ -214,7 +214,7 @@ fn slot_payload_type(
     if !name_is_static && let Some(usage) = &host && summary.scopes.iter().any(|scope| {
         matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
     }) {
-        keyed::resolve(ts, ctx, usage, (&binding, &component_ref), types)
+        keyed::resolve(ts, ctx, usage, (&binding, &component_ref, &name_type), types)
     } else { types }
 }
 

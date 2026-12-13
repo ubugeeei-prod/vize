@@ -1,6 +1,7 @@
 //! Conservative, lexical expansion of disjoint slot-name call signatures.
 //! Unsupported contracts retain the ordinary TypeScript slot-map path in full.
 
+mod budget;
 mod domains;
 mod members;
 mod render;
@@ -11,7 +12,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Statement, TSType, TSTypeParameterInstantiation};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_carton::{CompactString, FxHashMap, FxHashSet, cstr};
+use vize_carton::{CompactString, FxHashMap, FxHashSet};
 
 use super::{
     ResolvedTypeWorld, TypeDeclarationId, TypeDeclarationKind, TypeLookup, UnknownTypeReason,
@@ -30,6 +31,7 @@ pub struct ScopedSlotSignatures {
 pub struct ScopedSlotSignature {
     pub key_type: CompactString,
     pub payload_type: CompactString,
+    pub is_method: bool,
 }
 
 type Environment = FxHashMap<CompactString, Option<CompactString>>;
@@ -38,6 +40,7 @@ struct Expansion<'a> {
     world: &'a ResolvedTypeWorld,
     visiting: FxHashSet<TypeDeclarationId>,
     remaining: usize,
+    remaining_bytes: usize,
     needs_modules: bool,
 }
 
@@ -49,14 +52,15 @@ impl ResolvedTypeWorld {
         expression: &str,
         generic_declaration: &str,
     ) -> ScopedSlotSignatures {
-        let Some(environment) = root_environment(generic_declaration) else {
-            return ScopedSlotSignatures::default();
-        };
         let mut expansion = Expansion {
             world: self,
             visiting: FxHashSet::default(),
             remaining: 1024,
+            remaining_bytes: 64 * 1024,
             needs_modules: false,
+        };
+        let Some(environment) = expansion.root_environment(generic_declaration) else {
+            return ScopedSlotSignatures::default();
         };
         let signatures = expansion.contract(&self.root_module, expression, &environment);
         let patterns = signatures
@@ -90,7 +94,7 @@ impl Expansion<'_> {
         env: &Environment,
     ) -> Option<Vec<ScopedSlotSignature>> {
         self.step()?;
-        let source = cstr!("type __SlotContract = {expression}");
+        let source = self.source("type __SlotContract = ", expression, "")?;
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
         if parsed.panicked || !parsed.diagnostics.is_empty() {
@@ -123,11 +127,12 @@ impl Expansion<'_> {
             }
             TSType::TSTypeReference(reference) => {
                 let name = text(source, reference.type_name.span())?;
-                if env.contains_key(&name) {
+                if env.contains_key(name) {
                     return None;
                 }
-                let id = self.lookup(module, &name)?;
-                let declaration = self.world.declaration(&id)?.clone();
+                let id = self.lookup(module, name)?;
+                let world = self.world;
+                let declaration = world.declaration(&id)?;
                 if declaration.kind != TypeDeclarationKind::Alias
                     || !self.visiting.insert(id.clone())
                 {
@@ -170,7 +175,8 @@ impl Expansion<'_> {
         parameters: Option<&str>,
         env: &Environment,
     ) -> Option<Environment> {
-        let source_params = cstr!("type __Params{} = never", parameters.unwrap_or_default());
+        let source_params =
+            self.source("type __Params", parameters.unwrap_or_default(), " = never")?;
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &source_params, SourceType::ts()).parse();
         if parsed.panicked || !parsed.diagnostics.is_empty() {
@@ -190,6 +196,7 @@ impl Expansion<'_> {
                     return None;
                 }
                 let value = self.render(module, source, argument, env)?;
+                self.charge(parameter.name.name.len())?;
                 result.insert(
                     CompactString::new(parameter.name.name.as_str()),
                     Some(value),
@@ -200,32 +207,6 @@ impl Expansion<'_> {
     }
 }
 
-fn text(source: &str, span: Span) -> Option<CompactString> {
-    source
-        .get(span.start as usize..span.end as usize)
-        .map(CompactString::new)
-}
-
-fn root_environment(declaration: &str) -> Option<Environment> {
-    let source = cstr!("type __Params<{declaration}> = never");
-    let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
-        return None;
-    }
-    let Statement::TSTypeAliasDeclaration(alias) = parsed.program.body.first()? else {
-        return None;
-    };
-    Some(
-        alias
-            .type_parameters
-            .as_ref()?
-            .params
-            .iter()
-            .map(|parameter| {
-                let name = CompactString::new(parameter.name.name.as_str());
-                (name.clone(), Some(name))
-            })
-            .collect(),
-    )
+fn text(source: &str, span: Span) -> Option<&str> {
+    source.get(span.start as usize..span.end as usize)
 }

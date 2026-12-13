@@ -7,7 +7,7 @@ pub(super) fn resolve(
     ts: &mut crate::virtual_ts::TextBuf,
     ctx: &SlotPayloadContext<'_>,
     usage: &ComponentUsage,
-    (host, component): (&str, &str),
+    (host, component, name): (&str, &str, &str),
     original: SlotTypes,
 ) -> SlotTypes {
     let mut binding = cstr!("{host}_keyed");
@@ -30,13 +30,17 @@ pub(super) fn resolve(
             ctx.source_context,
         );
     }
+    let function = cstr!("(props: typeof {binding}) => any");
+    let member = cstr!(
+        "typeof {component} extends {{ readonly __vizeMethodSlotNames: infer __Names }} ? [{name}] extends [__Names] ? {{ __vizeSlot(props: typeof {binding}): any }}[\"__vizeSlot\"] : {function} : {function}"
+    );
     SlotTypes {
         payload: cstr!(
             "unknown extends typeof {binding} ? {} : typeof {binding}",
             original.payload
         ),
         member: cstr!(
-            "unknown extends typeof {binding} ? {} : (props: typeof {binding}) => any",
+            "unknown extends typeof {binding} ? {} : ({member})",
             original.member
         ),
     }
