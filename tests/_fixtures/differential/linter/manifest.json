@@ -22118,9 +22118,9 @@
             "dialects": [
               "vue3-sfc",
               "html-template",
-              "js"
+              "ts"
             ],
-            "selector": "lint_execution_config_cli::grouped_optional_model::grouped_optional_model_original_negative_and_repair_packets; original App.vue/config, complete native packets and eslint-plugin-vue 10.13 original reference. Input registration only, no native admission credit."
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }

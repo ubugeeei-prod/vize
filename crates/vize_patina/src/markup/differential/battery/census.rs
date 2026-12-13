@@ -290,7 +290,10 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         + 3
         // The bare-string target option tests lint through one helper-driven
         // call.
-        + 1,
+        + 1
+        // Grouped v-model targets add two helper-driven calls. Their complete
+        // rule assertions execute separately from this literal-only scan.
+        + 2,
     rule_fixture_skipped: 87
         + 4
         + 3
@@ -373,7 +376,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Restricted component tag inputs are asserted by their dedicated units.
         + 3
         // The bare-string target option helper is one scanner skip.
-        + 1,
+        + 1
+        // Both grouped v-model target calls compose their source in a loop.
+        + 2,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
         + 31
