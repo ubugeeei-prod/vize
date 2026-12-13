@@ -28,14 +28,30 @@ export function observePublicCommand(
   const scratch = mkdtempSync(join(out, "invocations", "run-"));
   const metrics = join(scratch, "time.txt");
   if (timed) assert.equal(process.platform, "linux", "timed public pairs require GNU time");
+  const limitS = 600;
+  // coreutils timeout inside GNU time stops the whole mapper process tree;
+  // spawnSync's own timeout is only a backstop.
   const executable = timed ? "/usr/bin/time" : command[0]!;
-  const args = timed ? ["-q", "-f", GNU_TIME_FORMAT, "-o", metrics, ...command] : command.slice(1);
+  const args = timed
+    ? [
+        "-q",
+        "-f",
+        GNU_TIME_FORMAT,
+        "-o",
+        metrics,
+        "/usr/bin/timeout",
+        "-k",
+        "30",
+        String(limitS),
+        ...command,
+      ]
+    : command.slice(1);
   const start = performance.now();
   const result = spawnSync(executable, args, {
     cwd,
     env,
     maxBuffer: 128 * 1024 * 1024,
-    timeout: 600_000,
+    timeout: (timed ? limitS + 120 : limitS) * 1000,
   });
   const wallMs = performance.now() - start;
   // Retain even failed or truncated producers before validating their result.

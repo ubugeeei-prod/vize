@@ -1,7 +1,7 @@
 /** Published versions, independent packages and balanced warm process cohorts. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +51,15 @@ async function main() {
   assert.equal(revision.status, 0);
   const dirty = spawnSync(
     "git",
-    ["status", "--porcelain=v1", "--", "tools/benchmarks/scripts/public-mapper-process-*.ts"],
+    [
+      "status",
+      "--porcelain=v1",
+      "--",
+      "tools/benchmarks/scripts/public-mapper-process-*.ts",
+      "tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts",
+      "tools/benchmarks/scripts/typecheck-cold-pair-packets.ts",
+      "tools/benchmarks/scripts/typecheck-command.mjs",
+    ],
     { cwd: repository, encoding: "utf8" },
   );
   assert.equal(dirty.status, 0);
@@ -101,14 +109,19 @@ async function main() {
   try {
     for (const role of ["base", "head"] as const) {
       writeProcessInputs(directories[role], fixture.files);
-      authority[role] = await installPublicProcessRole(
-        directories[role],
-        out,
-        role,
-        versions[role],
-      );
-      for (const file of ["package.json", "package-lock.json"]) {
-        writeFileSync(join(out, `${role}-${file}`), readFileSync(join(directories[role], file)));
+      try {
+        authority[role] = await installPublicProcessRole(
+          directories[role],
+          out,
+          role,
+          versions[role],
+        );
+      } finally {
+        // Keep lock/SRI evidence even when post-install validation fails.
+        for (const file of ["package.json", "package-lock.json"]) {
+          const source = join(directories[role], file);
+          if (existsSync(source)) writeFileSync(join(out, `${role}-${file}`), readFileSync(source));
+        }
       }
       const version = observePublicCommand(
         [join(directories[role], "node_modules/.bin/vize"), "--version"],
