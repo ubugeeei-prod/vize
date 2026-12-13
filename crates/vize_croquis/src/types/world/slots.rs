@@ -43,6 +43,8 @@ struct Expansion<'a> {
     // Static members can remain on the ordinary slot-map path. Their names
     // must still be disjoint from every candidate before emitting overloads.
     static_fallbacks: Vec<CompactString>,
+    exhausted: bool,
+    in_payload: bool,
     remaining: usize,
     remaining_bytes: usize,
     needs_modules: bool,
@@ -63,6 +65,8 @@ impl ResolvedTypeWorld {
             remaining_bytes: 64 * 1024,
             needs_modules: false,
             static_fallbacks: Vec::new(),
+            exhausted: false,
+            in_payload: false,
         };
         let Some(environment) = expansion.root_environment(generic_declaration) else {
             return ScopedSlotSignatures::default();
@@ -88,7 +92,11 @@ impl ResolvedTypeWorld {
 
 impl Expansion<'_> {
     fn step(&mut self) -> Option<()> {
-        self.remaining = self.remaining.checked_sub(1)?;
+        let Some(left) = self.remaining.checked_sub(1) else {
+            self.exhausted = true;
+            return None;
+        };
+        self.remaining = left;
         (self.visiting.len() < 64).then_some(())
     }
 

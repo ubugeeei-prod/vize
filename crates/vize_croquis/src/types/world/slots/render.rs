@@ -49,9 +49,16 @@ impl Expansion<'_> {
                 // Qualified imports preserve the declaration's exported name even
                 // when an imported slot map used a local alias. Relative modules
                 // cannot be moved to the SFC's scope this way.
-                if let Some(import) = self.world.modules.get(module)?.imports.get(name)
+                if self.in_payload
+                    && let Some(import) = self.world.modules.get(module)?.imports.get(name)
                     && let Some(export) = import.exported.as_deref()
                     && package_name(&import.target.specifier)
+                    // A bare import in the generated SFC must resolve from the same
+                    // scope. Otherwise expand the alias in its declaring module.
+                    && (module == self.world.root_module.as_str()
+                        || (import.target.module.is_some()
+                            && self.world.modules.get(&self.world.root_module)?.imports.values()
+                                .any(|local| local.target == import.target)))
                     && export
                         .bytes()
                         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
@@ -201,6 +208,8 @@ mod tests {
             remaining_bytes: 9,
             needs_modules: false,
             static_fallbacks: Vec::new(),
+            exhausted: false,
+            in_payload: false,
         };
         let environment = Environment::from_iter([("T".into(), Some("0123456789".into()))]);
         let source = "type Probe = T";

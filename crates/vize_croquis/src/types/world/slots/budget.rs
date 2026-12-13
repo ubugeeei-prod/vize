@@ -9,7 +9,11 @@ use super::{Environment, Expansion};
 
 impl Expansion<'_> {
     pub(super) fn charge(&mut self, bytes: usize) -> Option<()> {
-        self.remaining_bytes = self.remaining_bytes.checked_sub(bytes)?;
+        let Some(left) = self.remaining_bytes.checked_sub(bytes) else {
+            self.exhausted = true;
+            return None;
+        };
+        self.remaining_bytes = left;
         Some(())
     }
 
@@ -84,6 +88,8 @@ mod tests {
             remaining_bytes: 10,
             needs_modules: false,
             static_fallbacks: Vec::new(),
+            exhausted: false,
+            in_payload: false,
         };
         assert_eq!(expansion.clone_environment(&environment), None);
         assert_eq!(expansion.remaining_bytes, 10);
@@ -102,6 +108,8 @@ mod tests {
             remaining_bytes: 6,
             needs_modules: false,
             static_fallbacks: Vec::new(),
+            exhausted: false,
+            in_payload: false,
         };
         assert_eq!(expansion.wrap("value"), None);
         assert_eq!(expansion.remaining_bytes, 6);

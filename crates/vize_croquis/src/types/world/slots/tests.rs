@@ -237,3 +237,62 @@ fn mapped_payload_retains_named_package_import_and_generic_argument() {
             .complete
     );
 }
+
+#[test]
+fn static_payload_budget_exhaustion_rejects_the_entire_contract() {
+    let body = vize_carton::cstr!("{{ value: '{}' }}", "x".repeat(65536));
+    let world = world(module(&[("Large", None, &body)]));
+    let result = world.resolve_slot_signatures(
+        "{ [K in `${string}-cell`]: (p: T) => void } & { fixed: (p: Large) => void }",
+        "T",
+    );
+    assert_eq!(result, super::ScopedSlotSignatures::default());
+}
+
+#[test]
+fn package_keys_expand_and_nested_payloads_keep_the_declaring_dependency() {
+    let mut root = module(&[]);
+    let named = |specifier: &str, target: &str, name: &str| TypeImport {
+        target: TypeModuleReference {
+            specifier: specifier.into(),
+            module: Some(target.into()),
+        },
+        exported: Some(name.into()),
+    };
+    root.imports
+        .insert("Cells".into(), named("keys", "keys", "Cells"));
+    root.imports
+        .insert("Slots".into(), named("lib", "lib", "Slots"));
+    root.imports.insert(
+        "Payload".into(),
+        named("payload-types", "app-version", "Payload"),
+    );
+    let mut lib = module(&[(
+        "Slots",
+        Some("<X>"),
+        "{ [K in `${string}-cell`]: (p: Data<X>) => void }",
+    )]);
+    lib.imports.insert(
+        "Data".into(),
+        named("payload-types", "lib-version", "Payload"),
+    );
+    let mut world = world(root);
+    world.modules.insert("lib".into(), Arc::new(lib));
+    world.modules.insert(
+        "lib-version".into(),
+        Arc::new(module(&[("Payload", Some("<X>"), "{ row: X }")])),
+    );
+    world.modules.insert(
+        "keys".into(),
+        Arc::new(module(&[(
+            "Cells",
+            Some("<X>"),
+            "`${keyof X & string}-cell`",
+        )])),
+    );
+    let keyed = world.resolve_slot_signatures("{ [K in Cells<T>]: (p: T) => void }", "T");
+    assert!(keyed.complete && keyed.has_pattern_keys);
+    let nested = world.resolve_slot_signatures("Slots<T>", "T");
+    assert!(nested.complete && nested.has_pattern_keys);
+    assert_eq!(nested.signatures[0].payload_type.as_str(), "({ row: (T) })");
+}

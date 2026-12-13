@@ -50,6 +50,9 @@ impl Expansion<'_> {
             self.charge(name.len().checked_mul(6)?.checked_add(2)?.checked_mul(2)?)?;
             let key_type = CompactString::new(serde_json::to_string(name).ok()?);
             let Some(payload_type) = payload else {
+                if self.exhausted {
+                    return None;
+                }
                 self.static_fallbacks.push(key_type);
                 continue;
             };
@@ -124,11 +127,10 @@ impl Expansion<'_> {
         if first.optional {
             return None;
         }
-        self.render(
-            module,
-            source,
-            &first.type_annotation.as_ref()?.type_annotation,
-            env,
-        )
+        let ty = &first.type_annotation.as_ref()?.type_annotation;
+        self.in_payload = true;
+        let payload = self.render(module, source, ty, env);
+        self.in_payload = false;
+        payload
     }
 }
