@@ -10,8 +10,8 @@
 use crate::ir::ByteRange;
 use crate::markup::{MarkupBinding, MarkupBindingKind, MarkupElement};
 use oxc_ast::ast::{
-    CallExpression, Expression, LogicalOperator, ObjectExpression, ObjectPropertyKind, PropertyKey,
-    TemplateLiteral,
+    CallExpression, Expression, LogicalOperator, ObjectExpression, ObjectPropertyKind, Program,
+    PropertyKey, TemplateLiteral,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::Span;
@@ -132,6 +132,28 @@ pub(super) fn collect<'a>(
         }
         _ => {}
     });
+}
+
+/// Reuse the module's shared parse, collecting only configured helper calls.
+/// Standalone spans already address the authored source, so escapes and
+/// interpolated partial classes keep the same refusal rules as templates.
+pub(super) fn collect_program<'s>(
+    source: &'s str,
+    program: &Program<'_>,
+    callees: &Callees,
+) -> Vec<ClassList<'s>> {
+    let mut lists = Vec::new();
+    Collector {
+        source,
+        authored_range: &|span| {
+            source.get(span.start as usize..span.end as usize)?;
+            Some(ByteRange::new(span.start, span.end))
+        },
+        callees,
+        lists: &mut lists,
+    }
+    .visit_program(program);
+    lists
 }
 
 /// The value of `class="..."` when its authored text is its value.

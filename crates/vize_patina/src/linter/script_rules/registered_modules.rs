@@ -35,7 +35,16 @@ pub(super) fn run(
         let mut lint = ScriptLintResult::default();
         profile!(
             "patina.script_rule.registered_module",
-            rule.check_program(&parsed.program, source, offset, &mut lint)
+            rule.check_module_program(
+                &parsed.program,
+                source,
+                offset,
+                crate::rules::script::ModuleScriptContext {
+                    filename: result.filename.as_str(),
+                    help_level: linter.help_level,
+                },
+                &mut lint
+            )
         );
         merge_script_result(linter, result, lint);
     }

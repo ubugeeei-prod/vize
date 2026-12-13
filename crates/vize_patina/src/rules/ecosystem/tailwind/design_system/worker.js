@@ -48,18 +48,32 @@ function resolveNodeIntegration(require) {
 function stylesheetPath(id, base) {
   if (id.startsWith(".") || isAbsolute(id)) return resolve(base, id);
   const require = createRequire(resolve(base, "__vize__.css"));
+  // A bare package can expose JavaScript and CSS at the same specifier.
+  // Prefer its style entry before require.resolve selects the JS entry.
+  let manifest;
+  try {
+    manifest = require.resolve(`${id}/package.json`);
+  } catch {}
+  if (manifest === undefined) return require.resolve(id);
+  const pkg = JSON.parse(readFileSync(manifest, "utf8"));
+  const style = pkg.exports?.["."]?.style ?? pkg.style;
+  if (typeof style === "string") return resolve(dirname(manifest), style);
   try {
     return require.resolve(id);
-  } catch {}
-  const manifest = require.resolve(`${id}/package.json`);
-  const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-  const style = pkg.exports?.["."]?.style ?? pkg.style ?? "index.css";
-  return resolve(dirname(manifest), style);
+  } catch (error) {
+    // A CSS-only package without `main`, `exports` or `style` still serves
+    // its `index.css`, as Tailwind's own resolver does.
+    const index = resolve(dirname(manifest), "index.css");
+    if (statSync(index, { throwIfNoEntry: false })?.isFile()) return index;
+    throw error;
+  }
 }
 
 // The loaders `@tailwindcss/node` would provide, for installs without it.
 async function loadThroughTailwind(require, css, base) {
-  const tailwind = await import(pathToFileURL(require.resolve("tailwindcss")).href);
+  const module = await import(pathToFileURL(require.resolve("tailwindcss")).href);
+  const tailwind =
+    typeof module.__unstable__loadDesignSystem === "function" ? module : module.default;
   return tailwind.__unstable__loadDesignSystem(css, {
     base,
     async loadStylesheet(id, from) {

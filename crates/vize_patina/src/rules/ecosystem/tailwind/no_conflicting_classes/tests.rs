@@ -80,3 +80,140 @@ fn helper_and_binding_lists_are_checked_like_static_ones() {
         ]
     );
 }
+
+fn module_linter(project: &Project, callees: Option<Vec<vize_l0::String>>) -> crate::Linter {
+    use crate::rule::RuleRegistry;
+    use vize_l0::config::{TailwindEntry, TailwindSettings};
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(TailwindNoConflictingClasses::configured(
+        super::TailwindConfig::new(&TailwindSettings {
+            entry: Some(TailwindEntry::Path(
+                project.entry.to_string_lossy().as_ref().into(),
+            )),
+            callees,
+        }),
+    )));
+    crate::Linter::with_registry(registry)
+}
+
+#[test]
+fn standalone_helpers_use_the_configured_instance_and_authored_ranges() {
+    let project = Project::new(FACTS, None);
+    let linter = module_linter(&project, Some(vec!["tw".into()]));
+    let source = "// 雪🌸\nexport const badge = ui.tw(['p-2 p-4', active && 'shadow shadow-lg']);\ncn('p-2 p-4');\n";
+    let result = linter.lint_script(source, &project.component.replace(".vue", ".ts"));
+    assert_eq!(
+        found(source, &result),
+        [
+            ("p-4", "`p-4` overrides `p-2`: both set `padding`".into()),
+            (
+                "shadow-lg",
+                "`shadow-lg` overrides `shadow`: both set `box-shadow`".into()
+            ),
+        ]
+    );
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.fix.is_none())
+    );
+}
+
+#[test]
+fn standalone_helpers_refuse_partial_escaped_unrelated_and_cross_value_classes() {
+    let project = Project::new(FACTS, None);
+    let linter = module_linter(&project, None);
+    for source in [
+        "const text = 'p-2 p-4'; /* cn('p-2 p-4') */",
+        "other('p-2 p-4');",
+        r"cn('p-2 p-\u0034');",
+        "cn(`p-2 p-${size}`);",
+        "cn('p-2', big && 'p-4');",
+        "cn('p-2 hover:p-4 px-4');",
+        "cn('p-2 p-2');",
+        "cn('p-2 p-4'", // Invalid programs fail closed in the shared parser.
+    ] {
+        assert_eq!(
+            found(source, &linter.lint_script(source, &project.component)),
+            [],
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn standalone_module_paths_policy_and_suppressions_are_retained() {
+    use crate::diagnostic::{HelpLevel, Severity};
+    use vize_l0::config::TailwindEntry;
+    let project = Project::new(FACTS, None);
+    let mut registry = crate::rule::RuleRegistry::new();
+    registry.register(Box::new(TailwindNoConflictingClasses::configured(
+        crate::rules::ecosystem::tailwind::test_support::config_with(TailwindEntry::Globs(vec![(
+            "src/**/*.ts".into(),
+            "src/app.css".into(),
+        )])),
+    )));
+    let linter = crate::Linter::with_registry(registry)
+        .with_help_level(HelpLevel::None)
+        .with_rule_severity_overrides(vec![(super::META.name.into(), Severity::Error)]);
+    let source = "cn('p-2 p-4');";
+    let filename = project.component.replace(".vue", ".ts");
+    let result = linter.lint_script(source, &filename);
+    assert_eq!(result.error_count, 1);
+    assert_eq!(result.warning_count, 0);
+    assert!(result.diagnostics[0].help.is_none());
+    assert!(
+        linter
+            .lint_script(source, &filename.replace(".ts", ".js"))
+            .diagnostics
+            .is_empty()
+    );
+    let suppressed =
+        "// eslint-disable-next-line ecosystem/tailwind-no-conflicting-classes\ncn('p-2 p-4');";
+    assert!(
+        linter
+            .lint_script(suppressed, &filename)
+            .diagnostics
+            .is_empty()
+    );
+    let off = linter.with_disabled_rules(vec![super::META.name.into()]);
+    assert!(off.lint_script(source, &filename).diagnostics.is_empty());
+}
+
+#[test]
+fn standalone_tsx_directives_are_applied_once_by_the_module_owner() {
+    let project = Project::new(FACTS, None);
+    let linter = module_linter(&project, None).with_report_unused_disable_directives(true);
+    let filename = project.component.replace(".vue", ".tsx");
+    let source =
+        "// eslint-disable-next-line ecosystem/tailwind-no-conflicting-classes\ncn('p-2 p-4');";
+    // The directive suppresses a real finding, so it is used. An inner JSX
+    // context must not consume it before the module's usage accounting.
+    assert_eq!(found(source, &linter.lint_script(source, &filename)), []);
+    // The CLI routes `.tsx` through the JSX owner, which applies the same
+    // directive once and still honours --no-inline-config.
+    let tsx = vize_atelier_jsx::JsxLang::Tsx;
+    assert_eq!(found(source, &linter.lint_jsx(source, &filename, tsx)), []);
+    let prepared = linter.prepare_jsx(source, &filename, tsx);
+    let prepared = crate::Linter::lint_prepared_batch(vec![(&linter, prepared)]);
+    assert_eq!(prepared.len(), 1);
+    assert_eq!(found(source, &prepared[0]), []);
+    let unfiltered = linter.with_no_inline_config(true);
+    let expected = [(
+        "p-4",
+        std::string::String::from("`p-4` overrides `p-2`: both set `padding`"),
+    )];
+    assert_eq!(
+        found(source, &unfiltered.lint_script(source, &filename)),
+        expected
+    );
+    assert_eq!(
+        found(source, &unfiltered.lint_jsx(source, &filename, tsx)),
+        expected
+    );
+    let prepared = unfiltered.prepare_jsx(source, &filename, tsx);
+    let prepared = crate::Linter::lint_prepared_batch(vec![(&unfiltered, prepared)]);
+    assert_eq!(prepared.len(), 1);
+    assert_eq!(found(source, &prepared[0]), expected);
+}

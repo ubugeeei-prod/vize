@@ -17,6 +17,16 @@ const pair = (
 ): RuleExample => ({ bad, good, evidence, ...extra });
 
 export const overrides: Record<string, RuleExample> = {
+  "ecosystem/tailwind-no-conflicting-classes": pair(
+    template('  <div class="p-2 text-sm p-4">Tailwind</div>'),
+    template('  <div class="p-4 text-sm">Tailwind</div>'),
+    "crates/vize/tests/lint_execution_config_cli/tailwind_standalone_helpers.rs",
+    {
+      note: "The same opt-in rule checks configured helper calls in standalone JavaScript and TypeScript. With `linter.tailwind: { entry: './app.css', callees: ['cn'] }`, `export const badge = cn('p-2 p-4')` reports the authored `p-4`. Run `vize lint App.vue badge.ts` with the project's Tailwind v4 installed. Calls to other names, independent arguments and conditional branches stay separate; escaped strings and interpolation fragments are skipped. Options alone do not enable the rule, and no automatic edits are made.",
+      noteJa:
+        "同じ opt-in ルールで、単独の JavaScript / TypeScript 内の設定済み helper も検査します。`linter.tailwind: { entry: './app.css', callees: ['cn'] }` を設定すると、`export const badge = cn('p-2 p-4')` の元ソースの `p-4` に診断が付きます。プロジェクトに Tailwind v4 をインストールし、`vize lint App.vue badge.ts` を実行してください。別名の呼び出しや独立した引数・条件分岐は混ぜず、エスケープされた文字列や補間途中のクラスは検査しません。オプションだけではルールは有効にならず、自動修正も行いません。",
+    },
+  ),
   "ecosystem/tailwind-no-restricted-classes": pair(
     template(`  <div class="text-red-500" />
   <div :class="active ? 'text-red-500' : 'text-current'" />`),
