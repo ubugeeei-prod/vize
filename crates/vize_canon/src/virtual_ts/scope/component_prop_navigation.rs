@@ -249,7 +249,7 @@ fn emit_slot_references(
                 (ctx.source_context(), ctx.hoist_shared_preamble),
             );
             let slot_contract = cstr!(
-                "typeof {component_ref} extends new (...args: never[]) => unknown ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends (...args: never[]) => {{ __ctx?: {{ slots: unknown }} }} ? typeof {host_ref} : {navigation_slots}<typeof {component_ref}>"
+                "typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends new (...args: never[]) => unknown ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends (...args: never[]) => {{ __ctx?: {{ slots: unknown }} }} ? typeof {host_ref} : {navigation_slots}<typeof {component_ref}>"
             );
             if ctx.type_only_slot_references {
                 vize_l0::emit_ts!(ts, "  type {slots_ref} = {slot_contract};\n");
