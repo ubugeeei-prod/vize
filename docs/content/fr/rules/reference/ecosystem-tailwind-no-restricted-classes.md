@@ -11,7 +11,7 @@ Interdit les noms et motifs de classes restreints par le projet.
 | --- | --- | --- | --- |
 | `warning` | Aucune | Non | [Options des règles](/rules/options.md) |
 
-Champ d’application : Templates des SFC Vue et appels de fonctions configurées dans les modules JavaScript et TypeScript autonomes.
+Champ d’application : Templates des SFC Vue.
 
 ## Mauvais
 

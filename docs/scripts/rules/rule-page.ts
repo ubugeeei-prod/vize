@@ -269,6 +269,10 @@ export function scopeLabel(rule: RuleMetadata, example: RuleExample, ja: boolean
     return ja
       ? "Vapor を想定した script 検査。明示的に有効にすると通常の script でも同じ禁止を適用します。"
       : "Vapor-oriented script checks; explicit enablement also applies the restriction to ordinary scripts";
+  if (rule.name === "ecosystem/tailwind-no-restricted-classes")
+    return ja
+      ? "Vue SFC のテンプレートと、単独の JavaScript / TypeScript 内の設定済みクラス helper 呼び出し。CSS エントリは不要です。"
+      : "Vue SFC templates and configured class helper calls in standalone JavaScript/TypeScript modules, without a CSS entry requirement";
   if (rule.name === "ecosystem/tailwind-no-conflicting-classes")
     return ja
       ? "Vue SFC のテンプレートと、単独の JavaScript / TypeScript 内の設定済みクラス helper 呼び出し。プロジェクトの Tailwind v4 CSS エントリが必要です。"

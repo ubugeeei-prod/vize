@@ -11,7 +11,7 @@ Proíbe nomes e padrões de classes restritos pelo projeto.
 | --- | --- | --- | --- |
 | `warning` | Nenhuma | Não | [Opções das regras](/rules/options.md) |
 
-Aplicável a: Templates de SFC Vue e chamadas de funções configuradas em módulos JavaScript e TypeScript independentes.
+Aplicável a: Modelos de SFC Vue.
 
 ## Incorreto
 
