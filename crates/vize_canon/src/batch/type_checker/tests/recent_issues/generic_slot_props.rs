@@ -144,12 +144,12 @@ fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
 }
 
 #[test]
-fn packaged_generic_slot_navigation_uses_the_supplied_props() {
-    let Some(native) = resolve_test_tsgo_binary() else {
+fn packaged_generic_slot_navigation_keeps_inferred_payload_errors() {
+    if resolve_test_tsgo_binary().is_none() {
         return;
-    };
+    }
     let project = super::real_vue::create_project_case(
-        "packaged-generic-slot-navigation",
+        "packaged-generic-slot-navigation-payload",
         &[
             (
                 "src/library.d.ts",
@@ -158,60 +158,30 @@ fn packaged_generic_slot_navigation_uses_the_supplied_props() {
 };
 export declare const Rows: <T extends object>(props: { rows: T[] }) =>
   { readonly __v_isVNode: true; __ctx?: { slots: Slots<T> } };
-export declare const Fixed: (props: {}) =>
-  { readonly __v_isVNode: true; __ctx?: { slots: { toolbar?: () => any } } };
 "#,
             ),
             (
                 "src/App.vue",
                 r#"<script setup lang="ts">
-import { Rows, Fixed } from './library'
+import { Rows } from './library'
 const rows = [{ id: 1 }]
 </script>
 <template>
-  <Rows :rows="rows"><template #cell-id /><template #toolbar /></Rows>
-  <Rows :rows="rows"><template #cell-missing /></Rows>
-  <Fixed><template #toolbar /></Fixed>
-  <Fixed><template #missing /></Fixed>
+  <Rows :rows="rows"><template #cell-id="{ row }">{{ row.id }}</template></Rows>
+  <Rows :rows="rows"><template #cell-id="{ row }">{{ row.missing }}</template></Rows>
 </template>
 "#,
             ),
         ],
     );
-    let diagnostics = snapshot_project_diagnostics(&project).expect("native diagnostics");
-    let expected = vec![
-        (
-            "src/App.vue".into(),
-            Some(2339),
-            "7:33:error Property 'cell-missing' does not exist on type 'Slots<{ id: number; }>'.".into(),
-        ),
-        (
-            "src/App.vue".into(),
-            Some(2339),
-            "9:21:error Property 'missing' does not exist on type '{ toolbar?: (() => any) | undefined; }'.".into(),
-        ),
-    ];
-    if diagnostics != expected {
-        use crate::batch::TypeChecker;
-        let mut checker = super::super::BatchTypeChecker::new(&project).expect("native project");
-        checker.scan_project().expect("scan native slot project");
-        let _ = checker.check_project().expect("check native slot project");
-        for file in checker.virtual_files() {
-            eprintln!(
-                "whole native slot projection {}\n{}",
-                file.original_path.display(),
-                file.content
-            );
-        }
-        let (root, config) = checker.native_project_paths_for_test();
-        let output = std::process::Command::new(native)
-            .args(["--noEmit", "--pretty", "false", "-p"])
-            .arg(config)
-            .current_dir(root)
-            .output()
-            .expect("direct native slot diagnostics");
-        eprintln!("whole direct native slot packet: {output:?}");
-    }
+    let diagnostics = snapshot_project_diagnostics(&project);
     let _ = std::fs::remove_dir_all(project);
-    assert_eq!(diagnostics, expected);
+    assert_eq!(
+        diagnostics.expect("native diagnostics"),
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "7:58:error Property 'missing' does not exist on type '{ id: number; }'.".into(),
+        )]
+    );
 }

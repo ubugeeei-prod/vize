@@ -60,7 +60,7 @@ pub(super) fn generate_generic_props_call(
     }
 
     // A root slot host's props already read its captured constructor result.
-    let checker = if !relaxed_required
+    if !relaxed_required
         && super::bound_props::applies(usage, component_ref, source_context.scopes)
         && constructor_instance::root_slot_scope(
             source_context.scopes,
@@ -69,7 +69,7 @@ pub(super) fn generate_generic_props_call(
         )
         .is_none()
     {
-        super::bound_props::append_checker(
+        let checker = super::bound_props::append_checker(
             ts,
             expr_indent.as_str(),
             (
@@ -89,22 +89,14 @@ pub(super) fn generate_generic_props_call(
                     expr_indent.as_str(),
                 );
             },
-        )
+        );
+        vize_l0::emit_ts!(ts, "{expr_indent}(undefined as unknown as {checker})(");
     } else {
-        cstr!("__{component_type_name}_Check_{idx}")
-    };
-    ts.push_str(expr_indent.as_str());
-    if usage.slots.iter().any(|slot| {
-        crate::virtual_ts::scope::slot_navigation_source_range(source_context.template, slot)
-            .is_some()
-    }) {
-        let result = slot_navigation_result_name(source_context.scopes, idx);
-        // `var` retains the inferred declaration type outside an authored
-        // guard. Navigation reads only its type, including before this call;
-        // the existing call and its diagnostic ownership stay in the guard.
-        vize_l0::emit_ts!(ts, "var {result} = ");
+        vize_l0::emit_ts!(
+            ts,
+            "{expr_indent}(undefined as unknown as __{component_type_name}_Check_{idx})("
+        );
     }
-    vize_l0::emit_ts!(ts, "(undefined as unknown as {checker})(");
     let check_spread_values = typed_fallthrough_values && !usage.spread_props.is_empty();
     // TypeScript anchors an *argument* assignability failure — `TS2345` — at the
     // opening brace of the object literal. Mapping only that byte gives the
@@ -184,18 +176,6 @@ pub(super) fn generate_generic_props_call(
     if usage.vif_guard.is_some() {
         append_chained_vif_guard_close(ts, indent);
     }
-}
-
-/// One inferred props-call result, shared with slot-name navigation.
-pub(crate) fn slot_navigation_result_name(
-    scopes: &vize_croquis::ScopeChain,
-    idx: usize,
-) -> vize_carton::String {
-    let mut name = cstr!("__vize_props_result_{idx}");
-    while scopes.iter().any(|scope| scope.has_binding(name.as_str())) {
-        name.push('_');
-    }
-    name
 }
 
 /// Emit the inference-only binding a `v-slot` scope reads its payload type
