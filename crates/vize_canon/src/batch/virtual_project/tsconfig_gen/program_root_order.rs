@@ -45,3 +45,6 @@ impl VirtualProject {
         includes.sort_by_key(|path| positions.get(path).copied().unwrap_or(usize::MAX));
     }
 }
+
+#[cfg(test)]
+mod tests;
