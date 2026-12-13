@@ -94,7 +94,7 @@ fn every_page_in_every_locale_equals_its_committed_snapshot() {
         };
         let current = current.replacen(
             "=== ecosystem/tailwind-no-unknown-classes\n",
-            &format!("{restriction}\n=== ecosystem/tailwind-no-unknown-classes\n"),
+            &format!("{restriction}=== ecosystem/tailwind-no-unknown-classes\n"),
             1,
         );
         assert_eq!(pages.as_str(), current, "{} explain pages", locale.code());

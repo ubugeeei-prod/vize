@@ -101,7 +101,7 @@ export function expectedRulePages(locale: Locale) {
         };
       }),
   );
-  assert.equal(pages.length, 449, "383 rule references plus 66 project rules per locale");
+  assert.equal(pages.length, 450, "384 rule references plus 66 project rules per locale");
   return pages;
 }
 

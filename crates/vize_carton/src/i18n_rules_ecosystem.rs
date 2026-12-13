@@ -45,6 +45,10 @@ pub(crate) static ENTRIES: &[(&str, &str)] = &[
         "Disallow unnecessary whitespace in Tailwind CSS class lists",
     ),
     (
+        "ecosystem/tailwind-no-restricted-classes.description",
+        "Disallow project-restricted class names and patterns in Vue templates",
+    ),
+    (
         "ecosystem/tailwind-no-unknown-classes.description",
         "Disallow classes that Tailwind CSS does not generate",
     ),
