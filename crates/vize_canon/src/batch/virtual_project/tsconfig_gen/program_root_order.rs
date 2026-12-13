@@ -14,10 +14,7 @@ pub(in crate::batch::virtual_project) struct AmbientOrder {
 impl VirtualProject {
     /// Keep the first spelling of each configured root; absent roots never replace members.
     pub fn set_program_root_order(&mut self, paths: impl IntoIterator<Item = PathBuf>) {
-        self.ambient_order.explicit_file_order = paths
-            .into_iter()
-            .map(|path| vize_carton::path::canonicalize_non_verbatim(&path))
-            .collect();
+        self.ambient_order.explicit_file_order = paths.into_iter().collect();
     }
 
     pub(super) fn order_program_root_includes(&self, includes: &mut [String]) {
@@ -26,7 +23,11 @@ impl VirtualProject {
         }
         let mut positions = FxHashMap::default();
         for path in &self.ambient_order.explicit_file_order {
-            let Some(virtual_path) = self.original_index.get(path) else {
+            // Registration keeps the supplied spelling, so try it before the canonical path.
+            let Some(virtual_path) = self.original_index.get(path).or_else(|| {
+                self.original_index
+                    .get(&vize_carton::path::canonicalize_non_verbatim(path))
+            }) else {
                 continue;
             };
             let Some(file) = self.virtual_files.get(virtual_path) else {
