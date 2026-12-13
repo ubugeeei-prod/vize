@@ -20,7 +20,11 @@ fn preserves_domain(source: &str, ty: &TSType<'_>, key: &str) -> bool {
             .iter()
             .any(|part| preserves_domain(source, part, key)),
         TSType::TSTemplateLiteralType(template) => {
-            template.types.len() == 1 && preserves_domain(source, &template.types[0], key)
+            template.types.len() == 1
+                && template
+                    .types
+                    .first()
+                    .is_some_and(|hole| preserves_domain(source, hole, key))
         }
         _ => false,
     }
