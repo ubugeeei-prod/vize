@@ -863,7 +863,7 @@
           {
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
-            "selector": "compiler-cli-ssr-project-v1 generic Vue 3 SFC with imported mapped slots using Ref<T>"
+            "selector": "compiler-cli-ssr-project-v1 project inputs with imported mapped slots using Ref<T>"
           }
         ]
       }
