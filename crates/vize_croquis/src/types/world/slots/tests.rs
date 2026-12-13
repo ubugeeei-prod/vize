@@ -101,6 +101,8 @@ fn ambiguous_or_incomplete_contracts_keep_the_entire_original_map() {
         "{ fixed: (p: T) => unknown } | { other: (p: T) => unknown }",
         "{ [K in keyof T as `cell-${string}`]: (p: { row: T }) => unknown }",
         "{ [K in keyof T as `cell-${string}` | `${K & string}`]: (p: T) => unknown }",
+        "{ [K in 'a' | 'a-x' as `cell-${K & `${K}-x`}`]: (p: { row: T }) => unknown }",
+        "{ [K in 'a' | 'a-x' as `cell-${(K & string) & `${K}-x`}`]: (p: { row: T }) => unknown }",
     ] {
         let result = world(module(&[])).resolve_slot_signatures(contract, "T");
         assert!(

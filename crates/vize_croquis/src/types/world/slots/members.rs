@@ -6,8 +6,19 @@ use vize_carton::CompactString;
 
 use super::{Environment, Expansion, ScopedSlotSignature, text};
 
-/// Whether every name the remap produces is `never` when the key is `never`:
-/// the key itself, a single-hole template over it, or an intersection with it.
+/// Whether the type's text may refer to the key. Unreadable text counts as a
+/// reference so callers stay conservative.
+fn mentions(source: &str, ty: &TSType<'_>, key: &str) -> bool {
+    text(source, ty.span()).is_none_or(|ty| {
+        ty.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '$'))
+            .any(|word| word == key)
+    })
+}
+
+/// Whether every name the remap produces is `never` when the key is `never`
+/// and substituting the key union distributes over its members: the key
+/// itself, a single-hole template over it, or an intersection of it with
+/// operands independent of the key.
 fn preserves_domain(source: &str, ty: &TSType<'_>, key: &str) -> bool {
     match ty {
         TSType::TSParenthesizedType(inner) => preserves_domain(source, &inner.type_annotation, key),
@@ -15,10 +26,16 @@ fn preserves_domain(source: &str, ty: &TSType<'_>, key: &str) -> bool {
             reference.type_arguments.is_none()
                 && text(source, reference.type_name.span()).is_some_and(|name| name == key)
         }
-        TSType::TSIntersectionType(intersection) => intersection
-            .types
-            .iter()
-            .any(|part| preserves_domain(source, part, key)),
+        TSType::TSIntersectionType(intersection) => {
+            let mut keyed = intersection
+                .types
+                .iter()
+                .filter(|part| mentions(source, part, key));
+            keyed
+                .next()
+                .is_some_and(|part| preserves_domain(source, part, key))
+                && keyed.next().is_none()
+        }
         TSType::TSTemplateLiteralType(template) => {
             template.types.len() == 1
                 && template
