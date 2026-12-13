@@ -1,6 +1,0 @@
-<script setup lang="ts" generic="T extends object">
-defineProps<{items:T[]}>()
-import type { Slots } from "./slots"
-defineSlots<Slots<T>>()
-</script>
-<template><div/></template>

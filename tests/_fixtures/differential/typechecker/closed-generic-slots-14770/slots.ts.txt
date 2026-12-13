@@ -1,6 +1,0 @@
-type Keys<T> = keyof T & string
-type Cell<T> = `${Keys<T>}-cell`
-type Header<T> = `${Keys<T>}-header`
-export type Slots<T> = {
- 'group-label'?: (p:{group:string})=>any
-} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }
