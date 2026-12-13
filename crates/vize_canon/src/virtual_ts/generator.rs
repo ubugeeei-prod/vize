@@ -610,10 +610,11 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                 instantiated_ref_starts: template_record.ref_starts(),
                 shared_template_refs: template_record.shares_refs(),
             };
-            let template_binding_access = profile!(
+            let mut template_binding_access = profile!(
                 "canon.virtual_ts.collect_template_prop_names",
                 TemplateBindingAccess::for_template(parses, summary, &scope_options)
             );
+            template_binding_access.setup_ref_captures = template_ref_unwraps.setup_ref_captures();
             template_binding_access.emit_instance_receiver_alias(&mut ts);
             if check_options.any_enabled() {
                 profile!(

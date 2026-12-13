@@ -341,6 +341,10 @@ impl TemplateRefUnwraps {
         }
     }
 
+    pub(super) fn setup_ref_captures(&self) -> &[String] {
+        &self.setup_bindings
+    }
+
     pub(super) fn setup_spread_bindings(&self) -> &[String] {
         &self.options_api_setup_bindings
     }

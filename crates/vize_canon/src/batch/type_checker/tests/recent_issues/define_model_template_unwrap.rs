@@ -53,3 +53,41 @@ const values = defineModel<Record<string, any>>({ required: true })
 
     assert_eq!(snapshot, Some(Vec::new()));
 }
+
+#[test]
+fn computed_model_uses_the_setter_input() {
+    if super::super::resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "computed-model-uses-the-setter-input",
+        &[
+            (
+                "src/App.vue",
+                r##"<script setup lang="ts">
+import { computed } from 'vue'
+import Tabs from './Tabs.vue'
+const tab = computed({ get: () => 'a' as const, set: (_v: string | number | undefined) => {} })
+const limited = computed({ get: () => 'a' as const, set: (_v: string) => {} })
+</script>
+<template>
+  <Tabs v-model="tab" />
+  <Tabs v-model="limited" />
+</template>"##,
+            ),
+            (
+                "src/Tabs.vue",
+                r##"<script setup lang="ts">
+defineModel<string|number>()
+</script>
+<template><div /></template>"##,
+            ),
+        ],
+    );
+    let result = super::super::snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(&project);
+    let diagnostics = result.expect("native diagnostics");
+    assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+    assert_eq!(diagnostics[0].1, Some(2322));
+    assert!(diagnostics[0].2.starts_with("9:"), "{diagnostics:?}");
+}
