@@ -14,6 +14,7 @@ mod component_hover_gaps;
 mod component_listener_keys;
 mod constructor_emit_export;
 mod constructor_export;
+mod contributor_template_contracts;
 mod constructor_noinfer_return;
 mod current_loose_emit;
 mod dashed_attribute_camel;

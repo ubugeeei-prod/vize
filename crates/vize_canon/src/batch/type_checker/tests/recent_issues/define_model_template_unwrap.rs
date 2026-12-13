@@ -86,7 +86,7 @@ fn computed_model_uses_the_setter_input() {
         vec![(
             "src/App.vue".into(),
             Some(2322),
-            "9:18:error Type 'string | number | undefined' is not assignable to type 'string'.\n  Type 'undefined' is not assignable to type 'string'.".into(),
+            "9:18:error Type 'string | number | undefined' is not assignable to type 'string'.\nType 'undefined' is not assignable to type 'string'.".into(),
         )]
     );
 }

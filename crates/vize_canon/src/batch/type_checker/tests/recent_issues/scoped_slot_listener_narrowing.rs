@@ -117,7 +117,7 @@ fn model_write_does_not_widen_later_props_in_the_same_guard() {
         vec![(
             "src/App.vue".into(),
             Some(2322),
-            "8:19:error Type 'string | undefined' is not assignable to type 'string'.\n  Type 'undefined' is not assignable to type 'string'.".into(),
+            "8:19:error Type 'string | undefined' is not assignable to type 'string'.\nType 'undefined' is not assignable to type 'string'.".into(),
         )]
     );
 }

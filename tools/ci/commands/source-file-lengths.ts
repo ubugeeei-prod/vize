@@ -66,9 +66,6 @@ function isExcluded(file: string, generated: ReadonlySet<string>): boolean {
     file.startsWith("upstream/forks/") ||
     file === "npm/cli/schemas/vize.config.schema.json" ||
     file === "npm/cli/src/types/generated.ts" ||
-    // Generated SDK entries (npm/cli/scripts/generate-content-mapper-types.ts); the
-    // shared helper sources they are rendered from stay under the rule.
-    /^npm\/cli\/virtual-ts\.d\.[cm]?ts$/u.test(file) ||
     file === "docs/release/v1-supported-matrix.json" ||
     // Byte copies of crates/vize_carton/src/i18n/<code>.json (tools/commands/generate/locale-packages.ts).
     /^npm\/locale\/[a-z]+\/messages\.json$/u.test(file) ||

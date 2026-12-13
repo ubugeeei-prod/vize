@@ -75,12 +75,18 @@ export async function componentContractExports(root: string, pending: ReadonlyMa
           actual === identity(desired, name, "current canonical"),
         `${file}: unknown ${name} policy`,
       );
-      const rendered = await format(file, desired, { printWidth: 100 });
+      // Keep the emitter-owned navigation declaration verbatim, as with the
+      // adjacent generated NavigationSlots policy. Other SDK aliases retain
+      // their normal formatting and the existing source length limit.
+      const ignore = "// prettier-ignore\n";
+      const verbatim = name === "$NativeNavigationSlots";
+      const rendered = await format(file, verbatim ? ignore + node.getText(source) : desired, {
+        printWidth: 100,
+      });
       assert.deepEqual(rendered.errors, [], `${file}: valid ${name}`);
-      text =
-        text.slice(0, current.node.getStart(current.source)) +
-        rendered.code.trimEnd() +
-        text.slice(current.node.end);
+      let prefix = text.slice(0, current.node.getStart(current.source));
+      if (verbatim && prefix.endsWith(ignore)) prefix = prefix.slice(0, -ignore.length);
+      text = prefix + rendered.code.trimEnd() + text.slice(current.node.end);
     }
     output.set(file, text);
   }
