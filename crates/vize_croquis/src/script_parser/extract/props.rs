@@ -146,7 +146,9 @@ fn extract_props_from_object(
                 };
                 let prop_type =
                     extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values)
-                        .filter(|ty| ty.as_str() != "any" || !may_override_prop(later, name));
+                        .filter(|ty| {
+                            ty.as_str() != "any" || !may_override_prop(result, later, name)
+                        });
                 add_runtime_prop_with_declaration(
                     result,
                     PropDefinition {
@@ -163,20 +165,25 @@ fn extract_props_from_object(
                 let Expression::Identifier(identifier) = &spread.argument else {
                     continue;
                 };
-                let Some((props, reads_values)) = result
-                    .runtime_object_literals
-                    .get(identifier.name.as_str())
-                    .map(|literal| (literal.props.clone(), literal.reads_prop_values))
+                let Some(literal) = result.runtime_object_literals.get(identifier.name.as_str())
                 else {
                     continue;
                 };
-                result.reads_prop_values |= reads_values;
-                for mut prop in props {
+                result.reads_prop_values |= literal.reads_prop_values;
+                let unknown = literal.last_unknown_writer.unwrap_or_default();
+                let mut props = literal.props.clone();
+                for (index, prop) in props.iter_mut().enumerate() {
                     if prop.prop_type.as_deref() == Some("any")
-                        && may_override_prop(later, &prop.name)
+                        && (index < unknown
+                            || literal.props[index + 1..]
+                                .iter()
+                                .any(|next| next.name == prop.name)
+                            || may_override_prop(result, later, &prop.name))
                     {
                         prop.prop_type = None;
                     }
+                }
+                for prop in props {
                     add_runtime_prop(result, prop);
                 }
             }
@@ -186,14 +193,27 @@ fn extract_props_from_object(
 
 // Only the final writer can prove a null constructor. A dynamic key or
 // opaque spread can replace any earlier key, but not a later declaration.
-fn may_override_prop(properties: &[ObjectPropertyKind<'_>], name: &str) -> bool {
+fn may_override_prop(
+    result: &ScriptParseResult,
+    properties: &[ObjectPropertyKind<'_>],
+    name: &str,
+) -> bool {
     properties.iter().any(|property| match property {
         ObjectPropertyKind::ObjectProperty(p) => {
             runtime_object_property_name(&p.key).is_none_or(|key| key == name)
         }
         ObjectPropertyKind::SpreadProperty(spread) => {
             match spread.argument.get_inner_expression() {
-                Expression::ObjectExpression(obj) => may_override_prop(&obj.properties, name),
+                Expression::ObjectExpression(obj) => {
+                    may_override_prop(result, &obj.properties, name)
+                }
+                Expression::Identifier(id) => result
+                    .runtime_object_literals
+                    .get(id.name.as_str())
+                    .is_none_or(|literal| {
+                        literal.last_unknown_writer.is_some()
+                            || literal.props.iter().any(|prop| prop.name == name)
+                    }),
                 _ => true,
             }
         }

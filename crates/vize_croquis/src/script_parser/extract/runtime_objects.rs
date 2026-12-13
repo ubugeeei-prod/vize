@@ -96,6 +96,7 @@ fn collect_runtime_object_literal(
         match property {
             ObjectPropertyKind::ObjectProperty(property) => {
                 let Some(name) = props::runtime_object_property_name(&property.key) else {
+                    literal.last_unknown_writer = Some(literal.props.len());
                     continue;
                 };
                 literal.props.push(PropDefinition {
@@ -138,8 +139,12 @@ fn collect_runtime_object_literal(
                 let Some(spread_literal) =
                     collect_runtime_object_expression(result, &spread.argument, source)
                 else {
+                    literal.last_unknown_writer = Some(literal.props.len());
                     continue;
                 };
+                if let Some(offset) = spread_literal.last_unknown_writer {
+                    literal.last_unknown_writer = Some(literal.props.len() + offset);
+                }
                 literal.props.extend(spread_literal.props.iter().cloned());
                 literal.emits.extend(spread_literal.emits.iter().cloned());
                 for (name, signatures) in &spread_literal.emit_validator_signatures {
