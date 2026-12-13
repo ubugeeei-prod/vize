@@ -79,18 +79,10 @@ fn computed_table_cell_names_keep_the_generic_row() {
             ("src/UiTable.vue", reported!("src/ui-table.vue.txt")),
             (
                 "src/App.vue",
-                r#"<script setup lang="ts" generic="T extends { name: string }">
-import UiTable from './UiTable.vue'
-defineProps<{ items: T[], cols: (keyof T & string)[] }>()
-</script>
-<template>
-  <UiTable :data="items">
-    <template v-for="col in cols" :key="col" #[`${col}-cell`]="cell">
-      {{ cell.row.original.name }}
-      {{ cell.row.original.missing }}
-    </template>
-  </UiTable>
-</template>"#,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/computed-table-cell-names-keep-the-generic-row/src/App.vue.txt"
+                )),
             ),
         ],
     );
@@ -117,33 +109,24 @@ fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
         &[
             (
                 "src/slots.ts",
-                r##"type Keys<T> = keyof T & string
-type Cell<T> = `${Keys<T>}-cell`
-type Header<T> = `${Keys<T>}-header`
-export type Slots<T> = {
- 'group-label'?: (p:{group:string})=>any
-} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/slots.ts.txt"
+                )),
             ),
             (
                 "src/Grid.vue",
-                r##"<script setup lang="ts" generic="T extends object">
-defineProps<{items:T[]}>()
-import type { Slots } from "./slots"
-defineSlots<Slots<T>>()
-</script>
-<template><div/></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Grid.vue.txt"
+                )),
             ),
             (
                 "src/Generic.vue",
-                r##"<script setup lang="ts" generic="T extends {name:string}">
-import Grid from './Grid.vue'
-defineProps<{items:T[]}>()
-</script>
-<template>
-<Grid :items="items">
-<template #group-label="{group}">{{group.toUpperCase()}} {{group.missing}}</template>
-</Grid>
-</template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Generic.vue.txt"
+                )),
             ),
         ],
     );
@@ -170,35 +153,24 @@ fn closed_generic_slot_map_preserves_both_reported_payloads() {
         &[
             (
                 "src/slots.ts",
-                r##"type Keys<T> = keyof T & string
-type Cell<T> = `${Keys<T>}-cell`
-type Header<T> = `${Keys<T>}-header`
-export type Slots<T> = {
- 'group-label'?: (p:{group:string})=>any
-} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/closed-generic-slot-map-preserves-both-reported-payloads/src/slots.ts.txt"
+                )),
             ),
             (
                 "src/Grid.vue",
-                r##"<script setup lang="ts" generic="T extends object">
-defineProps<{items:T[]}>()
-import type { Slots } from "./slots"
-defineSlots<Slots<T>>()
-</script>
-<template><div/></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/closed-generic-slot-map-preserves-both-reported-payloads/src/Grid.vue.txt"
+                )),
             ),
             (
                 "src/Generic.vue",
-                r##"<script setup lang="ts" generic="T extends {name:string}">
-import Grid from './Grid.vue'
-defineProps<{items:T[]}>()
-const slotName='name-cell' as `${keyof T & string}-cell`
-</script>
-<template>
-<Grid :items="items">
-<template #group-label="{group}">{{group}}</template>
-<template #[slotName]="{row}">{{row.name}}</template>
-</Grid>
-</template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/closed-generic-slot-map-preserves-both-reported-payloads/src/Generic.vue.txt"
+                )),
             ),
         ],
     );

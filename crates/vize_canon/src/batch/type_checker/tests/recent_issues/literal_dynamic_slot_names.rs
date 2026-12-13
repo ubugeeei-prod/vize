@@ -80,17 +80,17 @@ fn named_slot_keeps_its_payload_beside_a_dynamic_outlet() {
         &[
             (
                 "src/Toolbar.vue",
-                r##"<script setup lang="ts">
-defineProps<{name:string}>()
-</script>
-<template><slot name="search" :short="true" /><slot :name="name" :width="20" /></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/Toolbar.vue.txt"
+                )),
             ),
             (
                 "src/App.vue",
-                r##"<script setup lang="ts">
-import Toolbar from './Toolbar.vue'
-</script>
-<template><Toolbar name="extra"><template #search="{ short }">{{ short }}</template></Toolbar></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/App.vue.txt"
+                )),
             ),
         ],
     );
@@ -110,25 +110,17 @@ fn nested_outlets_keep_explicit_slot_keys() {
         &[
             (
                 "src/App.vue",
-                r##"<script setup lang="ts">
-import Toolbar from './Toolbar.vue'
-</script>
-<template><Toolbar name="extra"><template #search="{ short }">{{ short.valueOf() }} {{ short.missing }}</template>
-  <template #extra="{ width }">{{ width.toFixed() }}</template>
-</Toolbar></template>
-"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/App.vue.txt"
+                )),
             ),
             (
                 "src/Toolbar.vue",
-                r##"<script setup lang="ts">
-defineProps<{name:string}>()
-</script>
-<template>
-  <div v-for="n in 2" :key="n">
-    <slot name="search" :short="n === 1" />
-    <slot :name="name" :width="n" />
-  </div>
-</template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/Toolbar.vue.txt"
+                )),
             ),
         ],
     );

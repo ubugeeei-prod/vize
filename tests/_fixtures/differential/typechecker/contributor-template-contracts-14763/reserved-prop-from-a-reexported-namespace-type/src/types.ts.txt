@@ -1,0 +1,1 @@
+export namespace Model { export namespace Detail {export type View = {package: {count:number}}} }

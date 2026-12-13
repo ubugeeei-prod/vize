@@ -65,23 +65,17 @@ fn guarded_model_member_writes_keep_template_narrowing() {
         &[
             (
                 "src/Narrow.vue",
-                r##"<script setup lang="ts">
-import {ref} from 'vue'
-import Field from './Field.vue'
-const state = { draft: ref<{name:string}|null>(null) }
-const item = ref<{kind:'a',text:string}|{kind:'b'}>({kind:'b'})
-</script>
-<template>
-<Field v-if="state.draft.value" v-model="state.draft.value.name" />
-<Field v-if="item.kind === 'a'" v-model="item.text" />
-</template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Narrow.vue.txt"
+                )),
             ),
             (
                 "src/Field.vue",
-                r##"<script setup lang="ts">
-const value = defineModel<string>({required:true})
-</script>
-<template><input v-model="value" /></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Field.vue.txt"
+                )),
             ),
         ],
     );
@@ -101,23 +95,17 @@ fn model_write_does_not_widen_later_props_in_the_same_guard() {
         &[
             (
                 "src/App.vue",
-                r##"<script setup lang="ts">
-import Field from './Field.vue'
-const state: { name: string | undefined } = { name: 'Ada' }
-const strict = { name: 'Ada' }
-</script>
-<template>
-  <Field v-if="state.name" v-model="state.name" :label="state.name.toUpperCase()" :format="() => ''" />
-  <Field v-model="strict.name" label="test" :format="() => ''" />
-</template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/App.vue.txt"
+                )),
             ),
             (
                 "src/Field.vue",
-                r##"<script setup lang="ts">
-defineProps<{label: string, format: () => string}>()
-defineModel<string>()
-</script>
-<template><div /></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/Field.vue.txt"
+                )),
             ),
         ],
     );

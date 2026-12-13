@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import {ref} from 'vue'
+import Field from './Field.vue'
+const state = { draft: ref<{name:string}|null>(null) }
+const item = ref<{kind:'a',text:string}|{kind:'b'}>({kind:'b'})
+</script>
+<template>
+<Field v-if="state.draft.value" v-model="state.draft.value.name" />
+<Field v-if="item.kind === 'a'" v-model="item.text" />
+</template>

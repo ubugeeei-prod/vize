@@ -65,20 +65,31 @@ fn reserved_prop_from_a_reexported_namespace_type() {
         &[
             (
                 "src/Props.vue",
-                r##"<script setup lang="ts">
-import type {PublicProps} from './index'
-const props=defineProps<PublicProps>()
-</script>
-<template><div v-if="package.count">{{ package.count }}</div></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/Props.vue.txt"
+                )),
             ),
-            ("src/index.ts", r##"export type * from './aliases'"##),
+            (
+                "src/index.ts",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/index.ts.txt"
+                )),
+            ),
             (
                 "src/aliases.ts",
-                r##"import type { Model } from './types'; export type PublicProps = Model.Detail.View"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/aliases.ts.txt"
+                )),
             ),
             (
                 "src/types.ts",
-                r##"export namespace Model { export namespace Detail {export type View = {package: {count:number}}} }"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/types.ts.txt"
+                )),
             ),
         ],
     );

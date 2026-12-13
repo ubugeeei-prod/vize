@@ -100,18 +100,17 @@ fn generic_spread_with_explicit_omitted_prop() {
         &[
             (
                 "src/Base.vue",
-                r##"<script setup lang="ts" generic="T extends object">
-defineProps<{ data:T; type:string; active?: boolean }>()
-</script>
-<template><input :type="type" /></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Base.vue.txt"
+                )),
             ),
             (
                 "src/Forward.vue",
-                r##"<script setup lang="ts" generic="T extends object">
-import Base from './Base.vue'
-const props = defineProps<Omit<{data:T; type:string; active?:boolean},'type'>>()
-</script>
-<template><Base v-bind="props" type="text" /></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Forward.vue.txt"
+                )),
             ),
         ],
     );

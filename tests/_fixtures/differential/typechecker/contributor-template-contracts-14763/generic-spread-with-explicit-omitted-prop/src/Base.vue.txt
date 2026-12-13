@@ -1,0 +1,4 @@
+<script setup lang="ts" generic="T extends object">
+defineProps<{ data:T; type:string; active?: boolean }>()
+</script>
+<template><input :type="type" /></template>

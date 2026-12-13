@@ -64,23 +64,17 @@ fn computed_model_uses_the_setter_input() {
         &[
             (
                 "src/App.vue",
-                r##"<script setup lang="ts">
-import { computed } from 'vue'
-import Tabs from './Tabs.vue'
-const tab = computed({ get: () => 'a' as const, set: (_v: string | number | undefined) => {} })
-const limited = computed({ get: () => 'a' as const, set: (_v: string) => {} })
-</script>
-<template>
-  <Tabs v-model="tab" />
-  <Tabs v-model="limited" />
-</template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/computed-model-uses-the-setter-input/src/App.vue.txt"
+                )),
             ),
             (
                 "src/Tabs.vue",
-                r##"<script setup lang="ts">
-defineModel<string|number>()
-</script>
-<template><div /></template>"##,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/computed-model-uses-the-setter-input/src/Tabs.vue.txt"
+                )),
             ),
         ],
     );

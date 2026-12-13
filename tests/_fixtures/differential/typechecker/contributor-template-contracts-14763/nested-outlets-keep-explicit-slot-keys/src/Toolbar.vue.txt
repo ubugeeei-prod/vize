@@ -1,0 +1,9 @@
+<script setup lang="ts">
+defineProps<{name:string}>()
+</script>
+<template>
+  <div v-for="n in 2" :key="n">
+    <slot name="search" :short="n === 1" />
+    <slot :name="name" :width="n" />
+  </div>
+</template>
