@@ -6,8 +6,10 @@
 mod emits;
 mod props;
 mod resolve;
+mod slots;
 pub use emits::ScopedTypeEvents;
 pub use props::{ScopedTypeProperties, ScopedTypeProperty};
+pub use slots::{ScopedSlotSignature, ScopedSlotSignatures};
 #[cfg(test)]
 mod tests;
 

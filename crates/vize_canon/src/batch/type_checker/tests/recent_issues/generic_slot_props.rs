@@ -172,6 +172,32 @@ fn closed_generic_slot_map_preserves_both_reported_payloads() {
 }
 
 #[test]
+fn closed_generic_slot_map_rejects_a_missing_member_of_the_inferred_row() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let parent = closed_slots!("Generic.vue.txt").replace("row.name", "row.missing");
+    let project = super::real_vue::create_project_case(
+        "closed-generic-slots-14770-typed-negative",
+        &[
+            ("src/slots.ts", closed_slots!("slots.ts.txt")),
+            ("src/Grid.vue", closed_slots!("Grid.vue.txt")),
+            ("src/Generic.vue", parent.as_str()),
+        ],
+    );
+    let result = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(
+        result.expect("native diagnostics"),
+        vec![(
+            "src/Generic.vue".into(),
+            Some(2339),
+            "9:37:error Property 'missing' does not exist on type 'T'.".into(),
+        )]
+    );
+}
+
+#[test]
 fn packaged_generic_slot_navigation_keeps_inferred_payload_errors() {
     if resolve_test_tsgo_binary().is_none() {
         return;

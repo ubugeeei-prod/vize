@@ -140,6 +140,7 @@ pub(super) fn emit_authored_component_aliases(
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 pub(super) fn emit_default_export_declaration(
     ts: &mut crate::virtual_ts::TextBuf,
+    summary: &Croquis,
     emits_info: &EmitsInfo,
     generic_component_params: Option<GenericComponentContract<'_>>,
     (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),
@@ -319,8 +320,16 @@ pub(super) fn emit_default_export_declaration(
             " "
         };
         let emit_props_separator = if emit_resolvers.is_empty() { "" } else { " " };
-        let slot_resolver =
+        let mut slot_resolver =
             slot_resolver_field(generic_decl, generic_names, slots_is_generic, props_type);
+        if slots_is_generic {
+            slot_resolver.push_str(&generic::keyed_slot_resolver_field(
+                summary,
+                generic_decl,
+                generic_names,
+                props_type,
+            ));
+        }
         let ref_resolver = ref_resolver_type
             .map(|resolver| vize_carton::cstr!("__vizeResolveRef?: {resolver}; "))
             .unwrap_or_default();

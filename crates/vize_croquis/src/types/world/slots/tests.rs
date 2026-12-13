@@ -1,0 +1,123 @@
+use super::super::{
+    TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport, TypeModule,
+    TypeModuleReference,
+};
+use super::ResolvedTypeWorld;
+use std::sync::Arc;
+use vize_carton::{CompactString, FxHashMap};
+
+fn module(aliases: &[(&str, Option<&str>, &str)]) -> TypeModule {
+    let mut module = TypeModule {
+        complete: true,
+        ..TypeModule::default()
+    };
+    for (name, parameters, body) in aliases {
+        module.declarations.insert(
+            (*name).into(),
+            TypeDeclaration {
+                kind: TypeDeclarationKind::Alias,
+                body: (*body).into(),
+                extends: Vec::new(),
+                type_parameters: parameters.map(CompactString::new),
+                declaration_source: (*body).into(),
+            },
+        );
+        module
+            .exports
+            .insert((*name).into(), TypeExportBinding::Local((*name).into()));
+    }
+    module
+}
+
+fn world(root: TypeModule) -> ResolvedTypeWorld {
+    ResolvedTypeWorld {
+        root_module: "root".into(),
+        modules: FxHashMap::from_iter([("root".into(), Arc::new(root))]),
+    }
+}
+
+#[test]
+fn imported_slots_expand_in_their_own_module_and_keep_root_parameters() {
+    let mut root = module(&[("Payload", Some("<U>"), "{ wrong: U }")]);
+    root.imports.insert(
+        "Slots".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "./slots".into(),
+                module: Some("slots".into()),
+            },
+            exported: Some("Slots".into()),
+        },
+    );
+    let mut world = world(root);
+    world.modules.insert("slots".into(), Arc::new(module(&[
+        ("Keys", Some("<Item>"), "keyof Item & string"),
+        ("Cells", Some("<Item>"), "`${Keys<Item>}-cell`"),
+        ("Headers", Some("<Item>"), "`${Keys<Item>}-header`"),
+        ("Payload", Some("<Item>"), "{ row: Item }"),
+        ("Slots", Some("<Item>"), "{ 'group-label': (p: { group: string }) => unknown } & { [K in Cells<Item>]?: (p: Payload<Item>) => unknown } & { [K in Headers<Item>]?: (p: { column: string }) => unknown }"),
+    ])));
+    let result = world.resolve_slot_signatures("Slots<T>", "T extends { name: string }");
+    assert!(result.complete && result.has_pattern_keys, "{result:?}");
+    assert!(!result.needs_modules);
+    assert_eq!(result.signatures.len(), 3);
+    assert!(result.signatures[1].payload_type.contains("row: (T)"));
+    assert!(!result.signatures[1].payload_type.contains("wrong"));
+    assert!(result.signatures[1].key_type.contains("-cell"));
+    assert!(result.signatures[2].key_type.contains("-header"));
+}
+
+#[test]
+fn ambiguous_or_incomplete_contracts_keep_the_entire_original_map() {
+    for contract in [
+        "{ fixed: (p: { n: T }) => unknown } & { [K in string]: (p: { row: T }) => unknown }",
+        "{ [K in `cell-${string}`]: (p: T) => unknown } & { [K in `${string}-cell`]: (p: T) => unknown }",
+        "{ [K in `${string}-cell`]: (p: T) => unknown } & { 'x-cell': (p: string) => unknown }",
+        "{ same: (p: T) => unknown } & { same: (p: number) => unknown }",
+        "{ [K in `${string}-cell`]: (p: { key: K; row: T }) => unknown }",
+        "{ [K in `${string}-cell`]: <U>(p: U) => unknown }",
+        "{ [K in `${string}-${string}`]: (p: T) => unknown }",
+        "{ [K in `${string}-cell`]: (p?: T) => unknown }",
+        "{ fixed: (p: T) => unknown } | { other: (p: T) => unknown }",
+    ] {
+        let result = world(module(&[])).resolve_slot_signatures(contract, "T");
+        assert!(
+            !result.complete && result.signatures.is_empty() && !result.needs_modules,
+            "{contract}: {result:?}"
+        );
+    }
+}
+
+#[test]
+fn cycles_and_unbound_types_settle_without_requesting_import_traversal() {
+    let world = world(module(&[("Loop", Some("<U>"), "Loop<U>")]));
+    for contract in ["Loop<T>", "Unknown<T>", "T extends string ? {} : never"] {
+        let result = world.resolve_slot_signatures(contract, "T");
+        assert!(!result.complete && !result.needs_modules, "{result:?}");
+    }
+}
+
+#[test]
+fn only_missing_dependency_modules_request_a_larger_world() {
+    let mut root = module(&[]);
+    root.imports.insert(
+        "Slots".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "./slots".into(),
+                module: Some("slots".into()),
+            },
+            exported: Some("Slots".into()),
+        },
+    );
+    let result = world(root).resolve_slot_signatures("Slots<T>", "T");
+    assert!(!result.complete && result.needs_modules, "{result:?}");
+}
+
+#[test]
+fn literal_names_prove_disjointness_using_decoded_strings() {
+    let world = world(module(&[]));
+    let result = world.resolve_slot_signatures("{ 'group\\x2dlabel': (p: { group: string }) => unknown } & { [K in `${keyof T & string}-cell`]: (p: { row: T }) => unknown }", "T extends object");
+    assert!(result.complete, "{result:?}");
+    assert_eq!(result.signatures[0].key_type, "\"group-label\"");
+}

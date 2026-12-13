@@ -40,6 +40,49 @@ pub(super) fn slot_resolver_field(
     )
 }
 
+/// A value-level name selection retains the correlation that indexing an
+/// intersection of generic mapped callbacks can erase. Expand only complete,
+/// disjoint authored contracts; every other component keeps the existing map.
+pub(super) fn keyed_slot_resolver_field(
+    summary: &vize_croquis::Croquis,
+    generic_decl: &str,
+    generic_names: &str,
+    props_type: &str,
+) -> String {
+    let Some(expression) = summary
+        .macros
+        .define_slots()
+        .and_then(|call| call.type_args.as_deref())
+    else {
+        return String::default();
+    };
+    let expression = expression
+        .strip_prefix('<')
+        .and_then(|s| s.strip_suffix('>'))
+        .unwrap_or(expression);
+    let Some(world) = summary.types.resolved_world() else {
+        return String::default();
+    };
+    let resolved = world.resolve_slot_signatures(expression, generic_decl);
+    if !resolved.complete || !resolved.has_pattern_keys {
+        return String::default();
+    }
+    let (partial, record) = (names::lib("Partial"), names::lib("Record"));
+    let mut field = cstr!(
+        "readonly __vizeResolveSlot?: <{generic_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {{ "
+    );
+    for signature in resolved.signatures {
+        append!(
+            field,
+            "(name: {}): {}; ",
+            signature.key_type,
+            signature.payload_type
+        );
+    }
+    field.push_str("(name: string): unknown; }; ");
+    field
+}
+
 /// The prop parameter a parent's template calls on a generic child.
 ///
 /// Keep the declared props intact: optionalizing them loses required-prop
