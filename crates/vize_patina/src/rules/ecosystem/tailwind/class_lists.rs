@@ -239,6 +239,10 @@ impl<'s> Collector<'s, '_, '_> {
     fn object(&mut self, object: &ObjectExpression<'_>, mode: Mode) {
         for entry in &object.properties {
             let ObjectPropertyKind::ObjectProperty(property) = entry else {
+                let ObjectPropertyKind::SpreadProperty(spread) = entry else {
+                    continue;
+                };
+                self.object_spread(&spread.argument, mode);
                 continue;
             };
             let key = property.key.static_name();
@@ -274,6 +278,29 @@ impl<'s> Collector<'s, '_, '_> {
                 }
             }
             self.visit_expression(&property.value);
+        }
+    }
+
+    /// Object spreads contribute object keys, not the values of strings or
+    /// arrays (which would become numeric property names). Keep helper calls
+    /// discoverable without treating those unrelated values as class keys.
+    fn object_spread(&mut self, expression: &Expression<'_>, mode: Mode) {
+        match expression.get_inner_expression() {
+            Expression::ObjectExpression(object) => self.object(object, mode),
+            Expression::ConditionalExpression(conditional) => {
+                self.visit_expression(&conditional.test);
+                self.object_spread(&conditional.consequent, mode);
+                self.object_spread(&conditional.alternate, mode);
+            }
+            Expression::LogicalExpression(logical) => {
+                if logical.operator == LogicalOperator::And {
+                    self.visit_expression(&logical.left);
+                } else {
+                    self.object_spread(&logical.left, mode);
+                }
+                self.object_spread(&logical.right, mode);
+            }
+            other => self.visit_expression(other),
         }
     }
 

@@ -11,7 +11,9 @@ Disallow project-restricted class names and patterns in Vue templates.
 | --- | --- | --- | --- |
 | `warning` | None | No | [Rule options](../options.md) |
 
-Applies to: Vue SFC templates and blocks, with script context where the rule requires it.
+Applies to: Vue SFC templates.
+
+If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. Otherwise, run `vp run lint`.
 
 ## Bad
 

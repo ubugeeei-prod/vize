@@ -11,7 +11,9 @@ description: "禁止项目限制的类名和模式。"
 | --- | --- | --- | --- |
 | `warning` | 无 | 不支持 | [规则选项](/rules/options.md) |
 
-适用范围：Vue SFC 模板和代码块，包括规则所需的脚本上下文。
+适用范围：Vue SFC 模板。
+
+如果 `package.json` 已定义 `lint` 脚本，请运行 `vp run vize:lint` 来选择生成的 Vize 任务；否则运行 `vp run lint`。
 
 ## 错误示例
 

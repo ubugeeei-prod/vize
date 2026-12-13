@@ -11,7 +11,9 @@ Proíbe nomes e padrões de classes restritos pelo projeto.
 | --- | --- | --- | --- |
 | `warning` | Nenhuma | Não | [Opções das regras](/rules/options.md) |
 
-Aplicável a: Templates e blocos de SFC Vue, com o contexto do script quando exigido pela regra.
+Aplicável a: Modelos de SFC Vue.
+
+Se `package.json` já define um script `lint`, execute `vp run vize:lint` para selecionar a tarefa Vize gerada. Caso contrário, execute `vp run lint`.
 
 ## Incorreto
 

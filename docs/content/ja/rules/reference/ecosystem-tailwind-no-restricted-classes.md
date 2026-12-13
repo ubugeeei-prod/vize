@@ -11,7 +11,9 @@ description: "プロジェクトで禁止したクラス名やパターンを検
 | --- | --- | --- | --- |
 | `warning` | なし | なし | [ルールのオプション](../options.md) |
 
-適用範囲：Vue SFC のテンプレートと各ブロック。ルールに必要な script の文脈も例に含めています。
+適用範囲：Vue SFC のテンプレート。
+
+`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。
 
 ## 悪い例
 

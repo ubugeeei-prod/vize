@@ -77,6 +77,18 @@ fn static_class_edges_and_gaps_are_reported_and_fixed() {
 }
 
 #[test]
+fn static_object_spread_keys_keep_exact_whitespace_fixes() {
+    let (found, fixed) = check(r#"<div :class="{ ...{ ' flex  p-2 ': active } }" />"#);
+    assert_eq!(
+        found,
+        [(" ", "".into()), ("  ", " ".into()), (" ", "".into())]
+    );
+    assert_eq!(fixed, r#"<div :class="{ ...{ 'flex p-2': active } }" />"#);
+    let source = r#"<div :class="{ ...[' flex  p-2 '], ...' flex  p-2 ' }" />"#;
+    assert_eq!(check(source), (vec![], source.into()));
+}
+
+#[test]
 fn class_binding_strings_keys_arrays_and_branches_are_checked() {
     let source = r#"<div :class="[' a', { 'b  c': on }, on ? 'd  e' : 'f ', `g  ${h}`]">x</div>"#;
     let (found, fixed) = check(source);

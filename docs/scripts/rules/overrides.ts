@@ -25,6 +25,10 @@ export const overrides: Record<string, RuleExample> = {
     "crates/vize/tests/lint_execution_config_cli/tailwind_restrictions.rs",
     {
       ruleOptions: { restrict: [{ pattern: "^text-red-500$", message: "Use a semantic color." }] },
+      scope: { en: "Vue SFC templates", ja: "Vue SFC のテンプレート" },
+      note: "If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. Otherwise, run `vp run lint`.",
+      noteJa:
+        "`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。",
     },
   ),
   ...catalogueAdditionExamples,

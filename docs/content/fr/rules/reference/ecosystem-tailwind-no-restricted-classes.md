@@ -11,7 +11,9 @@ Interdit les noms et motifs de classes restreints par le projet.
 | --- | --- | --- | --- |
 | `warning` | Aucune | Non | [Options des règles](/rules/options.md) |
 
-Champ d’application : Templates et blocs des SFC Vue, avec le contexte du script requis par la règle.
+Champ d’application : Templates des SFC Vue.
+
+Si `package.json` définit déjà un script `lint`, exécutez `vp run vize:lint` pour choisir la tâche Vize générée. Sinon, exécutez `vp run lint`.
 
 ## Mauvais
 

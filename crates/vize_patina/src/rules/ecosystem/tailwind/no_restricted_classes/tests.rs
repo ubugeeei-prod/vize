@@ -150,3 +150,35 @@ fn helper_names_follow_project_settings() {
         vec![("Restricted Tailwind CSS class `p-2`", 34, 37, true)]
     );
 }
+
+#[test]
+fn object_spreads_retain_static_keys_and_refuse_array_and_string_values() {
+    let source = r#"<div :class="{ ...{ 'p-2': active }, ...extra, 'p-2': true }" /><div :class="cn({ ...(on && { 'p-2': true }) })" />"#;
+    let options = r#"{ "ecosystem/tailwind-no-restricted-classes": { "restrict": ["p-2"] } }"#;
+    let result = lint(source, options);
+    let actual: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|d| (d.message.as_str(), d.start, d.end, d.fix.is_none()))
+        .collect();
+    assert_eq!(
+        actual,
+        vec![
+            ("Restricted Tailwind CSS class `p-2`", 21, 24, true),
+            ("Restricted Tailwind CSS class `p-2`", 48, 51, true),
+            ("Restricted Tailwind CSS class `p-2`", 95, 98, true),
+        ]
+    );
+    for source in [
+        r#"<div :class="{ ...['p-2'], ...'p-2' }" />"#,
+        r#"<div :class="{ ...{ 'p-\x32': active } }" />"#,
+        r#"<div :class="{ ...{ [name]: active }, ...extra }" />"#,
+    ] {
+        let actual: Vec<_> = lint(source, options)
+            .diagnostics
+            .into_iter()
+            .map(|d| (d.message, d.start, d.end))
+            .collect();
+        assert_eq!(actual, vec![], "{source}");
+    }
+}

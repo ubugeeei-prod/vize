@@ -50,6 +50,15 @@ fn a_repeated_class_is_reported_on_itself_and_removed() {
 }
 
 #[test]
+fn static_object_spread_keys_keep_exact_duplicate_fixes() {
+    let (reported, fixed) = check(r#"<div :class="{ ...{ 'flex flex': active } }" />"#);
+    assert_eq!(reported, ["flex"]);
+    assert_eq!(fixed, r#"<div :class="{ ...{ 'flex': active } }" />"#);
+    let source = r#"<div :class="{ ...['flex flex'], ...'flex flex' }" />"#;
+    assert_eq!(check(source), (vec![], source.into()));
+}
+
+#[test]
 fn class_bindings_and_helper_calls_are_checked() {
     let source =
         r#"<div :class="[{ 'a b a': on }, on ? 'c c' : 'd', cn('e  f e', g && 'h h')]">x</div>"#;
