@@ -8,7 +8,7 @@
 use oxc_ast::ast::{ObjectExpression, ObjectPropertyKind, PropertyKey};
 
 pub(super) fn normalization_fix_safe(object: &ObjectExpression<'_>, index: usize) -> bool {
-    let ObjectPropertyKind::ObjectProperty(property) = &object.properties[index] else {
+    let Some(ObjectPropertyKind::ObjectProperty(property)) = object.properties.get(index) else {
         return false;
     };
     let Some(key) = property.key.static_name() else {

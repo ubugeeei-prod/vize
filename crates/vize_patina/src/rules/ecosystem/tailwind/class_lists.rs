@@ -280,7 +280,7 @@ impl<'s> Collector<'s, '_, '_> {
                 {
                     let first = self.lists.len();
                     self.object_spread(&spread.argument, mode);
-                    for list in &mut self.lists[first..] {
+                    for list in self.lists.iter_mut().skip(first) {
                         list.normalization_fix_safe = false;
                     }
                 }
@@ -320,7 +320,7 @@ impl<'s> Collector<'s, '_, '_> {
                 }
             }
             let safe = key_fixes::normalization_fix_safe(object, index);
-            for list in &mut self.lists[first..] {
+            for list in self.lists.iter_mut().skip(first) {
                 list.normalization_fix_safe = safe;
             }
             self.visit_expression(&property.value);
