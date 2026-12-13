@@ -30,7 +30,7 @@ struct CachedBindings {
     summary: *const Croquis,
     table: AnalysisTable<Bindings>,
     /// Prepared on the first undefined-name query of this projection.
-    undefined_refs: OnceCell<AnalysisTable<UndefinedRefs>>,
+    undefined_names: OnceCell<AnalysisTable<UndefinedRefs>>,
 }
 
 thread_local! {
@@ -81,7 +81,7 @@ pub(super) fn cache_bindings(summary: &Croquis) -> BindingsScope {
     let current = CachedBindings {
         summary: std::ptr::from_ref(summary),
         table: prepare_bindings(summary).unwrap_or_default(),
-        undefined_refs: OnceCell::new(),
+        undefined_names: OnceCell::new(),
     };
     let previous = CACHED_BINDINGS.with_borrow_mut(|cache| cache.replace(current));
     BindingsScope(previous)
@@ -200,7 +200,7 @@ pub(super) fn has_undefined_ref(summary: &Croquis, name: &str) -> bool {
         {
             Some(cached) => contains(
                 cached
-                    .undefined_refs
+                    .undefined_names
                     .get_or_init(|| prepare_undefined_refs(summary)),
             ),
             None => contains(&prepare_undefined_refs(summary)),
@@ -268,12 +268,13 @@ mod tests {
 
     #[test]
     fn one_projection_prepares_undefined_refs_once_with_exact_names() {
-        let mut summary = Croquis::new();
-        summary.undefined_refs = vec![vize_croquis::UndefinedRef {
-            name: vize_carton::CompactString::new("missing"),
-            offset: 0,
-            context: vize_carton::CompactString::new("interpolation"),
-        }];
+        let allocator = vize_carton::Allocator::new();
+        let (root, _) = vize_armature::parse(&allocator, "<div>{{ missing }}</div>");
+        let mut analyzer =
+            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+        analyzer.analyze_script_setup("");
+        analyzer.analyze_template(&root);
+        let summary = analyzer.finish();
         let before = undefined_preparation_count(false);
         {
             let _scope = cache_bindings(&summary);
