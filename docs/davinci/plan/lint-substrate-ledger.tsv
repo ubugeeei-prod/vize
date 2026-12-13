@@ -47,7 +47,7 @@ ecosystem/router-link-require-to	L2 semantic	markup-l2	legacy-rule	relief	-	ecos
 ecosystem/tailwind-enforce-canonical-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/enforce_canonical_classes.rs
 ecosystem/tailwind-enforce-consistent-class-order	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/enforce_consistent_class_order.rs
 ecosystem/tailwind-enforce-consistent-line-wrapping	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/enforce_consistent_line_wrapping.rs
-ecosystem/tailwind-no-conflicting-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_conflicting_classes.rs
+ecosystem/tailwind-no-conflicting-classes	L1 syntax	markup-relief	legacy-rule	atelier_jsx,relief	-	ecosystem/tailwind/no_conflicting_classes.rs
 ecosystem/tailwind-no-deprecated-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_deprecated_classes.rs
 ecosystem/tailwind-no-duplicate-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_duplicate_classes.rs
 ecosystem/tailwind-no-unknown-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_unknown_classes.rs

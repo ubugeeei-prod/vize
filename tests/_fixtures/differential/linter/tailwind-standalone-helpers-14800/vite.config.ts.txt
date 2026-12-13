@@ -1,0 +1,5 @@
+export default { vue: { linter: {
+  preset: "incremental",
+  tailwind: { entry: "./app.css", callees: ["cn"] },
+  rules: { "ecosystem/tailwind-no-conflicting-classes": "error" }
+} } }

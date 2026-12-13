@@ -2,6 +2,7 @@
 #![cfg(test)]
 #![expect(clippy::disallowed_types, reason = "subprocess fixture reports")]
 mod grouped_optional_model;
+mod tailwind_standalone_helpers;
 
 use crate::support::config_refusal;
 use crate::support::vite_config;

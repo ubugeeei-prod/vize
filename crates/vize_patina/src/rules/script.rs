@@ -169,6 +169,14 @@ pub(crate) fn script_source_type() -> SourceType {
     SourceType::from_path("component.ts").unwrap_or_else(|_| SourceType::ts())
 }
 
+/// Project context supplied to configured standalone-module callbacks.
+pub struct ModuleScriptContext<'a> {
+    /// Real module path used to resolve project-owned resources.
+    pub filename: &'a str,
+    /// Help policy selected by the host.
+    pub help_level: crate::diagnostic::HelpLevel,
+}
+
 /// Trait for script-level lint rules
 pub trait ScriptRule: Send + Sync {
     /// Get rule metadata
@@ -201,6 +209,21 @@ pub trait ScriptRule: Send + Sync {
         result: &mut ScriptLintResult,
     ) {
         let _ = (program, source, offset, result);
+    }
+
+    /// Check a standalone module with its real filename and host help policy.
+    /// Configured rules that read project files can resolve them beside this
+    /// module. Existing callbacks retain their original dispatch by default.
+    fn check_module_program<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        offset: usize,
+        context: ModuleScriptContext<'_>,
+        result: &mut ScriptLintResult,
+    ) {
+        let _ = context;
+        self.check_program(program, source, offset, result);
     }
 
     /// Check an already-parsed script program together with cross-block SFC

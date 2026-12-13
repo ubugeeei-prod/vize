@@ -28731,6 +28731,68 @@
       }
     },
     {
+      "id": "linter/tailwind-standalone-helpers-14800",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "tailwind-standalone-helpers-14800",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "950192fb6c8ca287f74d3ec5e274478a66447e235121c81e89eb279cb12d7e3f"
+          },
+          {
+            "path": "README.md",
+            "role": "whole-packet-and-execution-contract",
+            "sha256": "70dcc6959563294d143f921392cb4f8a22ec922c473cefb8f235bcfb2fcb88fb"
+          },
+          {
+            "path": "app.css.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "42070e0b45bb201b2b838a52aaaa6e965f964e0b542d97f1fe517fe59c4b75a8"
+          },
+          {
+            "path": "badge.ts.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "fed37c7b9938d73221fa0925efdce9565c30f641400bd7cae65efec5abd11488"
+          },
+          {
+            "path": "expected-original.json",
+            "role": "whole-packet-and-execution-contract",
+            "sha256": "0db0d075aad32560fd7ea5530d371270d4758b2f3873ab62fbd6f9ae058bfc9b"
+          },
+          {
+            "path": "package.json.txt",
+            "role": "whole-packet-and-execution-contract",
+            "sha256": "5bbbec757633dcbc268e91dd63a59bd3c09b9626ea5cedd3b6656379ed0cb643"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "f1c38d7b4fa5732d5544df90372437498e7820364aac1e5f5df5b11ee9ead4ec"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/template-control-characters",
       "state": "active",
       "targets": [

@@ -17,6 +17,8 @@ use super::page;
 use super::subjects::{self, Subject};
 use super::{all_pages, distance, nearest};
 use vize_carton::i18n::Locale;
+mod tailwind_modules;
+use tailwind_modules::standalone_tailwind_conflict_domain;
 
 fn snapshot(locale: Locale) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -81,6 +83,7 @@ fn every_page_in_every_locale_equals_its_committed_snapshot() {
             &format!("{addition}=== compiler/incorrectly-closed-comment\n"),
             1,
         );
+        let current = standalone_tailwind_conflict_domain(&current);
         assert_eq!(pages.as_str(), current, "{} explain pages", locale.code());
     }
 }

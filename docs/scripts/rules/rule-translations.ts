@@ -1,3 +1,4 @@
+import { tailwindModulePhrases } from "./tailwind-module-notes.ts";
 import { chinesePackets, chineseShared } from "./category-locales/zh-index.ts";
 import { frenchPackets, frenchShared } from "./category-locales/fr-index.ts";
 import { portuguesePackets, portugueseShared } from "./category-locales/pt-index.ts";
@@ -58,6 +59,7 @@ const phrases: Record<TranslatedLocale, Map<string, string>> = {
     ...Object.entries(chineseVueNotes),
     ...Object.entries(catalogueAdditionNotes["zh-CN"]),
     ...Object.entries(consistentTypeImportsPhrases["zh-CN"]),
+    ...Object.entries(tailwindModulePhrases["zh-CN"]),
   ]),
   "pt-BR": new Map([
     ...commonVueText("pt-BR"),
@@ -65,6 +67,7 @@ const phrases: Record<TranslatedLocale, Map<string, string>> = {
     ...Object.entries(portugueseVueNotes),
     ...Object.entries(catalogueAdditionNotes["pt-BR"]),
     ...Object.entries(consistentTypeImportsPhrases["pt-BR"]),
+    ...Object.entries(tailwindModulePhrases["pt-BR"]),
   ]),
   fr: new Map([
     ...commonVueText("fr"),
@@ -72,6 +75,7 @@ const phrases: Record<TranslatedLocale, Map<string, string>> = {
     ...Object.entries(frenchVueNotes),
     ...Object.entries(catalogueAdditionNotes.fr),
     ...Object.entries(consistentTypeImportsPhrases.fr),
+    ...Object.entries(tailwindModulePhrases.fr),
   ]),
 };
 

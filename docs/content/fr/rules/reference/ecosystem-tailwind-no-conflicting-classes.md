@@ -11,7 +11,9 @@ Interdire les classes Tailwind CSS qui se remplacent dans une même liste.
 | --- | --- | --- | --- |
 | `warning` | Aucune | Non | Aucune |
 
-Champ d’application : Templates et blocs des SFC Vue, avec le contexte du script requis par la règle.
+Champ d’application : Templates de SFC Vue et appels de helpers de classes configurés dans des modules JavaScript/TypeScript autonomes, avec le point d’entrée CSS Tailwind v4 du projet.
+
+La même règle optionnelle vérifie les helpers configurés dans les modules JavaScript et TypeScript autonomes. Avec `linter.tailwind: { entry: './app.css', callees: ['cn'] }`, `export const badge = cn('p-2 p-4')` signale le `p-4` du code d’origine. Installez le Tailwind v4 du projet, puis exécutez `vize lint App.vue badge.ts`. Les appels à d’autres noms, les arguments indépendants et les branches conditionnelles restent séparés ; les chaînes avec échappements et les classes partielles des interpolations sont ignorées. Les options seules n’activent pas la règle et aucune modification automatique n’est effectuée.
 
 ## Mauvais
 
