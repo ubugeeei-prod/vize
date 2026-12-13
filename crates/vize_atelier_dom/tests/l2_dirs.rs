@@ -73,4 +73,18 @@ const BATTERY: &[(&str, &str)] = &[
 #[test]
 fn l2_custom_dirs_match_the_shipped_dom_lane_byte_for_byte() {
     support::assert_l2_matches_shipped(BATTERY);
+    // #14811: directives do not turn a TEXT-patched element's string into
+    // a vnode array. Assert the shape as well as agreement between emitters.
+    for source in [
+        r#"<div v-example>{{ msg }}</div>"#,
+        r#"<div v-example>hello {{ msg }}</div>"#,
+        r#"<div><span v-example>{{ msg }}</span></div>"#,
+        r#"<div v-if="ok" v-example>{{ msg }}</div>"#,
+        r#"<div v-for="i in n" v-example>{{ msg }}</div>"#,
+    ] {
+        let output = support::shipped(source);
+        assert!(output.contains("_withDirectives"), "{source}: {output}");
+        assert!(output.contains("TEXT"), "{source}: {output}");
+        assert!(!output.contains("_createTextVNode"), "{source}: {output}");
+    }
 }
