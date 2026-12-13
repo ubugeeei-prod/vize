@@ -49,11 +49,19 @@ fn generic_slots_bind_imported_vue_interfaces_only_to_the_same_root_package() {
             .direct_imports
             .contains_key("vue")
     );
-    // A fresh immutable view must observe a different nested package identity.
-    vue(&project.path().join("nested"));
+    // Construct both identities before resolving: the compatibility package
+    // resolver holds its batch view independently of a TypeSourceSnapshot.
+    let separate = tempfile::tempdir().unwrap();
+    vue(separate.path());
+    vue(&separate.path().join("nested"));
+    fs::write(
+        separate.path().join("nested/slots.ts"),
+        fs::read_to_string(&slots).unwrap(),
+    )
+    .unwrap();
     let other = context.resolve_type_world_beyond_root(
         None,
-        filename.to_str().unwrap(),
+        separate.path().join("App.vue").to_str().unwrap(),
         None,
         false,
         &TypeSourceSnapshot::default(),
@@ -62,7 +70,7 @@ fn generic_slots_bind_imported_vue_interfaces_only_to_the_same_root_package() {
     let resolved = other.resolve_slot_signatures("Slots<T>", "T");
     assert!(!resolved.complete);
     assert_eq!(resolved.signatures, Vec::new());
-    // Recording the use-site identity must not mutate the earlier snapshot.
+    // A world for another project must not mutate the earlier snapshot.
     assert!(world.resolve_slot_signatures("Slots<T>", "T").complete);
 }
 
