@@ -161,11 +161,14 @@ fn distributive_remaps_and_method_slots_keep_their_shape() {
 
 #[test]
 fn exponential_alias_text_exhausts_the_byte_budget() {
-    let mut aliases = vec![("A0".to_string(), "{ a: X; b: X }".to_string())];
+    let mut aliases = vec![(
+        CompactString::new("A0"),
+        CompactString::new("{ a: X; b: X }"),
+    )];
     for index in 1..25 {
         aliases.push((
-            format!("A{index}"),
-            format!("A{}<{{ a: X; b: X }}>", index - 1),
+            vize_carton::cstr!("A{index}"),
+            vize_carton::cstr!("A{}<{{ a: X; b: X }}>", index - 1),
         ));
     }
     let declarations: Vec<_> = aliases
