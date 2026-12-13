@@ -1,6 +1,25 @@
 use crate::virtual_ts::generated_names as names;
 use vize_carton::{String, append, cstr};
 
+pub(super) fn slot_resolvers(
+    summary: &vize_croquis::Croquis,
+    declaration: &str,
+    names: &str,
+    generic: bool,
+    props: &str,
+) -> String {
+    let mut fields = slot_resolver_field(declaration, names, generic, props);
+    if generic {
+        fields.push_str(&keyed_slot_resolver_field(
+            summary,
+            declaration,
+            names,
+            props,
+        ));
+    }
+    fields
+}
+
 /// The child-side slot resolver a parent's `v-slot` scope calls to instantiate
 /// this component's generic parameters from the authored props (#4147).
 ///
@@ -43,7 +62,7 @@ pub(super) fn slot_resolver_field(
 /// A value-level name selection retains the correlation that indexing an
 /// intersection of generic mapped callbacks can erase. Expand only complete,
 /// disjoint authored contracts; every other component keeps the existing map.
-pub(super) fn keyed_slot_resolver_field(
+fn keyed_slot_resolver_field(
     summary: &vize_croquis::Croquis,
     generic_decl: &str,
     generic_names: &str,

@@ -750,8 +750,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
     );
     let public_names = component_export::names(&ts, summary, generation_options, script_content);
     emit_default_export_declaration(
-        &mut ts,
-        summary,
+        (&mut ts, summary),
         &emits_info,
         public_component_type,
         (authored_default, declared_default_alias),

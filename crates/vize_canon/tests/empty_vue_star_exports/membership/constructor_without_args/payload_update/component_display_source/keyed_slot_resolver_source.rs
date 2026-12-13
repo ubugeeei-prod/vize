@@ -17,7 +17,7 @@ pub(crate) fn before(root: &Path, path: &str, current: String) -> String {
             .unwrap();
     assert_eq!(
         hash(&bytes),
-        "7145f0cfbd66ce2f2ef659cfc11decf8a1cafff8811d289c798b20b86de9a538"
+        "ccf50cf8eca392921e3781d86f89cab16bdca0bd47210e86437fac8041102e2b"
     );
     let record: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.keyedSlotResolverSource.v1");
