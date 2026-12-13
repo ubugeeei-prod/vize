@@ -197,6 +197,7 @@ export function getRuleOptions(
     case "vue/valid-v-on":
     case "vue/valid-v-slot":
     case "musea/prefer-design-tokens":
+    case "ecosystem/tailwind-no-restricted-classes":
     case "ecosystem/tailwind-no-unknown-classes":
     case "ecosystem/tailwind-enforce-consistent-line-wrapping":
       if (isRecord(firstOption)) return cliRuleOptions(ruleName, firstOption);

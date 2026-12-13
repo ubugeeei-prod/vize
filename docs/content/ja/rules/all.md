@@ -378,7 +378,7 @@ description: "Vize のリンターに含まれるすべてのルールを、カ�
 | <span id="vapor-prefer-static-class"></span>[`vapor/prefer-static-class`](./reference/vapor-prefer-static-class.md) | 文字列リテラルの :class を静的 class に置き換えます。 | `nuxt`, `opinionated` | ✓ |
 | <span id="vapor-require-vapor-attribute"></span>[`vapor/require-vapor-attribute`](./reference/vapor-require-vapor-attribute.md) | Vapor 向けの script setup に vapor 属性を付ける規約を示します。 | `nuxt`, `opinionated` |  |
 
-## エコシステムと Nuxt のルール (21)
+## エコシステムと Nuxt のルール (22)
 
 | ルール | 検出する内容 | プリセット | 自動修正 |
 | --- | --- | --- | --- |
@@ -391,6 +391,7 @@ description: "Vize のリンターに含まれるすべてのルールを、カ�
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | 同じクラスリストで互いに上書きし合う Tailwind CSS のクラスを検出します。 | — |  |
 | <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | Tailwind v4 で置き換えられたクラス名を検出します。 | — | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Tailwind CSS のクラスリストで重複したクラスを検出します。 | — | ✓ |
+| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | 設定したパターンに一致する Tailwind CSS クラスを禁止する。 | — |  |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | Tailwind CSS が生成しないクラスを検出します。 | — |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Tailwind CSS のクラスリストにある不要な空白を検出します。 | — | ✓ |
 | <span id="ecosystem-void-link-require-href"></span>[`ecosystem/void-link-require-href`](./reference/ecosystem-void-link-require-href.md) | Void Vue の Link に href を指定します。 | `ecosystem` |  |

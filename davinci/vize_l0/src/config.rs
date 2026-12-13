@@ -64,7 +64,7 @@ pub use model::{
     NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
 pub use model::{
-    TailwindEntry, TailwindLineWrappingOptions, TailwindRuleOptions, TailwindSettings,
-    TailwindUnknownClassesOptions,
+    TailwindEntry, TailwindLineWrappingOptions, TailwindRestrictedClassesOptions,
+    TailwindRestriction, TailwindRuleOptions, TailwindSettings, TailwindUnknownClassesOptions,
 };
 pub use normalize::normalize_public_config_value;

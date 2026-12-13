@@ -79,6 +79,25 @@ pub struct TailwindSettings {
     pub callees: Option<Vec<String>>,
 }
 
+/// A pattern matched against an entire authored class token, including variants.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TailwindRestriction {
+    /// Rust regular expression.
+    pub pattern: String,
+    /// Optional guidance for a matching class.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+}
+
+/// Options for the opt-in restricted class rule.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TailwindRestrictedClassesOptions {
+    /// First matching pattern wins.
+    pub restrict: Vec<TailwindRestriction>,
+}
+
 /// `ecosystem/tailwind-no-unknown-classes`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
@@ -108,6 +127,12 @@ pub struct TailwindRuleOptions {
     /// `linter.tailwind`, carried with the rule options.
     #[serde(rename = "tailwind", skip_serializing_if = "Option::is_none")]
     pub settings: Option<TailwindSettings>,
+    /// `ecosystem/tailwind-no-restricted-classes`.
+    #[serde(
+        rename = "ecosystem/tailwind-no-restricted-classes",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub no_restricted_classes: Option<TailwindRestrictedClassesOptions>,
     /// `ecosystem/tailwind-no-unknown-classes`.
     #[serde(
         rename = "ecosystem/tailwind-no-unknown-classes",
@@ -130,13 +155,19 @@ impl TailwindRuleOptions {
     /// Whether nothing Tailwind-related is configured. The formatter's width
     /// alone configures nothing.
     pub fn is_empty(&self) -> bool {
-        self.settings.is_none() && self.no_unknown_classes.is_none() && self.line_wrapping.is_none()
+        self.settings.is_none()
+            && self.no_restricted_classes.is_none()
+            && self.no_unknown_classes.is_none()
+            && self.line_wrapping.is_none()
     }
 
     /// Apply a later config layer. Each authored object replaces the earlier one.
     pub fn merge_from(&mut self, overlay: &Self) {
         if overlay.settings.is_some() {
             self.settings = overlay.settings.clone();
+        }
+        if overlay.no_restricted_classes.is_some() {
+            self.no_restricted_classes = overlay.no_restricted_classes.clone();
         }
         if overlay.no_unknown_classes.is_some() {
             self.no_unknown_classes = overlay.no_unknown_classes.clone();

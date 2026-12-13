@@ -1486,6 +1486,26 @@ Tailwind CSS のクラスリストで同じクラスの重複を禁止する
   <template>
     <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
   </template>
+=== ecosystem/tailwind-no-restricted-classes
+ecosystem/tailwind-no-restricted-classes · lint ルール
+設定したパターンに一致する Tailwind CSS クラスを禁止する
+
+精度: exact
+対象: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: なし
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md
+
+不正な例:
+  <template>
+    <div class="flex text-red-500">Notice</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="flex text-current">Notice</div>
+  </template>
 === ecosystem/tailwind-no-unknown-classes
 ecosystem/tailwind-no-unknown-classes · lint ルール
 Tailwind CSS が生成しないクラスを禁止する

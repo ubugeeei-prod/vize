@@ -231,6 +231,9 @@ export interface VizeRuleOptions {
   "vue/block-lang"?: import("./block-limit-options.js").BlockLangRuleOptions;
   "max-lines"?: import("./block-limit-options.js").MaxLinesRuleOptions;
   "vue/max-lines-per-block"?: import("./block-limit-options.js").MaxLinesPerBlockRuleOptions;
+  "ecosystem/tailwind-no-restricted-classes"?: {
+    restrict?: { pattern: string; message?: string }[];
+  };
   "ecosystem/tailwind-no-unknown-classes"?: { ignore?: string[] };
   "ecosystem/tailwind-enforce-consistent-line-wrapping"?: {
     printWidth?: number;

@@ -1535,6 +1535,26 @@ valid:
   <template>
     <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
   </template>
+=== ecosystem/tailwind-no-restricted-classes
+ecosystem/tailwind-no-restricted-classes · lint rule
+Disallow Tailwind CSS classes matching configured patterns
+
+tier: exact
+domain: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+severity: warning
+category: ecosystem
+autofix: no
+docs: docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md
+
+invalid:
+  <template>
+    <div class="flex text-red-500">Notice</div>
+  </template>
+
+valid:
+  <template>
+    <div class="flex text-current">Notice</div>
+  </template>
 === ecosystem/tailwind-no-unknown-classes
 ecosystem/tailwind-no-unknown-classes · lint rule
 Disallow classes that Tailwind CSS does not generate

@@ -378,7 +378,7 @@ description: "Vize linter 提供的全部规则，按类别分组。打开规则
 | <span id="vapor-prefer-static-class"></span>[`vapor/prefer-static-class`](./reference/vapor-prefer-static-class.md) | 字符串字面量优先使用静态 class，而不是动态 class 绑定。 | `nuxt`, `opinionated` | ✓ |
 | <span id="vapor-require-vapor-attribute"></span>[`vapor/require-vapor-attribute`](./reference/vapor-require-vapor-attribute.md) | 建议为 script setup 添加 vapor 属性。 | `nuxt`, `opinionated` |  |
 
-## 生态系统与 Nuxt 规则 (21)
+## 生态系统与 Nuxt 规则 (22)
 
 | 规则 | 检查内容 | 预设 | 自动修复 |
 | --- | --- | --- | --- |
@@ -391,6 +391,7 @@ description: "Vize linter 提供的全部规则，按类别分组。打开规则
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | 禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类。 | — |  |
 | <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | 禁止使用 Tailwind v4 已替换的 Tailwind CSS 类名。 | — | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | 禁止 Tailwind CSS 类列表中出现重复的类。 | — | ✓ |
+| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | 禁止使用与配置模式匹配的 Tailwind CSS 类。 | — |  |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | 禁止使用 Tailwind CSS 不会生成的类。 | — |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | 禁止 Tailwind CSS 类列表中出现多余的空白。 | — | ✓ |
 | <span id="ecosystem-void-link-require-href"></span>[`ecosystem/void-link-require-href`](./reference/ecosystem-void-link-require-href.md) | 要求 Void Vue Link 组件具有 `href`。 | `ecosystem` |  |

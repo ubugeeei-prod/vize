@@ -984,6 +984,12 @@ export interface LintRuleOptions {
   "vue/no-v-html"?: {
     ignorePattern?: string;
   };
+  "ecosystem/tailwind-no-restricted-classes"?: {
+    restrict?: {
+      pattern: string;
+      message?: string;
+    }[];
+  };
   "ecosystem/tailwind-no-unknown-classes"?: {
     /**
      * Regular expressions for class names that other CSS defines

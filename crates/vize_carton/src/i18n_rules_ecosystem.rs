@@ -45,6 +45,10 @@ pub(crate) static ENTRIES: &[(&str, &str)] = &[
         "Disallow unnecessary whitespace in Tailwind CSS class lists",
     ),
     (
+        "ecosystem/tailwind-no-restricted-classes.description",
+        "Disallow Tailwind CSS classes matching configured patterns",
+    ),
+    (
         "ecosystem/tailwind-no-unknown-classes.description",
         "Disallow classes that Tailwind CSS does not generate",
     ),

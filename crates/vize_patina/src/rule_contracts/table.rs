@@ -133,6 +133,7 @@ pub static RULE_CONTRACTS: &[RuleEntry] = &[
     row!("ecosystem/tailwind-no-conflicting-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-deprecated-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-duplicate-classes", Exact, TAILWIND_CLASSES, Warning),
+    row!("ecosystem/tailwind-no-restricted-classes", Exact, TAILWIND_CLASSES, Warning),
     row!("ecosystem/tailwind-no-unknown-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-unnecessary-whitespace", Exact, TAILWIND_CLASSES, Warning),
     row!("ecosystem/void-link-require-href", Exact, ECOSYSTEM, Error),

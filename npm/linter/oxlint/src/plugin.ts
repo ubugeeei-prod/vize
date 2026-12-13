@@ -230,6 +230,18 @@ function ruleOptionsSchema(ruleName: string): unknown[] | Record<string, unknown
       return [objectSchema({ allowModifiers: { type: "boolean" } })];
     case "musea/prefer-design-tokens":
       return [designTokensSchema()];
+    case "ecosystem/tailwind-no-restricted-classes":
+      return [
+        objectSchema({
+          restrict: {
+            type: "array",
+            items: {
+              ...objectSchema({ pattern: { type: "string" }, message: { type: "string" } }),
+              required: ["pattern"],
+            },
+          },
+        }),
+      ];
     case "ecosystem/tailwind-no-unknown-classes":
       return [objectSchema({ ignore: stringArraySchema() })];
     case "ecosystem/tailwind-enforce-consistent-line-wrapping":

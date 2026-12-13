@@ -1112,6 +1112,7 @@
   "ecosystem/tailwind-no-conflicting-classes.description": "1 つのクラスリスト内で互いに上書きし合う Tailwind CSS のクラスを禁止する",
   "ecosystem/tailwind-no-duplicate-classes.description": "Tailwind CSS のクラスリストで同じクラスの重複を禁止する",
   "ecosystem/tailwind-no-unnecessary-whitespace.description": "Tailwind CSS のクラスリストで不要な空白を禁止する",
+  "ecosystem/tailwind-no-restricted-classes.description": "設定したパターンに一致する Tailwind CSS クラスを禁止する",
   "ecosystem/tailwind-no-unknown-classes.description": "Tailwind CSS が生成しないクラスを禁止する",
   "ecosystem/void-link-require-href.description": "Void Vue の Link コンポーネントに `href` を必須にする",
   "ecosystem/void-link-valid-method.description": "Void Vue の Link コンポーネントに静的に渡した method を検証する",

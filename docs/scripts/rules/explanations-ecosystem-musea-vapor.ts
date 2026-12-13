@@ -65,6 +65,13 @@ export const ecosystemMuseaVaporExplanations: readonly ExplanationRecord[] = [
     "リストの各クラスを 1 回だけ書きます。",
   ],
   [
+    "ecosystem/tailwind-no-restricted-classes",
+    "The configured pattern excludes text-red-500.",
+    "The class text-current is allowed.",
+    "text-red-500 は禁止パターンに一致します。",
+    "text-current は許可されています。",
+  ],
+  [
     "ecosystem/tailwind-no-unknown-classes",
     "rounded-wer is a typo that Tailwind generates no CSS for.",
     "rounded-lg is a class the Tailwind design system generates.",

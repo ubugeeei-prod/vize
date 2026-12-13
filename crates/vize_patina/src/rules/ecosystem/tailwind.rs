@@ -19,6 +19,7 @@ mod enforce_consistent_line_wrapping;
 mod no_conflicting_classes;
 mod no_deprecated_classes;
 mod no_duplicate_classes;
+mod no_restricted_classes;
 mod no_unknown_classes;
 mod no_unnecessary_whitespace;
 mod settings;
@@ -35,14 +36,16 @@ pub use enforce_consistent_line_wrapping::TailwindEnforceConsistentLineWrapping;
 pub use no_conflicting_classes::TailwindNoConflictingClasses;
 pub use no_deprecated_classes::TailwindNoDeprecatedClasses;
 pub use no_duplicate_classes::TailwindNoDuplicateClasses;
+pub use no_restricted_classes::TailwindNoRestrictedClasses;
 pub use no_unknown_classes::TailwindNoUnknownClasses;
 pub use no_unnecessary_whitespace::TailwindNoUnnecessaryWhitespace;
 
 /// Register the Tailwind rules for explicit opt-in.
 pub(crate) fn register_opt_in(registry: &mut RuleRegistry) {
-    let rules: [Box<dyn Rule>; 8] = [
+    let rules: [Box<dyn Rule>; 9] = [
         Box::new(TailwindNoUnnecessaryWhitespace::default()),
         Box::new(TailwindNoDuplicateClasses::default()),
+        Box::new(TailwindNoRestrictedClasses::default()),
         Box::new(TailwindNoUnknownClasses::default()),
         Box::new(TailwindNoConflictingClasses::default()),
         Box::new(TailwindNoDeprecatedClasses::default()),
@@ -70,12 +73,19 @@ pub(crate) fn configure(registry: &mut RuleRegistry, options: &TailwindRuleOptio
         .as_ref()
         .map_or(&[][..], |options| options.ignore.as_slice());
     let wrapping = options.line_wrapping.unwrap_or_default();
-    let rules: [Box<dyn Rule>; 8] = [
+    let rules: [Box<dyn Rule>; 9] = [
         Box::new(TailwindNoUnnecessaryWhitespace::new(
             settings.callees.clone(),
             true,
         )),
         Box::new(TailwindNoDuplicateClasses::new(settings.callees.clone())),
+        Box::new(TailwindNoRestrictedClasses::configured(
+            config.clone(),
+            options
+                .no_restricted_classes
+                .as_ref()
+                .map_or(&[], |o| o.restrict.as_slice()),
+        )),
         Box::new(TailwindNoUnknownClasses::configured(config.clone(), ignore)),
         Box::new(TailwindNoConflictingClasses::configured(config.clone())),
         Box::new(TailwindNoDeprecatedClasses::configured(config.clone())),

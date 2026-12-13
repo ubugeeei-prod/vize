@@ -1548,6 +1548,26 @@ ecosystem/tailwind-no-duplicate-classes · lint 规则
   <template>
     <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
   </template>
+=== ecosystem/tailwind-no-restricted-classes
+ecosystem/tailwind-no-restricted-classes · lint 规则
+禁止使用与配置模式匹配的 Tailwind CSS 类
+
+精度层级: exact
+适用范围: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 不支持
+文档: docs/content/rules/reference/ecosystem-tailwind-no-restricted-classes.md
+
+错误示例:
+  <template>
+    <div class="flex text-red-500">Notice</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="flex text-current">Notice</div>
+  </template>
 === ecosystem/tailwind-no-unknown-classes
 ecosystem/tailwind-no-unknown-classes · lint 规则
 禁止使用 Tailwind CSS 不会生成的类

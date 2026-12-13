@@ -335,6 +335,15 @@ class TailwindSettings {
   callees: Listing<String>? = null
 }
 
+class TailwindRestriction {
+  pattern: String
+  message: String? = null
+}
+
+class TailwindRestrictedClassesOptions {
+  restrict: Listing<TailwindRestriction>? = null
+}
+
 class TailwindUnknownClassesOptions {
   ignore: Listing<String>? = null
 }

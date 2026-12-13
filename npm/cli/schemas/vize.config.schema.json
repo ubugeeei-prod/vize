@@ -2909,6 +2909,28 @@
           },
           "additionalProperties": false
         },
+        "ecosystem/tailwind-no-restricted-classes": {
+          "type": "object",
+          "properties": {
+            "restrict": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pattern": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": ["pattern"]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "ecosystem/tailwind-no-unknown-classes": {
           "type": "object",
           "properties": {

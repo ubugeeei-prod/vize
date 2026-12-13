@@ -1004,6 +1004,7 @@ expression: "serde_json::to_string_pretty(&snapshot).unwrap()"
     "ecosystem/nuxt-prefer-nuxt-link",
     "ecosystem/tailwind-no-unnecessary-whitespace",
     "ecosystem/tailwind-no-duplicate-classes",
+    "ecosystem/tailwind-no-restricted-classes",
     "ecosystem/tailwind-no-unknown-classes",
     "ecosystem/tailwind-no-conflicting-classes",
     "ecosystem/tailwind-no-deprecated-classes",

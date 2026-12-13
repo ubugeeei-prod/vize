@@ -15,6 +15,12 @@ const noSfcFinding = {
     "このカタログ項目は現在の SFC lint では固有の診断を出しません。悪い例・良い例は意図した規約の説明であり、実行時にこのルールの診断が出る例ではありません。ID を設定しても未対応の SFC 検査は追加されません。",
 };
 export const runtimeOverrides: Record<string, RuleExample> = {
+  "ecosystem/tailwind-no-restricted-classes": pair(
+    template('  <div class="flex text-red-500">Notice</div>'),
+    template('  <div class="flex text-current">Notice</div>'),
+    "crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs",
+    { ruleOptions: { restrict: [{ pattern: "^text-red-500$" }] } },
+  ),
   "a11y/anchor-has-content": pair(
     template('<a href="/app"></a>'),
     template('<a href="/app"><img src="/badge.png" alt="Get the app" /></a>'),

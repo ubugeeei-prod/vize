@@ -29,7 +29,7 @@ Nuxt、Vue Router、Pinia、Vue I18n、Vue Test Utils、Void Vue を使うプロ
 | <span id="nuxt-nuxt-config-keys-order"></span>[`nuxt/nuxt-config-keys-order`](./reference/nuxt-nuxt-config-keys-order.md) | Nuxt 設定のプロパティを推奨順に並べます。 | `nuxt` | ✓ |
 | <span id="nuxt-prefer-import-meta"></span>[`nuxt/prefer-import-meta`](./reference/nuxt-prefer-import-meta.md) | Nuxt の環境フラグを process.* から import.meta.* に置き換えます。 | `nuxt` | ✓ |
 
-## 個別に有効化 (8)
+## 個別に有効化 (9)
 
 どのプリセットにも含まれません。`withVue` に渡す `linter.rules` でルール名を指定して有効にします。
 
@@ -41,6 +41,7 @@ Nuxt、Vue Router、Pinia、Vue I18n、Vue Test Utils、Void Vue を使うプロ
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | 同じクラスリストで互いに上書きし合う Tailwind CSS のクラスを検出します。 |  |
 | <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | Tailwind v4 で置き換えられたクラス名を検出します。 | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Tailwind CSS のクラスリストで重複したクラスを検出します。 | ✓ |
+| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | 設定したパターンに一致する Tailwind CSS クラスを禁止する。 |  |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | Tailwind CSS が生成しないクラスを検出します。 |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Tailwind CSS のクラスリストにある不要な空白を検出します。 | ✓ |
 

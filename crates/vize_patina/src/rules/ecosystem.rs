@@ -21,8 +21,8 @@ pub use router_link_require_to::RouterLinkRequireTo;
 pub use tailwind::{
     TailwindEnforceCanonicalClasses, TailwindEnforceConsistentClassOrder,
     TailwindEnforceConsistentLineWrapping, TailwindNoConflictingClasses,
-    TailwindNoDeprecatedClasses, TailwindNoDuplicateClasses, TailwindNoUnknownClasses,
-    TailwindNoUnnecessaryWhitespace,
+    TailwindNoDeprecatedClasses, TailwindNoDuplicateClasses, TailwindNoRestrictedClasses,
+    TailwindNoUnknownClasses, TailwindNoUnnecessaryWhitespace,
 };
 pub use void_link_require_href::VoidLinkRequireHref;
 pub use void_link_valid_method::VoidLinkValidMethod;

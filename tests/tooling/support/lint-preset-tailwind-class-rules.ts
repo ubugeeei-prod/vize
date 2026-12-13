@@ -10,6 +10,7 @@ const membershipPath =
 const rules = [
   "ecosystem/tailwind-no-unnecessary-whitespace",
   "ecosystem/tailwind-no-duplicate-classes",
+  "ecosystem/tailwind-no-restricted-classes",
   "ecosystem/tailwind-no-unknown-classes",
   "ecosystem/tailwind-no-conflicting-classes",
   "ecosystem/tailwind-no-deprecated-classes",
@@ -24,8 +25,8 @@ const rules = [
 export function inverseTailwindClassRules(name: string, body: Buffer): Buffer {
   if (name !== membershipPath) return body;
   identity(body, {
-    bytes: 40797,
-    sha256: "33f59b25895f2fef1e91f6db2a57c781cf021c1243e40d65113d5bcf1db02cd0",
+    bytes: 40845,
+    sha256: "6f1a66b87988d1b3b5e5b04a73483e0d45f58c5ee562e6ba24540e454f948820",
   });
   const text = body.toString();
   const at = text.indexOf("{");

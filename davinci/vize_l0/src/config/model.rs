@@ -91,8 +91,8 @@ pub use linter_rule_options::{
     NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
 pub use linter_rule_options::{
-    TailwindEntry, TailwindLineWrappingOptions, TailwindRuleOptions, TailwindSettings,
-    TailwindUnknownClassesOptions,
+    TailwindEntry, TailwindLineWrappingOptions, TailwindRestrictedClassesOptions,
+    TailwindRestriction, TailwindRuleOptions, TailwindSettings, TailwindUnknownClassesOptions,
 };
 pub use type_checker::TypeCheckerConfig;
 pub use vue::{ParseVueVersionError, VueVersion};
