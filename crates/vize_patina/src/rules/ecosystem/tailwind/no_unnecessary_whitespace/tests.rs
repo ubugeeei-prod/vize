@@ -85,6 +85,7 @@ fn object_keys_keep_whitespace_diagnostics_without_colliding_fixes() {
         r#"<div :class="{ ' flex ': on, [dynamic]: false }" />"#,
         r#"<div :class="{ ' flex ': on, ...other }" />"#,
         r#"<div :class="{ ' flex ': on, 'flex  ': false }" />"#,
+        r#"<div :class="{ ' __proto__ ': on }" />"#,
     ] {
         let result =
             linter(TailwindNoUnnecessaryWhitespace::default()).lint_template(source, "test.vue");

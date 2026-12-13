@@ -58,9 +58,15 @@ fn object_keys_keep_diagnostics_without_colliding_normalization_fixes() {
         r#"<div :class="{ 'flex flex': on, [dynamic]: false }" />"#,
         r#"<div :class="{ 'flex flex': on, ...other }" />"#,
         r#"<div :class="{ 'flex flex': on, ' flex ': false }" />"#,
+        r#"<div :class="{ '__proto__ __proto__': on }" />"#,
     ] {
         let result = lint(source);
-        let start = source.find("flex flex").expect("authored key") as u32 + 5;
+        let (key, length, message) = if source.contains("__proto__") {
+            ("__proto__ __proto__", 9, "Duplicate class `__proto__`")
+        } else {
+            ("flex flex", 4, "Duplicate class `flex`")
+        };
+        let start = source.find(key).expect("authored key") as u32 + length + 1;
         let actual = result
             .diagnostics
             .iter()
@@ -68,7 +74,7 @@ fn object_keys_keep_diagnostics_without_colliding_normalization_fixes() {
             .collect::<Vec<_>>();
         assert_eq!(
             actual,
-            [(start, start + 4, "Duplicate class `flex`", false)],
+            [(start, start + length, message, false)],
             "{source}"
         );
     }

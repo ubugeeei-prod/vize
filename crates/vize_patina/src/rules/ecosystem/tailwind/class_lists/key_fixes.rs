@@ -15,6 +15,11 @@ pub(super) fn normalization_fix_safe(object: &ObjectExpression<'_>, index: usize
         return false;
     };
     let classes = class_set(&key);
+    // A quoted `__proto__` key is a prototype setter, not an own property.
+    // Normalizing spaces/duplicates must never create that special spelling.
+    if classes == ["__proto__"] {
+        return false;
+    }
     object.properties.iter().enumerate().all(|(other, entry)| {
         if other == index {
             return true;
