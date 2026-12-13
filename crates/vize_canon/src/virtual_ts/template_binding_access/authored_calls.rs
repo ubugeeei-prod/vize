@@ -12,7 +12,7 @@ impl<'a> TemplateBindingAccess<'a> {
     /// Reserve real script bindings and normalized undefined template reads.
     pub(crate) fn reserves_generated_name(&self, name: &str) -> bool {
         self.summary.is_some_and(|summary| {
-            summary.has_binding(name)
+            super::super::script_facts::contains_binding(summary, name)
                 || super::super::script_facts::has_undefined_ref(summary, name)
         })
     }
