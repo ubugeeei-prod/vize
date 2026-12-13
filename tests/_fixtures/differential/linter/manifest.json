@@ -20,63 +20,6 @@
       }
     },
     {
-      "id": "linter/plugin-session-entry-scopes-14780/native-and-oxlint-hosts",
-      "state": "active",
-      "targets": [
-        "cli",
-        "oxlint",
-        "native"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": ".oxlintrc.json",
-          "path": "plugin-session-entry-scopes-14780/.oxlintrc.json.txt",
-          "sha256": "7adf0e969feffcb8243df9f8244e755dd92736120022351006a10b380184733e",
-          "role": "unchanged-authored-reproduction-14780"
-        },
-        {
-          "file": "rule.mjs",
-          "path": "plugin-session-entry-scopes-14780/rule.mjs.txt",
-          "sha256": "47aca06666cd45566e9d6ded0b78f4fd2fdf45556a6e7a290f97000f989efa1c",
-          "role": "unchanged-authored-reproduction-14780"
-        },
-        {
-          "file": "src/Alert.vue",
-          "path": "plugin-session-entry-scopes-14780/src/Alert.vue.txt",
-          "sha256": "44d54e6d1aaa333483fe32ad4d527d6640cd72bbf90bc7cc42305f998d9d9abe",
-          "role": "unchanged-authored-reproduction-14780"
-        },
-        {
-          "file": "src/Other.vue",
-          "path": "plugin-session-entry-scopes-14780/src/Other.vue.txt",
-          "sha256": "44d54e6d1aaa333483fe32ad4d527d6640cd72bbf90bc7cc42305f998d9d9abe",
-          "role": "unchanged-authored-reproduction-14780"
-        },
-        {
-          "file": "vite.config.mjs",
-          "path": "plugin-session-entry-scopes-14780/vite.config.mjs.txt",
-          "sha256": "aceeb7bb5f0069c10cf235d6bdba3e2b1c5da6801b6398099728086df5ea9c72",
-          "role": "unchanged-authored-reproduction-14780"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "js"
-            ],
-            "selector": "npm/linter/oxlint/src/plugin-rules.test.ts; original project plugin, config and SFCs consumed by PluginLintSession, Oxlint and oxlint-vize with whole diagnostic packets and a root-off, entry-only warning control. Input registration only; no native parity or public release qualification claim."
-          }
-        ]
-      }
-    },
-    {
       "id": "next-tick",
       "api": "--current-api",
       "cases": {
@@ -26262,6 +26205,63 @@
               "js"
             ],
             "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "linter/plugin-session-entry-scopes-14780/native-and-oxlint-hosts",
+      "state": "active",
+      "targets": [
+        "cli",
+        "oxlint",
+        "native"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": ".oxlintrc.json",
+          "path": "plugin-session-entry-scopes-14780/.oxlintrc.json.txt",
+          "sha256": "7adf0e969feffcb8243df9f8244e755dd92736120022351006a10b380184733e",
+          "role": "unchanged-authored-reproduction-14780"
+        },
+        {
+          "file": "rule.mjs",
+          "path": "plugin-session-entry-scopes-14780/rule.mjs.txt",
+          "sha256": "47aca06666cd45566e9d6ded0b78f4fd2fdf45556a6e7a290f97000f989efa1c",
+          "role": "unchanged-authored-reproduction-14780"
+        },
+        {
+          "file": "src/Alert.vue",
+          "path": "plugin-session-entry-scopes-14780/src/Alert.vue.txt",
+          "sha256": "44d54e6d1aaa333483fe32ad4d527d6640cd72bbf90bc7cc42305f998d9d9abe",
+          "role": "unchanged-authored-reproduction-14780"
+        },
+        {
+          "file": "src/Other.vue",
+          "path": "plugin-session-entry-scopes-14780/src/Other.vue.txt",
+          "sha256": "44d54e6d1aaa333483fe32ad4d527d6640cd72bbf90bc7cc42305f998d9d9abe",
+          "role": "unchanged-authored-reproduction-14780"
+        },
+        {
+          "file": "vite.config.mjs",
+          "path": "plugin-session-entry-scopes-14780/vite.config.mjs.txt",
+          "sha256": "aceeb7bb5f0069c10cf235d6bdba3e2b1c5da6801b6398099728086df5ea9c72",
+          "role": "unchanged-authored-reproduction-14780"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js"
+            ],
+            "selector": "npm/linter/oxlint/src/plugin-rules.test.ts; original project plugin, config and SFCs consumed by PluginLintSession, Oxlint and oxlint-vize with whole diagnostic packets and a root-off, entry-only warning control. Input registration only; no native parity or public release qualification claim."
           }
         ]
       }
