@@ -54,7 +54,12 @@ fn runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs() {
     assert_eq!(cases.len(), 9);
     assert_eq!(cases[0].source, ORIGINAL);
     for case in cases {
-        assert!([0, 2].contains(&case.mapper_exit));
+        let expected_exit = if case.cli_diagnostics.is_empty() {
+            0
+        } else {
+            2
+        };
+        assert_eq!(case.mapper_exit, expected_exit, "{}", case.id);
         fs::write(project.path().join("src/Child.vue"), &case.source).unwrap();
         let mapper = check_project(&tsgo, project.path(), "tsconfig.json");
         println!(
