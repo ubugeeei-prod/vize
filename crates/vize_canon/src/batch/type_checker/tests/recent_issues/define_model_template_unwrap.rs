@@ -90,3 +90,53 @@ fn computed_model_uses_the_setter_input() {
         )]
     );
 }
+
+#[test]
+fn guarded_ref_models_keep_their_write_type_and_temporaries_do_not_capture_targets() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = create_project_case(
+        "guarded-ref-model-write-and-temporary-collisions",
+        &[
+            (
+                "src/Nullable.vue",
+                r#"<script setup lang="ts">
+defineProps<{ modelValue: string | undefined }>()
+defineEmits<{ 'update:modelValue': [value: string | undefined] }>()
+</script>
+<template><input /></template>
+"#,
+            ),
+            (
+                "src/Child.vue",
+                r#"<script setup lang="ts">
+defineProps<{ modelValue: string }>()
+defineEmits<{ 'update:modelValue': [value: string] }>()
+</script>
+<template><input /></template>
+"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts">
+import { ref } from 'vue'
+import Nullable from './Nullable.vue'
+import Child from './Child.vue'
+const value = ref<string | undefined>()
+let __vize_model_value = 'a'
+let __Child_2_model_modelValue_value = 'b'
+</script>
+<template>
+  <Nullable v-if="value" v-model="value">{{ value.toUpperCase() }}</Nullable>
+  <Child v-model="__vize_model_value" />
+  <Child v-model="__Child_2_model_modelValue_value" />
+</template>
+"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(diagnostics.expect("native diagnostics"), Vec::new());
+}

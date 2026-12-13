@@ -234,15 +234,29 @@ fn emit_slot_references(
             );
             let navigation_slots = crate::virtual_ts::helpers::shared_types::NAVIGATION_SLOTS
                 .select(ctx.hoist_shared_preamble);
+            // Packaged generic functions carry their slots in the result's
+            // __ctx. A type-level probe instantiates them at the constraint
+            // and loses mapped keys; call the existing inference authority
+            // with this usage's props before checking an authored slot name.
+            let host_ref = cstr!("__vize_slots_host_nav_{idx}");
+            crate::virtual_ts::expressions::generate_slot_host_binding(
+                ts,
+                usage,
+                host_ref.as_str(),
+                component_ref.as_str(),
+                ctx.template_binding_access,
+                "  ",
+                (ctx.source_context(), ctx.hoist_shared_preamble),
+            );
+            let slot_contract = cstr!(
+                "typeof {component_ref} extends new (...args: never[]) => unknown ? {navigation_slots}<typeof {component_ref}> : typeof {component_ref} extends (...args: never[]) => {{ __ctx?: {{ slots: unknown }} }} ? typeof {host_ref} : {navigation_slots}<typeof {component_ref}>"
+            );
             if ctx.type_only_slot_references {
-                vize_l0::emit_ts!(
-                    ts,
-                    "  type {slots_ref} = {navigation_slots}<typeof {component_ref}>;\n"
-                );
+                vize_l0::emit_ts!(ts, "  type {slots_ref} = {slot_contract};\n");
             } else {
                 vize_l0::emit_ts!(
                     ts,
-                    "  const {slots_ref} = undefined as unknown as {navigation_slots}<typeof {component_ref}>;\n"
+                    "  const {slots_ref} = undefined as unknown as ({slot_contract});\n"
                 );
             }
             emitted_slots_ref = true;

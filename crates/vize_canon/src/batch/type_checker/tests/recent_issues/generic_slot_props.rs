@@ -142,3 +142,57 @@ fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
         )]
     );
 }
+
+#[test]
+fn packaged_generic_slot_navigation_uses_the_supplied_props() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "packaged-generic-slot-navigation",
+        &[
+            (
+                "src/library.d.ts",
+                r#"type Slots<T> = { toolbar?: () => any } & {
+  [K in keyof T & string as `cell.${K}`]?: (props: { row: T }) => any
+};
+export declare const Rows: <T extends object>(props: { rows: T[] }) =>
+  { readonly __v_isVNode: true; __ctx?: { slots: Slots<T> } };
+export declare const Fixed: (props: {}) =>
+  { readonly __v_isVNode: true; __ctx?: { slots: { toolbar?: () => any } } };
+"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts">
+import { Rows, Fixed } from './library'
+const rows = [{ id: 1 }]
+</script>
+<template>
+  <Rows :rows="rows"><template #cell.id /><template #toolbar /></Rows>
+  <Rows :rows="rows"><template #cell.missing /></Rows>
+  <Fixed><template #toolbar /></Fixed>
+  <Fixed><template #missing /></Fixed>
+</template>
+"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(
+        diagnostics.expect("native diagnostics"),
+        vec![
+            (
+                "src/App.vue".into(),
+                Some(2339),
+                "7:32:error Property 'cell.missing' does not exist on type 'Slots<{ id: number; }>'.".into(),
+            ),
+            (
+                "src/App.vue".into(),
+                Some(2339),
+                "9:21:error Property 'missing' does not exist on type '{ toolbar?: (() => any) | undefined; }'.".into(),
+            ),
+        ]
+    );
+}
