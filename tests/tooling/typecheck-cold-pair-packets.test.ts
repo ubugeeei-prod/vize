@@ -4,6 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { retainDiagnosticPacket } from "../../tools/benchmarks/scripts/typecheck-cold-pair-packets.ts";
 import { summarizeCell } from "../../tools/benchmarks/scripts/typecheck-cold-pair-report.ts";
@@ -65,22 +66,17 @@ test(
     const root = mkdtempSync(join(tmpdir(), "vize-cold-producer-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const bin = join(root, "producer");
-    const node = "'" + process.execPath.replaceAll("'", "'\\''") + "'";
-    writeFileSync(bin, `#!/bin/sh\nexec ${node} "$0.cjs" "$@"\n`);
-    writeFileSync(
-      `${bin}.cjs`,
-      `
-const stdout = Buffer.from("${stdout.toString("base64")}", "base64");
-const stderr = Buffer.from("${stderr.toString("base64")}", "base64");
-process.stdout.write(stdout.subarray(0, 17));
-process.stderr.write(stderr.subarray(0, 1));
-setTimeout(() => {
-  process.stdout.write(stdout.subarray(17));
-  process.stderr.write(stderr.subarray(1));
-  process.exitCode = 1;
-}, 20);
-`,
-    );
+    const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
+    const fixture = new URL("./fixtures/typecheck-cold-pair-packets/producer.cjs", import.meta.url);
+    const launcher = readFileSync(
+      new URL("./fixtures/typecheck-cold-pair-packets/launcher.sh.in", import.meta.url),
+      "utf8",
+    )
+      .replaceAll("@@NODE@@", quote(process.execPath))
+      .replaceAll("@@PRODUCER@@", quote(fileURLToPath(fixture)))
+      .replaceAll("@@STDOUT@@", quote(stdout.toString("base64")))
+      .replaceAll("@@STDERR@@", quote(stderr.toString("base64")));
+    writeFileSync(bin, launcher);
     chmodSync(bin, 0o755);
     const out = join(root, "out");
     const samples = [];
