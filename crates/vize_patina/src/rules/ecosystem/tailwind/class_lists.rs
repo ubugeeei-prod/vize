@@ -102,10 +102,16 @@ pub(super) fn runs(text: &str) -> impl Iterator<Item = (usize, usize, bool)> + '
 }
 
 /// Collect every class list written on `element`.
+///
+/// `read_spreads` also collects the keys of object spreads. Only a rule that
+/// never rewrites a list may ask for them: a spread key is merged with keys
+/// the list cannot see, so a rewritten key can collide with a sibling, and a
+/// helper's spread value may be a condition whose truthiness a fix changes.
 pub(super) fn collect<'a>(
     source: &'a str,
     element: &MarkupElement<'a>,
     callees: &Callees,
+    read_spreads: bool,
     lists: &mut Vec<ClassList<'a>>,
 ) {
     element.walk_bindings(&mut |binding| match binding.kind() {
@@ -122,6 +128,7 @@ pub(super) fn collect<'a>(
                 source,
                 authored_range: &|span| expression.authored_range(span),
                 callees,
+                read_spreads,
                 lists: &mut *lists,
             };
             if binding.is_unqualified_arg_exact("class") {
@@ -177,6 +184,8 @@ struct Collector<'s, 'e, 'l> {
     /// Maps a span of the retained expression to its authored range.
     authored_range: &'e dyn Fn(Span) -> Option<ByteRange>,
     callees: &'e Callees,
+    /// Whether object spread keys are collected (see [`collect`]).
+    read_spreads: bool,
     lists: &'l mut Vec<ClassList<'s>>,
 }
 
@@ -239,10 +248,11 @@ impl<'s> Collector<'s, '_, '_> {
     fn object(&mut self, object: &ObjectExpression<'_>, mode: Mode) {
         for entry in &object.properties {
             let ObjectPropertyKind::ObjectProperty(property) = entry else {
-                let ObjectPropertyKind::SpreadProperty(spread) = entry else {
-                    continue;
-                };
-                self.object_spread(&spread.argument, mode);
+                if let ObjectPropertyKind::SpreadProperty(spread) = entry
+                    && self.read_spreads
+                {
+                    self.object_spread(&spread.argument, mode);
+                }
                 continue;
             };
             let key = property.key.static_name();

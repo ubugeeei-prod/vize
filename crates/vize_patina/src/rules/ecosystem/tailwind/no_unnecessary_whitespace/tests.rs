@@ -77,15 +77,16 @@ fn static_class_edges_and_gaps_are_reported_and_fixed() {
 }
 
 #[test]
-fn static_object_spread_keys_keep_exact_whitespace_fixes() {
-    let (found, fixed) = check(r#"<div :class="{ ...{ ' flex  p-2 ': active } }" />"#);
-    assert_eq!(
-        found,
-        [(" ", "".into()), ("  ", " ".into()), (" ", "".into())]
-    );
-    assert_eq!(fixed, r#"<div :class="{ ...{ 'flex p-2': active } }" />"#);
-    let source = r#"<div :class="{ ...[' flex  p-2 '], ...' flex  p-2 ' }" />"#;
-    assert_eq!(check(source), (vec![], source.into()));
+fn object_spread_keys_and_values_are_not_rewritten() {
+    // A trimmed spread key can collide with a sibling key, and an emptied
+    // helper condition value turns falsy and drops its key.
+    for source in [
+        r#"<div :class="{ ...{ ' flex ': on, flex: false } }" />"#,
+        r#"<div :class="clsx({ ...{ 'p-2': ' ' } })" />"#,
+        r#"<div :class="{ ...[' flex  p-2 '], ...' flex  p-2 ' }" />"#,
+    ] {
+        assert_eq!(check(source), (vec![], source.into()));
+    }
 }
 
 #[test]

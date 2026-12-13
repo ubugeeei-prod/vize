@@ -29,6 +29,7 @@ export const overrides: Record<string, RuleExample> = {
       note: "If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. Otherwise, run `vp run lint`.",
       noteJa:
         "`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。",
+      runNote: true,
     },
   ),
   ...catalogueAdditionExamples,

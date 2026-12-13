@@ -61,7 +61,7 @@ impl TailwindNoDuplicateClasses {
     fn check(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
         let source = ctx.source;
         let mut lists = Vec::new();
-        class_lists::collect(source, element, &self.callees, &mut lists);
+        class_lists::collect(source, element, &self.callees, false, &mut lists);
         for list in &lists {
             check_list(ctx, list);
         }

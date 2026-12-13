@@ -50,12 +50,15 @@ fn a_repeated_class_is_reported_on_itself_and_removed() {
 }
 
 #[test]
-fn static_object_spread_keys_keep_exact_duplicate_fixes() {
-    let (reported, fixed) = check(r#"<div :class="{ ...{ 'flex flex': active } }" />"#);
-    assert_eq!(reported, ["flex"]);
-    assert_eq!(fixed, r#"<div :class="{ ...{ 'flex': active } }" />"#);
-    let source = r#"<div :class="{ ...['flex flex'], ...'flex flex' }" />"#;
-    assert_eq!(check(source), (vec![], source.into()));
+fn object_spread_keys_are_not_rewritten() {
+    // A spread key merges with sibling keys the list cannot see: removing the
+    // duplicate could produce a key a later sibling overrides.
+    for source in [
+        r#"<div :class="{ ...{ 'flex flex': on, flex: false } }" />"#,
+        r#"<div :class="{ ...['flex flex'], ...'flex flex' }" />"#,
+    ] {
+        assert_eq!(check(source), (vec![], source.into()));
+    }
 }
 
 #[test]

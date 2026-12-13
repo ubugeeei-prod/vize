@@ -13,8 +13,6 @@ Proíbe nomes e padrões de classes restritos pelo projeto.
 
 Aplicável a: Modelos de SFC Vue.
 
-Se `package.json` já define um script `lint`, execute `vp run vize:lint` para selecionar a tarefa Vize gerada. Caso contrário, execute `vp run lint`.
-
 ## Incorreto
 
 As duas ocorrências de text-red-500 correspondem ao padrão restrito do projeto.
@@ -62,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-Depois, execute `vp run lint`.
+Se `package.json` já define um script `lint`, execute `vp run vize:lint` para selecionar a tarefa Vize gerada. Caso contrário, execute `vp run lint`.
 
 ## Páginas relacionadas
 

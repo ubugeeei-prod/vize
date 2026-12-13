@@ -13,8 +13,6 @@ description: "プロジェクトで禁止したクラス名やパターンを検
 
 適用範囲：Vue SFC のテンプレート。
 
-`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。
-
 ## 悪い例
 
 2 つの text-red-500 がプロジェクトで禁止したクラスのパターンに一致します。
@@ -62,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-設定したら `vp run lint` を実行します。
+`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。
 
 ## 関連ページ
 
