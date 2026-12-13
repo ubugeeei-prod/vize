@@ -171,210 +171,210 @@ expression: outputs
                         ],
                     },
                     VizeMapping {
-                        gen_range: 47555..47561,
+                        gen_range: 47713..47719,
                         src_range: 37..43,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 47845..47850,
+                        gen_range: 48003..48008,
                         src_range: 45..50,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 47859..47865,
+                        gen_range: 48017..48023,
                         src_range: 76..82,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 48149..48154,
+                        gen_range: 48307..48312,
                         src_range: 84..89,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 48163..48169,
+                        gen_range: 48321..48327,
                         src_range: 162..168,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 48453..48458,
+                        gen_range: 48611..48616,
                         src_range: 170..175,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 48467..48473,
+                        gen_range: 48625..48631,
                         src_range: 201..207,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 48757..48762,
+                        gen_range: 48915..48920,
                         src_range: 209..214,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 48947..49012,
+                        gen_range: 49105..49170,
                         src_range: 44..55,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 48957..48982,
+                                gen_range: 49115..49140,
                                 src_range: 45..50,
                             },
                             VizeSubSpan {
-                                gen_range: 49008..49010,
+                                gen_range: 49166..49168,
                                 src_range: 52..54,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 49140..49198,
+                        gen_range: 49298..49356,
                         src_range: 44..55,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 49141..49146,
+                                gen_range: 49299..49304,
                                 src_range: 45..50,
                             },
                             VizeSubSpan {
-                                gen_range: 49140..49147,
+                                gen_range: 49298..49305,
                                 src_range: 45..50,
                             },
                             VizeSubSpan {
-                                gen_range: 49195..49197,
+                                gen_range: 49353..49355,
                                 src_range: 52..54,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 49095..49096,
+                        gen_range: 49253..49254,
                         src_range: 37..43,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 49259..49370,
+                        gen_range: 49417..49528,
                         src_range: 37..43,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 49400..49465,
+                        gen_range: 49558..49623,
                         src_range: 83..94,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 49410..49435,
+                                gen_range: 49568..49593,
                                 src_range: 84..89,
                             },
                             VizeSubSpan {
-                                gen_range: 49461..49463,
+                                gen_range: 49619..49621,
                                 src_range: 91..93,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 49593..49651,
+                        gen_range: 49751..49809,
                         src_range: 83..94,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 49594..49599,
+                                gen_range: 49752..49757,
                                 src_range: 84..89,
                             },
                             VizeSubSpan {
-                                gen_range: 49593..49600,
+                                gen_range: 49751..49758,
                                 src_range: 84..89,
                             },
                             VizeSubSpan {
-                                gen_range: 49648..49650,
+                                gen_range: 49806..49808,
                                 src_range: 91..93,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 49548..49549,
+                        gen_range: 49706..49707,
                         src_range: 76..82,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 49712..49823,
+                        gen_range: 49870..49981,
                         src_range: 76..82,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 49965..50030,
+                        gen_range: 50123..50188,
                         src_range: 169..180,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 49975..50000,
+                                gen_range: 50133..50158,
                                 src_range: 170..175,
                             },
                             VizeSubSpan {
-                                gen_range: 50026..50028,
+                                gen_range: 50184..50186,
                                 src_range: 177..179,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 50158..50216,
+                        gen_range: 50316..50374,
                         src_range: 169..180,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 50159..50164,
+                                gen_range: 50317..50322,
                                 src_range: 170..175,
                             },
                             VizeSubSpan {
-                                gen_range: 50158..50165,
+                                gen_range: 50316..50323,
                                 src_range: 170..175,
                             },
                             VizeSubSpan {
-                                gen_range: 50213..50215,
+                                gen_range: 50371..50373,
                                 src_range: 177..179,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 50113..50114,
+                        gen_range: 50271..50272,
                         src_range: 162..168,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 50277..50388,
+                        gen_range: 50435..50546,
                         src_range: 162..168,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 50420..50485,
+                        gen_range: 50578..50643,
                         src_range: 208..219,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 50430..50455,
+                                gen_range: 50588..50613,
                                 src_range: 209..214,
                             },
                             VizeSubSpan {
-                                gen_range: 50481..50483,
+                                gen_range: 50639..50641,
                                 src_range: 216..218,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 50613..50671,
+                        gen_range: 50771..50829,
                         src_range: 208..219,
                         sub_spans: [
                             VizeSubSpan {
-                                gen_range: 50614..50619,
+                                gen_range: 50772..50777,
                                 src_range: 209..214,
                             },
                             VizeSubSpan {
-                                gen_range: 50613..50620,
+                                gen_range: 50771..50778,
                                 src_range: 209..214,
                             },
                             VizeSubSpan {
-                                gen_range: 50668..50670,
+                                gen_range: 50826..50828,
                                 src_range: 216..218,
                             },
                         ],
                     },
                     VizeMapping {
-                        gen_range: 50568..50569,
+                        gen_range: 50726..50727,
                         src_range: 201..207,
                         sub_spans: [],
                     },
                     VizeMapping {
-                        gen_range: 50732..50843,
+                        gen_range: 50890..51001,
                         src_range: 201..207,
                         sub_spans: [],
                     },
@@ -667,43 +667,43 @@ expression: outputs
                 ],
                 semantic_links: [
                     VizeSemanticLink {
-                        source_range: 47555..47561,
-                        target_range: 47573..47573,
+                        source_range: 47713..47719,
+                        target_range: 47731..47731,
                         kind: VueComponentPropCompletion,
                     },
                     VizeSemanticLink {
-                        source_range: 47555..47561,
-                        target_range: 47845..47850,
+                        source_range: 47713..47719,
+                        target_range: 48003..48008,
                         kind: VueComponentPropNavigation,
                     },
                     VizeSemanticLink {
-                        source_range: 47859..47865,
-                        target_range: 47877..47877,
+                        source_range: 48017..48023,
+                        target_range: 48035..48035,
                         kind: VueComponentPropCompletion,
                     },
                     VizeSemanticLink {
-                        source_range: 47859..47865,
-                        target_range: 48149..48154,
+                        source_range: 48017..48023,
+                        target_range: 48307..48312,
                         kind: VueComponentPropNavigation,
                     },
                     VizeSemanticLink {
-                        source_range: 48163..48169,
-                        target_range: 48181..48181,
+                        source_range: 48321..48327,
+                        target_range: 48339..48339,
                         kind: VueComponentPropCompletion,
                     },
                     VizeSemanticLink {
-                        source_range: 48163..48169,
-                        target_range: 48453..48458,
+                        source_range: 48321..48327,
+                        target_range: 48611..48616,
                         kind: VueComponentPropNavigation,
                     },
                     VizeSemanticLink {
-                        source_range: 48467..48473,
-                        target_range: 48485..48485,
+                        source_range: 48625..48631,
+                        target_range: 48643..48643,
                         kind: VueComponentPropCompletion,
                     },
                     VizeSemanticLink {
-                        source_range: 48467..48473,
-                        target_range: 48757..48762,
+                        source_range: 48625..48631,
+                        target_range: 48915..48920,
                         kind: VueComponentPropNavigation,
                     },
                 ],

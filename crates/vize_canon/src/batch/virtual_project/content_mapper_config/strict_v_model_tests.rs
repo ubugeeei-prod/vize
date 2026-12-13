@@ -16,7 +16,7 @@ const PAGE: &str = include_str!(concat!(
 ));
 
 /// The write-back statement `model_update` emits for the bound target.
-const WRITE_BACK: &str = "climate = __vize_model_value;";
+const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : { value: typeof climate })).value = __vize_model_value;";
 
 fn projection(vue_compiler_options: &str) -> vize_l0::String {
     let directory = tempfile::tempdir().unwrap();
