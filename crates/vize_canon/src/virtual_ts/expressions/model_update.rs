@@ -197,7 +197,11 @@ mod tests {
                 code.matches("type __vize_emit_resolver<L, C>").count(),
                 usize::from(!hoisted)
             );
-            assert_eq!(code.matches("value = __Child_0_model_modelValue_value;").count(), 1);
+            assert_eq!(
+                code.matches("value = __Child_0_model_modelValue_value;")
+                    .count(),
+                1
+            );
         }
     }
 

@@ -92,9 +92,7 @@ fn write_back_owns_the_bound_target_diagnostics() {
     )
     .unwrap();
     let text = transform.text.as_str();
-    let write_back = text
-        .find("state.missing = __")
-        .expect("write-back");
+    let write_back = text.find("state.missing = __").expect("write-back");
     let literals = text
         .match_indices("\"modelValue\": state.missing")
         .map(|(at, _)| at + "\"modelValue\": ".len())
