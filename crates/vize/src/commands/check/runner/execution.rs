@@ -130,7 +130,7 @@ fn resolve_program_dialect(
 /// `include`, and the explicit root order that determines declaration precedence.
 ///
 /// Keep selected manifests as native roots too: moving an earlier augmentation
-/// into a later stub changes which declaration TypeScript chooses (#14791).
+/// into a later stub changes which declaration TypeScript chooses.
 /// Every selected manifest, loaded or supplied as stubs, still declares the
 /// program's globals, so all of them decide `useTemplateRef` ownership.
 fn with_selected_import_manifests<'a>(
