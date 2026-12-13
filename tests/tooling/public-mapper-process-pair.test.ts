@@ -131,7 +131,7 @@ test("each replicate balances both role orders and input identity ignores map in
     const order = processRoleOrder(round);
     assert.equal(order.filter((role) => role === "base").length, 2);
     assert.equal(order.filter((role) => role === "head").length, 2);
-    assert.deepEqual(order.slice(0, 2), [...order.slice(2)].reverse());
+    assert.deepEqual(order.slice(0, 2), order.slice(2).reverse());
   }
   assert.equal(
     inputDigest(
