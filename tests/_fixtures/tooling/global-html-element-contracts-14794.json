@@ -1,0 +1,98 @@
+{
+  "schema": "vize.globalHtmlElementContractsSource.v1",
+  "issue": 14794,
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 13253,
+        "sha256": "1cf7e1b3abdf579dee5fcf33882c8feb75930570281db839fa86ffc76a9424f0"
+      },
+      "after": {
+        "bytes": 13274,
+        "sha256": "c07563a66464b9c5b3f2096a6ad4dddc9fda1b5ffc996b81500baf554099caa7"
+      },
+      "hunks": [
+        {
+          "before": "export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\ntype $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\ntype $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n",
+          "after": "export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : Record<string, unknown> : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\ntype $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\ntype $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "before": {
+        "bytes": 28324,
+        "sha256": "dc134c5634165286d57839276860f9fd3f60355f187d22d688a45607026e180e"
+      },
+      "after": {
+        "bytes": 28353,
+        "sha256": "16280ee205ddd4375317706a9d72e70e81530487301d14c25a72f5650be1c483"
+      },
+      "hunks": [
+        {
+          "before": "        );\n    }\n    // Abstract component constructors carry the same instance props as concrete\n    // constructors. Only an authored `any` instance has no prop contract; keep\n    // typed instances closed rather than opening every constructor's attrs.\n    ts.push_str(\n        \"  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\\n\",\n    );\n    // The last constructor of an intersection (Nuxt's `IslandComponent<T>`)\n",
+          "after": "        );\n    }\n    // Abstract and concrete Vue constructors share their instance prop contract.\n    // Constructors without `$props`, such as HTMLElement registrations, have no\n    // Vue prop contract; keep their attributes open and declared Vue props typed.\n    ts.push_str(\n        \"  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : Record<string, unknown> : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\\n\",\n    );\n    // The last constructor of an intersection (Nuxt's `IslandComponent<T>`)\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-raw-props.d.ts",
+      "before": {
+        "bytes": 2686,
+        "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+      },
+      "after": {
+        "bytes": 2707,
+        "sha256": "ce36ed0b299306cac62d1237577bc2f3da17603b2c984756823f9f1ad9c5719a"
+      },
+      "hunks": [
+        {
+          "before": "    : __I extends { $props: infer __P }\n      ? __P\n      : {}\n  : C extends (props: infer __P, ...args: any[]) => any\n    ? __P\n",
+          "after": "    : __I extends { $props: infer __P }\n      ? __P\n      : Record<string, unknown>\n  : C extends (props: infer __P, ...args: any[]) => any\n    ? __P\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 65436,
+        "sha256": "ac35e1fa2b8d3e9934f064bde3ea1218143d25780962ccef965b1ea84671f6f1"
+      },
+      "after": {
+        "bytes": 65457,
+        "sha256": "f08a14ef41979b8073c432c5dc7389204c7297fcdd8f5aa401ebf18d3d6838ba"
+      },
+      "hunks": [
+        {
+          "before": "export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\ntype $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\ntype $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n",
+          "after": "export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : Record<string, unknown> : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\ntype $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\ntype $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 65227,
+        "sha256": "080d5a7d233756809d12fa3dfaf57d626db76aa754dcb9f66b699bc3ed300449"
+      },
+      "after": {
+        "bytes": 65248,
+        "sha256": "b977c16c722f7b3917133124299e298fc404e087963f57f8a10067bd93a60ba4"
+      },
+      "hunks": [
+        {
+          "before": "export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\ntype $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\ntype $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n",
+          "after": "export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\ntype $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : Record<string, unknown> : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\ntype $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\ntype $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n"
+        }
+      ]
+    }
+  ]
+}

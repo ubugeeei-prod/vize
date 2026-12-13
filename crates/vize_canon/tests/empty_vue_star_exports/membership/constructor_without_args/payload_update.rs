@@ -37,6 +37,7 @@ mod generic_constructor_bound_instance;
 mod generic_event_specialization;
 mod generic_hoisted_alias;
 mod generic_slot_payload;
+mod global_html_element_contracts;
 mod guarded_inference_arrow;
 mod input_channels;
 mod installed_wrapper_props;
