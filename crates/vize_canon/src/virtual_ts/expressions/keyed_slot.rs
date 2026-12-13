@@ -21,11 +21,13 @@ pub(crate) fn generate_keyed_slot_binding(
         *ts,
         "{indent}const {binding} = (undefined as unknown as ({resolver}))("
     );
-    let guard = usage.vif_guard.as_ref().map(|guard| {
-        let guard = super::implied_guard::drop_implied_exclusions(guard)
-            .unwrap_or_else(|| guard.as_str().into());
-        super::incomplete::isolate_incomplete_expression(&guard)
+    let narrowed_guard = usage.vif_guard.as_ref().map(|guard| {
+        super::implied_guard::drop_implied_exclusions(guard)
+            .unwrap_or_else(|| vize_carton::String::from(guard.as_str()))
     });
+    let guard = narrowed_guard
+        .as_ref()
+        .map(|guard| super::incomplete::isolate_incomplete_expression(guard.as_str()));
     if let Some(guard) = &guard {
         append!(*ts, "({guard}) ? ");
     }
