@@ -72,6 +72,38 @@ fn augmented_native_listener_payloads_preserve_typed_and_unregistered_controls()
     check(project.path(), &checker, "wrong-detail", &[WRONG_DETAIL]);
     fs::write(&app, &original_app).unwrap();
     assert_eq!(check(project.path(), &checker, "repaired", &[]), clean);
+    let unicode_app = original_app.replace("panel-change", "évent");
+    let unicode_global = String::from_utf8(original_global.clone())
+        .unwrap()
+        .replace("onPanelChange", "onÉvent");
+    fs::write(&app, &unicode_app).unwrap();
+    fs::write(&global, &unicode_global).unwrap();
+    let unicode_clean = check(project.path(), &checker, "unicode-positive", &[]);
+    fs::write(
+        &app,
+        unicode_app.replace("CustomEvent<boolean>", "CustomEvent<number>"),
+    )
+    .unwrap();
+    check(
+        project.path(),
+        &checker,
+        "unicode-wrong-detail",
+        &[UNICODE_WRONG_DETAIL],
+    );
+    fs::write(&app, &unicode_app).unwrap();
+    assert_eq!(
+        check(project.path(), &checker, "unicode-repaired", &[]),
+        unicode_clean
+    );
+    fs::write(&global, "import 'vue'\n").unwrap();
+    check(
+        project.path(),
+        &checker,
+        "unicode-unregistered",
+        &[UNICODE_UNREGISTERED],
+    );
+    fs::write(&app, &original_app).unwrap();
+    fs::write(&global, &original_global).unwrap();
     fs::write(&global, "import 'vue'\n").unwrap();
     check(project.path(), &checker, "unregistered", &[UNREGISTERED]);
     fs::write(&global, &original_global).unwrap();
@@ -95,3 +127,7 @@ const WRONG_DETAIL: &str = "error:6:31 [TS2345] Argument of type '(event: Custom
 const UNREGISTERED: &str = "error:6:31 [TS2345] Argument of type '(event: CustomEvent<boolean>) => void' is not assignable to parameter of type '(_e: Event) => unknown'.\nTypes of parameters 'event' and '_e' are incompatible.\nType 'Event' is missing the following properties from type 'CustomEvent<boolean>': detail, initCustomEvent (source: <template><div @panel-change=\"changed\" /></template>)";
 
 const POINTER_NEGATIVE: &str = "error:4:27 [TS2345] Argument of type '(event: KeyboardEvent) => void' is not assignable to parameter of type '(_e: PointerEvent) => unknown'.\nTypes of parameters 'event' and '_e' are incompatible.\nType 'PointerEvent' is missing the following properties from type 'KeyboardEvent': charCode, code, isComposing, key, and 8 more. (source: <template><button @click=\"clicked\" /></template>)";
+
+const UNICODE_WRONG_DETAIL: &str = "error:6:24 [TS2345] Argument of type '(event: CustomEvent<number>) => void' is not assignable to parameter of type '(_e: CustomEvent<boolean>) => unknown'.\nTypes of parameters 'event' and '_e' are incompatible.\nType 'CustomEvent<boolean>' is not assignable to type 'CustomEvent<number>'.\nType 'boolean' is not assignable to type 'number'. (source: <template><div @évent=\"changed\" /></template>)";
+
+const UNICODE_UNREGISTERED: &str = "error:6:24 [TS2345] Argument of type '(event: CustomEvent<boolean>) => void' is not assignable to parameter of type '(_e: Event) => unknown'.\nTypes of parameters 'event' and '_e' are incompatible.\nType 'Event' is missing the following properties from type 'CustomEvent<boolean>': detail, initCustomEvent (source: <template><div @évent=\"changed\" /></template>)";

@@ -5,7 +5,7 @@ use crate::virtual_ts::{
     helpers::{get_dom_event_type, is_known_dom_event_name},
     scope::context::ScopeGenContext,
 };
-use vize_carton::{String, camelize, cstr};
+use vize_carton::{String, cstr};
 use vize_croquis::{EventHandlerScopeData, Scope};
 
 pub(super) fn event_type(
@@ -55,19 +55,39 @@ pub(super) fn event_type(
 /// UTF-16 unit with JavaScript `toUpperCase`, so `évent` maps to `onÉvent`
 /// while a leading astral character (a lone surrogate there) stays unchanged.
 fn handler_key(event_name: &str) -> String {
-    let camelized = camelize(event_name);
+    let camelized = camelize_native_event(event_name);
     let mut chars = camelized.chars();
+    let Some(first) = chars.next() else {
+        return String::default();
+    };
     let mut key = String::with_capacity(camelized.len() + 2);
     key.push_str("on");
-    if let Some(first) = chars.next() {
-        if first.len_utf16() == 1 {
-            first.to_uppercase().for_each(|c| key.push(c));
-        } else {
-            key.push(first);
-        }
+    if first.len_utf16() == 1 {
+        first.to_uppercase().for_each(|c| key.push(c));
+    } else {
+        key.push(first);
     }
     key.push_str(chars.as_str());
     key
+}
+
+fn camelize_native_event(name: &str) -> String {
+    let mut result = String::with_capacity(name.len());
+    let mut chars = name.chars().peekable();
+    while let Some(character) = chars.next() {
+        // JavaScript's /-(\w)/g matches only an ASCII word character.
+        if character == '-'
+            && chars
+                .peek()
+                .is_some_and(|next| next.is_ascii_alphanumeric() || *next == '_')
+            && let Some(next) = chars.next()
+        {
+            result.push(next.to_ascii_uppercase());
+        } else {
+            result.push(character);
+        }
+    }
+    result
 }
 
 #[cfg(test)]
@@ -76,9 +96,15 @@ mod tests {
 
     #[test]
     fn handler_key_matches_vue_capitalization() {
+        assert_eq!(handler_key("").as_str(), "");
         assert_eq!(handler_key("panel-change").as_str(), "onPanelChange");
         assert_eq!(handler_key("panelChange").as_str(), "onPanelChange");
         assert_eq!(handler_key("\u{e9}vent").as_str(), "on\u{c9}vent");
         assert_eq!(handler_key("\u{1d4b6}x").as_str(), "on\u{1d4b6}x");
+        assert_eq!(handler_key("ßignal").as_str(), "onSSignal");
+        assert_eq!(handler_key("𐐨vent").as_str(), "on𐐨vent");
+        assert_eq!(handler_key("panel-évent").as_str(), "onPanel-évent");
+        assert_eq!(handler_key("panel--change").as_str(), "onPanel-Change");
+        assert_eq!(handler_key("panel-_value").as_str(), "onPanel_value");
     }
 }
