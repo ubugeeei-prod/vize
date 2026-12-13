@@ -75,16 +75,31 @@ fn l2_custom_dirs_match_the_shipped_dom_lane_byte_for_byte() {
     support::assert_l2_matches_shipped(BATTERY);
     // #14811: directives do not turn a TEXT-patched element's string into
     // a vnode array. Assert the shape as well as agreement between emitters.
-    for source in [
-        r#"<div v-example>{{ msg }}</div>"#,
-        r#"<div v-example>hello {{ msg }}</div>"#,
-        r#"<div><span v-example>{{ msg }}</span></div>"#,
-        r#"<div v-if="ok" v-example>{{ msg }}</div>"#,
-        r#"<div v-for="i in n" v-example>{{ msg }}</div>"#,
+    let text: &[&str] = &["1 /* TEXT */"];
+    let for_text: &[&str] = &["1 /* TEXT */", "256 /* UNKEYED_FRAGMENT */"];
+    for (source, sites) in [
+        (r#"<div v-example>{{ msg }}</div>"#, text),
+        (r#"<div v-example>hello {{ msg }}</div>"#, text),
+        (r#"<div><span v-example>{{ msg }}</span></div>"#, text),
+        (r#"<div v-if="ok" v-example>{{ msg }}</div>"#, text),
+        (r#"<div v-for="i in n" v-example>{{ msg }}</div>"#, for_text),
     ] {
         let output = support::shipped(source);
-        assert!(output.contains("_withDirectives"), "{source}: {output}");
-        assert!(output.contains("TEXT"), "{source}: {output}");
-        assert!(!output.contains("_createTextVNode"), "{source}: {output}");
+        let expected: Vec<_> = sites.iter().map(|site| site.to_string()).collect();
+        assert_eq!(
+            output.matches("_withDirectives(").count(),
+            1,
+            "{source}: {output}"
+        );
+        assert_eq!(
+            output.matches("_createTextVNode").count(),
+            0,
+            "{source}: {output}"
+        );
+        assert_eq!(
+            support::patch_sites(&output),
+            expected,
+            "{source}: {output}"
+        );
     }
 }
