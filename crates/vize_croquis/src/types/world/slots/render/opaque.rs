@@ -9,6 +9,31 @@ use super::super::{Environment, Expansion};
 use super::text;
 
 impl Expansion<'_> {
+    // The snapshot stops at bare imports inside node_modules. Vue publishes
+    // Ref through this barrel, so leave that hop to the host type checker.
+    pub(super) fn is_forwarded_vue_ref(&self, module: &str, name: &str) -> bool {
+        let Some(owner) = self.world.modules.get(module) else {
+            return false;
+        };
+        let Some(binding) = owner.imports.get(name) else {
+            return false;
+        };
+        if binding.target.specifier != "vue" || binding.exported.as_deref() != Some("Ref") {
+            return false;
+        }
+        let Some(entry) = binding
+            .target
+            .module
+            .as_ref()
+            .and_then(|target| self.world.modules.get(target))
+        else {
+            return false;
+        };
+        entry.complete
+            && !entry.exports.contains_key("Ref")
+            && matches!(entry.star_exports.as_slice(), [star] if star.specifier == "@vue/runtime-dom" && star.module.is_none())
+    }
+
     pub(super) fn opaque_vue_reference(
         &mut self,
         module: &str,
