@@ -40,6 +40,9 @@ type Environment = FxHashMap<CompactString, Option<CompactString>>;
 struct Expansion<'a> {
     world: &'a ResolvedTypeWorld,
     visiting: FxHashSet<TypeDeclarationId>,
+    // Static members can remain on the ordinary slot-map path. Their names
+    // must still be disjoint from every candidate before emitting overloads.
+    static_fallbacks: Vec<CompactString>,
     remaining: usize,
     remaining_bytes: usize,
     needs_modules: bool,
@@ -59,6 +62,7 @@ impl ResolvedTypeWorld {
             remaining: 1024,
             remaining_bytes: 64 * 1024,
             needs_modules: false,
+            static_fallbacks: Vec::new(),
         };
         let Some(environment) = expansion.root_environment(generic_declaration) else {
             return ScopedSlotSignatures::default();
@@ -67,7 +71,7 @@ impl ResolvedTypeWorld {
         let patterns = signatures
             .as_ref()
             .filter(|s| !s.is_empty())
-            .and_then(|s| domains::disjoint(s));
+            .and_then(|s| domains::disjoint(s, &expansion.static_fallbacks));
         let complete = patterns.is_some();
         ScopedSlotSignatures {
             signatures: if complete {

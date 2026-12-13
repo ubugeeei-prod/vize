@@ -63820,6 +63820,45 @@
       }
     },
     {
+      "id": "typechecker/mapped-slot-siblings-14795/mapped-slot-siblings",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::mapped_slot_siblings::mapped_slot_siblings",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "mapped-slot-siblings-14795/App.vue.txt",
+          "sha256": "68e23f2d3a5a573368361ae72dc45d45cc64371f27be73c75a47a67c35260a86"
+        },
+        {
+          "file": "src/List.vue",
+          "path": "mapped-slot-siblings-14795/List.vue.txt",
+          "sha256": "cf4764914eae5be40fec10d5f8b66e222b129d942be8f132527843c4632afe6d"
+        },
+        {
+          "file": "src/types.ts",
+          "path": "mapped-slot-siblings-14795/types.ts.txt",
+          "sha256": "1e7fa09c6ef9fa0149ccdda120010055a954405bf492be4f925601613b178ae5"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::mapped_slot_siblings::mapped_slot_siblings; #14795: Parameterless slots preserve computed generic payloads. Input-only registration. No native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/closed-generic-slots-14770/closed-generic-slot-map-preserves-both-reported-payloads",
       "state": "active",
       "targets": [

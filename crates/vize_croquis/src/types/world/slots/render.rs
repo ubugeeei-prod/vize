@@ -4,9 +4,26 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Statement, TSSignature, TSType, TSTypeOperatorOperator};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_carton::CompactString;
+use vize_carton::{CompactString, cstr};
 
 use super::{Environment, Expansion, TypeDeclarationKind, text};
+
+fn package_name(specifier: &str) -> bool {
+    fn valid(part: &str) -> bool {
+        !part.is_empty()
+            && !part.starts_with('.')
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+    }
+    if let Some(scoped) = specifier.strip_prefix('@') {
+        scoped
+            .split_once('/')
+            .is_some_and(|(scope, name)| valid(scope) && valid(name))
+    } else {
+        valid(specifier)
+    }
+}
 
 impl Expansion<'_> {
     pub(super) fn render(
@@ -28,6 +45,31 @@ impl Expansion<'_> {
                     let value = value.as_ref()?;
                     self.charge(value.len())?;
                     return Some(value.clone());
+                }
+                // Qualified imports preserve the declaration's exported name even
+                // when an imported slot map used a local alias. Relative modules
+                // cannot be moved to the SFC's scope this way.
+                if let Some(import) = self.world.modules.get(module)?.imports.get(name)
+                    && let Some(export) = import.exported.as_deref()
+                    && package_name(&import.target.specifier)
+                    && export
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
+                    && !export.is_empty()
+                    && !export.as_bytes()[0].is_ascii_digit()
+                {
+                    let specifier = &import.target.specifier;
+                    self.charge(specifier.len().checked_add(export.len())?.checked_add(11)?)?;
+                    let mut replacements = vec![(
+                        reference.type_name.span(),
+                        cstr!("import('{specifier}').{export}"),
+                    )];
+                    if let Some(args) = &reference.type_arguments {
+                        for arg in &args.params {
+                            replacements.push((arg.span(), self.render(module, source, arg, env)?));
+                        }
+                    }
+                    return self.splice(source, ty.span(), &replacements);
                 }
                 let id = self.lookup(module, name)?;
                 let world = self.world;
@@ -159,6 +201,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 9,
             needs_modules: false,
+            static_fallbacks: Vec::new(),
         };
         let environment = Environment::from_iter([("T".into(), Some("0123456789".into()))]);
         let source = "type Probe = T";

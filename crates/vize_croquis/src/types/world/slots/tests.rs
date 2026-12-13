@@ -197,3 +197,43 @@ fn repeated_alias_text_exhausts_the_copy_budget() {
         "{result:?}"
     );
 }
+
+#[test]
+fn static_slots_without_payloads_still_participate_in_disjointness() {
+    let world = world(module(&[]));
+    let contract = "{ empty?: () => void } & { [K in `${keyof T & string}-label`]?: (p: { item: T }) => void }";
+    let slots = world.resolve_slot_signatures(contract, "T");
+    assert!(slots.complete && slots.has_pattern_keys);
+    assert_eq!(slots.signatures.len(), 1);
+    assert_eq!(slots.signatures[0].payload_type.as_str(), "{ item: (T) }");
+    let overlap = contract.replace("empty", "'title-label'");
+    assert!(!world.resolve_slot_signatures(&overlap, "T").complete);
+}
+
+#[test]
+fn mapped_payload_retains_named_package_import_and_generic_argument() {
+    let mut root = module(&[]);
+    root.imports.insert(
+        "Boxed".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "vue".into(),
+                module: None,
+            },
+            exported: Some("Ref".into()),
+        },
+    );
+    let world = world(root);
+    let contract = "{ [K in `${keyof T & string}-label`]?: (p: Boxed<T>) => void }";
+    let slots = world.resolve_slot_signatures(contract, "T");
+    assert!(slots.complete && slots.has_pattern_keys);
+    assert_eq!(
+        slots.signatures[0].payload_type.as_str(),
+        "import('vue').Ref<T>"
+    );
+    assert!(
+        !world
+            .resolve_slot_signatures(&contract.replace("Boxed<T>", "Boxed<K>"), "T")
+            .complete
+    );
+}

@@ -23,7 +23,7 @@ impl Expansion<'_> {
                         source,
                         &property.type_annotation.as_ref()?.type_annotation,
                         env,
-                    )?,
+                    ),
                     false,
                 ),
                 TSSignature::TSMethodSignature(method)
@@ -34,7 +34,7 @@ impl Expansion<'_> {
                 {
                     (
                         &method.key,
-                        self.parameter(module, source, &method.params, env)?,
+                        self.parameter(module, source, &method.params, env),
                         true,
                     )
                 }
@@ -48,9 +48,14 @@ impl Expansion<'_> {
             // JSON may escape each input byte, then the CompactString owns a
             // second copy. Reserve both before either serialization or copy.
             self.charge(name.len().checked_mul(6)?.checked_add(2)?.checked_mul(2)?)?;
+            let key_type = CompactString::new(serde_json::to_string(name).ok()?);
+            let Some(payload_type) = payload else {
+                self.static_fallbacks.push(key_type);
+                continue;
+            };
             result.push(ScopedSlotSignature {
-                key_type: CompactString::new(serde_json::to_string(name).ok()?),
-                payload_type: payload,
+                key_type,
+                payload_type,
                 method,
             });
         }

@@ -86,6 +86,7 @@ mod listener_attribute_parity;
 mod listener_contract;
 mod literal_dynamic_slot_names;
 mod long_prop_kebab_case;
+mod mapped_slot_siblings;
 mod native_inline_event_handler;
 mod native_prop_anchors;
 mod nested_dynamic_component_loops;

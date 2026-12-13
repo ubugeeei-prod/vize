@@ -83,6 +83,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 10,
             needs_modules: false,
+            static_fallbacks: Vec::new(),
         };
         assert_eq!(expansion.clone_environment(&environment), None);
         assert_eq!(expansion.remaining_bytes, 10);
@@ -100,6 +101,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 6,
             needs_modules: false,
+            static_fallbacks: Vec::new(),
         };
         assert_eq!(expansion.wrap("value"), None);
         assert_eq!(expansion.remaining_bytes, 6);

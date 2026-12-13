@@ -11,8 +11,16 @@ enum Domain {
     Template(CompactString, CompactString),
 }
 
-pub(super) fn disjoint(signatures: &[ScopedSlotSignature]) -> Option<bool> {
-    let domains: Option<Vec<_>> = signatures.iter().map(|s| domain(&s.key_type)).collect();
+pub(super) fn disjoint(
+    signatures: &[ScopedSlotSignature],
+    static_fallbacks: &[CompactString],
+) -> Option<bool> {
+    let domains: Option<Vec<_>> = signatures
+        .iter()
+        .map(|s| &s.key_type)
+        .chain(static_fallbacks)
+        .map(|key| domain(key))
+        .collect();
     let domains = domains?;
     domains
         .iter()
