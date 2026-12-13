@@ -30374,6 +30374,37 @@
       }
     },
     {
+      "id": "linter/valid-v-model-nullable-member-14805",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "valid-v-model-nullable-member-14805",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "reported-input-and-provider-rule-identity-contract",
+            "sha256": "99af64837d57afa41deb10b380ca241a2ea1ca86539407a6564de729ba62021e"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/vize-script-suppressions-11150",
       "state": "active",
       "targets": [

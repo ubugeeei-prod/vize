@@ -1,0 +1,4 @@
+<template>
+  <input aria-label="First" v-model="(row?.child).value" />
+  <input aria-label="Second" v-model="(row?.child ?? fallback).value" />
+</template>

@@ -125,10 +125,9 @@ fn nullable_member_objects_report_the_full_target_once() {
 
 #[test]
 fn grouped_optional_chain_and_fallback_in_the_same_template() {
-    let source = r#"<template>
-  <input aria-label="First" v-model="(row?.child).value" />
-  <input aria-label="Second" v-model="(row?.child ?? fallback).value" />
-</template>"#;
+    let source = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/valid-v-model-nullable-member-14805/App.vue.txt"
+    );
     let result = create_linter().lint_sfc(source, "App.vue");
     assert_eq!(rule_error_count(&result), 1);
     let diagnostic = &result.diagnostics[0];
