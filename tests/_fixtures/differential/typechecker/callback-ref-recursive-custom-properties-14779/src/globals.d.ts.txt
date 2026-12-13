@@ -1,0 +1,6 @@
+import { UnwrapRef } from 'vue'
+declare module 'vue' {
+  interface ComponentCustomProperties {
+    readonly editorTheme: UnwrapRef<typeof import('./theme')['editorTheme']>
+  }
+}

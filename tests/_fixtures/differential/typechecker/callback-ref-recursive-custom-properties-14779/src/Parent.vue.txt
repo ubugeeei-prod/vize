@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+function bind(value: unknown) {
+  void value
+}
+</script>
+<template>
+  <Child :ref="(value) => bind(value)" />
+</template>
