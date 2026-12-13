@@ -1,0 +1,11 @@
+<script setup lang="ts" generic="T extends object">
+type Keys<T> = keyof T & string
+type Cell<T> = `${Keys<T>}-cell`
+type Header<T> = `${Keys<T>}-header`
+type Slots<T> = {
+ 'group-label'?: (p:{group:string})=>any
+} & { [K in Cell<T>]?: (p:{row:T})=>any } & { [K in Header<T>]?: (p:{column:string})=>any }
+defineProps<{items:T[]}>()
+defineSlots<Slots<T>>()
+</script>
+<template><div/></template>

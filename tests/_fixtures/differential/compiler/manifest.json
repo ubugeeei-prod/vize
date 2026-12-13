@@ -1195,6 +1195,53 @@
       }
     },
     {
+      "id": "compiler/sfc/closed-generic-slot-world-14770",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "closed-generic-slot-world-14770",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "1a95aeb0aefd9b1cdc221331710d32a82959b1f2532c9ccb7031046b8833105e"
+          }
+        ]
+      },
+      "reference": {
+        "path": "closed-generic-slot-world-14770/module.expected.txt",
+        "sha256": "ed86486f7fb3317928e27a81b26eb4e075852096f870f32c93b96d46235c8955",
+        "source": "Independent public vize 0.892.0 exact compiler-cli-ssr-v1 command; original #14770 Grid macro contract with its imported slot aliases inlined. Preserves the complete unchanged runtime module while the shared Croquis world learns keyed slot signatures."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler adapter remains unavailable. This compatibility module control grants no native parity or performance credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14770",
+        "reporter": "jvbianchi"
+      }
+    },
+    {
       "id": "compiler/sfc/comment-props-interface-14323",
       "state": "active",
       "targets": [
