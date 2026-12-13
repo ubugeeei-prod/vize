@@ -17,13 +17,14 @@ on:
           - corpus-os-cold
           - content-mapper
           - content-mapper-replay
+          - public-processes
         default: generated
       base:
-        description: Full 40-hex commit measured first (the "before"; the head SHA again for an A/A run)
+        description: Full 40-hex commit measured first, or an exact published npm version for public-processes (repeat head for A/A)
         type: string
         required: true
       head:
-        description: Full 40-hex commit compared against it
+        description: Full 40-hex commit compared against it, or an exact npm version for public-processes
         type: string
         required: true
       runs:
@@ -127,6 +128,8 @@ on:
       - tools/ci/workflows/03-typecheck-compare/scripts/**
       - tools/ci/workflows/03-typecheck-compare/jobs/**
       - tools/benchmarks/scripts/typecheck-cold-pair*.ts
+      - tools/benchmarks/scripts/public-mapper-process-*.ts
+      - tests/tooling/public-mapper-process-pair.test.ts
       - tools/benchmarks/scripts/content-mapper-pair*.ts
       - tools/benchmarks/scripts/content-mapper-burst-windows.ps1
       - tools/benchmarks/scripts/content-mapper-replay*.ts
@@ -146,6 +149,34 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
 jobs:
+  public-processes:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'public-processes'
+    needs: test
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 45
+    env:
+      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.1
+          package-manager-cache: false
+      - name: Qualify and measure published mapper processes
+        env:
+          BASE_VERSION: ${{ inputs.base }}
+          HEAD_VERSION: ${{ inputs.head }}
+          RUNS: ${{ inputs.runs }}
+        run: . "${{ env.VIZE_CI_FILES }}/public-process-measure.sh"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: public-mapper-process-pair
+          path: ${{ runner.temp }}/public-process-out/
+          if-no-files-found: warn
+          retention-days: 14
   normalization-micro:
     if: github.event_name == 'pull_request'
     runs-on: blacksmith-32vcpu-ubuntu-2404

@@ -1,0 +1,41 @@
+import "../../../lib/Actions.pkl" as ci
+
+`if` = "github.event_name == 'workflow_dispatch' && inputs.mode == 'public-processes'"
+needs = "test"
+`runs-on` = ci.linux
+`timeout-minutes` = 45
+env {
+  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts"
+}
+steps = new Listing {
+  new Dynamic {
+    uses = ci.checkout
+    with { `persist-credentials` = false }
+  }
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version` = "24.14.1"
+      `package-manager-cache` = false
+    }
+  }
+  new Dynamic {
+    name = "Qualify and measure published mapper processes"
+    env {
+      BASE_VERSION = "${{ inputs.base }}"
+      HEAD_VERSION = "${{ inputs.head }}"
+      RUNS = "${{ inputs.runs }}"
+    }
+    run = ci.workflowScript("public-process-measure.sh")
+  }
+  new Dynamic {
+    uses = ci.uploadArtifact
+    `if` = "always()"
+    with {
+      name = "public-mapper-process-pair"
+      path = "${{ runner.temp }}/public-process-out/"
+      `if-no-files-found` = "warn"
+      `retention-days` = 14
+    }
+  }
+}
