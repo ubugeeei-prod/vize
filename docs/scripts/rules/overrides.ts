@@ -36,9 +36,9 @@ export const overrides: Record<string, RuleExample> = {
     {
       ruleOptions: { restrict: [{ pattern: "^text-red-500$", message: "Use a semantic color." }] },
       scope: { en: "Vue SFC templates", ja: "Vue SFC のテンプレート" },
-      note: "If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. Otherwise, run `vp run lint`.",
+      note: "If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. If it defines both `lint` and `vize:lint`, rename the generated task with `options.tasks` by passing `{ tasks: { lint: 'vize-lint' } }` as the second `defineConfig` argument, then run `vp run vize-lint`. Otherwise, run `vp run lint`.",
       noteJa:
-        "`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。",
+        "`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。`lint` と `vize:lint` の両方がある場合は、`defineConfig` の第 2 引数に `{ tasks: { lint: 'vize-lint' } }` を渡して `options.tasks` で生成タスクの名前を変え、`vp run vize-lint` を実行します。どちらもない場合は `vp run lint` を実行します。",
       runNote: true,
     },
   ),

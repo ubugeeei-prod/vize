@@ -60,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。ない場合は `vp run lint` を実行します。
+`package.json` に既存の `lint` スクリプトがある場合は、`vp run vize:lint` で生成された Vize タスクを実行します。`lint` と `vize:lint` の両方がある場合は、`defineConfig` の第 2 引数に `{ tasks: { lint: 'vize-lint' } }` を渡して `options.tasks` で生成タスクの名前を変え、`vp run vize-lint` を実行します。どちらもない場合は `vp run lint` を実行します。
 
 ## 関連ページ
 

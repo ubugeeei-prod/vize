@@ -60,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-Se `package.json` já define um script `lint`, execute `vp run vize:lint` para selecionar a tarefa Vize gerada. Caso contrário, execute `vp run lint`.
+Se `package.json` já define um script `lint`, execute `vp run vize:lint` para selecionar a tarefa Vize gerada. Se define `lint` e `vize:lint`, renomeie a tarefa gerada com `options.tasks`, passando `{ tasks: { lint: 'vize-lint' } }` como segundo argumento de `defineConfig`, e execute `vp run vize-lint`. Caso contrário, execute `vp run lint`.
 
 ## Páginas relacionadas
 
