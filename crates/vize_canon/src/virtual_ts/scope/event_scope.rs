@@ -18,10 +18,9 @@ use crate::virtual_ts::scope::ScopeMappings;
 use vize_carton::{append, profile};
 use vize_croquis::{EventHandlerScopeData, Scope};
 
-use crate::virtual_ts::helpers::get_dom_event_type;
-
 mod component_scope;
 mod event_targets;
+mod native_event;
 
 use super::context::{EventHandlerExprContext, ScopeGenContext};
 use super::event_handler::{event_name_source_range, generate_event_handler_expressions};
@@ -295,8 +294,7 @@ pub(super) fn generate_event_handler_scope(
 
         vize_l0::emit_ts!(ts, "{indent}}});\n");
     } else {
-        let event_type =
-            crate::virtual_ts::generated_names::lib(get_dom_event_type(data.event_name.as_str()));
+        let event_type = native_event::event_type(ts, ctx, scope, data, indent);
         let event_type = event_type.as_str();
         vize_l0::emit_ts!(ts, "{indent}void (({event_value}: {event_type}) => {{\n");
 
