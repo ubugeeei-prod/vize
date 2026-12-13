@@ -237,6 +237,36 @@ fn null_in_a_type_array_joins_the_union() {
             ("bare", Some("any"), false),
         ]
     );
+    for (source, expected) in [
+        ("defineProps({ target: { type: null, ...options } })", None),
+        (
+            "defineProps({ target: { ...options, type: null } })",
+            Some("any"),
+        ),
+        (
+            "defineProps({ target: { type: null, type: String } })",
+            Some("string"),
+        ),
+        (
+            "defineProps({ target: { type: String, type: null } })",
+            Some("any"),
+        ),
+        (
+            "defineProps({ target: { type: null, [key]: String } })",
+            None,
+        ),
+        (
+            "defineProps({ target: { [key]: String, type: null } })",
+            Some("any"),
+        ),
+    ] {
+        let parsed = parse_script_setup(source);
+        assert_eq!(
+            prop_types(&parsed),
+            [("target", expected, false)],
+            "{source}"
+        );
+    }
 }
 
 /// The props type is module scoped; Vue rejects setup locals in `defineProps`.

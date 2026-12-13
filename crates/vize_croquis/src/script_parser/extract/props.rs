@@ -266,14 +266,23 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             }
             has_type.then(|| CompactString::new(union.as_str()))
         }
-        Expression::ObjectExpression(obj) => obj.properties.iter().find_map(|prop| {
-            let ObjectPropertyKind::ObjectProperty(prop) = prop else {
-                return None;
-            };
-            (runtime_object_property_name(&prop.key) == Some("type"))
-                .then(|| extract_runtime_prop_type(&prop.value, source, reads_value))
-                .flatten()
-        }),
+        Expression::ObjectExpression(obj) => {
+            // The final effective option owns the type. An unknown later
+            // spread/key must not turn an earlier null into an unsafe any.
+            for property in obj.properties.iter().rev() {
+                let ObjectPropertyKind::ObjectProperty(prop) = property else {
+                    return None;
+                };
+                let name = runtime_object_property_name(&prop.key);
+                if name == Some("type") {
+                    return extract_runtime_prop_type(&prop.value, source, reads_value);
+                }
+                if prop.computed && name.is_none() {
+                    return None;
+                }
+            }
+            None
+        }
         Expression::TSAsExpression(ts_as) => {
             runtime_prop_type_from_ts_type(&ts_as.type_annotation, source)
                 .or_else(|| extract_runtime_prop_type(&ts_as.expression, source, reads_value))
