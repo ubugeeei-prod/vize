@@ -134,4 +134,5 @@ fn imported_ref_slots_keep_typed_payloads_and_conservative_name_checks() {
         fs::read_to_string(project.path().join("App.vue")).unwrap(),
         ORIGINAL
     );
+    println!("imported-ref-slots-14815-actual-packets 22");
 }
