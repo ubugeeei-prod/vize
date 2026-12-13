@@ -64983,6 +64983,40 @@
       }
     },
     {
+      "id": "typechecker/dom-custom-listener-14793/dom-custom-listener",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::dom_custom_listener::dom_custom_listener",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "dom-custom-listener-14793/App.vue.txt",
+          "sha256": "62eecb079aaca50c3042cd1c8081d1bf7ebb8a9050fe80176fde0f9006e9f990"
+        },
+        {
+          "file": "src/global.d.ts",
+          "path": "dom-custom-listener-14793/global.d.ts.txt",
+          "sha256": "ee08b5af284c85d1673b02312a410f35f4ead004307c951a747ea56b7febfe7e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::dom_custom_listener::dom_custom_listener; #14793: A custom native event uses the listener declared in Vue HTMLAttributes. Input-only registration. No native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dom-property-bindings/prop-bindings",
       "state": "active",
       "targets": [

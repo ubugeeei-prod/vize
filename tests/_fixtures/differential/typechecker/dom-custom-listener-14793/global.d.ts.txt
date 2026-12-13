@@ -1,0 +1,6 @@
+import 'vue'
+declare module '@vue/runtime-dom' {
+  interface HTMLAttributes {
+    onPanelChange?: (event: CustomEvent<boolean>) => void
+  }
+}
