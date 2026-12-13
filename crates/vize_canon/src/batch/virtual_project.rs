@@ -275,7 +275,7 @@ pub struct VirtualProject {
     /// Global virtual TS options applied to every Vue file.
     virtual_ts_options: project_options::ProjectVirtualTsOptions,
     /// Framework augmentation authority and the configured declaration-root order.
-    declaration_roots: tsconfig_gen::DeclarationRoots,
+    ambient_order: tsconfig_gen::AmbientOrder,
 
     /// Authored program files diagnosed in place instead of materialized.
     diagnostic_paths: FxHashSet<PathBuf>,

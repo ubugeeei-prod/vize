@@ -21,7 +21,7 @@ pub use references::{
 mod jsx_files;
 mod literal_roots;
 mod program_root_order;
-pub(super) use program_root_order::DeclarationRoots;
+pub(super) use program_root_order::AmbientOrder;
 mod remap;
 mod vue_alias;
 pub(in crate::batch::virtual_project) mod vue_compiler_options;

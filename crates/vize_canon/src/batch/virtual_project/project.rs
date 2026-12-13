@@ -50,7 +50,7 @@ impl VirtualProject {
             source_policy: Default::default(),
             alias_rewrite_policy: Default::default(),
             virtual_ts_options: Default::default(),
-            declaration_roots: Default::default(),
+            ambient_order: Default::default(),
             diagnostic_paths: FxHashSet::default(),
             foreign_sources: FxHashSet::default(),
             foreign_declaration_files: FxHashSet::default(),
