@@ -63719,7 +63719,7 @@
       "id": "typechecker/callback-ref-recursive-custom-properties-14779/separate-and-shared-vue",
       "state": "active",
       "targets": [
-        "content-mapper"
+        "batch"
       ],
       "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
       "inputs": [
