@@ -1,4 +1,8 @@
 /** Remove the keys-only listener map before frozen emitter custody. */
+import {
+  beforeContributorTemplateContracts,
+  beforeContributorTemplateContractsIn,
+} from "./contributor-template-contracts-transition.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -40,10 +44,12 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeComponentListenerKeys(path: string, current: string): string {
+  current = beforeContributorTemplateContracts(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeComponentListenerKeysIn(current: string): string {
+  current = beforeContributorTemplateContractsIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }
 

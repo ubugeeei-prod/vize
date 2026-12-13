@@ -1,0 +1,277 @@
+{
+  "schema": "vize.contributorTemplateContractsSource.v1",
+  "issues": [
+    14763,
+    14765,
+    14766,
+    14767,
+    14768,
+    14769,
+    14770,
+    14771,
+    14772,
+    14773
+  ],
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "scope": "Exact helper source successor only. Existing native, diagnostic, projection and public qualification authorities remain unchanged.",
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 13159,
+        "sha256": "9aa519911b32ec261db136a3bc743d6d9701a255f2ebf0b29ad527f8efb5e38b"
+      },
+      "after": {
+        "bytes": 13352,
+        "sha256": "2cd050fe7482c4231189250b065b54de7be2df5bc1b7e38b7843d032e4bb8d4b"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : C extends (...args: any[]) => { __ctx?: unknown } ? true : false;\n"
+        },
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n"
+        },
+        {
+          "before": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;\n",
+          "after": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : C extends (...args: any[]) => { __ctx?: { slots: infer __S } } ? unknown extends __S ? any : __S : any;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt",
+      "before": {
+        "bytes": 998,
+        "sha256": "fbe47e35690fe4091301543ffe046f7ce70acc43ea90291e207f43ca8da5aaa0"
+      },
+      "after": {
+        "bytes": 1166,
+        "sha256": "cc25f3bf763bfa6cfce89d397fee5421bb998811cafe7b2492309ff15b02705a"
+      },
+      "hunks": [
+        {
+          "before": "  type $NamedSlotPayload<S, N> = [S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never] extends [never] ? any : S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never;\n",
+          "after": "  // Give a deferred key a string constraint inside each host branch.\n  type $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;\n  type $NamedSlotPayload<S, N> = [S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never] extends [never] ? any : S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-payload.d.ts.txt",
+      "before": {
+        "bytes": 1029,
+        "sha256": "a18c9330f1c92d3048010f3e26315c2d63ce37c4459e6db36a497fc88c92e7b0"
+      },
+      "after": {
+        "bytes": 1209,
+        "sha256": "e092abe435df4d36043f3a439f3f4eb179643bf0fb03634381e959d014756dd7"
+      },
+      "hunks": [
+        {
+          "before": "type $NamedSlotPayload<__S, __N> = [__S extends unknown ? __N extends keyof __S ? $SlotCallbackProps<__S[__N]> : never : never] extends [never] ? any : __S extends unknown ? __N extends keyof __S ? $SlotCallbackProps<__S[__N]> : never : never;\n",
+          "after": "// Give a deferred key a string constraint inside each host branch.\ntype $SlotPayloadForKey<__S, __N> = __N extends keyof __S ? $SlotCallbackProps<__S[__N]> : never;\ntype $NamedSlotPayload<__S, __N> = [__S extends unknown ? $SlotPayloadForKey<__S, __N extends keyof __S ? __N : __N | string> : never] extends [never] ? any : __S extends unknown ? $SlotPayloadForKey<__S, __N extends keyof __S ? __N : __N | string> : never;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 19131,
+        "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+      },
+      "after": {
+        "bytes": 19611,
+        "sha256": "714884a364414b9dbb18f0103fd27aa4be82b26f9e9e30afa62ba5cbc9c4656b"
+      },
+      "hunks": [
+        {
+          "before": "type $NamedSlotPayload<S, N> = [\n",
+          "after": "// Give a deferred key a string constraint inside each host branch.\ntype $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;\ntype $NamedSlotPayload<S, N> = [\n"
+        },
+        {
+          "before": "  S extends unknown ? (N extends keyof S ? $SlotCallbackProps<S[N]> : never) : never,\n",
+          "after": "  S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never,\n"
+        },
+        {
+          "before": "    ? N extends keyof S\n      ? $SlotCallbackProps<S[N]>\n      : never\n",
+          "after": "    ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string>\n"
+        },
+        {
+          "before": "  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n",
+          "after": "  | {\n      __vizeCheck: any;\n    }\n  | {\n      readonly __vizeComponentMarker: true;\n    }\n"
+        },
+        {
+          "before": "    : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\n",
+          "after": "    : C extends (...args: any[]) => {\n          __ctx?: unknown;\n        }\n      ? true\n      : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\n"
+        },
+        {
+          "before": "> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n",
+          "after": "> = string extends keyof P\n  ? unknown\n  : [__K] extends [never]\n    ? unknown\n    : {\n        readonly __vizeInvalidFallthroughSpreadValues: __K;\n      };\n"
+        },
+        {
+          "before": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any }\n",
+          "after": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => {\n  $slots: any;\n}\n"
+        },
+        {
+          "before": "  : any;\n// prettier-ignore\n",
+          "after": "  : C extends (...args: any[]) => {\n        __ctx?: {\n          slots: infer __S;\n        };\n      }\n    ? unknown extends __S\n      ? any\n      : __S\n    : any;\n// prettier-ignore\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 19131,
+        "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+      },
+      "after": {
+        "bytes": 19611,
+        "sha256": "714884a364414b9dbb18f0103fd27aa4be82b26f9e9e30afa62ba5cbc9c4656b"
+      },
+      "hunks": [
+        {
+          "before": "type $NamedSlotPayload<S, N> = [\n",
+          "after": "// Give a deferred key a string constraint inside each host branch.\ntype $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;\ntype $NamedSlotPayload<S, N> = [\n"
+        },
+        {
+          "before": "  S extends unknown ? (N extends keyof S ? $SlotCallbackProps<S[N]> : never) : never,\n",
+          "after": "  S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never,\n"
+        },
+        {
+          "before": "    ? N extends keyof S\n      ? $SlotCallbackProps<S[N]>\n      : never\n",
+          "after": "    ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string>\n"
+        },
+        {
+          "before": "  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n",
+          "after": "  | {\n      __vizeCheck: any;\n    }\n  | {\n      readonly __vizeComponentMarker: true;\n    }\n"
+        },
+        {
+          "before": "    : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\n",
+          "after": "    : C extends (...args: any[]) => {\n          __ctx?: unknown;\n        }\n      ? true\n      : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\n"
+        },
+        {
+          "before": "> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n",
+          "after": "> = string extends keyof P\n  ? unknown\n  : [__K] extends [never]\n    ? unknown\n    : {\n        readonly __vizeInvalidFallthroughSpreadValues: __K;\n      };\n"
+        },
+        {
+          "before": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any }\n",
+          "after": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => {\n  $slots: any;\n}\n"
+        },
+        {
+          "before": "  : any;\n// prettier-ignore\n",
+          "after": "  : C extends (...args: any[]) => {\n        __ctx?: {\n          slots: infer __S;\n        };\n      }\n    ? unknown extends __S\n      ? any\n      : __S\n    : any;\n// prettier-ignore\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 19131,
+        "sha256": "9773b20581da7fb0901ca191cf7c4d6be60388fe10e63c494c89dbca56c1e3b2"
+      },
+      "after": {
+        "bytes": 19611,
+        "sha256": "714884a364414b9dbb18f0103fd27aa4be82b26f9e9e30afa62ba5cbc9c4656b"
+      },
+      "hunks": [
+        {
+          "before": "type $NamedSlotPayload<S, N> = [\n",
+          "after": "// Give a deferred key a string constraint inside each host branch.\ntype $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;\ntype $NamedSlotPayload<S, N> = [\n"
+        },
+        {
+          "before": "  S extends unknown ? (N extends keyof S ? $SlotCallbackProps<S[N]> : never) : never,\n",
+          "after": "  S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never,\n"
+        },
+        {
+          "before": "    ? N extends keyof S\n      ? $SlotCallbackProps<S[N]>\n      : never\n",
+          "after": "    ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string>\n"
+        },
+        {
+          "before": "  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n",
+          "after": "  | {\n      __vizeCheck: any;\n    }\n  | {\n      readonly __vizeComponentMarker: true;\n    }\n"
+        },
+        {
+          "before": "    : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\n",
+          "after": "    : C extends (...args: any[]) => {\n          __ctx?: unknown;\n        }\n      ? true\n      : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\n"
+        },
+        {
+          "before": "> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n",
+          "after": "> = string extends keyof P\n  ? unknown\n  : [__K] extends [never]\n    ? unknown\n    : {\n        readonly __vizeInvalidFallthroughSpreadValues: __K;\n      };\n"
+        },
+        {
+          "before": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any }\n",
+          "after": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => {\n  $slots: any;\n}\n"
+        },
+        {
+          "before": "  : any;\n// prettier-ignore\n",
+          "after": "  : C extends (...args: any[]) => {\n        __ctx?: {\n          slots: infer __S;\n        };\n      }\n    ? unknown extends __S\n      ? any\n      : __S\n    : any;\n// prettier-ignore\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 65174,
+        "sha256": "ddea956424e3a56a89e6dbb8c67117f20e3a19581ea3cb82cec56e926fb0359e"
+      },
+      "after": {
+        "bytes": 65535,
+        "sha256": "f3063f7097afd54add3dbf8d4286b1b3707f53d1c49ce8ec03b4c82c481302bd"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : C extends (...args: any[]) => { __ctx?: unknown } ? true : false;\n"
+        },
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n"
+        },
+        {
+          "before": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;\n",
+          "after": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : C extends (...args: any[]) => { __ctx?: { slots: infer __S } } ? unknown extends __S ? any : __S : any;\n"
+        },
+        {
+          "before": "  type $NamedSlotPayload<S, N> = [S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never] extends [never] ? any : S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never;\n",
+          "after": "  // Give a deferred key a string constraint inside each host branch.\n  type $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;\n  type $NamedSlotPayload<S, N> = [S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never] extends [never] ? any : S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 64965,
+        "sha256": "6e0b84afd943b4f569cd95c7133e92c1e6af8b399da3b09c229cbad5c3d14449"
+      },
+      "after": {
+        "bytes": 65326,
+        "sha256": "59fbc977e8ce284d4f8dff4b6d454835f731928b7013ec812a22a20db3d03f3a"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : C extends (...args: any[]) => { __ctx?: unknown } ? true : false;\n"
+        },
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };\n"
+        },
+        {
+          "before": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;\n",
+          "after": "type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : C extends (...args: any[]) => { __ctx?: { slots: infer __S } } ? unknown extends __S ? any : __S : any;\n"
+        },
+        {
+          "before": "  type $NamedSlotPayload<S, N> = [S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never] extends [never] ? any : S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never;\n",
+          "after": "  // Give a deferred key a string constraint inside each host branch.\n  type $SlotPayloadForKey<S, N> = N extends keyof S ? $SlotCallbackProps<S[N]> : never;\n  type $NamedSlotPayload<S, N> = [S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never] extends [never] ? any : S extends unknown ? $SlotPayloadForKey<S, N extends keyof S ? N : N | string> : never;\n"
+        }
+      ]
+    }
+  ]
+}

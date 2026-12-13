@@ -9,6 +9,7 @@ const names = [
   "$SilentAny",
   "$RegisteredSlotProvider",
   "$SlotCallbackProps",
+  "$SlotPayloadForKey",
   "$NamedSlotPayload",
   "$SlotPayload",
 ];
@@ -117,6 +118,18 @@ export async function slotPayloadExports(root: string): Promise<Map<string, stri
   `,
     "union-host public payload",
   );
+  // The exact prior generic-key family, before computed key constraints.
+  const genericHost = aliases(
+    `
+  // @ts-ignore A missing provider keeps its framework error-any fallback.
+  type $SilentAny = {}["__vizeSilentAny"];
+  export type $RegisteredSlotProvider<G, K extends string | number | symbol, F extends string | number | symbol = K, L extends string | number | symbol = F> = $IsAny<G> extends true ? $SilentAny : K extends keyof G ? G[K] : F extends keyof G ? G[F] : L extends keyof G ? G[L] : $SilentAny;
+  type $SlotCallbackProps<F> = F extends (props: infer P, ...args: any[]) => any ? P : never;
+  type $NamedSlotPayload<S, N> = [S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never] extends [never] ? any : S extends unknown ? N extends keyof S ? $SlotCallbackProps<S[N]> : never : never;
+  export type $SlotPayload<S, N, C = $RegisteredSlotProvider<any, never>> = $IsAny<S> extends true ? $IsAny<C> extends true ? C : any : string extends N ? string extends keyof S ? $NamedSlotPayload<S, N> : any : $NamedSlotPayload<S, N>;
+`,
+    "generic-host public payload",
+  );
   const sameFamily = (
     current: ReturnType<typeof aliases>,
     family: ReturnType<typeof aliases>,
@@ -137,8 +150,9 @@ export async function slotPayloadExports(root: string): Promise<Map<string, stri
     const current = aliases(text, relative);
     // A known earlier policy is rewritten to the source's; anything else is refused.
     const expected =
-      [legacy, intersecting, unionHost, shared].find((family) => sameFamily(current, family)) ??
-      (current.found.length === legacy.found.length ? legacy : shared);
+      [legacy, intersecting, unionHost, genericHost, shared].find((family) =>
+        sameFamily(current, family),
+      ) ?? (current.found.length === legacy.found.length ? legacy : shared);
     // Layout first: a foreign alias inside the family is refused as such, not
     // as whichever policy or family it happens to break.
     for (let index = 1; index < current.found.length; index++)

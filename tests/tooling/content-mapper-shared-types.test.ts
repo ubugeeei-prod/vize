@@ -437,3 +437,22 @@ for (const [name, file, mutate, reason] of [
     assert.equal(readFileSync(target, "utf8"), changed);
   });
 }
+
+for (const name of ["$IsLibraryGenericExport", "$NativeNavigationSlots"]) {
+  test(`component contract generation refuses an unknown ${name} default atomically`, (t) => {
+    const fixture = generatorFixture(root);
+    t.after(fixture.cleanup);
+    const files = publicFiles.map((file) => path.join(fixture.cwd, file));
+    const before = files.map((file) => readFileSync(file, "utf8"));
+    const changed = before[1]!.replace(`type ${name}<C>`, `type ${name}<C = never>`);
+    assert.notEqual(changed, before[1]);
+    writeFileSync(files[1]!, changed);
+    const result = fixture.run(false);
+    assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+    assert.match(`${result.stdout}${result.stderr}`, /unknown .* policy/u);
+    assert.deepEqual(
+      files.map((file) => readFileSync(file, "utf8")),
+      [before[0], changed, before[2]],
+    );
+  });
+}

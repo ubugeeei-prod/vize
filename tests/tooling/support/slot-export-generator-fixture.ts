@@ -12,6 +12,8 @@ export function generatorFixture(root: string) {
     "npm/cli/scripts/component-raw-prop-exports.ts",
     "npm/cli/scripts/slot-family-exports.ts",
     "npm/cli/scripts/slot-payload-exports.ts",
+    "npm/cli/scripts/component-contract-exports.ts",
+    "crates/vize_canon/src/virtual_ts/scope/component_slots.rs",
     "npm/cli/scripts/emit-inference-exports.ts",
     "npm/cli/scripts/listener-argument-exports.ts",
     "npm/cli/scripts/instance-prop-exports.ts",

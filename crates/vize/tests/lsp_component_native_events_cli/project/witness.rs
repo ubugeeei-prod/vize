@@ -14,7 +14,7 @@ const SLOT_NAVIGATION_PRELUDE: &str = include_str!(
     "../../../../../tests/_fixtures/differential/lsp/component-native-events/slot-navigation-prelude.expected.txt"
 );
 const SHARED_SLOT_NAVIGATION_PRELUDE: &str = include_str!(
-    "../../../../../tests/_fixtures/differential/lsp/component-native-events/shared-slot-navigation-prelude.expected.txt"
+    "../../../../../tests/_fixtures/differential/lsp/component-native-events/shared-slot-navigation-prelude-14773.expected.txt"
 );
 const HISTORICAL_SLOT_NAVIGATION_PRELUDE: &str = concat!(
     "  type __VizeEmptyVueNavigationSlots<C> = ('__isFragment' | '__isTeleport' | '__isSuspense' | 'slots') extends keyof C ? __VizeIsAny<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]> extends true ? any : [NonNullable<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]>] extends [never] ? C extends { slots?: infer __S } ? __VizeIsAny<__S> extends true ? any : unknown extends __S ? any : [keyof NonNullable<__S>] extends [never] ? C extends { setup?: (props: infer __P, ...args: any[]) => any } ? string extends keyof __P ? any : {} : {} : any : any : any : any;\n",
