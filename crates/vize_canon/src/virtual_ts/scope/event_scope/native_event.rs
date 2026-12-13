@@ -46,7 +46,7 @@ pub(super) fn event_type(
     );
     vize_l0::emit_ts!(
         ts,
-        "{indent}type {lookup}<__M, __T, __K> = 0 extends (1 & __M) ? {fallback} : __T extends keyof __M ? __K extends keyof __M[__T] ? [{argument}<__M[__T][__K]>] extends [never] ? {fallback} : {argument}<__M[__T][__K]> : {fallback} : {fallback};\n"
+        "{indent}type {lookup}<__M, __T, __K> = [0] extends [1 & __M] ? {fallback} : __T extends keyof __M ? __K extends keyof __M[__T] ? [{argument}<__M[__T][__K]>] extends [never] ? {fallback} : {argument}<__M[__T][__K]> : {fallback} : {fallback};\n"
     );
     cstr!("{lookup}<{attrs}, {tag}, {key}>")
 }
