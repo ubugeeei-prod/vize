@@ -29,6 +29,7 @@ pub(crate) fn generate_keyed_slot_binding(
         .as_ref()
         .map(|guard| super::incomplete::isolate_incomplete_expression(guard.as_str()));
     if let Some(guard) = &guard {
+        let guard = guard.as_str();
         append!(*ts, "({guard}) ? ");
     }
     append_props_literal(ts, &mut Vec::new(), usage, access, source.inert(), indent);

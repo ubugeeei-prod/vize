@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { reviewedSource } from "./reviewed-source.ts";
+import { beforeKeyedSlotResolver } from "./keyed-slot-resolver-transition.ts";
 
 const raw = readFileSync(
   new URL(
@@ -38,6 +39,7 @@ assert.deepEqual(componentDisplayNamesRecord.credit, {
 
 /** The predecessor of a recorded producer's current bytes; anything else is returned as is. */
 export function beforeComponentDisplayNames(path: string, current: string): string {
+  current = beforeKeyedSlotResolver(path, current);
   const entry = componentDisplayNamesRecord.files.find((row) => row.path === path);
   if (!entry || sha(current) !== entry.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), entry.after.bytes);

@@ -1,0 +1,27 @@
+{
+  "schema": "vize.keyedSlotResolverSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+  "before": {
+    "bytes": 20360,
+    "sha256": "ca3c5e1870cbdeb6bb1e3b0703284960e718b7391d57c15845daf26ef0388352"
+  },
+  "after": {
+    "bytes": 20629,
+    "sha256": "e04b6b73190469c30792915d3f0bf8a42e90586ead1f5beb336aab7bac52101a"
+  },
+  "hunks": [
+    {
+      "before": "pub(super) fn emit_default_export_declaration(\n    ts: &mut crate::virtual_ts::TextBuf,\n    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n",
+      "after": "pub(super) fn emit_default_export_declaration(\n    ts: &mut crate::virtual_ts::TextBuf,\n    summary: &Croquis,\n    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n"
+    },
+    {
+      "before": "        };\n        let emit_props_separator = if emit_resolvers.is_empty() { \"\" } else { \" \" };\n        let slot_resolver =\n            slot_resolver_field(generic_decl, generic_names, slots_is_generic, props_type);\n        let ref_resolver = ref_resolver_type\n            .map(|resolver| vize_carton::cstr!(\"__vizeResolveRef?: {resolver}; \"))\n",
+      "after": "        };\n        let emit_props_separator = if emit_resolvers.is_empty() { \"\" } else { \" \" };\n        let mut slot_resolver =\n            slot_resolver_field(generic_decl, generic_names, slots_is_generic, props_type);\n        if slots_is_generic {\n            slot_resolver.push_str(&generic::keyed_slot_resolver_field(\n                summary,\n                generic_decl,\n                generic_names,\n                props_type,\n            ));\n        }\n        let ref_resolver = ref_resolver_type\n            .map(|resolver| vize_carton::cstr!(\"__vizeResolveRef?: {resolver}; \"))\n"
+    }
+  ]
+}
