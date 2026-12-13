@@ -51,7 +51,7 @@ fn runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs() {
     fs::create_dir(project.path().join("src")).unwrap();
     fs::write(project.path().join("tsconfig.json"), CONFIG).unwrap();
     let cases: Vec<Case> = serde_json::from_str(CASES).unwrap();
-    assert_eq!(cases.len(), 9);
+    assert_eq!(cases.len(), 10);
     assert_eq!(cases[0].source, ORIGINAL);
     for case in cases {
         let expected_exit = if case.cli_diagnostics.is_empty() {
@@ -119,5 +119,10 @@ fn runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs() {
             output_text(&cli)
         );
     }
-    println!("runtime-null-use-14812-actual-packets 18");
+    fs::write(project.path().join("src/Child.vue"), ORIGINAL).unwrap();
+    assert_eq!(
+        fs::read_to_string(project.path().join("src/Child.vue")).unwrap(),
+        ORIGINAL
+    );
+    println!("runtime-null-use-14812-actual-packets 20");
 }

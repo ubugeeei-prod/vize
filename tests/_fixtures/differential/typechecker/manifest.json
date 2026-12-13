@@ -73892,7 +73892,7 @@
         },
         {
           "path": "runtime-null-prop-14812/cases.json",
-          "sha256": "679c99b6547945cc1d081edc916ff8aaaea41036936d12439873fb0de6da164a",
+          "sha256": "d1b843a6aaf4304050f12dc1f8119e3a45a289a5c2d611eadd2ac20cd5057b41",
           "role": "regression-reproduction"
         },
         {
@@ -73912,7 +73912,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::runtime_null_use_14812::runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs; original #14812 plus nine actual mapper/CLI cases; complete expected diagnostics from public Vue3.5.47/vue-tsc3.4.0/TypeScript6.0.3, including required/optional/bare null, typed constructors, explicit PropType, undefined and repair. No public new-version or native promotion credit."
+            "selector": "content_mapper_tsgo_cli::runtime_null_use_14812::runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs; original #14812 plus ten actual mapper/CLI cases; complete expected diagnostics from public Vue3.5.47/vue-tsc3.4.0/TypeScript6.0.3, including required/optional/bare null, typed constructors, explicit PropType, undefined repair and readonly assignment. No public new-version or native promotion credit."
           }
         ]
       }
