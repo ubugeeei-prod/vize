@@ -383,3 +383,27 @@ fn relative_payload_imports_keep_their_original_scope() {
         .insert(world.root_module.clone(), Arc::new(root));
     assert!(!world.resolve_slot_signatures("Slots<T>", "T").complete);
 }
+
+#[test]
+fn mapped_payload_prefers_a_local_alias_over_a_value_import() {
+    let mut root = module(&[("Box", Some("<X>"), "{ value: X }")]);
+    root.imports.insert(
+        "Box".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "./model".into(),
+                module: None,
+            },
+            exported: Some("Box".into()),
+        },
+    );
+    let slots = world(root).resolve_slot_signatures(
+        "{ [K in `${keyof T & string}-label`]?: (p: Box<T>) => void }",
+        "T",
+    );
+    assert!(slots.complete && slots.has_pattern_keys);
+    assert_eq!(
+        slots.signatures[0].payload_type.as_str(),
+        "({ value: (T) })"
+    );
+}

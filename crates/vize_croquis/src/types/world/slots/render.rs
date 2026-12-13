@@ -33,7 +33,11 @@ impl<'world> Expansion<'world> {
     fn payload_import(&self, module: &str, name: &str) -> Option<(&'world str, &'world str)> {
         use std::path::Path;
         let root = self.world.root_module.as_str();
-        let import = self.world.modules.get(module)?.imports.get(name)?;
+        let scope = self.world.modules.get(module)?;
+        if scope.declarations.contains_key(name) || scope.unsupported_declarations.contains(name) {
+            return None;
+        }
+        let import = scope.imports.get(name)?;
         let specifier = import.target.specifier.as_str();
         let export = import.exported.as_deref()?;
         if export.is_empty()
