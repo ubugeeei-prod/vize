@@ -143,7 +143,7 @@ fn verify_examples(type_aware: bool) {
             }
         }
     }
-    assert_eq!(checked, if type_aware { 46 } else { 332 });
+    assert_eq!(checked, if type_aware { 46 } else { 333 });
     assert_eq!(unavailable, if type_aware { 0 } else { 2 });
     assert_eq!(parser_owned, if type_aware { 0 } else { 1 });
     assert_eq!(design_system, if type_aware { 0 } else { 5 });
