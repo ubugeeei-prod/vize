@@ -25,8 +25,8 @@
 //! </template>
 //! ```
 
-use super::document;
 use super::settings::TailwindConfig;
+use super::{class_lists, document};
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::ir::TemplateSyntax;
@@ -62,10 +62,14 @@ impl TailwindNoConflictingClasses {
         }
         let source = ctx.source;
         let lists = document::class_lists(source, document, &self.config);
-        let Some(facts) = document::facts(ctx, &self.config, &lists, false) else {
+        self.check_lists(ctx, &lists);
+    }
+
+    fn check_lists(&self, ctx: &mut LintContext<'_>, lists: &[class_lists::ClassList<'_>]) {
+        let Some(facts) = document::facts(ctx, &self.config, lists, false) else {
             return;
         };
-        for list in &lists {
+        for list in lists {
             let mut earlier = FxHashMap::<&str, &str>::default();
             for (start, class) in list.complete_classes() {
                 let Some(signature) = facts
@@ -152,8 +156,52 @@ impl Rule for TailwindNoConflictingClasses {
         Some(self)
     }
 
+    fn as_module_script_rule(&self, source: &str) -> Option<&dyn crate::rules::script::ScriptRule> {
+        source.contains('(').then_some(self)
+    }
+
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
         self.check(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
+    }
+}
+
+impl crate::rules::script::ScriptRule for TailwindNoConflictingClasses {
+    fn meta(&self) -> &'static crate::rules::script::ScriptRuleMeta {
+        static SCRIPT_META: crate::rules::script::ScriptRuleMeta =
+            crate::rules::script::ScriptRuleMeta {
+                name: META.name,
+                description: META.description,
+                default_severity: META.default_severity,
+            };
+        &SCRIPT_META
+    }
+
+    fn uses_ast(&self) -> bool {
+        true
+    }
+
+    fn check_module_program<'a>(
+        &self,
+        program: &'a oxc_ast::ast::Program<'a>,
+        source: &str,
+        offset: usize,
+        context: crate::rules::script::ModuleScriptContext<'_>,
+        result: &mut crate::rules::script::ScriptLintResult,
+    ) {
+        let lists = class_lists::collect_program(source, program, &self.config.callees);
+        if lists.is_empty() {
+            return;
+        }
+        let allocator = vize_l0::Allocator::default();
+        let mut ctx = LintContext::new(&allocator, source, context.filename);
+        ctx.current_rule = META.name;
+        ctx.set_help_level(context.help_level);
+        self.check_lists(&mut ctx, &lists);
+        for mut diagnostic in ctx.diagnostics {
+            diagnostic.start += offset as u32;
+            diagnostic.end += offset as u32;
+            result.add_diagnostic(diagnostic);
+        }
     }
 }
 

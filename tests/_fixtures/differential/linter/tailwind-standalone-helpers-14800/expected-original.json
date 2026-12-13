@@ -1,0 +1,38 @@
+[
+  {
+    "file": "App.vue",
+    "messages": [
+      {
+        "ruleId": "ecosystem/tailwind-no-conflicting-classes",
+        "ruleDocsPath": "docs/content/rules/reference/ecosystem-tailwind-no-conflicting-classes.md",
+        "severity": 2,
+        "message": "[vize:ecosystem/tailwind-no-conflicting-classes] `p-4` overrides `p-2`: both set `padding`",
+        "line": 1,
+        "column": 27,
+        "endLine": 1,
+        "endColumn": 30,
+        "help": "Both classes set the same properties under the same variants, so only one of them takes effect. Keep the one you mean."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  },
+  {
+    "file": "badge.ts",
+    "messages": [
+      {
+        "ruleId": "ecosystem/tailwind-no-conflicting-classes",
+        "ruleDocsPath": "docs/content/rules/reference/ecosystem-tailwind-no-conflicting-classes.md",
+        "severity": 2,
+        "message": "[vize:ecosystem/tailwind-no-conflicting-classes] `p-4` overrides `p-2`: both set `padding`",
+        "line": 1,
+        "column": 30,
+        "endLine": 1,
+        "endColumn": 33,
+        "help": "Both classes set the same properties under the same variants, so only one of them takes effect. Keep the one you mean."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  }
+]
