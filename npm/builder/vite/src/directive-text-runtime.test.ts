@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInThisContext } from "node:vm";
 
@@ -36,50 +37,18 @@ const renderer = Vue.createRenderer<HostNode, HostNode>({
   },
 });
 
-const cases = [
-  {
-    name: "reported root",
-    template: '<div v-tooltip="label">\n  {{ label }}\n</div>',
-    prefix: "",
-    suffix: "",
-  },
-  {
-    name: "compound root",
-    template: '<div v-tooltip="label">label: {{ label }}!</div>',
-    prefix: "label: ",
-    suffix: "!",
-  },
-  {
-    name: "nested",
-    template: '<main><div v-tooltip="label">{{ label }}</div></main>',
-    prefix: "",
-    suffix: "",
-  },
-  {
-    name: "branch",
-    template: '<div v-if="ok" v-tooltip="label">{{ label }}</div>',
-    prefix: "",
-    suffix: "",
-  },
-  {
-    name: "loop",
-    template: '<div v-for="id in ids" :key="id" v-tooltip="label">{{ label }}</div>',
-    prefix: "",
-    suffix: "",
-  },
-  {
-    name: "mixed children",
-    template: '<div v-tooltip="label">{{ label }}<b>!</b></div>',
-    prefix: "",
-    suffix: "!",
-  },
-  {
-    name: "memo",
-    template: '<div v-memo="[label]" v-tooltip="label">{{ label }}</div>',
-    prefix: "",
-    suffix: "",
-  },
-];
+const inputs = new URL(
+  "../../../../tests/_fixtures/differential/compiler/directive-text-update-14811/",
+  import.meta.url,
+);
+const cases = JSON.parse(readFileSync(new URL("runtime-inputs.json", inputs), "utf8")) as {
+  name: string;
+  template: string;
+  prefix: string;
+  suffix: string;
+}[];
+assert.equal(cases.length, 7);
+assert.ok(readFileSync(new URL("App.vue.txt", inputs), "utf8").includes(cases[0]!.template));
 
 for (const fixture of cases) {
   void test(`#14811 ${fixture.name}: directive text updates agree with Vue`, async () => {

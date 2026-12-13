@@ -1,0 +1,44 @@
+[
+  {
+    "name": "reported root",
+    "template": "<div v-tooltip=\"label\">\n    {{ label }}\n  </div>",
+    "prefix": "",
+    "suffix": ""
+  },
+  {
+    "name": "compound root",
+    "template": "<div v-tooltip=\"label\">label: {{ label }}!</div>",
+    "prefix": "label: ",
+    "suffix": "!"
+  },
+  {
+    "name": "nested",
+    "template": "<main><div v-tooltip=\"label\">{{ label }}</div></main>",
+    "prefix": "",
+    "suffix": ""
+  },
+  {
+    "name": "branch",
+    "template": "<div v-if=\"ok\" v-tooltip=\"label\">{{ label }}</div>",
+    "prefix": "",
+    "suffix": ""
+  },
+  {
+    "name": "loop",
+    "template": "<div v-for=\"id in ids\" :key=\"id\" v-tooltip=\"label\">{{ label }}</div>",
+    "prefix": "",
+    "suffix": ""
+  },
+  {
+    "name": "mixed children",
+    "template": "<div v-tooltip=\"label\">{{ label }}<b>!</b></div>",
+    "prefix": "",
+    "suffix": "!"
+  },
+  {
+    "name": "memo",
+    "template": "<div v-memo=\"[label]\" v-tooltip=\"label\">{{ label }}</div>",
+    "prefix": "",
+    "suffix": ""
+  }
+]
