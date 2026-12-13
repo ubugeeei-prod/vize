@@ -4646,45 +4646,6 @@
       }
     },
     {
-      "id": "typechecker/closed-generic-slots-14770/closed-generic-slot-map-preserves-both-reported-payloads",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "test": "batch::type_checker::tests::recent_issues::generic_slot_props::closed_generic_slot_map_preserves_both_reported_payloads",
-      "inputs": [
-        {
-          "file": "src/slots.ts",
-          "path": "closed-generic-slots-14770/slots.ts.txt",
-          "sha256": "191621c0982358b11af60f7c1af1e69bd7b46a64b9078d0e60a4615f34c7de77"
-        },
-        {
-          "file": "src/Grid.vue",
-          "path": "closed-generic-slots-14770/Grid.vue.txt",
-          "sha256": "2187980e6a12e88389a6d516e1032decc9734ed3ec46694557ce6c564c0cbff3"
-        },
-        {
-          "file": "src/Generic.vue",
-          "path": "closed-generic-slots-14770/Generic.vue.txt",
-          "sha256": "dcd69152ed44e15cbf8523d98b96e7935c747b002cdcb0e69132867f0d595ce2"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::closed_generic_slot_map_preserves_both_reported_payloads; #14770: a generic consumer of a closed generic slot map keeps both the explicit `group-label` payload and the computed `${keyof T}-cell` row payload, so both slots check clean. Input-only registration; no native parity claim."
-          }
-        ]
-      }
-    },
-    {
       "id": "typechecker/compiler-macro-runtime-props-regressions/runtime-declared-props",
       "state": "active",
       "targets": [
@@ -10638,357 +10599,6 @@
               "ts"
             ],
             "selector": "batch-typechecker-fixture-v1 pinned authored sources"
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/computed-model-uses-the-setter-input",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/App.vue",
-          "path": "contributor-template-contracts-14763/computed-model-uses-the-setter-input/src/App.vue.txt",
-          "sha256": "2634e324ed0934675b2d192632c8d5defe093d190ce6fbf3b629ade19ed7990a",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Tabs.vue",
-          "path": "contributor-template-contracts-14763/computed-model-uses-the-setter-input/src/Tabs.vue.txt",
-          "sha256": "de649dd172f9e7f74bece63661cb21bed44aa981d30650e7a895de1d765c4973",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::define_model_template_unwrap::computed_model_uses_the_setter_input; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/computed-table-cell-names-keep-the-generic-row",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/App.vue",
-          "path": "contributor-template-contracts-14763/computed-table-cell-names-keep-the-generic-row/src/App.vue.txt",
-          "sha256": "803ef56027839cf71075ea9b0f926e4d8c84eee03ff584b90dbcc2fa21c3b752",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/UiTable.vue",
-          "path": "generic-slot-props-13239/src/ui-table.vue.txt",
-          "sha256": "335dcf84b7f3658ff8b4031c1695f63fefda4d0ef1a05a65f886b2907ad9711d",
-          "role": "existing-nuxt-ui-table-slots-shaped-child"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::computed_table_cell_names_keep_the_generic_row; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/slots.ts",
-          "path": "contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/slots.ts.txt",
-          "sha256": "0f9dd3ac5419a3277ab8b930280499e7e6b9321a3cdf46f62638b7c5851e9c0d",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Grid.vue",
-          "path": "contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Grid.vue.txt",
-          "sha256": "1788c0fa0cf870809c0069a08a178d6e8b76011cadd2dcf4f32d10f8ef8ecb0d",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Generic.vue",
-          "path": "contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Generic.vue.txt",
-          "sha256": "c9571473d9a948e2d6f64cd969184fb4d58288e4827bf9773bc5f0346954b530",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::explicit_slot_beside_mapped_keys_keeps_its_payload; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/Base.vue",
-          "path": "contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Base.vue.txt",
-          "sha256": "de5699f0816b4fd4f8ba645bd4d914af06c5a0071cbb6c5d8dc910d7337dbf67",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Forward.vue",
-          "path": "contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Forward.vue.txt",
-          "sha256": "bd472427601044965c21a75397b00b3749fbc21f7b9072dfde7d25076bd5d3c2",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::component_spread_duplicate_diagnostics::generic_spread_with_explicit_omitted_prop; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/Narrow.vue",
-          "path": "contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Narrow.vue.txt",
-          "sha256": "6c91970e9d7b0f368eb5dc3bc916b07d6207bd7f0ab2c12140c44e2fcb83b9fb",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Field.vue",
-          "path": "contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Field.vue.txt",
-          "sha256": "23ec15c76ca856d767c700a09c9d904f9f1b592bbb726886c21a2c7a5364848d",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::scoped_slot_listener_narrowing::guarded_model_member_writes_keep_template_narrowing; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/App.vue",
-          "path": "contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/App.vue.txt",
-          "sha256": "6f14cc601491aab7b274782c8451401026d1954d6e36a6803141698b0d06c99b",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Field.vue",
-          "path": "contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/Field.vue.txt",
-          "sha256": "96ab91972cc54cbeabf76c48a3e75c30b2ada9e80eaee828c71a4062ab141ecc",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::scoped_slot_listener_narrowing::model_write_does_not_widen_later_props_in_the_same_guard; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/Toolbar.vue",
-          "path": "contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/Toolbar.vue.txt",
-          "sha256": "cc47c6aeeeb8d501c7ae26dc9e90dfb9a890231f090e8972af5f3518bc981634",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/App.vue",
-          "path": "contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/App.vue.txt",
-          "sha256": "c6516d901f7d6daf94f56b9e7c20556c209b549fa907d2a18b8d7a54ed98347d",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::literal_dynamic_slot_names::named_slot_keeps_its_payload_beside_a_dynamic_outlet; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/App.vue",
-          "path": "contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/App.vue.txt",
-          "sha256": "b75594d568b88dba3b96a11d5520929a6b096974b911502e76d50b0328a10003",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/Toolbar.vue",
-          "path": "contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/Toolbar.vue.txt",
-          "sha256": "3b6bdd58d11170e23a159d4eabb2684613183a50d0855451d8994abdc98d89b3",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::literal_dynamic_slot_names::nested_outlets_keep_explicit_slot_keys; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
-          }
-        ]
-      }
-    },
-    {
-      "id": "typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
-      "inputs": [
-        {
-          "file": "src/Props.vue",
-          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/Props.vue.txt",
-          "sha256": "cebf4da125da6862a84857a05534878bc341f04e855f6fb6b16932502743b525",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/index.ts",
-          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/index.ts.txt",
-          "sha256": "18d48cc9a87df313f38fb8d7335cfe941c850e27a2417c8d50c8f74e5137db4e",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/aliases.ts",
-          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/aliases.ts.txt",
-          "sha256": "ebf5860e74c2bff766022f3ea0d3d17f6007cc58cfd35a3dc4b35646197d08e5",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        },
-        {
-          "file": "src/types.ts",
-          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/types.ts.txt",
-          "sha256": "6571f0e4dfd498eb7a3aa37a84dcac352b545eab4f0d01bb759393f8e5ed8bf7",
-          "role": "authored-reproduction-or-intentional-invalid-control"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "batch::type_checker::tests::recent_issues::imported_props_name::reserved_prop_from_a_reexported_namespace_type; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
           }
         ]
       }
@@ -64155,6 +63765,45 @@
       }
     },
     {
+      "id": "typechecker/closed-generic-slots-14770/closed-generic-slot-map-preserves-both-reported-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_slot_props::closed_generic_slot_map_preserves_both_reported_payloads",
+      "inputs": [
+        {
+          "file": "src/slots.ts",
+          "path": "closed-generic-slots-14770/slots.ts.txt",
+          "sha256": "191621c0982358b11af60f7c1af1e69bd7b46a64b9078d0e60a4615f34c7de77"
+        },
+        {
+          "file": "src/Grid.vue",
+          "path": "closed-generic-slots-14770/Grid.vue.txt",
+          "sha256": "2187980e6a12e88389a6d516e1032decc9734ed3ec46694557ce6c564c0cbff3"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "closed-generic-slots-14770/Generic.vue.txt",
+          "sha256": "dcd69152ed44e15cbf8523d98b96e7935c747b002cdcb0e69132867f0d595ce2"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::closed_generic_slot_map_preserves_both_reported_payloads; #14770: a generic consumer of a closed generic slot map keeps both the explicit `group-label` payload and the computed `${keyof T}-cell` row payload, so both slots check clean. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/component-custom-properties-lazy-14325",
       "state": "active",
       "targets": [
@@ -64893,6 +64542,357 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::vue27_dialect::a_vue27_project_is_checked_against_its_vue_types; a Content Mapper project with vueCompilerOptions.target 2.7 is checked in the Vue 2.7 dialect against vue@2.7.16, with vue-tsc's files, positions and codes. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/computed-model-uses-the-setter-input",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "contributor-template-contracts-14763/computed-model-uses-the-setter-input/src/App.vue.txt",
+          "sha256": "2634e324ed0934675b2d192632c8d5defe093d190ce6fbf3b629ade19ed7990a",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Tabs.vue",
+          "path": "contributor-template-contracts-14763/computed-model-uses-the-setter-input/src/Tabs.vue.txt",
+          "sha256": "de649dd172f9e7f74bece63661cb21bed44aa981d30650e7a895de1d765c4973",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::define_model_template_unwrap::computed_model_uses_the_setter_input; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/computed-table-cell-names-keep-the-generic-row",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "contributor-template-contracts-14763/computed-table-cell-names-keep-the-generic-row/src/App.vue.txt",
+          "sha256": "803ef56027839cf71075ea9b0f926e4d8c84eee03ff584b90dbcc2fa21c3b752",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/UiTable.vue",
+          "path": "generic-slot-props-13239/src/ui-table.vue.txt",
+          "sha256": "335dcf84b7f3658ff8b4031c1695f63fefda4d0ef1a05a65f886b2907ad9711d",
+          "role": "existing-nuxt-ui-table-slots-shaped-child"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::computed_table_cell_names_keep_the_generic_row; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/slots.ts",
+          "path": "contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/slots.ts.txt",
+          "sha256": "0f9dd3ac5419a3277ab8b930280499e7e6b9321a3cdf46f62638b7c5851e9c0d",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Grid.vue",
+          "path": "contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Grid.vue.txt",
+          "sha256": "1788c0fa0cf870809c0069a08a178d6e8b76011cadd2dcf4f32d10f8ef8ecb0d",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Generic.vue.txt",
+          "sha256": "c9571473d9a948e2d6f64cd969184fb4d58288e4827bf9773bc5f0346954b530",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_props::explicit_slot_beside_mapped_keys_keeps_its_payload; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/Base.vue",
+          "path": "contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Base.vue.txt",
+          "sha256": "de5699f0816b4fd4f8ba645bd4d914af06c5a0071cbb6c5d8dc910d7337dbf67",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Forward.vue",
+          "path": "contributor-template-contracts-14763/generic-spread-with-explicit-omitted-prop/src/Forward.vue.txt",
+          "sha256": "bd472427601044965c21a75397b00b3749fbc21f7b9072dfde7d25076bd5d3c2",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_spread_duplicate_diagnostics::generic_spread_with_explicit_omitted_prop; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/Narrow.vue",
+          "path": "contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Narrow.vue.txt",
+          "sha256": "6c91970e9d7b0f368eb5dc3bc916b07d6207bd7f0ab2c12140c44e2fcb83b9fb",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Field.vue",
+          "path": "contributor-template-contracts-14763/guarded-model-member-writes-keep-template-narrowing/src/Field.vue.txt",
+          "sha256": "23ec15c76ca856d767c700a09c9d904f9f1b592bbb726886c21a2c7a5364848d",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::scoped_slot_listener_narrowing::guarded_model_member_writes_keep_template_narrowing; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/App.vue.txt",
+          "sha256": "6f14cc601491aab7b274782c8451401026d1954d6e36a6803141698b0d06c99b",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Field.vue",
+          "path": "contributor-template-contracts-14763/model-write-does-not-widen-later-props-in-the-same-guard/src/Field.vue.txt",
+          "sha256": "96ab91972cc54cbeabf76c48a3e75c30b2ada9e80eaee828c71a4062ab141ecc",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::scoped_slot_listener_narrowing::model_write_does_not_widen_later_props_in_the_same_guard; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/Toolbar.vue",
+          "path": "contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/Toolbar.vue.txt",
+          "sha256": "cc47c6aeeeb8d501c7ae26dc9e90dfb9a890231f090e8972af5f3518bc981634",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "contributor-template-contracts-14763/named-slot-keeps-its-payload-beside-a-dynamic-outlet/src/App.vue.txt",
+          "sha256": "c6516d901f7d6daf94f56b9e7c20556c209b549fa907d2a18b8d7a54ed98347d",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::literal_dynamic_slot_names::named_slot_keeps_its_payload_beside_a_dynamic_outlet; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/App.vue.txt",
+          "sha256": "b75594d568b88dba3b96a11d5520929a6b096974b911502e76d50b0328a10003",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/Toolbar.vue",
+          "path": "contributor-template-contracts-14763/nested-outlets-keep-explicit-slot-keys/src/Toolbar.vue.txt",
+          "sha256": "3b6bdd58d11170e23a159d4eabb2684613183a50d0855451d8994abdc98d89b3",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::literal_dynamic_slot_names::nested_outlets_keep_explicit_slot_keys; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
+      "inputs": [
+        {
+          "file": "src/Props.vue",
+          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/Props.vue.txt",
+          "sha256": "cebf4da125da6862a84857a05534878bc341f04e855f6fb6b16932502743b525",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/index.ts",
+          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/index.ts.txt",
+          "sha256": "18d48cc9a87df313f38fb8d7335cfe941c850e27a2417c8d50c8f74e5137db4e",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/aliases.ts",
+          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/aliases.ts.txt",
+          "sha256": "ebf5860e74c2bff766022f3ea0d3d17f6007cc58cfd35a3dc4b35646197d08e5",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        },
+        {
+          "file": "src/types.ts",
+          "path": "contributor-template-contracts-14763/reserved-prop-from-a-reexported-namespace-type/src/types.ts.txt",
+          "sha256": "6571f0e4dfd498eb7a3aa37a84dcac352b545eab4f0d01bb759393f8e5ed8bf7",
+          "role": "authored-reproduction-or-intentional-invalid-control"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::imported_props_name::reserved_prop_from_a_reexported_namespace_type; physically consumed original contributor reproduction and typed controls. Input-only registration; no native parity or public qualification claim."
           }
         ]
       }

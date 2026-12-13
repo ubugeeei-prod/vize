@@ -436,8 +436,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                 let mut output_line = std::borrow::Cow::Borrowed(line);
                 setup_type_exports.strip_projected_modifiers(&mut output_line, line_start as u32);
 
-                // Close the `defineComponent(` wrap right after the wrapped
-                // options object's closing brace.
+                // Close the `defineComponent(` wrap after the options object's closing brace.
                 if let Some(close_offset) = pending_default.wrap_close
                     && close_offset > line_start
                     && close_offset <= line_end
