@@ -442,7 +442,7 @@ type $EmptyVueNavigationSlots<C> =
       : any
   : any;
 // prettier-ignore
-type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : C extends (...args: any[]) => { __ctx?: { slots: infer __S } } ? unknown extends __S ? any : __S : any;
+type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;
 // prettier-ignore
 export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;
 type $RequiredSlotKeys<__S> = {

@@ -75,14 +75,22 @@ pub(super) fn append_model_update_check(
         "?: infer __L } ? NonNullable<__L> extends (...args: infer __A) => any ? __A extends [infer __V, ...any[]] ? __V : any : any : any;\n",
     );
 
+    // This block also contains the authored assignment target. Even a
+    // usage-specific temporary can shadow an authored binding with that exact
+    // spelling, so choose a name absent from the complete emitted target.
+    let mut value_name = vize_carton::cstr!("{payload}_value");
+    while target.contains(value_name.as_str()) {
+        value_name.push('_');
+    }
     let statement_start = ts.len();
     append!(
         *ts,
-        "{indent}if (false as boolean) {{ const __vize_model_value = undefined as unknown as {payload}; "
+        "{indent}if (false as boolean) {{ const {value_name} = undefined as unknown as {payload}; "
     );
     let target_start = ts.len();
-    // The template variable carries the read type. Assign through the
-    // captured ref to preserve a computed setter with a wider input.
+    // The template variable carries the narrowed read type. Assign through
+    // the pre-guard capture so a ref keeps its declared write type and a
+    // computed setter keeps its wider input. Readonly computeds stay open.
     if template_binding_access
         .setup_ref_captures
         .iter()
@@ -95,13 +103,13 @@ pub(super) fn append_model_update_check(
     {
         append!(
             *ts,
-            "(undefined as unknown as (__R_{target} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{target} : {{ value: typeof {target} }})).value"
+            "(undefined as unknown as (__R_{target} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{target} : __R_{target} extends import(\"vue\").ComputedRef<unknown> ? {{ value: typeof {target} }} : __R_{target} extends import(\"vue\").Ref<unknown> ? __R_{target} : {{ value: typeof {target} }})).value"
         );
     } else {
         ts.push_str(target);
     }
     let target_end = ts.len();
-    ts.push_str(" = __vize_model_value; throw 0; }\n");
+    append!(*ts, " = {value_name}; throw 0; }}\n");
     source_context.record_model_write_back(usage, prop, target_start..target_end);
     mappings.push(VizeMapping {
         gen_range: statement_start..ts.len(),
@@ -196,7 +204,11 @@ mod tests {
                 code.matches("type __vize_emit_resolver<L, C>").count(),
                 usize::from(!hoisted)
             );
-            assert_eq!(code.matches("value = __vize_model_value;").count(), 1);
+            assert_eq!(
+                code.matches("value = __Child_0_model_modelValue_value;")
+                    .count(),
+                1
+            );
         }
     }
 

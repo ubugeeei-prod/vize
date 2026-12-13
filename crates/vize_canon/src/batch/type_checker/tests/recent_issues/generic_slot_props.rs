@@ -170,3 +170,46 @@ fn closed_generic_slot_map_preserves_both_reported_payloads() {
     let _ = std::fs::remove_dir_all(project);
     assert_eq!(result, Some(Vec::new()));
 }
+
+#[test]
+fn packaged_generic_slot_navigation_keeps_inferred_payload_errors() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project = super::real_vue::create_project_case(
+        "packaged-generic-slot-navigation-payload",
+        &[
+            (
+                "src/library.d.ts",
+                r#"type Slots<T> = { toolbar?: () => any } & {
+  [K in keyof T & string as `cell-${K}`]?: (props: { row: T }) => any
+};
+export declare const Rows: <T extends object>(props: { rows: T[] }) =>
+  { readonly __v_isVNode: true; __ctx?: { slots: Slots<T> } };
+"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts">
+import { Rows } from './library'
+const rows = [{ id: 1 }]
+</script>
+<template>
+  <Rows :rows="rows"><template #cell-id="{ row }">{{ row.id }}</template></Rows>
+  <Rows :rows="rows"><template #cell-id="{ row }">{{ row.missing }}</template></Rows>
+</template>
+"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&project);
+    let _ = std::fs::remove_dir_all(project);
+    assert_eq!(
+        diagnostics.expect("native diagnostics"),
+        vec![(
+            "src/App.vue".into(),
+            Some(2339),
+            "7:58:error Property 'missing' does not exist on type '{ id: number; }'.".into(),
+        )]
+    );
+}
