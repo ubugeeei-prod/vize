@@ -11,7 +11,9 @@ description: "プロジェクトで禁止したクラス名やパターンを検
 | --- | --- | --- | --- |
 | `warning` | なし | なし | [ルールのオプション](../options.md) |
 
-適用範囲：Vue SFC のテンプレート。
+適用範囲：Vue SFC のテンプレートと、単独の JavaScript/TypeScript モジュール内で設定したヘルパー呼び出し。
+
+`linter.tailwind.callees` で `cn` などのヘルパーを指定します。未設定の呼び出しと許可されたクラスは報告しません。Tailwind CSS のエントリーは不要で、自動修正は提供しません。
 
 ## 悪い例
 
@@ -55,6 +57,11 @@ export default defineConfig({}).withVue({
           }
         ]
       }
+    },
+    "tailwind": {
+      "callees": [
+        "cn"
+      ]
     }
   },
 });

@@ -821,6 +821,54 @@
       }
     },
     {
+      "id": "compiler/project/imported-ref-slots-14815",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "imported-ref-slots-14815",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "cf4764914eae5be40fec10d5f8b66e222b129d942be8f132527843c4632afe6d"
+          },
+          {
+            "path": "types.ts.txt",
+            "role": "dependency",
+            "sha256": "78b1fbe5d2574b724821d48446d477b70499e9c9f28c55cd6774f299466eab58"
+          }
+        ]
+      },
+      "reference": {
+        "path": "imported-ref-slots-14815/module.expected.txt",
+        "sha256": "ed86486f7fb3317928e27a81b26eb4e075852096f870f32c93b96d46235c8955",
+        "source": "Same runtime contract as compiler/sfc/closed-generic-slot-world-14770: the imported Slots<T> and Ref<T> types in #14815 must erase without changing the items prop or rendered div."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-project-v1",
+        "native": null,
+        "reasons": {
+          "native": "This CLI module control checks runtime erasure only. The typechecker regression covers slot payload inference."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-project-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"],
+        "scriptLang": "ts"
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-project-v1 project inputs with imported mapped slots using Ref<T>"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/project/macro-export-conditions-11918",
       "state": "active",
       "targets": ["ssr"],
@@ -1860,6 +1908,52 @@
       "provenance": {
         "issue": "https://github.com/ubugeeei-prod/vize/issues/12174",
         "reporter": "Q16solver"
+      }
+    },
+    {
+      "id": "compiler/sfc/directive-text-children-14811",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "directive-text-children-14811",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "2a67bda235a55b998a0e83454727d7b091ed8a3f0e7e89e0fbbbe501c749122e",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "directive-text-children-14811/module.expected.txt",
+        "sha256": "b74e140868c90f20bd8024145cd21a1ed0fff03ba799f03ef571e8b492c0a699",
+        "source": "crates/vize_atelier_dom/tests/l2_dirs.rs:l2_custom_dirs_match_the_shipped_dom_lane_byte_for_byte; SSR source coverage only"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); Croquis descriptor and armature tokenizer remain legacy-backed."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14811",
+        "reporter": "stepanroznik"
       }
     },
     {

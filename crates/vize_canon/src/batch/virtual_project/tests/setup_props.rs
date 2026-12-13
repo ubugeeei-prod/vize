@@ -6,7 +6,7 @@ use crate::virtual_ts::VirtualTsOptions;
 use super::unique_case_dir;
 
 #[test]
-fn inline_null_runtime_prop_retains_unknown_without_expression_type_query() {
+fn inline_null_runtime_prop_retains_any_without_expression_type_query() {
     let original = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/_fixtures/differential/typechecker/runtime-null-prop-11252/Box.vue.txt"
@@ -17,7 +17,7 @@ fn inline_null_runtime_prop_retains_unknown_without_expression_type_query() {
         super::assert_ts_parses(&transform.text);
         let props = transform.text.split_once("export type Props = ").unwrap().1;
         let props = props.split_once("\n};").unwrap().0;
-        assert_eq!(props, "{\n  \"as\"?: unknown;");
+        assert_eq!(props, "{\n  \"as\"?: any;");
     }
 }
 
@@ -44,7 +44,7 @@ defineProps({
     let props = props.split_once("\n};").unwrap().0;
     assert_eq!(
         props,
-        "{\n  \"title\": string;\n  \"as\"?: unknown;\n  \"count\": number;\n  \"mode\": 'a' | 'b';\n  \"flag\"?: boolean;"
+        "{\n  \"title\": string;\n  \"as\"?: any;\n  \"count\": number;\n  \"mode\": 'a' | 'b';\n  \"flag\"?: boolean;"
     );
 }
 

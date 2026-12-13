@@ -1,0 +1,1 @@
+export const badge = cn('text-red-500')

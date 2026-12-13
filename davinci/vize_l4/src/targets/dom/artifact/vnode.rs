@@ -218,9 +218,7 @@ pub(super) fn emit_call<L: DomLinks>(
     );
     let has_memo = super::memo::has(&element.bindings);
     let memo_block = block && has_memo && !(if_key.is_some() && !for_item);
-    let force_array_children = once
-        || memo_block
-        || (directive::has_custom(&element.bindings) && allow_hoist && block && if_key.is_none());
+    let force_array_children = once || memo_block;
     let cache_static_children = allow_hoist
         && cx.static_cache
         && !hoist_static_children

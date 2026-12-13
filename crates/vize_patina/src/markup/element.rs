@@ -209,7 +209,10 @@ impl<'a> MarkupElement<'a> {
                 let at = op.span().start + 1;
                 ByteRange::new(at, at)
             }
-            MarkupElementInner::L2 { op, doc, .. } => doc.open_tag_range(op.span()),
+            // `surface` is the lookup `open_tag_range` would repeat.
+            MarkupElementInner::L2 {
+                op, doc, surface, ..
+            } => doc.element_open_tag_range(op.span(), surface),
             MarkupElementInner::L2Carrier { span, doc, .. } => doc.open_tag_range(span),
         }
     }

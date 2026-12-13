@@ -11,7 +11,9 @@ Interdit les noms et motifs de classes restreints par le projet.
 | --- | --- | --- | --- |
 | `warning` | Aucune | Non | [Options des règles](/rules/options.md) |
 
-Champ d’application : Templates des SFC Vue.
+Champ d’application : Templates des SFC Vue et appels aux fonctions configurées dans les modules JavaScript/TypeScript autonomes.
+
+`linter.tailwind.callees` sélectionne les fonctions comme `cn`. Les appels non configurés et les classes autorisées sont ignorés. Aucune entrée CSS Tailwind n’est requise et la règle ne propose pas de correction automatique.
 
 ## Mauvais
 
@@ -55,6 +57,11 @@ export default defineConfig({}).withVue({
           }
         ]
       }
+    },
+    "tailwind": {
+      "callees": [
+        "cn"
+      ]
     }
   },
 });

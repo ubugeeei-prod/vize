@@ -1,0 +1,157 @@
+[
+  {
+    "id": "original",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  },
+  {
+    "id": "repeat",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  },
+  {
+    "id": "inline-ref-control",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { value: T }) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  },
+  {
+    "id": "no-empty",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  },
+  {
+    "id": "no-empty-negative",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.missing }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [
+      {
+        "file": "App.vue",
+        "line": 8,
+        "column": 43,
+        "code": 2339,
+        "message": "Property 'missing' does not exist on type 'T'."
+      }
+    ],
+    "primaryStdout": "App.vue(8,43): error TS2339: Property 'missing' does not exist on type 'T'.\n",
+    "primaryExit": 2,
+    "mapperStdout": "App.vue(8,43): error TS2339: Property 'missing' does not exist on type 'T'.\n",
+    "mapperExit": 2,
+    "cliDiagnostics": [
+      "error:8:43 [TS2339] Property 'missing' does not exist on type 'T'. (source: <template #[key]=\"{ value }\">{{ value.missing }}</template>)"
+    ]
+  },
+  {
+    "id": "aliased-ref",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref as Reference } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Reference<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  },
+  {
+    "id": "typed-negative",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.missing }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "App.vue(8,43): error TS2339: Property 'missing' does not exist on type 'T'.\n",
+    "mapperExit": 2,
+    "oracleNote": "Vue reference has a false-negative with the empty intersection; retain the genuine missing-property error independently proven by its no-empty control.",
+    "cliDiagnostics": [
+      "error:8:43 [TS2339] Property 'missing' does not exist on type 'T'. (source: <template #[key]=\"{ value }\">{{ value.missing }}</template>)"
+    ]
+  },
+  {
+    "id": "computed-empty",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'empty' as const\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [
+      {
+        "file": "App.vue",
+        "line": 8,
+        "column": 23,
+        "code": 2493,
+        "message": "Tuple type '[]' of length '0' has no element at index '0'."
+      },
+      {
+        "file": "App.vue",
+        "line": 8,
+        "column": 25,
+        "code": 2339,
+        "message": "Property 'value' does not exist on type 'undefined'."
+      }
+    ],
+    "primaryStdout": "App.vue(8,23): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.\nApp.vue(8,25): error TS2339: Property 'value' does not exist on type 'undefined'.\n",
+    "primaryExit": 2,
+    "mapperStdout": "App.vue(8,25): error TS2339: Property 'value' does not exist on type 'unknown'.\n",
+    "mapperExit": 2,
+    "oracleNote": "Retain the conservative zero-arity/ambiguous-name contract pinned by #14795; Vue reference differs and is recorded separately.",
+    "cliDiagnostics": [
+      "error:8:25 [TS2339] Property 'value' does not exist on type 'unknown'. (source: <template #[key]=\"{ value }\">{{ value.title }}</template>)"
+    ]
+  },
+  {
+    "id": "ambiguous-name",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as 'empty' | `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "App.vue(8,25): error TS2339: Property 'value' does not exist on type 'unknown'.\n",
+    "mapperExit": 2,
+    "oracleNote": "Retain the conservative zero-arity/ambiguous-name contract pinned by #14795; Vue reference differs and is recorded separately.",
+    "cliDiagnostics": [
+      "error:8:25 [TS2339] Property 'value' does not exist on type 'unknown'. (source: <template #[key]=\"{ value }\">{{ value.title }}</template>)"
+    ]
+  },
+  {
+    "id": "repaired",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  },
+  {
+    "id": "final-original",
+    "app": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ value }\">{{ value.title }}</template>\n  </List>\n</template>\n",
+    "types": "import type { Ref } from 'vue'\nexport type Slots<T> = {\n  empty?: () => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any\n}\n",
+    "primaryDiagnostics": [],
+    "primaryStdout": "",
+    "primaryExit": 0,
+    "mapperStdout": "",
+    "mapperExit": 0,
+    "cliDiagnostics": []
+  }
+]

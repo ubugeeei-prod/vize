@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 
 import { compileFile } from "./compiler.ts";
 import type { CompiledModule } from "./types.ts";
-import { detectHmrUpdateType, hasHmrChanges } from "./hmr.ts";
+import { detectHmrUpdateType, generateHmrCode, hasHmrChanges } from "./hmr.ts";
 import { generateOutput } from "./utils/index.ts";
 
 const baseModule: CompiledModule = {
@@ -126,3 +127,31 @@ assert.equal(emittedUpdateType("\nconst __vaporRender = 1;", false), "template-o
 assert.equal(emittedUpdateType("", true), undefined);
 
 console.log("✅ vite-plugin-vize hmr tests passed!");
+
+// #14813: some test hosts expose a hot stub without Vite's persistent data.
+{
+  const code = generateHmrCode("stub", "full-reload", "").replaceAll("import.meta.hot", "hot");
+  assert.doesNotThrow(() =>
+    runInNewContext(code, {
+      hot: { accept() {}, on() {} },
+      _sfc_main: {},
+    }),
+  );
+  const listeners = new Map<string, (value: { ids: string[] }) => void>();
+  const data: { vizeRerender?: boolean; vizeSetupBindings?: string[] } = { vizeRerender: true };
+  runInNewContext(code, {
+    hot: {
+      data,
+      accept() {},
+      on(event: string, listener: (value: { ids: string[] }) => void) {
+        listeners.set(event, listener);
+      },
+    },
+    _sfc_main: {},
+  });
+  assert.equal(data.vizeRerender, false);
+  listeners.get("vize:rerender")!({ ids: ["stub"] });
+  assert.equal(data.vizeRerender, true);
+  listeners.get("vize:rerender")!({ ids: ["other"] });
+  assert.equal(data.vizeRerender, false);
+}

@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import { ref } from "vue";
+const label = ref("first");
+setTimeout(() => { label.value = "second"; }, 0);
+</script>
+
+<template>
+  <div v-tooltip="label">
+    {{ label }}
+  </div>
+</template>

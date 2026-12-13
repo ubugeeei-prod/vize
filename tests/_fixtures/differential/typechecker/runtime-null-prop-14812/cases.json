@@ -1,0 +1,82 @@
+[
+  {
+    "id": "reported",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: null, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliDiagnostics": []
+  },
+  {
+    "id": "repeat",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: null, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliDiagnostics": []
+  },
+  {
+    "id": "bare-null",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: null,\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliDiagnostics": []
+  },
+  {
+    "id": "optional-null",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: null, required: false },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliDiagnostics": []
+  },
+  {
+    "id": "typed-constructor",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: Number, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 2,
+    "mapperStdout": "src/Child.vue(9,5): error TS2345: Argument of type 'number' is not assignable to parameter of type 'HTMLElement'.\n",
+    "cliDiagnostics": [
+      "error:9:5 [TS2345] Argument of type 'number' is not assignable to parameter of type 'HTMLElement'."
+    ]
+  },
+  {
+    "id": "explicit-prop-type",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: null as unknown as import(\"vue\").PropType<number>, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 2,
+    "mapperStdout": "src/Child.vue(9,5): error TS2345: Argument of type 'number' is not assignable to parameter of type 'HTMLElement'.\n",
+    "cliDiagnostics": [
+      "error:9:5 [TS2345] Argument of type 'number' is not assignable to parameter of type 'HTMLElement'."
+    ]
+  },
+  {
+    "id": "undefined-primary-control",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: undefined, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 2,
+    "mapperStdout": "src/Child.vue(9,5): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'HTMLElement'.\n",
+    "cliDiagnostics": [
+      "error:9:5 [TS2345] Argument of type 'unknown' is not assignable to parameter of type 'HTMLElement'."
+    ]
+  },
+  {
+    "id": "repair",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: null, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliDiagnostics": []
+  },
+  {
+    "id": "restored-typed-error",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: Number, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nuse(props.target);\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 2,
+    "mapperStdout": "src/Child.vue(9,5): error TS2345: Argument of type 'number' is not assignable to parameter of type 'HTMLElement'.\n",
+    "cliDiagnostics": [
+      "error:9:5 [TS2345] Argument of type 'number' is not assignable to parameter of type 'HTMLElement'."
+    ]
+  },
+  {
+    "id": "readonly-assignment",
+    "source": "<script setup lang=\"ts\">\nconst props = defineProps({\n  target: { type: null, required: true },\n});\n\nfunction use(el: HTMLElement) {\n  return el.id;\n}\nprops.target = document.body;\n</script>\n\n<template>\n  <div />\n</template>\n",
+    "mapperExit": 2,
+    "mapperStdout": "src/Child.vue(9,7): error TS2540: Cannot assign to 'target' because it is a read-only property.\n",
+    "cliDiagnostics": [
+      "error:9:7 [TS2540] Cannot assign to 'target' because it is a read-only property."
+    ]
+  }
+]

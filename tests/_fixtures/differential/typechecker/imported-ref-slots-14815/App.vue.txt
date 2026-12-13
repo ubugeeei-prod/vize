@@ -1,0 +1,10 @@
+<script setup lang="ts" generic="T extends { title: string }">
+import List from './List.vue'
+defineProps<{ items: T[] }>()
+const key = 'title-label' as `${keyof T & string}-label`
+</script>
+<template>
+  <List :items="items">
+    <template #[key]="{ value }">{{ value.title }}</template>
+  </List>
+</template>

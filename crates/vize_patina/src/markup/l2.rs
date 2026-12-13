@@ -167,7 +167,17 @@ impl<'a> L2Markup<'a> {
     /// lane's diagnostics address them). JSX projections keep the op span,
     /// which is the lowered root's own location.
     pub(super) fn open_tag_range(&self, span: vize_l0::Span) -> crate::ir::ByteRange {
-        let Some(element) = self.surface_element_at(span.start) else {
+        self.element_open_tag_range(span, self.surface_element_at(span.start))
+    }
+
+    /// [`open_tag_range`](Self::open_tag_range) for a caller that already
+    /// holds the surface element at `span.start`.
+    pub(super) fn element_open_tag_range(
+        &self,
+        span: vize_l0::Span,
+        element: Option<&'a vize_l1::markup::Element<'a>>,
+    ) -> crate::ir::ByteRange {
+        let Some(element) = element else {
             return super::l2_range(span);
         };
         let gt = element.open.gt.text;

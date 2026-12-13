@@ -240,10 +240,30 @@ fn custom_directive_children_keep_complete_patch_result() {
         current, expected,
         "only the reviewed Vue import bindings may change"
     );
+    let current = directive_text_children_as_string(current);
     assert_eq!(
         serde_json::to_value(compile_sfc(&descriptor, options))
             .expect("serialize complete public Result"),
         current,
         "complete SFC result changed for fix 466fa3095"
     );
+}
+
+/// Issue #14811: directive elements with only text keep string children,
+/// so the measured array child and its now-unused helper import are retired.
+fn directive_text_children_as_string(mut result: Value) -> Value {
+    let code = result
+        .pointer_mut("/Ok/code")
+        .expect("measured Result carries code");
+    let measured = code.as_str().expect("code is a string");
+    let import = ", createTextVNode as _createTextVNode } from \"vue\"";
+    let children = "null, [\n    _createTextVNode(\"content\")\n  ], 512";
+    assert_eq!(measured.matches(import).count(), 1);
+    assert_eq!(measured.matches(children).count(), 1);
+    *code = Value::String(
+        measured
+            .replace(import, " } from \"vue\"")
+            .replace(children, "null, \"content\", 512"),
+    );
+    result
 }

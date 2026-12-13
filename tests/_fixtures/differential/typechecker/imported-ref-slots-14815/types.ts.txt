@@ -1,0 +1,6 @@
+import type { Ref } from 'vue'
+export type Slots<T> = {
+  empty?: () => any
+} & {
+  [K in `${keyof T & string}-label`]?: (props: Ref<T>) => any
+}

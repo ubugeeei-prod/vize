@@ -176,8 +176,9 @@ pub fn generate_element_block(ctx: &mut CodegenContext, el: &ElementNode<'_>) {
             let effective_has_patch_info = has_patch_info && should_emit_patch_flag;
             if !el.children.is_empty() {
                 ctx.push(", ");
-                // Custom directives and v-memo require array children with createTextVNode
-                if has_custom_dirs || memo_cache_index.is_some() {
+                // A TEXT-patched element must receive string children, including
+                // when wrapped in runtime directives. Memo owns its text vnodes.
+                if memo_cache_index.is_some() {
                     ctx.with_parent_namespace(child_namespace(el), |ctx| {
                         generate_children_force_array(ctx, &el.children);
                     });
