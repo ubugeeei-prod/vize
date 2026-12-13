@@ -46,6 +46,7 @@
   "vue/valid-v-model.invalid_element": "v-modelは<{tag}>要素では使用できません",
   "vue/valid-v-model.invalid_expression": "v-modelには代入可能な式が必要です",
   "vue/valid-v-model.optional_chain": "v-modelではオプショナルチェーンを使用できません",
+  "vue/valid-v-model.null_object": "v-model式がnullまたはundefinedのオブジェクトを参照する可能性があります",
   "vue/valid-v-model.unsupported_file_input": "v-modelはfile inputでは使用できません",
   "vue/valid-v-model.unexpected_argument": "ネイティブ要素のv-modelでは引数を使用できません",
   "vue/valid-v-model.help": "v-modelはinput、textarea、select、またはカスタムコンポーネントで使用できます",

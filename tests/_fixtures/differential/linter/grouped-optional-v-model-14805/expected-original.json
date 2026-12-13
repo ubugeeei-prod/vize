@@ -1,0 +1,20 @@
+[
+  {
+    "file": "App.vue",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-model",
+        "ruleDocsPath": "docs/content/rules/reference/vue-valid-v-model.md",
+        "severity": 2,
+        "message": "[vize:vue/valid-v-model] v-model expression may access a null or undefined object",
+        "line": 2,
+        "column": 38,
+        "endLine": 2,
+        "endColumn": 56,
+        "help": "Supported elements:\n- <input> (text, checkbox, radio, etc.)\n- <textarea>\n- <select>\n- Custom components with modelValue prop\nExamples:\n  <input v-model=\"message\">\n  <input v-model.number=\"age\" type=\"number\">\n  <input v-model.trim=\"name\">\n  <MyComponent v-model=\"value\">"
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  }
+]

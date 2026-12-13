@@ -1,0 +1,26 @@
+[
+  {
+    "filePath": "App.vue",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-model",
+        "severity": 2,
+        "message": "'v-model' directive has potential null object property access.",
+        "line": 2,
+        "column": 38,
+        "nodeType": "MemberExpression",
+        "messageId": "unexpectedNullObject",
+        "endLine": 2,
+        "endColumn": 56
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "<template>\n  <input aria-label=\"First\" v-model=\"(row?.child).value\" />\n  <input aria-label=\"Second\" v-model=\"(row?.child ?? fallback).value\" />\n</template>\n",
+    "usedDeprecatedRules": []
+  }
+]
