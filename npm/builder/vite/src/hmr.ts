@@ -102,7 +102,7 @@ export const VIZE_RERENDER_EVENT = "vize:rerender";
  */
 function rerenderOnlyForItsOwnSave(code: string): string {
   return `
-if (import.meta.hot) {
+if (import.meta.hot && import.meta.hot.data) {
   const rerenderRequested = import.meta.hot.data.vizeRerender === true;
   import.meta.hot.data.vizeRerender = false;
   const setupBindings = ${JSON.stringify(setupBindings(code))};

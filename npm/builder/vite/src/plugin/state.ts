@@ -101,6 +101,14 @@ export interface VizePluginState {
   logger: ReturnType<typeof createLogger>;
 }
 
+/** Vitest starts a dev server with HMR disabled; its hot stub has no data. */
+export function isHmrEnabledForRequest(
+  state: Pick<VizePluginState, "server">,
+  ssr: boolean,
+): boolean {
+  return !ssr && state.server !== null && state.server.config?.server.hmr !== false;
+}
+
 export function getEnvironmentCache(
   state: Pick<VizePluginState, "cache" | "ssrCache">,
   ssr: boolean,

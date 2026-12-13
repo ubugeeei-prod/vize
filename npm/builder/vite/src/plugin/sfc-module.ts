@@ -11,6 +11,7 @@ import type { HostResolve } from "../../../shared/sfc-src.ts";
 import {
   getCompileOptionsForRequest as compileOptions,
   getEnvironmentCache,
+  isHmrEnabledForRequest,
   shouldExtractCssForRequest,
   syncCollectedCssForFile,
   type VizePluginState,
@@ -281,7 +282,7 @@ export async function transformSfcModule(
   const hasDelegated = hasDelegatedStyles(compiled);
   const outputOptions = {
     isProduction: state.isProduction,
-    isDev: state.server !== null && !isSsr,
+    isDev: isHmrEnabledForRequest(state, isSsr),
     ssr: isSsr,
     hmrUpdateType: environmentSsr ? undefined : state.pendingHmrUpdateTypes.get(realPath),
     extractCss,
