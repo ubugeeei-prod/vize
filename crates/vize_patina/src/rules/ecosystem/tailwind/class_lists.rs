@@ -52,6 +52,18 @@ pub(super) enum Edge {
     /// An interpolation or a `+` operand: one space there separates classes,
     /// and no space glues the edge class to the neighbouring value.
     Joined,
+    /// The outer edge of a concatenation ends a token, but whitespace
+    /// fixes must still preserve the operand's authored separator.
+    OuterOperand,
+}
+
+impl Edge {
+    fn outer_operand(self) -> Self {
+        match self {
+            Self::Open => Self::OuterOperand,
+            other => other,
+        }
+    }
 }
 
 /// One class list and its authored position.
@@ -134,7 +146,7 @@ pub(super) fn collect<'a>(
                 lists: &mut *lists,
             };
             if binding.is_unqualified_arg_exact("class") {
-                collector.value(expression.ast, Mode::Binding, Edge::Open);
+                collector.value(expression.ast, Mode::Binding, Edge::Open, Edge::Open);
             } else {
                 collector.visit_expression(expression.ast);
             }
@@ -218,42 +230,51 @@ struct Collector<'s, 'e, 'l> {
 }
 
 impl<'s> Collector<'s, '_, '_> {
-    fn value(&mut self, expression: &Expression<'_>, mode: Mode, edge: Edge) {
+    fn value(&mut self, expression: &Expression<'_>, mode: Mode, leading: Edge, trailing: Edge) {
         match expression.get_inner_expression() {
             Expression::StringLiteral(literal) => {
-                self.quoted(literal.span, literal.value.as_str(), edge);
+                self.authored(literal.span, 1, literal.value.as_str(), leading, trailing);
             }
-            Expression::TemplateLiteral(template) => self.template(template, mode, edge),
+            Expression::TemplateLiteral(template) => {
+                self.template(template, mode, leading, trailing)
+            }
             Expression::ArrayExpression(array) => {
                 for element in &array.elements {
                     if let Some(element) = element.as_expression() {
-                        self.value(element, mode, Edge::Open);
+                        self.value(element, mode, Edge::Open, Edge::Open);
                     }
                 }
             }
             Expression::ObjectExpression(object) => self.object(object, mode),
             Expression::ConditionalExpression(conditional) => {
                 self.visit_expression(&conditional.test);
-                self.value(&conditional.consequent, mode, edge);
-                self.value(&conditional.alternate, mode, edge);
+                self.value(&conditional.consequent, mode, leading, trailing);
+                self.value(&conditional.alternate, mode, leading, trailing);
             }
             Expression::LogicalExpression(logical) => {
                 if logical.operator == LogicalOperator::And {
                     self.visit_expression(&logical.left);
                 } else {
-                    self.value(&logical.left, mode, edge);
+                    self.value(&logical.left, mode, leading, trailing);
                 }
-                self.value(&logical.right, mode, edge);
+                self.value(&logical.right, mode, leading, trailing);
             }
             Expression::BinaryExpression(binary) if binary.operator == BinaryOperator::Addition => {
-                self.value(&binary.left, mode, Edge::Joined);
-                self.value(&binary.right, mode, Edge::Joined);
+                // Only the two edges touching the + operator are joined.
+                self.value(&binary.left, mode, leading.outer_operand(), Edge::Joined);
+                self.value(&binary.right, mode, Edge::Joined, trailing.outer_operand());
             }
             other => self.visit_expression(other),
         }
     }
 
-    fn template(&mut self, template: &TemplateLiteral<'_>, mode: Mode, edge: Edge) {
+    fn template(
+        &mut self,
+        template: &TemplateLiteral<'_>,
+        mode: Mode,
+        leading: Edge,
+        trailing: Edge,
+    ) {
         let last = template.quasis.len().saturating_sub(1);
         for (index, quasi) in template.quasis.iter().enumerate() {
             let raw = quasi.value.raw.as_str();
@@ -263,13 +284,17 @@ impl<'s> Collector<'s, '_, '_> {
                 .as_ref()
                 .is_some_and(|cooked| cooked == raw)
             {
-                let leading = if index == 0 { edge } else { Edge::Joined };
-                let trailing = if index == last { edge } else { Edge::Joined };
+                let leading = if index == 0 { leading } else { Edge::Joined };
+                let trailing = if index == last {
+                    trailing
+                } else {
+                    Edge::Joined
+                };
                 self.authored(quasi.span, 0, raw, leading, trailing);
             }
         }
         for expression in &template.expressions {
-            self.value(expression, mode, Edge::Joined);
+            self.value(expression, mode, Edge::Joined, Edge::Joined);
         }
     }
 
@@ -294,7 +319,7 @@ impl<'s> Collector<'s, '_, '_> {
                     Some("compoundVariants" | "compoundSlots") => {
                         self.compound_entries(&property.value);
                     }
-                    _ => self.value(&property.value, mode, Edge::Open),
+                    _ => self.value(&property.value, mode, Edge::Open, Edge::Open),
                 }
                 continue;
             }
@@ -310,13 +335,13 @@ impl<'s> Collector<'s, '_, '_> {
                     );
                 }
                 PropertyKey::StringLiteral(literal) => {
-                    self.quoted(literal.span, literal.value.as_str(), Edge::Open);
+                    self.quoted(literal.span, literal.value.as_str());
                 }
                 key => {
                     if let Some(Expression::StringLiteral(literal)) =
                         key.as_expression().map(Expression::without_parentheses)
                     {
-                        self.quoted(literal.span, literal.value.as_str(), Edge::Open);
+                        self.quoted(literal.span, literal.value.as_str());
                     }
                 }
             }
@@ -371,15 +396,15 @@ impl<'s> Collector<'s, '_, '_> {
                         Some("class" | "className")
                     )
                 {
-                    self.value(&property.value, Mode::Helper, Edge::Open);
+                    self.value(&property.value, Mode::Helper, Edge::Open, Edge::Open);
                 }
             }
         }
     }
 
     /// A string literal whose authored text, quotes aside, is its value.
-    fn quoted(&mut self, span: Span, value: &str, edge: Edge) {
-        self.authored(span, 1, value, edge, edge);
+    fn quoted(&mut self, span: Span, value: &str) {
+        self.authored(span, 1, value, Edge::Open, Edge::Open);
     }
 
     /// Push the authored text of `span` (minus `trim` bytes at each end) when
@@ -453,7 +478,7 @@ impl<'a> Visit<'a> for Collector<'_, '_, '_> {
                 _ => Mode::Helper,
             };
             match argument.as_expression() {
-                Some(argument) => self.value(argument, mode, Edge::Open),
+                Some(argument) => self.value(argument, mode, Edge::Open, Edge::Open),
                 None => walk::walk_argument(self, argument),
             }
         }

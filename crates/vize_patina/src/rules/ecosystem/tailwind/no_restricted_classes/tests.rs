@@ -239,4 +239,17 @@ fn standalone_exact_name_checks_the_configured_rule_without_a_css_entry() {
         result.diagnostics[0].message.as_str(),
         "Restricted Tailwind CSS class `text-red-500`"
     );
+    let source = r#"cn("text-red-500 " + extra, extra + " text-red-500", "text-red-500" + suffix, prefix + "text-red-500", prefix + "text-red-500" + suffix)"#;
+    let result = linter.lint_script(source, "badge.ts");
+    assert_eq!(result.diagnostics.len(), 2);
+    for (diagnostic, (start, token)) in result
+        .diagnostics
+        .iter()
+        .zip(source.match_indices("text-red-500"))
+    {
+        assert_eq!(
+            (diagnostic.start as usize, diagnostic.end as usize),
+            (start, start + token.len())
+        );
+    }
 }
