@@ -35,7 +35,15 @@ export const overrides: Record<string, RuleExample> = {
     "crates/vize/tests/lint_execution_config_cli/tailwind_restrictions.rs",
     {
       ruleOptions: { restrict: [{ pattern: "^text-red-500$", message: "Use a semantic color." }] },
-      scope: { en: "Vue SFC templates", ja: "Vue SFC のテンプレート" },
+      tailwind: { callees: ["cn"] },
+      scope: {
+        en: "Vue SFC templates and configured helper calls in standalone JavaScript/TypeScript modules",
+        ja: "Vue SFC のテンプレートと、単独の JavaScript/TypeScript モジュール内で設定したヘルパー呼び出し",
+      },
+      scopeNote: {
+        en: "`linter.tailwind.callees` selects helpers such as `cn`. Unconfigured calls and allowed classes are ignored. No Tailwind CSS entry is required, and the rule offers no automatic fix.",
+        ja: "`linter.tailwind.callees` で `cn` などのヘルパーを指定します。未設定の呼び出しと許可されたクラスは報告しません。Tailwind CSS のエントリーは不要で、自動修正は提供しません。",
+      },
       note: "Run the generated task: `vp run lint`, or `vp run vize:lint` when `package.json` already has a `lint` script. If that name is already a `package.json` script or a `run.tasks` entry, choose an unused name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.",
       noteJa:
         "生成タスクを `vp run lint` で実行します。`package.json` に `lint` スクリプトが既にある場合は `vp run vize:lint` を実行します。その名前が `package.json` のスクリプトや `run.tasks` のエントリで既に使われている場合は、`defineConfig` の第 2 引数の `options.tasks` で未使用の名前を選びます。例えば `{ tasks: { lint: 'vize-lint' } }` を渡し、`vp run vize-lint` を実行します。",

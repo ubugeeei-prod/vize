@@ -157,16 +157,22 @@ pub(in crate::markup) struct SurfaceDirective<'a> {
 impl<'a> SurfaceDirective<'a> {
     /// Split an authored attribute name; `None` for a plain attribute.
     pub(in crate::markup) fn parse(name: &'a str) -> Option<Self> {
-        for (prefix, head) in [(":", "bind"), (".", "bind"), ("@", "on"), ("#", "slot")] {
-            if let Some(rest) = name.strip_prefix(prefix) {
-                let mut directive = Self::with_arg_first(head, rest);
-                directive.prop_shorthand = prefix == "."
-                    && !directive
-                        .modifiers
-                        .split('.')
-                        .any(|modifier| modifier == "prop");
-                return Some(directive);
-            }
+        // One byte dispatch: this runs for every attribute of every element.
+        let head = match name.as_bytes().first() {
+            Some(b':' | b'.') => Some("bind"),
+            Some(b'@') => Some("on"),
+            Some(b'#') => Some("slot"),
+            _ => None,
+        };
+        if let Some(head) = head {
+            let rest = name.get(1..).unwrap_or_default();
+            let mut directive = Self::with_arg_first(head, rest);
+            directive.prop_shorthand = name.starts_with('.')
+                && !directive
+                    .modifiers
+                    .split('.')
+                    .any(|modifier| modifier == "prop");
+            return Some(directive);
         }
         let rest = name.strip_prefix("v-")?;
         let head_end = rest.find([':', '.']).unwrap_or(rest.len());
