@@ -7,7 +7,6 @@
 use super::component_props::ComponentPropSource;
 use crate::virtual_ts::{
     TextBuf,
-    generated_names::lib,
     scope::{push_ts_single_quoted_literal, slot_navigation_source_range},
     types::{VizeMapping, VizeSubSpan},
 };
@@ -29,10 +28,16 @@ pub(super) fn result_name(
     let base = cstr!("__vize_native_slot_check_{idx}");
     let mut name = base.clone();
     let mut suffix = 0usize;
+    // Script-setup bindings are not all stored in ScopeChain. Reserve every
+    // authored template read too, including undefined reads: introducing the
+    // capture must neither shadow a real binding nor make a missing one valid.
     while source
         .scopes
         .iter()
         .any(|scope| scope.has_binding(name.as_str()))
+        || source
+            .template
+            .is_some_and(|text| text.contains(name.as_str()))
     {
         suffix += 1;
         name = cstr!("{base}_{suffix}");
@@ -55,13 +60,11 @@ pub(super) fn append_checks(
     source: ComponentPropSource<'_>,
     indent: &str,
 ) {
-    let extract = lib("Extract");
-    let non_nullable = lib("NonNullable");
     // Generated SFCs and native constructors keep their existing navigation
     // authority. Only a real functional return's known __ctx.slots closes the
     // extra check; void, never, any, unknown and missing providers remain open.
     let contract = cstr!(
-        "0 extends (1 & typeof {component}) ? any : typeof {component} extends {{ readonly __vizeComponentMarker: true }} ? any : typeof {component} extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof {result}) ? any : {extract}<{non_nullable}<typeof {result}>, {{ __ctx?: {{ slots: unknown }} }}> extends infer N ? [N] extends [never] ? any : N extends {{ __ctx?: {{ slots: infer S }} }} ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any"
+        "0 extends (1 & typeof {component}) ? any : typeof {component} extends {{ readonly __vizeComponentMarker: true }} ? any : typeof {component} extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof {result}) ? any : (typeof {result} extends infer R ? R extends {{ __ctx?: {{ slots: unknown }} }} ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends {{ __ctx?: {{ slots: infer S }} }} ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any"
     );
     for slot in &usage.slots {
         let Some(range) = slot_navigation_source_range(source.template, slot) else {
