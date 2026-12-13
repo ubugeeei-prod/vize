@@ -95,6 +95,8 @@ export async function installPublicProcessRole(
   }
   return {
     packages,
+    mapperCacheRoot: join(directory, ".canon-cache"),
+    xdgCacheRoot: join(directory, ".xdg-cache"),
     installation: installation.packet,
     lockSha256: createHash("sha256").update(lockBytes).digest("hex"),
   };

@@ -12,6 +12,7 @@ import type { MapperProcessProject } from "./public-mapper-process-fixture.ts";
 import { inputDigest } from "./public-mapper-process-install.ts";
 import {
   observeMapperProcess,
+  mapperProcessEnvironment,
   observePublicCommand,
   projectDiagnostics,
 } from "./public-mapper-process-observe.ts";
@@ -163,6 +164,8 @@ export function checkPublicRole(
       build,
       `${project.id}-coverage`,
       "seed",
+      false,
+      mapperProcessEnvironment(root),
     );
     assert.equal(observed.status, 0);
     assert.equal(observed.stderr.length, 0);

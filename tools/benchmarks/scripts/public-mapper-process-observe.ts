@@ -63,6 +63,14 @@ export function observePublicCommand(
   return { status: result.status!, stdout, stderr, wallMs, time, packet };
 }
 
+export function mapperProcessEnvironment(root: string) {
+  return {
+    ...process.env,
+    VIZE_CANON_CACHE_ROOT: join(root, ".canon-cache"),
+    XDG_CACHE_HOME: join(root, ".xdg-cache"),
+  };
+}
+
 export function projectDiagnostics(diagnostics: Diagnostic[], directory: string, root: string) {
   return diagnostics.map((row) => {
     const file = isAbsolute(row[0]) ? row[0] : join(directory, row[0]);
@@ -91,7 +99,16 @@ export function observeMapperProcess(
     "-p",
     join(root, project.config),
   ];
-  const observed = observePublicCommand(command, directory, out, build, tag, phase, true);
+  const observed = observePublicCommand(
+    command,
+    directory,
+    out,
+    build,
+    tag,
+    phase,
+    true,
+    mapperProcessEnvironment(root),
+  );
   const parsed = parseHostRun(
     {
       status: observed.status,
