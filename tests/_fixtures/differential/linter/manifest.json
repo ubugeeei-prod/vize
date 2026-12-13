@@ -26213,9 +26213,7 @@
       "id": "linter/plugin-session-entry-scopes-14780/native-and-oxlint-hosts",
       "state": "active",
       "targets": [
-        "cli",
-        "oxlint",
-        "native"
+        "lint"
       ],
       "sourceRevision": "ae09fce16e42410005afcb1efd12bed246cb15c0",
       "inputs": [
