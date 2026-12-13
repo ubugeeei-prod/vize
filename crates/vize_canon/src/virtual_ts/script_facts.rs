@@ -162,6 +162,13 @@ pub(super) fn binding_span(summary: &Croquis, name: &str) -> Option<(u32, u32)> 
 }
 
 /// Undefined template names in the drawer's walk order.
+pub(super) fn has_undefined_ref(summary: &Croquis, name: &str) -> bool {
+    let mut facts = CroquisFacts::new(summary);
+    let view = facts.prepare::<CanonUndefinedRefs>();
+    view.get::<UndefinedRefs>()
+        .is_some_and(|refs| refs.iter().any(|(_, reference)| reference.name == name))
+}
+
 pub(super) fn undefined_refs(summary: &Croquis) -> Vec<UndefinedRef> {
     let mut facts = CroquisFacts::new(summary);
     let view = facts.prepare::<CanonUndefinedRefs>();

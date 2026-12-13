@@ -37,7 +37,7 @@ pub(super) fn result_name(
         .scopes
         .iter()
         .any(|scope| scope.has_binding(name.as_str()))
-        || bindings.has_script_binding(name.as_str())
+        || bindings.reserves_generated_name(name.as_str())
         || source
             .template
             .is_some_and(|text| text.contains(name.as_str()))

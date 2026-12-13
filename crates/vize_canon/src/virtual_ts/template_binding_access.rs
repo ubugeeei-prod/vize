@@ -375,11 +375,6 @@ impl<'a> TemplateBindingAccess<'a> {
         self.scope_id
     }
 
-    pub(crate) fn has_script_binding(&self, name: &str) -> bool {
-        self.summary
-            .is_some_and(|summary| summary.has_binding(name))
-    }
-
     pub(crate) fn instance_summary(&self) -> Option<&Croquis> {
         self.instance
             .as_ref()
