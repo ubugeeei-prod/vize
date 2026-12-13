@@ -429,6 +429,11 @@ fn null_type_assertions_keep_their_own_type_authority() {
             Some("any"),
         ),
         (
+            "defineProps({ target: { type: null as ((any)) } })",
+            Some("any"),
+        ),
+        ("defineProps({ target: { type: null as (Alias) } })", None),
+        (
             "defineProps({ target: { type: null } as const })",
             Some("any"),
         ),

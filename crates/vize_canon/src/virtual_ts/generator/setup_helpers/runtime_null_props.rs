@@ -65,6 +65,7 @@ fn object<'a, 'b>(value: &'b Expression<'a>) -> Option<&'b ObjectExpression<'a>>
             object(&inner.expression)
         }
         Expression::TSSatisfiesExpression(inner) => object(&inner.expression),
+        Expression::TSNonNullExpression(inner) => object(&inner.expression),
         _ => None,
     }
 }
@@ -77,6 +78,9 @@ fn name<'a>(key: &'a PropertyKey<'_>, computed: bool) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) if !computed => Some(id.name.as_str()),
         PropertyKey::StringLiteral(value) => Some(value.value.as_str()),
+        PropertyKey::TemplateLiteral(template) => {
+            template.single_quasi().map(|value| value.as_str())
+        }
         _ => None,
     }
 }
@@ -84,8 +88,13 @@ fn null(value: &Expression<'_>) -> bool {
     match value {
         Expression::NullLiteral(_) => true,
         Expression::ParenthesizedExpression(inner) => null(&inner.expression),
-        Expression::TSAsExpression(inner) if is_const(&inner.type_annotation) => {
-            null(&inner.expression)
+        Expression::TSAsExpression(inner) => {
+            let mut annotation = &inner.type_annotation;
+            while let TSType::TSParenthesizedType(paren) = annotation {
+                annotation = &paren.type_annotation;
+            }
+            (is_const(annotation) || matches!(annotation, TSType::TSAnyKeyword(_)))
+                && null(&inner.expression)
         }
         Expression::TSSatisfiesExpression(inner) => null(&inner.expression),
         _ => false,
@@ -169,6 +178,14 @@ mod tests {
         for (input, expected) in [
             ("{ target: null }", vec!["target"]),
             ("{ target: null } as const", vec!["target"]),
+            ("({ target: null })!", vec!["target"]),
+            ("{ target: null! }", vec![]),
+            ("{ target: { type: null as any } }", vec!["target"]),
+            ("{ target: { type: null as (any) } }", vec!["target"]),
+            ("{ target: { type: null as (Alias) } }", vec![]),
+            ("{ target: null, [`other`]: Number }", vec!["target"]),
+            ("{ target: null, [`target`]: Number }", vec![]),
+            ("{ target: null, [`${key}`]: Number }", vec![]),
             ("{ target: { type: null } as const }", vec!["target"]),
             (
                 "{ target: null } satisfies Record<string, unknown>",

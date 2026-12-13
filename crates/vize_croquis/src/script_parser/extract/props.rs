@@ -327,11 +327,14 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
 // Unresolved assertions own their type; do not invent any from an underlying
 // null after an alias/import/unknown cast. Const assertions retain the value.
 fn asserted_runtime_prop_type(
-    annotation: &TSType<'_>,
+    mut annotation: &TSType<'_>,
     expression: &Expression<'_>,
     source: &str,
     reads_value: &mut bool,
 ) -> Option<CompactString> {
+    while let TSType::TSParenthesizedType(inner) = annotation {
+        annotation = &inner.type_annotation;
+    }
     if matches!(annotation, TSType::TSAnyKeyword(_)) {
         return Some("any".into());
     }
