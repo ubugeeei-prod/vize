@@ -63,7 +63,7 @@ fn verify_examples(type_aware: bool) {
     // Parser/project examples have their own full-report and failure controls.
     // Keep the complete registered-rule preset/configuration corpus.
     paths.retain(|path| !operational_pages.contains(&path.file_name().unwrap().to_str().unwrap()));
-    assert_eq!(paths.len(), 383, "all current rule implementations");
+    assert_eq!(paths.len(), 384, "all current rule implementations");
     let mut checked = 0;
     let mut unavailable = 0;
     let mut parser_owned = 0;
