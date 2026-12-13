@@ -63,6 +63,7 @@ mod generic_slot_names;
 mod generic_slot_props;
 mod global_augmentation_stub_precedence;
 mod global_component_callbacks;
+mod global_element_attributes;
 mod guarded_arrow_listener;
 mod guarded_listener_nested_callback;
 mod import_meta;
