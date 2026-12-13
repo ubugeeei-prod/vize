@@ -1,0 +1,38 @@
+{
+  "schema": "vize.ecosystem-native-slot-successor.v1",
+  "issue": 14788,
+  "qualificationCredit": false,
+  "observation": {
+    "source": "aa979231759f9f6131375d6682ffc30e0fc0deda",
+    "run": 49085814029,
+    "job": 150990876300,
+    "artifact": {
+      "id": 16663763715,
+      "zipSha256": "fc13a7c763f1210efcf6e05d13de37966c328c59c8c18f0ba78493ccc7cdeba1",
+      "packetSha256": "ad37477414fbb18528763eb48e1276efa8a196feaf2e08269e8bf4c245b1abce"
+    },
+    "providerSha256": "094f7b8a6fcb6424f858f73d76d468f7fabb01c4a8b655ed0b302fd6c79d2916",
+    "diagnosticCounts": [9, 2, 0],
+    "diagnosticSha256": "a9f9ae0f2bbee8294ebd92d300895cf772c49b7f62c20d9018a3d3435d2125dc",
+    "scope": "Only the original one cache import target is restored to the pinned literal. Whole authored inputs and complete diagnostic vectors retain the original guards."
+  },
+  "file": "src/UiLibraries.vue",
+  "before": {
+    "bytes": 149507,
+    "sha256": "211391b14c1d0719150e67722917d38c8af12f94b6d027936bed236bee1a032b"
+  },
+  "after": {
+    "bytes": 150124,
+    "sha256": "7be07b0937467224e420f80dab613ea13cfae6e2c92363b26eb275745264a229"
+  },
+  "hunks": [
+    {
+      "before": "  (undefined as unknown as __UCard_Check_15)({\n",
+      "after": "  var __vize_native_slot_check_15 = (undefined as unknown as __UCard_Check_15)({\n"
+    },
+    {
+      "before": "  void __vize_required_slots_15;\n",
+      "after": "  void __vize_required_slots_15;\n  void (undefined as unknown as (0 extends (1 & typeof UCard) ? any : typeof UCard extends { readonly __vizeComponentMarker: true } ? any : typeof UCard extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_15) ? any : (typeof __vize_native_slot_check_15 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['header']);\n"
+    }
+  ]
+}
