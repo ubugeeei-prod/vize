@@ -126,12 +126,11 @@ impl Expansion<'_> {
         if first.optional {
             return None;
         }
-        let payload = self.render(
-            module,
-            source,
-            &first.type_annotation.as_ref()?.type_annotation,
-            env,
-        )?;
+        let ty = &first.type_annotation.as_ref()?.type_annotation;
+        self.in_payload = true;
+        let payload = self.render(module, source, ty, env);
+        self.in_payload = false;
+        let payload = payload?;
         self.parameter_counts.push(1);
         Some(payload)
     }

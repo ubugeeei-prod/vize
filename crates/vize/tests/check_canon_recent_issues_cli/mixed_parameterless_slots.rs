@@ -53,6 +53,29 @@ fn parameterless_slots_preserve_computed_payloads_without_opening_empty_or_union
     let types = project.path().join("types.ts");
     let original_app = fs::read_to_string(&app).unwrap();
     let original_types = fs::read_to_string(&types).unwrap();
+    // #14815: the declaration's local import alias is not in List.vue's scope.
+    let imported = original_types
+        .replacen(
+            "type Key",
+            "import type { Ref as Box } from 'vue'\ntype Key",
+            1,
+        )
+        .replace("{ item: T }", "Box<T>");
+    let consumer = original_app
+        .replace("{ item }", "{ value }")
+        .replace("item.title", "value.title");
+    fs::write(&types, imported).unwrap();
+    fs::write(&app, &consumer).unwrap();
+    check(project.path(), &checker, "imported-payload", &[]);
+    fs::write(&app, consumer.replace("value.title", "value.missing")).unwrap();
+    check(
+        project.path(),
+        &checker,
+        "imported-negative",
+        &[&MISSING.replace("item", "value").replace("8:41", "8:43")],
+    );
+    fs::write(&app, &original_app).unwrap();
+    fs::write(&types, &original_types).unwrap();
     let clean = check(project.path(), &checker, "original", &[]);
     fs::write(&app, original_app.replace("item.title", "item.missing")).unwrap();
     check(project.path(), &checker, "typed-negative", &[MISSING]);

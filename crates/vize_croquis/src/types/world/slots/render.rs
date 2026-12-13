@@ -4,11 +4,72 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Statement, TSSignature, TSType, TSTypeOperatorOperator};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_carton::CompactString;
+use vize_carton::{CompactString, cstr};
 
 use super::{Environment, Expansion, TypeDeclarationKind, text};
 
-impl Expansion<'_> {
+fn valid_segment(part: &str) -> bool {
+    !part.is_empty()
+        && !part.starts_with('.')
+        && part
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+}
+
+fn package_name(specifier: &str) -> bool {
+    if let Some(scoped) = specifier.strip_prefix('@') {
+        scoped
+            .split_once('/')
+            .is_some_and(|(scope, name)| valid_segment(scope) && valid_segment(name))
+    } else {
+        valid_segment(specifier)
+    }
+}
+
+impl<'world> Expansion<'world> {
+    // A generated import must resolve from the component as it did from
+    // the slot declaration. Keep the ordinary alias path across packages
+    // unless both modules resolve the same dependency.
+    fn payload_import(&self, module: &str, name: &str) -> Option<(&'world str, &'world str)> {
+        use std::path::Path;
+        let root = self.world.root_module.as_str();
+        let import = self.world.modules.get(module)?.imports.get(name)?;
+        let specifier = import.target.specifier.as_str();
+        let export = import.exported.as_deref()?;
+        if export.is_empty()
+            || export.as_bytes().first().is_some_and(u8::is_ascii_digit)
+            || !export
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
+        {
+            return None;
+        }
+        let same_directory = Path::new(module).parent().is_some_and(|parent| {
+            !parent.as_os_str().is_empty() && Some(parent) == Path::new(root).parent()
+        });
+        let same_scope = module == root || same_directory;
+        // Relative imports retain their meaning only beside the declaration.
+        // Restrict emitted paths to simple segments, without escapes or quotes.
+        if let Some(relative) = specifier.strip_prefix("./") {
+            return (same_scope && relative.split('/').all(valid_segment))
+                .then_some((specifier, export));
+        }
+        if package_name(specifier)
+            && (same_scope
+                || (import.target.module.is_some()
+                    && self
+                        .world
+                        .modules
+                        .get(root)?
+                        .imports
+                        .values()
+                        .any(|local| local.target == import.target)))
+        {
+            return Some((specifier, export));
+        }
+        None
+    }
+
     pub(super) fn render(
         &mut self,
         module: &str,
@@ -28,6 +89,21 @@ impl Expansion<'_> {
                     let value = value.as_ref()?;
                     self.charge(value.len())?;
                     return Some(value.clone());
+                }
+                if self.in_payload
+                    && let Some((specifier, export)) = self.payload_import(module, name)
+                {
+                    self.charge(specifier.len().checked_add(export.len())?.checked_add(11)?)?;
+                    let mut replacements = vec![(
+                        reference.type_name.span(),
+                        cstr!("import('{specifier}').{export}"),
+                    )];
+                    if let Some(args) = &reference.type_arguments {
+                        for arg in &args.params {
+                            replacements.push((arg.span(), self.render(module, source, arg, env)?));
+                        }
+                    }
+                    return self.splice(source, ty.span(), &replacements);
                 }
                 let id = self.lookup(module, name)?;
                 let world = self.world;
@@ -159,6 +235,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 9,
             needs_modules: false,
+            in_payload: false,
             parameter_counts: Vec::new(),
         };
         let environment = Environment::from_iter([("T".into(), Some("0123456789".into()))]);

@@ -259,3 +259,127 @@ fn repeated_alias_text_exhausts_the_copy_budget() {
         "{result:?}"
     );
 }
+
+#[test]
+fn mapped_payload_retains_named_package_import_and_generic_argument() {
+    let mut root = module(&[]);
+    root.imports.insert(
+        "Boxed".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "vue".into(),
+                module: None,
+            },
+            exported: Some("Ref".into()),
+        },
+    );
+    let world = world(root);
+    let contract = "{ [K in `${keyof T & string}-label`]?: (p: Boxed<T>) => void }";
+    let slots = world.resolve_slot_signatures(contract, "T");
+    assert!(slots.complete && slots.has_pattern_keys);
+    assert_eq!(
+        slots.signatures[0].payload_type.as_str(),
+        "import('vue').Ref<T>"
+    );
+    assert!(
+        !world
+            .resolve_slot_signatures(&contract.replace("Boxed<T>", "Boxed<K>"), "T")
+            .complete
+    );
+}
+
+#[test]
+fn package_keys_expand_and_nested_payloads_keep_the_declaring_dependency() {
+    let mut root = module(&[]);
+    let named = |specifier: &str, target: &str, name: &str| TypeImport {
+        target: TypeModuleReference {
+            specifier: specifier.into(),
+            module: Some(target.into()),
+        },
+        exported: Some(name.into()),
+    };
+    root.imports
+        .insert("Cells".into(), named("keys", "keys", "Cells"));
+    root.imports
+        .insert("Slots".into(), named("lib", "lib", "Slots"));
+    root.imports.insert(
+        "Payload".into(),
+        named("payload-types", "app-version", "Payload"),
+    );
+    let mut lib = module(&[(
+        "Slots",
+        Some("<X>"),
+        "{ [K in `${string}-cell`]: (p: Data<X>) => void }",
+    )]);
+    lib.imports.insert(
+        "Data".into(),
+        named("payload-types", "lib-version", "Payload"),
+    );
+    let mut world = world(root);
+    world.modules.insert("lib".into(), Arc::new(lib));
+    world.modules.insert(
+        "lib-version".into(),
+        Arc::new(module(&[("Payload", Some("<X>"), "{ row: X }")])),
+    );
+    world.modules.insert(
+        "keys".into(),
+        Arc::new(module(&[(
+            "Cells",
+            Some("<X>"),
+            "`${keyof X & string}-cell`",
+        )])),
+    );
+    let keyed = world.resolve_slot_signatures("{ [K in Cells<T>]: (p: T) => void }", "T");
+    assert!(keyed.complete && keyed.has_pattern_keys);
+    let nested = world.resolve_slot_signatures("Slots<T>", "T");
+    assert!(nested.complete && nested.has_pattern_keys);
+    assert_eq!(nested.signatures[0].payload_type.as_str(), "({ row: (T) })");
+}
+
+#[test]
+fn relative_payload_imports_keep_their_original_scope() {
+    let mut root = module(&[]);
+    root.imports.insert(
+        "Slots".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "./types".into(),
+                module: Some("src/types.ts".into()),
+            },
+            exported: Some("Slots".into()),
+        },
+    );
+    let mut types = module(&[(
+        "Slots",
+        Some("<X>"),
+        "{ extra?: (p: Data<X>) => void } & { [K in `${string}-cell`]: (p: { item: X }) => void }",
+    )]);
+    types.imports.insert(
+        "Data".into(),
+        TypeImport {
+            target: TypeModuleReference {
+                specifier: "./model".into(),
+                module: None,
+            },
+            exported: Some("Model".into()),
+        },
+    );
+    let mut world = ResolvedTypeWorld {
+        root_module: "src/List.vue".into(),
+        modules: FxHashMap::from_iter([
+            ("src/List.vue".into(), Arc::new(root.clone())),
+            ("src/types.ts".into(), Arc::new(types)),
+        ]),
+    };
+    let slots = world.resolve_slot_signatures("Slots<T>", "T");
+    assert!(slots.complete);
+    assert_eq!(
+        slots.signatures[0].payload_type,
+        "import('./model').Model<T>"
+    );
+    world.root_module = "other/List.vue".into();
+    world
+        .modules
+        .insert(world.root_module.clone(), Arc::new(root));
+    assert!(!world.resolve_slot_signatures("Slots<T>", "T").complete);
+}

@@ -43,6 +43,7 @@ struct Expansion<'a> {
     remaining: usize,
     remaining_bytes: usize,
     needs_modules: bool,
+    in_payload: bool,
     parameter_counts: Vec<usize>,
 }
 
@@ -71,6 +72,7 @@ impl ResolvedTypeWorld {
             remaining: 1024,
             remaining_bytes: 64 * 1024,
             needs_modules: false,
+            in_payload: false,
             parameter_counts: Vec::new(),
         };
         let Some(environment) = expansion.root_environment(generic_declaration) else {

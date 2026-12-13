@@ -83,6 +83,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 10,
             needs_modules: false,
+            in_payload: false,
             parameter_counts: Vec::new(),
         };
         assert_eq!(expansion.clone_environment(&environment), None);
@@ -101,6 +102,7 @@ mod tests {
             remaining: 1024,
             remaining_bytes: 6,
             needs_modules: false,
+            in_payload: false,
             parameter_counts: Vec::new(),
         };
         assert_eq!(expansion.wrap("value"), None);
