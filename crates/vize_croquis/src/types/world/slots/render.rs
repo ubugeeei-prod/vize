@@ -55,8 +55,7 @@ impl Expansion<'_> {
                     && export
                         .bytes()
                         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
-                    && !export.is_empty()
-                    && !export.as_bytes()[0].is_ascii_digit()
+                    && export.bytes().next().is_some_and(|b| !b.is_ascii_digit())
                 {
                     let specifier = &import.target.specifier;
                     self.charge(specifier.len().checked_add(export.len())?.checked_add(11)?)?;
