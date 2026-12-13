@@ -1,0 +1,71 @@
+//! Preserve exported Vue interfaces rather than structurally expanding them.
+#[cfg(test)]
+mod tests;
+
+use oxc_ast::ast::TSTypeReference;
+use vize_carton::CompactString;
+
+use super::super::{Environment, Expansion};
+use super::text;
+
+impl Expansion<'_> {
+    pub(super) fn opaque_vue_reference(
+        &mut self,
+        module: &str,
+        source: &str,
+        reference: &TSTypeReference<'_>,
+        env: &Environment,
+    ) -> Option<CompactString> {
+        use oxc_span::GetSpan;
+        let name = text(source, reference.type_name.span())?;
+        let owner = self.world.modules.get(module)?;
+        if !owner.complete
+            || owner.declarations.contains_key(name)
+            || owner.unsupported_declarations.contains(name)
+        {
+            return None;
+        }
+        let binding = owner.imports.get(name)?;
+        if binding.target.specifier != "vue" {
+            return None;
+        }
+        let target = binding.target.module.as_ref()?;
+        let exported = binding.exported.as_deref()?;
+        // Named exports are emitted as identifiers, never arbitrary source.
+        if exported.is_empty()
+            || !exported.bytes().enumerate().all(|(i, byte)| {
+                byte == b'_'
+                    || byte == b'$'
+                    || byte.is_ascii_alphabetic()
+                    || (i != 0 && byte.is_ascii_digit())
+            })
+        {
+            return None;
+        }
+        let root = self.world.modules.get(&self.world.root_module)?;
+        let root_target = root.direct_imports.get("vue").or_else(|| {
+            root.imports
+                .values()
+                .find_map(|binding| (binding.target.specifier == "vue").then_some(&binding.target))
+        })?;
+        if root_target.module.as_ref() != Some(target) {
+            return None;
+        }
+        let mut result = self.source("import(\"vue\").", exported, "")?;
+        if let Some(arguments) = reference.type_arguments.as_ref() {
+            self.charge(2)?;
+            result.push('<');
+            for (index, argument) in arguments.params.iter().enumerate() {
+                if index != 0 {
+                    self.charge(2)?;
+                    result.push_str(", ");
+                }
+                let argument = self.render(module, source, argument, env)?;
+                self.charge(argument.len())?;
+                result.push_str(&argument);
+            }
+            result.push('>');
+        }
+        Some(result)
+    }
+}
