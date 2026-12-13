@@ -11,7 +11,9 @@ Disallow Tailwind CSS classes that override each other in one class list.
 | --- | --- | --- | --- |
 | `warning` | None | No | None |
 
-Applies to: Vue SFC templates and blocks, with script context where the rule requires it.
+Applies to: Vue SFC templates and configured class helper calls in standalone JavaScript/TypeScript modules, using the project's Tailwind v4 CSS entry.
+
+The same opt-in rule checks configured helper calls in standalone JavaScript and TypeScript. With `linter.tailwind: { entry: './app.css', callees: ['cn'] }`, `export const badge = cn('p-2 p-4')` reports the authored `p-4`. Run `vize lint App.vue badge.ts` with the project's Tailwind v4 installed. Calls to other names, independent arguments and conditional branches stay separate; escaped strings and interpolation fragments are skipped. Options alone do not enable the rule, and no automatic edits are made.
 
 ## Bad
 

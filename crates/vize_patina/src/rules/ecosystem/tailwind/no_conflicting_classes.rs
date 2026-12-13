@@ -8,6 +8,9 @@
 //!
 //! Only classes written together in one value are compared: a `:class`
 //! branch that replaces a static class on purpose is not a conflict.
+//! Configured helper calls in standalone JavaScript and TypeScript modules
+//! use the same complete authored class lists and the module's CSS entry.
+//! Unconfigured calls and independent helper argument values remain separate.
 //!
 //! ## Examples
 //!

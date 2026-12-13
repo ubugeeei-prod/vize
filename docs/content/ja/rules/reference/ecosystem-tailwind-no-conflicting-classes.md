@@ -11,7 +11,9 @@ description: "同じクラスリストで互いに上書きし合う Tailwind CS
 | --- | --- | --- | --- |
 | `warning` | なし | なし | なし |
 
-適用範囲：Vue SFC のテンプレートと各ブロック。ルールに必要な script の文脈も例に含めています。
+適用範囲：Vue SFC のテンプレートと、単独の JavaScript / TypeScript 内の設定済みクラス helper 呼び出し。プロジェクトの Tailwind v4 CSS エントリが必要です。
+
+同じ opt-in ルールで、単独の JavaScript / TypeScript 内の設定済み helper も検査します。`linter.tailwind: { entry: './app.css', callees: ['cn'] }` を設定すると、`export const badge = cn('p-2 p-4')` の元ソースの `p-4` に診断が付きます。プロジェクトに Tailwind v4 をインストールし、`vize lint App.vue badge.ts` を実行してください。別名の呼び出しや独立した引数・条件分岐は混ぜず、エスケープされた文字列や補間途中のクラスは検査しません。オプションだけではルールは有効にならず、自動修正も行いません。
 
 ## 悪い例
 
