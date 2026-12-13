@@ -145,16 +145,16 @@ fn explicit_slot_beside_mapped_keys_keeps_its_payload() {
 
 #[test]
 fn packaged_generic_slot_navigation_uses_the_supplied_props() {
-    if resolve_test_tsgo_binary().is_none() {
+    let Some(native) = resolve_test_tsgo_binary() else {
         return;
-    }
+    };
     let project = super::real_vue::create_project_case(
         "packaged-generic-slot-navigation",
         &[
             (
                 "src/library.d.ts",
                 r#"type Slots<T> = { toolbar?: () => any } & {
-  [K in keyof T & string as `cell.${K}`]?: (props: { row: T }) => any
+  [K in keyof T & string as `cell-${K}`]?: (props: { row: T }) => any
 };
 export declare const Rows: <T extends object>(props: { rows: T[] }) =>
   { readonly __v_isVNode: true; __ctx?: { slots: Slots<T> } };
@@ -169,8 +169,8 @@ import { Rows, Fixed } from './library'
 const rows = [{ id: 1 }]
 </script>
 <template>
-  <Rows :rows="rows"><template #['cell.id'] /><template #toolbar /></Rows>
-  <Rows :rows="rows"><template #['cell.missing'] /></Rows>
+  <Rows :rows="rows"><template #cell-id /><template #toolbar /></Rows>
+  <Rows :rows="rows"><template #cell-missing /></Rows>
   <Fixed><template #toolbar /></Fixed>
   <Fixed><template #missing /></Fixed>
 </template>
@@ -178,21 +178,40 @@ const rows = [{ id: 1 }]
             ),
         ],
     );
-    let diagnostics = snapshot_project_diagnostics(&project);
+    let diagnostics = snapshot_project_diagnostics(&project).expect("native diagnostics");
+    let expected = vec![
+        (
+            "src/App.vue".into(),
+            Some(2339),
+            "7:33:error Property 'cell-missing' does not exist on type 'Slots<{ id: number; }>'.".into(),
+        ),
+        (
+            "src/App.vue".into(),
+            Some(2339),
+            "9:21:error Property 'missing' does not exist on type '{ toolbar?: (() => any) | undefined; }'.".into(),
+        ),
+    ];
+    if diagnostics != expected {
+        use crate::batch::TypeChecker;
+        let mut checker = super::super::BatchTypeChecker::new(&project).expect("native project");
+        checker.scan_project().expect("scan native slot project");
+        let _ = checker.check_project().expect("check native slot project");
+        for file in checker.virtual_files() {
+            eprintln!(
+                "whole native slot projection {}\n{}",
+                file.original_path.display(),
+                file.content
+            );
+        }
+        let (root, config) = checker.native_project_paths_for_test();
+        let output = std::process::Command::new(native)
+            .args(["--noEmit", "--pretty", "false", "-p"])
+            .arg(config)
+            .current_dir(root)
+            .output()
+            .expect("direct native slot diagnostics");
+        eprintln!("whole direct native slot packet: {output:?}");
+    }
     let _ = std::fs::remove_dir_all(project);
-    assert_eq!(
-        diagnostics.expect("native diagnostics"),
-        vec![
-            (
-                "src/App.vue".into(),
-                Some(2339),
-                "7:35:error Property 'cell.missing' does not exist on type 'Slots<{ id: number; }>'.".into(),
-            ),
-            (
-                "src/App.vue".into(),
-                Some(2339),
-                "9:21:error Property 'missing' does not exist on type '{ toolbar?: (() => any) | undefined; }'.".into(),
-            ),
-        ]
-    );
+    assert_eq!(diagnostics, expected);
 }
