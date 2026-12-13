@@ -73,6 +73,11 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       /^use vize_carton::config::\{PluginLintSidecar, SidecarBudget, SidecarReply\};$/gmu,
       "host_plugin_sidecar",
     );
+    // Entry scopes resolve each document through Carton's shared file policy (#14780).
+    storage = storage.replace(
+      /^use vize_carton::config::file_policy::ProjectFilePlan;$/gmu,
+      "host_file_policy",
+    );
   }
   if (file === "crates/vize_vitrine/src/plugin_plans.rs") {
     // In-process compiler hosts keep the plans Carton verifies (#13074).

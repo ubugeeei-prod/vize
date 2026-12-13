@@ -22,10 +22,9 @@ use std::time::Duration;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use vize_carton::config::file_policy::ProjectFilePlan;
 use vize_carton::config::plugin_plan::{VerifiedPluginPlan, document_plugin_plan};
-use vize_carton::config::{
-    PluginLintSidecar, SidecarBudget, SidecarReply, file_policy::ProjectFilePlan,
-};
+use vize_carton::config::{PluginLintSidecar, SidecarBudget, SidecarReply};
 use vize_l0::config::{ConfigDocument, LintRuleSeverity};
 use vize_l0::{FxHashMap, FxHashSet, cstr};
 
