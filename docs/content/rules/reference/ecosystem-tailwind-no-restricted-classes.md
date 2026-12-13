@@ -9,7 +9,7 @@ Disallow project-restricted class names and patterns in Vue templates.
 
 | Default severity | Presets | Automatic fix | Options |
 | --- | --- | --- | --- |
-| `warning` | None | No | None |
+| `warning` | None | No | [Rule options](../options.md) |
 
 Applies to: Vue SFC templates and blocks, with script context where the rule requires it.
 
@@ -65,5 +65,6 @@ Then run `vp run lint`.
 ## Related
 
 - [Ecosystem and Nuxt rules](../ecosystem.md)
+- [Rule options](../options.md)
 - [All rules](../all.md)
 - [Source code](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs)

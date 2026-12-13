@@ -208,6 +208,7 @@ test("strict boolean rows render within the complete option and type-aware table
     "vue/multi-word-component-names",
     "vue/no-use-v-if-with-v-for",
     "ecosystem/tailwind-enforce-consistent-line-wrapping",
+    "ecosystem/tailwind-no-restricted-classes",
     "ecosystem/tailwind-no-unknown-classes",
     "vue/enforce-style-attribute",
     "vue/next-tick-style",
