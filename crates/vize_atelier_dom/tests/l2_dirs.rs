@@ -75,8 +75,8 @@ fn l2_custom_dirs_match_the_shipped_dom_lane_byte_for_byte() {
     support::assert_l2_matches_shipped(BATTERY);
     // #14811: directives do not turn a TEXT-patched element's string into
     // a vnode array. Assert the shape as well as agreement between emitters.
-    let text: &[&str] = &["1 /* TEXT */"];
-    let for_text: &[&str] = &["1 /* TEXT */", "256 /* UNKEYED_FRAGMENT */"];
+    let text: &[&str] = &["513 /* TEXT, NEED_PATCH */"];
+    let for_text: &[&str] = &["513 /* TEXT, NEED_PATCH */", "256 /* UNKEYED_FRAGMENT */"];
     for (source, sites) in [
         (r#"<div v-example>{{ msg }}</div>"#, text),
         (r#"<div v-example>hello {{ msg }}</div>"#, text),

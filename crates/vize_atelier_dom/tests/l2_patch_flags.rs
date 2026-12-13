@@ -215,7 +215,7 @@ const CASES: &[Case] = &[
     Case {
         name: "directive_text_need_patch",
         src: r#"<div v-example>{{ msg }}</div>"#,
-        sites: &["1 /* TEXT */", "513 /* TEXT, NEED_PATCH */"],
+        sites: &["513 /* TEXT, NEED_PATCH */"],
     },
     Case {
         name: "dynamic_slots",
