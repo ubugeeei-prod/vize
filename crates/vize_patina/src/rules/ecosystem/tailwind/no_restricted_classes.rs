@@ -101,7 +101,7 @@ impl TailwindNoRestrictedClasses {
     }
 
     fn check(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
-        if !document.is_template() {
+        if !document.is_template() || (self.restrictions.is_empty() && self.invalid.is_empty()) {
             return;
         }
         let source = ctx.source;
