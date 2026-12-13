@@ -195,6 +195,10 @@ fn standalone_tsx_directives_are_applied_once_by_the_module_owner() {
     // directive once and still honours --no-inline-config.
     let tsx = vize_atelier_jsx::JsxLang::Tsx;
     assert_eq!(found(source, &linter.lint_jsx(source, &filename, tsx)), []);
+    let prepared = linter.prepare_jsx(source, &filename, tsx);
+    let prepared = crate::Linter::lint_prepared_batch(vec![(&linter, prepared)]);
+    assert_eq!(prepared.len(), 1);
+    assert_eq!(found(source, &prepared[0]), []);
     let unfiltered = linter.with_no_inline_config(true);
     let expected = [(
         "p-4",
@@ -208,4 +212,8 @@ fn standalone_tsx_directives_are_applied_once_by_the_module_owner() {
         found(source, &unfiltered.lint_jsx(source, &filename, tsx)),
         expected
     );
+    let prepared = unfiltered.prepare_jsx(source, &filename, tsx);
+    let prepared = crate::Linter::lint_prepared_batch(vec![(&unfiltered, prepared)]);
+    assert_eq!(prepared.len(), 1);
+    assert_eq!(found(source, &prepared[0]), expected);
 }

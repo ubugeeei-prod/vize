@@ -14,7 +14,7 @@ const worker = readFileSync(
 );
 
 for (const format of ["cjs", "esm"]) {
-  for (const specifier of ["tailwindcss", "tailwindcss/theme.css"]) {
+  for (const specifier of ["tailwindcss", "tailwindcss/theme.css", "tokens"]) {
     test(`Tailwind worker loads ${format} exports and CSS ${specifier}`, () => {
       const root = mkdtempSync(path.join(tmpdir(), "vize-tailwind-worker-"));
       try {
@@ -35,6 +35,15 @@ for (const format of ["cjs", "esm"]) {
         );
         for (const css of ["index.css", "theme.css"])
           writeFileSync(path.join(installed, css), "@theme { --spacing: 0.25rem; }\n");
+        if (specifier === "tokens") {
+          const cssOnly = path.join(root, "node_modules/tokens");
+          mkdirSync(cssOnly, { recursive: true });
+          writeFileSync(
+            path.join(cssOnly, "package.json"),
+            '{"name":"tokens","version":"1.0.0"}\n',
+          );
+          writeFileSync(path.join(cssOnly, "index.css"), "@theme { --spacing: 0.25rem; }\n");
+        }
         const loader = `async function load(css, options) {
           const sheet = await options.loadStylesheet(${JSON.stringify(specifier)}, options.base);
           if (!sheet.path.endsWith('.css') || !sheet.content.startsWith('@theme')) throw new Error('JavaScript was loaded as CSS');
