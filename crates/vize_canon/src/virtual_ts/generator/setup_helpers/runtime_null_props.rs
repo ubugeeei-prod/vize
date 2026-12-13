@@ -78,14 +78,21 @@ mod tests {
                 &source,
             )
             .unwrap();
-            assert_eq!(
-                result.text.contains(
-                    "__RuntimePropShape<_T> & { readonly [K in keyof _T & (\"target\")]: any }"
-                ),
-                expected,
-                "{option}\n{}",
-                result.text
-            );
+            let runtime_results: Vec<_> = result
+                .text
+                .lines()
+                .filter_map(|line| {
+                    line.trim().strip_prefix(
+                        "function defineProps<const _T extends Record<string, any>>(_props: _T): ",
+                    )
+                })
+                .collect();
+            let expected_result = if expected {
+                "__RuntimePropShape<_T> & { readonly [K in keyof _T & (\"target\")]: any };"
+            } else {
+                "__RuntimePropShape<_T>;"
+            };
+            assert_eq!(runtime_results, [expected_result], "{option}");
         }
     }
 }
