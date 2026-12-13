@@ -69,7 +69,7 @@ pub(super) fn generate_generic_props_call(
         )
         .is_none()
     {
-        let checker = super::bound_props::append_checker(
+        super::bound_props::append_checker(
             ts,
             expr_indent.as_str(),
             (
@@ -89,8 +89,7 @@ pub(super) fn generate_generic_props_call(
                     expr_indent.as_str(),
                 );
             },
-        );
-        checker
+        )
     } else {
         cstr!("__{component_type_name}_Check_{idx}")
     };
