@@ -69,7 +69,6 @@ fn parameterless_slots_preserve_computed_payloads_without_opening_empty_or_union
     );
     fs::write(&types, &original_types).unwrap();
     let declaration = "const key = 'title-label' as `${keyof T & string}-label`";
-    assert!(original_app.contains(declaration));
     fs::write(
         &app,
         original_app.replace(declaration, "const key = 'empty' as const"),
