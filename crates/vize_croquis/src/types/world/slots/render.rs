@@ -32,8 +32,18 @@ impl Expansion<'_> {
                     return Some(value.clone());
                 }
                 if self.is_forwarded_vue_ref(module, name) {
-                    let payload = self.opaque_vue_reference(module, source, reference, env)?;
-                    return self.wrap(&payload);
+                    // The barrel is intentionally not followed, but nested
+                    // opaque payloads still obey the same visiting/depth guard.
+                    let id = super::TypeDeclarationId {
+                        module: module.into(),
+                        name: name.into(),
+                    };
+                    if !self.visiting.insert(id.clone()) {
+                        return None;
+                    }
+                    let payload = self.opaque_vue_reference(module, source, reference, env);
+                    self.visiting.remove(&id);
+                    return self.wrap(&payload?);
                 }
                 let id = self.lookup(module, name)?;
                 let world = self.world;
