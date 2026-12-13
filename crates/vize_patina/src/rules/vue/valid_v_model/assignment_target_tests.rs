@@ -89,6 +89,9 @@ fn valid_v_model_member_targets() {
     let linter = create_linter();
     for source in [
         r#"<input v-model="foo.bar">"#,
+        r#"<input v-model="(row?.child ?? fallback).value">"#,
+        r#"<input v-model="rows[key?.name ?? defaultKey].value">"#,
+        r#"<input v-model="(row?.child)!.value">"#,
         r#"<input v-model="foo[bar]">"#,
         r#"<input v-model="foo().bar">"#,
         r#"<input v-model="(foo)">"#,
@@ -97,4 +100,40 @@ fn valid_v_model_member_targets() {
         let result = linter.lint_template(source, "test.vue");
         assert_eq!(result.error_count, 0, "{source}");
     }
+}
+
+#[test]
+fn nullable_member_objects_report_the_full_target_once() {
+    let linter = create_linter();
+    for target in [
+        "(row?.child).value",
+        "((row?.child))[key].value",
+        "(rows?.[index]).child[key]",
+        "(lookup?.()).value",
+        "(null).value",
+    ] {
+        let source = vize_l0::cstr!(r#"<template><Field v-model:title="{target}" /></template>"#);
+        let result = linter.lint_sfc(&source, "App.vue");
+        assert_eq!(rule_error_count(&result), 1, "{target}");
+        let diagnostic = &result.diagnostics[0];
+        assert_eq!(
+            &source[diagnostic.start as usize..diagnostic.end as usize],
+            target
+        );
+    }
+}
+
+#[test]
+fn grouped_optional_chain_and_fallback_in_the_same_template() {
+    let source = r#"<template>
+  <input aria-label="First" v-model="(row?.child).value" />
+  <input aria-label="Second" v-model="(row?.child ?? fallback).value" />
+</template>"#;
+    let result = create_linter().lint_sfc(source, "App.vue");
+    assert_eq!(rule_error_count(&result), 1);
+    let diagnostic = &result.diagnostics[0];
+    assert_eq!(
+        &source[diagnostic.start as usize..diagnostic.end as usize],
+        "(row?.child).value"
+    );
 }

@@ -197,8 +197,30 @@ fn model_expression_error<'a>(
     if is_optional_chaining_member_expression(&expression) {
         return Some(("vue/valid-v-model.optional_chain", &simple.loc));
     }
+    if has_nullable_member_object(&expression) {
+        return Some(("vue/valid-v-model.nullable_object", &simple.loc));
+    }
     (!is_assignable_model_target(&expression))
         .then_some(("vue/valid-v-model.invalid_expression", &simple.loc))
+}
+
+/// Parentheses end optional chaining. Follow only the receiver of each
+/// access, leaving computed keys, fallbacks and explicit TS assertions alone.
+fn has_nullable_member_object(mut expression: &OxcExpression<'_>) -> bool {
+    loop {
+        expression = match expression.without_parentheses() {
+            OxcExpression::StaticMemberExpression(member) => &member.object,
+            OxcExpression::ComputedMemberExpression(member) => &member.object,
+            OxcExpression::PrivateFieldExpression(member) => &member.object,
+            _ => return false,
+        };
+        if matches!(
+            expression.without_parentheses(),
+            OxcExpression::ChainExpression(_) | OxcExpression::NullLiteral(_)
+        ) {
+            return true;
+        }
+    }
 }
 
 fn is_assignable_model_target(expression: &OxcExpression<'_>) -> bool {
