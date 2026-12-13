@@ -63,7 +63,7 @@ const take = (value: unknown) => value
     assert_eq!(
         code.as_str(),
         include_str!(
-            "loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt"
+            "loose_is_listener_tests/current_output/loose-targets-global-html-element-14794.ts.txt"
         ),
         "complete loose-targets projection from the current unit producer",
     );

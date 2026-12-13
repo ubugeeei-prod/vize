@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  beforeGlobalHtmlElementContracts,
+  beforeGlobalHtmlElementContractsIn,
+} from "./global-html-element-contracts-transition.ts";
 type Identity = { bytes: number; sha256: string };
 type Entry = {
   path: string;
@@ -42,9 +46,11 @@ function restore(text: string, entry: Entry): string {
   return text;
 }
 export function beforeContributorTemplateContracts(path: string, text: string): string {
+  text = beforeGlobalHtmlElementContracts(path, text);
   const entry = record.files.find((entry) => entry.path === path);
   return entry ? restore(text, entry) : text;
 }
 export function beforeContributorTemplateContractsIn(text: string): string {
+  text = beforeGlobalHtmlElementContractsIn(text);
   return record.compiledPreambles.reduce((text, entry) => restore(text, entry), text);
 }
