@@ -110,7 +110,7 @@ declare function __vizeDirectiveTail<F extends (...args: any[]) => any>(hook: F)
 type Props = { mini?: boolean } & { dense?: boolean }
 
 // Global component stubs (vue module augmentations)
-type $GlobalComponent<__K extends string | number | symbol, __F extends string | number | symbol = __K, __L extends string | number | symbol = __F, __G = import("vue").GlobalComponents, __C = __K extends keyof __G ? __G[__K] : __F extends keyof __G ? __G[__F] : __L extends keyof __G ? __G[__L] : any> = unknown extends __C ? any : __C;
+type $GlobalComponent<__K extends string | number | symbol, __F extends string | number | symbol = __K, __L extends string | number | symbol = __F, __G = import("vue").GlobalComponents, __C = __K extends keyof __G ? __G[__K] : __F extends keyof __G ? __G[__F] : __L extends keyof __G ? __G[__L] : any> = unknown extends __C ? any : __C extends abstract new (...args: any[]) => infer __I ? __I extends globalThis.HTMLElement ? '$props' extends keyof __I ? __C : __C & { new (): __I & { $props: { [name: string]: unknown } } } : __C : __C;
 declare const v_select: $GlobalComponent<"VSelect", "vSelect", "v-select">;
 
 // ========== Exported Types ==========
@@ -138,7 +138,7 @@ function __setup() {
 
 defineProps<Props>()
 
-  // @vize-map: 17808:17831 -> 0:76
+  // @vize-map: 18009:18032 -> 0:76
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
@@ -172,9 +172,9 @@ defineProps<Props>()
 
   // Undefined references from template:
   void (__vize_keyed_template_context.width);
-  // @vize-map: 19404:19409 -> 18:23
+  // @vize-map: 19605:19610 -> 18:23
   void (__vize_keyed_template_context.hideDetails);
-  // @vize-map: 19487:19498 -> 40:51
+  // @vize-map: 19688:19699 -> 40:51
 
   // Component props type declarations
   type $IsAny<T> = 0 extends (1 & T) ? true : false;

@@ -250,7 +250,7 @@ impl<'a> GlobalComponentPlan<'a> {
                     } else {
                         concat!(
                             "type $GlobalComponent<__K extends string | number | symbol, __F extends string | number | symbol = __K, __L extends string | number | symbol = __F, __G = import(\"vue\").GlobalComponents, ",
-                            "__C = __K extends keyof __G ? __G[__K] : __F extends keyof __G ? __G[__F] : __L extends keyof __G ? __G[__L] : any> = unknown extends __C ? any : __C;\n",
+                            "__C = __K extends keyof __G ? __G[__K] : __F extends keyof __G ? __G[__F] : __L extends keyof __G ? __G[__L] : any> = unknown extends __C ? any : __C extends abstract new (...args: any[]) => infer __I ? __I extends globalThis.HTMLElement ? '$props' extends keyof __I ? __C : __C & { new (): __I & { $props: { [name: string]: unknown } } } : __C : __C;\n",
                         )
                     },
                 );
