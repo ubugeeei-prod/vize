@@ -1,5 +1,5 @@
 //! Index final runtime prop writers only when null inference needs them.
-use super::super::super::super::ScriptParseResult;
+use crate::script_parser::ScriptParseResult;
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
 use vize_carton::{CompactString, FxHashMap};
 
