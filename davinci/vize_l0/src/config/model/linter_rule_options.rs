@@ -484,21 +484,6 @@ impl ConfigLintRuleOptions {
     pub fn mustache_interpolation_spacing(&self) -> Option<MustacheInterpolationSpacingStyle> {
         self.mustache_interpolation_spacing
     }
-
-    /// Configured style for `vue/v-on-event-hyphenation`.
-    #[inline]
-    pub fn v_on_event_hyphenation(&self) -> Option<HyphenationStyle> {
-        self.v_on_event_hyphenation
-            .as_ref()
-            .map(VOnEventHyphenationConfig::style)
-    }
-
-    /// Configured event-name style and literal substring exemptions.
-    pub fn v_on_event_hyphenation_options(&self) -> Option<VOnEventHyphenationOptions> {
-        self.v_on_event_hyphenation
-            .as_ref()
-            .map(VOnEventHyphenationConfig::options)
-    }
 }
 
 #[cfg(test)]
