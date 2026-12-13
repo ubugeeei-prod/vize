@@ -1,0 +1,4 @@
+<script setup>
+const name = 'example'
+</script>
+<template><UAlert :title="name" /><UBadge /></template>

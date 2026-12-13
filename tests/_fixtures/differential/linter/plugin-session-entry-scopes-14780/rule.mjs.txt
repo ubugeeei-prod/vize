@@ -1,0 +1,12 @@
+import { definePlugin } from '@vizejs/plugin-sdk'
+export const team = definePlugin({
+  name: 'team', version: '1', visit: ['ui.component'], demands: [], cacheInputs: [],
+  rules: {
+    'no-ualert'(ctx) {
+      for (const node of ctx.nodes) if (node.name === 'UAlert') ctx.report(node, 'Use Alert.')
+    },
+    'no-ubadge'(ctx) {
+      for (const node of ctx.nodes) if (node.name === 'UBadge') ctx.report(node, 'Use Badge.')
+    },
+  },
+})
