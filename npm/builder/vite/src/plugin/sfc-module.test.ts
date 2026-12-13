@@ -74,6 +74,21 @@ void test("the compile stage, not the pre stage, inlines a virtual SFC module's 
   }
 });
 
+void test("#14813 SFC HMR follows server configuration and stays out of SSR", async () => {
+  for (const hmr of [false, true, undefined]) {
+    for (const ssr of [false, true]) {
+      const state = stateWithEnvFlags();
+      state.server!.config = { server: { hmr } } as never;
+      const module = { ...state.cache.get(ENV_FLAGS)!, code: "export default {};" };
+      state.cache.set(ENV_FLAGS, module);
+      state.ssrCache.set(ENV_FLAGS, { ...module });
+      const result = await transformCachedSfcModule(state, `${ENV_FLAGS}?vue&vize`, { ssr });
+      assert.equal(result.code.includes("vizeRerender"), !ssr && hmr !== false);
+      assert.match(result.code, /export default/);
+    }
+  }
+});
+
 void test("#13503 Istanbul's uncovered-file request compiles the original Vue component", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-vitest-coverage-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

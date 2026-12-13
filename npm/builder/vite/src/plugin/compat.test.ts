@@ -143,6 +143,20 @@ for (const ssr of [false, true]) {
   );
 }
 
+// #14813: virtual SFCs from other plugins use the same HMR policy.
+for (const hmr of [false, true, undefined]) {
+  for (const ssr of [false, true]) {
+    const state = createState({
+      server: { config: { server: { hmr } }, watcher: { add() {} } } as never,
+    });
+    const plugin = createPostTransformPlugin(state);
+    const result = await plugin.transform?.(virtualSfcSource, virtualSfcId, { ssr });
+    assert.ok(result && typeof result === "object");
+    assert.equal(result.code.includes("vizeRerender"), !ssr && hmr !== false);
+    assert.match(result.code, /vize_style_0/);
+  }
+}
+
 {
   const state = createState({
     filter: () => false,

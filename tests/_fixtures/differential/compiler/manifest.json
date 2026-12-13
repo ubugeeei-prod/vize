@@ -1911,6 +1911,52 @@
       }
     },
     {
+      "id": "compiler/sfc/directive-text-children-14811",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "directive-text-children-14811",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "2a67bda235a55b998a0e83454727d7b091ed8a3f0e7e89e0fbbbe501c749122e",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "directive-text-children-14811/module.expected.txt",
+        "sha256": "b74e140868c90f20bd8024145cd21a1ed0fff03ba799f03ef571e8b492c0a699",
+        "source": "crates/vize_atelier_dom/tests/l2_dirs.rs:l2_custom_dirs_match_the_shipped_dom_lane_byte_for_byte; SSR source coverage only"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); Croquis descriptor and armature tokenizer remain legacy-backed."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14811",
+        "reporter": "stepanroznik"
+      }
+    },
+    {
       "id": "compiler/sfc/element-v-once-10875",
       "state": "active",
       "targets": ["ssr"],

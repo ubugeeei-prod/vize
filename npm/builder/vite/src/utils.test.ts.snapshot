@@ -86,7 +86,7 @@ if (import.meta.hot) {
     __VUE_HMR_RUNTIME__.createRecord(_sfc_main.__hmrId, _sfc_main);
   }
 }
-if (import.meta.hot) {
+if (import.meta.hot && import.meta.hot.data) {
   const rerenderRequested = import.meta.hot.data.vizeRerender === true;
   import.meta.hot.data.vizeRerender = false;
   const setupBindings = [];
@@ -167,7 +167,7 @@ if (import.meta.hot) {
     __VUE_HMR_RUNTIME__.createRecord(_sfc_main.__hmrId, _sfc_main);
   }
 }
-if (import.meta.hot) {
+if (import.meta.hot && import.meta.hot.data) {
   const rerenderRequested = import.meta.hot.data.vizeRerender === true;
   import.meta.hot.data.vizeRerender = false;
   const setupBindings = [];
