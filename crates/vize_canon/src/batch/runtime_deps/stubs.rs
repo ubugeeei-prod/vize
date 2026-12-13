@@ -78,6 +78,7 @@ pub(crate) const VUE_RUNTIME_CORE_STUB_TYPES: &str = r#"export interface Compone
 "#;
 
 pub(crate) const VUE_RUNTIME_DOM_STUB_TYPES: &str = r#"import type { ComponentCustomProps as RuntimeCoreComponentCustomProps } from "@vue/runtime-core";
+export interface HTMLAttributes {}
 
 export interface ComponentCustomProperties {}
 export type Slots = Readonly<Record<string, ((...args: any[]) => any) | undefined>>;
