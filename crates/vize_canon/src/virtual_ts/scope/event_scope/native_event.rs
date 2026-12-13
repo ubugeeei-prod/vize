@@ -5,7 +5,7 @@ use crate::virtual_ts::{
     helpers::{get_dom_event_type, is_known_dom_event_name},
     scope::context::ScopeGenContext,
 };
-use vize_carton::{String, camelize, capitalize, cstr};
+use vize_carton::{String, camelize, cstr};
 use vize_croquis::{EventHandlerScopeData, Scope};
 
 pub(super) fn event_type(
@@ -27,7 +27,7 @@ pub(super) fn event_type(
     let callback = cstr!("__vize_native_callback_{id}");
     let argument = cstr!("__vize_native_argument_{id}");
     let lookup = cstr!("__vize_native_listener_{id}");
-    let key = cstr!("on{}", capitalize(&camelize(data.event_name.as_str())));
+    let key = handler_key(data.event_name.as_str());
     let (Ok(tag), Ok(key)) = (
         serde_json::to_string(tag),
         serde_json::to_string(key.as_str()),
@@ -49,4 +49,36 @@ pub(super) fn event_type(
         "{indent}type {lookup}<__M, __T, __K> = 0 extends (1 & __M) ? {fallback} : __T extends keyof __M ? __K extends keyof __M[__T] ? [{argument}<__M[__T][__K]>] extends [never] ? {fallback} : {argument}<__M[__T][__K]> : {fallback} : {fallback};\n"
     );
     cstr!("{lookup}<{attrs}, {tag}, {key}>")
+}
+
+/// Vue's `toHandlerKey(camelize(name))`. Its `capitalize` uppercases the first
+/// UTF-16 unit with JavaScript `toUpperCase`, so `évent` maps to `onÉvent`
+/// while a leading astral character (a lone surrogate there) stays unchanged.
+fn handler_key(event_name: &str) -> String {
+    let camelized = camelize(event_name);
+    let mut chars = camelized.chars();
+    let mut key = String::with_capacity(camelized.len() + 2);
+    key.push_str("on");
+    if let Some(first) = chars.next() {
+        if first.len_utf16() == 1 {
+            first.to_uppercase().for_each(|c| key.push(c));
+        } else {
+            key.push(first);
+        }
+    }
+    key.push_str(chars.as_str());
+    key
+}
+
+#[cfg(test)]
+mod tests {
+    use super::handler_key;
+
+    #[test]
+    fn handler_key_matches_vue_capitalization() {
+        assert_eq!(handler_key("panel-change").as_str(), "onPanelChange");
+        assert_eq!(handler_key("panelChange").as_str(), "onPanelChange");
+        assert_eq!(handler_key("\u{e9}vent").as_str(), "on\u{c9}vent");
+        assert_eq!(handler_key("\u{1d4b6}x").as_str(), "on\u{1d4b6}x");
+    }
 }
