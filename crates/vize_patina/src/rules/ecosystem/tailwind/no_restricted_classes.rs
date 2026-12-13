@@ -113,7 +113,7 @@ impl TailwindNoRestrictedClasses {
         let source = ctx.source;
         let mut lists = Vec::new();
         document.walk_elements(&mut |element| {
-            class_lists::collect(source, &element, &self.callees, &mut lists);
+            class_lists::collect(source, &element, &self.callees, true, &mut lists);
         });
         for list in &lists {
             for (start, class) in list.complete_classes() {

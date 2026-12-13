@@ -13,8 +13,6 @@ Interdit les noms et motifs de classes restreints par le projet.
 
 Champ d’application : Templates des SFC Vue.
 
-Si `package.json` définit déjà un script `lint`, exécutez `vp run vize:lint` pour choisir la tâche Vize générée. Sinon, exécutez `vp run lint`.
-
 ## Mauvais
 
 Les deux occurrences de text-red-500 correspondent au motif interdit par le projet.
@@ -62,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-Lancez ensuite `vp run lint`.
+Si `package.json` définit déjà un script `lint`, exécutez `vp run vize:lint` pour choisir la tâche Vize générée. Sinon, exécutez `vp run lint`.
 
 ## Voir aussi
 

@@ -13,8 +13,6 @@ description: "禁止项目限制的类名和模式。"
 
 适用范围：Vue SFC 模板。
 
-如果 `package.json` 已定义 `lint` 脚本，请运行 `vp run vize:lint` 来选择生成的 Vize 任务；否则运行 `vp run lint`。
-
 ## 错误示例
 
 两个 text-red-500 都匹配项目禁止的类模式。
@@ -62,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-然后运行 `vp run lint`。
+如果 `package.json` 已定义 `lint` 脚本，请运行 `vp run vize:lint` 来选择生成的 Vize 任务；否则运行 `vp run lint`。
 
 ## 相关页面
 

@@ -13,8 +13,6 @@ Disallow project-restricted class names and patterns in Vue templates.
 
 Applies to: Vue SFC templates.
 
-If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. Otherwise, run `vp run lint`.
-
 ## Bad
 
 Both text-red-500 tokens match the project's restricted class pattern.
@@ -62,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-Then run `vp run lint`.
+If `package.json` already defines a `lint` script, run `vp run vize:lint` to select the generated Vize task. Otherwise, run `vp run lint`.
 
 ## Related
 

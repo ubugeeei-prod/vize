@@ -405,7 +405,7 @@ export function renderRulePage(rule: RuleMetadata, example: RuleExample, locale:
     );
   if (example.badDiagnostic)
     lines.push(`${text.badDiagnostic}${colon(locale)}\`${example.badDiagnostic}\``, "");
-  if (copy.note) lines.push(copy.note, "");
+  if (copy.note && !example.runNote) lines.push(copy.note, "");
   if (rule.name === "vue/max-template-complexity") lines.push(text.complexity, "");
   if (config.typeAware) lines.push(text.typeAware, "");
   for (const key of ["bad", "good"] as const) {
@@ -432,7 +432,7 @@ export function renderRulePage(rule: RuleMetadata, example: RuleExample, locale:
     "});",
     "```",
     "",
-    text.run,
+    (example.runNote && copy.note) || text.run,
     "",
   );
   const eslintDifference = example.eslintDifference?.[locale];
