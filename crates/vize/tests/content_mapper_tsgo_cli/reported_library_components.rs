@@ -1,4 +1,4 @@
-//! Exact #14177 and #14178 projects, exercised through the source mapper and
+//! Exact reported library projects, exercised through the source mapper and
 //! a standard Content Mapper host, including wrong-input and repair controls.
 
 use super::{

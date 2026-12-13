@@ -1,4 +1,4 @@
-//! Real `nuxt prepare` contracts reported in #14192 and #14194.
+//! Real `nuxt prepare` contracts for generated declarations.
 use crate::support::corsa_requirement;
 use std::path::{Path, PathBuf};
 use std::process::Command;

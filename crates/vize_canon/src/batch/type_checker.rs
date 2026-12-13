@@ -128,6 +128,11 @@ impl BatchTypeChecker {
         self.project.set_global_augmentation_names(names);
     }
 
+    /// Preserve the configured order of explicit source roots in the native program.
+    pub fn set_program_root_order(&mut self, paths: impl IntoIterator<Item = PathBuf>) {
+        self.project.set_program_root_order(paths);
+    }
+
     /// Set the checker workers within each CLI process. Defaults to the deterministic width.
     pub fn set_checker_count(&mut self, count: Option<usize>) {
         self.executor.set_checker_count(count);

@@ -1,0 +1,2 @@
+declare global { const useTranslation: typeof import('../../composables/translate')['useTranslation'] }
+export {};

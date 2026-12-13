@@ -1,0 +1,2 @@
+/// <reference path="./types/imports.d.ts" />
+/// <reference path="./types/i18n.d.ts" />

@@ -67472,6 +67472,80 @@
       }
     },
     {
+      "id": "typechecker/nuxt-augmentation-precedence-14791/explicit-and-referenced-roots",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_nuxt_manifest_ambient_cli::augmentation_precedence::nuxt_manifest_augmentation_keeps_explicit_root_precedence",
+      "inputs": [
+        {
+          "file": "App.vue",
+          "path": "nuxt-augmentation-precedence-14791/App.vue.txt",
+          "sha256": "b119fbbe67cb116595d5cb62f2f3283837640f1a50e9edbd628fdd3d35564ee2"
+        },
+        {
+          "file": "composables/translate.ts",
+          "path": "nuxt-augmentation-precedence-14791/composables/translate.ts.txt",
+          "sha256": "18ea632e0fa22591b4e08e2a7e7b36ffb0b66f30df3577dfea38acbdf8365756"
+        },
+        {
+          "file": ".nuxt/imports.d.ts",
+          "path": "nuxt-augmentation-precedence-14791/generated/imports.d.ts.txt",
+          "sha256": "f2a30e2421aebe3d99602bb3d757dfe2648a04d29a559da4e7bb212ed132200e"
+        },
+        {
+          "file": ".nuxt/nuxt.d.ts",
+          "path": "nuxt-augmentation-precedence-14791/generated/nuxt.d.ts.txt",
+          "sha256": "63838c9960a312b10ed22521ab32a63d759ca02f82cbc3e89c5157a238fdac9d"
+        },
+        {
+          "file": ".nuxt/types/i18n.d.ts",
+          "path": "nuxt-augmentation-precedence-14791/generated/types/i18n.d.ts.txt",
+          "sha256": "2f19454a9bd319ac2ab3380291d9f7c71d2f5d8c0e84b83e88e3e76c6ba0c950"
+        },
+        {
+          "file": ".nuxt/types/imports.d.ts",
+          "path": "nuxt-augmentation-precedence-14791/generated/types/imports.d.ts.txt",
+          "sha256": "99123b94b6277011fd818f149eb3b07a259bd05f079a0c255e626550279c8b26"
+        },
+        {
+          "file": "i18n.ts",
+          "path": "nuxt-augmentation-precedence-14791/i18n.ts.txt",
+          "sha256": "a6a4896746469d5b2e9b3cfa8a62084571df6f2f91cb306fdd07a67382aa9790"
+        },
+        {
+          "file": "nuxt.config.ts",
+          "path": "nuxt-augmentation-precedence-14791/nuxt.config.ts.txt",
+          "sha256": "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+        },
+        {
+          "file": "package.json",
+          "path": "nuxt-augmentation-precedence-14791/package.json.txt",
+          "sha256": "ff0008c4ce5a120a4594538ce03faa91a7d4204b4517b4279286716e3b398ef5"
+        },
+        {
+          "file": "tsconfig.json",
+          "path": "nuxt-augmentation-precedence-14791/tsconfig.json.txt",
+          "sha256": "3f85bfbd21bddff4089c98999cbb1b3e9e49a3ad5f8d2d8ca2f0a6bd13bd8e49"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "check_nuxt_manifest_ambient_cli::augmentation_precedence::nuxt_manifest_augmentation_keeps_explicit_root_precedence; exact original generated Nuxt declarations, positive/missing-payload/repair, reversed precedence with typed negative, and reference-manifest control. Input registration only; no native admission credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/nuxt-inherited-global-components/lazy-and-built-in",
       "state": "active",
       "targets": [

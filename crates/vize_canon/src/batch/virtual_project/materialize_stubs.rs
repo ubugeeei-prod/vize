@@ -167,12 +167,13 @@ impl VirtualProject {
     /// augmentation, the stub yields to one the program loads earlier, as the
     /// framework's own declaration does under tsc.
     fn global_augmentation<'stub>(&self, stub: &'stub str) -> Option<&'stub str> {
-        if self.global_augmentation_names.is_empty() {
+        if self.ambient_order.global_augmentation_names.is_empty() {
             return None;
         }
         let declaration = stub.strip_prefix("declare ")?;
         let (name, _) = declaration.strip_prefix("const ")?.split_once(':')?;
-        self.global_augmentation_names
+        self.ambient_order
+            .global_augmentation_names
             .contains(name.trim())
             .then_some(declaration)
     }

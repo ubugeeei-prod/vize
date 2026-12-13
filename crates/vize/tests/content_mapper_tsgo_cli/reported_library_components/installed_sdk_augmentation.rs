@@ -1,4 +1,4 @@
-//! Installed SDK and mapper regressions reported in #14187 and #14188.
+//! Installed SDK and mapper regression coverage.
 
 use super::{
     Path, PathBuf, TSGO_ENV, assert_success, check_project, install_inputs,
