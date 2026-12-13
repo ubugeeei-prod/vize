@@ -5,7 +5,7 @@ use oxc_ast::ast::{
 use oxc_span::GetSpan;
 
 use crate::macros::PropDefinition;
-use vize_carton::{CompactString, String};
+use vize_carton::{CompactString, FxHashMap, String};
 use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
@@ -136,14 +136,22 @@ fn extract_props_from_object(
     obj: &ObjectExpression<'_>,
     source: &str,
 ) {
+    let mut null_owners = None;
     for prop in obj.properties.iter() {
         match prop {
             ObjectPropertyKind::ObjectProperty(p) => {
                 let Some(name) = runtime_object_property_name(&p.key) else {
                     continue;
                 };
-                let prop_type =
+                let mut prop_type =
                     extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values);
+                if prop_type.as_deref() == Some("any") && literal_null_runtime_type(&p.value) {
+                    let owners =
+                        null_owners.get_or_insert_with(|| final_runtime_property_owners(obj));
+                    if owners.get(name) != Some(&p.span.start) {
+                        prop_type = None;
+                    }
+                }
                 add_runtime_prop_with_declaration(
                     result,
                     PropDefinition {
@@ -173,6 +181,46 @@ fn extract_props_from_object(
                 }
             }
         }
+    }
+}
+
+// A newly inferred null-as-any must belong to the final effective prop.
+// Unknown later spreads/computed keys are a boundary, not permission to widen.
+fn final_runtime_property_owners<'a>(obj: &'a ObjectExpression<'_>) -> FxHashMap<&'a str, u32> {
+    let mut owners = FxHashMap::default();
+    for item in obj.properties.iter().rev() {
+        let ObjectPropertyKind::ObjectProperty(prop) = item else {
+            break;
+        };
+        let Some(name) = runtime_object_property_name(&prop.key) else {
+            break;
+        };
+        owners.entry(name).or_insert(prop.span.start);
+    }
+    owners
+}
+fn literal_null_runtime_type(value: &Expression<'_>) -> bool {
+    match value {
+        Expression::NullLiteral(_) => true,
+        Expression::ParenthesizedExpression(inner) => literal_null_runtime_type(&inner.expression),
+        Expression::ObjectExpression(options) => options
+            .properties
+            .iter()
+            .rev()
+            .find_map(|item| {
+                let ObjectPropertyKind::ObjectProperty(prop) = item else {
+                    return None;
+                };
+                (runtime_object_property_name(&prop.key) == Some("type")).then(|| {
+                    let mut value = &prop.value;
+                    while let Expression::ParenthesizedExpression(inner) = value {
+                        value = &inner.expression;
+                    }
+                    matches!(value, Expression::NullLiteral(_))
+                })
+            })
+            .unwrap_or(false),
+        _ => false,
     }
 }
 

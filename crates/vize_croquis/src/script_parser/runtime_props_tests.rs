@@ -323,3 +323,46 @@ fn setup_local_constructor_values_stay_untyped() {
         ]
     );
 }
+
+#[test]
+fn literal_null_metadata_requires_the_final_runtime_prop_owner() {
+    for (source, expected) in [
+        (
+            "defineProps({ target: null, ...options })",
+            vec![("target", None, false)],
+        ),
+        (
+            "defineProps({ ...options, target: null })",
+            vec![("target", Some("any"), false)],
+        ),
+        (
+            "defineProps({ target: null, target: Number })",
+            vec![("target", None, false), ("target", Some("number"), false)],
+        ),
+        (
+            "defineProps({ target: Number, target: null })",
+            vec![
+                ("target", Some("number"), false),
+                ("target", Some("any"), false),
+            ],
+        ),
+        (
+            "defineProps({ target: { type: null }, [key]: String })",
+            vec![("target", None, false)],
+        ),
+        (
+            "defineProps({ [key]: String, target: { type: null } })",
+            vec![("target", Some("any"), false)],
+        ),
+        (
+            "defineProps({ target: { type: null }, other: Number })",
+            vec![
+                ("target", Some("any"), false),
+                ("other", Some("number"), false),
+            ],
+        ),
+    ] {
+        let parsed = parse_script_setup(source);
+        assert_eq!(prop_types(&parsed), expected, "{source}");
+    }
+}
