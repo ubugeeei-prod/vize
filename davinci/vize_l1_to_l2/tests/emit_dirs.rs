@@ -49,18 +49,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 
 #[test]
-fn unique_text_children_force_an_array() {
+fn unique_text_children_stay_a_string() {
     assert_eq!(
         assembled(r#"<div v-example>hello</div>"#),
         pin("\
-const { resolveDirective: _resolveDirective, withDirectives: _withDirectives, openBlock: _openBlock, createElementBlock: _createElementBlock, createTextVNode: _createTextVNode } = Vue
+const { resolveDirective: _resolveDirective, withDirectives: _withDirectives, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue
 
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   const _directive_example = _resolveDirective(\"example\")
 
-  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, [
-    _createTextVNode(\"hello\")
-  ], 512 /* NEED_PATCH */)), [
+  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"hello\", 512 /* NEED_PATCH */)), [
     [_directive_example]
   ])
 }")
@@ -72,14 +70,12 @@ fn unique_interp_combines_text_and_need_patch() {
     assert_eq!(
         assembled(r#"<div v-example>{{ msg }}</div>"#),
         pin("\
-const { resolveDirective: _resolveDirective, withDirectives: _withDirectives, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createTextVNode: _createTextVNode } = Vue
+const { resolveDirective: _resolveDirective, withDirectives: _withDirectives, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue
 
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   const _directive_example = _resolveDirective(\"example\")
 
-  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, [
-    _createTextVNode(_toDisplayString(msg), 1 /* TEXT */)
-  ], 513 /* TEXT, NEED_PATCH */)), [
+  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(msg), 513 /* TEXT, NEED_PATCH */)), [
     [_directive_example]
   ])
 }")
