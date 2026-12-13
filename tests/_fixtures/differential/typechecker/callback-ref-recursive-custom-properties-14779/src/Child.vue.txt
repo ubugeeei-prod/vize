@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineEmits<{
+  submit: [result: string]
+  "copy-failed": []
+}>()
+</script>
+<template><div /></template>

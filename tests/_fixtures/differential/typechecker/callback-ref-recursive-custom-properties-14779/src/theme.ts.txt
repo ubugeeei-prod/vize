@@ -1,0 +1,2 @@
+export type Extension = { extension: Extension } | readonly Extension[]
+export declare const editorTheme: Extension

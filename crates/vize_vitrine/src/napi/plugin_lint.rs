@@ -30,18 +30,8 @@ impl PluginLintSessionNapi {
         let loaded =
             vize_carton::config::try_load_project_config_with_source(Some(Path::new(&config_file)))
                 .map_err(|error| Error::new(Status::InvalidArg, error))?;
-        let severities = loaded
-            .document
-            .linter_plan_with_config_rule_options()
-            .plan
-            .base
-            .rules;
-        let host = PluginLintHost::plan(
-            &loaded.document,
-            loaded.source_path.as_deref(),
-            &severities,
-            "lint",
-        );
+        let host =
+            PluginLintHost::plan_scoped(&loaded.document, loaded.source_path.as_deref(), "lint");
         Ok(Self { host })
     }
 
