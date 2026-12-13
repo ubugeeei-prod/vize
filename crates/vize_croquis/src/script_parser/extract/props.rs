@@ -350,7 +350,10 @@ fn extract_runtime_prop_type_from_array_element(
             extract_runtime_prop_type(&ts_non_null.expression, source, reads_value)
         }
         oxc_ast::ast::ArrayExpressionElement::ParenthesizedExpression(paren) => {
-            extract_runtime_prop_type(&paren.expression, source, reads_value)
+            match paren.expression.without_parentheses() {
+                Expression::NullLiteral(_) => Some(CompactString::new("null")),
+                inner => extract_runtime_prop_type(inner, source, reads_value),
+            }
         }
         _ => None,
     }
