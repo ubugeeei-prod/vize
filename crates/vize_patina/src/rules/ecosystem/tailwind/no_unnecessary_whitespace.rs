@@ -66,7 +66,7 @@ impl TailwindNoUnnecessaryWhitespace {
     fn check(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
         let source = ctx.source;
         let mut lists = Vec::new();
-        class_lists::collect(source, element, &self.callees, false, &mut lists);
+        class_lists::collect(source, element, &self.callees, true, &mut lists);
         for list in &lists {
             check_list(ctx, list, self.single_line);
         }
@@ -179,6 +179,9 @@ fn report(ctx: &mut LintContext<'_>, list: &ClassList<'_>, run: (usize, usize), 
             fix,
             TextEdit::replace(range.start, range.end, wanted),
         ));
+    if !list.normalization_fix_safe {
+        diagnostic.fix = None;
+    }
     if let Some(help) = ctx.help_level().process(HELP) {
         diagnostic = diagnostic.with_help(help);
     }

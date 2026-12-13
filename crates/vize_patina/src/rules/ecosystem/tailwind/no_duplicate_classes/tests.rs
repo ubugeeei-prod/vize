@@ -50,15 +50,42 @@ fn a_repeated_class_is_reported_on_itself_and_removed() {
 }
 
 #[test]
-fn object_spread_keys_are_not_rewritten() {
-    // A spread key merges with sibling keys the list cannot see: removing the
-    // duplicate could produce a key a later sibling overrides.
+fn object_keys_keep_diagnostics_without_colliding_normalization_fixes() {
     for source in [
+        r#"<div :class="{ 'flex flex': on, flex: false }" />"#,
         r#"<div :class="{ ...{ 'flex flex': on, flex: false } }" />"#,
-        r#"<div :class="{ ...['flex flex'], ...'flex flex' }" />"#,
+        r#"<div :class="{ 'flex flex': on, ['flex']: false }" />"#,
+        r#"<div :class="{ 'flex flex': on, [dynamic]: false }" />"#,
+        r#"<div :class="{ 'flex flex': on, ...other }" />"#,
+        r#"<div :class="{ 'flex flex': on, ' flex ': false }" />"#,
     ] {
-        assert_eq!(check(source), (vec![], source.into()));
+        let result = lint(source);
+        let start = source.find("flex flex").expect("authored key") as u32 + 5;
+        let actual = result
+            .diagnostics
+            .iter()
+            .map(|d| (d.start, d.end, d.message.as_str(), d.fix.is_some()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            actual,
+            [(start, start + 4, "Duplicate class `flex`", false)],
+            "{source}"
+        );
     }
+    let source = r#"<div :class="{ ...['flex flex'], ...'flex flex' }" />"#;
+    assert_eq!(check(source), (vec![], source.into()));
+}
+
+#[test]
+fn noncolliding_object_keys_keep_their_duplicate_fixes() {
+    let source = r#"<div :class="{ 'flex flex': on, hidden: false }" />"#;
+    assert_eq!(
+        check(source),
+        (
+            vec!["flex"],
+            r#"<div :class="{ 'flex': on, hidden: false }" />"#.into()
+        )
+    );
 }
 
 #[test]

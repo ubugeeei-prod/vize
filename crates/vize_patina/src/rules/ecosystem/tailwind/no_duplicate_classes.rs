@@ -61,7 +61,7 @@ impl TailwindNoDuplicateClasses {
     fn check(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
         let source = ctx.source;
         let mut lists = Vec::new();
-        class_lists::collect(source, element, &self.callees, false, &mut lists);
+        class_lists::collect(source, element, &self.callees, true, &mut lists);
         for list in &lists {
             check_list(ctx, list);
         }
@@ -137,6 +137,9 @@ fn report(
         cstr!("Remove the duplicate `{class}`"),
         TextEdit::delete(removed.start, removed.end),
     ));
+    if !list.normalization_fix_safe {
+        diagnostic.fix = None;
+    }
     if let Some(help) = ctx.help_level().process(HELP) {
         diagnostic = diagnostic.with_help(help);
     }
