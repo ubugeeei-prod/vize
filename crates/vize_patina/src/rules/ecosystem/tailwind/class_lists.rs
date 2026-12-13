@@ -150,6 +150,7 @@ pub(super) fn collect_program<'s>(
     source: &'s str,
     program: &Program<'_>,
     callees: &Callees,
+    read_spreads: bool,
 ) -> Vec<ClassList<'s>> {
     let mut lists = Vec::new();
     Collector {
@@ -159,7 +160,7 @@ pub(super) fn collect_program<'s>(
             Some(ByteRange::new(span.start, span.end))
         },
         callees,
-        read_spreads: false,
+        read_spreads,
         lists: &mut lists,
     }
     .visit_program(program);

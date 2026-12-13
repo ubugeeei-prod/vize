@@ -118,3 +118,27 @@ pub(crate) fn configure_restrictions(
         )));
     }
 }
+
+/// Apply the same offsets and directive ownership to both module rules.
+fn check_module_lists(
+    source: &str,
+    offset: usize,
+    context: crate::rules::script::ModuleScriptContext<'_>,
+    result: &mut crate::rules::script::ScriptLintResult,
+    rule: &'static str,
+    check: impl FnOnce(&mut crate::context::LintContext<'_>),
+) {
+    let allocator = vize_l0::Allocator::default();
+    let mut ctx = crate::context::LintContext::new(&allocator, source, context.filename);
+    ctx.current_rule = rule;
+    ctx.set_help_level(context.help_level);
+    // The module owner applies directives once after all script producers
+    // join, including unused-directive tracking and --no-inline-config.
+    ctx.set_no_inline_config(true);
+    check(&mut ctx);
+    for mut diagnostic in ctx.diagnostics {
+        diagnostic.start += offset as u32;
+        diagnostic.end += offset as u32;
+        result.add_diagnostic(diagnostic);
+    }
+}

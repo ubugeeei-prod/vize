@@ -1,17 +1,19 @@
 ---
 title: "ecosystem/tailwind-no-restricted-classes"
-description: "Disallow project-restricted class names and patterns in Vue templates."
+description: "Disallow project-restricted class names and patterns in templates and module helpers."
 ---
 
 # `ecosystem/tailwind-no-restricted-classes`
 
-Disallow project-restricted class names and patterns in Vue templates.
+Disallow project-restricted class names and patterns in templates and module helpers.
 
 | Default severity | Presets | Automatic fix | Options |
 | --- | --- | --- | --- |
 | `warning` | None | No | [Rule options](../options.md) |
 
-Applies to: Vue SFC templates.
+Applies to: Vue SFC templates and configured helper calls in standalone JavaScript and TypeScript modules.
+
+With `linter.tailwind.callees: ['cn']` and the restrictions below, `cn('text-red-500')` reports the class in a standalone module. Unconfigured calls, escaped strings and partial classes joined to interpolations are skipped. No Tailwind installation or CSS entry is required.
 
 ## Bad
 

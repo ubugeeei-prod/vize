@@ -11,7 +11,7 @@ description: "禁止项目限制的类名和模式。"
 | --- | --- | --- | --- |
 | `warning` | 无 | 不支持 | [规则选项](/rules/options.md) |
 
-适用范围：Vue SFC 模板。
+适用范围：Vue SFC 模板以及独立 JavaScript 和 TypeScript 模块中配置的辅助函数调用。
 
 ## 错误示例
 

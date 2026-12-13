@@ -41,7 +41,7 @@ Not in any preset. Turn them on by name in the `linter.rules` passed to `withVue
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | Disallow Tailwind CSS classes that override each other in one class list. |  |
 | <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | Disallow Tailwind CSS class names that Tailwind v4 replaced. | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Disallow duplicate classes in Tailwind CSS class lists. | ✓ |
-| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | Disallow project-restricted class names and patterns in Vue templates. |  |
+| <span id="ecosystem-tailwind-no-restricted-classes"></span>[`ecosystem/tailwind-no-restricted-classes`](./reference/ecosystem-tailwind-no-restricted-classes.md) | Disallow project-restricted class names and patterns in templates and module helpers. |  |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | Disallow classes that Tailwind CSS does not generate. |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Disallow unnecessary whitespace in Tailwind CSS class lists. | ✓ |
 

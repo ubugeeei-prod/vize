@@ -182,3 +182,61 @@ fn object_spreads_retain_static_keys_and_refuse_array_and_string_values() {
         assert_eq!(actual, vec![], "{source}");
     }
 }
+
+#[test]
+fn standalone_helpers_preserve_restrictions_ranges_and_module_directives() {
+    let options: ConfigLintRuleOptions = serde_json::from_str(OPTIONS).unwrap();
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(TailwindNoRestrictedClasses::configured(
+        Some(vec!["tw".into()]),
+        options.tailwind_restricted_classes().unwrap(),
+    )));
+    let linter = Linter::with_registry(registry).with_report_unused_disable_directives(true);
+    let source = r#"// 雪
+cn('text-red-500')
+tw('text-current', `text-red-${shade}`, 'text-red-\x3500')
+// eslint-disable-next-line ecosystem/tailwind-no-restricted-classes
+tw('text-red-500')
+export const badge = tw('p-2 text-red-500', { ...{ 'text-red-500': active } })"#;
+    for file in ["badge.ts", "badge.js", "badge.tsx"] {
+        let result = linter.lint_script(source, file);
+        let expected: Vec<_> = source
+            .match_indices("text-red-500")
+            .skip(2)
+            .map(|(start, token)| (start, start + token.len()))
+            .collect();
+        assert_eq!(
+            result.diagnostics.len(),
+            2,
+            "{file}: {:?}",
+            result.diagnostics
+        );
+        for (d, (start, end)) in result.diagnostics.iter().zip(expected) {
+            assert_eq!((d.start as usize, d.end as usize), (start, end));
+            assert_eq!(
+                d.message.as_str(),
+                "Restricted Tailwind CSS class `text-red-500`. Use a semantic color."
+            );
+            assert!(d.fix.is_none());
+        }
+    }
+}
+
+#[test]
+fn standalone_exact_name_checks_the_configured_rule_without_a_css_entry() {
+    let options = serde_json::from_str(
+        r#"{
+        "ecosystem/tailwind-no-restricted-classes": { "restrict": ["text-red-500"] }
+    }"#,
+    )
+    .unwrap();
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(TailwindNoRestrictedClasses::default()));
+    let linter = Linter::with_registry(registry).with_config_rule_options(&options);
+    let result = linter.lint_script("export const badge = cn('text-red-500')", "badge.ts");
+    assert_eq!(result.diagnostics.len(), 1);
+    assert_eq!(
+        result.diagnostics[0].message.as_str(),
+        "Restricted Tailwind CSS class `text-red-500`"
+    );
+}

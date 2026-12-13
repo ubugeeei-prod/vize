@@ -39,6 +39,9 @@ const TAILWIND_CLASSES: Domain = Domain::new(
 const TAILWIND_DESIGN: Domain = Domain::new(
     "whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside",
 );
+const TAILWIND_RESTRICTED: Domain = Domain::new(
+    "complete class tokens in Vue templates and configured class helper values in standalone JavaScript/TypeScript modules; escaped strings and interpolated partial classes are outside",
+);
 const TAILWIND_CONFLICT: Domain = Domain::new(
     "whole classes written together in template class lists or configured helper values in standalone JavaScript/TypeScript modules, checked against the project's Tailwind v4 CSS entry; independent values, escaped or interpolated partial classes, files without a loadable entry and classes other CSS defines are outside",
 );
@@ -136,7 +139,7 @@ pub static RULE_CONTRACTS: &[RuleEntry] = &[
     row!("ecosystem/tailwind-no-conflicting-classes", Exact, TAILWIND_CONFLICT, Warning),
     row!("ecosystem/tailwind-no-deprecated-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-duplicate-classes", Exact, TAILWIND_CLASSES, Warning),
-    row!("ecosystem/tailwind-no-restricted-classes", Exact, TAILWIND_CLASSES, Warning),
+    row!("ecosystem/tailwind-no-restricted-classes", Exact, TAILWIND_RESTRICTED, Warning),
     row!("ecosystem/tailwind-no-unknown-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-unnecessary-whitespace", Exact, TAILWIND_CLASSES, Warning),
     row!("ecosystem/void-link-require-href", Exact, ECOSYSTEM, Error),

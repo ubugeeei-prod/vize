@@ -46,7 +46,7 @@ pub(crate) static ENTRIES: &[(&str, &str)] = &[
     ),
     (
         "ecosystem/tailwind-no-restricted-classes.description",
-        "Disallow project-restricted class names and patterns in Vue templates",
+        "Disallow project-restricted class names and patterns in templates and module helpers",
     ),
     (
         "ecosystem/tailwind-no-unknown-classes.description",
