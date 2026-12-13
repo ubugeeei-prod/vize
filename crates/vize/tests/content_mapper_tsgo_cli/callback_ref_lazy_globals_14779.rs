@@ -73,6 +73,14 @@ fn recursive_globals_remain_lazy_for_separate_and_shared_vue_installs() {
         }
         write(&app, "src/Parent.vue", original);
         clean(&host, &app);
+        // The generated utility must keep its lib identity when the authored
+        // component declares a same-spelled type.
+        write(
+            &app,
+            "src/Parent.vue",
+            &original.replace("import Child from", "type Omit = string\nimport Child from"),
+        );
+        clean(&host, &app);
         // An authored VNodeRef-compatible annotation remains accepted too.
         write(
             &app,
