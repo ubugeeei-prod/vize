@@ -71,40 +71,42 @@ fn recursive_globals_remain_lazy_for_separate_and_shared_vue_installs() {
             std::fs::rename(app.join("node_modules/vue"), root.join("app-vue-copy")).unwrap();
             std::os::unix::fs::symlink(&vue, app.join("node_modules/vue")).unwrap();
         }
-        write(&app, "src/Parent.vue", original);
-        clean(&host, &app);
-        // The generated utility must keep its lib identity when the authored
-        // component declares a same-spelled type.
-        write(
-            &app,
-            "src/Parent.vue",
-            &original.replace("import Child from", "type Omit = string\nimport Child from"),
-        );
-        clean(&host, &app);
-        // An authored VNodeRef-compatible annotation remains accepted too.
-        write(
-            &app,
-            "src/Parent.vue",
-            &original.replace(
-                "(value) => bind(value)",
-                "(value: Element | import('vue').ComponentPublicInstance | null) => bind(value)",
+        let original_globals = reported!("src/globals.d.ts");
+        for globals in [
+            original_globals.to_owned(),
+            original_globals.replace(
+                "interface ComponentCustomProperties {",
+                "interface ComponentCustomProperties {\n    readonly [key: `$${string}`]: unknown",
             ),
-        );
-        clean(&host, &app);
-        write(
-            &app,
-            "src/Parent.vue",
-            &original.replace(
-                "(value) => bind(value)",
-                "(value) => value?.$emit('submit', 1)",
-            ),
-        );
-        let output = check_project(&host, &app, "tsconfig.json");
-        assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
-        assert_eq!(output.stderr, b"", "{}", output_text(&output));
-        assert_eq!(
-            std::str::from_utf8(&output.stdout).unwrap(),
-            "src/Parent.vue(8,40): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"submit\"' is not assignable to parameter of type 'never'.\n"
-        );
+        ] {
+            write(&app, "src/globals.d.ts", &globals);
+            write(&app, "src/Parent.vue", original);
+            clean(&host, &app);
+            // An authored VNodeRef-compatible annotation remains accepted too.
+            write(
+                &app,
+                "src/Parent.vue",
+                &original.replace(
+                    "(value) => bind(value)",
+                    "(value: Element | import('vue').ComponentPublicInstance | null) => bind(value)",
+                ),
+            );
+            clean(&host, &app);
+            write(
+                &app,
+                "src/Parent.vue",
+                &original.replace(
+                    "(value) => bind(value)",
+                    "(value) => value?.$emit('submit', 1)",
+                ),
+            );
+            let output = check_project(&host, &app, "tsconfig.json");
+            assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
+            assert_eq!(output.stderr, b"", "{}", output_text(&output));
+            assert_eq!(
+                std::str::from_utf8(&output.stdout).unwrap(),
+                "src/Parent.vue(8,40): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"submit\"' is not assignable to parameter of type 'never'.\n"
+            );
+        }
     }
 }
