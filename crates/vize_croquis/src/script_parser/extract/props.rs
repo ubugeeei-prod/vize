@@ -5,7 +5,7 @@ use oxc_ast::ast::{
 use oxc_span::GetSpan;
 
 use crate::macros::PropDefinition;
-use vize_carton::{CompactString, String};
+use vize_carton::{CompactString, FxHashMap, String};
 use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
@@ -136,9 +136,11 @@ fn extract_props_from_object(
     obj: &ObjectExpression<'_>,
     source: &str,
 ) {
-    let mut properties = obj.properties.iter();
-    while let Some(prop) = properties.next() {
-        let later = properties.as_slice();
+    let mut writers = PropWriters::default();
+    for (index, prop) in obj.properties.iter().enumerate() {
+        writers.record(result, prop, index);
+    }
+    for (index, prop) in obj.properties.iter().enumerate() {
         match prop {
             ObjectPropertyKind::ObjectProperty(p) => {
                 let Some(name) = runtime_object_property_name(&p.key) else {
@@ -146,9 +148,7 @@ fn extract_props_from_object(
                 };
                 let prop_type =
                     extract_runtime_prop_type(&p.value, source, &mut result.reads_prop_values)
-                        .filter(|ty| {
-                            ty.as_str() != "any" || !may_override_prop(result, later, name)
-                        });
+                        .filter(|ty| ty.as_str() != "any" || writers.is_final(name, index, 0));
                 add_runtime_prop_with_declaration(
                     result,
                     PropDefinition {
@@ -172,15 +172,9 @@ fn extract_props_from_object(
                 result.reads_prop_values |= literal.reads_prop_values;
                 let unknown = literal.last_unknown_writer.unwrap_or_default();
                 let mut props = literal.props.clone();
-                for (index, prop) in props.iter_mut().enumerate() {
+                for (offset, prop) in props.iter_mut().enumerate() {
                     if prop.prop_type.as_deref() == Some("any")
-                        && (index < unknown
-                            || literal
-                                .props
-                                .iter()
-                                .skip(index + 1)
-                                .any(|next| next.name == prop.name)
-                            || may_override_prop(result, later, &prop.name))
+                        && (offset < unknown || !writers.is_final(&prop.name, index, offset))
                     {
                         prop.prop_type = None;
                     }
@@ -195,31 +189,52 @@ fn extract_props_from_object(
 
 // Only the final writer can prove a null constructor. A dynamic key or
 // opaque spread can replace any earlier key, but not a later declaration.
-fn may_override_prop(
-    result: &ScriptParseResult,
-    properties: &[ObjectPropertyKind<'_>],
-    name: &str,
-) -> bool {
-    properties.iter().any(|property| match property {
-        ObjectPropertyKind::ObjectProperty(p) => {
-            runtime_object_property_name(&p.key).is_none_or(|key| key == name)
-        }
-        ObjectPropertyKind::SpreadProperty(spread) => {
-            match spread.argument.get_inner_expression() {
-                Expression::ObjectExpression(obj) => {
-                    may_override_prop(result, &obj.properties, name)
+#[derive(Default)]
+struct PropWriters {
+    // Outer property index and offset within a recorded spread.
+    last: FxHashMap<CompactString, (usize, usize)>,
+    last_unknown: usize,
+}
+
+impl PropWriters {
+    fn is_final(&self, name: &str, index: usize, offset: usize) -> bool {
+        index >= self.last_unknown && self.last.get(name) == Some(&(index, offset))
+    }
+
+    fn record(&mut self, result: &ScriptParseResult, prop: &ObjectPropertyKind<'_>, index: usize) {
+        match prop {
+            ObjectPropertyKind::ObjectProperty(p) => {
+                if let Some(name) = runtime_object_property_name(&p.key) {
+                    self.last.insert(CompactString::new(name), (index, 0));
+                } else {
+                    self.last_unknown = index;
                 }
-                Expression::Identifier(id) => result
-                    .runtime_object_literals
-                    .get(id.name.as_str())
-                    .is_none_or(|literal| {
-                        literal.last_unknown_writer.is_some()
-                            || literal.props.iter().any(|prop| prop.name == name)
-                    }),
-                _ => true,
+            }
+            ObjectPropertyKind::SpreadProperty(spread) => {
+                match spread.argument.get_inner_expression() {
+                    Expression::ObjectExpression(obj) => {
+                        for nested in &obj.properties {
+                            self.record(result, nested, index);
+                        }
+                    }
+                    Expression::Identifier(id) => {
+                        let Some(literal) = result.runtime_object_literals.get(id.name.as_str())
+                        else {
+                            self.last_unknown = index;
+                            return;
+                        };
+                        if literal.last_unknown_writer.is_some() {
+                            self.last_unknown = index;
+                        }
+                        for (offset, prop) in literal.props.iter().enumerate() {
+                            self.last.insert(prop.name.clone(), (index, offset));
+                        }
+                    }
+                    _ => self.last_unknown = index,
+                }
             }
         }
-    })
+    }
 }
 
 /// Locate an inline type-literal prop at its written name and cover the rest of
