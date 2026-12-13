@@ -36,9 +36,9 @@ export const overrides: Record<string, RuleExample> = {
     {
       ruleOptions: { restrict: [{ pattern: "^text-red-500$", message: "Use a semantic color." }] },
       scope: { en: "Vue SFC templates", ja: "Vue SFC のテンプレート" },
-      note: "If `package.json` has no `lint` script, run `vp run lint`. If it has `lint` but no `vize:lint`, run `vp run vize:lint`. If it has both, choose an unused generated task name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.",
+      note: "Run the generated task: `vp run lint`, or `vp run vize:lint` when `package.json` already has a `lint` script. If that name is already a `package.json` script or a `run.tasks` entry, choose an unused name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.",
       noteJa:
-        "`package.json` に `lint` スクリプトがない場合は `vp run lint` を実行します。`lint` があり `vize:lint` がない場合は `vp run vize:lint` を実行します。両方ある場合は、`defineConfig` の第 2 引数の `options.tasks` で未使用の生成タスク名を選びます。例えば `{ tasks: { lint: 'vize-lint' } }` を渡し、`vp run vize-lint` を実行します。",
+        "生成タスクを `vp run lint` で実行します。`package.json` に `lint` スクリプトが既にある場合は `vp run vize:lint` を実行します。その名前が `package.json` のスクリプトや `run.tasks` のエントリで既に使われている場合は、`defineConfig` の第 2 引数の `options.tasks` で未使用の名前を選びます。例えば `{ tasks: { lint: 'vize-lint' } }` を渡し、`vp run vize-lint` を実行します。",
       runNote: true,
     },
   ),

@@ -60,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-如果 `package.json` 中没有 `lint` 脚本，请运行 `vp run lint`。如果有 `lint` 但没有 `vize:lint`，请运行 `vp run vize:lint`。如果两者都有，请通过 `defineConfig` 第二个参数中的 `options.tasks` 选择一个未使用的生成任务名，例如传入 `{ tasks: { lint: 'vize-lint' } }`，然后运行 `vp run vize-lint`。
+运行生成的任务：`vp run lint`；如果 `package.json` 中已有 `lint` 脚本，则运行 `vp run vize:lint`。如果该名称已被 `package.json` 脚本或 `run.tasks` 条目占用，请通过 `defineConfig` 第二个参数中的 `options.tasks` 选择一个未使用的名称，例如传入 `{ tasks: { lint: 'vize-lint' } }`，然后运行 `vp run vize-lint`。
 
 ## 相关页面
 

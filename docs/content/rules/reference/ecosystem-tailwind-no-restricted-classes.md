@@ -60,7 +60,7 @@ export default defineConfig({}).withVue({
 });
 ```
 
-If `package.json` has no `lint` script, run `vp run lint`. If it has `lint` but no `vize:lint`, run `vp run vize:lint`. If it has both, choose an unused generated task name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.
+Run the generated task: `vp run lint`, or `vp run vize:lint` when `package.json` already has a `lint` script. If that name is already a `package.json` script or a `run.tasks` entry, choose an unused name with `options.tasks` in the second `defineConfig` argument, for example `{ tasks: { lint: 'vize-lint' } }`, then run `vp run vize-lint`.
 
 ## Related
 
