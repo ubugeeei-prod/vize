@@ -43,6 +43,7 @@ struct Expansion<'a> {
     remaining: usize,
     remaining_bytes: usize,
     needs_modules: bool,
+    parameter_counts: Vec<usize>,
 }
 
 impl ResolvedTypeWorld {
@@ -53,23 +54,43 @@ impl ResolvedTypeWorld {
         expression: &str,
         generic_declaration: &str,
     ) -> ScopedSlotSignatures {
+        self.resolve_slot_signatures_with_parameter_counts(expression, generic_declaration)
+            .0
+    }
+
+    /// Resolve the same disjoint contracts and retain each callback's arity.
+    /// Counts follow the signature order; incomplete contracts return no rows.
+    pub fn resolve_slot_signatures_with_parameter_counts(
+        &self,
+        expression: &str,
+        generic_declaration: &str,
+    ) -> (ScopedSlotSignatures, Vec<usize>) {
         let mut expansion = Expansion {
             world: self,
             visiting: FxHashSet::default(),
             remaining: 1024,
             remaining_bytes: 64 * 1024,
             needs_modules: false,
+            parameter_counts: Vec::new(),
         };
         let Some(environment) = expansion.root_environment(generic_declaration) else {
-            return ScopedSlotSignatures::default();
+            return (ScopedSlotSignatures::default(), Vec::new());
         };
         let signatures = expansion.contract(&self.root_module, expression, &environment);
         let patterns = signatures
             .as_ref()
             .filter(|s| !s.is_empty())
             .and_then(|s| domains::disjoint(s));
-        let complete = patterns.is_some();
-        ScopedSlotSignatures {
+        let complete = patterns.is_some()
+            && signatures
+                .as_ref()
+                .is_some_and(|rows| rows.len() == expansion.parameter_counts.len());
+        let parameter_counts = if complete {
+            expansion.parameter_counts
+        } else {
+            Vec::new()
+        };
+        let resolved = ScopedSlotSignatures {
             signatures: if complete {
                 signatures.unwrap_or_default()
             } else {
@@ -78,7 +99,8 @@ impl ResolvedTypeWorld {
             complete,
             has_pattern_keys: patterns.unwrap_or(false),
             needs_modules: expansion.needs_modules,
-        }
+        };
+        (resolved, parameter_counts)
     }
 }
 

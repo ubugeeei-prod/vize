@@ -82,7 +82,8 @@ fn keyed_slot_resolver_field(
     let Some(world) = summary.types.resolved_world() else {
         return String::default();
     };
-    let resolved = world.resolve_slot_signatures(expression, generic_decl);
+    let (resolved, parameter_counts) =
+        world.resolve_slot_signatures_with_parameter_counts(expression, generic_decl);
     if !resolved.complete || !resolved.has_pattern_keys {
         return String::default();
     }
@@ -92,9 +93,18 @@ fn keyed_slot_resolver_field(
     );
     // Return the slot member itself: an authored method keeps the bivariant
     // parameter check that annotated scopes rely on.
-    for signature in resolved.signatures {
+    for (signature, count) in resolved.signatures.into_iter().zip(parameter_counts) {
         let (key, payload) = (signature.key_type, signature.payload_type);
-        if signature.method {
+        if count == 0 {
+            if signature.method {
+                append!(
+                    field,
+                    "(name: {key}): {{ __vizeSlot(): any }}[\"__vizeSlot\"]; "
+                );
+            } else {
+                append!(field, "(name: {key}): () => any; ");
+            }
+        } else if signature.method {
             append!(
                 field,
                 "(name: {key}): {{ __vizeSlot(props: {payload}): any }}[\"__vizeSlot\"]; "

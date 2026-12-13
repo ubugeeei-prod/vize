@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "file": "App.vue",
+      "diagnostics": []
+    },
+    {
+      "file": "List.vue",
+      "diagnostics": []
+    },
+    {
+      "file": "types.ts",
+      "diagnostics": []
+    }
+  ],
+  "programs": [
+    {
+      "root": ".",
+      "tsconfig": "tsconfig.json",
+      "compilerOptions": {
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "noEmit": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": "ESNext",
+        "types": []
+      },
+      "files": [
+        "App.vue",
+        "List.vue",
+        "types.ts"
+      ]
+    }
+  ],
+  "errorCount": 0,
+  "warningCount": 0,
+  "fileCount": 3
+}

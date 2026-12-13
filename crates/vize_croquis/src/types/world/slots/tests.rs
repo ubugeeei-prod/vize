@@ -2,9 +2,71 @@ use super::super::{
     TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport, TypeModule,
     TypeModuleReference,
 };
-use super::ResolvedTypeWorld;
+use super::{ResolvedTypeWorld, ScopedSlotSignature, ScopedSlotSignatures};
 use std::sync::Arc;
 use vize_carton::{CompactString, FxHashMap};
+
+#[test]
+fn parameterless_members_keep_complete_disjoint_slot_resolution_and_original_arities() {
+    let world = ResolvedTypeWorld::default();
+    let (resolved, counts) = world.resolve_slot_signatures_with_parameter_counts(
+        "{ empty?: () => any; ready?(): any } & { [K in `cell-${string}`]?: (p: { row: T }) => any }",
+        "T",
+    );
+    assert_eq!(counts, vec![0, 0, 1]);
+    assert_eq!(
+        resolved,
+        ScopedSlotSignatures {
+            complete: true,
+            has_pattern_keys: true,
+            needs_modules: false,
+            signatures: vec![
+                ScopedSlotSignature {
+                    key_type: "\"empty\"".into(),
+                    payload_type: "unknown".into(),
+                    method: false,
+                },
+                ScopedSlotSignature {
+                    key_type: "\"ready\"".into(),
+                    payload_type: "unknown".into(),
+                    method: true,
+                },
+                ScopedSlotSignature {
+                    key_type: "`cell-${(string)}`".into(),
+                    payload_type: "{ row: (T) }".into(),
+                    method: false,
+                },
+            ],
+        }
+    );
+}
+
+#[test]
+fn parameterless_patterns_preserve_the_same_bounds_and_whole_contract_fallback() {
+    let world = ResolvedTypeWorld::default();
+    let (resolved, counts) = world.resolve_slot_signatures_with_parameter_counts(
+        "{ [K in `${string}-empty`]?: () => any } & { [K in `${string}-row`]?: (p: T) => any }",
+        "T",
+    );
+    assert!(resolved.complete && resolved.has_pattern_keys);
+    assert_eq!(counts, vec![0, 1]);
+    assert_eq!(resolved.signatures[0].payload_type, "unknown");
+    for contract in [
+        "{ empty?: () => any } & { [K in string]: (p: T) => any }",
+        "{ empty?: () => any } & { [K in `${string}-row`]: (p?: T) => any }",
+        "{ empty?: () => any } & { [K in `${string}-row`]: (p: T, extra: number) => any }",
+        "{ empty?: () => any } & { [K in `${string}-row`]: (...p: T[]) => any }",
+        "{ empty?: () => any } & { [K in `${string}-row`]: <U>(p: U) => any }",
+    ] {
+        let (resolved, counts) = world.resolve_slot_signatures_with_parameter_counts(contract, "T");
+        assert!(
+            !resolved.complete && resolved.signatures.is_empty(),
+            "{contract}"
+        );
+        assert!(counts.is_empty(), "{contract}");
+        assert_eq!(world.resolve_slot_signatures(contract, "T"), resolved);
+    }
+}
 
 fn module(aliases: &[(&str, Option<&str>, &str)]) -> TypeModule {
     let mut module = TypeModule {

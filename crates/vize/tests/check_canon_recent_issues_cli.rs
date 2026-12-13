@@ -4,6 +4,7 @@
 use crate::support::corsa_requirement;
 
 mod global_html_element_contract;
+mod mixed_parameterless_slots;
 
 use std::{
     path::{Path, PathBuf},
