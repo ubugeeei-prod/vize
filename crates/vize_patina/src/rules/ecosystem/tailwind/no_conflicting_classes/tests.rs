@@ -191,11 +191,21 @@ fn standalone_tsx_directives_are_applied_once_by_the_module_owner() {
     // The directive suppresses a real finding, so it is used. An inner JSX
     // context must not consume it before the module's usage accounting.
     assert_eq!(found(source, &linter.lint_script(source, &filename)), []);
-    let unfiltered = linter
-        .with_no_inline_config(true)
-        .lint_script(source, &filename);
+    // The CLI routes `.tsx` through the JSX owner, which applies the same
+    // directive once and still honours --no-inline-config.
+    let tsx = vize_atelier_jsx::JsxLang::Tsx;
+    assert_eq!(found(source, &linter.lint_jsx(source, &filename, tsx)), []);
+    let unfiltered = linter.with_no_inline_config(true);
+    let expected = [(
+        "p-4",
+        std::string::String::from("`p-4` overrides `p-2`: both set `padding`"),
+    )];
     assert_eq!(
-        found(source, &unfiltered),
-        [("p-4", "`p-4` overrides `p-2`: both set `padding`".into()),]
+        found(source, &unfiltered.lint_script(source, &filename)),
+        expected
+    );
+    assert_eq!(
+        found(source, &unfiltered.lint_jsx(source, &filename, tsx)),
+        expected
     );
 }

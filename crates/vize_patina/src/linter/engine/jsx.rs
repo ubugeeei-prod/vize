@@ -15,17 +15,40 @@ use vize_relief::RootNode;
 
 impl Linter {
     /// Script rules on the JSX program, the same registry `<script>` uses.
+    ///
+    /// Script producers leave inline directives to their owner, so the JSX
+    /// owner applies them here for both `lint_jsx` and `prepare_jsx`. Markup
+    /// contexts keep their own directive handling, so unused accounting is
+    /// not repeated here.
     pub(super) fn lint_jsx_script(
         &self,
         source: &str,
-        _filename: &str,
+        filename: &str,
         result: &mut PendingLintResult,
     ) {
-        result.append_rules_with(|ordinary| {
-            super::super::script_rules::append_module_script_rules_for_source(
-                self, source, 0, ordinary,
-            );
-        });
+        let mut script = LintResult {
+            filename: filename.to_compact_string(),
+            diagnostics: Vec::new(),
+            error_count: 0,
+            warning_count: 0,
+        };
+        super::super::script_rules::append_module_script_rules_for_source(
+            self,
+            source,
+            0,
+            &mut script,
+        );
+        if script.diagnostics.is_empty() {
+            return;
+        }
+        let mut script: PendingLintResult = script.into();
+        if !self.no_inline_config
+            && let Some(suppression) = crate::context::ScriptSuppression::scan(source, filename)
+        {
+            suppression.apply(&mut script.diagnostics, false, |_| true);
+            script.recount();
+        }
+        result.append_rules(script.into_public());
     }
 
     pub(super) fn jsx_ir_needs_analysis(&self) -> bool {

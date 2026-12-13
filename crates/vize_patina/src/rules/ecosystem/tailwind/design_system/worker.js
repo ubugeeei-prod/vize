@@ -57,7 +57,16 @@ function stylesheetPath(id, base) {
   if (manifest === undefined) return require.resolve(id);
   const pkg = JSON.parse(readFileSync(manifest, "utf8"));
   const style = pkg.exports?.["."]?.style ?? pkg.style;
-  return typeof style === "string" ? resolve(dirname(manifest), style) : require.resolve(id);
+  if (typeof style === "string") return resolve(dirname(manifest), style);
+  try {
+    return require.resolve(id);
+  } catch (error) {
+    // A CSS-only package without `main`, `exports` or `style` still serves
+    // its `index.css`, as Tailwind's own resolver does.
+    const index = resolve(dirname(manifest), "index.css");
+    if (statSync(index, { throwIfNoEntry: false })?.isFile()) return index;
+    throw error;
+  }
 }
 
 // The loaders `@tailwindcss/node` would provide, for installs without it.
