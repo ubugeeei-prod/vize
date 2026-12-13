@@ -187,8 +187,27 @@ fn slot_payload_type(
         }
         cstr!("typeof {name_binding}.name")
     };
+    // A type-level index into intersected generic mapped slots can pick
+    // the last callback even for an explicitly declared property. A value
+    // read preserves that property's own signature. Keep the original host
+    // when only the optional lookup guard supplies the member.
+    let payload_host = if name_is_static && summary.scopes.iter().any(|scope| {
+        matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
+    }) {
+        let selected = cstr!("{binding}_selected");
+        if !ctx.reuse_host {
+            append!(
+                *ts,
+                "{}const {selected} = {{ [{name_type}]: ({binding} as typeof {binding} & {{ [{name_type}]?: unknown }})[{name_type}] }};\n",
+                ctx.indent
+            );
+        }
+        cstr!("unknown extends typeof {selected}[{name_type}] ? typeof {binding} : typeof {selected}")
+    } else {
+        cstr!("typeof {binding}")
+    };
     SlotTypes {
-        payload: cstr!("{slot_payload}<typeof {binding}, {name_type}{provider}>"),
+        payload: cstr!("{slot_payload}<{payload_host}, {name_type}{provider}>"),
         member: slot_member_type(binding.as_str(), name_type.as_str()),
     }
 }
