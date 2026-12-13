@@ -212,6 +212,27 @@
           "after": "  : C extends (...args: any[]) => {\n        __ctx?: {\n          slots: infer __S;\n        };\n      }\n    ? unknown extends __S\n      ? any\n      : __S\n    : any;\n// prettier-ignore\n"
         }
       ]
+    },
+    {
+      "path": "npm/cli/scripts/generate-content-mapper-types.ts",
+      "before": {
+        "bytes": 20028,
+        "sha256": "6897c48333f816fe8e58b613c39b13a84d168a08a95a8c7fd9f4854e02d0f3f0"
+      },
+      "after": {
+        "bytes": 20213,
+        "sha256": "2aebf7f0f3a266ce66fae9480638a85481ccb86b5e21ca833dd84af497bd6a6d"
+      },
+      "hunks": [
+        {
+          "before": "import { slotPayloadExports } from \"./slot-payload-exports.ts\";\n",
+          "after": "import { componentContractExports } from \"./component-contract-exports.ts\";\nimport { slotPayloadExports } from \"./slot-payload-exports.ts\";\n"
+        },
+        {
+          "before": "// Refuse every malformed or unknown input before replacing any SDK copy.\n",
+          "after": "for (const [file, contents] of await componentContractExports(root, outputs))\n  outputs.set(file, contents);\n// Refuse every malformed or unknown input before replacing any SDK copy.\n"
+        }
+      ]
     }
   ],
   "compiledPreambles": [
