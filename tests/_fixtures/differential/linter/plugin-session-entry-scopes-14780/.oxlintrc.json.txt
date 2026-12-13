@@ -1,0 +1,5 @@
+{
+  "jsPlugins": ["oxlint-plugin-vize"],
+  "settings": { "vize": { "pluginRules": true } },
+  "rules": { "vize/plugin-errors": "error" }
+}

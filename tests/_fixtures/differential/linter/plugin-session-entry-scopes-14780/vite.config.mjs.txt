@@ -1,0 +1,11 @@
+import { team } from './rule.mjs'
+export default {
+  vue: {
+    plugins: [team],
+    linter: { rules: { 'team/no-ualert': 'error', 'team/no-ubadge': 'error' } },
+    entries: [{
+      name: 'alert-wrapper', files: ['src/Alert.vue'],
+      linter: { rules: { 'team/no-ualert': 'off' } },
+    }],
+  },
+}

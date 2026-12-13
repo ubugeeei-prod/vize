@@ -23,7 +23,9 @@ use std::time::Duration;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use vize_carton::config::plugin_plan::{VerifiedPluginPlan, document_plugin_plan};
-use vize_carton::config::{PluginLintSidecar, SidecarBudget, SidecarReply};
+use vize_carton::config::{
+    PluginLintSidecar, SidecarBudget, SidecarReply, file_policy::ProjectFilePlan,
+};
 use vize_l0::config::{ConfigDocument, LintRuleSeverity};
 use vize_l0::{FxHashMap, FxHashSet, cstr};
 
@@ -53,12 +55,19 @@ pub enum PluginLintOutcome {
 /// The plugin lint jobs of one config generation and their sidecar.
 pub struct PluginLintHost {
     config: PathBuf,
+    scopes: Option<FileScopes>,
     jobs: Result<PluginLintJobs, String>,
     /// Rules declared `fixable: "safe"`; their fixes are preferred actions.
     safe_fixes: FxHashSet<&'static str>,
     slot: Mutex<Slot>,
     /// The last diagnostics per filename, with the exact text they answer.
     answered: Mutex<FxHashMap<String, (String, Vec<LintDiagnostic>)>>,
+}
+
+struct FileScopes {
+    files: ProjectFilePlan,
+    plan: VerifiedPluginPlan,
+    product: vize_l0::String,
 }
 
 #[derive(Default)]
@@ -82,6 +91,39 @@ impl PluginLintHost {
             Ok(Some(plan)) => Self::for_plan(&plan, source_path, severities, product),
             Err(error) => Some(Self::new(Err(cstr!("{error}").into_string()), source_path)),
         }
+    }
+
+    /// Plan one sidecar for all file policies of the configuration. Each
+    /// document runs only its effective rules, including entry-only activations.
+    pub fn plan_scoped(
+        document: &ConfigDocument,
+        source_path: Option<&Path>,
+        product: &str,
+    ) -> Option<Self> {
+        let plan = match document_plugin_plan(document) {
+            Ok(None) => return None,
+            Ok(Some(plan)) => plan,
+            Err(error) => {
+                return Some(Self::new(Err(cstr!("{error}").into_string()), source_path));
+            }
+        };
+        let lint = document.linter_plan_with_config_rule_options();
+        let mut possible = lint.plan.base.rules.clone();
+        for entry in &lint.plan.entries {
+            for (name, severity) in &entry.rules {
+                if !matches!(severity, LintRuleSeverity::Off) {
+                    possible.insert(name.clone(), *severity);
+                }
+            }
+        }
+        let mut host = Self::for_plan(&plan, source_path, &possible, product)?;
+        let config_dir = source_path.and_then(Path::parent).unwrap_or(Path::new("."));
+        host.scopes = Some(FileScopes {
+            files: ProjectFilePlan::new(lint, None, &[], config_dir),
+            plan,
+            product: product.into(),
+        });
+        Some(host)
     }
 
     /// The host of one verified plan; `None` when it adds no lint work.
@@ -109,6 +151,7 @@ impl PluginLintHost {
     fn new(jobs: Result<PluginLintJobs, String>, source_path: Option<&Path>) -> Self {
         Self {
             config: source_path.map(Path::to_path_buf).unwrap_or_default(),
+            scopes: None,
             safe_fixes: jobs
                 .as_ref()
                 .map(PluginLintJobs::safe_fix_ids)
@@ -135,6 +178,21 @@ impl PluginLintHost {
         {
             return PluginLintOutcome::Diagnostics(diagnostics.clone());
         }
+        let scoped_jobs;
+        let jobs = if let Some(scopes) = &self.scopes {
+            let Some(policy) = scopes.files.resolve(Path::new(filename)).lint else {
+                return PluginLintOutcome::Diagnostics(Vec::new());
+            };
+            scoped_jobs =
+                match PluginLintJobs::plan(&scopes.plan, &policy.config.rules, &scopes.product) {
+                    Ok(Some(jobs)) => jobs,
+                    Ok(None) => return PluginLintOutcome::Diagnostics(Vec::new()),
+                    Err(error) => return PluginLintOutcome::Failed(error.into_string()),
+                };
+            &scoped_jobs
+        } else {
+            jobs
+        };
         let mut lowered = match jobs.lower(source, filename) {
             Ok(Some(lowered)) => lowered,
             // The plugin records cannot represent this template; `vize lint` skips it too.
