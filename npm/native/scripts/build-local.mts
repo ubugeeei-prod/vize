@@ -110,7 +110,6 @@ const buildResult = spawnSync("pnpm", buildArgs, {
   cwd: packageDir,
   env: buildEnvironment,
   stdio: captureHistory ? ["inherit", "pipe", "pipe"] : "inherit",
-  shell: process.platform === "win32",
   maxBuffer: 64 * 1024 * 1024,
 });
 
