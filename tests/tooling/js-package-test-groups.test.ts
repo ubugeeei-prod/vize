@@ -189,6 +189,16 @@ void test("full qualification runs the complete existing partition independently
           condition: "${{ !cancelled() }}",
           options: { partition: worker === packages ? "${{ matrix.group }}" : "original-project" },
         },
+        ...(worker === packages
+          ? [
+              {
+                uses: "./.github/actions/test-bun-host",
+                condition:
+                  "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}",
+                options: undefined,
+              },
+            ]
+          : []),
       ],
     );
   }
