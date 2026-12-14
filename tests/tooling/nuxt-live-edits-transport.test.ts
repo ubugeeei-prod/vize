@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
@@ -47,7 +48,9 @@ test("an error outside an edit step retains diagnostics without waiting forever 
   const directory = temporary();
   const page = new EventEmitter();
   const original = new Error("host assertion outside step");
-  const host = {
+  const host: DevelopmentHost = {
+    server: new ChildProcess(),
+    log: path.join(directory, "server.log"),
     origin: "http://127.0.0.1:3000",
     running() {
       page.emit("response", {
@@ -57,7 +60,7 @@ test("an error outside an edit step retains diagnostics without waiting forever 
       });
       throw original;
     },
-  } as DevelopmentHost;
+  };
   const browser = { newPage: async () => page as unknown as Page } as Browser;
   const started = performance.now();
   try {
@@ -80,12 +83,14 @@ test("a failed diagnostic write preserves the original edit error", async (conte
   const original = new Error("original host error");
   const page = new EventEmitter();
   const warnings = context.mock.method(console, "warn", () => undefined);
-  const host = {
+  const host: DevelopmentHost = {
+    server: new ChildProcess(),
+    log: path.join(directory, "server.log"),
     origin: leaf,
     running() {
       throw original;
     },
-  } as DevelopmentHost;
+  };
   const browser = { newPage: async () => page as unknown as Page } as Browser;
   try {
     const absent = path.join(directory, "absent");
