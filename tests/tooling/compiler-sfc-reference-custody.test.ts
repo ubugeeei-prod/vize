@@ -45,12 +45,22 @@ function read(relative: string): JsonObject {
   return JSON.parse(fs.readFileSync(path.join(root, relative), "utf8")) as JsonObject;
 }
 
-function records(change: Change) {
-  const fixture = loaded.cases.find((candidate) => candidate.id === `compiler/sfc/${change.name}`);
+function fixtureFor(name: string) {
+  const fixture = loaded.cases.find((candidate) => candidate.id === `compiler/sfc/${name}`);
   assert(fixture?.currentReference);
-  assert(fixture.currentReference.path.endsWith(`${change.name}.api-67ef0.expected.json`));
-  const previous = fixture.referenceHistory?.at(-1) ?? fixture.reference;
-  return { fixture, before: read(previous.path), after: read(fixture.currentReference.path) };
+  return { fixture, current: fixture.currentReference };
+}
+
+function records(change: Change) {
+  const { fixture, current } = fixtureFor(change.name);
+  const chain = [fixture.reference, ...(fixture.referenceHistory ?? []), current];
+  const index = chain.findIndex(({ path }) =>
+    path.endsWith(`${change.name}.api-67ef0.expected.json`),
+  );
+  const before = chain[index - 1];
+  const after = chain[index];
+  assert(before && after, `${change.name}: reviewed reference missing from its history`);
+  return { before: read(before.path), after: read(after.path) };
 }
 
 // This is a finite verifier for six saved postimages. It does not normalize a
@@ -84,6 +94,26 @@ void test("six current SFC captures admit only the reviewed binding entries and 
     const { before, after } = records(change);
     assertReviewedChange(change, before, after);
   }
+});
+
+void test("the directive reference preserves the complete result with string children", () => {
+  const { fixture, current } = fixtureFor("custom-directive-child-patch");
+  const previous = fixture.referenceHistory?.at(-1);
+  assert(previous, "custom-directive-child-patch: reference history missing");
+  assert(previous.path.endsWith("custom-directive-child-patch.api-67ef0.expected.json"));
+  assert(current.path.endsWith("custom-directive-child-patch.directive-text-14811.expected.json"));
+
+  const expected = read(previous.path);
+  const result = object(expected.Ok);
+  assert(typeof result.code === "string");
+  const importWithHelper = ', createTextVNode as _createTextVNode } from "vue"';
+  const arrayChildren = 'null, [\n    _createTextVNode("content")\n  ], 512';
+  assert.equal(result.code.split(importWithHelper).length, 2);
+  assert.equal(result.code.split(arrayChildren).length, 2);
+  result.code = result.code
+    .replace(importWithHelper, ' } from "vue"')
+    .replace(arrayChildren, 'null, "content", 512');
+  assert.deepEqual(read(current.path), expected);
 });
 
 void test("six SFC successor guards reject changes to code, maps and every other public result facet", () => {
