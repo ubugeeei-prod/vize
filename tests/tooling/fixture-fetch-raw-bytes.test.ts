@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import {
   appendFileSync,
   chmodSync,
@@ -12,6 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
 import {
@@ -74,6 +76,36 @@ void test("a real byte edit remains foreign and fetch preserves it", async (t) =
   assert.equal(inspectFixture(root, fixture).state, "foreign");
   assert.equal((await fetchFixture(root, fixture)).state, "foreign");
   assert.deepEqual(readFileSync(file), edited);
+});
+
+void test("an edit during validation is refused even when the porcelain rows stay identical", async (t) => {
+  const { root, checkout, fixture, files } = rawFixture(t);
+  const first = path.join(checkout, files[0]!);
+  const second = path.join(checkout, files[1]!);
+  const status = git(checkout, ["status", "--porcelain=v1", "--untracked-files=all", "-z"]);
+  const original = fs.lstatSync;
+  let edited = false;
+  const wrapped = ((...args: Parameters<typeof original>) => {
+    const result = Reflect.apply(original, fs, args);
+    if (args[0] === second && !edited) {
+      appendFileSync(first, "edit after the first file was read\n");
+      edited = true;
+    }
+    return result;
+  }) as typeof original;
+  const mocked = t.mock.method(fs, "lstatSync", wrapped);
+  syncBuiltinESMExports();
+  try {
+    assert.equal(inspectFixture(root, fixture).state, "foreign");
+    assert.ok(edited, "the write occurs between the two files' validation");
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(git(checkout, ["status", "--porcelain=v1", "--untracked-files=all", "-z"]), status);
+  const bytes = readFileSync(first);
+  assert.equal((await fetchFixture(root, fixture)).state, "foreign");
+  assert.deepEqual(readFileSync(first), bytes);
 });
 
 void test("staged work, untracked files and deletions remain foreign beside false dirtiness", async (t) => {
