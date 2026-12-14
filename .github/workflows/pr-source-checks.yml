@@ -326,7 +326,9 @@ jobs:
         run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
       - name: Prepare native runtime test case capture
         if: ${{ matrix.lane != 'none' }}
-        run: node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}"
+        env:
+          VIZE_NATIVE_CASE_GROUP: ${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}
+        run: node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP"
       - name: Test native typechecker ownership and projection laws
         if: ${{ matrix.lane == 'canon' }}
         uses: ./.github/actions/test-native-canon

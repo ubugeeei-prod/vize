@@ -84,7 +84,8 @@ steps = new Listing {
   new Dynamic {
     name = "Prepare native runtime test case capture"
     `if` = "${{ matrix.lane != 'none' }}"
-    run = "node tools/support/compat/github/job-test-cases.ts setup \"$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}\(groupSuffix)\""
+    env { VIZE_NATIVE_CASE_GROUP = groupSuffix }
+    run = #"node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP""#
   }
   new Dynamic {
     name = "Test native typechecker ownership and projection laws"
