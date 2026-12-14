@@ -14,6 +14,7 @@ import {
   VAPOR_ROUTE,
 } from "./live-edits-page.ts";
 import type { Fields, Observation } from "./live-edits-page.ts";
+import { captureLiveTransport } from "./live-edits-transport.ts";
 
 export async function runEdits(
   cohort: Cohort,
@@ -27,6 +28,7 @@ export async function runEdits(
   const edited: { file: string; source: string }[] = [];
   const server = cohort.id !== "vite-plus";
   const page = await browser.newPage();
+  const retainTransport = captureLiveTransport(page, artifacts);
   const errors: string[] = [];
   const macroResponses: { url: string; status: number }[] = [];
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
@@ -76,6 +78,7 @@ export async function runEdits(
           : undefined,
       });
     } catch (error) {
+      await retainTransport();
       fs.writeFileSync(path.join(artifacts, "failed-page.html"), await page.content());
       fs.writeFileSync(
         path.join(artifacts, "observations.json"),
@@ -101,7 +104,7 @@ export async function runEdits(
   const routes = cohort.vapor ? [`${host.origin}/vapor`, home] : [home];
   for (const url of routes) await page.goto(url, { waitUntil: "networkidle" });
   const settled = Date.now() + 60_000;
-  for (let stable = 0; stable < 10;) {
+  for (let stable = 0; stable < 10; ) {
     assert.ok(host.running(), `${cohort.id} development server exited; see ${host.log}`);
     assert.ok(Date.now() < settled, `${cohort.id} kept reloading its first page`);
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -328,5 +331,6 @@ export async function runEdits(
   );
   assert.deepEqual(errors, [], `${cohort.id} browser errors after the reload`);
 
+  await retainTransport();
   return { observations, edited };
 }
