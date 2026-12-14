@@ -1,0 +1,2 @@
+/// <reference path='vue-shim.d.ts' />
+declare const wrappedGlobal: string;

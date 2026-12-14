@@ -62,15 +62,19 @@ fn check(
 
 fn prepare_project() -> tempfile::TempDir {
     let project = tempfile::tempdir().unwrap();
+    copy_inputs(project.path(), INPUTS);
+    link_workspace_vue(project.path()).unwrap();
+    project
+}
+
+fn copy_inputs(project: &Path, inputs: &[(&str, &str)]) {
     let fixture = workspace_root()
         .join("tests/_fixtures/differential/typechecker/nuxt-augmentation-precedence-14791");
-    for &(name, input) in INPUTS {
-        let target = project.path().join(name);
+    for &(name, input) in inputs {
+        let target = project.join(name);
         std::fs::create_dir_all(target.parent().unwrap()).unwrap();
         std::fs::copy(fixture.join(input), target).unwrap();
     }
-    link_workspace_vue(project.path()).unwrap();
-    project
 }
 
 #[test]
@@ -188,42 +192,25 @@ fn scoped_nuxt_reference_order_does_not_restore_a_bare_vue_shim() {
         return;
     };
     let project = prepare_project();
-    let generated = project.path().join(".nuxt");
-    let manifest = generated.join("nuxt.d.ts");
-    let original_manifest = std::fs::read_to_string(&manifest).unwrap();
-    std::fs::write(
-        &manifest,
-        vize_l0::cstr!("{original_manifest}/// <reference path=\"./types/wrapper.d.ts\" />\n"),
-    )
-    .unwrap();
-    std::fs::write(
-        generated.join("types/wrapper.d.ts"),
-        "/// <reference path='vue-shim.d.ts' />\ndeclare const wrappedGlobal: string;\n",
-    )
-    .unwrap();
-    std::fs::write(
-        generated.join("types/vue-shim.d.ts"),
-        "declare module 'vue' { export interface ComponentCustomProperties { legacy: boolean } }\n",
-    )
-    .unwrap();
-
-    let config_path = generated.join("tsconfig.app.json");
-    let mut config: Value =
-        serde_json::from_slice(&std::fs::read(project.path().join("tsconfig.json")).unwrap())
-            .unwrap();
-    config.as_object_mut().unwrap().remove("files");
-    config["include"] = json!(["../App.vue", "./nuxt.d.ts", "./types/i18n.d.ts"]);
-    std::fs::write(config_path, serde_json::to_vec(&config).unwrap()).unwrap();
-    let app = project.path().join("App.vue");
-    let original = std::fs::read_to_string(&app).unwrap();
-    std::fs::write(
-        &app,
-        original.replace(
-            "</script>",
-            "import { ref } from 'vue';\nconst label: string = ref(wrappedGlobal).value;\n</script>",
-        ).replace("{{ translation.text }}", "{{ translation.text }} {{ label }}"),
-    )
-    .unwrap();
+    copy_inputs(
+        project.path(),
+        &[
+            ("App.vue", "shadowing-shim/App.vue.txt"),
+            (".nuxt/nuxt.d.ts", "shadowing-shim/nuxt.d.ts.txt"),
+            (
+                ".nuxt/types/wrapper.d.ts",
+                "shadowing-shim/wrapper.d.ts.txt",
+            ),
+            (
+                ".nuxt/types/vue-shim.d.ts",
+                "shadowing-shim/vue-shim.d.ts.txt",
+            ),
+            (
+                ".nuxt/tsconfig.app.json",
+                "shadowing-shim/tsconfig.app.json.txt",
+            ),
+        ],
+    );
     check(
         project.path(),
         &checker,
