@@ -316,11 +316,19 @@
         "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/custom-directive-child-patch.expected.json",
         "sha256": "82b77abca9652fd67f14f75f76b6f806b54d525c752bf63fdf16a48426f9e7c1"
       },
+      "referenceHistory": [
+        {
+          "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/custom-directive-child-patch.api-67ef0.expected.json",
+          "sha256": "3d191a719a124ef1e393dca73344e8a1d2f443154393beb364803c2a950a68a9",
+          "supersedesSha256": "82b77abca9652fd67f14f75f76b6f806b54d525c752bf63fdf16a48426f9e7c1",
+          "issue": "https://github.com/ubugeeei-prod/vize/issues/4472"
+        }
+      ],
       "currentReference": {
-        "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/custom-directive-child-patch.api-67ef0.expected.json",
-        "sha256": "3d191a719a124ef1e393dca73344e8a1d2f443154393beb364803c2a950a68a9",
-        "supersedesSha256": "82b77abca9652fd67f14f75f76b6f806b54d525c752bf63fdf16a48426f9e7c1",
-        "issue": "https://github.com/ubugeeei-prod/vize/issues/4472"
+        "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/custom-directive-child-patch.directive-text-14811.expected.json",
+        "sha256": "d0ecd1937568992a376f7429c64d9a641368e02c4ab6b986bd265df20b30a386",
+        "supersedesSha256": "3d191a719a124ef1e393dca73344e8a1d2f443154393beb364803c2a950a68a9",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14811"
       },
       "historicalObservation": {
         "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/custom-directive-child-patch.observation.json",
