@@ -1,0 +1,1 @@
+The compressed file retains the complete original native Canon composite action from the revision in source.json. The source record also hashes every original script. Grouping contracts compare default-call behavior, command/environment identity, complete partition coverage, required preparation and artifact retention against this whole input.

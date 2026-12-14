@@ -64,10 +64,14 @@ test("the Node job shim preserves PID and transport through filtered environment
   }
 });
 
-test("every selected native runtime lane uploads one merged case packet", () => {
+test("every selected native runtime group uploads a distinct merged case packet", () => {
   const job = workflow("pr-source-checks.yml").jobs["pr-native-runtime"];
-  assert.equal(job.env?.TEST_CASES_JOB, "Native runtime (${{ matrix.lane }})");
-  assert.equal(job.env?.VIZE_TEST_CASES, "test-cases-native-${{ matrix.lane }}.json");
+  const label =
+    "${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }}";
+  const suffix =
+    "${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}";
+  assert.equal(job.env?.TEST_CASES_JOB, "Native runtime (${{ matrix.lane }}" + label + ")");
+  assert.equal(job.env?.VIZE_TEST_CASES, "test-cases-native-${{ matrix.lane }}" + suffix + ".json");
   const prepare = job.steps.find(
     (step) => step.name === "Prepare native runtime test case capture",
   );
@@ -78,7 +82,7 @@ test("every selected native runtime lane uploads one merged case packet", () => 
   assert.equal(collect?.if, "${{ !cancelled() && matrix.lane != 'none' }}");
   assert.equal(collect?.uses, "./.github/actions/collect-job-test-cases");
   assert.deepEqual(collect?.with, {
-    artifact: "test-cases-native-${{ matrix.lane }}-${{ github.run_attempt }}",
+    artifact: "test-cases-native-${{ matrix.lane }}" + suffix + "-${{ github.run_attempt }}",
   });
   assert.ok(job.steps.indexOf(prepare ?? {}) < job.steps.indexOf(collect ?? {}));
 });

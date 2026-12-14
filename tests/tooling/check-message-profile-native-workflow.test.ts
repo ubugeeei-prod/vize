@@ -1,4 +1,5 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
+import { nativeCanonStepEnabled as enabled } from "./support/native-canon-step-condition.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
@@ -23,7 +24,23 @@ void test("message profiling executes the exact required native test before merg
   assert.equal(steps.length, 1);
   const step = steps[0];
   assert.ok(step);
-  assert.equal(step.if, undefined);
+  for (const group of [
+    "all",
+    "snapshots",
+    "vue-projects",
+    "cli-diagnostics",
+    "beta-editor",
+    "unknown",
+  ])
+    for (const state of ["success", "failure", "cancelled"]) {
+      const expected = (group === "all" || group === "cli-diagnostics") && state === "success";
+      assert.equal(enabled(step, group, state), expected, `${group}/${state}`);
+      assert.equal(
+        enabled({ ...step, if: step.if?.replace(/\s*(==|!=|&&|\|\|)\s*/gu, "$1") }, group, state),
+        expected,
+        `${group}/${state}/compact`,
+      );
+    }
   assert.equal(step["continue-on-error"], undefined);
   assert.deepEqual(step.env, {
     VIZE_TEST_REQUIRE_TSGO: "1",
@@ -38,9 +55,14 @@ void test("message profiling executes the exact required native test before merg
       "",
     ].join("\n"),
   );
-  const preserve = action.runs.steps.find(
-    (candidate) => candidate.name === "Preserve actual native inputs and responses",
-  );
-  assert.equal(preserve?.if, "${{ always() }}");
-  assert.ok(preserve?.with?.path.includes("${{ runner.temp }}/native-snapshot-source"));
+  for (const group of ["all", "cli-diagnostics"])
+    for (const state of ["success", "failure", "cancelled"]) {
+      const preserves = action.runs.steps.filter(
+        (candidate) =>
+          candidate.name === "Preserve actual native inputs and responses" &&
+          enabled(candidate, group, state),
+      );
+      assert.equal(preserves.length, 1, `${group}/${state}`);
+      assert.ok(preserves[0].with?.path.includes("${{ runner.temp }}/native-snapshot-source"));
+    }
 });

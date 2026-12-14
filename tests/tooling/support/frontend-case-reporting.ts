@@ -1,6 +1,7 @@
 import { requireComposedGate } from "./composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./ci-library-paths.ts";
 import { readToolingProgram } from "./program-path.ts";
+import { beforeNativeCanonGroups } from "./native-canon-group-successor.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -159,6 +160,7 @@ export function restoreNodeEngineCasePacket(job: Job, original: Job) {
 }
 
 export function restoreNativeRuntimeCasePacket(job: Job, original: Job) {
+  Object.assign(job, beforeNativeCanonGroups(job));
   assert.deepEqual(job.env, {
     ...(original.env as Record<string, string>),
     TEST_CASES_JOB: "Native runtime (${{ matrix.lane }})",
