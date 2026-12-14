@@ -208,10 +208,10 @@ fn check_props_object(
         if !prop_type_is_boolean(declaration) {
             continue;
         }
-        if let Some(default) = find_property(declaration, "default") {
-            if policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value) {
-                report(default.value.span(), offset, result, policy);
-            }
+        if let Some(default) = find_property(declaration, "default")
+            && (policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value))
+        {
+            report(default.value.span(), offset, result, policy);
         }
     }
 }
@@ -241,10 +241,9 @@ fn check_setup_props_object(
         }
         if let Expression::ObjectExpression(object) = value
             && let Some(default) = find_property(object, "default")
+            && (policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value))
         {
-            if policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value) {
-                report(default.value.span(), offset, result, policy);
-            }
+            report(default.value.span(), offset, result, policy);
         }
         for (default, default_offset) in
             declaration.boolean_default_spans(name, policy == BooleanDefaultPolicy::DefaultFalse)
