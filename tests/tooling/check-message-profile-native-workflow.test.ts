@@ -1,6 +1,7 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { compileFunction } from "node:vm";
 import { parse } from "yaml";
 
 type Step = {
@@ -23,11 +24,14 @@ void test("message profiling executes the exact required native test before merg
   assert.equal(steps.length, 1);
   const step = steps[0];
   assert.ok(step);
-  // #14848 group gate; `success()` keeps the original implicit step condition.
-  assert.equal(
-    step.if,
-    "${{ (inputs.group == 'all' || inputs.group == 'cli-diagnostics') && (success()) }}",
-  );
+  // #14848 group gate; the step keeps the original implicit `success()` condition.
+  for (const group of ["all", "snapshots", "vue-projects", "cli-diagnostics", "beta-editor"])
+    for (const state of ["success", "failure", "cancelled"] as const)
+      assert.equal(
+        enabled(step, group, state),
+        state === "success" && (group === "all" || group === "cli-diagnostics"),
+        `${group}/${state}`,
+      );
   assert.equal(step["continue-on-error"], undefined);
   assert.deepEqual(step.env, {
     VIZE_TEST_REQUIRE_TSGO: "1",
@@ -42,11 +46,29 @@ void test("message profiling executes the exact required native test before merg
       "",
     ].join("\n"),
   );
-  const preserves = action.runs.steps.filter(
-    (candidate) =>
-      candidate.name === "Preserve actual native inputs and responses" &&
-      candidate.if === "${{ (inputs.group == 'cli-diagnostics') && (always()) }}",
-  );
-  assert.equal(preserves.length, 1);
-  assert.ok(preserves[0].with?.path.includes("${{ runner.temp }}/native-snapshot-source"));
+  for (const group of ["all", "cli-diagnostics"]) {
+    const preserves = action.runs.steps.filter(
+      (candidate) =>
+        candidate.name === "Preserve actual native inputs and responses" &&
+        enabled(candidate, group, "success"),
+    );
+    assert.equal(preserves.length, 1, group);
+    for (const state of ["failure", "cancelled"] as const)
+      assert.equal(enabled(preserves[0]!, group, state), true, `${group}/${state}`);
+    assert.ok(preserves[0]!.with?.path.includes("${{ runner.temp }}/native-snapshot-source"));
+  }
 });
+
+/** Evaluates a step's `if:` for an action group and job status, as GitHub would. */
+function enabled(step: Step, group: string, state: "success" | "failure" | "cancelled"): boolean {
+  const condition = step.if ?? "success()";
+  if (!/\b(always|success|failure|cancelled)\(\)/u.test(condition) && state !== "success")
+    return false;
+  const expression = condition
+    .replace(/^\$\{\{\s*|\s*\}\}$/gu, "")
+    .replaceAll("always()", "true")
+    .replaceAll("success()", String(state === "success"))
+    .replaceAll("failure()", String(state === "failure"))
+    .replaceAll("cancelled()", String(state === "cancelled"));
+  return Boolean(compileFunction("return (" + expression + ");", ["inputs"])({ group }));
+}

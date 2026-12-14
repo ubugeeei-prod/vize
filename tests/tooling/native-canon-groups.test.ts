@@ -89,7 +89,13 @@ test("the whole original action and every original script retain authenticated b
 
 test("default all preserves every original step, order and failure/cancellation behavior", () => {
   assert.equal(action.inputs.group.default, "all");
-  const steps = action.runs.steps.filter((step) => step.if?.includes("inputs.group == 'all'"));
+  const steps = action.runs.steps.filter(
+    (step) =>
+      step.name !== guard &&
+      ["success", "failure", "cancelled"].some((state) =>
+        ["success", "failure", "skipped"].some((callback) => enabled(step, "all", state, callback)),
+      ),
+  );
   assert.equal(steps.length, original.runs.steps.length);
   for (const [index, old] of original.runs.steps.entries()) {
     const next = steps[index]!;
