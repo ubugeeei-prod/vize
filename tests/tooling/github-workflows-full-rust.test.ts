@@ -10,6 +10,11 @@ import { parse } from "yaml";
 import { restoreFullPlaygroundVrtGate } from "./support/frontend-playground-reporting.ts";
 import { restoreBeforeContentMapperHost } from "./support/full-rust-mapper-host.ts";
 import {
+  restoreBeforePinnedBunHost,
+  restoreBeforeRuntimeProvisioning,
+  runtimeStep,
+} from "./support/full-job-successors.ts";
+import {
   normalizePortabilityRun,
   portabilityRun,
   portabilityRunBeforeL4,
@@ -22,17 +27,9 @@ import {
   restoreVpVersionPin,
   restoreRustToolchainPin,
   root,
+  type WorkflowStep as Step,
 } from "./support/github-workflows.ts";
 
-type Step = {
-  name?: string;
-  uses?: string;
-  if?: string;
-  run?: string;
-  with?: Record<string, unknown>;
-  env?: Record<string, string>;
-  "continue-on-error"?: boolean;
-};
 type Job = {
   if?: string;
   needs?: string[];
@@ -58,26 +55,6 @@ const producerNames = [
 ];
 const report = check.jobs["full-rust-report"];
 const use = (job: Job, action: string) => job.steps.find((step) => step.uses?.startsWith(action));
-const runtimeStep = {
-  name: "Provision the locked Full Rust native runtime",
-  run: "node tools/support/compat/github/full-rust-runtime.ts",
-};
-
-function restoreBeforeRuntimeProvisioning(job: Job) {
-  const matches = job.steps.flatMap((step, index) =>
-    step.name === runtimeStep.name ? [index] : [],
-  );
-  assert.equal(matches.length, 1, "exactly one reviewed native runtime step is required");
-  const index = matches[0];
-  assert.deepEqual(job.steps[index], runtimeStep);
-  assert.equal(job.steps[index - 1]?.name, "Install full-workspace nextest");
-  assert.equal(
-    job.steps[index + 1]?.name,
-    "Run the original test profile for same-source comparison",
-  );
-  job.steps.splice(index, 1);
-}
-
 void test("full workspace shares the seeded compiler, linker, target path and ci profile", () => {
   const producer = seed.jobs["rust-pr-target-seed"];
   for (const action of ["dtolnay/rust-toolchain@", "./.github/actions/setup-wild-http-recovery"])
@@ -272,6 +249,7 @@ void test("expensive original-profile comparison is opt-in and requested parity 
 void test("full-only extraction preserves all seventeen complete original job objects", () => {
   const full = parse(readAutomationPrograms(".github/workflows/full-qualification.yml"));
   const original = structuredClone(full.jobs);
+  restoreBeforePinnedBunHost(original["full-js-package-tests"]);
   // This later transfer from Check has a separate complete job contract.
   original["branch-coverage"] = beforeCoverageCacheBypass(original["branch-coverage"], "branch");
   assert.equal(restoreVpVersionPin(original["branch-coverage"].steps), 1);

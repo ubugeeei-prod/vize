@@ -20,4 +20,9 @@ steps = new Listing {
     uses = "./.github/actions/test-js-packages-with-history"
     with { partition = "${{ matrix.group }}" }
   }
+  new Dynamic {
+    name = "Test the pinned Bun 1.3 host"
+    `if` = "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
+    uses = "./.github/actions/test-bun-host"
+  }
 }

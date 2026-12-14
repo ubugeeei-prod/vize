@@ -1,0 +1,32 @@
+import "../../../ci/lib/Actions.pkl" as ci
+
+name = "Test the exact Bun 1.3 compatibility host"
+description = "Run the unchanged unplugin suite on setup-bun's physical executable as well as the existing ambient package gate."
+runs {
+  using = "composite"
+  steps = new Listing {
+    new Dynamic {
+      name = "Install the pinned Bun host"
+      id = "host"
+      uses = ci.setupBun
+      with { `bun-version` = "1.3.14" }
+    }
+    new Dynamic {
+      name = "Verify the physical Bun and source addon, then run every unplugin test"
+      shell = "bash"
+      env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.host.outputs.bun-path }}" }
+      run = "node tools/ci/commands/test-bun-host.ts"
+    }
+    new Dynamic {
+      name = "Retain exact host, addon and complete compatibility results"
+      `if` = "${{ always() }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "bun-host-1.3.14-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}"
+        path = "${{ runner.temp }}/vize-bun-host-1.3.14/**"
+        `if-no-files-found` = "error"
+        `retention-days` = 30
+      }
+    }
+  }
+}

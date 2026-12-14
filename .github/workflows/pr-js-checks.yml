@@ -98,6 +98,9 @@ jobs:
           path: ${{ runner.temp }}/test-cases-js-${{ matrix.group }}.json
           if-no-files-found: error
           retention-days: 90
+      - name: Test the pinned Bun 1.3 host
+        if: ${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}
+        uses: ./.github/actions/test-bun-host
       - name: Test Vite+ rule catalog custody on Bun
         if: ${{ inputs.run-js && matrix.group == 'builders' }}
         run: bun test npm/builder/vite/src/vite-plus/runtime.test.ts
