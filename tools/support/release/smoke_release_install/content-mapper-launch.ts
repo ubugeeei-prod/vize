@@ -74,10 +74,11 @@ export function nodeFreeEnvironment(): NodeJS.ProcessEnv {
   return { SystemRoot: systemRoot, PATH: path.join(systemRoot, "System32") };
 }
 
-/** Each regular file's mode in a packed `.tgz`, by its archive path. */
-export function tarballModes(tarball: string): Map<string, number> {
+type PackedFile = { mode: number; contents: Buffer };
+
+function tarballFiles(tarball: string): Map<string, PackedFile> {
   const tar = gunzipSync(fs.readFileSync(tarball));
-  const modes = new Map<string, number>();
+  const files = new Map<string, PackedFile>();
   const field = (offset: number, length: number) =>
     tar
       .subarray(offset, offset + length)
@@ -89,21 +90,62 @@ export function tarballModes(tarball: string): Map<string, number> {
     if (name === "") break;
     const prefix = field(offset + 345, 155);
     const size = Number.parseInt(field(offset + 124, 12) || "0", 8);
+    if (!Number.isSafeInteger(size) || size < 0 || offset + 512 + size > tar.length)
+      throw new Error(`${tarball} has a truncated or invalid tar entry`);
     const type = field(offset + 156, 1);
     if (type === "" || type === "0")
-      modes.set(prefix ? `${prefix}/${name}` : name, Number.parseInt(field(offset + 100, 8), 8));
+      files.set(prefix ? `${prefix}/${name}` : name, {
+        mode: Number.parseInt(field(offset + 100, 8), 8),
+        contents: tar.subarray(offset + 512, offset + 512 + size),
+      });
     offset += 512 + Math.ceil(size / 512) * 512;
   }
-  return modes;
+  return files;
+}
+
+/** Each regular file's mode in a packed `.tgz`, by its archive path. */
+export function tarballModes(tarball: string): Map<string, number> {
+  return new Map([...tarballFiles(tarball)].map(([name, file]) => [name, file.mode]));
+}
+
+/** Header classification only; the installed runtime checks execute the real entry. */
+function windowsExecutable(contents: Buffer | undefined): boolean {
+  if (!contents || contents.length < 0x40 || contents.toString("latin1", 0, 2) !== "MZ")
+    return false;
+  const pe = contents.readUInt32LE(0x3c);
+  if (pe < 0x40 || pe + 24 > contents.length) return false;
+  if (contents.toString("latin1", pe, pe + 4) !== "PE\0\0") return false;
+  const machine = contents.readUInt16LE(pe + 4);
+  const sections = contents.readUInt16LE(pe + 6);
+  const optionalBytes = contents.readUInt16LE(pe + 20);
+  const flags = contents.readUInt16LE(pe + 22);
+  return (
+    (machine === 0x8664 || machine === 0xaa64) &&
+    sections > 0 &&
+    optionalBytes >= 0x70 &&
+    pe + 24 + optionalBytes + sections * 40 <= contents.length &&
+    (flags & 0x2002) === 2 &&
+    contents.readUInt16LE(pe + 24) === 0x20b
+  );
 }
 
 /**
- * Hosts execute `bin/vize-content-mapper` directly, so the packed `vize`
- * tarball must carry it with its executable bits.
+ * Unix hosts execute the shell entry directly and need its executable bits.
+ * Windows hosts execute the native `.exe` beside it; Unix mode bits do not
+ * describe whether that entry can run.
  */
-export function assertPackedMapperExecutable(tarball: string): void {
-  const mode = tarballModes(tarball).get("package/bin/vize-content-mapper");
+export function assertPackedMapperExecutable(
+  tarball: string,
+  platform: NodeJS.Platform = process.platform,
+): void {
+  const files = tarballFiles(tarball);
+  const mode = files.get("package/bin/vize-content-mapper")?.mode;
   if (mode === undefined) throw new Error(`${tarball} has no package/bin/vize-content-mapper`);
+  if (platform === "win32") {
+    if (!windowsExecutable(files.get("package/bin/vize-content-mapper.exe")?.contents))
+      throw new Error(`${tarball} has no valid Windows content-mapper executable entry`);
+    return;
+  }
   if ((mode & 0o111) !== 0o111)
     throw new Error(
       `${tarball} packs bin/vize-content-mapper as ${mode.toString(8)}; hosts cannot execute it`,

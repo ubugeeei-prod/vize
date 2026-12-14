@@ -198,7 +198,7 @@ jobs:
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/install-package-dependencies.sh"
       - name: Build @vizejs/native
-        run: vp run --filter './npm/native' build:ci
+        run: vp run --filter './npm/native' build
       - name: Prepare native platform packages
         shell: bash
         run: node tools/support/github/stage-built-native-packages.ts npm/native
@@ -206,6 +206,9 @@ jobs:
         if: ${{ matrix.node-version == '22' }}
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/stage-the-native-vize-executable.sh"
+      - name: Build the Windows content-mapper entry
+        if: ${{ runner.os == 'Windows' && matrix.node-version != '22' }}
+        run: node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe
       - name: Build npm runtime packages
         if: ${{ matrix.platform.target != 'linux-x64-gnu' || matrix.node-version != '24' }}
         shell: bash

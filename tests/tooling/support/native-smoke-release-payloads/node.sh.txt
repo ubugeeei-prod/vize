@@ -1,0 +1,3 @@
+#!/bin/sh
+: > "$VIZE_SMOKE_STAGE_MARKER"
+exit 0

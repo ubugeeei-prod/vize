@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { beforeNativeSmokeReleaseFile } from "../compat/github/native-smoke-release-payload-successor.ts";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { generatedBody } from "./generated-header.ts";
@@ -28,6 +29,14 @@ export function workflowPredecessor(
   current: Buffer,
   read: (path: string) => Buffer | null,
 ): Buffer {
+  if (owner === "06-native-smoke") {
+    current = beforeNativeSmokeReleaseFile(".github/workflows/06-native-smoke.yml", current);
+    const originalRead = read;
+    read = (file) => {
+      const bytes = originalRead(file);
+      return bytes && beforeNativeSmokeReleaseFile(file, bytes);
+    };
+  }
   assert.ok(Object.hasOwn(transitions, owner), "workflow has no registered byte contract");
   const transition = transitions[owner as WorkflowName];
   current = beforeApplicationRetirement(owner, current);
@@ -55,6 +64,8 @@ export function priorRegisteredWorkflow(
   current: Buffer,
   read: (path: string) => Buffer | null,
 ): Buffer {
+  if (owner === "06-native-smoke")
+    current = beforeNativeSmokeReleaseFile(".github/workflows/06-native-smoke.yml", current);
   if (
     !Object.hasOwn(transitions, owner) ||
     digest(current) !== transitions[owner as WorkflowName].workflow

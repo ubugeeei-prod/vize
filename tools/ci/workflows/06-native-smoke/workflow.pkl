@@ -267,7 +267,9 @@ jobs {
         shell = "bash"
         run = ci.workflowScript("install-package-dependencies.sh")
       }
-      ci.command("Build @vizejs/native", "vp run --filter './npm/native' build:ci")
+      // Yarn repacks native archives to ZIP: the unoptimized CI graph can
+      // exceed a gigabyte. Fresh installs qualify the shippable release graph.
+      ci.command("Build @vizejs/native", "vp run --filter './npm/native' build")
       new Dynamic {
         name = "Prepare native platform packages"
         shell = "bash"
@@ -281,6 +283,11 @@ jobs {
         `if` = "${{ matrix.node-version == '22' }}"
         shell = "bash"
         run = ci.workflowScript("stage-the-native-vize-executable.sh")
+      }
+      new Dynamic {
+        name = "Build the Windows content-mapper entry"
+        `if` = "${{ runner.os == 'Windows' && matrix.node-version != '22' }}"
+        run = "node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe"
       }
       new Dynamic {
         name = "Build npm runtime packages"

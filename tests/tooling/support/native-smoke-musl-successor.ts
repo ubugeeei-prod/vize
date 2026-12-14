@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { beforeNativeSmokeReleasePayloads } from "../../../tools/support/compat/github/native-smoke-release-payload-successor.ts";
 import { createHash } from "node:crypto";
 import { packedSmokeTimingSuccessor } from "./native-smoke-timing-successor.ts";
 import { restoreNativeSmokeStaging } from "./native-staging-inverse.ts";
@@ -16,6 +17,7 @@ const predecessorMatrixStart =
 
 /** Admit the exact #11505 musl job and named release packages while retaining the earlier workflow. */
 export function assertMuslFreshInstallSuccessor(historical: string, current: string): void {
+  current = beforeNativeSmokeReleasePayloads(current);
   const predecessor = packedSmokeTimingSuccessor(historical);
   const relocations = [
     ["npm/linter/oxlint", "npm/oxlint"],
