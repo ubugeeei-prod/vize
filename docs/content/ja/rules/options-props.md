@@ -50,10 +50,10 @@ props の名前の変更は公開 API に影響するため、自動修正は行
 
 ## `script/no-boolean-default`
 
-`"no-default"`（既定）を指定すると、Boolean の prop に書かれた既定値をすべて報告します。
-`"default-false"` を指定すると、明示的な `false` リテラルだけを許可します。それ以外の値、
-識別子、関数、TypeScript の型アサーションは引き続き報告します。Boolean 以外の props と
-実行時のコンストラクタのユニオンは、これまでのルールの範囲のままです。自動修正は行いません。
+既定の `"no-default"` は Boolean prop の明示的なデフォルト値をすべて報告します。
+`"default-false"` を指定すると、`false` リテラルを許可します。他の値、識別子、関数、
+TypeScript の型アサーションは報告対象です。Boolean 以外の prop と実行時の型コンストラクターの
+配列は、従来の判定範囲を維持します。自動修正は行いません。
 
 ```js
 export default {
@@ -66,6 +66,6 @@ export default {
 };
 ```
 
-このポリシーは Options API の props、実行時の `defineProps`、`withDefaults`、props の
-分割代入の既定値に適用され、import から解決した prop の型も対象です。オプションだけでは
-ルールは有効になりません。Oxlint では同じポリシー文字列を最初のルールオプションに指定します。
+Options API の props、実行時の `defineProps`、`withDefaults`、props の分割代入のデフォルト値に
+同じ設定を適用します。解決したインポート型にも適用します。オプションだけを指定してもルールは
+有効になりません。Oxlint では同じ設定文字列をルールの最初のオプションとして渡します。
