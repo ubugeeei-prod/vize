@@ -54,7 +54,9 @@ function fixtureFor(name: string) {
 function records(change: Change) {
   const { fixture, current } = fixtureFor(change.name);
   const chain = [fixture.reference, ...(fixture.referenceHistory ?? []), current];
-  const index = chain.findIndex(({ path }) => path.endsWith(`${change.name}.api-67ef0.expected.json`));
+  const index = chain.findIndex(({ path }) =>
+    path.endsWith(`${change.name}.api-67ef0.expected.json`),
+  );
   const before = chain[index - 1];
   const after = chain[index];
   assert(before && after, `${change.name}: reviewed reference missing from its history`);
