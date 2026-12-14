@@ -128,6 +128,23 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: vp node tools/support/compat/davinci/legacy-deletion-guard.ts
+      - name: Select Davinci resource budget changes
+        id: resource-budgets
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: . "${{ env.VIZE_CI_FILES }}/select-davinci-resource-budget-changes.sh"
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: stable
+        if: ${{ steps.resource-budgets.outputs.changed == 'true' }}
+      - uses: ./.github/actions/setup-rust-script
+        if: ${{ steps.resource-budgets.outputs.changed == 'true' }}
+      - name: No resource ceiling is loosened against the base
+        if: ${{ steps.resource-budgets.outputs.changed == 'true' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: . "${{ env.VIZE_CI_FILES }}/no-resource-ceiling-is-loosened-against-the-base.sh"
       - name: Check Davinci source inventories
         if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         uses: ./.github/actions/check-level-inventories

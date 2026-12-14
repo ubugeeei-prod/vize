@@ -124,11 +124,39 @@ test("the recorded command is the one CI measures with", () => {
   const names = steps.map((step) => step.name);
   for (const name of [
     "Every number carries its methodology",
-    "No ceiling is loosened against the base",
     "The measurement holds every pinned ceiling",
   ]) {
     assert.ok(names.indexOf(name) > names.indexOf("Measure the resident server"), name);
   }
+});
+
+test("the required PR check gates resource budget changes before merge", () => {
+  const workflow = parse(readRepoFile(".github", "workflows", "check.yml")) as any;
+  assert.deepEqual(workflow.on.pull_request, {});
+  assert.deepEqual(workflow.on.merge_group.types, ["checks_requested"]);
+  const steps = workflow.jobs["check-js"].steps as Array<{
+    name?: string;
+    id?: string;
+    if?: string;
+    run?: string;
+    env?: Record<string, string>;
+  }>;
+  const select = steps.find((step) => step.id === "resource-budgets");
+  const gate = steps.find(
+    (step) => step.name === "No resource ceiling is loosened against the base",
+  );
+  assert.equal(
+    select?.if,
+    "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}",
+  );
+  assert.equal(gate?.if, "${{ steps.resource-budgets.outputs.changed == 'true' }}");
+  assert.equal(
+    gate?.env?.BASE_SHA,
+    "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}",
+  );
+  assert.deepEqual(select?.env, gate?.env);
+  assert.ok(steps.indexOf(select!) < steps.indexOf(gate!));
+  assert.match(gate?.run ?? "", /no-resource-ceiling-is-loosened-against-the-base\.sh/u);
 });
 
 test("the measured server and the x86_64 gnu release CLI link without Wild", () => {

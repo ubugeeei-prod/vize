@@ -71,11 +71,6 @@ jobs:
       - name: Every number carries its methodology
         if: ${{ !cancelled() }}
         run: rust-script tools/commands/davinci/resource-budgets.rs --validate
-      - name: No ceiling is loosened against the base
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: . "${{ env.VIZE_CI_FILES }}/no-ceiling-is-loosened-against-the-base.sh"
       - name: The measurement holds every pinned ceiling
         if: ${{ !cancelled() }}
         run: >-
