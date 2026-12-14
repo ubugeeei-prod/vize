@@ -22,10 +22,18 @@ const INPUTS: &[(&str, &str)] = &[
     (".nuxt/types/i18n.d.ts", "generated/types/i18n.d.ts.txt"),
 ];
 
-fn check(project: &Path, checker: &Path, name: &str, diagnostics: &[&str]) -> Value {
+fn check(
+    project: &Path,
+    checker: &Path,
+    name: &str,
+    inputs: &[&str],
+    diagnostics: &[&str],
+) -> Value {
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(project)
-        .args(["check", "--format", "json", "--corsa-path"])
+        .arg("check")
+        .args(inputs)
+        .args(["--format", "json", "--corsa-path"])
         .arg(checker)
         .output()
         .unwrap();
@@ -42,7 +50,7 @@ fn check(project: &Path, checker: &Path, name: &str, diagnostics: &[&str]) -> Va
     assert_eq!(report["warningCount"], 0, "{report}");
     assert_eq!(report["errorCount"], diagnostics.len(), "{report}");
     let mut expected_files = vec![json!({"file": "App.vue", "diagnostics": diagnostics})];
-    if name != "referenced-control" {
+    if inputs.is_empty() && name != "referenced-control" {
         expected_files.insert(
             0,
             json!({"file": ".nuxt/types/i18n.d.ts", "diagnostics": []}),
@@ -52,23 +60,32 @@ fn check(project: &Path, checker: &Path, name: &str, diagnostics: &[&str]) -> Va
     report
 }
 
+fn prepare_project() -> tempfile::TempDir {
+    let project = tempfile::tempdir().unwrap();
+    copy_inputs(project.path(), INPUTS);
+    link_workspace_vue(project.path()).unwrap();
+    project
+}
+
+fn copy_inputs(project: &Path, inputs: &[(&str, &str)]) {
+    let fixture = workspace_root()
+        .join("tests/_fixtures/differential/typechecker/nuxt-augmentation-precedence-14791");
+    for &(name, input) in inputs {
+        let target = project.join(name);
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::copy(fixture.join(input), target).unwrap();
+    }
+}
+
 #[test]
 fn nuxt_manifest_augmentation_keeps_explicit_root_precedence() {
     let Some(checker) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
         return;
     };
-    let project = tempfile::tempdir().unwrap();
-    let fixture = workspace_root()
-        .join("tests/_fixtures/differential/typechecker/nuxt-augmentation-precedence-14791");
-    for &(name, input) in INPUTS {
-        let target = project.path().join(name);
-        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
-        std::fs::copy(fixture.join(input), target).unwrap();
-    }
-    link_workspace_vue(project.path()).unwrap();
+    let project = prepare_project();
     let app = project.path().join("App.vue");
     let original = std::fs::read_to_string(&app).unwrap();
-    let clean = check(project.path(), &checker, "original", &[]);
+    let clean = check(project.path(), &checker, "original", &[], &[]);
     std::fs::write(
         &app,
         original.replace("</script>", "translation.missing;\n</script>"),
@@ -78,10 +95,11 @@ fn nuxt_manifest_augmentation_keeps_explicit_root_precedence() {
         project.path(),
         &checker,
         "missing-payload",
+        &[],
         &["error:3:13 [TS2339] Property 'missing' does not exist on type '{ text: string; }'."],
     );
     std::fs::write(&app, &original).unwrap();
-    assert_eq!(check(project.path(), &checker, "repaired", &[]), clean);
+    assert_eq!(check(project.path(), &checker, "repaired", &[], &[]), clean);
 
     let config_path = project.path().join("tsconfig.json");
     let mut config: Value = serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
@@ -93,7 +111,7 @@ fn nuxt_manifest_augmentation_keeps_explicit_root_precedence() {
     std::fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
     let reversed = "<script setup lang=\"ts\">\nconst translated = useTranslation(\"en\")(\"status\");\n</script>\n<template><div>{{ translated }}</div></template>\n";
     std::fs::write(&app, reversed).unwrap();
-    check(project.path(), &checker, "reversed", &[]);
+    check(project.path(), &checker, "reversed", &[], &[]);
     std::fs::write(
         &app,
         reversed.replace(
@@ -106,11 +124,98 @@ fn nuxt_manifest_augmentation_keeps_explicit_root_precedence() {
         project.path(),
         &checker,
         "reversed-negative",
+        &[],
         &["error:3:7 [TS2322] Type 'string' is not assignable to type 'number'."],
     );
     std::fs::write(&app, &original).unwrap();
     config.as_object_mut().unwrap().remove("files");
     config["include"] = json!(["App.vue", ".nuxt/nuxt.d.ts"]);
     std::fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
-    check(project.path(), &checker, "referenced-control", &[]);
+    check(project.path(), &checker, "referenced-control", &[], &[]);
+}
+
+#[test]
+fn scoped_check_preserves_nuxt_reference_and_include_precedence() {
+    let Some(checker) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let project = prepare_project();
+    let app = project.path().join("App.vue");
+    let source = std::fs::read_to_string(&app).unwrap();
+    let mut config: Value =
+        serde_json::from_slice(&std::fs::read(project.path().join("tsconfig.json")).unwrap())
+            .unwrap();
+    config.as_object_mut().unwrap().remove("files");
+    let config_path = project.path().join(".nuxt/tsconfig.app.json");
+    let inputs = ["App.vue", "--tsconfig", ".nuxt/tsconfig.app.json"];
+
+    config["include"] = json!(["../App.vue", "./nuxt.d.ts", "./types/i18n.d.ts"]);
+    std::fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    let clean = check(project.path(), &checker, "scoped-app", &inputs, &[]);
+
+    std::fs::write(
+        &app,
+        source.replace("</script>", "translation.missing;\n</script>"),
+    )
+    .unwrap();
+    check(
+        project.path(),
+        &checker,
+        "scoped-missing-payload",
+        &inputs,
+        &["error:3:13 [TS2339] Property 'missing' does not exist on type '{ text: string; }'."],
+    );
+    std::fs::write(&app, source).unwrap();
+    assert_eq!(
+        check(project.path(), &checker, "scoped-repaired", &inputs, &[]),
+        clean
+    );
+
+    config["include"] = json!(["../App.vue", "./types/i18n.d.ts", "./nuxt.d.ts"]);
+    std::fs::write(config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    check(
+        project.path(),
+        &checker,
+        "scoped-reversed",
+        &inputs,
+        &[
+            "error:2:9 [TS2339] Property 'enabled' does not exist on type '(text: string) => string'.",
+            "error:2:18 [TS2339] Property 'translation' does not exist on type '(text: string) => string'.",
+            "error:2:65 [TS2554] Expected 1 arguments, but got 2.",
+        ],
+    );
+}
+
+#[test]
+fn scoped_nuxt_reference_order_does_not_restore_a_bare_vue_shim() {
+    let Some(checker) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let project = prepare_project();
+    copy_inputs(
+        project.path(),
+        &[
+            ("App.vue", "shadowing-shim/App.vue.txt"),
+            (".nuxt/nuxt.d.ts", "shadowing-shim/nuxt.d.ts.txt"),
+            (
+                ".nuxt/types/wrapper.d.ts",
+                "shadowing-shim/wrapper.d.ts.txt",
+            ),
+            (
+                ".nuxt/types/vue-shim.d.ts",
+                "shadowing-shim/vue-shim.d.ts.txt",
+            ),
+            (
+                ".nuxt/tsconfig.app.json",
+                "shadowing-shim/tsconfig.app.json.txt",
+            ),
+        ],
+    );
+    check(
+        project.path(),
+        &checker,
+        "scoped-reference-shim",
+        &["App.vue", "--tsconfig", ".nuxt/tsconfig.app.json"],
+        &[],
+    );
 }

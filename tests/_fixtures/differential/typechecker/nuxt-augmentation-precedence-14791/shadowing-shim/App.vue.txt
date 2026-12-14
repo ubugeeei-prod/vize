@@ -1,0 +1,6 @@
+<script setup lang="ts">
+const { enabled, translation } = await useTranslation("status", "en");
+import { ref } from 'vue';
+const label: string = ref(wrappedGlobal).value;
+</script>
+<template><div v-if="enabled">{{ translation.text }} {{ label }}</div></template>

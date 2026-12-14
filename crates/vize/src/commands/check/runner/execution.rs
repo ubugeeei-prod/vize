@@ -147,18 +147,22 @@ fn with_selected_import_manifests<'a>(
         tsconfig_path,
         &mut cache,
     );
-    let order =
-        crate::commands::check::tsconfig_inputs::configured_root_order(tsconfig_path, &mut cache);
     let unsupplied = selected
         .iter()
         .filter(|manifest| !files.contains(manifest))
         .cloned()
         .collect::<Vec<_>>();
-    if unsupplied.is_empty() {
-        return (std::borrow::Cow::Borrowed(files), selected, order);
-    }
-    let files = files.iter().cloned().chain(unsupplied).collect();
-    (std::borrow::Cow::Owned(files), selected, order)
+    let program_files = if unsupplied.is_empty() {
+        std::borrow::Cow::Borrowed(files)
+    } else {
+        std::borrow::Cow::Owned(files.iter().cloned().chain(unsupplied).collect())
+    };
+    let order = crate::commands::check::tsconfig_inputs::configured_root_order(
+        tsconfig_path,
+        &program_files,
+        &mut cache,
+    );
+    (program_files, selected, order)
 }
 
 pub(super) fn prepare_program(
@@ -188,10 +192,9 @@ pub(super) fn prepare_program(
         legacy_vue2,
         dialect,
     );
-    // Nuxt detection supplies the generated auto-imports as its own stubs, so
-    // a manifest reached only through `nuxt.d.ts` references (Nuxt's default
-    // layout) is never a program file. A stub keeps the manifest's spelling,
-    // which is what decides the ownership of the global `useTemplateRef`.
+    // Nuxt detection also supplies auto-import stubs for the generated
+    // declarations. Their spelling participates in global `useTemplateRef`
+    // ownership, including manifests reached through `nuxt.d.ts`.
     let supplied_vue_template_ref = virtual_ts_options
         .auto_import_stubs
         .iter()
@@ -296,8 +299,13 @@ pub(super) fn prepare_program(
     checker.set_imports_alias_vue_template_ref(input.tsconfig_path.as_deref().is_some_and(
         crate::commands::check::tsconfig_inputs::imports_alias_reexports_vue_template_ref,
     ));
+    let declaration_overrides = if input.ensure_included_sources {
+        FxHashMap::default()
+    } else {
+        crate::commands::check::tsconfig_inputs::nuxt_reference_overrides(&program_files)
+    };
     checker
-        .scan_paths(&program_files)
+        .scan_paths_with_overrides(&program_files, &declaration_overrides)
         .map_err(|error| cstr!("{}", error))?;
     if input.ensure_included_sources {
         checker

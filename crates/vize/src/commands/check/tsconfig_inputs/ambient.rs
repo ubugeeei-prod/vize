@@ -5,6 +5,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{Statement, TSModuleDeclarationName};
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+
 use crate::commands::check::imports::extract_module_specifier_occurrences;
 use vize_l0::FxHashSet;
 
@@ -22,17 +27,19 @@ use super::type_references::{
 mod augmentation_imports;
 mod content_mapper;
 mod installed_references;
+mod nuxt_reference_overrides;
 mod realpaths;
 mod top_level;
 
 pub(crate) use augmentation_imports::AugmentationImports;
 pub(crate) use installed_references::installed_reference_declarations;
+pub(crate) use nuxt_reference_overrides::nuxt_reference_overrides;
 
 pub(crate) use content_mapper::{
     collect_content_mapper_ambient_declarations, collect_selected_nuxt_import_manifests,
 };
 use realpaths::ReferenceRealpaths;
-use top_level::has_top_level_import_or_export;
+use top_level::{contains_declare_scope, has_top_level_import_or_export};
 
 /// Collect ambient declaration files that belong to the tsconfig
 /// "program" so their global types stay in scope when only a subset of files is
@@ -44,11 +51,8 @@ use top_level::has_top_level_import_or_export;
 /// `tsc`, which always loads the declaration files matched by `files`/`include`
 /// regardless of which entry files are requested.
 ///
-/// Project shims such as `declare module "~icons/foo"` and Nuxt's generated
-/// `.nuxt/nuxt.d.ts` are part of that program even though they are not imported
-/// by the checked file. Only unsafe bare Vue package shims without top-level
-/// import/export are excluded, because those replace the real package instead
-/// of augmenting it.
+/// Keep project shims and Nuxt reference roots in scope. A bare Vue package
+/// shim is excluded because it would replace the package types.
 pub(crate) fn collect_ambient_declaration_files(
     project_root: &Path,
     tsconfig_path: Option<&Path>,
@@ -124,6 +128,7 @@ fn collect_ambient_declaration_files_from(
 
     let mut declarations = Vec::new();
     let mut hidden_reference_roots = Vec::new();
+    let mut preserve_reference_roots = visible_files.is_some();
     let mut index = 0;
     while let Some(path) = files.get(index).cloned() {
         let is_configured_file = index < configured_file_count;
@@ -148,23 +153,30 @@ fn collect_ambient_declaration_files_from(
         }
 
         let is_reference_manifest = is_reference_manifest_declaration(&content);
-        // Included declarations can themselves reference declarations outside
-        // the tsconfig include. A hidden configured path-reference manifest
-        // owns that graph even though it has no ambient declarations itself.
-        // Preserve the root at the end, matching the historical output order,
-        // so Canon follows missing references and keeps TS6053 visible.
+        let path_references =
+            reference_path_declaration_files(&path, &content, Some(&project_root), &mut realpaths);
+        // Keep hidden path-reference roots for TS6053. Scoped Nuxt checks also
+        // need the configured root to preserve auto-import precedence.
         if is_configured_file
-            && visible_files.is_some_and(|visible| !visible.contains(&path))
             && is_reference_manifest
-            && reference_directive_lines(&content)
-                .any(|line| reference_path_attribute(line).is_some())
+            && match visible_files {
+                Some(visible) => {
+                    !visible.contains(&path)
+                        && reference_directive_lines(&content)
+                            .any(|line| reference_path_attribute(line).is_some())
+                }
+                None => {
+                    path.ends_with(".nuxt/nuxt.d.ts")
+                        && path_references
+                            .iter()
+                            .any(|reference| is_nuxt_import_manifest_path(reference))
+                }
+            }
         {
             hidden_reference_roots.push(path.clone());
         }
 
-        for referenced in
-            reference_path_declaration_files(&path, &content, Some(&project_root), &mut realpaths)
-        {
+        for referenced in path_references {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
             }
@@ -180,13 +192,20 @@ fn collect_ambient_declaration_files_from(
             && (explicit_type_declarations.contains(&path)
                 || (!is_reference_manifest && contributes_ambient_declarations(&content)))
         {
+            // Another generated global augmentation can compete with the
+            // auto-imports supplied by a referenced Nuxt manifest.
+            preserve_reference_roots = preserve_reference_roots
+                || (path_has_component(&path, ".nuxt")
+                    && contains_declare_scope(&content, "declare global"));
             declarations.push(path);
         }
     }
 
-    for path in hidden_reference_roots {
-        if !declarations.contains(&path) {
-            declarations.push(path);
+    if preserve_reference_roots {
+        for path in hidden_reference_roots {
+            if !declarations.contains(&path) {
+                declarations.push(path);
+            }
         }
     }
     declarations
@@ -306,13 +325,21 @@ pub(super) fn is_declaration_file(path: &Path) -> bool {
 /// while bare ambient `declare module "vue"` files without top-level imports or
 /// exports shadow the real package.
 fn declares_shadowing_ambient_module(content: &str) -> bool {
-    if has_top_level_import_or_export(content) {
+    if !content.contains("module")
+        || (!content.contains("vue") && !content.contains('\\'))
+        || has_top_level_import_or_export(content)
+    {
         return false;
     }
-
-    ambient_module_specifiers(content)
-        .iter()
-        .any(|specifier| is_shadowed_vue_package_specifier(specifier))
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, content, SourceType::d_ts()).parse();
+    !parsed.panicked
+        && !parsed.module_record.has_module_syntax
+        && parsed.program.body.iter().any(|statement| {
+            matches!(statement, Statement::TSModuleDeclaration(declaration)
+                if matches!(&declaration.id, TSModuleDeclarationName::StringLiteral(name)
+                    if is_shadowed_vue_package_specifier(name.value.as_str())))
+        })
 }
 
 /// A source module the tsconfig selects that augments another module
@@ -340,59 +367,6 @@ fn contributes_ambient_declarations(content: &str) -> bool {
         // An owned declaration can register globals through its imports or
         // re-exports without declaring those globals in its own text.
         || !extract_module_specifier_occurrences(content).is_empty()
-}
-
-fn contains_declare_scope(content: &str, needle: &str) -> bool {
-    content.match_indices(&needle).any(|(index, _)| {
-        content
-            .get(..index)
-            .unwrap_or_default()
-            .chars()
-            .next_back()
-            .is_none_or(|ch| !ch.is_alphanumeric() && ch != '_' && ch != '$')
-    })
-}
-
-fn ambient_module_specifiers(content: &str) -> Vec<std::string::String> {
-    const NEEDLE: &str = "declare module";
-    let mut specifiers = Vec::new();
-    for (index, _) in content.match_indices(NEEDLE) {
-        let preceded_by_boundary = content
-            .get(..index)
-            .unwrap_or_default()
-            .chars()
-            .next_back()
-            .is_none_or(|ch| !ch.is_alphanumeric() && ch != '_' && ch != '$');
-        if !preceded_by_boundary {
-            continue;
-        }
-        let mut chars = content
-            .get(index + NEEDLE.len()..)
-            .unwrap_or_default()
-            .chars();
-        let Some(quote) = chars.find(|ch| !ch.is_whitespace()) else {
-            continue;
-        };
-        if quote != '"' && quote != '\'' {
-            continue;
-        }
-        let mut specifier = std::string::String::new();
-        let mut escaped = false;
-        for ch in chars {
-            if escaped {
-                specifier.push(ch);
-                escaped = false;
-            } else if ch == '\\' {
-                escaped = true;
-            } else if ch == quote {
-                specifiers.push(specifier);
-                break;
-            } else {
-                specifier.push(ch);
-            }
-        }
-    }
-    specifiers
 }
 
 fn reference_path_declaration_files(

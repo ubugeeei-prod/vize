@@ -1,3 +1,14 @@
+pub(super) fn contains_declare_scope(content: &str, needle: &str) -> bool {
+    content.match_indices(needle).any(|(index, _)| {
+        content
+            .get(..index)
+            .unwrap_or_default()
+            .chars()
+            .next_back()
+            .is_none_or(|ch| !ch.is_alphanumeric() && ch != '_' && ch != '$')
+    })
+}
+
 pub(super) fn has_top_level_import_or_export(content: &str) -> bool {
     let bytes = content.as_bytes();
     let mut index = 0;

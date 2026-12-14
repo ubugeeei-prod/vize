@@ -50,6 +50,7 @@ pub(crate) use ambient::{
     collect_content_mapper_ambient_declarations, collect_declaration_reference_graph,
     collect_hidden_ambient_declaration_files, collect_selected_nuxt_import_manifests,
     collect_tsconfig_type_declaration_files, installed_reference_declarations,
+    nuxt_reference_overrides,
 };
 pub(super) use jsonc::parse_jsonc_value;
 pub(crate) use loader::{TsconfigInputCache, load_tsconfig_declaration_options};
@@ -61,20 +62,41 @@ pub(crate) use ownership::{
 pub(crate) use shared_walk::ProgramInputWalk;
 pub(crate) use spec::TsconfigDeclarationOptions;
 
-/// Explicit roots retain configuration order, including inherited `files` entries.
+/// Keep configured declaration precedence when building the native program.
 pub(crate) fn configured_root_order(
     tsconfig: &Path,
+    program_files: &[PathBuf],
     cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
-    cache
-        .load(tsconfig)
-        .map(|spec| {
-            spec.files
-                .iter()
-                .map(|file| glob::normalize_input_path(&file.resolve()))
-                .collect()
-        })
-        .unwrap_or_default()
+    let Some(spec) = cache.load(tsconfig) else {
+        return Vec::new();
+    };
+    let mut order = spec
+        .files
+        .iter()
+        .map(|file| glob::normalize_input_path(&file.resolve()))
+        .collect::<Vec<_>>();
+    // Nuxt's reference manifest can be selected by an include before a
+    // competing declaration, or after it. Order only the selected declaration
+    // roots here and leave their transitive references to the native host.
+    if !spec.includes.is_empty()
+        && program_files
+            .iter()
+            .any(|path| path.ends_with(".nuxt/nuxt.d.ts"))
+    {
+        let excludes = spec.effective_excludes();
+        let mut declarations = program_files
+            .iter()
+            .filter(|path| is_declaration_path(path))
+            .filter_map(|path| {
+                let index = spec.includes.iter().position(|glob| glob.matches(path))?;
+                (!excludes.iter().any(|glob| glob.matches(path))).then_some((index, path))
+            })
+            .collect::<Vec<_>>();
+        declarations.sort_unstable();
+        order.extend(declarations.into_iter().map(|(_, path)| path.clone()));
+    }
+    order
 }
 pub(crate) use type_references::{
     collect_tsconfig_type_packages, reference_type_packages, resolve_type_package_declaration_files,

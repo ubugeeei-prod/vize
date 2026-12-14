@@ -1,0 +1,1 @@
+declare module 'vue' { export interface ComponentCustomProperties { legacy: boolean } }
