@@ -90,6 +90,8 @@ export function planNativeRuntime(
   ] as const;
   const selected = lanes.filter(([, required]) => broad || required).map(([lane]) => lane);
   const active = selected.length ? selected : ["none"];
+  // Without Canon, keep the original one-dimensional matrix; the workflow defaults group to all.
+  if (!active.includes("canon")) return { run: selected.length > 0, matrix: { lane: active } };
   // Keep lane selection intact. Canon runs every part; other lanes retain one whole-suite job.
   const group = ["all", ...nativeCanonGroups];
   const exclude = active.flatMap((lane) =>

@@ -59,9 +59,13 @@ function enabled(step: Step, group: string, state = "success", callback = "succe
 }
 
 function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
+  const { group: groups = ["all"], exclude = [] } = matrix as typeof matrix & {
+    group?: readonly string[];
+    exclude?: readonly { lane: string; group: string }[];
+  };
   return matrix.lane.flatMap((lane) =>
-    matrix.group
-      .filter((group) => !matrix.exclude.some((row) => row.lane === lane && row.group === group))
+    groups
+      .filter((group) => !exclude.some((row) => row.lane === lane && row.group === group))
       .map((group) => ({ lane, group })),
   );
 }
