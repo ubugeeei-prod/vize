@@ -55,13 +55,14 @@ void test("message profiling executes the exact required native test before merg
       "",
     ].join("\n"),
   );
-  for (const state of ["success", "failure", "cancelled"]) {
-    const preserves = action.runs.steps.filter(
-      (candidate) =>
-        candidate.name === "Preserve actual native inputs and responses" &&
-        enabled(candidate, "cli-diagnostics", state),
-    );
-    assert.equal(preserves.length, 1, state);
-    assert.ok(preserves[0].with?.path.includes("${{ runner.temp }}/native-snapshot-source"));
-  }
+  for (const group of ["all", "cli-diagnostics"])
+    for (const state of ["success", "failure", "cancelled"]) {
+      const preserves = action.runs.steps.filter(
+        (candidate) =>
+          candidate.name === "Preserve actual native inputs and responses" &&
+          enabled(candidate, group, state),
+      );
+      assert.equal(preserves.length, 1, `${group}/${state}`);
+      assert.ok(preserves[0].with?.path.includes("${{ runner.temp }}/native-snapshot-source"));
+    }
 });
