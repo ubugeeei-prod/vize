@@ -1,7 +1,7 @@
 import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import { restoreComposedSourceReport } from "./support/composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
-import { readAutomationPrograms } from "./support/automation-source.ts";
+import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -177,6 +177,46 @@ function restoreCoverageSummaryPublisher(job: Job, original: Job) {
   publisher.run = originalPublisherRun;
 }
 
+function restoreCheckJs(job: Job, original: Job) {
+  const steps = job.steps;
+  assert(steps);
+  const index = steps.findIndex((step) => step.id === "resource-budgets");
+  assert(index >= 0);
+  assert.equal(steps[index + 4]?.name, "Check Davinci source inventories");
+  const changed = "${{ steps.resource-budgets.outputs.changed == 'true' }}";
+  const env = {
+    BASE_SHA: "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}",
+  };
+  const reviewed = steps.slice(index, index + 4).map((step) =>
+    typeof step.run === "string"
+      ? { ...step, run: path.basename(automationShellPath(step.run, "check")) }
+      : step,
+  );
+  assert.deepEqual(reviewed, [
+    {
+      name: "Select Davinci resource budget changes",
+      id: "resource-budgets",
+      if: "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}",
+      env,
+      run: "select-davinci-resource-budget-changes.sh",
+    },
+    {
+      uses: "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0",
+      with: { toolchain: "stable" },
+      if: changed,
+    },
+    { uses: "./.github/actions/setup-rust-script", if: changed },
+    {
+      name: "No resource ceiling is loosened against the base",
+      if: changed,
+      env,
+      run: "no-resource-ceiling-is-loosened-against-the-base.sh",
+    },
+  ]);
+  steps.splice(index, reviewed.length);
+  restoreCheckJsCasePacket(job, original);
+}
+
 // Pull requests also measure the instruction ceilings; the job is otherwise unchanged.
 function restoreQueueOnlyInstructionCeilings(job: Job) {
   const pullRequest = "github.event_name == 'pull_request' || ";
@@ -228,7 +268,7 @@ test("the reviewed frontend runner transition preserves every original job contr
       restoreQueueOnlyInstructionCeilings(restored.jobs["instruction-counts"]);
       restoreCoverageSummaryPublisher(restored.jobs.coverage, before.jobs.coverage);
       restoreTestReportComment(restored, before);
-      restoreCheckJsCasePacket(restored.jobs["check-js"], before.jobs["check-js"]);
+      restoreCheckJs(restored.jobs["check-js"], before.jobs["check-js"]);
       restoreNodeEngineCasePacket(
         restored.jobs["node-engine-compat"],
         before.jobs["node-engine-compat"],
@@ -375,8 +415,7 @@ test("all existing frontend job and step truth tables stay identical", () => {
       const original = before.jobs[id],
         updated = structuredClone(after.jobs[id]);
       assert(original && updated, id);
-      if (specification.name === "check" && id === "check-js")
-        restoreCheckJsCasePacket(updated, original);
+      if (specification.name === "check" && id === "check-js") restoreCheckJs(updated, original);
       if (specification.name === "check" && id === "node-engine-compat") {
         restoreNodeEngineCasePacket(updated, original);
         restoreContentMapperHelperAbi(updated);
