@@ -53,6 +53,21 @@ git("rev-parse", "--show-toplevel");
 git("rev-parse", "HEAD");
 git("config", "--show-origin", "--get-regexp", "^core\\.(filemode|autocrlf|eol|symlinks)$");
 const status = git("status", "--porcelain=v1", "--untracked-files=all", "-z");
+const indexBefore = git("ls-files", "--stage", "-z");
+const strict = command(process.execPath, [
+  "tools/support/compat/fixtures/fixture-fetch.ts",
+  "status",
+  "--fixtures",
+  "shadcn-vue",
+]);
+const indexAfter = git("ls-files", "--stage", "-z");
+const statusAfter = git("status", "--porcelain=v1", "--untracked-files=all", "-z");
+assert.equal(indexBefore.stdout, indexAfter.stdout, "the exact index must remain unchanged");
+assert.equal(
+  status.stdout,
+  statusAfter.stdout,
+  "Git still reports the identical worktree-only rows",
+);
 git("diff", "--raw", "HEAD");
 const entries = status.stdout.split("\0").filter(Boolean),
   selected: string[] = [];
@@ -82,6 +97,9 @@ for (let i = 0; i < entries.length && selected.length < 20; i++) {
 }
 save("result.json", {
   fetchStatus: fetched.status,
+  strictStatus: strict.status,
+  exactIndexPreserved: indexBefore.stdout === indexAfter.stdout,
+  exactGitStatusPreserved: status.stdout === statusAfter.stdout,
   fetchSignal: fetched.signal,
   rawStatusSha256: sha(Buffer.from(status.stdout)),
   selected,
