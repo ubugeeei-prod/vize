@@ -148,23 +148,27 @@ fn collect_ambient_declaration_files_from(
         }
 
         let is_reference_manifest = is_reference_manifest_declaration(&content);
-        // Included declarations can themselves reference declarations outside
-        // the tsconfig include. A hidden configured path-reference manifest
-        // owns that graph even though it has no ambient declarations itself.
-        // Preserve the root at the end, matching the historical output order,
-        // so Canon follows missing references and keeps TS6053 visible.
+        let path_references =
+            reference_path_declaration_files(&path, &content, Some(&project_root), &mut realpaths);
+        // Keep hidden path-reference roots for TS6053. Scoped Nuxt checks also
+        // need the configured root to preserve auto-import precedence.
         if is_configured_file
-            && visible_files.is_some_and(|visible| !visible.contains(&path))
             && is_reference_manifest
-            && reference_directive_lines(&content)
-                .any(|line| reference_path_attribute(line).is_some())
+            && match visible_files {
+                Some(visible) => {
+                    !visible.contains(&path)
+                        && reference_directive_lines(&content)
+                            .any(|line| reference_path_attribute(line).is_some())
+                }
+                None => path_references
+                    .iter()
+                    .any(|reference| is_nuxt_import_manifest_path(reference)),
+            }
         {
             hidden_reference_roots.push(path.clone());
         }
 
-        for referenced in
-            reference_path_declaration_files(&path, &content, Some(&project_root), &mut realpaths)
-        {
+        for referenced in path_references {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
             }

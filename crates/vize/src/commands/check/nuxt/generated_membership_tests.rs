@@ -216,8 +216,8 @@ fn configured_pure_manifest_retains_imports_after_ambient_root_filtering() {
     );
     assert_eq!(
         files,
-        Vec::<std::path::PathBuf>::new(),
-        "pure/import manifests are not ambient roots"
+        vec![root.join(".nuxt/nuxt.d.ts")],
+        "the configured manifest retains the ordered reference to its imports"
     );
     let mut options = VirtualTsOptions::default();
     super::detect(
