@@ -282,7 +282,7 @@ export async function transformSfcModule(
   const hasDelegated = hasDelegatedStyles(compiled);
   const outputOptions = {
     isProduction: state.isProduction,
-    isDev: isHmrEnabledForRequest(state, isSsr),
+    isDev: isHmrEnabledForRequest(state, isSsr, options.environment),
     ssr: isSsr,
     hmrUpdateType: environmentSsr ? undefined : state.pendingHmrUpdateTypes.get(realPath),
     extractCss,

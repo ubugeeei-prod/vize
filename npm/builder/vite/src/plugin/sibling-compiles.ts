@@ -30,6 +30,7 @@
  */
 
 import { parseSfc } from "@vizejs/native";
+import type { ResolvedConfig } from "vite";
 
 import { listSfcSrcRequests } from "../../../shared/sfc-src.ts";
 import { buildCompileBatchOptions, type CompileBatchOptions } from "../compile-options.ts";
@@ -40,6 +41,7 @@ import type { FilesystemEpoch } from "./filesystem-epoch.ts";
 /** The part of a Vite environment this module reads. */
 export interface BuildEnvironment {
   name?: string;
+  getTopLevelConfig?: () => ResolvedConfig;
   config?: {
     command?: string;
     builder?: unknown;
