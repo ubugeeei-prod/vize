@@ -108,7 +108,8 @@ cases {
   new {
     // Runtime correctness override (#4472): current Vue oracle output omits
     // NEED_PATCH here, but the directive update hook is skipped without it.
-    // Keep the matching expected snapshot on Vize's stricter output.
+    // Keep Vize's direct string child and NEED_PATCH in the exact snapshot.
+    // directive-text-runtime.test.ts checks Vue parity and the missing-flag control.
     name = "directive on static"
     input = "<div v-focus>content</div>"
   }

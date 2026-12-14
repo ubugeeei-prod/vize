@@ -1,5 +1,4 @@
-// Publishes many npm package directories concurrently. npm does not need a
-// dependency to exist at publish time, so release order does not matter.
+// Publish visible prerequisites before dependents; keep independent packages concurrent.
 import { fileURLToPath } from "node:url";
 import { collectOutput, println, runMain, writeStderr, writeStdout } from "../command_io.ts";
 import {
@@ -13,6 +12,9 @@ import {
   resolvePath,
   toolBin,
 } from "../command_runtime.ts";
+
+import { npmPublicationPlan, prerequisitePublishFlags } from "./dependencies.ts";
+import { publishReadyPackages } from "./scheduler.ts";
 
 const USAGE =
   "Usage: node tools/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node tools/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n";
@@ -91,25 +93,34 @@ export async function publishNpmPackageDirs(args: readonly string[]): Promise<nu
       return 1;
     }
   }
+  let plan;
+  try {
+    plan = npmPublicationPlan(packageDirs);
+  } catch (error) {
+    writeStderr(`Cannot plan npm publication: ${String(error)}\n`);
+    return 1;
+  }
   const forward = [...parsed.forward, "--prepared"];
   const started = Date.now();
-  const failed: string[] = [];
-  let next = 0;
-  const worker = async (): Promise<void> => {
-    while (next < packageDirs.length) {
-      const dir = packageDirs[next++];
-      const output = await collectOutput(nodeBin, [script, dir, ...forward]).catch(
+  const states = await publishReadyPackages(
+    plan,
+    parsed.concurrency,
+    async (item) => {
+      const flags = prerequisitePublishFlags(forward, item.dependents.length > 0);
+      const output = await collectOutput(nodeBin, [script, item.directory, ...flags]).catch(
         (error: unknown) => ({ status: 1, stdout: "", stderr: `${String(error)}\n` }),
       );
-      // Children are buffered and printed whole so parallel logs stay readable.
-      println(`::group::${dir} (exit ${output.status})`);
+      println(`::group::${item.directory} (exit ${output.status})`);
       writeStdout(output.stdout);
       writeStderr(output.stderr);
       println("::endgroup::");
-      if (output.status !== 0) failed.push(dir);
-    }
-  };
-  await Promise.all(Array.from({ length: parsed.concurrency }, worker));
+      return output.status;
+    },
+    (item) => writeStderr(`Skipped ${item.directory}: a prerequisite failed\n`),
+  );
+  const failed = plan
+    .filter((_, index) => states[index] !== "published")
+    .map((item) => item.directory);
   println(
     `Published ${packageDirs.length - failed.length}/${packageDirs.length} packages in ${Date.now() - started} ms`,
   );

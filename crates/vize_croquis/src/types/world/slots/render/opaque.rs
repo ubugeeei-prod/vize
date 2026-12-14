@@ -1,4 +1,4 @@
-//! Preserve imported interfaces rather than structurally expanding them.
+//! Preserve exported package interfaces rather than structurally expanding them.
 #[cfg(test)]
 mod tests;
 
@@ -43,7 +43,7 @@ impl Expansion<'_> {
         dom.specifier == "@vue/runtime-dom" && dom.module.is_none()
     }
 
-    pub(super) fn opaque_import_reference(
+    pub(super) fn opaque_package_reference(
         &mut self,
         module: &str,
         source: &str,
@@ -61,11 +61,11 @@ impl Expansion<'_> {
         }
         let binding = owner.imports.get(name)?;
         let specifier = binding.target.specifier.as_str();
-        if specifier.is_empty()
-            || specifier.starts_with('/')
+        if specifier.starts_with(['.', '/'])
+            || specifier.is_empty()
             || !specifier
                 .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"@/._-".contains(&b))
+                .all(|byte| byte.is_ascii_alphanumeric() || b"@/_$.-+~".contains(&byte))
         {
             return None;
         }

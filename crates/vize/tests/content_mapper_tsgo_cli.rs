@@ -85,6 +85,7 @@ mod solution_tsconfig_imported_props;
 mod strict_attrs_merge_props;
 mod support;
 mod surplus_defaults;
+mod tanstack_cell_context_slots_14824;
 mod template_authored_bindings_13087;
 mod template_callback_event_navigation;
 mod template_expression_syntax;

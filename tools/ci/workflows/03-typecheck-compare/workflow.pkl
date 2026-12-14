@@ -21,16 +21,16 @@ on {
       mode {
         description = "What to compare"
         type = "choice"
-        options = List("generated", "corpus", "corpus-os-cold", "content-mapper", "content-mapper-replay")
+        options = List("generated", "corpus", "corpus-os-cold", "content-mapper", "content-mapper-replay", "public-processes")
         ["default"] = "generated"
       }
       base {
-        description = #"Full 40-hex commit measured first (the "before"; the head SHA again for an A/A run)"#
+        description = #"Full 40-hex commit measured first, or an exact published npm version for public-processes (repeat head for A/A)"#
         type = "string"
         required = true
       }
       head {
-        description = "Full 40-hex commit compared against it"
+        description = "Full 40-hex commit compared against it, or an exact npm version for public-processes"
         type = "string"
         required = true
       }
@@ -155,13 +155,17 @@ on {
       "tools/ci/workflows/03-typecheck-compare/scripts/**"
       "tools/ci/workflows/03-typecheck-compare/jobs/**"
       "tools/benchmarks/scripts/typecheck-cold-pair*.ts"
+      "tools/benchmarks/scripts/public-mapper-process-*.ts"
+      "tests/tooling/public-mapper-process-*.test.ts"
+      "tests/tooling/fixtures/public-mapper-process-pair/**"
+      "tests/tooling/fixtures/typecheck-cold-pair-packets/**"
       "tools/benchmarks/scripts/content-mapper-pair*.ts"
       "tools/benchmarks/scripts/content-mapper-burst-windows.ps1"
       "tools/benchmarks/scripts/content-mapper-replay*.ts"
       "tools/benchmarks/scripts/content-mapper-normalize-*"
       "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize.rs"
       "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize/**"
-      "tests/tooling/typecheck-cold-pair.test.ts"
+      "tests/tooling/typecheck-cold-pair*.test.ts"
       "tests/tooling/content-mapper-pair*.test.ts"
       "tests/tooling/content-mapper-replay*.test.ts"
     }
@@ -179,6 +183,7 @@ env {
   CARGO_INCREMENTAL = "0"
 }
 jobs {
+  `public-processes` = import("jobs/public-processes.pkl")
   `normalization-micro` = import("jobs/normalization-micro.pkl")
   test {
     `runs-on` = ci.linux

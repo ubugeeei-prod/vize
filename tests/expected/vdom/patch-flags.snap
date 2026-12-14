@@ -312,14 +312,12 @@ options: vdom
 --- INPUT ---
 <div v-focus>content</div>
 --- OUTPUT ---
-import { createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, openBlock as _openBlock, createElementBlock as _createElementBlock, withDirectives as _withDirectives } from "vue"
+import { resolveDirective as _resolveDirective, openBlock as _openBlock, createElementBlock as _createElementBlock, withDirectives as _withDirectives } from "vue"
 
 export function render(_ctx, _cache) {
   const _directive_focus = _resolveDirective("focus")
 
-  return _withDirectives((_openBlock(), _createElementBlock("div", null, [
-    _createTextVNode("content")
-  ], 512 /* NEED_PATCH */)), [
+  return _withDirectives((_openBlock(), _createElementBlock("div", null, "content", 512 /* NEED_PATCH */)), [
     [_directive_focus]
   ])
 }
