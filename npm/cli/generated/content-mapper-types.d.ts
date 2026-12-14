@@ -90,7 +90,7 @@ type $DefaultNativeType = null | undefined | number | string | boolean | symbol 
 type $InferDefault<P, T> = ((props: P) => T & {}) | (T extends $DefaultNativeType ? T : never);
 type __WithDefaultsArgs<T> = { [K in keyof T]?: $InferDefault<T, T[K]> };
 type __WithDefaultsResult<T, D, __BKeys extends keyof T = never> = T extends unknown
-  ? Readonly<$MappedOmit<T, keyof D>> & {
+  ? Readonly<{ [P in keyof T as P extends keyof D ? never : P]: T[P] }> & {
       readonly [K in keyof D as K extends keyof T ? K : never]-?: K extends keyof T
         ? D[K] extends undefined
           ? $IfAny<D[K], $NotUndefined<T[K]>, T[K]>
