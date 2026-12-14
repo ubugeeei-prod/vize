@@ -32,7 +32,7 @@ pub(crate) use content_mapper::{
     collect_content_mapper_ambient_declarations, collect_selected_nuxt_import_manifests,
 };
 use realpaths::ReferenceRealpaths;
-use top_level::has_top_level_import_or_export;
+use top_level::{contains_declare_scope, has_top_level_import_or_export};
 
 /// Collect ambient declaration files that belong to the tsconfig
 /// "program" so their global types stay in scope when only a subset of files is
@@ -124,6 +124,7 @@ fn collect_ambient_declaration_files_from(
 
     let mut declarations = Vec::new();
     let mut hidden_reference_roots = Vec::new();
+    let mut preserve_reference_roots = visible_files.is_some();
     let mut index = 0;
     while let Some(path) = files.get(index).cloned() {
         let is_configured_file = index < configured_file_count;
@@ -184,13 +185,20 @@ fn collect_ambient_declaration_files_from(
             && (explicit_type_declarations.contains(&path)
                 || (!is_reference_manifest && contributes_ambient_declarations(&content)))
         {
+            // Another generated global augmentation can compete with the
+            // auto-imports supplied by a referenced Nuxt manifest.
+            preserve_reference_roots = preserve_reference_roots
+                || (path_has_component(&path, ".nuxt")
+                    && contains_declare_scope(&content, "declare global"));
             declarations.push(path);
         }
     }
 
-    for path in hidden_reference_roots {
-        if !declarations.contains(&path) {
-            declarations.push(path);
+    if preserve_reference_roots {
+        for path in hidden_reference_roots {
+            if !declarations.contains(&path) {
+                declarations.push(path);
+            }
         }
     }
     declarations
@@ -344,17 +352,6 @@ fn contributes_ambient_declarations(content: &str) -> bool {
         // An owned declaration can register globals through its imports or
         // re-exports without declaring those globals in its own text.
         || !extract_module_specifier_occurrences(content).is_empty()
-}
-
-fn contains_declare_scope(content: &str, needle: &str) -> bool {
-    content.match_indices(&needle).any(|(index, _)| {
-        content
-            .get(..index)
-            .unwrap_or_default()
-            .chars()
-            .next_back()
-            .is_none_or(|ch| !ch.is_alphanumeric() && ch != '_' && ch != '$')
-    })
 }
 
 fn ambient_module_specifiers(content: &str) -> Vec<std::string::String> {
