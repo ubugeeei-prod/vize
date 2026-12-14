@@ -7,6 +7,7 @@ import { compileFunction } from "node:vm";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
 import { parse } from "yaml";
+import { nativeCanonStepEnabled as enabled } from "./support/native-canon-step-condition.ts";
 import {
   nativeCanonGroups,
   planNativeRuntime,
@@ -45,19 +46,6 @@ function body(step: Step, group: string): Omit<Step, "if"> {
   return result;
 }
 
-function enabled(step: Step, group: string, state = "success", callback = "success"): boolean {
-  const condition = step.if ?? "success()";
-  const success = state === "success";
-  if (!/\b(always|success|failure|cancelled)\(\)/u.test(condition) && !success) return false;
-  const expression = condition
-    .replace(/^\$\{\{\s*|\s*\}\}$/gu, "")
-    .replaceAll("always()", "true")
-    .replaceAll("success()", String(success))
-    .replaceAll("cancelled()", String(state === "cancelled"))
-    .replaceAll("steps.imported-raw-callback.outcome", JSON.stringify(callback));
-  return Boolean(compileFunction("return (" + expression + ");", ["inputs"])({ group }));
-}
-
 function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
   const { group: groups = ["all"], exclude = [] } = matrix as typeof matrix & {
     group?: readonly string[];
@@ -89,14 +77,29 @@ test("the whole original action and every original script retain authenticated b
 
 test("default all preserves every original step, order and failure/cancellation behavior", () => {
   assert.equal(action.inputs.group.default, "all");
-  const steps = action.runs.steps.filter((step) => step.if?.includes("inputs.group == 'all'"));
-  assert.equal(steps.length, original.runs.steps.length);
-  for (const [index, old] of original.runs.steps.entries()) {
-    const next = steps[index]!;
-    assert.deepEqual(body(next, "all"), body(old, "all"), old.name);
-    for (const state of ["success", "failure", "cancelled"])
-      for (const callback of ["success", "failure", "skipped"])
-        assert.equal(enabled(next, "all", state, callback), enabled(old, "all", state, callback));
+  // Equivalent operator spacing must select the same complete ordered suite.
+  const compact = action.runs.steps.map((step) => ({
+    ...step,
+    if: step.if?.replace(/\s*(==|!=|&&|\|\|)\s*/gu, "$1"),
+  }));
+  for (const candidates of [action.runs.steps, compact]) {
+    const steps = candidates.filter(
+      (step) =>
+        step.name !== guard &&
+        ["success", "failure", "cancelled"].some((state) =>
+          ["success", "failure", "skipped"].some((callback) =>
+            enabled(step, "all", state, callback),
+          ),
+        ),
+    );
+    assert.equal(steps.length, original.runs.steps.length);
+    for (const [index, old] of original.runs.steps.entries()) {
+      const next = steps[index]!;
+      assert.deepEqual(body(next, "all"), body(old, "all"), old.name);
+      for (const state of ["success", "failure", "cancelled"])
+        for (const callback of ["success", "failure", "skipped"])
+          assert.equal(enabled(next, "all", state, callback), enabled(old, "all", state, callback));
+    }
   }
 });
 
