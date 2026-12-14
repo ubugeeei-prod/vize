@@ -23,6 +23,7 @@ void test("message profiling executes the exact required native test before merg
   assert.equal(steps.length, 1);
   const step = steps[0];
   assert.ok(step);
+  // #14848 group gate; `success()` keeps the original implicit step condition.
   assert.equal(
     step.if,
     "${{ (inputs.group == 'all' || inputs.group == 'cli-diagnostics') && (success()) }}",
