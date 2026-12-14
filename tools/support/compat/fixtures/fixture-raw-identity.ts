@@ -7,6 +7,7 @@ import {
   openSync,
   readSync,
   realpathSync,
+  type Stats,
 } from "node:fs";
 import path from "node:path";
 import { git } from "./fixture-git.ts";
@@ -29,6 +30,7 @@ export function hasExactTrackedBytes(directory: string, head: string, status: st
     const mode = git(directory, ["config", "--bool", "--get", "core.filemode"]);
     if (mode.status !== 0 || !["true", "false"].includes(mode.stdout.trim())) return false;
     let total = 0;
+    const observed = new Map<string, Stats>();
     for (let start = 0; start < files.length; start += 32) {
       const batch = files.slice(start, start + 32);
       const tree = git(directory, [
@@ -114,10 +116,23 @@ export function hasExactTrackedBytes(directory: string, head: string, status: st
             .digest("hex");
           if (oid !== blob.oid || realpathSync(resolved) !== path.join(canonical, relative))
             return false;
+          observed.set(resolved, after);
         } finally {
           closeSync(fd);
         }
       }
+    }
+    for (const [resolved, seen] of observed) {
+      const now = lstatSync(resolved);
+      if (
+        !now.isFile() ||
+        now.ino !== seen.ino ||
+        now.dev !== seen.dev ||
+        now.size !== seen.size ||
+        now.mtimeMs !== seen.mtimeMs ||
+        now.ctimeMs !== seen.ctimeMs
+      )
+        return false;
     }
     const endHead = git(directory, ["rev-parse", "HEAD"]);
     const endStatus = git(directory, ["status", "--porcelain=v1", "--untracked-files=all", "-z"]);
