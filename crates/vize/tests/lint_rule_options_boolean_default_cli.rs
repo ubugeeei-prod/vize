@@ -2,7 +2,7 @@
 
 use crate::{
     lint_rule_options_casing_cli::{output_details, temp_project_dir, write_project_file},
-    support::vite_config,
+    support::{config_refusal, vite_config},
 };
 use std::{
     fs,
@@ -25,6 +25,7 @@ fn lint(root: &Path, policy: Option<&str>) -> Output {
     );
     Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
+        .env("NODE_OPTIONS", config_refusal::NODE_OPTIONS)
         .args([
             "lint",
             "--config",
@@ -89,12 +90,12 @@ fn the_cli_refuses_unknown_boolean_default_policies_before_linting() {
         "<script>export default { props: { off: { type: Boolean, default: false } } }</script>\n",
     );
     let output = lint(&root, Some("allow-false"));
-    assert_eq!(output.status.code(), Some(2), "{}", output_details(&output));
-    let stderr = std::str::from_utf8(&output.stderr).unwrap();
-    assert!(stderr.contains("script/no-boolean-default"), "{stderr}");
-    assert!(
-        stderr.contains("no-default") && stderr.contains("default-false"),
-        "{stderr}"
+    config_refusal::assert_error(
+        &output,
+        Path::new("vite.config.mjs"),
+        &root,
+        "TypeError: vue.linter.ruleOptions.script/no-boolean-default: unsupported native option value",
+        2,
     );
     fs::remove_dir_all(root).unwrap();
 }
