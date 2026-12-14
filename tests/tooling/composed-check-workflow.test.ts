@@ -12,6 +12,7 @@ import { declarationEvidenceBefore } from "./support/declaration-evidence-succes
 import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
 import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 import { receiptRetentionBefore } from "./support/receipt-retention-successor.ts";
+import { restoreResourceBudgetCheck } from "./support/frontend-resource-budgets.ts";
 
 const root = new URL("../../", import.meta.url);
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -39,6 +40,10 @@ function producerBefore(name: string, id: string, producer: Record<string, unkno
     const original = structuredClone(producer);
     assert.equal(original["runs-on"], allocation.after);
     original["runs-on"] = "blacksmith-16vcpu-ubuntu-2404";
+    if (id === "check-js") {
+      assert(Array.isArray(original.steps));
+      restoreResourceBudgetCheck({ steps: original.steps });
+    }
     return original;
   }
   if (name !== "pr-rust-products.yml" || id !== "rust-feature-tests") return producer;
