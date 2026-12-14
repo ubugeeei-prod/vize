@@ -1,6 +1,6 @@
 // Execute the existing suite with the exact Bun returned by setup-bun, bypassing task shims.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -103,17 +103,73 @@ const command = [
   "--test-reporter=tap",
   ...selected,
 ];
-const result = spawnSync(command[0]!, command.slice(1), {
+const suite = spawn(command[0]!, command.slice(1), {
   cwd: packageRoot,
   env: { ...process.env, PATH: path.dirname(executable) + path.delimiter + process.env.PATH },
-  timeout: 360_000,
-  maxBuffer: 32 * 1024 * 1024,
+  detached: true,
+  stdio: ["ignore", "pipe", "pipe"],
 });
-const stdout = result.stdout ?? Buffer.alloc(0),
-  stderr = result.stderr ?? Buffer.alloc(0);
+const out: Buffer[] = [];
+const err: Buffer[] = [];
+let failure: Error | undefined;
+function stopSuite(message: string) {
+  if (failure) return;
+  failure = new Error(message);
+  if (suite.pid !== undefined) signalGroup(suite.pid, "SIGKILL");
+}
+for (const [stream, chunks] of [
+  [suite.stdout, out],
+  [suite.stderr, err],
+] as const) {
+  let bytes = 0;
+  stream.on("data", (chunk: Buffer) => {
+    bytes += chunk.length;
+    if (bytes > 32 * 1024 * 1024) stopSuite("Bun host suite exceeded the output limit");
+    else chunks.push(chunk);
+  });
+}
+
+// The preparation wrapper and owner both block in spawnSync. Signal their whole group.
+function signalGroup(pid: number, signal: "SIGKILL" | 0): boolean {
+  try {
+    process.kill(-pid, signal);
+    return true;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ESRCH") return false;
+    throw error;
+  }
+}
+const result = await new Promise<{
+  status: number | null;
+  signal: NodeJS.Signals | null;
+  error: Error | undefined;
+}>((resolve) => {
+  const timer = setTimeout(() => stopSuite("Bun host suite timed out after 360 seconds"), 360_000);
+  suite.once("error", (cause) => {
+    failure = cause;
+  });
+  suite.once("close", (status, signal) => {
+    clearTimeout(timer);
+    resolve({ status: failure ? null : status, signal, error: failure });
+  });
+});
+const stdout = Buffer.concat(out);
+const stderr = Buffer.concat(err);
 fs.writeFileSync(path.join(output, "suite.stdout"), stdout);
 fs.writeFileSync(path.join(output, "suite.stderr"), stderr);
-const reports = reportPaths.flatMap(({ phase, file }) => {
+// Descendants can close their pipes before exiting. Never copy a potentially live report.
+const deadline = Date.now() + 5_000;
+let drained = true;
+if (result.error && suite.pid !== undefined) {
+  while (signalGroup(suite.pid, 0)) {
+    if (Date.now() >= deadline) {
+      drained = false;
+      break;
+    }
+    await new Promise<void>((resolve) => setTimeout(resolve, 25));
+  }
+}
+const reports = (drained ? reportPaths : []).flatMap(({ phase, file }) => {
   if (!fs.existsSync(file)) return [];
   const raw = fs.readFileSync(file);
   fs.writeFileSync(path.join(output, phase + ".json"), raw);
