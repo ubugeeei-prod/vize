@@ -92,3 +92,62 @@ for (const fixture of cases) {
     assert.deepEqual(observed[1], observed[0]);
   });
 }
+
+async function observeStaticDirective(render: Vue.RenderFunction, nested: boolean, bound: boolean) {
+  const tick = Vue.ref(0);
+  const value = Vue.ref("first");
+  const root = node();
+  const hooks: unknown[][] = [];
+  const app = renderer.createApp({ setup: () => ({ tick, value }), render });
+  app.directive("focus", {
+    mounted: (element, binding) =>
+      hooks.push(["mount", binding.value, binding.oldValue, text(element)]),
+    updated: (element, binding) =>
+      hooks.push(["update", binding.value, binding.oldValue, text(element)]),
+  });
+  app.config.warnHandler = (message) => {
+    throw new Error(message);
+  };
+  try {
+    const instance = app.mount(root);
+    assert.equal(text(root), nested ? "0content" : "content");
+    if (nested) tick.value++;
+    else instance.$forceUpdate();
+    if (bound) value.value = "second";
+    await Vue.nextTick();
+    assert.equal(text(root), nested ? "1content" : "content");
+    return hooks;
+  } finally {
+    app.unmount();
+  }
+}
+
+for (const [name, template, nested, bound] of [
+  ["root", "<div v-focus>content</div>", false, false],
+  ["nested", "<section><span>{{ tick }}</span><div v-focus>content</div></section>", true, false],
+  [
+    "changing binding",
+    '<section><span>{{ tick }}</span><div v-focus="value">content</div></section>',
+    true,
+    true,
+  ],
+] as const) {
+  void test(`#14827 static directive ${name}: retain text and update hooks`, async () => {
+    const result = compile(template, { mode: "function", prefixIdentifiers: true });
+    assert.ok(result.code.includes(', "content", 512 /* NEED_PATCH */'));
+    const evaluate = (code: string): Vue.RenderFunction =>
+      runInThisContext(`(function (Vue) {\n${result.preamble}\n${code}\nreturn render\n})`)(Vue);
+    const expected = [
+      ["mount", bound ? "first" : undefined, undefined, "content"],
+      ["update", bound ? "second" : undefined, bound ? "first" : undefined, "content"],
+    ];
+    assert.deepEqual(await observeStaticDirective(evaluate(result.code), nested, bound), expected);
+    const reference = Vue.compile(template, { prefixIdentifiers: true });
+    assert.deepEqual(await observeStaticDirective(reference, nested, bound), expected);
+    if (nested) {
+      const withoutFlag = evaluate(result.code.replace(", 512 /* NEED_PATCH */", ""));
+      // The direct string child still renders, but block updates must visit its directive.
+      assert.deepEqual(await observeStaticDirective(withoutFlag, nested, bound), [expected[0]]);
+    }
+  });
+}

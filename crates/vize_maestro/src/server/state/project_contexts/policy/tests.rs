@@ -357,7 +357,18 @@ fn non_regular_child_and_intermediate_configs_keep_the_canonical_failure_and_rep
             assert!(!canonical.loaded.valid);
             let rejected = state.load_observed_context_config(&leaf);
             assert_eq!(rejected.loaded.valid, canonical.loaded.valid);
-            assert_eq!(rejected.loaded.error, canonical.loaded.error);
+            // Fresh evaluations may use different host-owned runtime adapters.
+            // Their opaque identity preserves source, exit status and every
+            // other stderr byte; the editor-visible error remains untouched.
+            assert_eq!(
+                rejected.loaded.failure_identity,
+                canonical.loaded.failure_identity
+            );
+            if canonical.loaded.failure_identity.is_none() {
+                assert_eq!(rejected.loaded.error, canonical.loaded.error);
+            } else {
+                assert!(rejected.loaded.error.is_some());
+            }
             assert_eq!(rejected.loaded.source_path, canonical.loaded.source_path);
             assert_policy_candidates(&rejected, &traversed);
             std::fs::remove_dir(&path).unwrap();
