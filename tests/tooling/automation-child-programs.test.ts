@@ -1,15 +1,34 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 import { isProgramCommand } from "../../tools/support/ci/automation-commands.ts";
+import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+
+test("changed executable sources select the whole-checkout program guard", (t) => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-program-guard-selection-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  for (const child of ["tests/tooling/davinci", "tests/tooling/release"])
+    mkdirSync(path.join(directory, child), { recursive: true });
+  const guard = "tests/tooling/automation-child-programs.test.ts";
+  writeFileSync(path.join(directory, guard), "export {};\n");
+  for (const changed of [
+    "tests/tooling/rust-test-case-streams.test.ts",
+    "tests/tooling/support/rust-test-case-streams/bridge.mjs",
+    "npm/builder/unplugin/src/bun-serve.test.ts",
+    "crates/vize/tests/check_cli.rs",
+  ]) {
+    assert.ok(planToolingTests([changed], { cwd: directory }).tests.includes(guard), changed);
+  }
+});
 const interpreters =
   /^(?:node(?:js)?|bun|deno|python[\d.]*|perl|ruby|(?:ba|da|z|k)?sh|powershell|pwsh)(?:\.exe)?$/iu;
 

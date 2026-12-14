@@ -138,11 +138,14 @@ export const mergeOnlyToolingTests = [
 // imported modules are added by the selector, including transitive helpers.
 // Unlisted tests retain the broad tooling inputs until separately audited.
 export const toolingTestScopes = [
-  // Source layout is a whole-checkout invariant; import and prose inference
-  // cannot describe every source file scanned by this test.
+  // Source layout and named child programs are whole-checkout invariants;
+  // import and prose inference cannot describe every source file they scan.
   {
     input: "tooling",
-    tests: ["tests/tooling/source-file-lengths.test.ts"],
+    tests: [
+      "tests/tooling/source-file-lengths.test.ts",
+      "tests/tooling/automation-child-programs.test.ts",
+    ],
   },
   {
     input: "toolingExperimentalRouter",
