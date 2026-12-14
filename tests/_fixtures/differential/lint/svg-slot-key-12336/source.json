@@ -1,0 +1,27 @@
+{
+  "source": {
+    "repository": "graphieros/vue-data-ui",
+    "revision": "14628946a8185252a7051b40be931e93a0b480a1",
+    "path": "src/components/vue-ui-ridgeline.vue",
+    "gitBlob": "9beec93bf561ca64e9d216262f8a07e1901abcca",
+    "bytes": 93005,
+    "sha256": "638014de39fd8fd294d3b3f41c8758344db73e5f478959f3c7740a6145829364"
+  },
+  "observation": {
+    "run": 49158573016,
+    "source": "9fb7baed623dbf33a87d41ab489b51224aee8bc9",
+    "artifact": 16694629678,
+    "entry": "vue-data-ui-lint-divergence.json"
+  },
+  "finding": {
+    "column": 25,
+    "endColumn": 26,
+    "endLine": 1984,
+    "file": "src/components/vue-ui-ridgeline.vue",
+    "line": 1932,
+    "message": "Custom elements in iteration require 'v-bind:key' directives.",
+    "ruleId": "vue/valid-v-for",
+    "severity": "error",
+    "upstreamRuleId": "vue/valid-v-for"
+  }
+}

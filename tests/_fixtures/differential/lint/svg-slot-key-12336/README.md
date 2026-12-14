@@ -1,0 +1,3 @@
+The complete MIT-licensed Vue Data UI SFC is retained without edits, gzip-compressed to keep the original evidence small. `source.json` pins its upstream revision, Git blob, original bytes and SHA-256, and the scheduled matrix observation that reported one missing custom-component key on its SVG slot outlet. The tests verify those bytes, compile the complete original template with the pinned Vue compiler, and check that the `time-label` outlet uses `renderSlot`.
+
+The exception applies only to the custom-component missing-key message at an exact lowercase slot outlet classified by Vue inside a loop. It does not suppress other `valid-v-for` messages, custom components, literal `v-pre` elements, or findings at a different location. Matrix FP/FN budgets remain zero.

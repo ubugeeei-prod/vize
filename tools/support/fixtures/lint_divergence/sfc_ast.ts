@@ -21,6 +21,7 @@ interface Block {
 }
 export interface TemplateNode {
   type: number;
+  tagType?: number;
   tag?: string;
   props?: TemplateNode[];
   children?: TemplateNode[];
