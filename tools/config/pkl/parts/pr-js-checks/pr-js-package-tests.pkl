@@ -87,11 +87,6 @@ steps = new Listing {
     run = #"node .github/actions/test-js-packages-with-history/native-fault-evidence.ts -- vp run --workspace-root "test:js:$VIZE_JS_PACKAGE_GROUP""#
   }
   new Dynamic {
-    name = "Test the pinned Bun 1.3 host"
-    `if` = "${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
-    uses = "./.github/actions/test-bun-host"
-  }
-  new Dynamic {
     name = "Upload JS package test cases"
     `if` = "${{ !cancelled() && steps.tests.outcome != 'skipped' }}"
     uses = ci.uploadArtifact
@@ -101,6 +96,11 @@ steps = new Listing {
       `if-no-files-found` = "error"
       `retention-days` = ci.receiptRetentionDays
     }
+  }
+  new Dynamic {
+    name = "Test the pinned Bun 1.3 host"
+    `if` = "${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
+    uses = "./.github/actions/test-bun-host"
   }
   new Dynamic {
     name = "Test Vite+ rule catalog custody on Bun"
