@@ -39,6 +39,18 @@ runs:
       env:
         VIZE_N8N_BASELINE_MODE: partitioned
       run: node npm/linter/oxlint/scripts/check-project-transport.mjs
+    - name: Observe repeated production Bun hosts
+      if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && inputs.partition == 'builders' }}
+      shell: bash
+      run: node tools/ci/commands/bun-production-observe.ts
+    - name: Retain production Bun host observations
+      if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.partition == 'builders' }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: bun-production-observation-${{ github.sha }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/vize-bun-production-observation-*/**
+        if-no-files-found: error
+        retention-days: 14
     - name: Preserve public native formatter evidence
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

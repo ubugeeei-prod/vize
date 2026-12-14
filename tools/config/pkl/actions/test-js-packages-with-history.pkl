@@ -52,6 +52,23 @@ runs {
       run = "node npm/linter/oxlint/scripts/check-project-transport.mjs"
     }
     new Dynamic {
+      name = "Observe repeated production Bun hosts"
+      `if` = "${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && inputs.partition == 'builders' }}"
+      shell = "bash"
+      run = "node tools/ci/commands/bun-production-observe.ts"
+    }
+    new Dynamic {
+      name = "Retain production Bun host observations"
+      `if` = "${{ always() && github.event_name == 'workflow_dispatch' && inputs.partition == 'builders' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "bun-production-observation-${{ github.sha }}-${{ github.run_attempt }}"
+        path = "${{ runner.temp }}/vize-bun-production-observation-*/**"
+        `if-no-files-found` = "error"
+        `retention-days` = 14
+      }
+    }
+    new Dynamic {
       name = "Preserve public native formatter evidence"
       `if` = "${{ always() }}"
       uses = ci.uploadArtifact

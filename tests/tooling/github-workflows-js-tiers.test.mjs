@@ -42,6 +42,35 @@ const groupCommand =
   'node .github/actions/test-js-packages-with-history/native-fault-evidence.ts -- vp run --workspace-root "test:js:$VIZE_JS_PACKAGE_GROUP"';
 const historyActionPath = "./.github/actions/test-js-packages-with-history";
 const history = parse(readAutomationPrograms(join(root, historyActionPath, "action.yml")));
+const productionObservationNames = new Set([
+  "Observe repeated production Bun hosts",
+  "Retain production Bun host observations",
+]);
+
+void test("production host observations run only in manual builder qualification and retain failures", () => {
+  const steps = history.runs.steps.filter((step) => productionObservationNames.has(step.name));
+  assert.equal(steps.length, 2);
+  const [observe, retain] = steps;
+  assert.equal(observe.run, "node tools/ci/commands/bun-production-observe.ts");
+  assert.equal(observe["continue-on-error"], undefined);
+  assert.equal(retain.uses, "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a");
+  assert.equal(retain.with.path, "${{ runner.temp }}/vize-bun-production-observation-*/**");
+  assert.equal(retain.with["if-no-files-found"], "error");
+  for (const event of ["pull_request", "schedule", "workflow_dispatch"])
+    for (const partition of ["all", "builders", "ui", "oxlint", "original-project"])
+      for (const cancelled of [false, true]) {
+        const context = {
+          github: { event_name: event },
+          inputs: { partition },
+          always: () => true,
+          cancelled: () => cancelled,
+        };
+        const enabled = (step) => runInNewContext(step.if.slice(3, -3), context);
+        const selected = event === "workflow_dispatch" && partition === "builders";
+        assert.equal(enabled(observe), selected && !cancelled);
+        assert.equal(enabled(retain), selected);
+      }
+});
 
 function recordingCli(directory, tsc) {
   const calls = join(directory, "calls.jsonl");
@@ -279,6 +308,7 @@ void test("public native evidence remains reachable after prior build or package
   // Scheduled and manual qualification retain the complete package history.
   assert.equal(history.runs.using, "composite");
   const original = structuredClone(history.runs);
+  original.steps = original.steps.filter((step) => !productionObservationNames.has(step.name));
   assert.equal(original.steps.length, 11);
   assert.equal(history.inputs.partition.default, "all");
   const [, , execute, , , qualification, upload, style, oxlint, cleanup, fault] = original.steps;
