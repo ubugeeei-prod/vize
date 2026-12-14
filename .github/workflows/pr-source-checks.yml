@@ -84,7 +84,11 @@ jobs:
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/.github/source-plan-sparse-checkout" }
+        with:
+          {
+            sparse-checkout-cone-mode: false,
+            sparse-checkout: "/.github/source-plan-sparse-checkout",
+          }
       - name: Expand the source planner checkout
         run: . "${{ env.VIZE_CI_FILES }}/expand-the-source-planner-checkout.sh"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -150,7 +154,7 @@ jobs:
     uses: ./.github/workflows/full-source-cli.yml
   affected-tooling:
     name: Affected tooling (${{ matrix.name }})
-    needs: [ pr-source-plan, affected-tooling-cli ]
+    needs: [pr-source-plan, affected-tooling-cli]
     if: ${{ needs.pr-source-plan.outputs.affected-tooling == 'true' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -173,7 +177,7 @@ jobs:
   affected-tooling-report:
     name: Affected tooling report
     if: ${{ always() && !contains(needs.*.result, 'cancelled') }}
-    needs: [ pr-source-plan, affected-tooling-cli, affected-tooling ]
+    needs: [pr-source-plan, affected-tooling-cli, affected-tooling]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
