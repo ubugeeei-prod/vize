@@ -22,11 +22,13 @@ use super::type_references::{
 mod augmentation_imports;
 mod content_mapper;
 mod installed_references;
+mod nuxt_reference_overrides;
 mod realpaths;
 mod top_level;
 
 pub(crate) use augmentation_imports::AugmentationImports;
 pub(crate) use installed_references::installed_reference_declarations;
+pub(crate) use nuxt_reference_overrides::nuxt_reference_overrides;
 
 pub(crate) use content_mapper::{
     collect_content_mapper_ambient_declarations, collect_selected_nuxt_import_manifests,
@@ -44,11 +46,8 @@ use top_level::{contains_declare_scope, has_top_level_import_or_export};
 /// `tsc`, which always loads the declaration files matched by `files`/`include`
 /// regardless of which entry files are requested.
 ///
-/// Project shims such as `declare module "~icons/foo"` and Nuxt's generated
-/// `.nuxt/nuxt.d.ts` are part of that program even though they are not imported
-/// by the checked file. Only unsafe bare Vue package shims without top-level
-/// import/export are excluded, because those replace the real package instead
-/// of augmenting it.
+/// Keep project shims and Nuxt reference roots in scope. A bare Vue package
+/// shim is excluded because it would replace the package types.
 pub(crate) fn collect_ambient_declaration_files(
     project_root: &Path,
     tsconfig_path: Option<&Path>,
@@ -161,9 +160,12 @@ fn collect_ambient_declaration_files_from(
                         && reference_directive_lines(&content)
                             .any(|line| reference_path_attribute(line).is_some())
                 }
-                None => path_references
-                    .iter()
-                    .any(|reference| is_nuxt_import_manifest_path(reference)),
+                None => {
+                    path.ends_with(".nuxt/nuxt.d.ts")
+                        && path_references
+                            .iter()
+                            .any(|reference| is_nuxt_import_manifest_path(reference))
+                }
             }
         {
             hidden_reference_roots.push(path.clone());

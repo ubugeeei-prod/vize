@@ -2,6 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
+use vize_carton::{FxHashMap, String as CompactString};
+
 use super::Diagnostic;
 use super::error::{CorsaError, CorsaResult};
 use super::executor::CorsaExecutor;
@@ -18,6 +20,7 @@ mod metrics;
 mod paths;
 mod registered;
 mod result;
+mod source_overrides;
 pub use declarations::{DeclarationEmitOptions, DeclarationEmitResult, DeclarationOutput};
 pub use metrics::IncrementalCheckMetrics;
 use paths::{IncrementalPaths, collect_explicit_path_snapshot, collect_project_path_snapshot};
@@ -257,8 +260,7 @@ impl BatchTypeChecker {
     /// and virtual-TS generation CPU-bound instead of serializing every file on
     /// the batch checker.
     pub fn scan_paths(&mut self, paths: &[PathBuf]) -> CorsaResult<()> {
-        let (valid_paths, canonical_paths) = collect_explicit_path_snapshot(paths).into_parts();
-        self.scan_explicit_snapshot(valid_paths, canonical_paths, false)
+        self.scan_paths_with_overrides(paths, &FxHashMap::default())
     }
 
     /// Scan explicit files and report diagnostics for the same canonical set.
@@ -268,7 +270,7 @@ impl BatchTypeChecker {
     /// rediscovering both identities when it installs the diagnostic filter.
     pub(crate) fn scan_paths_with_diagnostics(&mut self, paths: &[PathBuf]) -> CorsaResult<()> {
         let (valid_paths, canonical_paths) = collect_explicit_path_snapshot(paths).into_parts();
-        self.scan_explicit_snapshot(valid_paths, canonical_paths, true)
+        self.scan_explicit_snapshot(valid_paths, canonical_paths, true, &FxHashMap::default())
     }
 
     fn scan_explicit_snapshot(
@@ -276,6 +278,7 @@ impl BatchTypeChecker {
         valid_paths: Vec<&Path>,
         canonical_paths: Vec<PathBuf>,
         install_diagnostic_paths: bool,
+        overrides: &FxHashMap<PathBuf, CompactString>,
     ) -> CorsaResult<()> {
         self.scope_initial_installed_sources(&valid_paths, &canonical_paths)?;
         self.project
@@ -283,13 +286,18 @@ impl BatchTypeChecker {
         let previous_sources = self.project.registered_original_paths_sorted();
         self.project
             .set_prevalidated_declaration_roots(&canonical_paths);
-        self.project
-            .register_prevalidated_paths(valid_paths, &canonical_paths)?;
+        let scoped_overrides =
+            self.register_explicit_paths(valid_paths, &canonical_paths, overrides)?;
         self.project.register_package_route_targets()?;
         // Out-of-root workspace files reachable through imports register too,
         // so their consumers keep real types instead of the ambient stub
         // (#3887).
-        self.project.register_reachable_dependencies()?;
+        if scoped_overrides.is_empty() {
+            self.project.register_reachable_dependencies()?;
+        } else {
+            self.project
+                .register_reachable_dependencies_with_overlays(&scoped_overrides)?;
+        }
         self.project.prune_unowned_sources(previous_sources);
         self.project.finalize_package_routes()?;
         if install_diagnostic_paths {
