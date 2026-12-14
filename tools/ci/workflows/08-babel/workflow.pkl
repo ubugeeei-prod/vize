@@ -1,7 +1,8 @@
 // Private hydration observation only. Never merge this workflow replacement.
 import "../../lib/Actions.pkl" as ci
+import "../../../config/pkl/parts/real-project-matrix/real-project-matrix.pkl" as original
 name = "Babel plugin host contracts"
-`run-name` = "Preserved shadcn fixture hydration observation 12336"
+`run-name` = "Preserved full-shard hydration observation 12336"
 on { workflow_dispatch = null }
 permissions { contents = "read" }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
@@ -10,15 +11,14 @@ jobs {
     name = "Observe the fresh pinned fixture without repairing rejected inputs"
     `runs-on` = ci.linux
     `timeout-minutes` = 10
+    env {
+      VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/real-project-matrix"
+      FIXTURE_SHARD_COUNT = "22"
+      FIXTURE_SHARD_INDEX = "15"
+      FIXTURE_REPORT_DIR = "real-project-results/shard-15"
+    }
     steps = new Listing {
-      new Dynamic { uses = ci.checkout }
-      new Dynamic {
-        uses = ci.setupNode
-        with {
-          `node-version-file` = "package.json"
-          `package-manager-cache` = false
-        }
-      }
+      for (index, step in original.steps) { when (index < 5) { step } }
       new Dynamic {
         name = "Record fetch, raw status, attributes and file identities"
         run = "node tools/ci/commands/shadcn-hydration-observe.ts"

@@ -1,7 +1,7 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/08-babel/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Babel plugin host contracts
-run-name: Preserved shadcn fixture hydration observation 12336
+run-name: Preserved full-shard hydration observation 12336
 on:
   workflow_dispatch: null
 permissions:
@@ -13,12 +13,30 @@ jobs:
     name: Observe the fresh pinned fixture without repairing rejected inputs
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
+    env:
+      VIZE_CI_FILES: ${{ github.workspace }}/.github/scripts/workflows/real-project-matrix
+      FIXTURE_SHARD_COUNT: "22"
+      FIXTURE_SHARD_INDEX: "15"
+      FIXTURE_REPORT_DIR: real-project-results/shard-15
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - name: Checkout matrix commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
           node-version-file: package.json
-          package-manager-cache: false
+          cache: true
+          run-install: false
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: stable
+      - uses: ./.github/actions/setup-rust-script
+      - name: Enable package manager shims
+        run: corepack enable
       - name: Record fetch, raw status, attributes and file identities
         run: node tools/ci/commands/shadcn-hydration-observe.ts
       - name: Retain the complete bounded observation

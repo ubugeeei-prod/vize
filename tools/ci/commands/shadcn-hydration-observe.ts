@@ -40,13 +40,11 @@ save("authority.json", {
   node: process.version,
   purpose: "diagnostic only; no reset, clean, checkout repair or qualification",
 });
-const fetched = command(process.execPath, [
-  "tools/support/compat/fixtures/fixture-fetch.ts",
-  "fetch",
-  "--jobs",
-  "1",
-  "--fixtures",
-  "shadcn-vue",
+const fetched = command("/bin/bash", [
+  "-eo",
+  "pipefail",
+  "-c",
+  '. "$VIZE_CI_FILES/select-and-hydrate-fixture-shard.sh"',
 ]);
 const fixture = path.join(root, "tests/_fixtures/_git/shadcn-vue");
 assert.ok(fs.lstatSync(fixture).isDirectory());
@@ -88,7 +86,8 @@ save("result.json", {
   rawStatusSha256: sha(Buffer.from(status.stdout)),
   selected,
   entryCount: entries.length,
-  preservedRejectedCheckout: true,
+  preservedCheckout: true,
+  repairPerformed: false,
   qualification: false,
 });
 console.log(
