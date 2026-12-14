@@ -7,6 +7,14 @@ import {
 
 const rule = "script/no-boolean-default";
 
+type LinterOptions = {
+  linter: {
+    maxWarnings?: number;
+    rules?: Record<string, unknown>;
+    ruleOptions?: Record<string, unknown>;
+  };
+};
+
 test("Boolean default policies validate in root and file-scoped canonical options", () => {
   for (const policy of ["no-default", "default-false"]) {
     const linter = { rules: { [rule]: "off" }, ruleOptions: { [rule]: policy } };
@@ -26,7 +34,7 @@ test("canonical validation rejects unknown Boolean policies and wrong value type
 });
 
 test("policy overlays preserve unrelated options and never mutate their authored inputs", () => {
-  const base = {
+  const base: LinterOptions = {
     linter: {
       rules: { [rule]: "error" },
       ruleOptions: {
@@ -35,19 +43,22 @@ test("policy overlays preserve unrelated options and never mutate their authored
       },
     },
   };
-  const override = { linter: { rules: { [rule]: "off" }, ruleOptions: { [rule]: "no-default" } } };
+  const override: LinterOptions = {
+    linter: { rules: { [rule]: "off" }, ruleOptions: { [rule]: "no-default" } },
+  };
   const originalBase = structuredClone(base);
   const originalOverride = structuredClone(override);
   assert.deepEqual(
-    mergeVueConfigOptions(base, { linter: { maxWarnings: 0 } }).linter.ruleOptions,
+    mergeVueConfigOptions<LinterOptions>(base, { linter: { maxWarnings: 0 } })?.linter.ruleOptions,
     base.linter.ruleOptions,
   );
   const merged = mergeVueConfigOptions(base, override);
-  assert.equal(merged.linter.ruleOptions[rule], "no-default");
-  assert.equal(merged.linter.rules[rule], "off");
+  assert.ok(merged);
+  assert.equal(merged.linter.ruleOptions?.[rule], "no-default");
+  assert.equal(merged.linter.rules?.[rule], "off");
   assert.deepEqual(
-    merged.linter.ruleOptions["vue/html-quotes"],
-    base.linter.ruleOptions["vue/html-quotes"],
+    merged.linter.ruleOptions?.["vue/html-quotes"],
+    base.linter.ruleOptions?.["vue/html-quotes"],
   );
   assert.deepEqual(base, originalBase);
   assert.deepEqual(override, originalOverride);

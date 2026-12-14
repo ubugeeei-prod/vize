@@ -189,6 +189,12 @@ consistentTypeImportsDef: JsonSchema = new JsonSchema {
   additionalProperties = false
 }
 
+noBooleanDefaultDef: JsonSchema = new JsonSchema {
+  description = "Boolean prop defaults: no-default forbids every default; default-false also permits a false literal."
+  type = "string"
+  enum = new Listing { "no-default"; "default-false" }
+}
+
 local namesDef: JsonSchema = new JsonSchema {
   type = "array"
   items = new JsonSchema { type = "string" }

@@ -13,8 +13,10 @@ use oxc_span::{GetSpan, Span};
 use vize_l0::{CompactString, FxHashSet};
 
 use super::{compiler_macro_is_shadowed, props_source::property_key_name};
+pub(crate) use defaults::is_false_literal;
 use resolved::append_resolved_properties;
 
+mod defaults;
 mod resolved;
 
 #[derive(Clone)]
@@ -43,32 +45,6 @@ pub(crate) struct SetupPropsDeclaration<'a> {
     pub(crate) uses_destructure: bool,
     pub(crate) uses_with_defaults: bool,
     pub(crate) has_unknown_defaults: bool,
-}
-
-impl SetupPropsDeclaration<'_> {
-    pub(crate) fn has_default(&self, name: &str) -> bool {
-        self.defaults.iter().any(|default| default.name == name)
-    }
-
-    pub(crate) fn default_spans<'a>(
-        &'a self,
-        name: &'a str,
-    ) -> impl Iterator<Item = (Span, usize)> + 'a {
-        self.defaults
-            .iter()
-            .filter(move |default| default.name == name)
-            .map(|default| (default.span, default.offset))
-    }
-    pub(crate) fn boolean_default_spans<'a>(
-        &'a self,
-        name: &'a str,
-        allow_false: bool,
-    ) -> impl Iterator<Item = (Span, usize)> + 'a {
-        self.defaults
-            .iter()
-            .filter(move |default| default.name == name && (!allow_false || !default.false_literal))
-            .map(|default| (default.span, default.offset))
-    }
 }
 
 pub(crate) fn collect_setup_props_with_types<'a>(
@@ -508,12 +484,4 @@ fn statement_declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declara
         Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
         _ => statement.as_declaration(),
     }
-}
-
-/// Parentheses do not change ESTree literal identity; TypeScript assertions do.
-pub(crate) fn is_false_literal(mut expression: &Expression<'_>) -> bool {
-    while let Expression::ParenthesizedExpression(parenthesized) = expression {
-        expression = &parenthesized.expression;
-    }
-    matches!(expression, Expression::BooleanLiteral(literal) if !literal.value)
 }

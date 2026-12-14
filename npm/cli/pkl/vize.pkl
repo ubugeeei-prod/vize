@@ -316,7 +316,6 @@ class LinterConfig {
   crossFile: Boolean? = null
   /// Display the provide/inject tree; enables cross-file analysis.
   crossFileTree: Boolean? = null
-
   /// Display cross-file complexity; enables cross-file analysis.
   crossFileComplexity: Boolean? = null
 

@@ -498,25 +498,3 @@ Patina matches a subset of [esquery](https://github.com/estools/esquery):
 A `:has()` argument without a leading combinator matches any descendant of the subject. An argument led by `>`, `~` or `+` is relative to the subject, as in CSS: `VElement:has(> VStartTag > VAttribute[key.name='flex-wrap'])` matches an element whose own start tag carries `flex-wrap`, `:has(> A > B)` needs a child `A` of the subject with a child `B`, and `:has(+ A)` / `:has(~ A)` look at the siblings after the subject. esquery 1.7 parses the same arguments but anchors only the last compound at the subject (`:has(> A > B)` matches a subject that is itself `A` with a child `B`) and never matches `:has(+ …)` or `:has(~ …)`.
 
 Not supported: `:nth-child(an+b)` formulas, `[attr=type(...)]` and the `:exit` suffix. The template is `VElement[name='template']` with `VStartTag` / `VAttribute` / `VDirectiveKey` / `VIdentifier` / `VLiteral` / `VExpressionContainer` / `VText` children as vue-eslint-parser builds them; `VText` holds the authored text between elements and interpolations, and element names are lowercased (`rawName` keeps the authored case). Expressions are TS-ESTree without parentheses, inside `VOnExpression`, `VForExpression` or `VSlotScopeExpression` where vue-eslint-parser uses them.
-
-## `script/no-boolean-default`
-
-Choose `"no-default"` (the default) to reject every explicit default on a Boolean prop, or
-`"default-false"` to permit an explicit `false` literal. Other values, identifiers, functions and
-TypeScript assertions remain reportable. Non-Boolean props and runtime constructor unions retain
-the rule's existing boundaries. The rule does not offer an automatic fix.
-
-```js
-export default {
-  vue: {
-    linter: {
-      rules: { "script/no-boolean-default": "error" },
-      ruleOptions: { "script/no-boolean-default": "default-false" },
-    },
-  },
-};
-```
-
-The policy applies to Options API props, runtime `defineProps`, `withDefaults` and props
-destructuring defaults, including resolved imported prop types. Setting an option alone does not
-enable the rule. Oxlint uses the same policy string as its first rule option.

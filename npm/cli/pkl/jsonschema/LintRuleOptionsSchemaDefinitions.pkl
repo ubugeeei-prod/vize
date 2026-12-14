@@ -245,10 +245,7 @@ lintRuleOptionsDef: JsonSchema = new JsonSchema {
         }
       }
     }
-    ["vue/quote-props"] = new JsonSchema {
-      type = "string"
-      enum = new Listing { "as-needed" }
-    }
+    ["vue/quote-props"] = new JsonSchema { type = "string"; enum = new Listing { "as-needed" } }
     ["vue/sort-keys"] = new JsonSchema {
       type = "object"
       properties {
@@ -297,11 +294,7 @@ lintRuleOptionsDef: JsonSchema = new JsonSchema {
       }
       additionalProperties = false
     }
-    ["script/no-boolean-default"] = new JsonSchema {
-      description = "Boolean prop defaults: no-default forbids every default; default-false also permits a false literal."
-      type = "string"
-      enum = new Listing { "no-default"; "default-false" }
-    }
+    ["script/no-boolean-default"] = ConfiguredVueRuleOptions.noBooleanDefaultDef
     ["vue/no-use-v-if-with-v-for"] = new JsonSchema {
       type = "object"
       properties {
