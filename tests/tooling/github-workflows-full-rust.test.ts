@@ -22,17 +22,9 @@ import {
   restoreVpVersionPin,
   restoreRustToolchainPin,
   root,
+  type WorkflowStep as Step,
 } from "./support/github-workflows.ts";
 
-type Step = {
-  name?: string;
-  uses?: string;
-  if?: string;
-  run?: string;
-  with?: Record<string, unknown>;
-  env?: Record<string, string>;
-  "continue-on-error"?: boolean;
-};
 type Job = {
   if?: string;
   needs?: string[];

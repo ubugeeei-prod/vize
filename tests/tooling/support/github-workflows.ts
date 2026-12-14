@@ -17,6 +17,16 @@ export function readRepoFile(...segments: string[]): string {
   return normalizeRepoText(fs.readFileSync(path.join(root, ...segments), "utf8"));
 }
 
+export type WorkflowStep = {
+  name?: string;
+  uses?: string;
+  if?: string;
+  run?: string;
+  with?: Record<string, unknown>;
+  env?: Record<string, string>;
+  "continue-on-error"?: boolean;
+};
+
 const wildRecoveryAction = "./.github/actions/setup-wild-http-recovery";
 const pinnedWildAction = "wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203";
 
