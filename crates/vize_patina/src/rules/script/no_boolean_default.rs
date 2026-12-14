@@ -50,9 +50,10 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk::walk_call_expression};
 use oxc_span::GetSpan;
+use vize_l0::config::BooleanDefaultPolicy;
 use vize_l0::{FxHashMap, FxHashSet};
 
-use super::props_emits::typed_prop_defaults::collect_setup_props_with_types;
+use super::props_emits::typed_prop_defaults::{collect_setup_props_with_types, is_false_literal};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-boolean-default",
@@ -62,6 +63,15 @@ static META: ScriptRuleMeta = ScriptRuleMeta {
 
 /// Disallow a `default` on a Boolean prop.
 pub struct NoBooleanDefault;
+
+impl NoBooleanDefault {
+    /// Select the Boolean default policy without changing the original unit rule.
+    pub fn configured(policy: BooleanDefaultPolicy) -> impl ScriptRule {
+        configured::rule(policy)
+    }
+}
+
+mod configured;
 
 impl ScriptRule for NoBooleanDefault {
     fn meta(&self) -> &'static ScriptRuleMeta {
@@ -92,35 +102,52 @@ impl ScriptRule for NoBooleanDefault {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        let mut seen = FxHashSet::default();
-        if let Some(options) = find_component_options(program) {
-            check_component_options(options, offset, result);
-            seen.insert(options.span().start);
-        }
-        let mut visitor = DefineComponentVisitor {
-            offset,
-            result,
-            seen: &mut seen,
-        };
-        visitor.visit_program(program);
-        let sibling = sfc.sibling_program.zip(sfc.sibling_offset);
-        for declaration in collect_setup_props_with_types(
+        check(
             program,
             source,
             offset,
-            sibling,
-            sfc.resolved_type_world,
-        ) {
-            if let Some(props) = declaration.runtime {
-                check_setup_props_object(props, &declaration, offset, result);
+            sfc,
+            result,
+            BooleanDefaultPolicy::NoDefault,
+        );
+    }
+}
+
+fn check<'a>(
+    program: &'a Program<'a>,
+    source: &str,
+    offset: usize,
+    sfc: SfcScriptContext<'_>,
+    result: &mut ScriptLintResult,
+    policy: BooleanDefaultPolicy,
+) {
+    let mut seen = FxHashSet::default();
+    if let Some(options) = find_component_options(program) {
+        check_component_options(options, offset, result, policy);
+        seen.insert(options.span().start);
+    }
+    let mut visitor = DefineComponentVisitor {
+        offset,
+        result,
+        seen: &mut seen,
+        policy,
+    };
+    visitor.visit_program(program);
+    let sibling = sfc.sibling_program.zip(sfc.sibling_offset);
+    for declaration in
+        collect_setup_props_with_types(program, source, offset, sibling, sfc.resolved_type_world)
+    {
+        if let Some(props) = declaration.runtime {
+            check_setup_props_object(props, &declaration, offset, result, policy);
+        }
+        for prop in &declaration.typed {
+            if !prop.boolean {
+                continue;
             }
-            for prop in &declaration.typed {
-                if !prop.boolean {
-                    continue;
-                }
-                for (default, default_offset) in declaration.default_spans(&prop.name) {
-                    report(default, default_offset, result);
-                }
+            for (default, default_offset) in declaration
+                .boolean_default_spans(&prop.name, policy == BooleanDefaultPolicy::DefaultFalse)
+            {
+                report(default, default_offset, result, policy);
             }
         }
     }
@@ -130,9 +157,10 @@ fn check_component_options(
     options: &ObjectExpression<'_>,
     offset: usize,
     result: &mut ScriptLintResult,
+    policy: BooleanDefaultPolicy,
 ) {
     if let Some(props) = find_props_object(options) {
-        check_props_object(props, offset, result);
+        check_props_object(props, offset, result, policy);
     }
 }
 
@@ -140,6 +168,7 @@ struct DefineComponentVisitor<'rule, 'seen> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
     seen: &'seen mut FxHashSet<u32>,
+    policy: BooleanDefaultPolicy,
 }
 
 impl<'a> Visit<'a> for DefineComponentVisitor<'_, '_> {
@@ -151,7 +180,7 @@ impl<'a> Visit<'a> for DefineComponentVisitor<'_, '_> {
             && let Some(Argument::ObjectExpression(options)) = call.arguments.first()
             && self.seen.insert(options.span().start)
         {
-            check_component_options(options, self.offset, self.result);
+            check_component_options(options, self.offset, self.result, self.policy);
         }
         walk_call_expression(self, call);
     }
@@ -159,7 +188,12 @@ impl<'a> Visit<'a> for DefineComponentVisitor<'_, '_> {
 
 /// Walk each prop in the `props` object; report the `default` of any prop whose
 /// declaration object is `{ type: Boolean, ..., default: ... }`.
-fn check_props_object(props: &ObjectExpression<'_>, offset: usize, result: &mut ScriptLintResult) {
+fn check_props_object(
+    props: &ObjectExpression<'_>,
+    offset: usize,
+    result: &mut ScriptLintResult,
+    policy: BooleanDefaultPolicy,
+) {
     for property in &props.properties {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
@@ -175,7 +209,9 @@ fn check_props_object(props: &ObjectExpression<'_>, offset: usize, result: &mut 
             continue;
         }
         if let Some(default) = find_property(declaration, "default") {
-            report(default.value.span(), offset, result);
+            if policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value) {
+                report(default.value.span(), offset, result, policy);
+            }
         }
     }
 }
@@ -185,6 +221,7 @@ fn check_setup_props_object(
     declaration: &super::props_emits::typed_prop_defaults::SetupPropsDeclaration<'_>,
     offset: usize,
     result: &mut ScriptLintResult,
+    policy: BooleanDefaultPolicy,
 ) {
     for property in &props.properties {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
@@ -205,10 +242,14 @@ fn check_setup_props_object(
         if let Expression::ObjectExpression(object) = value
             && let Some(default) = find_property(object, "default")
         {
-            report(default.value.span(), offset, result);
+            if policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value) {
+                report(default.value.span(), offset, result, policy);
+            }
         }
-        for (default, default_offset) in declaration.default_spans(name) {
-            report(default, default_offset, result);
+        for (default, default_offset) in
+            declaration.boolean_default_spans(name, policy == BooleanDefaultPolicy::DefaultFalse)
+        {
+            report(default, default_offset, result, policy);
         }
     }
 }
@@ -242,9 +283,27 @@ fn find_property<'a>(
     None
 }
 
-fn report(span: oxc_span::Span, offset: usize, result: &mut ScriptLintResult) {
+fn report(
+    span: oxc_span::Span,
+    offset: usize,
+    result: &mut ScriptLintResult,
+    policy: BooleanDefaultPolicy,
+) {
     let start = offset as u32 + span.start;
     let end = offset as u32 + span.end;
+    if policy == BooleanDefaultPolicy::DefaultFalse {
+        result.add_diagnostic(
+            LintDiagnostic::warn(
+                META.name,
+                "Boolean prop should only be defaulted to false.",
+                start,
+                end,
+            )
+            .with_label("Only a false literal is permitted", start, end)
+            .with_help("Use `false` as the default value or remove the default."),
+        );
+        return;
+    }
     let diagnostic = LintDiagnostic::warn(
         META.name,
         "Unexpected default on a Boolean prop.",
@@ -394,3 +453,6 @@ fn options_from_call<'a>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod configured_tests;

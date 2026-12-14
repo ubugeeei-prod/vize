@@ -297,6 +297,11 @@ lintRuleOptionsDef: JsonSchema = new JsonSchema {
       }
       additionalProperties = false
     }
+    ["script/no-boolean-default"] = new JsonSchema {
+      description = "Boolean prop defaults: no-default forbids every default; default-false also permits a false literal."
+      type = "string"
+      enum = new Listing { "no-default"; "default-false" }
+    }
     ["vue/no-use-v-if-with-v-for"] = new JsonSchema {
       type = "object"
       properties {

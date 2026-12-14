@@ -7,6 +7,14 @@ pub struct NoUseVIfWithVForOptions {
     pub allow_using_iteration_var: bool,
 }
 
+impl super::ConfigLintRuleOptions {
+    /// Configured iteration-variable policy for `vue/no-use-v-if-with-v-for`.
+    #[inline]
+    pub fn no_use_v_if_with_v_for(&self) -> Option<NoUseVIfWithVForOptions> {
+        self.no_use_v_if_with_v_for
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::ConfigLintRuleOptions;

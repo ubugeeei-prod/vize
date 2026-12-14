@@ -154,6 +154,7 @@ export interface PatinaRuleOptions {
 }
 
 export interface VizeRuleOptions {
+  "script/no-boolean-default"?: "no-default" | "default-false";
   "vue/prop-name-casing"?: PropNameCasingOptions;
   "script/consistent-type-imports"?: {
     prefer?: "type-imports" | "no-type-imports";

@@ -39,8 +39,8 @@
     "mapped": 88,
     "unimplemented": 23,
     "intentionalDivergence": 1,
-    "mappedWithTypedOptions": 49,
-    "mappedWithoutTypedOptions": 39
+    "mappedWithTypedOptions": 50,
+    "mappedWithoutTypedOptions": 38
   },
   "mappedWithTypedOptions": [
     ["vue/attribute-hyphenation", "vue/attribute-hyphenation"],
@@ -53,8 +53,8 @@
     ["vue/define-props-destructuring", "script/define-props-destructuring"],
     ["vue/enforce-style-attribute", "vue/enforce-style-attribute"],
     ["vue/html-button-has-type", "vue/html-button-has-type"],
-    ["vue/html-self-closing", "vue/html-self-closing"],
     ["vue/html-quotes", "vue/html-quotes"],
+    ["vue/html-self-closing", "vue/html-self-closing"],
     ["vue/max-lines-per-block", "vue/max-lines-per-block"],
     ["vue/max-props", "vue/max-props"],
     ["vue/max-template-depth", "vue/max-template-depth"],
@@ -62,6 +62,7 @@
     ["vue/mustache-interpolation-spacing", "vue/mustache-interpolation-spacing"],
     ["vue/next-tick-style", "vue/next-tick-style"],
     ["vue/no-bare-strings-in-template", "vue/no-bare-strings-in-template"],
+    ["vue/no-boolean-default", "script/no-boolean-default"],
     ["vue/no-duplicate-attributes", "vue/no-duplicate-attributes"],
     ["vue/no-lone-template", "vue/no-lone-template"],
     ["vue/no-multiple-template-root", "vue/no-multiple-template-root"],

@@ -5,6 +5,9 @@ impl ConfigLintRuleOptions {
     /// Apply a later config layer to this option set.
     pub fn merge_from(&mut self, overlay: &Self) {
         self.stable.merge_from(&overlay.stable);
+        if let Some(policy) = overlay.no_boolean_default {
+            self.no_boolean_default = Some(policy);
+        }
         if let Some(options) = &overlay.valid_v_on {
             self.valid_v_on = Some(options.clone());
         }

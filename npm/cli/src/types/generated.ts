@@ -917,6 +917,10 @@ export interface LintRuleOptions {
     submit?: boolean;
     reset?: boolean;
   };
+  /**
+   * Boolean prop defaults: no-default forbids every default; default-false also permits a false literal.
+   */
+  "script/no-boolean-default"?: "no-default" | "default-false";
   "vue/no-use-v-if-with-v-for"?: {
     allowUsingIterationVar?: boolean;
   };

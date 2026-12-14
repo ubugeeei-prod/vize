@@ -22,6 +22,7 @@ pub(crate) struct PropDefault {
     pub(super) name: CompactString,
     pub(super) span: Span,
     pub(super) offset: usize,
+    false_literal: bool,
 }
 
 #[derive(Clone)]
@@ -56,6 +57,16 @@ impl SetupPropsDeclaration<'_> {
         self.defaults
             .iter()
             .filter(move |default| default.name == name)
+            .map(|default| (default.span, default.offset))
+    }
+    pub(crate) fn boolean_default_spans<'a>(
+        &'a self,
+        name: &'a str,
+        allow_false: bool,
+    ) -> impl Iterator<Item = (Span, usize)> + 'a {
+        self.defaults
+            .iter()
+            .filter(move |default| default.name == name && (!allow_false || !default.false_literal))
             .map(|default| (default.span, default.offset))
     }
 }
@@ -208,6 +219,7 @@ fn declaration_from_expression<'a>(
                 name: CompactString::new(name),
                 span: assignment.right.span(),
                 offset,
+                false_literal: is_false_literal(&assignment.right),
             });
         }
     }
@@ -243,6 +255,7 @@ fn collect_object_defaults(
                     name: CompactString::new(name),
                     span: property.value.span(),
                     offset,
+                    false_literal: is_false_literal(&property.value),
                 });
             }
             ObjectPropertyKind::SpreadProperty(spread) => {
@@ -495,4 +508,12 @@ fn statement_declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declara
         Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
         _ => statement.as_declaration(),
     }
+}
+
+/// Parentheses do not change ESTree literal identity; TypeScript assertions do.
+pub(crate) fn is_false_literal(mut expression: &Expression<'_>) -> bool {
+    while let Expression::ParenthesizedExpression(parenthesized) = expression {
+        expression = &parenthesized.expression;
+    }
+    matches!(expression, Expression::BooleanLiteral(literal) if !literal.value)
 }

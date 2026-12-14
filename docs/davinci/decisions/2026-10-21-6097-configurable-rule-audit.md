@@ -164,3 +164,17 @@ eslint-plugin-vue fixes the `"promise"` style. Patina reports both styles withou
 the argument is a function.
 
 A `null` option value is rejected by the JSON loader and by the config runtime alike.
+
+## Boolean prop defaults
+
+The `vue/no-boolean-default` mapping now exposes the `script/no-boolean-default` policy strings
+`"no-default"` and `"default-false"`. The default retains the existing complete diagnostics;
+the opt-in policy permits only a false literal. This follows the pinned 10.12.0 rule, including
+its existing runtime-union boundary, rather than adopting unrelated changes from upstream master.
+No autofix is introduced.
+
+The audited surface advances from 49 to 50 mapped rules with typed options; 38 mapped configurable
+rules still lack typed options. The 88 mapped / 23 unimplemented / 1 intentional-divergence census
+is unchanged. Config parsing/merging, the canonical runtime, Pkl/schema/types, native script rules,
+CLI imported-type paths and Oxlint projection are checked as separate surfaces. Delivery and public
+consumer acceptance are tracked in #14857; these counts do not establish v1 admission.

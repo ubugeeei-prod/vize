@@ -95,6 +95,18 @@ impl Linter {
         self
     }
 
+    /// Configure Boolean defaults without enabling an unselected script rule.
+    pub fn with_no_boolean_default(
+        mut self,
+        policy: vize_l0::config::BooleanDefaultPolicy,
+    ) -> Self {
+        self.script_rule_overrides.insert(
+            "script/no-boolean-default",
+            Box::new(crate::rules::script::NoBooleanDefault::configured(policy)),
+        );
+        self
+    }
+
     /// Configure `script/define-macros-order` without enabling the rule.
     #[inline]
     pub fn with_define_macros_order(

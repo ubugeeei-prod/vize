@@ -45,6 +45,9 @@ impl Linter {
         if let Some(value) = options.define_props_destructuring() {
             self = self.with_define_props_destructuring(value);
         }
+        if let Some(policy) = options.no_boolean_default() {
+            self = self.with_no_boolean_default(policy);
+        }
         if let Some(value) = options.define_macros_order() {
             self = self.with_define_macros_order(value);
         }
