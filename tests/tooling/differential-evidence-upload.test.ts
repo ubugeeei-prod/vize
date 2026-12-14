@@ -192,8 +192,9 @@ test("native compiler-kind read qualification preserves the complete original sn
   ) as {
     runs: { steps: Array<{ name: string; run?: string; env?: Record<string, string> }> };
   };
-  const step = action.runs.steps[0];
-  assert.equal(step.name, "Test complete native snapshot text and owner refusals");
+  const byName = (name: string) => action.runs.steps.find((step) => step.name === name)!;
+  const step = byName("Test complete native snapshot text and owner refusals");
+  assert.ok(step);
   assert.deepEqual(step.env, {
     VIZE_TEST_REQUIRE_TSGO: "1",
     VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR: "${{ runner.temp }}/native-snapshot-source",
@@ -202,11 +203,8 @@ test("native compiler-kind read qualification preserves the complete original sn
     "unset VIZE_TEST_DISABLE_TSGO",
     "cargo test --locked --profile ci -p vize_canon --lib lsp_client::editor_lsp::snapshot_source::tests::native::actual_native_snapshot_retains_complete_stdlib_and_overlay_text_with_owner_refusals -- --ignored --exact --nocapture",
   ]);
-  const real = action.runs.steps[1];
-  assert.equal(
-    real.name,
-    "Test real compiler-kind diagnostics against complete native pull packets",
-  );
+  const real = byName("Test real compiler-kind diagnostics against complete native pull packets");
+  assert.ok(real);
   assert.deepEqual(real.env, step.env);
   assert.ok(
     real.run?.includes(
@@ -239,7 +237,11 @@ test("memberless preparation is enrolled after real Vue installation and require
   );
   assert.ok(index > install && install > 1);
   const law = steps[index];
-  assert.deepEqual(law.env, steps[1].env);
+  const real = steps.find(
+    (step) =>
+      step.name === "Test real compiler-kind diagnostics against complete native pull packets",
+  );
+  assert.deepEqual(law.env, real?.env);
   assert.ok(
     law.run?.includes(
       'cargo test --locked --profile ci -p vize_canon --lib lsp_client::editor_lsp::configured_project::shared_transport::tests::native::replay::actual_memberless_vue_preparation_reattaches_same_editor_owner -- --ignored --exact --nocapture --color never >"$capture/test.stdout" 2>"$capture/test.stderr"',
@@ -266,12 +268,15 @@ test("the actual compiler-kind carrier refuses zero execution and preserves whol
   const action = parse(
     readAutomationPrograms(".github", "actions", "test-native-canon", "action.yml"),
   ) as {
-    runs: { steps: Array<{ run?: string }> };
+    runs: { steps: Array<{ name?: string; run?: string }> };
   };
   for (const [name, step, files] of [
     [
       "lsp_client::editor_lsp::snapshot_source::tests::native::actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packets",
-      action.runs.steps[1],
+      action.runs.steps.find(
+        (step) =>
+          step.name === "Test real compiler-kind diagnostics against complete native pull packets",
+      ),
       ["source.ts.json", "View.vue.ts.json", "provider.json"],
     ],
     [
@@ -325,7 +330,7 @@ test("ordered preparation requires exactly one complete first-world UI observati
   const action = parse(
     readAutomationPrograms(".github", "actions", "test-native-canon", "action.yml"),
   ) as {
-    runs: { steps: Array<{ run?: string }> };
+    runs: { steps: Array<{ name?: string; run?: string }> };
   };
   const name =
     "lsp_client::editor_lsp::configured_project::shared_transport::tests::native::replay::actual_memberless_vue_preparation_reattaches_same_editor_owner";

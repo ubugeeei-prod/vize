@@ -158,27 +158,40 @@ export function restoreNodeEngineCasePacket(job: Job, original: Job) {
   });
 }
 
+// #14848 splits Canon into matrix groups; non-Canon lanes keep these labels.
+const nativeGroupLabel =
+  "${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }}";
+const nativeGroupSuffix =
+  "${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}";
+
 export function restoreNativeRuntimeCasePacket(job: Job, original: Job) {
+  assert.equal(job.name, "Native runtime (${{ matrix.lane }}" + nativeGroupLabel + ")");
+  job.name = original.name;
   assert.deepEqual(job.env, {
     ...(original.env as Record<string, string>),
-    TEST_CASES_JOB: "Native runtime (${{ matrix.lane }})",
-    VIZE_TEST_CASES: "test-cases-native-${{ matrix.lane }}.json",
+    TEST_CASES_JOB: "Native runtime (${{ matrix.lane }}" + nativeGroupLabel + ")",
+    VIZE_TEST_CASES: "test-cases-native-${{ matrix.lane }}" + nativeGroupSuffix + ".json",
   });
   job.env = structuredClone(original.env);
   const steps = job.steps;
   assert(steps);
+  const canon = selectedStep(job, "Test native typechecker ownership and projection laws").step;
+  assert.deepEqual(canon.with, { group: "${{ matrix.group || 'all' }}" });
+  delete canon.with;
   const additions = [
     {
       name: "Prepare native runtime test case capture",
       if: "${{ matrix.lane != 'none' }}",
-      run: 'node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}"',
+      env: { VIZE_NATIVE_CASE_GROUP: nativeGroupSuffix },
+      run: 'node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP"',
     },
     {
       name: "Collect and upload native runtime test cases",
       if: "${{ !cancelled() && matrix.lane != 'none' }}",
       uses: "./.github/actions/collect-job-test-cases",
       with: {
-        artifact: "test-cases-native-${{ matrix.lane }}-${{ github.run_attempt }}",
+        artifact:
+          "test-cases-native-${{ matrix.lane }}" + nativeGroupSuffix + "-${{ github.run_attempt }}",
       },
     },
   ];
