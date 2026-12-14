@@ -22,7 +22,7 @@ test("changed executable sources select the whole-checkout program guard", (t) =
   writeFileSync(path.join(directory, guard), "export {};\n");
   for (const changed of [
     "tests/tooling/rust-test-case-streams.test.ts",
-    "tests/tooling/support/rust-test-case-streams/bridge.mjs",
+    "tests/tooling/support/rust-test-case-streams/bridge.ts",
     "npm/builder/unplugin/src/bun-serve.test.ts",
     "crates/vize/tests/check_cli.rs",
   ]) {

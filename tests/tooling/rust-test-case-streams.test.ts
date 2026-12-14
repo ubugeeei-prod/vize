@@ -12,7 +12,7 @@ const frame = (stream: Frame["stream"], bytes: string | Buffer): Frame => ({
   bytes: [...Buffer.from(bytes)],
 });
 const bridge = fileURLToPath(
-  new URL("./support/rust-test-case-streams/bridge.mjs", import.meta.url),
+  new URL("./support/rust-test-case-streams/bridge.ts", import.meta.url),
 );
 
 function capture(frames: Frame[], exit = 0) {
