@@ -15,6 +15,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { parse as parseToml } from "@iarna/toml";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import { beforeNativeSmokeReleasePayloads } from "../../tools/support/compat/github/native-smoke-release-payload-successor.ts";
 
@@ -36,6 +37,11 @@ test("the fresh-install successor preserves the complete predecessor outside its
   assert.deepEqual(job.strategy, predecessor.strategy);
   assert.equal(job["timeout-minutes"], predecessor["timeout-minutes"]);
   assert.equal(job["runs-on"], predecessor["runs-on"]);
+  assert.deepEqual(job.env, {
+    ...predecessor.env,
+    CARGO_PROFILE_RELEASE_LTO: "thin",
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
+  });
   const build = job.steps.find((step: { name?: string }) => step.name === "Build @vizejs/native");
   assert.equal(build.run, "vp run --filter './npm/native' build");
   const stage = job.steps.find(
@@ -61,6 +67,20 @@ test("the fresh-install successor preserves the complete predecessor outside its
   delete current.jobs["fresh-install-smoke"];
   delete before.jobs["fresh-install-smoke"];
   assert.deepEqual(current, before);
+});
+
+test("fresh payload linking matches the existing optimized CI recipe", () => {
+  const manifest = parseToml(
+    readFileSync(new URL("../../Cargo.toml", import.meta.url), "utf8"),
+  ) as { profile: Record<string, Record<string, unknown>> };
+  const recipe = manifest.profile["ci-opt"];
+  const job = parse(source).jobs["fresh-install-smoke"];
+  assert.equal(recipe.inherits, "release");
+  assert.equal(job.env.CARGO_PROFILE_RELEASE_LTO, recipe.lto);
+  assert.equal(job.env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS, String(recipe["codegen-units"]));
+  // Production releases retain their separate fat-LTO recipe.
+  assert.equal(manifest.profile.release.lto, "fat");
+  assert.equal(manifest.profile.release["codegen-units"], 1);
 });
 
 test("a failed native CLI build cannot stage an existing cached executable", (t) => {
@@ -105,6 +125,8 @@ test("native smoke custody refuses altered matrix, commands and unrelated workfl
     ["cargo build --locked --release -p vize", "cargo build --locked --profile ci -p vize"],
     ["--runtime-checks --bun-runtime-checks", "--runtime-checks"],
     ["matrix.node-version != '22'", "matrix.node-version == '22'"],
+    ['CARGO_PROFILE_RELEASE_LTO: "thin"', 'CARGO_PROFILE_RELEASE_LTO: "off"'],
+    ['CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "256"'],
   ]) {
     assert.ok(source.includes(from), from);
     assert.throws(() => beforeNativeSmokeReleasePayloads(source.replace(from, to)));

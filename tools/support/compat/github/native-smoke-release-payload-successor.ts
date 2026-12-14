@@ -9,7 +9,7 @@ const raw = readFileSync(
   ),
 );
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
-assert.equal(sha256(raw), "932c7f7121936ef2a215d5f8cd1cbc53a080b8cdaa8032977381808b21c4cf67");
+assert.equal(sha256(raw), "2291090885535609fc2ace079d036a1fd693323d021cd714bbf7fd9eee30fa69");
 const record = JSON.parse(raw.toString("utf8")) as {
   schema: string;
   qualificationCredit: boolean;

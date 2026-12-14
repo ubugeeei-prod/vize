@@ -225,6 +225,9 @@ jobs {
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
       NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
+      // Match ci-opt linking: compact optimized payloads within the existing job budget.
+      CARGO_PROFILE_RELEASE_LTO = "thin"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -268,7 +271,7 @@ jobs {
         run = ci.workflowScript("install-package-dependencies.sh")
       }
       // Yarn repacks native archives to ZIP: the unoptimized CI graph can
-      // exceed a gigabyte. Fresh installs qualify the shippable release graph.
+      // exceed a gigabyte. Qualify optimized archives with the existing ci-opt recipe.
       ci.command("Build @vizejs/native", "vp run --filter './npm/native' build")
       new Dynamic {
         name = "Prepare native platform packages"
