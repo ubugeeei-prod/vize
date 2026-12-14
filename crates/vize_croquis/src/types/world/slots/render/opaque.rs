@@ -1,4 +1,4 @@
-//! Preserve exported package interfaces rather than structurally expanding them.
+//! Preserve imported interfaces rather than structurally expanding them.
 #[cfg(test)]
 mod tests;
 
@@ -43,7 +43,7 @@ impl Expansion<'_> {
         dom.specifier == "@vue/runtime-dom" && dom.module.is_none()
     }
 
-    pub(super) fn opaque_package_reference(
+    pub(super) fn opaque_import_reference(
         &mut self,
         module: &str,
         source: &str,
@@ -61,7 +61,10 @@ impl Expansion<'_> {
         }
         let binding = owner.imports.get(name)?;
         let specifier = binding.target.specifier.as_str();
-        if specifier.starts_with(['.', '/'])
+        if specifier.starts_with('/')
+            || (specifier.starts_with('.')
+                && !specifier.starts_with("./")
+                && !specifier.starts_with("../"))
             || specifier.is_empty()
             || !specifier
                 .bytes()
@@ -83,11 +86,18 @@ impl Expansion<'_> {
             return None;
         }
         let root = self.world.modules.get(&self.world.root_module)?;
-        let root_target = root.direct_imports.get(specifier).or_else(|| {
+        let root_import = || {
             root.imports.values().find_map(|binding| {
                 (binding.target.specifier == specifier).then_some(&binding.target)
             })
-        })?;
+        };
+        // Relative paths are scoped to the declaring file. Only reuse one
+        // already imported by the component and resolving to the same file.
+        let root_target = if specifier.starts_with('.') {
+            root_import()
+        } else {
+            root.direct_imports.get(specifier).or_else(root_import)
+        }?;
         if root_target.module.as_ref() != Some(target) {
             return None;
         }

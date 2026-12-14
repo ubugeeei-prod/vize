@@ -143,3 +143,64 @@ fn the_installed_vue_ref_export_retains_its_real_declaration_identity() {
         world.modules.len()
     );
 }
+
+#[test]
+fn relative_interface_in_a_sibling_slot_preserves_the_mapped_payload_only_for_the_same_file() {
+    for nested in [false, true] {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let owner = if nested {
+            root.join("nested")
+        } else {
+            root.to_owned()
+        };
+        fs::create_dir_all(&owner).unwrap();
+        let group = "export interface Group<T> { rows: T[] }";
+        fs::write(root.join("group.ts"), group).unwrap();
+        if nested {
+            fs::write(owner.join("group.ts"), group).unwrap();
+        }
+        fs::write(
+            owner.join("slots.ts"),
+            r#"import type { Group } from './group'
+export type Slots<T> = {
+  empty?: () => any
+  group?: (props: { group: Group<T> }) => any
+} & {
+  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any
+}"#,
+        )
+        .unwrap();
+        let import = if nested { "./nested/slots" } else { "./slots" };
+        let script = vize_carton::cstr!(
+            "import type {{ Group }} from './group'; import type {{ Slots }} from '{import}'; defineSlots<Slots<T>>()"
+        );
+        let mut context = ScriptCompileContext::new(&script);
+        context.has_define_slots_call = true;
+        let world = context.resolve_type_world_beyond_root(
+            None,
+            root.join("List.vue").to_str().unwrap(),
+            None,
+            false,
+            &TypeSourceSnapshot::default(),
+            |_| false,
+        );
+        let (result, arities) =
+            world.resolve_slot_signatures_with_parameter_counts("Slots<T>", "T");
+        assert_eq!(result.complete, !nested);
+        if nested {
+            assert!(result.signatures.is_empty());
+        } else {
+            assert_eq!(arities, vec![0, 1, 1]);
+            assert!(
+                result.signatures[1]
+                    .payload_type
+                    .contains(r#"import("./group").Group<T>"#)
+            );
+            assert_eq!(
+                result.signatures[2].payload_type,
+                "{ row: ({ original: (T) }) }"
+            );
+        }
+    }
+}

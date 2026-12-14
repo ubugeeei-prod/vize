@@ -41,7 +41,7 @@ impl Expansion<'_> {
                     if !self.visiting.insert(id.clone()) {
                         return None;
                     }
-                    let payload = self.opaque_package_reference(module, source, reference, env);
+                    let payload = self.opaque_import_reference(module, source, reference, env);
                     self.visiting.remove(&id);
                     return self.wrap(&payload?);
                 }
@@ -53,7 +53,7 @@ impl Expansion<'_> {
                 }
                 let result = (|| {
                     if declaration.kind == TypeDeclarationKind::Interface {
-                        return self.opaque_package_reference(module, source, reference, env);
+                        return self.opaque_import_reference(module, source, reference, env);
                     }
                     let bound = self.arguments(
                         module,
