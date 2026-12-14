@@ -225,8 +225,8 @@ jobs {
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
       NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
-      // Match ci-opt linking: compact optimized payloads within the existing job budget.
-      CARGO_PROFILE_RELEASE_LTO = "thin"
+      // Keep release optimization; avoid LTO cost before fresh consumer checks.
+      CARGO_PROFILE_RELEASE_LTO = "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }
     steps = new Listing {
@@ -271,7 +271,7 @@ jobs {
         run = ci.workflowScript("install-package-dependencies.sh")
       }
       // Yarn repacks native archives to ZIP: the unoptimized CI graph can
-      // exceed a gigabyte. Qualify optimized archives with the existing ci-opt recipe.
+      // exceed a gigabyte. Qualify optimized archives without the release LTO build cost.
       ci.command("Build @vizejs/native", "vp run --filter './npm/native' build")
       new Dynamic {
         name = "Prepare native platform packages"
@@ -358,8 +358,8 @@ jobs {
     }
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
-      // Keep cross-built smoke archives on the same bounded optimized CI recipe.
-      CARGO_PROFILE_RELEASE_LTO = "thin"
+      // Keep optimized cross-built archives within the fresh consumer job budget.
+      CARGO_PROFILE_RELEASE_LTO = "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }
     steps = new Listing {

@@ -44,7 +44,7 @@ test("the fresh-install successor preserves the complete predecessor outside its
   assert.equal(job["runs-on"], predecessor["runs-on"]);
   assert.deepEqual(job.env, {
     ...predecessor.env,
-    CARGO_PROFILE_RELEASE_LTO: "thin",
+    CARGO_PROFILE_RELEASE_LTO: "off",
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
   });
   const build = job.steps.find((step: { name?: string }) => step.name === "Build @vizejs/native");
@@ -77,7 +77,7 @@ test("the fresh-install successor preserves the complete predecessor outside its
     ...originalMusl,
     env: {
       ...originalMusl.env,
-      CARGO_PROFILE_RELEASE_LTO: "thin",
+      CARGO_PROFILE_RELEASE_LTO: "off",
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
     },
   });
@@ -86,15 +86,17 @@ test("the fresh-install successor preserves the complete predecessor outside its
   assert.deepEqual(current, before);
 });
 
-test("fresh payload linking matches the existing optimized CI recipe", () => {
+test("fresh payloads retain release optimization while avoiding LTO build cost", () => {
   const manifest = parseToml(
     readFileSync(new URL("../../Cargo.toml", import.meta.url), "utf8"),
   ) as { profile: Record<string, Record<string, unknown>> };
   const recipe = manifest.profile["ci-opt"];
   assert.equal(recipe.inherits, "release");
+  assert.equal(manifest.profile.release["opt-level"], 3);
   for (const name of ["fresh-install-smoke", "fresh-install-musl-smoke"]) {
     const job = parse(source).jobs[name];
-    assert.equal(job.env.CARGO_PROFILE_RELEASE_LTO, recipe.lto);
+    assert.equal(job.env.CARGO_PROFILE_RELEASE_LTO, "off");
+    assert.equal(job.env.CARGO_PROFILE_RELEASE_OPT_LEVEL, undefined);
     assert.equal(job.env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS, String(recipe["codegen-units"]));
   }
   // Production releases retain their separate fat-LTO recipe.
@@ -144,7 +146,7 @@ test("native smoke custody refuses altered matrix, commands and unrelated workfl
     ["cargo build --locked --release -p vize", "cargo build --locked --profile ci -p vize"],
     ["--runtime-checks --bun-runtime-checks", "--runtime-checks"],
     ["matrix.node-version != '22'", "matrix.node-version == '22'"],
-    ['CARGO_PROFILE_RELEASE_LTO: "thin"', 'CARGO_PROFILE_RELEASE_LTO: "off"'],
+    ['CARGO_PROFILE_RELEASE_LTO: "off"', 'CARGO_PROFILE_RELEASE_LTO: "thin"'],
     ['CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "256"'],
   ]) {
     assert.ok(source.includes(from), from);

@@ -166,7 +166,7 @@ jobs:
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
-      CARGO_PROFILE_RELEASE_LTO: "thin"
+      CARGO_PROFILE_RELEASE_LTO: "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -257,7 +257,7 @@ jobs:
             platform: linux-arm64-musl
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
-      CARGO_PROFILE_RELEASE_LTO: "thin"
+      CARGO_PROFILE_RELEASE_LTO: "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
