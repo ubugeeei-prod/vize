@@ -65,10 +65,10 @@ function capture(frames: Frame[], exit = 0) {
   }
 }
 
-test("interleaved stderr cannot erase a split stdout libtest record", async () => {
+test("interleaved stderr cannot erase a split stdout libtest record", () => {
   const name =
     "check_flow_depth_isolation_cli::all_prior_else_if_conditions_narrow_every_prop_of_siblings_in_the_final_branch";
-  const result = await capture([
+  const result = capture([
     frame("stdout", "running 2 tests\ntest first_case ... ok\ntest " + name + " ... "),
     frame("stderr", "native checker progress on the separate error stream\n"),
     frame("stdout", "ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored;\n"),
@@ -84,12 +84,12 @@ test("interleaved stderr cannot erase a split stdout libtest record", async () =
   );
 });
 
-test("each stream retains multibyte names split across separate data events", async () => {
+test("each stream retains multibyte names split across separate data events", () => {
   const stdout = Buffer.from("test module::値_é ... ok\n");
   const stderr = Buffer.from("test error_stream::境界 ... ignored\n");
   const left = stdout.indexOf(Buffer.from("値")) + 1;
   const right = stderr.indexOf(Buffer.from("境")) + 1;
-  const result = await capture([
+  const result = capture([
     frame("stdout", stdout.subarray(0, left)),
     frame("stderr", stderr.subarray(0, right)),
     frame("stdout", stdout.subarray(left)),
@@ -106,8 +106,8 @@ test("each stream retains multibyte names split across separate data events", as
   ]);
 });
 
-test("nonzero child completion remains failed beside a passing captured record", async () => {
-  const result = await capture([frame("stdout", "test first_case ... ok\n")], 17);
+test("nonzero child completion remains failed beside a passing captured record", () => {
+  const result = capture([frame("stdout", "test first_case ... ok\n")], 17);
   assert.equal(result.status, 17);
   assert.deepEqual(result.cases, [
     { path: "crates/vize", name: "Native Rust stream fixture › first_case", outcome: "passed" },
