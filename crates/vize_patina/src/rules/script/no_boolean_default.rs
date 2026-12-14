@@ -67,11 +67,46 @@ pub struct NoBooleanDefault;
 impl NoBooleanDefault {
     /// Select the Boolean default policy without changing the original unit rule.
     pub fn configured(policy: BooleanDefaultPolicy) -> impl ScriptRule {
-        configured::rule(policy)
+        ConfiguredNoBooleanDefault(policy)
     }
 }
 
-mod configured;
+struct ConfiguredNoBooleanDefault(BooleanDefaultPolicy);
+
+impl ScriptRule for ConfiguredNoBooleanDefault {
+    fn meta(&self) -> &'static ScriptRuleMeta {
+        &META
+    }
+    fn uses_ast(&self) -> bool {
+        true
+    }
+    fn check_program<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        offset: usize,
+        result: &mut ScriptLintResult,
+    ) {
+        check(
+            program,
+            source,
+            offset,
+            SfcScriptContext::default(),
+            result,
+            self.0,
+        );
+    }
+    fn check_program_with_sfc<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        offset: usize,
+        sfc: SfcScriptContext<'_>,
+        result: &mut ScriptLintResult,
+    ) {
+        check(program, source, offset, sfc, result, self.0);
+    }
+}
 
 impl ScriptRule for NoBooleanDefault {
     fn meta(&self) -> &'static ScriptRuleMeta {
