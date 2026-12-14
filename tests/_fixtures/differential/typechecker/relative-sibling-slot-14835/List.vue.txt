@@ -1,0 +1,7 @@
+<script setup lang="ts" generic="T">
+import type { Group } from './group'
+import type { Slots } from './types'
+defineProps<{ items: T[]; groups?: Group<T>[] }>()
+defineSlots<Slots<T>>()
+</script>
+<template><div /></template>

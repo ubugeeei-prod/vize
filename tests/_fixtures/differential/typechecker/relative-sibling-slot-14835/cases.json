@@ -1,0 +1,675 @@
+[
+  {
+    "id": "original",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliExit": 0,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 0,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 0,
+        "stdout": ""
+      },
+      "cli": {
+        "status": 0,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "inline-control",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: { rows: T[] } }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliExit": 0,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 0,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 0,
+        "stdout": ""
+      },
+      "cli": {
+        "status": 0,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "missing-member",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.missing }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,48): error TS2339: Property 'missing' does not exist on type 'T'.\n",
+    "cliExit": 1,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": [
+            "error:8:48 [TS2339] Property 'missing' does not exist on type 'T'. (source: <template #[key]=\"{ row }\">{{ row.original.missing }}</template>)"
+          ]
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 2,
+        "stdout": "App.vue(8,48): error TS2339: Property 'missing' does not exist on type 'T'.\n"
+      },
+      "cli": {
+        "status": 1,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": [\n        \"error:8:48 [TS2339] Property 'missing' does not exist on type 'T'. (source: <template #[key]=\\\"{ row }\\\">{{ row.original.missing }}</template>)\"\n      ]\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "string-method",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title.toFixed() }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,54): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+    "cliExit": 1,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": [
+            "error:8:54 [TS2551] Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'? (source: <template #[key]=\"{ row }\">{{ row.original.title.toFixed() }}</template>)"
+          ]
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 2,
+        "stdout": "App.vue(8,54): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n"
+      },
+      "cli": {
+        "status": 1,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": [\n        \"error:8:54 [TS2551] Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'? (source: <template #[key]=\\\"{ row }\\\">{{ row.original.title.toFixed() }}</template>)\"\n      ]\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "aliased-root-import",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group as RootGroup } from './group'\nimport type { Slots } from './types'\ndefineProps<{ items: T[]; groups?: RootGroup<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliExit": 0,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 0,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 0,
+        "stdout": ""
+      },
+      "cli": {
+        "status": 0,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "owner-parent-relative",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './nested/types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "nested/types.ts": "import type { Group } from '../group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliExit": 0,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "nested/types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "nested/types.ts"]
+        }
+      ],
+      "errorCount": 0,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 0,
+        "stdout": ""
+      },
+      "cli": {
+        "status": 0,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"nested/types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"nested/types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "root-parent-relative",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './nested/List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n",
+      "nested/List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from '../group'\nimport type { Slots } from '../types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n"
+    },
+    "conservative": false,
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliExit": 0,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "nested/List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "group.ts", "nested/List.vue", "types.ts"]
+        }
+      ],
+      "errorCount": 0,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 0,
+        "stdout": ""
+      },
+      "cli": {
+        "status": 0,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"nested/List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"group.ts\",\n        \"nested/List.vue\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "consumed-sibling",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n    <template #group=\"{ group }\">{{ group.rows[0]?.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": false,
+    "mapperExit": 0,
+    "mapperStdout": "",
+    "cliExit": 0,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 0,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 0,
+        "stdout": ""
+      },
+      "cli": {
+        "status": 0,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  },
+  {
+    "id": "same-spelling-different-file",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Group } from './group'\nimport type { Slots } from './nested/types'\ndefineProps<{ items: T[]; groups?: Group<T>[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "nested/types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n",
+      "nested/group.ts": "export interface Group<T> { different: T }\n"
+    },
+    "conservative": true,
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,25): error TS2339: Property 'row' does not exist on type 'unknown'.\n",
+    "cliExit": 1,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": [
+            "error:8:25 [TS2339] Property 'row' does not exist on type 'unknown'. (source: <template #[key]=\"{ row }\">{{ row.original.title }}</template>)"
+          ]
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "nested/group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "nested/types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "nested/group.ts", "nested/types.ts"]
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0,
+      "fileCount": 5
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 2,
+        "stdout": "App.vue(8,25): error TS2339: Property 'row' does not exist on type 'unknown'.\n"
+      },
+      "cli": {
+        "status": 1,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": [\n        \"error:8:25 [TS2339] Property 'row' does not exist on type 'unknown'. (source: <template #[key]=\\\"{ row }\\\">{{ row.original.title }}</template>)\"\n      ]\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"nested/group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"nested/types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"nested/group.ts\",\n        \"nested/types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 5\n}\n"
+      }
+    }
+  },
+  {
+    "id": "missing-root-interface-import",
+    "files": {
+      "App.vue": "<script setup lang=\"ts\" generic=\"T extends { title: string }\">\nimport List from './List.vue'\ndefineProps<{ items: T[] }>()\nconst key = 'title-label' as `${keyof T & string}-label`\n</script>\n<template>\n  <List :items=\"items\">\n    <template #[key]=\"{ row }\">{{ row.original.title }}</template>\n  </List>\n</template>\n",
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport type { Slots } from './types'\ndefineProps<{ items: T[] }>()\ndefineSlots<Slots<T>>()\n</script>\n<template><div /></template>\n",
+      "group.ts": "export interface Group<T> { rows: T[] }\n",
+      "types.ts": "import type { Group } from './group'\nexport type Slots<T> = {\n  empty?: () => any\n  group?: (props: { group: Group<T> }) => any\n} & {\n  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any\n}\n"
+    },
+    "conservative": true,
+    "mapperExit": 2,
+    "mapperStdout": "App.vue(8,25): error TS2339: Property 'row' does not exist on type 'unknown'.\n",
+    "cliExit": 1,
+    "cliJson": {
+      "files": [
+        {
+          "file": "App.vue",
+          "diagnostics": [
+            "error:8:25 [TS2339] Property 'row' does not exist on type 'unknown'. (source: <template #[key]=\"{ row }\">{{ row.original.title }}</template>)"
+          ]
+        },
+        {
+          "file": "List.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "group.ts",
+          "diagnostics": []
+        },
+        {
+          "file": "types.ts",
+          "diagnostics": []
+        }
+      ],
+      "programs": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.mapper.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": ["App.vue", "List.vue", "group.ts", "types.ts"]
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0,
+      "fileCount": 4
+    },
+    "oracle": {
+      "primary": {
+        "status": 0,
+        "stdout": ""
+      },
+      "mapper": {
+        "status": 2,
+        "stdout": "App.vue(8,25): error TS2339: Property 'row' does not exist on type 'unknown'.\n"
+      },
+      "cli": {
+        "status": 1,
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"App.vue\",\n      \"diagnostics\": [\n        \"error:8:25 [TS2339] Property 'row' does not exist on type 'unknown'. (source: <template #[key]=\\\"{ row }\\\">{{ row.original.title }}</template>)\"\n      ]\n    },\n    {\n      \"file\": \"List.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"group.ts\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"types.ts\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.mapper.json\",\n      \"compilerOptions\": {\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"App.vue\",\n        \"List.vue\",\n        \"group.ts\",\n        \"types.ts\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 4\n}\n"
+      }
+    }
+  }
+]

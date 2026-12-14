@@ -29,14 +29,7 @@ fn external_interfaces_retain_their_export_and_substituted_arguments() {
 fn package_payloads_decline_different_root_identity_or_unsafe_module_spelling() {
     let result = package_world("different-package").resolve_slot_signatures("Slots<T>", "T");
     assert!(!result.complete);
-    for specifier in [
-        "./vue",
-        "/vue",
-        "bad\"module",
-        "bad\\module",
-        "node:vue",
-        "",
-    ] {
+    for specifier in ["/vue", "bad\"module", "bad\\module", "node:vue", ""] {
         let mut world = package_world("vue-entry");
         let root = Arc::make_mut(world.modules.get_mut("root").unwrap());
         let mut reference = root.direct_imports.remove("@tanstack/table-core").unwrap();
