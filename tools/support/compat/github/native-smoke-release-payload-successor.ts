@@ -9,7 +9,7 @@ const raw = readFileSync(
   ),
 );
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
-assert.equal(sha256(raw), "5340d85d37fbf810d48e86395e79579220f4baadeb4dcf4fff2eb26b1441b3bf");
+assert.equal(sha256(raw), "076a35a74b703185ebc71866269a4e4b189ff6be9a260ec31407029270c9c93a");
 const record = JSON.parse(raw.toString("utf8")) as {
   schema: string;
   qualificationCredit: boolean;
@@ -18,13 +18,15 @@ const record = JSON.parse(raw.toString("utf8")) as {
   files: { path: string; before: string; afterSha256: string }[];
   beforeJob: string;
   afterJob: string;
+  beforeHostJob: string;
+  afterHostJob: string;
   beforeMuslJob: string;
   afterMuslJob: string;
 };
 assert.equal(record.schema, "vize.nativeSmokeReleasePayloads.v1");
 assert.equal(record.qualificationCredit, false);
 
-/** Restore the reviewed fresh-install jobs before the frozen workflow gates. */
+/** Restore all reviewed native smoke jobs before the frozen workflow gates. */
 export function beforeNativeSmokeReleasePayloads(source: string): string {
   // Earlier archives remain subject to their own complete byte contracts.
   if (!source.includes("Build the Windows content-mapper entry")) return source;
@@ -32,9 +34,11 @@ export function beforeNativeSmokeReleasePayloads(source: string): string {
   assert.equal(sha256(source), record.afterWorkflowSha256, "unreviewed native smoke workflow");
   assert.equal(source.split(record.afterJob).length, 2, "one complete fresh-install job");
   assert.equal(source.split(record.afterMuslJob).length, 2, "one complete musl fresh-install job");
+  assert.equal(source.split(record.afterHostJob).length, 2, "one complete native host job");
   const predecessor = source
     .replace(record.afterJob, () => record.beforeJob)
-    .replace(record.afterMuslJob, () => record.beforeMuslJob);
+    .replace(record.afterMuslJob, () => record.beforeMuslJob)
+    .replace(record.afterHostJob, () => record.beforeHostJob);
   assert.equal(sha256(predecessor), record.beforeWorkflowSha256);
   return predecessor;
 }

@@ -40,7 +40,7 @@ local nativeHostSteps = new Listing {
     `if` = "github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'"
     run = "node --test tests/tooling/native-build-token.test.ts"
   }
-  ci.command("Build CLI", "cargo build --profile ci -p vize")
+  ci.command("Build CLI", "cargo build --profile ci -p vize --features legacy")
   new Dynamic {
     name = "Smoke CLI"
     shell = "bash"
@@ -225,7 +225,8 @@ jobs {
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
       NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
-      // Keep release optimization; avoid LTO cost before fresh consumer checks.
+      // Bound Intel compilation without changing production release flags.
+      CARGO_PROFILE_RELEASE_OPT_LEVEL = "${{ matrix.platform.target == 'darwin-x64' && '1' || '3' }}"
       CARGO_PROFILE_RELEASE_LTO = "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }

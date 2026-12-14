@@ -27,13 +27,14 @@ const record = JSON.parse(
   ),
 );
 
-test("the fresh-install successor preserves the complete predecessor outside its two jobs", () => {
+test("the native smoke successor preserves its complete predecessor and all host rows", () => {
   const restored = beforeNativeSmokeReleasePayloads(source);
   assert.equal(
     restored,
     source
       .replace(record.afterJob, record.beforeJob)
-      .replace(record.afterMuslJob, record.beforeMuslJob),
+      .replace(record.afterMuslJob, record.beforeMuslJob)
+      .replace(record.afterHostJob, record.beforeHostJob),
   );
   const current = parse(source);
   const before = parse(restored);
@@ -44,6 +45,7 @@ test("the fresh-install successor preserves the complete predecessor outside its
   assert.equal(job["runs-on"], predecessor["runs-on"]);
   assert.deepEqual(job.env, {
     ...predecessor.env,
+    CARGO_PROFILE_RELEASE_OPT_LEVEL: "${{ matrix.platform.target == 'darwin-x64' && '1' || '3' }}",
     CARGO_PROFILE_RELEASE_LTO: "off",
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
   });
@@ -83,10 +85,20 @@ test("the fresh-install successor preserves the complete predecessor outside its
   });
   delete current.jobs["fresh-install-musl-smoke"];
   delete before.jobs["fresh-install-musl-smoke"];
+  for (const name of ["host-native-smoke", "selected-host-native-producer"]) {
+    const buildCli = current.jobs[name].steps.find(
+      (step: { name?: string }) => step.name === "Build CLI",
+    );
+    assert.equal(buildCli.run, "cargo build --profile ci -p vize --features legacy");
+  }
+  // YAML aliases share this step with the selected producer as well.
+  current.jobs["host-native-smoke"].steps.find(
+    (step: { name?: string }) => step.name === "Build CLI",
+  ).run = "cargo build --profile ci -p vize";
   assert.deepEqual(current, before);
 });
 
-test("fresh payloads retain release optimization while avoiding LTO build cost", () => {
+test("fresh payload optimization stays scoped to each native smoke build budget", () => {
   const manifest = parseToml(
     readFileSync(new URL("../../Cargo.toml", import.meta.url), "utf8"),
   ) as { profile: Record<string, Record<string, unknown>> };
@@ -96,7 +108,12 @@ test("fresh payloads retain release optimization while avoiding LTO build cost",
   for (const name of ["fresh-install-smoke", "fresh-install-musl-smoke"]) {
     const job = parse(source).jobs[name];
     assert.equal(job.env.CARGO_PROFILE_RELEASE_LTO, "off");
-    assert.equal(job.env.CARGO_PROFILE_RELEASE_OPT_LEVEL, undefined);
+    assert.equal(
+      job.env.CARGO_PROFILE_RELEASE_OPT_LEVEL,
+      name === "fresh-install-smoke"
+        ? "${{ matrix.platform.target == 'darwin-x64' && '1' || '3' }}"
+        : undefined,
+    );
     assert.equal(job.env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS, String(recipe["codegen-units"]));
   }
   // Production releases retain their separate fat-LTO recipe.
