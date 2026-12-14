@@ -64,7 +64,7 @@ fn the_public_config_policy_reaches_imported_macro_types_and_keeps_original_rang
     assert_eq!(diagnostic["ruleId"], "script/no-boolean-default");
     assert_eq!(
         diagnostic["message"],
-        "Boolean prop should only be defaulted to false."
+        "[vize:script/no-boolean-default] Boolean prop should only be defaulted to false."
     );
     let offset = source.find("true").unwrap();
     let line = source[..offset]
