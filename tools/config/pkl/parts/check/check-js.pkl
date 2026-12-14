@@ -1,6 +1,7 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
-// Iteration checks use Node and configuration tools; native setup is full-only.
+// Iteration checks use Node and configuration tools. Budget changes also run
+// the small Rust ratchet without building the measured server.
 // Keep the fast required check out of the source-validation build queue.
 `runs-on` = "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '\(ci.linuxValidation)' || 'ubuntu-24.04' }}"
 `timeout-minutes` = 15
@@ -36,6 +37,28 @@ steps = new Listing {
       CANDIDATE_SHA = "${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
     }
     run = "vp node tools/support/compat/davinci/legacy-deletion-guard.ts"
+  }
+  new Dynamic {
+    name = "Select Davinci resource budget changes"
+    id = "resource-budgets"
+    `if` = "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}"
+    env { BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}" }
+    run = #". "${{ env.VIZE_CI_FILES }}/select-davinci-resource-budget-changes.sh""#
+  }
+  new Dynamic {
+    uses = ci.setupRust
+    with { toolchain = "stable" }
+    `if` = "${{ steps.resource-budgets.outputs.changed == 'true' }}"
+  }
+  new Dynamic {
+    uses = "./.github/actions/setup-rust-script"
+    `if` = "${{ steps.resource-budgets.outputs.changed == 'true' }}"
+  }
+  new Dynamic {
+    name = "No resource ceiling is loosened against the base"
+    `if` = "${{ steps.resource-budgets.outputs.changed == 'true' }}"
+    env { BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}" }
+    run = #". "${{ env.VIZE_CI_FILES }}/no-resource-ceiling-is-loosened-against-the-base.sh""#
   }
   new Dynamic {
     name = "Check Davinci source inventories"

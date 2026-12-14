@@ -144,8 +144,12 @@ fn validate(presets: &Presets) -> Vec<String> {
                 problems.push(format!("{preset}.{key}: a bare number has no methodology; use {{ {} }}", METRIC_FIELDS.join(", ")));
                 continue;
             };
-            for field in METRIC_FIELDS {
-                if entry.get(*field).is_none() {
+            for &field in METRIC_FIELDS {
+                if matches!(field, "ceiling" | "headroom") {
+                    if number(entry.get(field)).is_none_or(|value| !value.is_finite()) {
+                        problems.push(format!("{preset}.{key}.{field}: expected a finite number"));
+                    }
+                } else if entry.get(field).is_none() {
                     problems.push(format!("{preset}.{key}: missing methodology field `{field}`"));
                 }
             }
@@ -192,7 +196,7 @@ fn check(presets: &Presets, measurement: &Value) -> Vec<String> {
 
 /// Ceilings only tighten: a raised ceiling or headroom, or a dropped metric or preset, is a loosening.
 fn ratchet(base: &Presets, head: &Presets) -> Vec<String> {
-    let mut problems = Vec::new();
+    let mut problems = validate(head);
     for (preset, table) in base {
         let Some(current) = head.get(preset) else {
             problems.push(format!("{preset}: preset removed"));

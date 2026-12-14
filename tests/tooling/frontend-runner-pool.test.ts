@@ -22,6 +22,7 @@ import {
 } from "./support/frontend-case-reporting.ts";
 import { restorePlaygroundCaseReporting } from "./support/frontend-playground-reporting.ts";
 import { helperAbiStep, restoreContentMapperHelperAbi } from "./support/frontend-helper-abi.ts";
+import { restoreResourceBudgetCheck } from "./support/frontend-resource-budgets.ts";
 import {
   checkWorkflowJobSources,
   restorePinnedWildAction,
@@ -228,6 +229,7 @@ test("the reviewed frontend runner transition preserves every original job contr
       restoreQueueOnlyInstructionCeilings(restored.jobs["instruction-counts"]);
       restoreCoverageSummaryPublisher(restored.jobs.coverage, before.jobs.coverage);
       restoreTestReportComment(restored, before);
+      restoreResourceBudgetCheck(restored.jobs["check-js"]);
       restoreCheckJsCasePacket(restored.jobs["check-js"], before.jobs["check-js"]);
       restoreNodeEngineCasePacket(
         restored.jobs["node-engine-compat"],
@@ -375,8 +377,10 @@ test("all existing frontend job and step truth tables stay identical", () => {
       const original = before.jobs[id],
         updated = structuredClone(after.jobs[id]);
       assert(original && updated, id);
-      if (specification.name === "check" && id === "check-js")
+      if (specification.name === "check" && id === "check-js") {
+        restoreResourceBudgetCheck(updated);
         restoreCheckJsCasePacket(updated, original);
+      }
       if (specification.name === "check" && id === "node-engine-compat") {
         restoreNodeEngineCasePacket(updated, original);
         restoreContentMapperHelperAbi(updated);

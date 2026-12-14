@@ -124,11 +124,39 @@ test("the recorded command is the one CI measures with", () => {
   const names = steps.map((step) => step.name);
   for (const name of [
     "Every number carries its methodology",
-    "No ceiling is loosened against the base",
     "The measurement holds every pinned ceiling",
   ]) {
     assert.ok(names.indexOf(name) > names.indexOf("Measure the resident server"), name);
   }
+});
+
+test("the required PR check gates resource budget changes before merge", () => {
+  const workflow = parse(readRepoFile(".github", "workflows", "check.yml")) as any;
+  assert.deepEqual(workflow.on.pull_request, {});
+  assert.deepEqual(workflow.on.merge_group.types, ["checks_requested"]);
+  const steps = workflow.jobs["check-js"].steps as Array<{
+    name?: string;
+    id?: string;
+    if?: string;
+    run?: string;
+    env?: Record<string, string>;
+  }>;
+  const select = steps.find((step) => step.id === "resource-budgets");
+  const gate = steps.find(
+    (step) => step.name === "No resource ceiling is loosened against the base",
+  );
+  assert.equal(
+    select?.if,
+    "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}",
+  );
+  assert.equal(gate?.if, "${{ steps.resource-budgets.outputs.changed == 'true' }}");
+  assert.equal(
+    gate?.env?.BASE_SHA,
+    "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}",
+  );
+  assert.deepEqual(select?.env, gate?.env);
+  assert.ok(steps.indexOf(select!) < steps.indexOf(gate!));
+  assert.match(gate?.run ?? "", /no-resource-ceiling-is-loosened-against-the-base\.sh/u);
 });
 
 test("the measured server and the x86_64 gnu release CLI link without Wild", () => {
@@ -223,9 +251,37 @@ test("a number without methodology is rejected", () => {
   );
 });
 
+test("validation and the ratchet reject invalid limits on a new preset", () => {
+  const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
+  const methodology = budgetsText.match(/^methodology = .*$/mu)![0];
+  const line = budgetsText.split("\n").find((row) => row.startsWith(`${firstMetric} = {`));
+  assert.ok(line);
+  const metric = line
+    .replace(/ceiling = [\d.]+/u, 'ceiling = "unbounded"')
+    .replace(/headroom = [\d.]+/u, "headroom = inf");
+  withBudgets(`${budgetsText}\n[resource.new]\n${methodology}\n${metric}\n`, (file) => {
+    const validation = runTool(["--validate", "--budgets", file]);
+    const ratchet = runTool(["--ratchet", base, "--budgets", file]);
+    for (const result of [validation, ratchet]) {
+      assert.notEqual(result.status, 0);
+      for (const field of ["ceiling", "headroom"]) {
+        assert.ok(result.output.includes(`new.${firstMetric}.${field}: expected a finite number`));
+      }
+    }
+  });
+});
+
 test("an injected loosening fails the ratchet; a tightening passes", () => {
   const ceiling = (resource[firstPreset][firstMetric] as Metric).ceiling;
   const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
+  withBudgets(
+    mutateMetric(firstMetric, (line) => line.replace(/ceiling = [\d.]+, /u, "")),
+    (file) => {
+      const result = runTool(["--ratchet", base, "--budgets", file]);
+      assert.notEqual(result.status, 0);
+      assert.ok(result.output.includes(`${firstMetric}.ceiling: expected a finite number`));
+    },
+  );
   withBudgets(
     mutateMetric(firstMetric, (line) =>
       line.replace(/ceiling = [\d.]+/u, `ceiling = ${ceiling + 1}`),
