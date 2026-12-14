@@ -4,44 +4,28 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 type Frame = { stream: "stdout" | "stderr"; bytes: number[] };
 const frame = (stream: Frame["stream"], bytes: string | Buffer): Frame => ({
   stream,
   bytes: [...Buffer.from(bytes)],
 });
-const child = `
-  import { setTimeout } from 'node:timers/promises';
-  const frames = JSON.parse(process.env.VIZE_RUST_STREAM_FRAMES);
-  for (const { stream, bytes } of frames) {
-    await new Promise((resolve, reject) => process[stream].write(Buffer.from(bytes),
-      error => error ? reject(error) : resolve()));
-    await setTimeout(30);
-  }
-  process.exitCode = Number(process.env.VIZE_RUST_STREAM_STATUS);
-`;
-
-const bridge = `
-  import { runRustCaseCommand } from ${JSON.stringify(new URL("../../tools/support/compat/github/rust-test-cases.ts", import.meta.url).href)};
-  process.exitCode = await runRustCaseCommand({
-    command: [process.execPath, '--input-type=module', '-e', process.env.VIZE_RUST_STREAM_PROGRAM],
-    packages: ['vize'], label: 'Native Rust stream fixture',
-    output: process.env.VIZE_RUST_STREAM_PACKET,
-  });
-`;
+const bridge = fileURLToPath(
+  new URL("./support/rust-test-case-streams/bridge.ts", import.meta.url),
+);
 
 function capture(frames: Frame[], exit = 0) {
   const directory = mkdtempSync(path.join(tmpdir(), "vize-rust-case-streams-"));
   try {
     const output = path.join(directory, "cases.json");
-    const result = spawnSync(process.execPath, ["--input-type=module", "-e", bridge], {
+    const result = spawnSync(process.execPath, [bridge], {
       env: {
         ...process.env,
         TEST_CASES_JOB: "Rust stream fixture",
         GITHUB_RUN_ATTEMPT: "1",
         VIZE_RUST_STREAM_FRAMES: JSON.stringify(frames),
         VIZE_RUST_STREAM_STATUS: String(exit),
-        VIZE_RUST_STREAM_PROGRAM: child,
         VIZE_RUST_STREAM_PACKET: output,
       },
     });
