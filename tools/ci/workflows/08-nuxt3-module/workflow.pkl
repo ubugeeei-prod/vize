@@ -10,6 +10,11 @@ on {
         type = "string"
         required = true
       }
+      cohorts {
+        description = "JSON array of unchanged cohort IDs"
+        type = "string"
+        ["default"] = "[\"nuxt3\",\"nuxt4\",\"nuxt5\",\"nuxt-vapor\",\"vite-plus\"]"
+      }
     }
   }
 }
@@ -25,7 +30,7 @@ jobs {
     strategy {
       `fail-fast` = false
       `max-parallel` = 3
-      matrix { cohort = List("nuxt3", "nuxt4", "nuxt5", "nuxt-vapor", "vite-plus") }
+      matrix { cohort = "${{ fromJSON(inputs.cohorts) }}" }
     }
     env {
       VIZE_PUBLIC_VERSION = "${{ inputs.version }}"

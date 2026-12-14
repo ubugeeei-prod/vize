@@ -38,6 +38,9 @@ manifest.dependencies = {
   "@playwright/test": "1.65.0",
 };
 delete manifest.scripts;
+// A standalone vp consumer requires its matching Vite alias (the CI host sets this itself).
+if (cohort.id === "vite-plus")
+  manifest.dependencies.vite = "npm:@voidzero-dev/vite-plus-core@1.5.0";
 fs.writeFileSync(path.join(workspace, "package.json"), JSON.stringify(manifest, null, 2));
 fs.writeFileSync(path.join(workspace, ".node-version"), process.version.slice(1));
 const sha = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");

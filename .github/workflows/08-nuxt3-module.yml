@@ -9,6 +9,10 @@ on:
         description: Exact public 0.x minor to accept
         type: string
         required: true
+      cohorts:
+        description: JSON array of unchanged cohort IDs
+        type: string
+        default: '["nuxt3","nuxt4","nuxt5","nuxt-vapor","vite-plus"]'
 permissions:
   contents: read
 concurrency:
@@ -22,12 +26,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        cohort:
-          - nuxt3
-          - nuxt4
-          - nuxt5
-          - nuxt-vapor
-          - vite-plus
+        cohort: ${{ fromJSON(inputs.cohorts) }}
     env:
       VIZE_PUBLIC_VERSION: ${{ inputs.version }}
       VIZE_PUBLIC_COHORT: ${{ matrix.cohort }}
