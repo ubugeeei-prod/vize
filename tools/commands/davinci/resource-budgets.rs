@@ -205,7 +205,11 @@ fn ratchet(base: &Presets, head: &Presets) -> Vec<String> {
                 continue;
             };
             for field in ["ceiling", "headroom"] {
-                if let (Some(old), Some(new)) = (number(before.get(field)), number(after.get(field))) {
+                let Some(new) = number(after.get(field)).filter(|value| value.is_finite()) else {
+                    problems.push(format!("{preset}.{key}.{field}: expected a finite number"));
+                    continue;
+                };
+                if let Some(old) = number(before.get(field)) {
                     if new > old {
                         problems.push(format!("{preset}.{key}.{field}: loosened from {old} to {new}"));
                     }

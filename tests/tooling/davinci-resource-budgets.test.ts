@@ -255,6 +255,14 @@ test("an injected loosening fails the ratchet; a tightening passes", () => {
   const ceiling = (resource[firstPreset][firstMetric] as Metric).ceiling;
   const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
   withBudgets(
+    mutateMetric(firstMetric, (line) => line.replace(/ceiling = [\d.]+, /u, "")),
+    (file) => {
+      const result = runTool(["--ratchet", base, "--budgets", file]);
+      assert.notEqual(result.status, 0);
+      assert.ok(result.output.includes(`${firstMetric}.ceiling: expected a finite number`));
+    },
+  );
+  withBudgets(
     mutateMetric(firstMetric, (line) =>
       line.replace(/ceiling = [\d.]+/u, `ceiling = ${ceiling + 1}`),
     ),
