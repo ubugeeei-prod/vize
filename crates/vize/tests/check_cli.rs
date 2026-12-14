@@ -641,12 +641,15 @@ export {}
         panic!("failed to parse stdout as JSON: {error}\nstdout:\n{stdout}\nstderr:\n{stderr}")
     });
 
-    // This report inventories diagnostic/mirror inputs. The pure reference
-    // manifest and Nuxt codegen imports feed the declaration graph, not extra
-    // diagnostic roots. Stock's full physical graph is retained separately.
+    // The configured reference manifest stays a program root so its ordered
+    // reference keeps declaration precedence. Nuxt codegen imports feed the
+    // declaration graph, not extra diagnostic roots. Stock's full physical
+    // graph is retained separately.
     let mut expected_positive = expected_negative;
     expected_positive["files"][1]["diagnostics"] = serde_json::json!([]);
     expected_positive["errorCount"] = serde_json::json!(0);
+    expected_positive["programs"][0]["files"] =
+        serde_json::json!([".nuxt/nuxt.d.ts", "nuxt.config.ts", "src/App.vue"]);
     assert_eq!(
         json, expected_positive,
         "complete configured manifest contract"
