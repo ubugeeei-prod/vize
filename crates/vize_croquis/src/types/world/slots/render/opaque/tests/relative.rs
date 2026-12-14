@@ -38,17 +38,15 @@ fn relative_interface_identity_is_not_inferred_from_equal_spellings() {
     ] {
         let mut world = relative_world("./group", "vue-entry");
         let root = Arc::make_mut(world.modules.get_mut("root").unwrap());
-        match mode {
-            "different-file" => {
-                root.direct_imports.get_mut("./group").unwrap().module =
-                    Some("different-directory/group".into())
-            }
-            "missing-root" => root.direct_imports.clear(),
-            "incomplete-root" => root.complete = false,
-            "unsafe-root" => {
-                root.direct_imports.get_mut("./group").unwrap().specifier = "./bad\"group".into()
-            }
-            _ => unreachable!(),
+        if mode == "different-file" {
+            root.direct_imports.get_mut("./group").unwrap().module =
+                Some("different-directory/group".into());
+        } else if mode == "missing-root" {
+            root.direct_imports.clear();
+        } else if mode == "incomplete-root" {
+            root.complete = false;
+        } else {
+            root.direct_imports.get_mut("./group").unwrap().specifier = "./bad\"group".into();
         }
         let (result, arities) =
             world.resolve_slot_signatures_with_parameter_counts("Slots<T>", "T");
