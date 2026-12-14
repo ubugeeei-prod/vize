@@ -1,4 +1,4 @@
-//! Complete public target packets for the original CSS v-bind fix (#583).
+//! Complete public target packets for the original CSS v-bind fix.
 //! Existing authored DOM and SSR cases remain unchanged.
 
 use super::super::{Case, Observation, TestResult, observe};
@@ -67,7 +67,7 @@ fn assert_css_contract(target: &'static str, production: bool, result: &SfcCompi
     } else {
         "d165ab82-color"
     };
-    // These names and expressions are independent requirements of #583: the
+    // These names and expressions are independent CSS v-bind requirements: the
     // CSS custom property references must agree with the injected JS keys.
     assert_eq!(result.css.as_deref(), Some(format!(
         ".box[data-v-d165ab82]{{\n  height: var(--e45dfbee);\n  color: var(--{color_key});\n}}\n"

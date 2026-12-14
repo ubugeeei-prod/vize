@@ -1,4 +1,4 @@
-//! #14745: original template calls use raw setup state without changing lexical/member calls.
+//! Original template calls use raw setup state without changing lexical/member calls.
 #![expect(
     clippy::expect_used,
     clippy::disallowed_macros,
