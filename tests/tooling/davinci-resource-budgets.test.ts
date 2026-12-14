@@ -251,6 +251,28 @@ test("a number without methodology is rejected", () => {
   );
 });
 
+test("validation and the ratchet reject invalid limits on a new preset", () => {
+  const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
+  const methodology = budgetsText.match(/^methodology = .*$/mu)![0];
+  const metric = budgetsText
+    .split("\n")
+    .find((line) => line.startsWith(`${firstMetric} = {`))!
+    .replace(/ceiling = [\d.]+/u, 'ceiling = "unbounded"')
+    .replace(/headroom = [\d.]+/u, "headroom = inf");
+  withBudgets(`${budgetsText}\n[resource.new]\n${methodology}\n${metric}\n`, (file) => {
+    for (const args of [
+      ["--validate"],
+      ["--ratchet", base],
+    ]) {
+      const result = runTool([...args, "--budgets", file]);
+      assert.notEqual(result.status, 0);
+      for (const field of ["ceiling", "headroom"]) {
+        assert.ok(result.output.includes(`new.${firstMetric}.${field}: expected a finite number`));
+      }
+    }
+  });
+});
+
 test("an injected loosening fails the ratchet; a tightening passes", () => {
   const ceiling = (resource[firstPreset][firstMetric] as Metric).ceiling;
   const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
