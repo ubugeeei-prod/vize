@@ -19,12 +19,14 @@ fn sibling_relative_interfaces_use_the_root_import_for_the_same_module() {
             .resolve_slot_signatures_with_parameter_counts("Slots<T>", "T");
         assert!(result.complete, "{specifier}");
         assert_eq!(arities, vec![0, 1, 1]);
-        assert!(
-            result.signatures[1]
-                .payload_type
-                .contains(&format!("import(\"{specifier}\").Ref<T>"))
+        assert_eq!(
+            result.signatures[1].payload_type,
+            format!("{{ group: ((import(\"{specifier}\").Ref<T>)) }}")
         );
-        assert!(result.signatures[2].payload_type.contains("original: (T)"));
+        assert_eq!(
+            result.signatures[2].payload_type,
+            "{ row: ({ original: (T) }) }"
+        );
     }
 }
 
