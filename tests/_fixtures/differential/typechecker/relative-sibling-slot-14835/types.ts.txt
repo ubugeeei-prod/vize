@@ -1,0 +1,7 @@
+import type { Group } from './group'
+export type Slots<T> = {
+  empty?: () => any
+  group?: (props: { group: Group<T> }) => any
+} & {
+  [K in `${keyof T & string}-label`]?: (props: { row: { original: T } }) => any
+}

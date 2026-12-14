@@ -1,4 +1,4 @@
-//! Preserve exported package interfaces rather than structurally expanding them.
+//! Preserve exported interface identity rather than structurally expanding it.
 #[cfg(test)]
 mod tests;
 
@@ -61,7 +61,7 @@ impl Expansion<'_> {
         }
         let binding = owner.imports.get(name)?;
         let specifier = binding.target.specifier.as_str();
-        if specifier.starts_with(['.', '/'])
+        if specifier.starts_with('/')
             || specifier.is_empty()
             || !specifier
                 .bytes()
@@ -83,12 +83,31 @@ impl Expansion<'_> {
             return None;
         }
         let root = self.world.modules.get(&self.world.root_module)?;
-        let root_target = root.direct_imports.get(specifier).or_else(|| {
-            root.imports.values().find_map(|binding| {
-                (binding.target.specifier == specifier).then_some(&binding.target)
+        if !root.complete {
+            return None;
+        }
+        // Relative spellings belong to their importer. Reuse only a root
+        // import resolved to this same module, choosing a stable spelling.
+        let relative = specifier.starts_with("./") || specifier.starts_with("../");
+        let root_target = root
+            .direct_imports
+            .values()
+            .chain(root.imports.values().map(|binding| &binding.target))
+            .filter(|reference| {
+                reference.module.as_ref() == Some(target)
+                    && if relative {
+                        reference.specifier.starts_with("./")
+                            || reference.specifier.starts_with("../")
+                    } else {
+                        reference.specifier == specifier
+                    }
             })
-        })?;
-        if root_target.module.as_ref() != Some(target) {
+            .min_by(|a, b| a.specifier.cmp(&b.specifier))?;
+        let specifier = root_target.specifier.as_str();
+        if !specifier
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"@/_$.-+~".contains(&byte))
+        {
             return None;
         }
         let mut result = self.source("import(\"", specifier, "\").")?;

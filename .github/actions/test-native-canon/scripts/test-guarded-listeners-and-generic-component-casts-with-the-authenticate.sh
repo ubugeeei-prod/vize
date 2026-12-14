@@ -12,8 +12,9 @@ cargo test --locked --profile ci -p vize --test integration -- content_mapper_ts
 npm install --prefix "$RUNNER_TEMP/tanstack-slot-14824" --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org @tanstack/table-core@8.21.3
 export VIZE_TEST_TANSTACK_TABLE_CORE="$RUNNER_TEMP/tanstack-slot-14824/node_modules/@tanstack/table-core"
 cat "$RUNNER_TEMP/tanstack-slot-14824/package-lock.json"
-cargo test --locked --profile ci -p vize --test integration -- content_mapper_tsgo_cli::runtime_null_use_14812:: content_mapper_tsgo_cli::imported_ref_slots_14815:: content_mapper_tsgo_cli::tanstack_cell_context_slots_14824:: --nocapture --color never | tee "$RUNNER_TEMP/incoming-runtime-props-slots.log"
+cargo test --locked --profile ci -p vize --test integration -- content_mapper_tsgo_cli::runtime_null_use_14812:: content_mapper_tsgo_cli::imported_ref_slots_14815:: content_mapper_tsgo_cli::tanstack_cell_context_slots_14824:: content_mapper_tsgo_cli::relative_sibling_slots_14835:: --nocapture --color never | tee "$RUNNER_TEMP/incoming-runtime-props-slots.log"
 grep -Fq 'runtime-null-use-14812-actual-packets 20' "$RUNNER_TEMP/incoming-runtime-props-slots.log"
 grep -Fq 'imported-ref-slots-14815-actual-packets 22' "$RUNNER_TEMP/incoming-runtime-props-slots.log"
 grep -Fq 'tanstack-cell-context-slots-14824-actual-packets 24' "$RUNNER_TEMP/incoming-runtime-props-slots.log"
-grep -Eq '^test result: ok\. 3 passed; 0 failed;' "$RUNNER_TEMP/incoming-runtime-props-slots.log"
+grep -Fq 'relative-sibling-slots-14835-actual-packets 20' "$RUNNER_TEMP/incoming-runtime-props-slots.log"
+grep -Eq '^test result: ok\. 4 passed; 0 failed;' "$RUNNER_TEMP/incoming-runtime-props-slots.log"
