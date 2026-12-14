@@ -1,48 +1,31 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/08-babel/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Babel plugin host contracts
-run-name: Bun full-context stack observation 14833
+run-name: Preserved shadcn fixture hydration observation 12336
 on:
   workflow_dispatch: null
 permissions:
   contents: read
-concurrency:
-  group: bun-context-observe-${{ github.ref }}
-  cancel-in-progress: false
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   observation:
-    name: Original full builders then bounded Bun context observation
+    name: Observe the fresh pinned fixture without repairing rejected inputs
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        group:
-          - builders
-    env:
-      NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: ./.github/actions/setup-js-package-tests
-      - name: Test JS packages
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/test-js-packages-with-history
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          partition: ${{ matrix.group }}
-      - name: Install process-owned debugger
-        if: ${{ !cancelled() && hashFiles('npm/native/*.node') != '' }}
-        run: |-
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gdb
-      - name: Observe unchanged full and dev-before-production Bun contexts
-        if: ${{ !cancelled() && hashFiles('npm/native/*.node') != '' }}
-        run: node tools/ci/commands/bun-full-context-observe.ts
-      - name: Retain complete process output, reports and debugger state
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Record fetch, raw status, attributes and file identities
+        run: node tools/ci/commands/shadcn-hydration-observe.ts
+      - name: Retain the complete bounded observation
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: bun-full-context-${{ github.sha }}
-          path: ${{ runner.temp }}/vize-bun-full-context-*/**
+          name: shadcn-hydration-${{ github.sha }}
+          path: ${{ runner.temp }}/vize-shadcn-hydration/**
           if-no-files-found: error
           retention-days: 30
