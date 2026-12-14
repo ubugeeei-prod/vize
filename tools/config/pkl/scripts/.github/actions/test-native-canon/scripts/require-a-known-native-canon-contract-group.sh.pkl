@@ -1,0 +1,13 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  module.strictMode
+  #"""
+  case "$NATIVE_CANON_GROUP" in
+    all|snapshots|vue-projects|cli-diagnostics|beta-editor) ;;
+    *) printf 'Unknown native Canon contract group: %s\n' "$NATIVE_CANON_GROUP" >&2; exit 1 ;;
+  esac
+  """#
+}

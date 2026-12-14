@@ -1,11 +1,59 @@
+import "../../../ci/lib/Actions.pkl" as ci
+
 name = "Test native typechecker product laws"
 description = "Require native snapshot ownership, projection ranges and syntax/semantic completion"
+inputs {
+  group {
+    description = "Complete Canon group, or all for the existing whole-suite caller"
+    required = false
+    ["default"] = "all"
+  }
+}
+
+local snapshots = import("../../../ci/lib/parts/test-native-canon/snapshots.pkl").steps
+local vueProjects = import("../../../ci/lib/parts/test-native-canon/vue-projects.pkl").steps
+local cliDiagnostics = import("../../../ci/lib/parts/test-native-canon/cli-diagnostics.pkl").steps
+local betaEditor = import("../../../ci/lib/parts/test-native-canon/beta-editor.pkl").steps
+local groupSuffix = "${{ inputs.group != 'all' && format('-{0}', inputs.group) || '' }}"
+
+local function scopedStep(step: Dynamic, group: String, includeAll: Boolean): Dynamic =
+  let (fields = step.toMap())
+  let (original = fields.getOrNull("if") ?? "${{ success() }}")
+  let (condition = original.replaceAll("${{", "").replaceAll("}}", "").trim())
+  let (selected = if (includeAll) "inputs.group == 'all' || inputs.group == '\(group)'" else "inputs.group == '\(group)'")
+  let (gated = fields.put("if", "${{ (\(selected)) && (\(condition)) }}"))
+  if (fields.getOrNull("uses") == ci.uploadArtifact && step.with.name.startsWith("native-canon-"))
+    gated.put("with", step.with.toMap().put("name", step.with.name + groupSuffix).toDynamic()).toDynamic()
+  else gated.toDynamic()
+
+local function scoped(steps: Listing<Dynamic>, group: String): Listing<Dynamic> = new Listing {
+  for (step in steps) {
+    scopedStep(step, group, true)
+  }
+}
+
+// The CLI and beta groups previously followed Vue preparation in the same job.
+// Repeat that unchanged preparation in their isolated workspaces, never a validation.
+local vuePreparation = vueProjects.toList().filter((step) -> step.name == "Install locked Vue dependency and pinned syntax corpus")[0]
+local captures = betaEditor.toList().filter((step) -> step.name == "Preserve actual native inputs and responses")[0]
+
 runs {
   using = "composite"
   steps = new Listing {
-    ...import("../../../ci/lib/parts/test-native-canon/snapshots.pkl").steps
-    ...import("../../../ci/lib/parts/test-native-canon/vue-projects.pkl").steps
-    ...import("../../../ci/lib/parts/test-native-canon/cli-diagnostics.pkl").steps
-    ...import("../../../ci/lib/parts/test-native-canon/beta-editor.pkl").steps
+    new Dynamic {
+      name = "Require a known native Canon contract group"
+      shell = "bash"
+      env { NATIVE_CANON_GROUP = "${{ inputs.group }}" }
+      run = ci.actionScript("require-a-known-native-canon-contract-group.sh")
+    }
+    ...scoped(snapshots, "snapshots")
+    scopedStep(captures, "snapshots", false)
+    ...scoped(vueProjects, "vue-projects")
+    scopedStep(captures, "vue-projects", false)
+    scopedStep(vuePreparation, "cli-diagnostics", false)
+    ...scoped(cliDiagnostics, "cli-diagnostics")
+    scopedStep(captures, "cli-diagnostics", false)
+    scopedStep(vuePreparation, "beta-editor", false)
+    ...scoped(betaEditor, "beta-editor")
   }
 }

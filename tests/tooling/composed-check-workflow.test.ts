@@ -13,6 +13,7 @@ import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
 import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 import { receiptRetentionBefore } from "./support/receipt-retention-successor.ts";
 import { restoreResourceBudgetCheck } from "./support/frontend-resource-budgets.ts";
+import { beforeNativeCanonGroups } from "./support/native-canon-group-successor.ts";
 
 const root = new URL("../../", import.meta.url);
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -26,6 +27,8 @@ const workflow = (name: string) =>
 
 /** Restore authenticated resource selectors and evidence transport before frozen digests. */
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
+  if (name === "pr-source-checks.yml" && id === "pr-native-runtime")
+    return beforeNativeCanonGroups(producer);
   if (name === "check.yml" && (id === "iteration-plan" || id === "full-qualification"))
     return beforeV1ReleaseRouting(producer, id);
   if (name === "check.yml" && id === "source-coverage")
@@ -101,6 +104,29 @@ test("report consolidation retains every complete producer and workflow input co
   );
   for (const [id, digest] of Object.entries(ledger.checkJobs))
     assert.equal(hash(producerBefore("check.yml", id, check.jobs[id])), digest, id);
+});
+
+test("Canon group transport retains the frozen whole producer and rejects unrelated changes", () => {
+  const live = workflow("pr-source-checks.yml").jobs["pr-native-runtime"];
+  const expected = ledger.workflows["pr-source-checks.yml"].producers["pr-native-runtime"];
+  assert.equal(hash(beforeNativeCanonGroups(receiptRetentionBefore(live))), expected);
+  for (const mutation of ["group", "capture", "extra-input", "budget", "command"] as const) {
+    const changed = structuredClone(live);
+    const canon = changed.steps.find(
+      (step: { uses?: string }) => step.uses === "./.github/actions/test-native-canon",
+    );
+    const prepare = changed.steps.find(
+      (step: { name?: string }) => step.name === "Prepare native runtime test case capture",
+    );
+    if (mutation === "group") canon.with.group = "snapshots";
+    if (mutation === "capture") prepare.env.VIZE_NATIVE_CASE_GROUP = "";
+    if (mutation === "extra-input") canon.with.unreviewed = "true";
+    if (mutation === "budget") changed["timeout-minutes"] = 30;
+    if (mutation === "command") canon.uses = "./.github/actions/unreviewed";
+    if (mutation === "budget" || mutation === "command")
+      assert.notEqual(hash(beforeNativeCanonGroups(receiptRetentionBefore(changed))), expected);
+    else assert.throws(() => beforeNativeCanonGroups(changed), assert.AssertionError);
+  }
 });
 
 test("coverage cache bypass preserves the whole producer and rejects foreign edits", () => {
