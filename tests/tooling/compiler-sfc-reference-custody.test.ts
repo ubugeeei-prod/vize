@@ -99,7 +99,8 @@ void test("six current SFC captures admit only the reviewed binding entries and 
 void test("the directive reference preserves the complete result with string children", () => {
   const { fixture, current } = fixtureFor("custom-directive-child-patch");
   const previous = fixture.referenceHistory?.at(-1);
-  assert(previous?.path.endsWith("custom-directive-child-patch.api-67ef0.expected.json"));
+  assert(previous, "custom-directive-child-patch: reference history missing");
+  assert(previous.path.endsWith("custom-directive-child-patch.api-67ef0.expected.json"));
   assert(current.path.endsWith("custom-directive-child-patch.directive-text-14811.expected.json"));
 
   const expected = read(previous.path);
