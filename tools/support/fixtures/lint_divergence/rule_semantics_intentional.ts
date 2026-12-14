@@ -50,6 +50,28 @@ function staticComponentIs(finding: Finding, source: string): boolean {
   });
 }
 
+/** Vue classifies this exact reported node as a slot outlet inside a loop. */
+function slotOutletInLoop(finding: Finding, source: string): boolean {
+  const start = offset(source, finding.line, finding.column),
+    root = start === null ? null : templateRoot(source);
+  if (root === null) return false;
+  const visit = (current: TemplateNode, inLoop: boolean): boolean => {
+    const loop =
+      inLoop ||
+      (current.props ?? []).some((prop) => prop.type === directiveNode && prop.name === "for");
+    if (
+      current.type === elementNode &&
+      current.tag === "slot" &&
+      current.tagType === 2 &&
+      current.loc.start.offset === start &&
+      loop
+    )
+      return true;
+    return (current.children ?? []).some((child) => visit(child, loop));
+  };
+  return visit(root, false);
+}
+
 /** Declared types that cannot contain `undefined`, read at the top level only. */
 const definiteTypes = new Set([
   "TSTypeLiteral",
@@ -123,6 +145,12 @@ export function ruleSemanticsBaselineReason(finding: Finding, source: string): s
   const mutable = mutableTemplateRefReason(finding, source);
   if (mutable !== null) return mutable;
   try {
+    if (
+      finding.ruleId === "vue/valid-v-for" &&
+      finding.message === "Custom elements in iteration require 'v-bind:key' directives." &&
+      slotOutletInLoop(finding, source)
+    )
+      return "Vue compiles this lowercase slot outlet with renderSlot, including in SVG; it is not a custom component, so eslint-plugin-vue's custom-component missing-key diagnostic does not apply.";
     if (finding.ruleId === "vue/require-component-is" && staticComponentIs(finding, source))
       return "Vue renders the component a static is attribute names on <component>, in Vue 2 and Vue 3 alike; eslint-plugin-vue requires v-bind:is even then.";
     if (
