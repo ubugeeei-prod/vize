@@ -51,7 +51,7 @@ assert.equal(cases.length, 7);
 assert.ok(readFileSync(new URL("App.vue.txt", inputs), "utf8").includes(cases[0]!.template));
 
 for (const fixture of cases) {
-  void test(`#14811 ${fixture.name}: directive text updates agree with Vue`, async () => {
+  void test(`${fixture.name}: directive text updates agree with Vue`, async () => {
     const result = compile(fixture.template, { mode: "function", prefixIdentifiers: true });
     const render = runInThisContext(
       `(function (Vue) {\n${result.preamble}\n${result.code}\nreturn render\n})`,
@@ -132,7 +132,7 @@ for (const [name, template, nested, bound] of [
     true,
   ],
 ] as const) {
-  void test(`#14827 static directive ${name}: retain text and update hooks`, async () => {
+  void test(`static directive ${name}: retain text and update hooks`, async () => {
     const result = compile(template, { mode: "function", prefixIdentifiers: true });
     assert.ok(result.code.includes(', "content", 512 /* NEED_PATCH */'));
     const evaluate = (code: string): Vue.RenderFunction =>

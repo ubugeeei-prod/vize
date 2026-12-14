@@ -1,4 +1,4 @@
-//! Inline Vapor handlers call setup bindings through the raw state in development (#14720).
+//! Inline Vapor handlers call setup bindings through the raw state in development.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_atelier_sfc::{

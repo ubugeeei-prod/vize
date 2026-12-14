@@ -1,4 +1,4 @@
-//! #14742: constant setup styles still need normalization when merged with an attribute.
+//! Constant setup styles still need normalization when merged with an attribute.
 #![expect(clippy::expect_used, reason = "regression setup must fail loudly")]
 #![expect(
     clippy::disallowed_macros,
