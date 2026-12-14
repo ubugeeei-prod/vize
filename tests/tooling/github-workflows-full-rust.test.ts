@@ -272,6 +272,12 @@ void test("expensive original-profile comparison is opt-in and requested parity 
 void test("full-only extraction preserves all seventeen complete original job objects", () => {
   const full = parse(readAutomationPrograms(".github/workflows/full-qualification.yml"));
   const original = structuredClone(full.jobs);
+  // The independent Bun host follows the unchanged ambient package gate.
+  assert.deepEqual(original["full-js-package-tests"].steps.pop(), {
+    name: "Test the pinned Bun 1.3 host",
+    if: "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}",
+    uses: "./.github/actions/test-bun-host",
+  });
   // This later transfer from Check has a separate complete job contract.
   original["branch-coverage"] = beforeCoverageCacheBypass(original["branch-coverage"], "branch");
   assert.equal(restoreVpVersionPin(original["branch-coverage"].steps), 1);
