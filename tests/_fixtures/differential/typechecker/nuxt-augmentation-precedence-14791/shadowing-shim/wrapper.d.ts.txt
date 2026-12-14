@@ -1,2 +1,4 @@
 /// <reference path='vue-shim.d.ts' />
+// declare module 'vue' would hide ref here.
+/* declare module "vue-router" is left to Vue Router. */
 declare const wrappedGlobal: string;

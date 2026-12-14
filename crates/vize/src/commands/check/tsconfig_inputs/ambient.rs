@@ -5,6 +5,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{Statement, TSModuleDeclarationName};
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+
 use crate::commands::check::imports::extract_module_specifier_occurrences;
 use vize_l0::FxHashSet;
 
@@ -320,13 +325,21 @@ pub(super) fn is_declaration_file(path: &Path) -> bool {
 /// while bare ambient `declare module "vue"` files without top-level imports or
 /// exports shadow the real package.
 fn declares_shadowing_ambient_module(content: &str) -> bool {
-    if has_top_level_import_or_export(content) {
+    if !content.contains("module")
+        || (!content.contains("vue") && !content.contains('\\'))
+        || has_top_level_import_or_export(content)
+    {
         return false;
     }
-
-    ambient_module_specifiers(content)
-        .iter()
-        .any(|specifier| is_shadowed_vue_package_specifier(specifier))
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, content, SourceType::d_ts()).parse();
+    !parsed.panicked
+        && !parsed.module_record.has_module_syntax
+        && parsed.program.body.iter().any(|statement| {
+            matches!(statement, Statement::TSModuleDeclaration(declaration)
+                if matches!(&declaration.id, TSModuleDeclarationName::StringLiteral(name)
+                    if is_shadowed_vue_package_specifier(name.value.as_str())))
+        })
 }
 
 /// A source module the tsconfig selects that augments another module
@@ -354,48 +367,6 @@ fn contributes_ambient_declarations(content: &str) -> bool {
         // An owned declaration can register globals through its imports or
         // re-exports without declaring those globals in its own text.
         || !extract_module_specifier_occurrences(content).is_empty()
-}
-
-fn ambient_module_specifiers(content: &str) -> Vec<std::string::String> {
-    const NEEDLE: &str = "declare module";
-    let mut specifiers = Vec::new();
-    for (index, _) in content.match_indices(NEEDLE) {
-        let preceded_by_boundary = content
-            .get(..index)
-            .unwrap_or_default()
-            .chars()
-            .next_back()
-            .is_none_or(|ch| !ch.is_alphanumeric() && ch != '_' && ch != '$');
-        if !preceded_by_boundary {
-            continue;
-        }
-        let mut chars = content
-            .get(index + NEEDLE.len()..)
-            .unwrap_or_default()
-            .chars();
-        let Some(quote) = chars.find(|ch| !ch.is_whitespace()) else {
-            continue;
-        };
-        if quote != '"' && quote != '\'' {
-            continue;
-        }
-        let mut specifier = std::string::String::new();
-        let mut escaped = false;
-        for ch in chars {
-            if escaped {
-                specifier.push(ch);
-                escaped = false;
-            } else if ch == '\\' {
-                escaped = true;
-            } else if ch == quote {
-                specifiers.push(specifier);
-                break;
-            } else {
-                specifier.push(ch);
-            }
-        }
-    }
-    specifiers
 }
 
 fn reference_path_declaration_files(
