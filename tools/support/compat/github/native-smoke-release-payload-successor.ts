@@ -9,7 +9,7 @@ const raw = readFileSync(
   ),
 );
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
-assert.equal(sha256(raw), "2291090885535609fc2ace079d036a1fd693323d021cd714bbf7fd9eee30fa69");
+assert.equal(sha256(raw), "ae9f28cf5b248fb9bd90f411d54bf133270622fe0c11ac5818c23f8213242bbe");
 const record = JSON.parse(raw.toString("utf8")) as {
   schema: string;
   qualificationCredit: boolean;
@@ -18,18 +18,23 @@ const record = JSON.parse(raw.toString("utf8")) as {
   files: { path: string; before: string; afterSha256: string }[];
   beforeJob: string;
   afterJob: string;
+  beforeMuslJob: string;
+  afterMuslJob: string;
 };
 assert.equal(record.schema, "vize.nativeSmokeReleasePayloads.v1");
 assert.equal(record.qualificationCredit, false);
 
-/** Restore only the reviewed fresh-install job before the frozen workflow gates. */
+/** Restore the reviewed fresh-install jobs before the frozen workflow gates. */
 export function beforeNativeSmokeReleasePayloads(source: string): string {
   // Earlier archives remain subject to their own complete byte contracts.
   if (!source.includes("Build the Windows content-mapper entry")) return source;
   if (sha256(source) === record.beforeWorkflowSha256) return source;
   assert.equal(sha256(source), record.afterWorkflowSha256, "unreviewed native smoke workflow");
   assert.equal(source.split(record.afterJob).length, 2, "one complete fresh-install job");
-  const predecessor = source.replace(record.afterJob, () => record.beforeJob);
+  assert.equal(source.split(record.afterMuslJob).length, 2, "one complete musl fresh-install job");
+  const predecessor = source
+    .replace(record.afterJob, () => record.beforeJob)
+    .replace(record.afterMuslJob, () => record.beforeMuslJob);
   assert.equal(sha256(predecessor), record.beforeWorkflowSha256);
   return predecessor;
 }

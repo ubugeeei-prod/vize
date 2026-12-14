@@ -27,9 +27,14 @@ const record = JSON.parse(
   ),
 );
 
-test("the fresh-install successor preserves the complete predecessor outside its one job", () => {
+test("the fresh-install successor preserves the complete predecessor outside its two jobs", () => {
   const restored = beforeNativeSmokeReleasePayloads(source);
-  assert.equal(restored, source.replace(record.afterJob, record.beforeJob));
+  assert.equal(
+    restored,
+    source
+      .replace(record.afterJob, record.beforeJob)
+      .replace(record.afterMuslJob, record.beforeMuslJob),
+  );
   const current = parse(source);
   const before = parse(restored);
   const job = current.jobs["fresh-install-smoke"];
@@ -66,6 +71,18 @@ test("the fresh-install successor preserves the complete predecessor outside its
   assert.deepEqual(unchanged(job.steps), unchanged(predecessor.steps));
   delete current.jobs["fresh-install-smoke"];
   delete before.jobs["fresh-install-smoke"];
+  const musl = current.jobs["fresh-install-musl-smoke"];
+  const originalMusl = before.jobs["fresh-install-musl-smoke"];
+  assert.deepEqual(musl, {
+    ...originalMusl,
+    env: {
+      ...originalMusl.env,
+      CARGO_PROFILE_RELEASE_LTO: "thin",
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
+    },
+  });
+  delete current.jobs["fresh-install-musl-smoke"];
+  delete before.jobs["fresh-install-musl-smoke"];
   assert.deepEqual(current, before);
 });
 
@@ -74,10 +91,12 @@ test("fresh payload linking matches the existing optimized CI recipe", () => {
     readFileSync(new URL("../../Cargo.toml", import.meta.url), "utf8"),
   ) as { profile: Record<string, Record<string, unknown>> };
   const recipe = manifest.profile["ci-opt"];
-  const job = parse(source).jobs["fresh-install-smoke"];
   assert.equal(recipe.inherits, "release");
-  assert.equal(job.env.CARGO_PROFILE_RELEASE_LTO, recipe.lto);
-  assert.equal(job.env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS, String(recipe["codegen-units"]));
+  for (const name of ["fresh-install-smoke", "fresh-install-musl-smoke"]) {
+    const job = parse(source).jobs[name];
+    assert.equal(job.env.CARGO_PROFILE_RELEASE_LTO, recipe.lto);
+    assert.equal(job.env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS, String(recipe["codegen-units"]));
+  }
   // Production releases retain their separate fat-LTO recipe.
   assert.equal(manifest.profile.release.lto, "fat");
   assert.equal(manifest.profile.release["codegen-units"], 1);

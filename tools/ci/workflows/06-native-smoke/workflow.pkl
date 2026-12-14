@@ -358,6 +358,9 @@ jobs {
     }
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
+      // Keep cross-built smoke archives on the same bounded optimized CI recipe.
+      CARGO_PROFILE_RELEASE_LTO = "thin"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }
     steps = new Listing {
       ci.use(ci.checkout)
