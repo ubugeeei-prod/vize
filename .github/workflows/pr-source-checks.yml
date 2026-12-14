@@ -84,11 +84,7 @@ jobs:
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          {
-            sparse-checkout-cone-mode: false,
-            sparse-checkout: "/.github/source-plan-sparse-checkout",
-          }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/.github/source-plan-sparse-checkout" }
       - name: Expand the source planner checkout
         run: . "${{ env.VIZE_CI_FILES }}/expand-the-source-planner-checkout.sh"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -154,7 +150,7 @@ jobs:
     uses: ./.github/workflows/full-source-cli.yml
   affected-tooling:
     name: Affected tooling (${{ matrix.name }})
-    needs: [pr-source-plan, affected-tooling-cli]
+    needs: [ pr-source-plan, affected-tooling-cli ]
     if: ${{ needs.pr-source-plan.outputs.affected-tooling == 'true' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -177,7 +173,7 @@ jobs:
   affected-tooling-report:
     name: Affected tooling report
     if: ${{ always() && !contains(needs.*.result, 'cancelled') }}
-    needs: [pr-source-plan, affected-tooling-cli, affected-tooling]
+    needs: [ pr-source-plan, affected-tooling-cli, affected-tooling ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -270,7 +266,7 @@ jobs:
       run-original-project: false
       js-plan: ${{ needs.pr-source-plan.outputs.js-plan }}
   pr-native-runtime:
-    name: Native runtime (${{ matrix.lane }})
+    name: Native runtime (${{ matrix.lane }}${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }})
     needs: pr-source-plan
     strategy:
       fail-fast: false
@@ -283,8 +279,8 @@ jobs:
       VIZE_NATIVE_RUST_COMPONENTS: clippy,rust-src,rustfmt
       VIZE_NATIVE_RUST_TARGETS: wasm32-unknown-unknown,wasm32-wasip2
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
-      TEST_CASES_JOB: "Native runtime (${{ matrix.lane }})"
-      VIZE_TEST_CASES: test-cases-native-${{ matrix.lane }}.json
+      TEST_CASES_JOB: "Native runtime (${{ matrix.lane }}${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }})"
+      VIZE_TEST_CASES: test-cases-native-${{ matrix.lane }}${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}.json
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -330,10 +326,12 @@ jobs:
         run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
       - name: Prepare native runtime test case capture
         if: ${{ matrix.lane != 'none' }}
-        run: node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}"
+        run: node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}"
       - name: Test native typechecker ownership and projection laws
         if: ${{ matrix.lane == 'canon' }}
         uses: ./.github/actions/test-native-canon
+        with:
+          group: ${{ matrix.group || 'all' }}
       - name: Test actual source LSP feature and project responses
         if: ${{ matrix.lane == 'lsp' }}
         uses: ./.github/actions/test-native-lsp
@@ -374,7 +372,7 @@ jobs:
         if: ${{ !cancelled() && matrix.lane != 'none' }}
         uses: ./.github/actions/collect-job-test-cases
         with:
-          artifact: test-cases-native-${{ matrix.lane }}-${{ github.run_attempt }}
+          artifact: test-cases-native-${{ matrix.lane }}${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}-${{ github.run_attempt }}
   pr-playground-test:
     name: PR playground browser tests
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}

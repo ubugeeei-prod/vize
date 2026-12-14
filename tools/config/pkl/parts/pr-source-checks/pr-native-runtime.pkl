@@ -1,6 +1,9 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
-name = "Native runtime (${{ matrix.lane }})"
+local groupLabel = "${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }}"
+local groupSuffix = "${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}"
+
+name = "Native runtime (${{ matrix.lane }}\(groupLabel))"
 needs = "pr-source-plan"
 strategy {
   `fail-fast` = false
@@ -15,8 +18,8 @@ env {
   VIZE_NATIVE_RUST_COMPONENTS = "clippy,rust-src,rustfmt"
   VIZE_NATIVE_RUST_TARGETS = "wasm32-unknown-unknown,wasm32-wasip2"
   NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
-  TEST_CASES_JOB = "Native runtime (${{ matrix.lane }})"
-  VIZE_TEST_CASES = "test-cases-native-${{ matrix.lane }}.json"
+  TEST_CASES_JOB = "Native runtime (${{ matrix.lane }}\(groupLabel))"
+  VIZE_TEST_CASES = "test-cases-native-${{ matrix.lane }}\(groupSuffix).json"
 }
 steps = new Listing {
   ...ci.stageWorkflowScripts("pr-source-checks")
@@ -81,12 +84,13 @@ steps = new Listing {
   new Dynamic {
     name = "Prepare native runtime test case capture"
     `if` = "${{ matrix.lane != 'none' }}"
-    run = #"node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}""#
+    run = "node tools/support/compat/github/job-test-cases.ts setup \"$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}\(groupSuffix)\""
   }
   new Dynamic {
     name = "Test native typechecker ownership and projection laws"
     `if` = "${{ matrix.lane == 'canon' }}"
     uses = "./.github/actions/test-native-canon"
+    with { group = "${{ matrix.group || 'all' }}" }
   }
   new Dynamic {
     name = "Test actual source LSP feature and project responses"
@@ -149,6 +153,6 @@ steps = new Listing {
     name = "Collect and upload native runtime test cases"
     `if` = "${{ !cancelled() && matrix.lane != 'none' }}"
     uses = "./.github/actions/collect-job-test-cases"
-    with { artifact = "test-cases-native-${{ matrix.lane }}-${{ github.run_attempt }}" }
+    with { artifact = "test-cases-native-${{ matrix.lane }}\(groupSuffix)-${{ github.run_attempt }}" }
   }
 }

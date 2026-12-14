@@ -8,6 +8,13 @@ import { nativeScopedCaptureRequired } from "./native-scoped-capture.ts";
 import { nativeVaporCaptureRequired } from "./native-vapor-capture.mjs";
 import { nativeAttributeValues7502CaptureRequired } from "./native-attribute-values-7502-capture.mjs";
 
+export const nativeCanonGroups = [
+  "snapshots",
+  "vue-projects",
+  "cli-diagnostics",
+  "beta-editor",
+] as const;
+
 export function planNativeRuntime(
   paths: readonly string[],
   rust?: { packages: readonly string[] },
@@ -82,7 +89,15 @@ export function planNativeRuntime(
     ],
   ] as const;
   const selected = lanes.filter(([, required]) => broad || required).map(([lane]) => lane);
-  return { run: selected.length > 0, matrix: { lane: selected.length ? selected : ["none"] } };
+  const active = selected.length ? selected : ["none"];
+  // Keep lane selection intact. Canon runs every part; other lanes retain one whole-suite job.
+  const group = ["all", ...nativeCanonGroups];
+  const exclude = active.flatMap((lane) =>
+    group
+      .filter((part) => (lane === "canon" ? part === "all" : part !== "all"))
+      .map((part) => ({ lane, group: part })),
+  );
+  return { run: selected.length > 0, matrix: { lane: active, group, exclude } };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

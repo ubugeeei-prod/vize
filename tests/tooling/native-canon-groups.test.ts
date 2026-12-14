@@ -1,0 +1,234 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { compileFunction } from "node:vm";
+import { gunzipSync } from "node:zlib";
+import { test } from "node:test";
+import { parse } from "yaml";
+import {
+  nativeCanonGroups,
+  planNativeRuntime,
+} from "../../tools/support/compat/github/plan-native-runtime.ts";
+
+type Step = {
+  name: string;
+  if?: string;
+  run?: string;
+  uses?: string;
+  with?: Record<string, unknown>;
+};
+const root = new URL("../../", import.meta.url);
+const read = (file: string) => readFileSync(new URL(file, root));
+const fixture = "tests/_fixtures/tooling/native-canon-groups/";
+const source = JSON.parse(read(fixture + "source.json").toString());
+const originalBytes = gunzipSync(read(fixture + "original-action.yml.gz"));
+const original = parse(originalBytes.toString()) as { runs: { steps: Step[] } };
+const action = parse(read(".github/actions/test-native-canon/action.yml").toString()) as {
+  inputs: { group: { default: string } };
+  runs: { steps: Step[] };
+};
+const suffix = "${{ inputs.group != 'all' && format('-{0}', inputs.group) || '' }}";
+const groupLabel =
+  "${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }}";
+const groupSuffix =
+  "${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}";
+const preparation = "Install locked Vue dependency and pinned syntax corpus";
+const guard = "Require a known native Canon contract group";
+
+function body(step: Step, group: string): Omit<Step, "if"> {
+  const result = structuredClone(step);
+  delete result.if;
+  if (typeof result.with?.name === "string")
+    result.with.name = result.with.name.replace(suffix, group === "all" ? "" : "-" + group);
+  return result;
+}
+
+function enabled(step: Step, group: string, state = "success", callback = "success"): boolean {
+  const condition = step.if ?? "success()";
+  const success = state === "success";
+  if (!/\b(always|success|failure|cancelled)\(\)/u.test(condition) && !success) return false;
+  const expression = condition
+    .replace(/^\$\{\{\s*|\s*\}\}$/gu, "")
+    .replaceAll("always()", "true")
+    .replaceAll("success()", String(success))
+    .replaceAll("cancelled()", String(state === "cancelled"))
+    .replaceAll("steps.imported-raw-callback.outcome", JSON.stringify(callback));
+  return Boolean(compileFunction("return (" + expression + ");", ["inputs"])({ group }));
+}
+
+function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
+  return matrix.lane.flatMap((lane) =>
+    matrix.group
+      .filter((group) => !matrix.exclude.some((row) => row.lane === lane && row.group === group))
+      .map((group) => ({ lane, group })),
+  );
+}
+
+test("the whole original action and every original script retain authenticated bytes", () => {
+  assert.equal(source.revision, "ac4b83e088535554ff37c4862c71acb13fe07534");
+  assert.equal(source.actionPath, ".github/actions/test-native-canon/action.yml");
+  assert.equal(originalBytes.length, source.actionBytes);
+  assert.equal(createHash("sha256").update(originalBytes).digest("hex"), source.actionSha256);
+  assert.equal(
+    createHash("sha1").update(`blob ${originalBytes.length}\0`).update(originalBytes).digest("hex"),
+    source.actionGitBlob,
+  );
+  assert.equal(source.scripts.length, 33);
+  for (const script of source.scripts) {
+    const bytes = read(script.path);
+    assert.equal(bytes.length, script.bytes, script.path);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), script.sha256, script.path);
+  }
+});
+
+test("default all preserves every original step, order and failure/cancellation behavior", () => {
+  assert.equal(action.inputs.group.default, "all");
+  const steps = action.runs.steps.filter((step) => step.if?.includes("inputs.group == 'all'"));
+  assert.equal(steps.length, original.runs.steps.length);
+  for (const [index, old] of original.runs.steps.entries()) {
+    const next = steps[index]!;
+    assert.deepEqual(body(next, "all"), body(old, "all"), old.name);
+    for (const state of ["success", "failure", "cancelled"])
+      for (const callback of ["success", "failure", "skipped"])
+        assert.equal(enabled(next, "all", state, callback), enabled(old, "all", state, callback));
+  }
+});
+
+test("four isolated groups execute every original validation exactly once", () => {
+  const counts = new Map<string, number>();
+  for (const group of nativeCanonGroups) {
+    const selected = action.runs.steps.filter((step) => enabled(step, group));
+    for (const step of selected) {
+      if (step.name === guard || !step.run) continue;
+      const old = original.runs.steps.find((candidate) => candidate.name === step.name);
+      assert.ok(old, step.name);
+      assert.deepEqual(body(step, group), body(old, group), step.name);
+      counts.set(step.name, (counts.get(step.name) ?? 0) + 1);
+    }
+    const prepare = selected.findIndex((step) => step.name === preparation);
+    if (group === "snapshots") assert.equal(prepare, -1, "snapshot order predates Vue setup");
+    else {
+      assert.ok(prepare >= 0);
+      assert.equal(
+        selected.slice(0, prepare).filter((step) => step.run && step.name !== guard).length,
+        0,
+      );
+    }
+  }
+  for (const step of original.runs.steps.filter((step) => step.run))
+    assert.equal(counts.get(step.name), step.name === preparation ? 3 : 1, step.name);
+});
+
+test("every group retains complete native observations under distinct artifact names", () => {
+  const names = new Set<string>();
+  const capture = original.runs.steps.find(
+    (step) => step.name === "Preserve actual native inputs and responses",
+  )!;
+  for (const group of nativeCanonGroups) {
+    const uploads = action.runs.steps.filter(
+      (step) => enabled(step, group) && step.uses?.startsWith("actions/upload-artifact@"),
+    );
+    const retained = uploads.find((step) => step.name === capture.name);
+    assert.ok(retained, group);
+    assert.deepEqual(retained.with?.path, capture.with?.path);
+    assert.equal(retained.with?.["retention-days"], capture.with?.["retention-days"]);
+    assert.equal(enabled(retained, group, "failure"), true, group);
+    assert.equal(enabled(retained, group, "cancelled"), true, group);
+    for (const step of uploads) {
+      const name = body(step, group).with?.name;
+      assert.equal(typeof name, "string");
+      assert.ok(!names.has(String(name)), String(name));
+      names.add(String(name));
+    }
+  }
+});
+
+test("an actual group guard accepts all supported calls and refuses unknown or empty groups", () => {
+  const script = fileURLToPath(
+    new URL(
+      ".github/actions/test-native-canon/scripts/require-a-known-native-canon-contract-group.sh",
+      root,
+    ),
+  );
+  for (const group of [
+    "all",
+    ...nativeCanonGroups,
+    "",
+    "unknown",
+    "snapshots; exit 0",
+    "all\nunknown",
+  ]) {
+    const result = spawnSync("bash", [script], {
+      encoding: "utf8",
+      env: { ...process.env, NATIVE_CANON_GROUP: group },
+    });
+    assert.equal(result.status === 0, ["all", ...nativeCanonGroups].includes(group), group);
+  }
+});
+
+test("every Canon trigger selects all four groups and other native lanes retain one job", () => {
+  for (const [paths, rust] of [
+    [[], undefined],
+    [["crates/vize_canon/src/project.rs"], undefined],
+    [[".github/actions/test-native-canon/action.yml"], undefined],
+    [["crates/vize_l0/src/lib.rs"], { packages: ["vize_canon"] }],
+  ] as const) {
+    const plan = planNativeRuntime(paths, rust);
+    assert.equal(plan.run, true);
+    const rows = combinations(plan.matrix);
+    assert.deepEqual(
+      rows.filter((row) => row.lane === "canon").map((row) => row.group),
+      [...nativeCanonGroups],
+    );
+    for (const lane of plan.matrix.lane.filter((lane) => lane !== "canon"))
+      assert.deepEqual(
+        rows.filter((row) => row.lane === lane),
+        [{ lane, group: "all" }],
+      );
+  }
+  const unrelated = planNativeRuntime(["README.md"]);
+  assert.equal(unrelated.run, false);
+  assert.deepEqual(combinations(unrelated.matrix), [{ lane: "none", group: "all" }]);
+});
+
+test("grouped jobs keep the original runner, 15-minute bound, capture and aggregate gate", () => {
+  const workflow = parse(read(".github/workflows/pr-source-checks.yml").toString());
+  const job = workflow.jobs["pr-native-runtime"];
+  assert.equal(
+    job["runs-on"],
+    "${{ matrix.lane != 'none' && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}",
+  );
+  assert.equal(job["timeout-minutes"], 15);
+  assert.equal(job.env.CARGO_BUILD_JOBS, "12");
+  assert.equal(job.env.TEST_CASES_JOB, "Native runtime (${{ matrix.lane }}" + groupLabel + ")");
+  assert.equal(
+    job.env.VIZE_TEST_CASES,
+    "test-cases-native-${{ matrix.lane }}" + groupSuffix + ".json",
+  );
+  const run = job.steps.find((step: Step) => step.uses === "./.github/actions/test-native-canon");
+  assert.deepEqual(run.with, { group: "${{ matrix.group || 'all' }}" });
+  const collect = job.steps.find(
+    (step: Step) => step.uses === "./.github/actions/collect-job-test-cases",
+  );
+  assert.equal(
+    collect.with.artifact,
+    "test-cases-native-${{ matrix.lane }}" + groupSuffix + "-${{ github.run_attempt }}",
+  );
+  const render = (template: string, matrix: { lane: string; group: string }) =>
+    template.replace(/\$\{\{\s*(.*?)\s*\}\}/gu, (match, expression: string) => {
+      if (!expression.includes("matrix.")) return match;
+      return String(
+        compileFunction("return (" + expression + ");", ["matrix", "format"])(
+          matrix,
+          (format: string, value: string) => format.replace("{0}", value),
+        ),
+      );
+    });
+  const rows = combinations(planNativeRuntime([]).matrix);
+  assert.equal(new Set(rows.map((row) => render(job.name, row))).size, rows.length);
+  assert.equal(new Set(rows.map((row) => render(collect.with.artifact, row))).size, rows.length);
+  for (const row of rows.filter((row) => row.lane !== "canon"))
+    assert.equal(render(job.name, row), `Native runtime (${row.lane})`);
+});

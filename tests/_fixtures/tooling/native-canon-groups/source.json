@@ -1,0 +1,208 @@
+{
+  "repository": "https://github.com/ubugeeei-prod/vize",
+  "revision": "ac4b83e088535554ff37c4862c71acb13fe07534",
+  "actionPath": ".github/actions/test-native-canon/action.yml",
+  "actionGitBlob": "e3c00145e6d54ec3d670cfc653418e3da96d9386",
+  "actionSha256": "ec0f84bdee4c8f823e5b2cfa0eee0f681e438f98f2c6ed566073e0571d6ce30d",
+  "actionBytes": 12649,
+  "scripts": [
+    {
+      "path": ".github/actions/test-native-canon/scripts/install-locked-vue-dependency-and-pinned-syntax-corpus.sh",
+      "gitBlob": "403540dd36d5fa3ddb5ad281da550de75ce33416",
+      "sha256": "b2488734af03d244a733b936baf7acbeb5c2241ca06227070fb435020c8fb5ba",
+      "bytes": 469
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-authored-options-api-module-augmentations-with-the-native-checker.sh",
+      "gitBlob": "45f1dfdaf6bd0cd3cc065f368621c10440c17fcd",
+      "sha256": "1b458ff84f599f758d6cab3356faa269b8fa4ec47d2f0ec58404c12a7887f78a",
+      "bytes": 517
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-capture-free-component-instances-with-exact-native-member-diagnosti.sh",
+      "gitBlob": "5fef8c028ac4f7429c6dd6447437226d1d056765",
+      "sha256": "8febff25290fa94ec4cb2090c87f936460bae5e87f27b025cf23b5392e69fe61",
+      "bytes": 448
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-complete-malformed-project-membership-with-the-actual-cli.sh",
+      "gitBlob": "cb38772450d5fa5b13daf55e691726c0f160137d",
+      "sha256": "ac6a719d64c2da8fc0b7078369600941ae1d8a453c2956bba39103adf1e80e26",
+      "bytes": 482
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-complete-model-event-overload-contracts-with-the-native-checker.sh",
+      "gitBlob": "4002723a3b22f08fa0e1431c5faf6ffd2f9fe1fa",
+      "sha256": "b92cc77e58893d92a8732a6ca4a1e0c4e15490e1f860217823e4d5708b5f473d",
+      "bytes": 525
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-complete-native-diagnostic-profiling-and-source-repair.sh",
+      "gitBlob": "0d2582728c70c2439ab7fb4f9613605fb0db89dd",
+      "sha256": "374c01d586ddd504c9679e070fb308ce9d025e3d35a58fb07f97f950221fd5e8",
+      "bytes": 497
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-complete-native-snapshot-text-and-owner-refusals.sh",
+      "gitBlob": "a4804cae4956b7c4162ab4b4e2d92f4e74f89f0d",
+      "sha256": "5ed06041b2c7c58e884b119a3e9c91a15e46ca5a43c9ffd037eb8e0adaea9bb6",
+      "bytes": 517
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-config-recovery-guidance-and-no-config-with-the-actual-cli.sh",
+      "gitBlob": "a4b6011eacd28e1a534cefd5d70f36c96d16eb52",
+      "sha256": "d20165aa6fbc42570833d773f6ac2131ec74373ddd80e3249787bdc342931560",
+      "bytes": 422
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-declared-public-instance-member-types-with-the-native-checker.sh",
+      "gitBlob": "c6e3cef1a1cb351b141827441eb2933c27c92c58",
+      "sha256": "b63ee2bf64fc058304282a6c50a6027155075047ef01df6e9f280fee8ab7114e",
+      "bytes": 514
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-exact-beta-editor-owner-diagnostics-and-clean-eof-shutdown.sh",
+      "gitBlob": "f0109cb6856480bd282d9b2505f1080d26daa15f",
+      "sha256": "5c8ac07173c66ec5b616c59c29bceb4f97956e6d68b04558234a1618f45163c7",
+      "bytes": 1006
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-guarded-listeners-and-generic-component-casts-with-the-authenticate.sh",
+      "gitBlob": "e387b02fcbac59b2b5b00ac2227d6ad4f8c39e93",
+      "sha256": "6836394753db4396c80d36f981fa1445e26541db82d84cb95429a38005b6b284",
+      "bytes": 2723
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-inherited-options-api-calls-with-the-authenticated-beta-checker.sh",
+      "gitBlob": "215efecb1cd10abeac56801553ddd41fdcdbabaf",
+      "sha256": "6dd9d42d68bc9a56771990eca53ce7706a6c753c98100c3bcc31faa58bc75eda",
+      "bytes": 1188
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-inherited-options-api-calls-with-the-authenticated-beta-checker.ts",
+      "gitBlob": "dbde9852f871c74ac77b29644aa85aca2ef3fc5d",
+      "sha256": "21b28131317e510649a7b3c1a615615742a9bed1f842090c630d77ee5b9c053d",
+      "bytes": 2003
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-inherited-options-api-template-members-keep-their-declared-types.sh",
+      "gitBlob": "338cb0f722691a2d304f06bbd76f561ea8c8a38c",
+      "sha256": "33b71efa4b460d5bbf0d29c919225800b2e76dc4d0f5ed8020085b5079fb40f7",
+      "bytes": 989
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-later-implicit-referenced-project-inputs-and-vue-repair.sh",
+      "gitBlob": "8fb31947db0b79f4237350b269ec5d3e9f24f23d",
+      "sha256": "c195700b47668f340a591e6505925b80191e2fed708c80f7bc3c234a55ce05e8",
+      "bytes": 513
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-legal-sfc-attribute-boundaries-with-the-existing-beta-checker.sh",
+      "gitBlob": "40d0bd462982bd532ef383b5fe3764c17aa69842",
+      "sha256": "5f0eda82576315f77f6ca914a3ee396c7fdd56a7278a25df55d9164a6107c1e6",
+      "bytes": 904
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-legal-sfc-attribute-boundaries-with-the-existing-beta-checker.ts",
+      "gitBlob": "ea4988fd8e480c27e1cd8c9ff29dc07bbd1767f8",
+      "sha256": "da06b7c0d700eed8a6400f2a691a37de99bae30b30560bf5fa4aa59e92c73a6f",
+      "bytes": 3228
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-memberless-vue-preparation-against-its-acknowledged-same-owner-pull.sh",
+      "gitBlob": "926c99ca2760cdfc188a50a58ba438803368826a",
+      "sha256": "81f79041360c716d9ba5aa40842e74a0466fc2886e81424fcfc63862cb5a5267",
+      "bytes": 964
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-memberless-vue-preparation-against-its-acknowledged-same-owner-pull.ts",
+      "gitBlob": "0a1426ff5a4b106cda229c38211513089a884f1c",
+      "sha256": "2ae3bcac432bf9ec73ae55c0603b156639d6f8b17c59ae544f50632859a14635",
+      "bytes": 3012
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-mixed-script-destructured-static-refs-and-authored-ownership.sh",
+      "gitBlob": "2497c30dabb92fb8b4c3c48072288dcdaf0d2b6b",
+      "sha256": "a4a19eceebb7117e5c2cf314783ba5937e4781514b912fb77da1a47b79b7fb50",
+      "bytes": 1472
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-mixed-vue-and-private-imports-with-the-actual-cli.sh",
+      "gitBlob": "d700d690461ca85140c1e600dd83408682b0cd8b",
+      "sha256": "3225d49c4dfa47e5ff52f6c5e7ac1dba013e9cb11a70344be4922a941a007cd0",
+      "bytes": 423
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-native-syntax-semantic-completion-and-transport-refusals.sh",
+      "gitBlob": "9bf36a2f33a15bb2ad8aaa78082d07810ae695c3",
+      "sha256": "f90147219cb8f63422d767314afdfac3b8d3fbe8ff5a45f6da51f160bc07e187",
+      "bytes": 536
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-nested-sibling-narrowing-with-the-actual-cli.sh",
+      "gitBlob": "69ac6b9c1b54f00b3cd88a879c7a7b381e63f75e",
+      "sha256": "6d76ef14fd059e1dcdda4f2dd5824b05f04f24604031e770258d832a080b866b",
+      "bytes": 413
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-original-imported-options-api-members-with-the-actual-cli.sh",
+      "gitBlob": "a2f805feaba6c9f80f759531e3db6e16479153a2",
+      "sha256": "758fa10abb4f90a85997b3c5f6430c493e1ffa1b3b1db3fdac9a39e3e3bc8196",
+      "bytes": 435
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-original-static-template-refs-and-authored-unused-bindings-with-the.sh",
+      "gitBlob": "32bd300b2fc6575246a00df0eeef7310ec30727f",
+      "sha256": "965a01ff71392b2d51ffe5cbb1c1601d897b7c0e592864fd39f3e4d69a2aada8",
+      "bytes": 526
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-plain-options-api-globals-and-record-selected-dialect-observations.sh",
+      "gitBlob": "9b7915f1d9dd682ba085a2434ad4892e8a28ddab",
+      "sha256": "5cf6c82432452489253d16f04d8049ab82ce74cc76c480f902290a5f0d7dc828",
+      "bytes": 521
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-real-compiler-kind-diagnostics-against-complete-native-pull-packets.sh",
+      "gitBlob": "cfff92828b17cc0e25d902a69d56f16dd52c077a",
+      "sha256": "503e5bbb10b6f5d951c58170713f220bca94bb03ebf3b7a4566d37ab4fb19880",
+      "bytes": 944
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-real-compiler-kind-diagnostics-against-complete-native-pull-packets.ts",
+      "gitBlob": "88c76411097c7aa7731c47831d885cc6bdbd8f6e",
+      "sha256": "799c7fdbf8455d3584b3ccce2c0a150606bc842cc2cb7eaeade73ad49c20078d",
+      "bytes": 1560
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-redirected-package-diagnostics-with-the-actual-cli.sh",
+      "gitBlob": "fb75cba5f8596072d6eed408b866c09f724a7ecd",
+      "sha256": "d599133f3475292c6cf19666e8ad2159d0ff19220a3b8a25094ec768f1a36fb7",
+      "bytes": 423
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-repeated-loop-source-reads-and-public-instance-alias-shadowing.sh",
+      "gitBlob": "0384408482fc77e499482a4c303f37a75f1ff3fc",
+      "sha256": "8db598c009769cac75da06d911301fdf37bd7670ce46cf5559df732d28235882",
+      "bytes": 499
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-typed-external-props-in-the-selected-legacy-dialect.sh",
+      "gitBlob": "091e65cf2a255c23192dcc2cd9dd47a907f8fb23",
+      "sha256": "b8e983026db092a7fa508ee4437986f5dcf1981fad3ce99506b90c968ce01696",
+      "bytes": 698
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-typed-legacy-mixin-methods-without-erasing-native-findings.sh",
+      "gitBlob": "87c88e503d5395aeee203a2376020a52d107c4dc",
+      "sha256": "e1cf21eb651a775bda4768e805aa5c452b3b92cb4e41642dcd0b8c9434a7dcf5",
+      "bytes": 818
+    },
+    {
+      "path": ".github/actions/test-native-canon/scripts/test-typescript-7-1-lsp-editor-answers-over-the-content-mapper.sh",
+      "gitBlob": "1f3b4d5344cf494d12c415f16255f652e75f0fac",
+      "sha256": "f297132cb69841ab4e08e16fb3e41bea16c0e2a70d413309dc1e49c8d8c1de5e",
+      "bytes": 618
+    }
+  ]
+}
