@@ -29,6 +29,11 @@ export function planNativeRuntime(
     nativeProducer ||
     (source.rust && source.tooling && source.playground) ||
     paths.some((path) =>
+      /^tools\/support\/compat\/github\/(?:(?:(?:job|rust|js)-test-cases|test-cases|test-case-reporter)\.ts|reporters\/(?:job|js)\.sh)$/.test(
+        path,
+      ),
+    ) ||
+    paths.some((path) =>
       /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml|package\.json|pnpm-(?:lock|workspace)\.yaml|\.cargo\/|\.github\/(?:workflows\/(?:pr-source-checks|pr-rust-checks|check)\.yml|actions\/setup-)|tools\/support\/compat\/github\/plan-native-runtime\.ts)/.test(
         path,
       ),

@@ -822,10 +822,9 @@ jobs:
     needs:
       - version
       - tag
-      - publish-npm
       - build-editor-platforms
       - publication-quota
-    if: ${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && needs.publish-npm.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
+    if: ${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

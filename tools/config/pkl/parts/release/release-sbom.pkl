@@ -2,10 +2,10 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 // The SBOMs describe the tag's checkout and the files the release attaches.
 // They are generated here, with read access only, and the release job signs
-// and attaches them.
+// and attaches them. Scan while npm publishes; the release still waits for both.
 name = "Generate release SBOMs"
-needs = List("version", "tag", "publish-npm", "build-editor-platforms", "publication-quota")
-`if` = "${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && needs.publish-npm.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}"
+needs = List("version", "tag", "build-editor-platforms", "publication-quota")
+`if` = "${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}"
 `runs-on` = "ubuntu-24.04"
 `timeout-minutes` = 15
 permissions {

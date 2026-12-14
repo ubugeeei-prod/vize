@@ -89,7 +89,10 @@ export async function runRustCaseCommand(options: {
 }): Promise<number> {
   const [executable, ...args] = options.command;
   if (!executable) throw new Error("Rust case command is empty");
-  const chunks: string[] = [];
+  // Decode complete streams independently: stderr may arrive inside a stdout
+  // test line, and one UTF-8 character may span multiple data events.
+  const stdout: Buffer[] = [];
+  const stderr: Buffer[] = [];
   const status = await new Promise<number>((resolve) => {
     const child = spawn(executable, args, {
       env: options.env ?? process.env,
@@ -98,16 +101,16 @@ export async function runRustCaseCommand(options: {
     });
     child.stdout.on("data", (chunk: Buffer) => {
       process.stdout.write(chunk);
-      chunks.push(chunk.toString());
+      stdout.push(chunk);
     });
     child.stderr.on("data", (chunk: Buffer) => {
       process.stderr.write(chunk);
-      chunks.push(chunk.toString());
+      stderr.push(chunk);
     });
     child.once("error", (error) => {
       const message = `${error.stack ?? error.message}\n`;
       process.stderr.write(message);
-      chunks.push(message);
+      stderr.push(Buffer.from(message));
       resolve(1);
     });
     child.once("close", (code) => resolve(code ?? 1));
@@ -116,7 +119,7 @@ export async function runRustCaseCommand(options: {
   appendCases(
     options.output,
     rustOutputCases(
-      chunks.join(""),
+      Buffer.concat(stdout).toString("utf8") + "\n" + Buffer.concat(stderr).toString("utf8"),
       options.packages ?? [],
       options.label,
       status,
