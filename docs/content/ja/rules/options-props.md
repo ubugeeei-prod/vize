@@ -47,3 +47,25 @@ defineProps({ display_name: String });
 props の名前の変更は公開 API に影響するため、自動修正は行いません。診断の範囲は
 ソースに書かれた宣言全体を指します。[eslint-plugin-vue](https://eslint.vuejs.org/rules/prop-name-casing.html)
 からの移行では、`["error", "snake_case"]` を上記の `rules` と `ruleOptions` に分けて指定してください。
+
+## `script/no-boolean-default`
+
+`"no-default"`（既定）を指定すると、Boolean の prop に書かれた既定値をすべて報告します。
+`"default-false"` を指定すると、明示的な `false` リテラルだけを許可します。それ以外の値、
+識別子、関数、TypeScript の型アサーションは引き続き報告します。Boolean 以外の props と
+実行時のコンストラクタのユニオンは、これまでのルールの範囲のままです。自動修正は行いません。
+
+```js
+export default {
+  vue: {
+    linter: {
+      rules: { "script/no-boolean-default": "error" },
+      ruleOptions: { "script/no-boolean-default": "default-false" },
+    },
+  },
+};
+```
+
+このポリシーは Options API の props、実行時の `defineProps`、`withDefaults`、props の
+分割代入の既定値に適用され、import から解決した prop の型も対象です。オプションだけでは
+ルールは有効になりません。Oxlint では同じポリシー文字列を最初のルールオプションに指定します。
