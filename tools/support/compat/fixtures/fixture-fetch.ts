@@ -12,10 +12,13 @@
  *   node tools/support/compat/fixtures/fixture-fetch.ts fetch [--fixtures id,id] [--jobs N] [--recursive]
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { git, type GitResult } from "./fixture-git.ts";
+import { hasExactTrackedBytes } from "./fixture-raw-identity.ts";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const registryPath = "tests/_fixtures/vue-ecosystem-fixtures.json";
@@ -44,14 +47,6 @@ interface RegistryProject {
   readonly fixturePath?: unknown;
   readonly repository?: unknown;
   readonly revision?: unknown;
-}
-
-interface GitResult {
-  readonly status: number | null;
-  readonly signal: NodeJS.Signals | null;
-  readonly stdout: string;
-  readonly stderr: string;
-  readonly error?: Error;
 }
 
 function readJson(root: string, relativePath: string): unknown {
@@ -164,22 +159,6 @@ export function selectFixtures(fixtures: readonly PinnedFixture[], list?: string
   return selected;
 }
 
-function git(cwd: string, args: readonly string[]): GitResult {
-  const result = spawnSync("git", [...args], {
-    cwd,
-    encoding: "utf8",
-    env: { ...process.env, LANG: "C", LC_ALL: "C" },
-    maxBuffer: 8 * 1024 * 1024,
-  });
-  return {
-    status: result.status,
-    signal: result.signal,
-    stdout: result.stdout ?? "",
-    stderr: result.stderr ?? "",
-    error: result.error,
-  };
-}
-
 function gitAsync(cwd: string, args: readonly string[]): Promise<GitResult> {
   return new Promise((resolve, reject) => {
     const child = spawn("git", [...args], {
@@ -290,7 +269,7 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
     }
     return { ...fixture, state: "missing", detail: "checkout has no commit yet" };
   }
-  const dirty = git(directory, ["status", "--porcelain=v1", "--untracked-files=all"]);
+  const dirty = git(directory, ["status", "--porcelain=v1", "--untracked-files=all", "-z"]);
   if (dirty.error || dirty.signal || dirty.status !== 0) {
     return {
       ...fixture,
@@ -298,7 +277,7 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
       detail: `cannot inspect checkout: ${resultDetail(dirty)}`,
     };
   }
-  if (dirty.stdout.trim().length > 0) {
+  if (dirty.stdout.length > 0 && !hasExactTrackedBytes(directory, head, dirty.stdout)) {
     return { ...fixture, state: "foreign", head, detail: "checkout holds local work" };
   }
   if (head === fixture.revision) {
