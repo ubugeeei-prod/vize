@@ -4,7 +4,7 @@
  * The pre-compilation pass itself lives in `./precompile-run.ts`.
  */
 
-import type { ViteDevServer } from "vite";
+import type { ResolvedConfig, ViteDevServer } from "vite";
 import type { classifyVitePluginRequest } from "@vizejs/native";
 
 import type { VizeOptions, CompiledModule } from "../types.ts";
@@ -101,12 +101,16 @@ export interface VizePluginState {
   logger: ReturnType<typeof createLogger>;
 }
 
-/** Vitest starts a dev server with HMR disabled; its hot stub has no data. */
+/** Use the requesting server's config when Nuxt shares a plugin across servers. */
 export function isHmrEnabledForRequest(
   state: Pick<VizePluginState, "server">,
   ssr: boolean,
+  environment?: { getTopLevelConfig?: () => Pick<ResolvedConfig, "server"> },
 ): boolean {
-  return !ssr && state.server !== null && state.server.config?.server.hmr !== false;
+  if (ssr || state.server === null) return false;
+  const config = environment?.getTopLevelConfig?.() ?? state.server.config;
+  // Vitest's disabled-HMR hot stub has no data and must not receive the bridge.
+  return config?.server.hmr !== false;
 }
 
 export function getEnvironmentCache(

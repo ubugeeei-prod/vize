@@ -203,7 +203,7 @@ export function createPostTransformPlugin(state: VizePluginState): Plugin {
 
           let transformed = generateOutput(compiled, {
             isProduction: state.isProduction,
-            isDev: isHmrEnabledForRequest(state, isSsr),
+            isDev: isHmrEnabledForRequest(state, isSsr, this.environment),
             ssr: isSsr,
             extractCss,
             filePath: id,

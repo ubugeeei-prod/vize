@@ -18,6 +18,11 @@ export interface ConsoleMessage {
 export interface PlaywrightResponse {
   url(): string;
   status(): number;
+  text?(): Promise<string>;
+}
+export interface PlaywrightWebSocket {
+  url(): string;
+  on(event: "framereceived", listener: (frame: { payload: string | Buffer }) => void): void;
 }
 export interface Locator {
   click(): Promise<void>;
@@ -31,6 +36,7 @@ export interface Route {
   abort(): Promise<void>;
 }
 export interface Page {
+  on(event: "websocket", listener: (socket: PlaywrightWebSocket) => void): void;
   on(event: "pageerror", listener: (error: Error) => void): void;
   on(event: "console", listener: (message: ConsoleMessage) => void): void;
   on(event: "response", listener: (response: PlaywrightResponse) => void): void;

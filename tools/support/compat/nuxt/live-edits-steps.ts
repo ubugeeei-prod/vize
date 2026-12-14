@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import type { Browser } from "./host-types.ts";
+import type { Browser, Page } from "./host-types.ts";
 import type { Cohort, DevelopmentHost } from "./live-edits-hosts.ts";
 import {
   HOME,
@@ -14,6 +14,7 @@ import {
   VAPOR_ROUTE,
 } from "./live-edits-page.ts";
 import type { Fields, Observation } from "./live-edits-page.ts";
+import { captureLiveTransport } from "./live-edits-transport.ts";
 
 export async function runEdits(
   cohort: Cohort,
@@ -22,11 +23,32 @@ export async function runEdits(
   browser: Browser,
   artifacts: string,
 ) {
+  const page = await browser.newPage();
+  const retainTransport = captureLiveTransport(page, artifacts);
+  let completed = false;
+  try {
+    const result = await runEditSequence(cohort, workspace, host, page, artifacts);
+    completed = true;
+    return result;
+  } finally {
+    await retainTransport(completed).catch((error) => {
+      if (completed) throw error;
+      console.warn("Failed to retain live-edit transport", error);
+    });
+  }
+}
+
+async function runEditSequence(
+  cohort: Cohort,
+  workspace: string,
+  host: DevelopmentHost,
+  page: Page,
+  artifacts: string,
+) {
   const observations: { step: string; milliseconds: number; page: Observation; server?: Fields }[] =
     [];
   const edited: { file: string; source: string }[] = [];
   const server = cohort.id !== "vite-plus";
-  const page = await browser.newPage();
   const errors: string[] = [];
   const macroResponses: { url: string; status: number }[] = [];
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
