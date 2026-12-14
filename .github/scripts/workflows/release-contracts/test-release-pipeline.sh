@@ -9,6 +9,7 @@ node --test \
   tests/tooling/release/verify-published-registry.test.ts \
   tests/tooling/release/release-signing.test.ts \
   tests/tooling/release/editor-platforms.test.ts \
+  tests/tooling/release/release-sbom-overlap.test.ts \
   tests/tooling/github-workflows-release-build.test.ts \
   tests/tooling/release-jsr-workflow.test.ts \
   tests/tooling/jsr-fresh-provenance.test.ts \
