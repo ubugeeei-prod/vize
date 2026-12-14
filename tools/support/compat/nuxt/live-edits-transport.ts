@@ -12,10 +12,11 @@ const publicUrl = (raw: string) => {
   return url.toString();
 };
 
-export function captureLiveTransport(page: Page, artifacts: string): () => Promise<void> {
+export function captureLiveTransport(page: Page, artifacts: string) {
   const frames: unknown[] = [];
   const modules: unknown[] = [];
   const pending: Promise<void>[] = [];
+  const unfinished = new Set<{ url: string }>();
   let frameBytes = 0;
   let moduleBytes = 0;
   let omittedFrames = 0;
@@ -37,7 +38,9 @@ export function captureLiveTransport(page: Page, artifacts: string): () => Promi
       });
     });
   });
+  let retaining = false;
   page.on("response", (response) => {
+    if (retaining) return;
     if (!/\/components\/LiveLeaf\.vue(?:\?|$)/u.test(response.url())) return;
     if (pending.length >= 32) {
       omittedModules++;
@@ -46,6 +49,8 @@ export function captureLiveTransport(page: Page, artifacts: string): () => Promi
     pending.push(
       (async () => {
         const url = publicUrl(response.url());
+        const read = { url };
+        unfinished.add(read);
         try {
           if (!response.text) throw new Error("Response text API is unavailable");
           const raw = Buffer.from(await response.text());
@@ -64,12 +69,25 @@ export function captureLiveTransport(page: Page, artifacts: string): () => Promi
           });
         } catch (error) {
           modules.push({ url, error: error instanceof Error ? error.message : String(error) });
+        } finally {
+          unfinished.delete(read);
         }
       })(),
     );
   });
-  return async () => {
-    await Promise.allSettled(pending);
+  return async (completed: boolean) => {
+    retaining = true;
+    const reads = Promise.allSettled(pending);
+    if (completed) {
+      await reads;
+    } else {
+      let timer: NodeJS.Timeout | undefined;
+      const deadline = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, 2_000);
+      });
+      await Promise.race([reads, deadline]).finally(() => clearTimeout(timer));
+      for (const { url } of unfinished) modules.push({ url, error: "Module read timed out" });
+    }
     fs.writeFileSync(
       path.join(artifacts, "transport.json"),
       JSON.stringify({ frames, modules, omittedFrames, omittedModules }, null, 2) + "\n",
