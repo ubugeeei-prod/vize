@@ -29,7 +29,7 @@ fn original_map_and_diagnostic_cases_keep_the_complete_measured_results() {
         "only the reviewed Vue import binding may change; invocation and whole map remain exact"
     );
     expected["cases"][0] = current_counter;
-    // #14447 honors the archived explicit False option: the ordinary JavaScript
+    // Honor the archived explicit False option: the ordinary JavaScript
     // default is accepted. The separate mode-free located validator stays exact.
     let current: Value = serde_json::from_str(CURRENT_DIAGNOSTIC).expect("measured successor");
     let mut previous_context = expected["cases"][1].clone();

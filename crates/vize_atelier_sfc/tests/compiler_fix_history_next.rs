@@ -249,7 +249,7 @@ fn custom_directive_children_keep_complete_patch_result() {
     );
 }
 
-/// Issue #14811: directive elements with only text keep string children,
+/// Directive elements with only text keep string children,
 /// so the measured array child and its now-unused helper import are retired.
 fn directive_text_children_as_string(mut result: Value) -> Value {
     let code = result

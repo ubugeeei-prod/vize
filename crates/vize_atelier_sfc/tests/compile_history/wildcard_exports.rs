@@ -1,4 +1,4 @@
-//! Target coverage for the original package-exports fix (#3843).
+//! Target coverage for the original package-exports fix.
 //!
 //! The original DOM fixture and its complete result remain unchanged. Reuse
 //! exactly its authored files and public compile options for SSR and Vapor;
