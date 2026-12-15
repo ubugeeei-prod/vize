@@ -1499,6 +1499,13 @@ export const vuefesApp: AppConfig = {
   },
 };
 
+export function hoistVuefesPackages(nodeModulesDir: string): void {
+  hoistVueRuntimePackages(nodeModulesDir);
+  // Nuxt resolves vue-i18n from the app root. Keep the fixture's transitive
+  // copy beside its own Intlify packages in both visual parity variants.
+  hoistPnpmPackage(nodeModulesDir, "vue-i18n");
+}
+
 function setupVuefesWorktree(opts?: { enableVize?: boolean; variant?: string }): string {
   const enableVize = opts?.enableVize ?? true;
   const vuefesDir = syncGitFixtureWorktree("vuefes-2025", opts?.variant);
@@ -1535,7 +1542,7 @@ function setupVuefesWorktree(opts?: { enableVize?: boolean; variant?: string }):
   installPnpmDependencies(vuefesDir, {
     timeout: 300_000,
   });
-  hoistVueRuntimePackages(path.join(vuefesDir, "node_modules"));
+  hoistVuefesPackages(path.join(vuefesDir, "node_modules"));
 
   if (enableVize) {
     createVizeSymlinks(path.join(vuefesDir, "node_modules"));
