@@ -4894,6 +4894,16 @@
       "repository": "https://github.com/SPlayer-Dev/SPlayer",
       "revision": "40d9ec606cc1e323c964ffea7bf0ab02f137e93b",
       "tsconfig": "tsconfig.web.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.28.1",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@electron-toolkit/tsconfig/tsconfig.web.json",
+          "node_modules/electron/electron.d.ts"
+        ]
+      },
       "license": {
         "spdx": "AGPL-3.0-only",
         "files": [
@@ -9725,6 +9735,16 @@
         "packages/**/*.vue"
       ],
       "tsconfig": "packages/frontend/editor-ui/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "12.4.2",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "packages/frontend/editor-ui/node_modules/@n8n/typescript-config/tsconfig.frontend.json",
+          "packages/frontend/editor-ui/node_modules/vitest/globals.d.ts"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
