@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
+import { requireCleanFixture } from "../../tools/support/compat/fixtures/typecheck-setup-prepare.ts";
 import {
   assertPinnedFixtureFiles,
   exportPinnedFixtureGitlinks,
@@ -148,3 +149,34 @@ test(
     });
   },
 );
+
+test("typecheck setup accepts a false EOL change only for the pinned bytes and mode", () => {
+  withFixture((root) => {
+    git(root, ["config", "core.autocrlf", "false"]);
+    const file = path.join(root, "mixed.json");
+    const bytes = '{\r\n  "a": true\n}\n';
+    fs.writeFileSync(file, bytes);
+    git(root, ["add", "mixed.json"]);
+    fs.writeFileSync(path.join(root, ".gitattributes"), "mixed.json text eol=lf\n");
+    git(root, ["add", ".gitattributes"]);
+    git(root, [
+      "-c",
+      "user.name=Vize",
+      "-c",
+      "user.email=vize@example.com",
+      "commit",
+      "-qm",
+      "pin mixed endings",
+    ]);
+    const pin = git(root, ["rev-parse", "HEAD"]);
+    fs.utimesSync(file, new Date(0), new Date(0));
+    assert.match(git(root, ["status", "--porcelain"]), /M mixed.json/);
+    requireCleanFixture(root, pin, "before setup");
+    assert.throws(() => requireCleanFixture(root, "0".repeat(40), "before setup"), /Gitlink/);
+    fs.writeFileSync(file, bytes.replace("true", "false"));
+    assert.throws(() => requireCleanFixture(root, pin, "after setup"), /bytes changed/);
+    git(root, ["add", "mixed.json"]);
+    fs.writeFileSync(file, bytes);
+    assert.throws(() => requireCleanFixture(root, pin, "after setup"), /tracked source changed/);
+  });
+});

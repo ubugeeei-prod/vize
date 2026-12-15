@@ -406,6 +406,14 @@
       },
       "vueGlobs": ["components/**/*.vue", "site/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.32.1",
+        "lockfile": "pnpm-lock.yaml",
+        "generatedLock": true,
+        "requiredOutputs": ["node_modules/typescript/lib/tsc.js", "node_modules/vue/jsx.d.ts"]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -1061,6 +1069,17 @@
       },
       "vueGlobs": ["src/**/*.vue", "demo/**/*.vue", "generic/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "11.10.0",
+        "lockfile": "pnpm-lock.yaml",
+        "generatedLock": true,
+        "requiredOutputs": [
+          "node_modules/vitest/globals.d.ts",
+          "node_modules/vue/jsx.d.ts"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -1560,6 +1579,17 @@
       "license": { "spdx": "LicenseRef-MSCL-1.0-GPL", "files": ["license", "app/license"] },
       "vueGlobs": ["app/src/**/*.vue"],
       "tsconfig": "app/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "nodeVersion": "22.22.0",
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.27.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "app/node_modules/@directus/tsconfig/package.json",
+          "app/node_modules/@directus/tsconfig/configs/vue3/tsconfig.json"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "e2e-vrt",
       "lspAuthoredOracle": {
@@ -1743,6 +1773,28 @@
         "templates/**/*.vue"
       ],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.25.0",
+        "lockfile": "pnpm-lock.yaml",
+        "prepare": ["pnpm", "--dir", "apps/v4", "exec", "nuxt", "prepare"],
+        "requiredOutputs": ["apps/v4/.nuxt/tsconfig.json"]
+      },
+      "typecheckPerformance": {
+        "targets": [
+          {
+            "id": "root",
+            "tsconfig": "tsconfig.json",
+            "corpusGlobs": ["deprecated/www/**/*.vue", "packages/**/*.vue", "templates/**/*.vue"]
+          },
+          {
+            "id": "v4",
+            "tsconfig": "apps/v4/tsconfig.json",
+            "corpusGlobs": ["apps/**/*.vue"]
+          }
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {
@@ -1751,7 +1803,7 @@
           "symbol": "useIdFunction",
           "usageAnchor": ":use-id=\"useIdFunction\"",
           "declarationAnchor": "const useIdFunction = () => useId()",
-          "hoverContains": ["const useIdFunction: () => any"],
+          "hoverContains": ["const useIdFunction: () => string"],
           "renameTo": "__vizeRenamedUseIdFunction"
         },
         "componentBoundary": {
@@ -4894,6 +4946,16 @@
       "repository": "https://github.com/SPlayer-Dev/SPlayer",
       "revision": "40d9ec606cc1e323c964ffea7bf0ab02f137e93b",
       "tsconfig": "tsconfig.web.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.28.1",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@electron-toolkit/tsconfig/tsconfig.web.json",
+          "node_modules/electron/electron.d.ts"
+        ]
+      },
       "license": {
         "spdx": "AGPL-3.0-only",
         "files": [
@@ -9725,6 +9787,16 @@
         "packages/**/*.vue"
       ],
       "tsconfig": "packages/frontend/editor-ui/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "12.4.2",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "packages/frontend/editor-ui/node_modules/@n8n/typescript-config/tsconfig.frontend.json",
+          "packages/frontend/editor-ui/node_modules/vitest/globals.d.ts"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",

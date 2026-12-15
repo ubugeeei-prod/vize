@@ -56,12 +56,12 @@ test("fixture tool matrix plans every registered project across all four require
     assert.match(markdown, /\bRequested\b/);
     assert.match(markdown, /\bTransitive Authored\b/);
     assert.match(markdown, /\bTransitive Dependencies\b/);
-    // vuetify and lx-music-desktop each add one `<project>@<target>` typecheck unit.
+    // vuetify, lx-music-desktop and shadcn-vue each add one `<project>@<target>` typecheck unit.
     assert.equal(report.summary.projectCount, 150);
     assert.equal(report.summary.toolCount, 4);
-    assert.equal(report.summary.runCount, 602);
-    assert.equal(report.summary.plannedRuns, 602);
-    assert.equal(report.projects.length, 152);
+    assert.equal(report.summary.runCount, 603);
+    assert.equal(report.summary.plannedRuns, 603);
+    assert.equal(report.projects.length, 153);
     for (const project of report.projects) {
       assert.deepEqual(
         project.runs.map((entry: { tool: string }) => entry.tool),
@@ -75,6 +75,63 @@ test("fixture tool matrix plans every registered project across all four require
         assert.equal(entry.coverage, null);
       }
     }
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+/** Splits a displayed POSIX command into its arguments, honouring single and double quotes. */
+function shellArgs(command: string): string[] {
+  const args: string[] = [];
+  for (const [, single, double, bare] of command.matchAll(
+    /'((?:[^']|'\\'')*)'|"((?:[^"\\]|\\.)*)"|(\S+)/gu,
+  )) {
+    args.push(
+      single !== undefined
+        ? single.replaceAll("'\\''", "'")
+        : double !== undefined
+          ? double.replace(/\\(.)/gu, "$1")
+          : bare,
+    );
+  }
+  return args;
+}
+
+/** The corpus operands and `--tsconfig` value of a displayed `check` command, in any option order. */
+function checkInputs(command: string): { operands: string[]; tsconfig: string | undefined } {
+  const args = shellArgs(command);
+  const rest = args.slice(args.indexOf("check") + 1);
+  const operands: string[] = [];
+  let tsconfig: string | undefined;
+  for (let index = 0; index < rest.length; index += 1) {
+    const arg = rest[index];
+    if (arg === "--tsconfig") tsconfig = rest[++index];
+    else if (arg.startsWith("--tsconfig=")) tsconfig = arg.slice("--tsconfig=".length);
+    else if (arg === "--format") index += 1;
+    else if (!arg.startsWith("-")) operands.push(arg);
+  }
+  return { operands, tsconfig };
+}
+
+test("shadcn-vue keeps every original glob and checks the Nuxt app with its own config", () => {
+  const { outputDir, result } = run(["--dry-run", "--project", "shadcn-vue"]);
+  try {
+    assert.equal(result.status, 0, result.stderr);
+    const { projects } = JSON.parse(fs.readFileSync(path.join(outputDir, "summary.json"), "utf8"));
+    const [rootProject, app] = projects;
+    assert.equal(projects.length, 2);
+    assert.equal(rootProject.id, "shadcn-vue");
+    assert.equal(app.id, "shadcn-vue@v4");
+    const check = rootProject.runs.find((entry: { tool: string }) => entry.tool === "typechecker");
+    assert.deepEqual(checkInputs(check.command), {
+      operands: ["deprecated/www/**/*.vue", "packages/**/*.vue", "templates/**/*.vue"],
+      tsconfig: "tsconfig.json",
+    });
+    assert.equal(app.runs.length, 1);
+    assert.deepEqual(checkInputs(app.runs[0].command), {
+      operands: ["apps/**/*.vue"],
+      tsconfig: "apps/v4/tsconfig.json",
+    });
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }
@@ -311,7 +368,7 @@ test("fixture tool matrix shards every project exactly once with balanced sizes"
       fs.rmSync(outputDir, { recursive: true, force: true });
     }
   }
-  assert.equal(projectIds.size, 152);
+  assert.equal(projectIds.size, 153);
   assert.deepEqual(
     [...new Set(shardSizes)].sort((a, b) => a - b),
     [13, 14],

@@ -1,8 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
+import {
+  assertPinnedFixtureFiles,
+  readPinnedFixtureSource,
+} from "../../../../tests/_helpers/pinned-fixture-source.ts";
+import { readGeneratedFixtureLock } from "./generated-fixture-lock.ts";
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 import {
   installArguments,
   packageManagerRunner,
@@ -16,9 +22,11 @@ type SetupProject = {
   typecheckSetup?: {
     enabled?: boolean;
     workingDirectory?: string;
+    nodeVersion?: string;
     packageManager: "npm" | "pnpm" | "yarn";
     packageManagerVersion: string;
     lockfile: string;
+    generatedLock?: boolean;
     prepare?: string[] | null;
     requiredOutputs: string[];
   };
@@ -41,10 +49,31 @@ export async function prepareTypecheckSetupProject({
   const setup = validateTypecheckSetupTarget(project, fixtureRoot);
   const workingDirectory = resolve(fixtureRoot, setup.workingDirectory);
   const lockfilePath = resolve(workingDirectory, setup.lockfile);
-  const lockfileBefore = readFileSync(lockfilePath);
-  requireCleanFixture(fixtureRoot, "before typecheck setup dependency installation");
+  requireCleanFixture(
+    fixtureRoot,
+    project.revision,
+    "before typecheck setup dependency installation",
+  );
 
-  const managerRunner = packageManagerRunner(setup.packageManager, setup.packageManagerVersion);
+  if (setup.generatedLock === true) {
+    const lock = readGeneratedFixtureLock(
+      join(repoRoot, "tests/_fixtures/_projects/lint-dependencies", project.id),
+      workingDirectory,
+      project.revision,
+      `pnpm@${setup.packageManagerVersion}`,
+    );
+    if (!existsSync(lockfilePath)) writeFileSync(lockfilePath, lock, { flag: "wx" });
+    else if (!readFileSync(lockfilePath).equals(lock))
+      throw new Error("Existing lock differs from pinned fixture lock");
+  }
+  const lockfileBefore = readFileSync(lockfilePath);
+  const runner = packageManagerRunner(setup.packageManager, setup.packageManagerVersion);
+  const { managerRunner, nodeVersion } = await setupRuntime(
+    runner,
+    setup.nodeVersion,
+    workingDirectory,
+    args.timeoutMs,
+  );
   const probe = await runPackageManager(managerRunner, ["--version"], {
     cwd: workingDirectory,
     encoding: "utf8",
@@ -80,7 +109,11 @@ export async function prepareTypecheckSetupProject({
       `${setup.packageManager} install modified frozen lockfile ${relative(fixtureRoot, lockfilePath)}`,
     );
   }
-  requireCleanFixture(fixtureRoot, "after typecheck setup dependency installation");
+  requireCleanFixture(
+    fixtureRoot,
+    project.revision,
+    "after typecheck setup dependency installation",
+  );
 
   const prepare =
     setup.prepare == null
@@ -105,7 +138,7 @@ export async function prepareTypecheckSetupProject({
       sha256: sha256(bytes),
     };
   });
-  requireCleanFixture(fixtureRoot, "after typecheck setup preparation");
+  requireCleanFixture(fixtureRoot, project.revision, "after typecheck setup preparation");
 
   const artifact = {
     schema: "vize.fixtureTypecheckSetup",
@@ -114,7 +147,7 @@ export async function prepareTypecheckSetupProject({
     revision: project.revision,
     evidence: {
       commitSha,
-      runtime: { name: "node", version: process.versions.node },
+      runtime: { name: "node", version: nodeVersion },
     },
     workingDirectory: relative(fixtureRoot, workingDirectory) || ".",
     packageManager: { name: setup.packageManager, version: detectedVersion },
@@ -133,6 +166,37 @@ export async function prepareTypecheckSetupProject({
   return artifact;
 }
 
+// Some fixtures enforce a different Node major at install time. Keep the
+// version probe, frozen install and any prepare command on the same runtime.
+async function setupRuntime(
+  runner: ReturnType<typeof packageManagerRunner>,
+  nodeVersion: string | undefined,
+  cwd: string,
+  timeoutMs: number,
+) {
+  if (nodeVersion === undefined || nodeVersion === process.versions.node) {
+    return { managerRunner: runner, nodeVersion: process.versions.node };
+  }
+  const prefix = ["env", "exec", "--node", nodeVersion];
+  const result = await runTypecheckCommand("vp", [...prefix, "node", "--version"], {
+    cwd,
+    timeoutMs,
+  });
+  if (result.status !== 0 || result.stdout.trim() !== `v${nodeVersion}`) {
+    throw new Error(
+      `Could not select Node ${nodeVersion} for typecheck setup: ${result.stderr.trim()}`,
+    );
+  }
+  return {
+    managerRunner: {
+      ...runner,
+      command: "vp",
+      prefixArgs: [...prefix, runner.command, ...runner.prefixArgs],
+    },
+    nodeVersion,
+  };
+}
+
 function validateTypecheckSetupTarget(project: SetupProject, fixtureRoot: string) {
   const setup = project.typecheckSetup;
   if (setup?.enabled !== true) {
@@ -143,6 +207,9 @@ function validateTypecheckSetupTarget(project: SetupProject, fixtureRoot: string
   const invalid = (message: string): never => {
     throw new Error(`Invalid typecheck setup target for ${String(project.id)}: ${message}`);
   };
+  if (setup.nodeVersion !== undefined && !/^\d+\.\d+\.\d+$/u.test(setup.nodeVersion)) {
+    invalid("nodeVersion must be an exact semantic version");
+  }
   const workingDirectory = setup.workingDirectory ?? ".";
   if (workingDirectory !== ".") {
     requireNormalizedRelativePath(workingDirectory, "workingDirectory", invalid);
@@ -164,7 +231,11 @@ function validateTypecheckSetupTarget(project: SetupProject, fixtureRoot: string
   }[setup.packageManager];
   if (setup.lockfile !== expectedLockfile) invalid(`lockfile must be ${expectedLockfile}`);
   const lockfilePath = resolve(resolvedWorkingDirectory, setup.lockfile);
-  if (!statSync(lockfilePath).isFile()) invalid(`lockfile does not exist: ${setup.lockfile}`);
+  if (setup.generatedLock === true) {
+    if (setup.packageManager !== "pnpm" || !/^[a-z0-9][a-z0-9_-]*$/u.test(project.id))
+      invalid("generated locks require a pnpm fixture ID");
+  } else if (!statSync(lockfilePath).isFile())
+    invalid(`lockfile does not exist: ${setup.lockfile}`);
   if (setup.prepare != null) {
     if (
       !Array.isArray(setup.prepare) ||
@@ -244,8 +315,8 @@ async function runRecordedCommand({
   };
 }
 
-function requireCleanFixture(fixtureRoot: string, phase: string) {
-  const status = spawnSync("git", ["status", "--porcelain=v1", "--untracked-files=no"], {
+export function requireCleanFixture(fixtureRoot: string, revision: string, phase: string) {
+  const status = spawnSync("git", ["status", "--porcelain=v1", "-z", "--untracked-files=no"], {
     cwd: fixtureRoot,
     encoding: "utf8",
     timeout: 10_000,
@@ -253,7 +324,18 @@ function requireCleanFixture(fixtureRoot: string, phase: string) {
   if (status.error != null || status.status !== 0) {
     throw new Error(`Unable to inspect fixture source ${phase}`);
   }
-  if (status.stdout !== "") throw new Error(`Fixture tracked source changed ${phase}`);
+  if (!status.stdout) return;
+  // A checkout with mixed EOL blobs and text eol=lf can report unstaged
+  // modifications after a stat refresh. Verify the actual pinned bytes and
+  // modes in that case. Never accept index changes or a missing gitlink.
+  if (status.stdout.split("\0").every((entry) => !entry || entry.startsWith(" M "))) {
+    const source = readPinnedFixtureSource(fixtureRoot, revision);
+    if (!source.gitlinks.length) {
+      assertPinnedFixtureFiles(fixtureRoot, source);
+      return;
+    }
+  }
+  throw new Error(`Fixture tracked source changed ${phase}`);
 }
 
 function sha256(value: string | NodeJS.ArrayBufferView) {
