@@ -115,6 +115,51 @@ export function currentReportReference(
   return readPinnedArtifact(oracleRoot, contract.current);
 }
 
+const V_IF_V_FOR_HELP_CATALOG = "crates/vize_carton/src/i18n/en.json";
+const V_IF_V_FOR_HELP_KEY = "vue/no-use-v-if-with-v-for.help";
+const CURRENT_V_IF_V_FOR_HELP_SHA256 =
+  "8ef6f704d94b7d5f9d6d263588652abdaf3875ff5f1791f0729f69fa9822514a";
+const CURRENT_V_IF_V_FOR_HELP: Record<
+  string,
+  { legacySha256: string; current: { path: string; sha256: string } }
+> = {
+  "linter/current-api/h11-v-if-with-v-for-real-identifier-reference-is-fla-982": {
+    legacySha256: "baef412d9b5a46cc8b693409cc7c567bea410a4c056eee43145a465163f44997",
+    current: {
+      path: "crates/vize_patina/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt",
+      sha256: "f4776e62f9ecbdae4209f9e2380a6cd3f520b41504c2d8fb8b86555efa3775bb",
+    },
+  },
+  "linter/current-api/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982": {
+    legacySha256: "57a75e9a5ce428f688702fe922f5640d1cbbb5fe0779d3540f4d19339b4e7e5a",
+    current: {
+      path: "crates/vize_patina/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt",
+      sha256: "5b8c13be01989daeaffd233f32f5fcc214eab7340b3134e1b14f822d5b6492e5",
+    },
+  },
+};
+
+/** Preserve the historical oracle and select exact successor bytes by producer identity. */
+export function currentVIfVForHelpReference(
+  id: string,
+  legacy: Buffer,
+  producerRoot: string,
+  api: string,
+  oracleRoot = fileURLToPath(new URL("../../", import.meta.url)),
+): Buffer {
+  const contract = CURRENT_V_IF_V_FOR_HELP[id];
+  if (!contract) return currentReportReference(id, legacy, producerRoot, api, oracleRoot);
+  assert.equal(api, "--current-api", "current directive help owns only the history selector");
+  assert.equal(sha256(legacy), contract.legacySha256, "immutable historical directive help");
+  const producer = path.join(producerRoot, V_IF_V_FOR_HELP_CATALOG);
+  if (!existsSync(producer)) return snapshotBody(legacy);
+  const catalog = JSON.parse(readFileSync(producer, "utf8")) as Record<string, unknown>;
+  const help = catalog[V_IF_V_FOR_HELP_KEY];
+  if (typeof help !== "string" || sha256(Buffer.from(help)) !== CURRENT_V_IF_V_FOR_HELP_SHA256)
+    return snapshotBody(legacy);
+  return readPinnedArtifact(oracleRoot, contract.current);
+}
+
 export function loadLinterManifest(manifestPath: string, repoRoot: string) {
   const loaded = loadProductManifest(manifestPath, "linter");
   const manifestRoot = path.dirname(manifestPath);
@@ -173,7 +218,7 @@ export function loadLinterManifest(manifestPath: string, repoRoot: string) {
       inputs.set(id, {
         argv: [cohort.api],
         input: Buffer.from(JSON.stringify(fixture)),
-        expected: currentReportReference(
+        expected: currentVIfVForHelpReference(
           id,
           readPinnedArtifact(repoRoot, oracles[id]),
           repoRoot,

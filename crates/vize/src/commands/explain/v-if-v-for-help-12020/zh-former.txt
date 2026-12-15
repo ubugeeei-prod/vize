@@ -1,0 +1,14 @@
+  问题: v-for优先级高于v-if，导致在过滤前迭代整个列表。
+  方案1: 使用computed属性:
+    <script setup>
+    const activeUsers = computed(() =>
+    users.filter(u => u.isActive)
+    )
+    </script>
+    <template>
+    <li v-for="user in activeUsers" :key="user.id">
+    </template>
+  方案2: 用<template>包装:
+    <template v-for="user in users" :key="user.id">
+    <li v-if="user.isActive">{{ user.name }}</li>
+    </template>

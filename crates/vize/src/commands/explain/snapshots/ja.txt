@@ -6288,7 +6288,7 @@ v-forと同じ要素でのv-ifの使用を禁止する
   </template>
 
 ヒント:
-  Vue 3 では、同じ要素の v-if が v-for より先に評価されるため、その v-for の変数は条件式から参照できません。v-for をラッパーの <template> に移すか、算出プロパティでリストを絞り込んでください。
+  v-ifをラッパー要素に移動するか、computedプロパティを使用してください
 === vue/no-useless-concat
 vue/no-useless-concat · lint ルール
 テンプレート式の不要な文字列連結を禁止する

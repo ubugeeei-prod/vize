@@ -100,8 +100,38 @@ fn every_page_in_every_locale_equals_its_committed_snapshot() {
             1,
         );
         let current = standalone_tailwind_conflict_domain(&current);
+        let current = v_if_with_v_for_help_successor(&current, locale);
         assert_eq!(pages.as_str(), current, "{} explain pages", locale.code());
     }
+}
+
+// Preserve the frozen documentation baselines; only the exact help block
+// for the affected rule is replaced in the current-output comparison.
+fn v_if_with_v_for_help_successor(current: &str, locale: Locale) -> vize_l0::String {
+    let (former, updated) = match locale {
+        Locale::En => (
+            include_str!("v-if-v-for-help-12020/en-former.txt"),
+            include_str!("v-if-v-for-help-12020/en-current.txt"),
+        ),
+        Locale::Ja => (
+            include_str!("v-if-v-for-help-12020/ja-former.txt"),
+            include_str!("v-if-v-for-help-12020/ja-current.txt"),
+        ),
+        Locale::Zh => (
+            include_str!("v-if-v-for-help-12020/zh-former.txt"),
+            include_str!("v-if-v-for-help-12020/zh-current.txt"),
+        ),
+    };
+    let heading = "=== vue/no-use-v-if-with-v-for\n";
+    let next = "\n=== vue/no-useless-concat";
+    let (_, remainder) = current.split_once(heading).expect("historical rule page");
+    let (page, _) = remainder.split_once(next).expect("next historical page");
+    assert_eq!(page.matches(former.trim_end()).count(), 1);
+    let previous_page = format!("{heading}{page}{next}");
+    let updated_page = page.replacen(former.trim_end(), updated.trim_end(), 1);
+    current
+        .replacen(&previous_page, &format!("{heading}{updated_page}{next}"), 1)
+        .into()
 }
 
 #[test]

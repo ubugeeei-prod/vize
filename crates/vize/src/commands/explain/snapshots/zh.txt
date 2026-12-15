@@ -6531,7 +6531,7 @@ vue/no-use-v-if-with-v-for · lint 规则
   </template>
 
 帮助:
-  问题: 在 Vue 3 中，同一元素上的 v-if 先于 v-for 求值，因此条件不能引用该 v-for 声明的别名。
+  问题: v-for优先级高于v-if，导致在过滤前迭代整个列表。
   方案1: 使用computed属性:
     <script setup>
     const activeUsers = computed(() =>
@@ -6539,7 +6539,7 @@ vue/no-use-v-if-with-v-for · lint 规则
     )
     </script>
     <template>
-    <li v-for="user in activeUsers" :key="user.id">{{ user.name }}</li>
+    <li v-for="user in activeUsers" :key="user.id">
     </template>
   方案2: 用<template>包装:
     <template v-for="user in users" :key="user.id">

@@ -1,0 +1,14 @@
+  Problem: Vue 3 evaluates v-if before v-for on the same element, so the condition cannot use aliases declared by that v-for.
+  Solution 1: Use a computed property:
+    <script setup>
+    const activeUsers = computed(() =>
+    users.filter(u => u.isActive)
+    )
+    </script>
+    <template>
+    <li v-for="user in activeUsers" :key="user.id">{{ user.name }}</li>
+    </template>
+  Solution 2: Wrap with <template>:
+    <template v-for="user in users" :key="user.id">
+    <li v-if="user.isActive">{{ user.name }}</li>
+    </template>
