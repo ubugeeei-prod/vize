@@ -54,15 +54,17 @@ impl VirtualProject {
         let Some(tsconfig_path) = self.resolved_tsconfig_path() else {
             return Ok(None);
         };
-        let declared = self.load_compiler_options_verbatim(Some(tsconfig_path.as_path()))?;
+        let mut declared = self.load_compiler_options_verbatim(Some(tsconfig_path.as_path()))?;
         if declared.is_empty() || !option_probe_is_needed(&declared, &self.generated_options()) {
             return Ok(None);
         }
 
+        let major = installed_typescript_major(&self.project_root);
         let narrowing = OptionDiagnosticNarrowing::from_declared(
             &declared,
-            installed_typescript_reports_removals(&self.project_root),
+            major.is_some_and(|major| major >= 6),
         );
+        normalize_import_emit_mode(&mut declared, || major);
         let path = self.virtual_root.join(OPTION_PROBE_CONFIG);
         let content = serde_json::to_string_pretty(&option_probe_value(declared))?;
         profile!(
@@ -167,29 +169,41 @@ impl OptionDiagnosticNarrowing {
     }
 }
 
-/// Whether the project's installed TypeScript reports the 6.0-era deprecations
-/// the removal family names.
-///
-/// The nearest `node_modules/typescript/package.json` above the project root is
-/// the one Node resolution — and therefore `vue-tsc`'s `typescript` peer — would
-/// load. No resolvable install means there is no `vue-tsc` verdict to diverge
-/// from, so the conservative answer is `false`: report nothing the user's own
-/// toolchain cannot reproduce.
-fn installed_typescript_reports_removals(project_root: &std::path::Path) -> bool {
+/// In TypeScript 4, preserve and remove only affect JavaScript output.
+/// Neither has work to do in a no-emit check or declaration-only build.
+/// Keep invalid values and the diagnostic-producing error mode visible.
+#[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
+pub(super) fn normalize_import_emit_mode(
+    options: &mut Map<std::string::String, Value>,
+    installed_major: impl FnOnce() -> Option<u32>,
+) {
+    if matches!(
+        options
+            .get("importsNotUsedAsValues")
+            .and_then(Value::as_str),
+        Some("preserve" | "remove")
+    ) && installed_major() == Some(4)
+    {
+        options.remove("importsNotUsedAsValues");
+    }
+}
+
+/// Use the nearest installed TypeScript, as vue-tsc does. A missing
+/// installation gives no evidence that a legacy option is supported.
+pub(super) fn installed_typescript_major(project_root: &std::path::Path) -> Option<u32> {
     for dir in project_root.ancestors() {
         let manifest = dir.join("node_modules/typescript/package.json");
         let Ok(content) = std::fs::read_to_string(&manifest) else {
             continue;
         };
-        let major = parse_jsonc_value(&content)
+        return parse_jsonc_value(&content)
             .ok()
             .as_ref()
             .and_then(|package| package.get("version"))
             .and_then(Value::as_str)
             .and_then(|version| version.split('.').next()?.parse::<u32>().ok());
-        return major.is_some_and(|major| major >= 6);
     }
-    false
+    None
 }
 
 /// Whether the generated config lost or rewrote an option the user declared.
@@ -215,7 +229,7 @@ fn option_probe_is_needed(
 
 /// The probe config: the declared options verbatim, with no inputs.
 ///
-/// Only `types` is overridden, and only to empty, so a `@types` package that
+/// After normalizing legacy emit modes, empty `types` so a `@types` package that
 /// resolves from the real tree alone cannot turn into a spurious `TS2688` here;
 /// the generated config still carries the user's `types` and reports that case
 /// itself. Nothing else is touched — an option added here could *invent* a

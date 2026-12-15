@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "importsNotUsedAsValues": "preserve",
+    "noEmit": true,
+    "strict": true
+  }
+}
