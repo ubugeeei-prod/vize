@@ -174,6 +174,11 @@ impl VirtualProject {
         // real-tree `files`/`include` entries into the virtual program.
         let flattened = self.load_compiler_options_flattened(original_tsconfig.as_deref())?;
         let mut compiler_options = flattened.options;
+        compiler_options_snapshot::anchor_relative_types(
+            &mut compiler_options,
+            original_tsconfig.as_deref(),
+            Some(self),
+        );
 
         // Capture the original path-alias map and type roots before stripping
         // path-sensitive options, so they can be re-anchored into the virtual

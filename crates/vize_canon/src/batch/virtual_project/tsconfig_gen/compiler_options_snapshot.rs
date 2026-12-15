@@ -25,14 +25,23 @@ pub fn snapshot_tsconfig_compiler_options(
     tsconfig_path: &Path,
 ) -> CorsaResult<Map<std::string::String, Value>> {
     let project_root = vize_carton::path::canonicalize_non_verbatim(project_root);
+    // Keep the selected spelling: relative `extends` and `types` resolve
+    // beside a symlinked config, not beside its target.
+    let tsconfig_path =
+        std::path::absolute(tsconfig_path).unwrap_or_else(|_| tsconfig_path.to_path_buf());
     let context = CompilerOptionsContext::new(&project_root);
-    let flattened = context.load_flattened(Some(tsconfig_path), None)?;
-    Ok(absolute_options(&project_root, flattened))
+    let flattened = context.load_flattened(Some(&tsconfig_path), None)?;
+    Ok(absolute_options(
+        &project_root,
+        Some(&tsconfig_path),
+        flattened,
+    ))
 }
 
 #[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
 pub(super) fn absolute_options(
     project_root: &Path,
+    selected: Option<&Path>,
     flattened: FlattenedCompilerOptions,
 ) -> Map<std::string::String, Value> {
     let FlattenedCompilerOptions {
@@ -50,6 +59,7 @@ pub(super) fn absolute_options(
     absolutize_string_option(&mut options, "outFile", project_root);
     absolutize_array_option(&mut options, "rootDirs", project_root);
     absolutize_array_option(&mut options, "typeRoots", project_root);
+    anchor_relative_types(&mut options, selected, None);
     absolutize_paths(&mut options, project_root);
     if let Some(base_url) = base_url {
         options.insert(
@@ -106,6 +116,48 @@ fn absolutize_paths(options: &mut Map<std::string::String, Value>, project_root:
                 continue;
             };
             *target = Value::String(absolute_project_target(project_root, raw).into());
+        }
+    }
+}
+
+/// TypeScript looks up relative type libraries beside the selected config,
+/// even when the list is inherited. The generated config lives elsewhere
+/// and its mirror need not contain those declarations.
+#[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
+pub(super) fn anchor_relative_types(
+    options: &mut Map<std::string::String, Value>,
+    selected: Option<&Path>,
+    project: Option<&super::VirtualProject>,
+) {
+    // Relative type names are also searched under custom type roots.
+    // Leave that search to TypeScript, including its package/index rules.
+    if options
+        .get("typeRoots")
+        .and_then(Value::as_array)
+        .is_some_and(|roots| !roots.is_empty())
+    {
+        return;
+    }
+    let (Some(base), Some(types)) = (
+        selected.and_then(Path::parent),
+        options.get_mut("types").and_then(Value::as_array_mut),
+    ) else {
+        return;
+    };
+    for entry in types {
+        let Some(raw) = entry.as_str() else { continue };
+        if raw.starts_with("./")
+            || raw.starts_with("../")
+            || raw.starts_with(".\\")
+            || raw.starts_with("..\\")
+        {
+            let target = absolute_project_target(base, &raw.replace('\\', "/"));
+            // A registered declaration must have one identity. Pointing to
+            // its physical file as well as including its mirror causes TS2451.
+            *entry = match project.and_then(|p| p.find_by_original(Path::new(target.as_str()))) {
+                Some(file) => Value::String(file.virtual_path.to_string_lossy().replace('\\', "/")),
+                None => Value::String(target.into()),
+            };
         }
     }
 }
