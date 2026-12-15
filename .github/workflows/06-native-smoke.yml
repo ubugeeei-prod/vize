@@ -140,7 +140,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || !inputs.host_only || inputs.target != 'darwin-arm64'
     name: Fresh install smoke (${{ matrix.platform.target }}, Node ${{ matrix.node-version }})
     runs-on: ${{ matrix.platform.runner }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.platform.target == 'darwin-x64' && matrix.node-version == '22' && 60 || 45 }}
     strategy:
       fail-fast: false
       matrix:

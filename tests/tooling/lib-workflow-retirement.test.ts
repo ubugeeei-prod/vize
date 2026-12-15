@@ -18,7 +18,7 @@ test("retirement cannot admit another package removal or an unrelated workflow e
   for (const [from, to] of [
     [" npm/cli ", " "],
     [" npm/plugin-sdk ", " npm/plugin-sdk npm/plugin-sdk "],
-    ["timeout-minutes: 45", "timeout-minutes: 46"],
+    ["timeout-minutes: 30", "timeout-minutes: 31"],
   ]) {
     assert.ok(current.toString().includes(from));
     assert.throws(() => restore(Buffer.from(current.toString().replace(from, to))));
