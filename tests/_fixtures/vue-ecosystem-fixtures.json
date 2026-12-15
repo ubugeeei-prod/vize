@@ -1803,7 +1803,7 @@
           "symbol": "useIdFunction",
           "usageAnchor": ":use-id=\"useIdFunction\"",
           "declarationAnchor": "const useIdFunction = () => useId()",
-          "hoverContains": ["const useIdFunction: () => any"],
+          "hoverContains": ["const useIdFunction: () => string"],
           "renameTo": "__vizeRenamedUseIdFunction"
         },
         "componentBoundary": {
