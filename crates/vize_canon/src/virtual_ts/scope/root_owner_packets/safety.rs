@@ -22,7 +22,7 @@ use crate::virtual_ts::script_facts::ScriptBindings;
 pub(super) fn stable_render_flow(root: &vize_relief::RootNode<'_>) -> bool {
     profile!(
         "canon.virtual_ts.root_expect.render_flow",
-        stable_children(&root.children, false)
+        stable_children(&root.children, false, None)
     )
 }
 
@@ -37,7 +37,7 @@ pub(in crate::virtual_ts::scope) fn stable_render_flow_with_loops(
     summary: &vize_croquis::Croquis,
 ) -> bool {
     profile!("canon.virtual_ts.expect_splice.render_flow", {
-        stable_children(&root.children, true)
+        stable_children(&root.children, true, None)
             && summary.scopes.iter().all(|scope| {
                 let vize_croquis::ScopeData::VFor(data) = scope.data() else {
                     return true;
@@ -117,10 +117,27 @@ fn stable_source(source: &str) -> bool {
         })
 }
 
-fn stable_children(children: &[vize_relief::TemplateChildNode<'_>], loops: bool) -> bool {
+/// A native listener moves to just *after* its tag's bindings. A call in
+/// those bindings stays before the listener at both positions. Only make
+/// this exception for a single leaf owner, so no other splice can cross it.
+pub(in crate::virtual_ts::scope) fn stable_native_listener_flow(
+    root: &vize_relief::RootNode<'_>,
+    owners: &[&vize_relief::ElementNode<'_>],
+) -> bool {
+    let [owner] = owners else { return false };
+    owner.tag_type == vize_relief::ElementType::Element
+        && owner.children.is_empty()
+        && stable_children(&root.children, false, Some(owner.loc.span.start))
+}
+
+fn stable_children(
+    children: &[vize_relief::TemplateChildNode<'_>],
+    loops: bool,
+    native_owner: Option<u32>,
+) -> bool {
     use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
     children.iter().all(|child| match child {
-        TemplateChildNode::Interpolation(node) => stable_expression(&node.content),
+        TemplateChildNode::Interpolation(node) => stable_expression(&node.content, false),
         TemplateChildNode::Element(element) => {
             element.props.iter().all(|prop| {
                 let PropNode::Directive(directive) = prop else {
@@ -134,23 +151,34 @@ fn stable_children(children: &[vize_relief::TemplateChildNode<'_>], loops: bool)
                 }
                 let argument = directive.arg.as_ref().is_none_or(|arg| {
                     matches!(arg, ExpressionNode::Simple(arg) if arg.is_static)
-                        || stable_expression(arg)
+                        || stable_expression(arg, false)
                 });
-                argument && directive.exp.as_ref().is_none_or(stable_expression)
-            }) && stable_children(&element.children, loops)
+                let stationary =
+                    native_owner == Some(element.loc.span.start) && directive.name == "bind";
+                argument
+                    && directive
+                        .exp
+                        .as_ref()
+                        .is_none_or(|expression| stable_expression(expression, stationary))
+            }) && stable_children(&element.children, loops, native_owner)
         }
         TemplateChildNode::If(node) => node.branches.iter().all(|branch| {
-            branch.condition.as_ref().is_none_or(stable_expression)
-                && stable_children(&branch.children, loops)
+            branch
+                .condition
+                .as_ref()
+                .is_none_or(|condition| stable_expression(condition, false))
+                && stable_children(&branch.children, loops, native_owner)
         }),
         // A loop has its own declaration/CFA environment; don't move a root
         // packet across an unproved replay of that environment.
-        TemplateChildNode::For(node) => loops && stable_children(&node.children, loops),
+        TemplateChildNode::For(node) => {
+            loops && stable_children(&node.children, loops, native_owner)
+        }
         _ => true,
     })
 }
 
-fn stable_expression(node: &vize_relief::ExpressionNode<'_>) -> bool {
+fn stable_expression(node: &vize_relief::ExpressionNode<'_>, stationary: bool) -> bool {
     let vize_relief::ExpressionNode::Simple(simple) = node else {
         return false;
     };
@@ -161,7 +189,13 @@ fn stable_expression(node: &vize_relief::ExpressionNode<'_>) -> bool {
         return false;
     }
     let mut effects = RenderEffects(false);
-    effects.visit_expression(retained.ast);
+    if stationary && matches!(retained.ast, Expression::CallExpression(_)) {
+        // The outer call stays before the listener. Still reject nested
+        // calls, writes and other effects in its callee or arguments.
+        walk_expression(&mut effects, retained.ast);
+    } else {
+        effects.visit_expression(retained.ast);
+    }
     !effects.0
 }
 

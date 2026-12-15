@@ -65563,6 +65563,36 @@
       "scope": "Exact failing Volar Directives.vue input consumed by the named native mapper ownership unit. Input registration only; batch CLI/native after qualification remains a separate Actions gate."
     },
     {
+      "id": "typechecker/expect-native-binding-call-6258",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "expect_unpacketed_owners_6258::expect_owns_unpacketed_listeners_and_replayed_checks",
+      "inputs": [
+        {
+          "path": "expect-native-binding-call-6258/InputBindingCall.vue.txt",
+          "sha256": "17501acc4a95cf738e009e68ce811092ff80a9d4afa143a8036bc83ff7e2ecf6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The expectation covers the change listener after String(memo) but leaves the sibling memo.nope diagnostic visible."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/expect-sibling-interpolation-10871",
       "state": "active",
       "targets": [

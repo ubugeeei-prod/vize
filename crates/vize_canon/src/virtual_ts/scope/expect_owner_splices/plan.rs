@@ -1,8 +1,9 @@
 //! Which owners move, and the proof that their move keeps TS control flow.
 //!
 //! An owner owns its element's opening tag, and its checks move only within
-//! the block chain they are emitted in, to the end of that tag's bindings. `stable_render_flow_with_loops` proves no
-//! template expression assigns, calls or otherwise narrows a binding, so the
+//! the block chain they are emitted in, to the end of that tag's bindings.
+//! A call in the sole native owner's own binding stays before its listener.
+//! The flow proof excludes assignments and calls across the move, so the
 //! statements a move crosses are reads, fresh generated declarations,
 //! uninvoked functions and `if` blocks whose ends merge their branches back:
 //! every user binding has the same flow type at both ends of the move. What
