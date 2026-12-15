@@ -1,0 +1,10 @@
+<script setup lang="ts">
+const memo = "x"
+const onUpdate = (value: string) => console.log(value)
+</script>
+<template>
+  <div>
+    <!-- @vue-expect-error --><input :value="String(memo)" @change="(event) => onUpdate(event?.target?.value)" />
+    <p :title="memo.nope" />
+  </div>
+</template>

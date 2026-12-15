@@ -70,14 +70,45 @@ fn slot_loop_component_replay_follows_its_bindings() {
 }
 
 #[test]
-fn a_render_time_call_keeps_the_listener_after_the_sibling() {
-    // A call could be an assertion that narrows what the listener captures.
-    let template = "  <div>\n    <!-- @vue-expect-error --><input :value=\"memo\" @change=\"(event) => onUpdate(event?.target?.value)\" />\n    <p :title=\"String(memo)\" />\n  </div>";
+fn an_owners_binding_call_stays_before_its_listener() {
+    let template = r#"  <div>
+    <!-- @vue-expect-error --><input :value="String(memo)" @change="(event) => onUpdate(event?.target?.value)" />
+    <p :title="memo.nope" />
+  </div>"#;
+    let needles = [
+        "$NativeElement<\"input\">, \"value\"> = (",
+        "(event) => onUpdate(event?.target?.value)",
+        "$NativeElement<\"p\">, \"title\"> = (",
+    ];
+    assert_eq!(covered(template, &needles), [true, true, false]);
     let source = format!("{SCRIPT}<template>\n{template}\n</template>\n");
     let text = transform(&source).text;
-    let sibling = text.find("$NativeElement<\"p\">, \"title\">").unwrap();
-    let listener = text.find("// @change handler").unwrap();
-    assert_eq!(sibling < listener, true);
+    assert!(text.find(needles[0]).unwrap() < text.find(needles[1]).unwrap());
+    assert!(text.find(needles[1]).unwrap() < text.find(needles[2]).unwrap());
+}
+
+#[test]
+fn a_render_time_call_keeps_the_listener_after_the_sibling() {
+    // A sibling call could be an assertion that narrows what the listener
+    // captures. A stationary binding must not bypass this or nested effects.
+    for (value, title) in [
+        ("memo", "String(memo)"),
+        ("String(memo)", "String(memo)"),
+        ("String(String(memo))", "memo"),
+        ("String(memo = 'y')", "memo"),
+    ] {
+        let template = format!(
+            r#"  <div>
+    <!-- @vue-expect-error --><input :value="{value}" @change="(event) => onUpdate(event?.target?.value)" />
+    <p :title="{title}" />
+  </div>"#
+        );
+        let source = format!("{SCRIPT}<template>\n{template}\n</template>\n");
+        let text = transform(&source).text;
+        let sibling = text.find("$NativeElement<\"p\">, \"title\">").unwrap();
+        let listener = text.find("// @change handler").unwrap();
+        assert!(sibling < listener, "{template}");
+    }
 }
 
 const OWNER_SCRIPT: &str = "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport Frame from './Frame.vue'\nimport Item from './Item.vue'\nconst items = ref([])\nconst typed = ref([{ id: 1 }])\nconst memo = 'x'\nconst flag = memo === 'x'\nconst onPick = (value: string) => console.log(value)\nconst onUpdate = (value: string) => console.log(value)\n</script>\n";
