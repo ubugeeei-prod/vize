@@ -15,23 +15,29 @@ const configPath = process.argv[1];
 console.log = (...args) => console.error(...args);
 const namespace = await importConfigModule(configPath);
 const exported = namespace.default ?? namespace;
-let inspection;
+let result;
+let refusal;
 try {
-  inspection = JSON.stringify(await inspectViteConfigPlugins(exported));
+  result = await inspectViteConfigPlugins(exported);
 } catch (error) {
-  // A plan the host refuses to resolve reports its message, not a stack through
-  // the plugin modules' `data:` URLs. Each bundle carries its own error class.
-  const refused =
-    error?.name === "VizePluginPlanError" &&
-    (await Promise.all([pluginHost(), pluginTools()])).some(
-      (module) => error instanceof module.VizePluginPlanError,
-    );
-  if (!refused) throw error;
-  inspection = JSON.stringify({ pluginPlanRefusal: error.message });
-  process.exitCode = 1;
+  refusal = await pluginPlanRefusal(error);
+  if (refusal === undefined) throw error;
+  result = { pluginPlanRefusal: refusal };
 }
 // One line, then exit: a timer the config left running must not keep it alive.
-process.stdout.write(inspection + "\n", () => process.exit());
+process.stdout.write(JSON.stringify(result) + "\n", () =>
+  process.exit(refusal === undefined ? undefined : 1),
+);
+
+/** The message of a plan the plugin modules refused, not a stack through their
+ * `data:` URLs. Each bundle carries its own copy of the error class. */
+async function pluginPlanRefusal(error) {
+  if (error?.name !== "VizePluginPlanError") return undefined;
+  const modules = await Promise.all([pluginHost(), pluginTools()]);
+  return modules.some((module) => error instanceof module.VizePluginPlanError)
+    ? error.message
+    : undefined;
+}
 "#;
 
 /// Evaluate the discovered or explicit Vite config and return its plan inspection.
@@ -49,16 +55,18 @@ pub fn inspect_config_plugins(path: Option<&Path>) -> Result<serde_json::Value, 
     })?;
     let child = super::js_observation::evaluate(&mut runtime.command(&config_path), None)
         .map_err(|error| crate::cstr!("failed to start node: {error}").into_string())?;
+    // A refusal is a complete result line too, even when the child had to be
+    // stopped after writing it, so it is read before the exit status.
+    #[derive(serde::Deserialize)]
+    struct Refusal {
+        #[serde(rename = "pluginPlanRefusal")]
+        message: String,
+    }
+    if let Ok(Refusal { message }) = serde_json::from_slice(&child.stdout) {
+        return Err(crate::cstr!("{}: {message}", config_path.display()).into_string());
+    }
     // Only a complete inspection is written, so a stopped child delivered one.
     if !child.status.success() && !child.stopped_after_result {
-        #[derive(serde::Deserialize)]
-        struct Refusal {
-            #[serde(rename = "pluginPlanRefusal")]
-            message: String,
-        }
-        if let Ok(Refusal { message }) = serde_json::from_slice(&child.stdout) {
-            return Err(crate::cstr!("{}: {message}", config_path.display()).into_string());
-        }
         let output = child
             .into_output()
             .map_err(|error| crate::cstr!("failed to read node: {error}").into_string())?;

@@ -5,6 +5,7 @@
 
 use serde_json::Value;
 use std::{fs, path::Path, process::Command};
+use vize_carton::path::canonicalize_non_verbatim;
 
 const APP: &str = "<template>\n  <div v-for=\"item in items\">{{ item }}</div>\n</template>\n";
 
@@ -48,7 +49,7 @@ fn vize(root: &Path, args: &[&str]) -> std::process::Output {
 /// A plan refusal is the whole stderr: the config and the host's message, never
 /// Node's renderer, whose frames would carry the bundled plugin modules (#14870).
 fn assert_refusal(output: &std::process::Output, root: &Path, prefix: &str, message: &str) {
-    let config = root.canonicalize().unwrap().join("vite.config.mjs");
+    let config = canonicalize_non_verbatim(root).join("vite.config.mjs");
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
         vize_l0::cstr!("{prefix}{}: {message}\n", config.display()).as_str()
