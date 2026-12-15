@@ -1,0 +1,6 @@
+{
+  "name": "@scope/config",
+  "exports": {
+    "./vue3": "./configs/vue3/tsconfig.json"
+  }
+}

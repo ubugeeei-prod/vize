@@ -73,19 +73,40 @@ fn resolve_package_tsconfig_path<H: CompilerConfigHost + ?Sized>(
     let mut current = Some(base_dir);
     while let Some(dir) = current {
         let package_root = dir.join("node_modules").join(package);
-        let from_package_json = if subpath.is_none() {
-            let package_json = package_root.join("package.json");
-            observe(&package_json);
-            host.read_jsonc_observed(&package_json)
-                .ok()
-                .and_then(|package| {
-                    package
-                        .get("tsconfig")
-                        .and_then(Value::as_str)
-                        .map(|target| package_root.join(target))
-                })
-        } else {
+        let package_json = package_root.join("package.json");
+        observe(&package_json);
+        let manifest = host.read_jsonc_observed(&package_json).ok();
+        let from_package_json = if let Some(subpath) = subpath {
+            // An exact export selects the file itself. Do not probe .json
+            // suffixes or a same-named physical file if its target is absent.
+            if let Some(target) = manifest
+                .as_ref()
+                .and_then(|value| value.get("exports"))
+                .and_then(|exports| exports.get(crate::cstr!("./{subpath}").as_str()))
+                .and_then(Value::as_str)
+            {
+                let relative = target.strip_prefix("./")?;
+                if relative.contains(['\\', ':'])
+                    || relative
+                        .split('/')
+                        .any(|part| matches!(part, "" | "." | ".." | "node_modules"))
+                {
+                    return None;
+                }
+                let path = package_root.join(relative);
+                observe(&path);
+                host.observe(&path);
+                return path
+                    .is_file()
+                    .then(|| crate::path::canonicalize_non_verbatim(&path));
+            }
             None
+        } else {
+            manifest
+                .as_ref()
+                .and_then(|value| value.get("tsconfig"))
+                .and_then(Value::as_str)
+                .map(|target| package_root.join(target))
         };
         let base = subpath.map_or_else(
             || package_root.join("tsconfig.json"),

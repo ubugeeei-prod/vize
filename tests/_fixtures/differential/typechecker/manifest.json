@@ -77131,6 +77131,34 @@
       }
     },
     {
+      "id": "typechecker/tsconfig-exported-subpath-13044",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "typescript_project::tests::exported_config_subpath_precedes_the_physical_file",
+      "inputs": [
+        {
+          "path": "tsconfig-exported-subpath-13044/package.json.txt",
+          "sha256": "66b7a4d22a785b8c6699bee741ef70c6e92c6106081f0c6f8e8bde0ebc54b1be",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "The tsconfig extends a package subpath exported as a nested JSON file."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/tsx-inline-union-spread/inline-union-literal-spread",
       "state": "active",
       "targets": [

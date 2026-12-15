@@ -150,22 +150,23 @@ fn strict_admission_keeps_malformed_and_cycle_failures_distinct_from_absence() {
     assert_eq!(*host.reads.borrow(), before);
 }
 
+struct ObservedFiles(RefCell<Vec<PathBuf>>);
+impl CompilerConfigHost for ObservedFiles {
+    type Error = String;
+    fn read_jsonc(&self, path: &Path) -> Result<Value, String> {
+        let text = std::fs::read_to_string(path).map_err(|error| cstr!("{error}"))?;
+        parse_jsonc_value(&text).map_err(|error| cstr!("{error}"))
+    }
+    fn configuration_error(&self, message: String) -> String {
+        message
+    }
+    fn observe(&self, path: &Path) {
+        self.0.borrow_mut().push(path.to_path_buf());
+    }
+}
+
 #[test]
 fn default_extends_resolver_observes_package_selection_with_a_pure_reader() {
-    struct ObservedFiles(RefCell<Vec<PathBuf>>);
-    impl CompilerConfigHost for ObservedFiles {
-        type Error = String;
-        fn read_jsonc(&self, path: &Path) -> Result<Value, String> {
-            let text = std::fs::read_to_string(path).map_err(|error| cstr!("{error}"))?;
-            parse_jsonc_value(&text).map_err(|error| cstr!("{error}"))
-        }
-        fn configuration_error(&self, message: String) -> String {
-            message
-        }
-        fn observe(&self, path: &Path) {
-            self.0.borrow_mut().push(path.to_path_buf());
-        }
-    }
     let temporary = tempfile::tempdir().unwrap();
     let root = temporary.path().canonicalize().unwrap();
     let project = root.join("app");
@@ -234,4 +235,43 @@ fn default_extends_resolver_observes_package_selection_with_a_pure_reader() {
     let mut expected_inputs = vec![selected, nearer.join("nearer.json")];
     expected_inputs.sort();
     assert_eq!(nearer_options.input_paths, expected_inputs);
+}
+
+#[test]
+fn exported_config_subpath_precedes_the_physical_file() {
+    let temporary = tempfile::tempdir().unwrap();
+    let project = temporary.path().canonicalize().unwrap();
+    let package = project.join("node_modules/@scope/config");
+    let manifest = package.join("package.json");
+    let config = package.join("configs/vue3/tsconfig.json");
+    let selected = project.join("tsconfig.json");
+    std::fs::create_dir_all(config.parent().unwrap()).unwrap();
+    std::fs::write(&selected, r#"{"extends":"@scope/config/vue3"}"#).unwrap();
+    std::fs::write(
+        &manifest,
+        include_str!("../../../../tests/_fixtures/differential/typechecker/tsconfig-exported-subpath-13044/package.json.txt"),
+    ).unwrap();
+    std::fs::write(&config, r#"{"compilerOptions":{"strict":true}}"#).unwrap();
+    std::fs::write(
+        package.join("vue3.json"),
+        r#"{"compilerOptions":{"strict":false}}"#,
+    )
+    .unwrap();
+    let host = ObservedFiles(RefCell::default());
+    let load = || {
+        CompilerOptionsContext::observed(&project)
+            .load_flattened(Some(&selected), &host)
+            .unwrap()
+    };
+    assert_eq!(load().options["strict"], true);
+    let mut observations = host.0.take();
+    observations.sort();
+    observations.dedup();
+    let mut expected = vec![selected.clone(), manifest.clone(), config.clone()];
+    expected.sort();
+    assert_eq!(observations, expected);
+    std::fs::remove_file(&config).unwrap();
+    assert!(!load().unresolved_extends.is_empty());
+    std::fs::write(&manifest, "{}").unwrap();
+    assert_eq!(load().options["strict"], false);
 }
