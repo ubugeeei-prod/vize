@@ -207,6 +207,9 @@ impl VirtualProject {
         // The mirror owns only virtual/support files; `composite` would make
         // normal imports look like project-build membership errors (TS6307).
         compiler_options.remove("composite");
+        super::option_probe::normalize_import_emit_mode(&mut compiler_options, || {
+            super::option_probe::installed_typescript_major(&self.project_root)
+        });
         normalize_native_removed_options(&mut compiler_options);
         if self.requires_arbitrary_extensions() || preserved_arbitrary_extensions {
             compiler_options.insert("allowArbitraryExtensions".into(), Value::Bool(true));
