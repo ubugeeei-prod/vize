@@ -72,9 +72,23 @@ void test("the standalone public plugin shares rules and complete flat presets",
     assert.equal(typeof rule.create, "function");
     assert.ok(rule.meta.docs.description);
   }
+  const restriction = (requiredKey, properties) => ({
+    type: "array",
+    items: {
+      oneOf: [
+        { type: "string" },
+        {
+          type: "object",
+          properties: { ...properties, message: { type: "string" } },
+          required: [requiredKey],
+          additionalProperties: false,
+        },
+      ],
+    },
+  });
   // ESLint accepts a complete array JSON schema as well as its shorthand tuple.
-  // These two policies constrain the canonical object and official style tuple
-  // separately. Keep the complete schemas and their inventory exact.
+  // Keep the complete schemas and their inventory exact, including restrictions
+  // that accept either shorthand strings or object predicates.
   assert.deepEqual(
     Object.fromEntries(
       Object.entries(plugin.rules)
@@ -121,59 +135,25 @@ void test("the standalone public plugin shares rules and complete flat presets",
           },
         ],
       },
-      "vue/no-restricted-html-elements": {
-        type: "array",
-        items: {
-          oneOf: [
-            { type: "string" },
-            {
-              type: "object",
-              properties: {
-                element: {
-                  oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }],
-                },
-                message: { type: "string" },
-              },
-              required: ["element"],
-              additionalProperties: false,
-            },
-          ],
+      "vue/no-restricted-html-elements": restriction("element", {
+        element: {
+          oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }],
         },
-      },
+      }),
+      "vue/no-restricted-static-attribute": restriction("key", {
+        key: { type: "string" },
+        value: { oneOf: [{ type: "string" }, { enum: [true] }] },
+        element: { type: "string" },
+      }),
       "vue/no-restricted-syntax": {
-        type: "array",
-        items: {
-          oneOf: [
-            { type: "string" },
-            {
-              type: "object",
-              properties: { selector: { type: "string" }, message: { type: "string" } },
-              required: ["selector"],
-              additionalProperties: false,
-            },
-          ],
-        },
+        ...restriction("selector", { selector: { type: "string" } }),
         uniqueItems: true,
       },
-      "vue/no-restricted-v-on": {
-        type: "array",
-        items: {
-          oneOf: [
-            { type: "string" },
-            {
-              type: "object",
-              properties: {
-                argument: { type: "string" },
-                element: { type: "string" },
-                message: { type: "string" },
-                modifiers: { type: "array", items: { type: "string" } },
-              },
-              required: ["argument"],
-              additionalProperties: false,
-            },
-          ],
-        },
-      },
+      "vue/no-restricted-v-on": restriction("argument", {
+        argument: { type: "string" },
+        element: { type: "string" },
+        modifiers: { type: "array", items: { type: "string" } },
+      }),
       "vue/v-on-event-hyphenation": {
         type: "array",
         oneOf: [
