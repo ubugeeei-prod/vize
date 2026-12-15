@@ -243,11 +243,7 @@ fn check_props_object(
         if !prop_type_is_boolean(declaration) {
             continue;
         }
-        if let Some(default) = find_property(declaration, "default")
-            && (policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value))
-        {
-            report(default.value.span(), offset, result, policy);
-        }
+        report_runtime_defaults(declaration, offset, result, policy);
     }
 }
 
@@ -274,11 +270,8 @@ fn check_setup_props_object(
         if !boolean {
             continue;
         }
-        if let Expression::ObjectExpression(object) = value
-            && let Some(default) = find_property(object, "default")
-            && (policy != BooleanDefaultPolicy::DefaultFalse || !is_false_literal(&default.value))
-        {
-            report(default.value.span(), offset, result, policy);
+        if let Expression::ObjectExpression(object) = value {
+            report_runtime_defaults(object, offset, result, policy);
         }
         for (default, default_offset) in
             declaration.boolean_default_spans(name, policy == BooleanDefaultPolicy::DefaultFalse)
@@ -292,29 +285,39 @@ fn check_setup_props_object(
 /// constructor identifier. An array union such as `[Boolean, String]` or any
 /// other type expression returns `false`.
 fn prop_type_is_boolean(declaration: &ObjectExpression<'_>) -> bool {
-    let Some(type_property) = find_property(declaration, "type") else {
+    let Some(type_property) = named_properties(declaration, "type").next() else {
         return false;
     };
     matches!(&type_property.value, Expression::Identifier(id) if id.name == "Boolean")
 }
 
-/// The first own, non-computed property of `object` whose key is `name`.
-fn find_property<'a>(
-    object: &'a ObjectExpression<'a>,
-    name: &str,
-) -> Option<&'a ObjectProperty<'a>> {
-    for property in &object.properties {
-        let ObjectPropertyKind::ObjectProperty(property) = property else {
-            continue;
-        };
-        if property.computed {
-            continue;
+fn report_runtime_defaults(
+    declaration: &ObjectExpression<'_>,
+    offset: usize,
+    result: &mut ScriptLintResult,
+    policy: BooleanDefaultPolicy,
+) {
+    let mut defaults = named_properties(declaration, "default");
+    if policy == BooleanDefaultPolicy::DefaultFalse {
+        for default in defaults.filter(|property| !is_false_literal(&property.value)) {
+            report(default.value.span(), offset, result, policy);
         }
-        if matches!(property_key_name(&property.key), Some(key) if key == name) {
-            return Some(property);
-        }
+    } else if let Some(default) = defaults.next() {
+        report(default.value.span(), offset, result, policy);
     }
-    None
+}
+
+fn named_properties<'a>(
+    object: &'a ObjectExpression<'a>,
+    name: &'static str,
+) -> impl Iterator<Item = &'a ObjectProperty<'a>> {
+    object.properties.iter().filter_map(move |property| {
+        let ObjectPropertyKind::ObjectProperty(property) = property else {
+            return None;
+        };
+        (!property.computed && property_key_name(&property.key) == Some(name))
+            .then_some(property.as_ref())
+    })
 }
 
 fn report(

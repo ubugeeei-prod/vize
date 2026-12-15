@@ -95,6 +95,30 @@ fn runtime_props_and_destructure_defaults_use_the_same_policy() {
 }
 
 #[test]
+fn duplicate_runtime_defaults_cannot_hide_a_non_false_value() {
+    for source in [
+        "<script>export default { props: { enabled: { type: Boolean, default: false, default: true, 'default': undefined } } }</script>",
+        "<script setup>defineProps({ enabled: { type: Boolean, default: false, default: true, 'default': undefined } })</script>",
+    ] {
+        let result = lint(source, Some("default-false"));
+        let expressions = result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| &source[diagnostic.start as usize..diagnostic.end as usize])
+            .collect::<Vec<_>>();
+        assert_eq!(expressions, ["true", "undefined"], "{result:#?}");
+
+        let original = lint(source, Some("no-default"));
+        assert_eq!(original.diagnostics.len(), 1, "{original:#?}");
+        let diagnostic = &original.diagnostics[0];
+        assert_eq!(
+            &source[diagnostic.start as usize..diagnostic.end as usize],
+            "false"
+        );
+    }
+}
+
+#[test]
 fn shared_defaults_in_the_sibling_script_keep_the_owning_block_offset() {
     let source = "<script lang=\"ts\">\r\nexport interface Props { off?: boolean; on?: boolean }\r\nconst marker = '😀';\r\nconst defaults = { off: false, on: true };\r\n</script>\r\n<script setup lang=\"ts\">\r\nwithDefaults(defineProps<Props>(), { ...defaults });\r\n</script>";
     let result = lint(source, Some("default-false"));
