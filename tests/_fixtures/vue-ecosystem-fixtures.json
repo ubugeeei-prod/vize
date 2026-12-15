@@ -1773,6 +1773,28 @@
         "templates/**/*.vue"
       ],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.25.0",
+        "lockfile": "pnpm-lock.yaml",
+        "prepare": ["pnpm", "--dir", "apps/v4", "exec", "nuxt", "prepare"],
+        "requiredOutputs": ["apps/v4/.nuxt/tsconfig.json"]
+      },
+      "typecheckPerformance": {
+        "targets": [
+          {
+            "id": "root",
+            "tsconfig": "tsconfig.json",
+            "corpusGlobs": ["deprecated/www/**/*.vue", "packages/**/*.vue", "templates/**/*.vue"]
+          },
+          {
+            "id": "v4",
+            "tsconfig": "apps/v4/tsconfig.json",
+            "corpusGlobs": ["apps/**/*.vue"]
+          }
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {

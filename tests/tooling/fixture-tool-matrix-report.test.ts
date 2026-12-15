@@ -56,12 +56,12 @@ test("fixture tool matrix plans every registered project across all four require
     assert.match(markdown, /\bRequested\b/);
     assert.match(markdown, /\bTransitive Authored\b/);
     assert.match(markdown, /\bTransitive Dependencies\b/);
-    // vuetify and lx-music-desktop each add one `<project>@<target>` typecheck unit.
+    // vuetify, lx-music-desktop and shadcn-vue each add one `<project>@<target>` typecheck unit.
     assert.equal(report.summary.projectCount, 150);
     assert.equal(report.summary.toolCount, 4);
-    assert.equal(report.summary.runCount, 602);
-    assert.equal(report.summary.plannedRuns, 602);
-    assert.equal(report.projects.length, 152);
+    assert.equal(report.summary.runCount, 603);
+    assert.equal(report.summary.plannedRuns, 603);
+    assert.equal(report.projects.length, 153);
     for (const project of report.projects) {
       assert.deepEqual(
         project.runs.map((entry: { tool: string }) => entry.tool),
@@ -75,6 +75,30 @@ test("fixture tool matrix plans every registered project across all four require
         assert.equal(entry.coverage, null);
       }
     }
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+test("shadcn-vue keeps every original glob and checks the Nuxt app with its own config", () => {
+  const { outputDir, result } = run(["--dry-run", "--project", "shadcn-vue"]);
+  try {
+    assert.equal(result.status, 0, result.stderr);
+    const { projects } = JSON.parse(fs.readFileSync(path.join(outputDir, "summary.json"), "utf8"));
+    const [rootProject, app] = projects;
+    assert.equal(projects.length, 2);
+    assert.equal(rootProject.id, "shadcn-vue");
+    assert.equal(app.id, "shadcn-vue@v4");
+    const check = rootProject.runs.find((entry: { tool: string }) => entry.tool === "typechecker");
+    assert.ok(
+      check.command.includes(
+        " check deprecated/www/**/*.vue packages/**/*.vue templates/**/*.vue --format",
+      ),
+    );
+    assert.ok(check.command.endsWith("--tsconfig tsconfig.json"));
+    assert.equal(app.runs.length, 1);
+    assert.ok(app.runs[0].command.includes(" check apps/**/*.vue --format"));
+    assert.ok(app.runs[0].command.endsWith("--tsconfig apps/v4/tsconfig.json"));
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }
@@ -311,7 +335,7 @@ test("fixture tool matrix shards every project exactly once with balanced sizes"
       fs.rmSync(outputDir, { recursive: true, force: true });
     }
   }
-  assert.equal(projectIds.size, 152);
+  assert.equal(projectIds.size, 153);
   assert.deepEqual(
     [...new Set(shardSizes)].sort((a, b) => a - b),
     [13, 14],
