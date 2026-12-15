@@ -1,6 +1,7 @@
 #!@@NODE@@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 
 const args = process.argv.slice(2);
 assert.deepEqual(args.slice(0, 4), ["env", "exec", "--node", "22.22.0"]);
@@ -9,6 +10,7 @@ if (args[4] === "node") {
   console.log("@@VERSION@@");
 } else {
   assert.equal(args[4], "corepack");
+  fs.appendFileSync(@@DELEGATION_PATH@@, JSON.stringify(args.slice(4)) + "\n");
   const result = spawnSync(args[4], args.slice(5), { stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 }

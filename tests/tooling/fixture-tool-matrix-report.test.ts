@@ -80,6 +80,39 @@ test("fixture tool matrix plans every registered project across all four require
   }
 });
 
+/** Splits a displayed POSIX command into its arguments, honouring single and double quotes. */
+function shellArgs(command: string): string[] {
+  const args: string[] = [];
+  for (const [, single, double, bare] of command.matchAll(
+    /'((?:[^']|'\\'')*)'|"((?:[^"\\]|\\.)*)"|(\S+)/gu,
+  )) {
+    args.push(
+      single !== undefined
+        ? single.replaceAll("'\\''", "'")
+        : double !== undefined
+          ? double.replace(/\\(.)/gu, "$1")
+          : bare,
+    );
+  }
+  return args;
+}
+
+/** The corpus operands and `--tsconfig` value of a displayed `check` command, in any option order. */
+function checkInputs(command: string): { operands: string[]; tsconfig: string | undefined } {
+  const args = shellArgs(command);
+  const rest = args.slice(args.indexOf("check") + 1);
+  const operands: string[] = [];
+  let tsconfig: string | undefined;
+  for (let index = 0; index < rest.length; index += 1) {
+    const arg = rest[index];
+    if (arg === "--tsconfig") tsconfig = rest[++index];
+    else if (arg.startsWith("--tsconfig=")) tsconfig = arg.slice("--tsconfig=".length);
+    else if (arg === "--format") index += 1;
+    else if (!arg.startsWith("-")) operands.push(arg);
+  }
+  return { operands, tsconfig };
+}
+
 test("shadcn-vue keeps every original glob and checks the Nuxt app with its own config", () => {
   const { outputDir, result } = run(["--dry-run", "--project", "shadcn-vue"]);
   try {
@@ -90,15 +123,15 @@ test("shadcn-vue keeps every original glob and checks the Nuxt app with its own 
     assert.equal(rootProject.id, "shadcn-vue");
     assert.equal(app.id, "shadcn-vue@v4");
     const check = rootProject.runs.find((entry: { tool: string }) => entry.tool === "typechecker");
-    assert.ok(
-      check.command.includes(
-        " check deprecated/www/**/*.vue packages/**/*.vue templates/**/*.vue --format",
-      ),
-    );
-    assert.ok(check.command.endsWith("--tsconfig tsconfig.json"));
+    assert.deepEqual(checkInputs(check.command), {
+      operands: ["deprecated/www/**/*.vue", "packages/**/*.vue", "templates/**/*.vue"],
+      tsconfig: "tsconfig.json",
+    });
     assert.equal(app.runs.length, 1);
-    assert.ok(app.runs[0].command.includes(" check apps/**/*.vue --format"));
-    assert.ok(app.runs[0].command.endsWith("--tsconfig apps/v4/tsconfig.json"));
+    assert.deepEqual(checkInputs(app.runs[0].command), {
+      operands: ["apps/**/*.vue"],
+      tsconfig: "apps/v4/tsconfig.json",
+    });
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }

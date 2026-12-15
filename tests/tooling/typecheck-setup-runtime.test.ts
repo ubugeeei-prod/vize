@@ -23,6 +23,7 @@ for (const [pin, reported, error] of [
     const fixture = setup();
     try {
       const manager = fixture.packageManager;
+      const delegationPath = path.join(fixture.fakeDir, "vp-delegations.jsonl");
       writeJson(fixture.registryPath, {
         projects: [
           {
@@ -46,6 +47,7 @@ for (const [pin, reported, error] of [
         readToolingProgram("commands/typecheck-dependency-prepare/runtime.js.in", {
           NODE: process.execPath,
           VERSION: reported,
+          DELEGATION_PATH: JSON.stringify(delegationPath),
         }),
         { mode: 0o755 },
       );
@@ -55,9 +57,21 @@ for (const [pin, reported, error] of [
         assert.match(result.stderr, error);
         assert.ok(!fs.existsSync(artifactPath(fixture)));
         assert.ok(!fs.existsSync(fixture.invocationPath));
+        assert.ok(!fs.existsSync(delegationPath));
         return;
       }
       assert.equal(result.status, 0, result.stderr);
+      const delegations = fs
+        .readFileSync(delegationPath, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line) as string[]);
+      assert.ok(delegations.length > 0, "install must run through the selected vp runtime");
+      for (const delegation of delegations) assert.equal(delegation[0], "corepack");
+      assert.ok(
+        fs.existsSync(fixture.invocationPath),
+        "the delegated install must reach the manager",
+      );
       const artifact = JSON.parse(fs.readFileSync(artifactPath(fixture), "utf8"));
       assert.equal(artifact.evidence.runtime.version, pin);
       assert.equal(artifact.packageManager.version, manager.version);
