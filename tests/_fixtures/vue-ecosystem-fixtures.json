@@ -406,6 +406,14 @@
       },
       "vueGlobs": ["components/**/*.vue", "site/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.32.1",
+        "lockfile": "pnpm-lock.yaml",
+        "generatedLock": true,
+        "requiredOutputs": ["node_modules/typescript/lib/tsc.js", "node_modules/vue/jsx.d.ts"]
+      },
       "coverage": [
         "compiler",
         "linter",
