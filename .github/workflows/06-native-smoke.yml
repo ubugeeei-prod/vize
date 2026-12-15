@@ -140,7 +140,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || !inputs.host_only || inputs.target != 'darwin-arm64'
     name: Fresh install smoke (${{ matrix.platform.target }}, Node ${{ matrix.node-version }})
     runs-on: ${{ matrix.platform.runner }}
-    timeout-minutes: ${{ matrix.platform.target == 'darwin-x64' && 60 || 45 }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -203,7 +203,7 @@ jobs:
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/install-package-dependencies.sh"
       - name: Build @vizejs/native
-        run: vp run --filter './npm/native' build
+        run: vp run --no-cache --filter './npm/native' build
       - name: Prepare native platform packages
         shell: bash
         run: node tools/support/github/stage-built-native-packages.ts npm/native

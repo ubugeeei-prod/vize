@@ -188,8 +188,7 @@ jobs {
     `if` = "github.event_name != 'workflow_dispatch' || !inputs.host_only || inputs.target != 'darwin-arm64'"
     name = "Fresh install smoke (${{ matrix.platform.target }}, Node ${{ matrix.node-version }})"
     `runs-on` = "${{ matrix.platform.runner }}"
-    // Cold Intel addon builds took up to 37 minutes before staging and consumer checks.
-    `timeout-minutes` = "${{ matrix.platform.target == 'darwin-x64' && 60 || 45 }}"
+    `timeout-minutes` = 45
     strategy {
       `fail-fast` = false
       matrix {
@@ -280,7 +279,8 @@ jobs {
       }
       // Yarn repacks native archives to ZIP: the unoptimized CI graph can
       // exceed a gigabyte. Qualify optimized archives without the release LTO build cost.
-      ci.command("Build @vizejs/native", "vp run --filter './npm/native' build")
+      // Cached Vite+ scripts filter the Cargo profile variables.
+      ci.command("Build @vizejs/native", "vp run --no-cache --filter './npm/native' build")
       new Dynamic {
         name = "Prepare native platform packages"
         shell = "bash"

@@ -41,8 +41,7 @@ test("the native smoke successor preserves its complete predecessor and all host
   const job = current.jobs["fresh-install-smoke"];
   const predecessor = before.jobs["fresh-install-smoke"];
   assert.deepEqual(job.strategy, predecessor.strategy);
-  assert.equal(predecessor["timeout-minutes"], 45);
-  assert.equal(job["timeout-minutes"], "${{ matrix.platform.target == 'darwin-x64' && 60 || 45 }}");
+  assert.equal(job["timeout-minutes"], predecessor["timeout-minutes"]);
   assert.equal(job["runs-on"], predecessor["runs-on"]);
   assert.deepEqual(job.env, {
     ...predecessor.env,
@@ -53,7 +52,7 @@ test("the native smoke successor preserves its complete predecessor and all host
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
   });
   const build = job.steps.find((step: { name?: string }) => step.name === "Build @vizejs/native");
-  assert.equal(build.run, "vp run --filter './npm/native' build");
+  assert.equal(build.run, "vp run --no-cache --filter './npm/native' build");
   const stage = job.steps.find(
     (step: { name?: string }) => step.name === "Stage the native vize executable",
   );
@@ -227,7 +226,7 @@ test("Intel Mac native CLI smoke and staging use the explicit Cargo target direc
 test("native smoke custody refuses altered matrix, commands and unrelated workflow text", () => {
   for (const [from, to] of [
     ['node-version: ["22", "24"]', 'node-version: ["24"]'],
-    ["matrix.platform.target == 'darwin-x64' && 60 || 45", "true && 60 || 45"],
+    ["vp run --no-cache --filter './npm/native' build", "vp run --filter './npm/native' build"],
     ["cargo_args=(--locked --release -p vize", "cargo_args=(--locked --profile ci -p vize"],
     ["--runtime-checks --bun-runtime-checks", "--runtime-checks"],
     ["matrix.node-version != '22'", "matrix.node-version == '22'"],
