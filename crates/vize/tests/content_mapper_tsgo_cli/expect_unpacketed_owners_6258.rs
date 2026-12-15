@@ -31,7 +31,7 @@ const onUpdate = (value: string) => console.log(value)
 "#;
 
 /// `(file, template)`: each template's comment says what Vue reports.
-const CASES: [(&str, &str); 10] = [
+const CASES: [(&str, &str); 12] = [
     // The reported shapes and their controls report nothing.
     (
         "VForInSlot",
@@ -72,6 +72,20 @@ const CASES: [(&str, &str); 10] = [
     <!-- @vue-expect-error --><input :value="row" @change="(event) => onUpdate(event?.target?.value)" />
     <p :title="row" />
   </li></ul>"#,
+    ),
+    (
+        "InputBindingCall",
+        r#"  <div>
+    <!-- @vue-expect-error --><input :value="String(memo)" @change="(event) => onUpdate(event?.target?.value)" />
+    <p :title="memo.nope" />
+  </div>"#,
+    ),
+    (
+        "InputBindingCallRepaired",
+        r#"  <div>
+    <!-- @vue-expect-error --><input :value="String(memo)" @change="(event) => onUpdate(String(event))" />
+    <p :title="memo.nope" />
+  </div>"#,
     ),
     // Negative controls: a sibling's own error stays visible and an
     // expectation without an error is unused.
@@ -154,6 +168,9 @@ fn expect_owns_unpacketed_listeners_and_replayed_checks() {
     assert_eq!(
         lines,
         [
+            "src/InputBindingCall.vue(14,21): error TS2339: Property 'nope' does not exist on type '\"x\"'.",
+            "src/InputBindingCallRepaired.vue(13,10): error vize4: Unused '@vue-expect-error' directive",
+            "src/InputBindingCallRepaired.vue(14,21): error TS2339: Property 'nope' does not exist on type '\"x\"'.",
             "src/InputSiblingError.vue(14,21): error TS2339: Property 'nope' does not exist on type '\"x\"'.",
             "src/InputUnused.vue(13,10): error vize4: Unused '@vue-expect-error' directive",
             "src/SlotSiblingErrors.vue(14,23): error TS2339: Property 'nope' does not exist on type '\"x\"'.",

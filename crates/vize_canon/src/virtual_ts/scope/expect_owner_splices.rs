@@ -19,7 +19,9 @@ use super::component_slots::{ComponentSlotCheckMeta, generate_component_slot_che
 use super::context::{ComponentPropsContext, ScopeGenContext, ScopeMappings};
 use super::empty_component_props::{generate_moved_empty_checks, is_empty_props_usage};
 use super::root_callback_owners::RootCallbackOwners;
-use super::root_owner_packets::{RelocationSafety, stable_render_flow_with_loops};
+use super::root_owner_packets::{
+    RelocationSafety, stable_native_listener_flow, stable_render_flow_with_loops,
+};
 use crate::template_diagnostic_directives::{DirectivePolicy, TemplateDiagnosticDirectives};
 use crate::virtual_ts::component_reference::component_binding_reference;
 use crate::virtual_ts::expressions::{
@@ -141,7 +143,8 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
         let Some(owners) = expected_owners(root, ctx.summary, enabled) else {
             return result;
         };
-        let stable = stable_render_flow_with_loops(root, ctx.summary);
+        let stable = stable_render_flow_with_loops(root, ctx.summary)
+            || stable_native_listener_flow(root, &owners);
         if !stable && names.is_empty() {
             return result;
         }
