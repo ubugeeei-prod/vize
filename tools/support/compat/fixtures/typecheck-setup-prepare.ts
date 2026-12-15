@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
+import { readGeneratedFixtureLock } from "./generated-fixture-lock.ts";
 import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 import {
   installArguments,
@@ -21,6 +22,7 @@ type SetupProject = {
     packageManager: "npm" | "pnpm" | "yarn";
     packageManagerVersion: string;
     lockfile: string;
+    generatedLock?: boolean;
     prepare?: string[] | null;
     requiredOutputs: string[];
   };
@@ -43,9 +45,20 @@ export async function prepareTypecheckSetupProject({
   const setup = validateTypecheckSetupTarget(project, fixtureRoot);
   const workingDirectory = resolve(fixtureRoot, setup.workingDirectory);
   const lockfilePath = resolve(workingDirectory, setup.lockfile);
-  const lockfileBefore = readFileSync(lockfilePath);
   requireCleanFixture(fixtureRoot, "before typecheck setup dependency installation");
 
+  if (setup.generatedLock === true) {
+    const lock = readGeneratedFixtureLock(
+      join(repoRoot, "tests/_fixtures/_projects/lint-dependencies", project.id),
+      workingDirectory,
+      project.revision,
+      `pnpm@${setup.packageManagerVersion}`,
+    );
+    if (!existsSync(lockfilePath)) writeFileSync(lockfilePath, lock, { flag: "wx" });
+    else if (!readFileSync(lockfilePath).equals(lock))
+      throw new Error("Existing lock differs from pinned fixture lock");
+  }
+  const lockfileBefore = readFileSync(lockfilePath);
   const runner = packageManagerRunner(setup.packageManager, setup.packageManagerVersion);
   const { managerRunner, nodeVersion } = await setupRuntime(
     runner,
@@ -206,7 +219,11 @@ function validateTypecheckSetupTarget(project: SetupProject, fixtureRoot: string
   }[setup.packageManager];
   if (setup.lockfile !== expectedLockfile) invalid(`lockfile must be ${expectedLockfile}`);
   const lockfilePath = resolve(resolvedWorkingDirectory, setup.lockfile);
-  if (!statSync(lockfilePath).isFile()) invalid(`lockfile does not exist: ${setup.lockfile}`);
+  if (setup.generatedLock === true) {
+    if (setup.packageManager !== "pnpm" || !/^[a-z0-9][a-z0-9_-]*$/u.test(project.id))
+      invalid("generated locks require a pnpm fixture ID");
+  } else if (!statSync(lockfilePath).isFile())
+    invalid(`lockfile does not exist: ${setup.lockfile}`);
   if (setup.prepare != null) {
     if (
       !Array.isArray(setup.prepare) ||
