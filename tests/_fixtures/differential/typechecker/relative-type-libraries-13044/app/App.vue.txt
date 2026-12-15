@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const label: string = autoImported
+const count: number = shared
+</script>
+<template><p>{{ label }} {{ count }}</p></template>

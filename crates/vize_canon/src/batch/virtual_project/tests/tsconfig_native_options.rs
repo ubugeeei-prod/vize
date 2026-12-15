@@ -358,3 +358,44 @@ fn declaration_tsconfig_turns_off_options_that_only_add_diagnostics() {
 
     let _ = fs::remove_dir_all(&case_dir);
 }
+
+#[test]
+fn relative_type_libraries_resolve_from_the_selected_config() {
+    let root = unique_case_dir("tsconfig-relative-type-libraries");
+    let app = root.join("app");
+    fs::create_dir_all(&app).unwrap();
+    fs::write(
+        root.join("base.json"),
+        r#"{"compilerOptions":{"types":["./auto-imports.d.ts","../shared.d.ts","vite/client","@scope/pkg",".hidden"]}}"#,
+    )
+    .unwrap();
+    let selected = app.join("tsconfig.web.json");
+    fs::write(&selected, r#"{"extends":"../base.json"}"#).unwrap();
+    let vue = app.join("App.vue");
+    fs::write(&vue, "<template><p /></template>").unwrap();
+    let mut project = VirtualProject::new(&root).unwrap();
+    let snapshot = crate::batch::snapshot_tsconfig_compiler_options(&root, &selected).unwrap();
+    project.set_tsconfig_path(Some(selected));
+    project.register_path(&vue).unwrap();
+    project.materialize().unwrap();
+    let config: serde_json::Value =
+        serde_json::from_slice(&fs::read(project.generated_tsconfig_path()).unwrap()).unwrap();
+    let absolute = |name: &str| {
+        vize_carton::path::canonicalize_non_verbatim(&root)
+            .join(name)
+            .to_string_lossy()
+            .replace('\\', "/")
+    };
+    assert_eq!(
+        config["compilerOptions"]["types"],
+        serde_json::json!([
+            absolute("app/auto-imports.d.ts"),
+            absolute("shared.d.ts"),
+            "vite/client",
+            "@scope/pkg",
+            ".hidden"
+        ]),
+    );
+    assert_eq!(snapshot["types"], config["compilerOptions"]["types"]);
+    let _ = fs::remove_dir_all(root);
+}

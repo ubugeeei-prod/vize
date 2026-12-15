@@ -90,7 +90,7 @@ impl CompilerOptionsSnapshot {
         let flattened = CompilerOptionsContext::observed(&project_root)
             .load_flattened(tsconfig_path.as_deref(), Some(&inputs))?;
         let unresolved_extends = flattened.unresolved_extends.clone();
-        let options = super::absolute_options(&project_root, flattened);
+        let options = super::absolute_options(&project_root, tsconfig_path.as_deref(), flattened);
         inputs.validate()?;
         Ok(Self {
             project_root,

@@ -27,12 +27,17 @@ pub fn snapshot_tsconfig_compiler_options(
     let project_root = vize_carton::path::canonicalize_non_verbatim(project_root);
     let context = CompilerOptionsContext::new(&project_root);
     let flattened = context.load_flattened(Some(tsconfig_path), None)?;
-    Ok(absolute_options(&project_root, flattened))
+    Ok(absolute_options(
+        &project_root,
+        Some(tsconfig_path),
+        flattened,
+    ))
 }
 
 #[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
 pub(super) fn absolute_options(
     project_root: &Path,
+    selected: Option<&Path>,
     flattened: FlattenedCompilerOptions,
 ) -> Map<std::string::String, Value> {
     let FlattenedCompilerOptions {
@@ -50,6 +55,7 @@ pub(super) fn absolute_options(
     absolutize_string_option(&mut options, "outFile", project_root);
     absolutize_array_option(&mut options, "rootDirs", project_root);
     absolutize_array_option(&mut options, "typeRoots", project_root);
+    anchor_relative_types(&mut options, selected);
     absolutize_paths(&mut options, project_root);
     if let Some(base_url) = base_url {
         options.insert(
@@ -106,6 +112,32 @@ fn absolutize_paths(options: &mut Map<std::string::String, Value>, project_root:
                 continue;
             };
             *target = Value::String(absolute_project_target(project_root, raw).into());
+        }
+    }
+}
+
+/// TypeScript looks up relative type libraries beside the selected config,
+/// even when the list is inherited. The generated config lives elsewhere
+/// and its mirror need not contain those declarations.
+#[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
+pub(super) fn anchor_relative_types(
+    options: &mut Map<std::string::String, Value>,
+    selected: Option<&Path>,
+) {
+    let (Some(base), Some(types)) = (
+        selected.and_then(Path::parent),
+        options.get_mut("types").and_then(Value::as_array_mut),
+    ) else {
+        return;
+    };
+    for entry in types {
+        let Some(raw) = entry.as_str() else { continue };
+        if raw.starts_with("./")
+            || raw.starts_with("../")
+            || raw.starts_with(".\\")
+            || raw.starts_with("..\\")
+        {
+            *entry = Value::String(absolute_project_target(base, raw).into());
         }
     }
 }
