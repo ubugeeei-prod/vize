@@ -361,3 +361,31 @@ test("fixture tool matrix rejects invalid shard bounds", () => {
     }
   }
 });
+
+test("a prepared checker target cannot pass with a configuration-only result", () => {
+  const fakeDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-prepared-checker-"));
+  const executable = path.join(fakeDir, "fake-vize.cjs");
+  fs.writeFileSync(
+    executable,
+    readToolingProgram("commands/fixture-tool-matrix-typechecker/report-alias-overlap.cjs"),
+    { mode: 0o755 },
+  );
+  const { outputDir, result } = run([
+    "--project",
+    "create-vue",
+    "--tool",
+    "typechecker",
+    "--vize-bin",
+    executable,
+  ]);
+  try {
+    const report = JSON.parse(fs.readFileSync(path.join(outputDir, "summary.json"), "utf8"));
+    assert.equal(report.summary.configurationRuns, 1);
+    assert.equal(report.projects[0].runs[0].status, "configuration");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /create-vue.*configuration/u);
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+    fs.rmSync(fakeDir, { recursive: true, force: true });
+  }
+});

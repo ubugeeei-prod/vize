@@ -1644,6 +1644,16 @@
       "license": { "spdx": "MIT", "files": ["LICENSE"] },
       "vueGlobs": ["packages/**/*.vue", "playground/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "9.15.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json",
+          "node_modules/@types/node/index.d.ts"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {
@@ -1903,6 +1913,16 @@
       "license": { "spdx": "MIT", "files": ["LICENSE"] },
       "vueGlobs": ["packages/**/*.vue", "docs/**/*.vue", "playground/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "9.15.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json",
+          "node_modules/@types/node/index.d.ts"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {
@@ -2095,6 +2115,15 @@
       "license": { "spdx": "MIT", "files": ["LICENSE"] },
       "vueGlobs": ["docs/**/*.vue", "packages/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "9.1.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/vitest/globals.d.ts"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {
@@ -2179,6 +2208,16 @@
       "license": { "spdx": "MIT AND CC0-1.0", "files": ["LICENSE"] },
       "vueGlobs": ["template/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "11.10.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@tsconfig/node24/tsconfig.json",
+          "node_modules/@types/node/index.d.ts"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {
@@ -2346,6 +2385,16 @@
       "license": { "spdx": "MIT", "files": ["LICENSE"] },
       "vueGlobs": ["packages/**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.32.1",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/vitest/index.d.cts",
+          "node_modules/vite/client.d.ts"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "curator-compare",
       "lspAuthoredOracle": {
@@ -3164,6 +3213,16 @@
       "license": { "spdx": "MIT", "files": ["LICENSE"] },
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "11.10.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@pureadmin/table/volar.d.ts",
+          "node_modules/@pureadmin/descriptions/volar.d.ts"
+        ]
+      },
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt",
       "lspAuthoredOracle": {
@@ -4021,6 +4080,16 @@
       "license": { "spdx": "GPL-3.0-only", "files": ["LICENSE"] },
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.32.1",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json",
+          "node_modules/unplugin-vue-macros/macros-global.d.ts"
+        ]
+      },
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt"
     },
