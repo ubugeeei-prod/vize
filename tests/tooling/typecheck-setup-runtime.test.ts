@@ -16,10 +16,13 @@ import {
   writeJson,
 } from "./support/typecheck-dependency-prepare-fixture.ts";
 
+// The pin must differ from the host runtime, or setup skips vp entirely.
+const exactPin = process.versions.node === "22.22.0" ? "22.21.1" : "22.22.0";
+
 for (const [pin, reported, error] of [
-  ["22.22.0", "v22.22.0", null],
-  ["22.22.0", "v22.21.0", /Could not select Node/u],
-  ["22.x", "v22.22.0", /nodeVersion must be an exact semantic version/u],
+  [exactPin, `v${exactPin}`, null],
+  [exactPin, "v22.20.0", /Could not select Node/u],
+  ["22.x", `v${exactPin}`, /nodeVersion must be an exact semantic version/u],
 ] as const) {
   test(`typecheck setup requests Node ${pin} and observes ${reported}`, () => {
     const fixture = setup();
@@ -48,6 +51,7 @@ for (const [pin, reported, error] of [
         path.join(fixture.fakeDir, "vp"),
         readToolingProgram("commands/typecheck-dependency-prepare/runtime.js.in", {
           NODE: process.execPath,
+          PIN: JSON.stringify(pin),
           VERSION: reported,
           DELEGATION_PATH: JSON.stringify(delegationPath),
         }),
