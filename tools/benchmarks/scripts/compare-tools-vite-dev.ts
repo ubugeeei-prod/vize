@@ -75,7 +75,18 @@ function median(values: number[]): number {
  * measured nothing worth publishing; fail the lane instead of ranking it.
  * Every requested client and SSR output must carry the shared type edit.
  */
-export function assertViteDevRun(run: DevRun, label: string): void {
+export function assertViteDevRun(
+  run: DevRun,
+  label: string,
+  source: "current" | "portable-vize" = "current",
+): void {
+  // The fixture imports Item0 without a query. Older public Vize releases
+  // exposed a virtual URL for that import before preserving authored IDs.
+  const expected = "/src/components/Item0.vue";
+  const url = run.firstLoad.componentUrl;
+  if (url !== expected && !(source === "portable-vize" && url === `${expected}?vue&vize`)) {
+    throw new Error(`vite-dev: ${label} unexpected component URL: ${url}`);
+  }
   for (const [name, step] of [
     ["component edit", run.componentEdit],
     ["type edit", run.typeEdit],
@@ -228,9 +239,6 @@ export function measureViteDevSurfaces(
     const run = runServer(benchDir, projectDir, env, components);
     rmSync(projectDir, { recursive: true, force: true });
     assertViteDevRun(run, variant.label);
-    if (variant.compiler === "vize" && !(run.firstLoad.componentUrl ?? "").includes("?vue&vize")) {
-      throw new Error("vite-dev: Vize must request the transformed ?vue&vize SFC URL");
-    }
     return run;
   };
   for (let i = 0; i < options.warmups; i++) {

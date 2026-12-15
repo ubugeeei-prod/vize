@@ -124,8 +124,7 @@ for (let iteration = -warmups; iteration < runs; iteration++) {
     if (child.status !== 0) throw new Error(`portable dev ${kind}: ${child.stderr}`);
     const dev = JSON.parse(child.stdout.trim().split("\n").at(-1) ?? "null") as DevRun;
     writeFileSync(join(root, `${kind}-${iteration}-dev.json`), JSON.stringify(dev, null, 2));
-    assertViteDevRun(dev, `${kind}@${version}`);
-    if (kind === "vize") assert.match(dev.firstLoad.componentUrl ?? "", /\?vue&vize/);
+    assertViteDevRun(dev, `${kind}@${version}`, kind === "vize" ? "portable-vize" : "current");
     if (iteration >= 0) {
       samples[kind].compile.push(compileMs);
       samples[kind].build.push(buildMs);
