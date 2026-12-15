@@ -264,8 +264,12 @@ fn exported_config_subpath_precedes_the_physical_file() {
             .unwrap()
     };
     assert_eq!(load().options["strict"], true);
-    assert!(host.0.borrow().contains(&manifest));
-    assert!(host.0.borrow().contains(&config));
+    let mut observations = host.0.take();
+    observations.sort();
+    observations.dedup();
+    let mut expected = vec![selected.clone(), manifest.clone(), config.clone()];
+    expected.sort();
+    assert_eq!(observations, expected);
     std::fs::remove_file(&config).unwrap();
     assert!(!load().unresolved_extends.is_empty());
     std::fs::write(&manifest, "{}").unwrap();
