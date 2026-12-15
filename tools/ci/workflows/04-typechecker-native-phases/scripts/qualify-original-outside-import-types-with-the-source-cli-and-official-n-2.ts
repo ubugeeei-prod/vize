@@ -4,27 +4,15 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { outsideImportCaptures } from "./outside-import-captures.ts";
+
 const root = requiredEnv("VIZE_TYPECHECK_REGRESSION_CAPTURE");
-const cases = readdirSync(root, { withFileTypes: true })
-  .filter(
-    (e) => e.isDirectory() && !["editor-original-script", "editor-monorepo-alias"].includes(e.name),
-  )
-  .map((e) => e.name)
-  .sort();
-assert.deepEqual(cases, [
-  "outside_import_keeps_direct_scoped_type_packages_at_the_config_anchor",
-  "outside_import_preserves_original_type_libraries_and_real_cli_diagnostics",
-  "type_config_anchor_does_not_expose_app_modules_to_sibling_sources",
-]);
 const sha256 = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)],
   );
-const receipts = cases.map((name) => {
-  const dir = join(root, name);
-  const oracle = JSON.parse(readFileSync(join(dir, "oracle.json"), "utf8"));
-  const cli = JSON.parse(readFileSync(join(dir, "cli.json"), "utf8"));
+const receipts = outsideImportCaptures(root).map(({ name, dir, oracle, cli }) => {
   const nativeBinary = realpathSync(oracle.nativeBinary);
   let packageDir = dirname(nativeBinary);
   while (!existsSync(join(packageDir, "package.json")) && dirname(packageDir) !== packageDir)
