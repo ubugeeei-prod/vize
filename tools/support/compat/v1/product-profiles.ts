@@ -51,6 +51,8 @@ const commonEditorSourceKinds = ["vue", "art-vue"] as const;
 const fileTopologies = ["unicode-space", "crlf", "symlink"] as const;
 const projectTopologies = [...V1_TOPOLOGIES] as const;
 
+export const MUSEA_VUE3_INTEGRATIONS = ["vite-gallery", "nuxt", "mcp", "vscode-art"] as const;
+
 export const profiles: readonly Profile[] = [
   ...(["2.7", "3.x"] as const).flatMap((vue): Profile[] => [
     {
@@ -79,7 +81,11 @@ export const profiles: readonly Profile[] = [
       backend: vue === "2.7" ? "host-vdom" : "vdom",
       sourceKinds: ["art-vue"],
       topologies: projectTopologies,
-      requiredQualificationSets: ["native-node-bun", "fresh-package-managers"],
+      requiredQualificationSets: [
+        "native-node-bun",
+        "fresh-package-managers",
+        ...(vue === "3.x" ? ["musea-vue3-integrations"] : []),
+      ],
       evidence: [
         "npm/builder/vite-musea/src/art-module.test.ts",
         ".github/workflows/10-musea-browser.yml",
@@ -87,6 +93,7 @@ export const profiles: readonly Profile[] = [
           ? [
               "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
               "npm/mcp-musea/src/musea.test.ts",
+              "tests/tooling/editor-integrations-vscode-art.test.ts",
             ]
           : []),
       ],

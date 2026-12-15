@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
+import { MUSEA_VUE3_INTEGRATIONS } from "./product-profiles.ts";
 import { buildV1SupportMatrix } from "./support-matrix.ts";
 
 const SHA256 = /^[0-9a-f]{64}$/u;
@@ -213,6 +214,8 @@ function expectedQualificationEnvironments(matrix: SupportMatrix, set: string): 
   switch (set) {
     case "native-node-bun":
       return [];
+    case "musea-vue3-integrations":
+      return [...MUSEA_VUE3_INTEGRATIONS];
     case "fresh-package-managers":
       return matrix.environments.packageManagers.map(({ id }) => id).toSorted(compareText);
     case "shipped-editors":

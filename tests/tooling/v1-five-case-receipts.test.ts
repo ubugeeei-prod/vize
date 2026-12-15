@@ -91,7 +91,16 @@ function receipt(
 function receiptsExcept(selectorId?: string): V1FiveCaseReceipt[] {
   return matrix.caseSelectors
     .filter(({ id }) => id !== selectorId)
-    .map((selector) => receipt(selector));
+    .flatMap((selector) =>
+      selector.product === "musea" && selector.vue === "3.x"
+        ? (["vite-gallery", "nuxt", "mcp", "vscode-art"] as const).map((museaIntegration) =>
+            receipt(selector, {
+              id: `receipt:${selector.id}:${museaIntegration}`,
+              museaIntegration,
+            }),
+          )
+        : [receipt(selector)],
+    );
 }
 
 function bundle(
@@ -208,6 +217,19 @@ void test("one exact candidate admits all 470 selectors without granting unrelat
   assert.equal(admitted.releaseReady, false);
   assert.match(admitted.fiveCaseAdmission.registrySha256, /^[0-9a-f]{64}$/u);
   assert.match(admitted.fiveCaseAdmission.bundleSha256, /^[0-9a-f]{64}$/u);
+});
+
+void test("Vue 3 Musea selectors cannot qualify from gallery receipts alone", () => {
+  const selector = matrix.caseSelectors.find(
+    ({ product, vue }) => product === "musea" && vue === "3.x",
+  )!;
+  const gallery = receipt(selector, { museaIntegration: "vite-gallery" });
+  const admitted = admitV1FiveCaseReceipts(matrix, { sourceSha, candidateSha, mode: "release" }, [
+    bundle("bundle:gallery", [gallery]),
+  ]);
+  const result = admitted.caseSelectors.find(({ id }) => id === selector.id)!;
+  assert.equal(result.receiptState, "missing");
+  assert.match(result.gap!, /nuxt, mcp, vscode-art/u);
 });
 
 void test("missing, skipped, stale and unsupported selector evidence stay distinct", () => {
