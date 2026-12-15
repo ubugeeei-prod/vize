@@ -37,6 +37,7 @@
 /tests/_fixtures/differential/compiler/vapor-literal-object-styles-10749/authority.json
 /tests/_fixtures/differential/compiler/vapor-literal-object-styles-10749/admission-source-pairs.json
 /tests/_fixtures/differential/typechecker/vue2-rename-context-custody/*successor.json
+/tests/_fixtures/tooling/native-smoke-release-payloads.json
 /.github/
 /tools/
 /npm/

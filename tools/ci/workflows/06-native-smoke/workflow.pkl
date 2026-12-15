@@ -1,6 +1,10 @@
 import "../../lib/Actions.pkl" as ci
 
-local nativeHostEnv = new Dynamic { NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169" }
+local intelCargoTarget = "x86_64-apple-darwin"
+local nativeHostEnv = new Dynamic {
+  NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
+  VIZE_NATIVE_SMOKE_CARGO_TARGET = "${{ matrix.target == 'darwin-x64' && '\(intelCargoTarget)' || '' }}"
+}
 
 local nativeHostSteps = new Listing {
   ci.use(ci.checkout)
@@ -40,7 +44,8 @@ local nativeHostSteps = new Listing {
     `if` = "github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'"
     run = "node --test tests/tooling/native-build-token.test.ts"
   }
-  ci.command("Build CLI", "cargo build --profile ci -p vize")
+  // napi always passes --target. Share its Cargo build directory on Intel macOS.
+  ci.command("Build CLI", "cargo build --profile ci -p vize --features legacy ${{ env.VIZE_NATIVE_SMOKE_CARGO_TARGET && format('--target {0}', env.VIZE_NATIVE_SMOKE_CARGO_TARGET) || '' }}")
   new Dynamic {
     name = "Smoke CLI"
     shell = "bash"
@@ -183,7 +188,8 @@ jobs {
     `if` = "github.event_name != 'workflow_dispatch' || !inputs.host_only || inputs.target != 'darwin-arm64'"
     name = "Fresh install smoke (${{ matrix.platform.target }}, Node ${{ matrix.node-version }})"
     `runs-on` = "${{ matrix.platform.runner }}"
-    `timeout-minutes` = 45
+    // Intel Node 22 also links and stages the native CLI before opening the packed projects.
+    `timeout-minutes` = "${{ matrix.platform.target == 'darwin-x64' && matrix.node-version == '22' && 60 || 45 }}"
     strategy {
       `fail-fast` = false
       matrix {
@@ -225,6 +231,11 @@ jobs {
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
       NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
+      VIZE_NATIVE_SMOKE_CARGO_TARGET = "${{ matrix.platform.target == 'darwin-x64' && '\(intelCargoTarget)' || '' }}"
+      // Bound Intel compilation without changing production release flags.
+      CARGO_PROFILE_RELEASE_OPT_LEVEL = "${{ matrix.platform.target == 'darwin-x64' && '1' || '3' }}"
+      CARGO_PROFILE_RELEASE_LTO = "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -267,7 +278,10 @@ jobs {
         shell = "bash"
         run = ci.workflowScript("install-package-dependencies.sh")
       }
-      ci.command("Build @vizejs/native", "vp run --filter './npm/native' build:ci")
+      // Yarn repacks native archives to ZIP: the unoptimized CI graph can
+      // exceed a gigabyte. Qualify optimized archives without the release LTO build cost.
+      // Cached Vite+ scripts filter the Cargo profile variables.
+      ci.command("Build @vizejs/native", "vp run --no-cache --filter './npm/native' build")
       new Dynamic {
         name = "Prepare native platform packages"
         shell = "bash"
@@ -281,6 +295,11 @@ jobs {
         `if` = "${{ matrix.node-version == '22' }}"
         shell = "bash"
         run = ci.workflowScript("stage-the-native-vize-executable.sh")
+      }
+      new Dynamic {
+        name = "Build the Windows content-mapper entry"
+        `if` = "${{ runner.os == 'Windows' && matrix.node-version != '22' }}"
+        run = "node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe"
       }
       new Dynamic {
         name = "Build npm runtime packages"
@@ -348,6 +367,9 @@ jobs {
     }
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
+      // Keep optimized cross-built archives within the fresh consumer job budget.
+      CARGO_PROFILE_RELEASE_LTO = "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
     }
     steps = new Listing {
       ci.use(ci.checkout)
