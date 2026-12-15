@@ -78534,6 +78534,34 @@
       }
     },
     {
+      "id": "typechecker/typescript-4-import-emit-mode-13044",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::virtual_project::tests::tsconfig_native_options::import_emit_modes_follow_the_nearest_installed_typescript",
+      "inputs": [
+        {
+          "path": "typescript-4-import-emit-mode-13044/tsconfig.json.txt",
+          "sha256": "14e318c88bd1b20762387ac42e474ce1ec281cdecbaadbdd8096bab0520d84c8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "A TypeScript 4 project declares importsNotUsedAsValues: preserve, which tsc 4.9 accepts without TS5023."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/unchecked-side-effect-imports-default-4988/unspecified-option-leaves-side-effect-imports-unchecked",
       "state": "active",
       "targets": [
