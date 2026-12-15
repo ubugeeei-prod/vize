@@ -23,6 +23,7 @@ import {
   writeFrontendPhpconStaffRoute,
 } from "./app-fixture-runtime.ts";
 import {
+  hoistPnpmPackage,
   hoistVueRuntimePackages,
   patchPnpmMinimumReleaseAgeExclude as patchPnpmAgeExclude,
 } from "./pnpm-fixture-config.ts";
@@ -251,36 +252,6 @@ function patchNuxtUiFormComponent(formPath: string): void {
 
   if (nextSource !== source) {
     fs.writeFileSync(formPath, nextSource);
-  }
-}
-
-function hoistPnpmPackage(nodeModulesDir: string, packageName: string): void {
-  const link = path.join(nodeModulesDir, packageName);
-  // Check if already a valid symlink or real dir
-  try {
-    const stat = fs.lstatSync(link);
-    if (stat.isSymbolicLink()) {
-      try {
-        fs.statSync(link);
-        return; // valid
-      } catch {
-        fs.unlinkSync(link); // broken — remove
-      }
-    } else {
-      return; // real dir
-    }
-  } catch {
-    // does not exist
-  }
-  const pnpmDir = path.join(nodeModulesDir, ".pnpm");
-  if (!fs.existsSync(pnpmDir)) return;
-  const candidates = fs.readdirSync(pnpmDir).filter((d) => d.startsWith(`${packageName}@`));
-  for (const candidate of candidates) {
-    const target = path.join(pnpmDir, candidate, "node_modules", packageName);
-    if (fs.existsSync(target)) {
-      fs.symlinkSync(target, link, "dir");
-      return;
-    }
   }
 }
 
@@ -1499,6 +1470,13 @@ export const vuefesApp: AppConfig = {
   },
 };
 
+export function hoistVuefesPackages(nodeModulesDir: string): void {
+  hoistVueRuntimePackages(nodeModulesDir);
+  // Nuxt resolves vue-i18n from the app root. Keep the fixture's transitive
+  // copy beside its own Intlify packages in both visual parity variants.
+  hoistPnpmPackage(nodeModulesDir, "vue-i18n");
+}
+
 function setupVuefesWorktree(opts?: { enableVize?: boolean; variant?: string }): string {
   const enableVize = opts?.enableVize ?? true;
   const vuefesDir = syncGitFixtureWorktree("vuefes-2025", opts?.variant);
@@ -1535,7 +1513,7 @@ function setupVuefesWorktree(opts?: { enableVize?: boolean; variant?: string }):
   installPnpmDependencies(vuefesDir, {
     timeout: 300_000,
   });
-  hoistVueRuntimePackages(path.join(vuefesDir, "node_modules"));
+  hoistVuefesPackages(path.join(vuefesDir, "node_modules"));
 
   if (enableVize) {
     createVizeSymlinks(path.join(vuefesDir, "node_modules"));

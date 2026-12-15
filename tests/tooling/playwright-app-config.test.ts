@@ -8,11 +8,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { installPnpmDependencies } from "../_helpers/apps.ts";
-import {
-  hoistVueRuntimePackages,
-  patchPnpmMinimumReleaseAgeExclude,
-} from "../_helpers/pnpm-fixture-config.ts";
+import { hoistVuefesPackages, installPnpmDependencies } from "../_helpers/apps.ts";
+import { patchPnpmMinimumReleaseAgeExclude } from "../_helpers/pnpm-fixture-config.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -70,7 +67,7 @@ test("fixture pnpm workspace patch adds one release-age exclude", () => {
   }
 });
 
-test("Nuxt fixture resolves deduped Vue runtimes from its own Vue version", () => {
+test("Vue Fes resolves Vue runtimes and vue-i18n from its own install", () => {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vize-fixture-vue-runtime-"));
   const nodeModulesDir = path.join(tempRoot, "node_modules");
   const vueVersion = "3.6.0-beta.10";
@@ -103,7 +100,16 @@ test("Nuxt fixture resolves deduped Vue runtimes from its own Vue version", () =
     fs.mkdirSync(path.dirname(runtimeDomLink), { recursive: true });
     fs.symlinkSync(staleDir, runtimeDomLink, process.platform === "win32" ? "junction" : "dir");
 
-    hoistVueRuntimePackages(nodeModulesDir);
+    const i18n = path.join(
+      nodeModulesDir,
+      ".pnpm",
+      "vue-i18n@10.0.8_vue@3.6.0-alpha.2",
+      "node_modules",
+      "vue-i18n",
+    );
+    fs.mkdirSync(i18n, { recursive: true });
+    hoistVuefesPackages(nodeModulesDir);
+    assert.equal(fs.realpathSync(path.join(nodeModulesDir, "vue-i18n")), fs.realpathSync(i18n));
 
     for (const name of runtimeNames) {
       const installed = JSON.parse(
