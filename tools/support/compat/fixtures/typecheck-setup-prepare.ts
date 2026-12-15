@@ -3,6 +3,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
+import {
+  assertPinnedFixtureFiles,
+  readPinnedFixtureSource,
+} from "../../../../tests/_helpers/pinned-fixture-source.ts";
 import { readGeneratedFixtureLock } from "./generated-fixture-lock.ts";
 import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 import {
@@ -45,7 +49,11 @@ export async function prepareTypecheckSetupProject({
   const setup = validateTypecheckSetupTarget(project, fixtureRoot);
   const workingDirectory = resolve(fixtureRoot, setup.workingDirectory);
   const lockfilePath = resolve(workingDirectory, setup.lockfile);
-  requireCleanFixture(fixtureRoot, "before typecheck setup dependency installation");
+  requireCleanFixture(
+    fixtureRoot,
+    project.revision,
+    "before typecheck setup dependency installation",
+  );
 
   if (setup.generatedLock === true) {
     const lock = readGeneratedFixtureLock(
@@ -101,7 +109,11 @@ export async function prepareTypecheckSetupProject({
       `${setup.packageManager} install modified frozen lockfile ${relative(fixtureRoot, lockfilePath)}`,
     );
   }
-  requireCleanFixture(fixtureRoot, "after typecheck setup dependency installation");
+  requireCleanFixture(
+    fixtureRoot,
+    project.revision,
+    "after typecheck setup dependency installation",
+  );
 
   const prepare =
     setup.prepare == null
@@ -126,7 +138,7 @@ export async function prepareTypecheckSetupProject({
       sha256: sha256(bytes),
     };
   });
-  requireCleanFixture(fixtureRoot, "after typecheck setup preparation");
+  requireCleanFixture(fixtureRoot, project.revision, "after typecheck setup preparation");
 
   const artifact = {
     schema: "vize.fixtureTypecheckSetup",
@@ -303,8 +315,8 @@ async function runRecordedCommand({
   };
 }
 
-function requireCleanFixture(fixtureRoot: string, phase: string) {
-  const status = spawnSync("git", ["status", "--porcelain=v1", "--untracked-files=no"], {
+export function requireCleanFixture(fixtureRoot: string, revision: string, phase: string) {
+  const status = spawnSync("git", ["status", "--porcelain=v1", "-z", "--untracked-files=no"], {
     cwd: fixtureRoot,
     encoding: "utf8",
     timeout: 10_000,
@@ -312,7 +324,18 @@ function requireCleanFixture(fixtureRoot: string, phase: string) {
   if (status.error != null || status.status !== 0) {
     throw new Error(`Unable to inspect fixture source ${phase}`);
   }
-  if (status.stdout !== "") throw new Error(`Fixture tracked source changed ${phase}`);
+  if (!status.stdout) return;
+  // A checkout with mixed EOL blobs and text eol=lf can report unstaged
+  // modifications after a stat refresh. Verify the actual pinned bytes and
+  // modes in that case. Never accept index changes or a missing gitlink.
+  if (status.stdout.split("\0").every((entry) => !entry || entry.startsWith(" M "))) {
+    const source = readPinnedFixtureSource(fixtureRoot, revision);
+    if (!source.gitlinks.length) {
+      assertPinnedFixtureFiles(fixtureRoot, source);
+      return;
+    }
+  }
+  throw new Error(`Fixture tracked source changed ${phase}`);
 }
 
 function sha256(value: string | NodeJS.ArrayBufferView) {
