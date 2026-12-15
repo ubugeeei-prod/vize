@@ -73,8 +73,8 @@ void test("the standalone public plugin shares rules and complete flat presets",
     assert.ok(rule.meta.docs.description);
   }
   // ESLint accepts a complete array JSON schema as well as its shorthand tuple.
-  // These two policies constrain the canonical object and official style tuple
-  // separately. Keep the complete schemas and their inventory exact.
+  // Keep the complete schemas and their inventory exact, including restrictions
+  // that accept either shorthand strings or object predicates.
   assert.deepEqual(
     Object.fromEntries(
       Object.entries(plugin.rules)
@@ -135,6 +135,25 @@ void test("the standalone public plugin shares rules and complete flat presets",
                 message: { type: "string" },
               },
               required: ["element"],
+              additionalProperties: false,
+            },
+          ],
+        },
+      },
+      "vue/no-restricted-static-attribute": {
+        type: "array",
+        items: {
+          oneOf: [
+            { type: "string" },
+            {
+              type: "object",
+              properties: {
+                key: { type: "string" },
+                value: { oneOf: [{ type: "string" }, { enum: [true] }] },
+                element: { type: "string" },
+                message: { type: "string" },
+              },
+              required: ["key"],
               additionalProperties: false,
             },
           ],
