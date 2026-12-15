@@ -49,10 +49,10 @@ pub fn emit_dom_with_options<'f, P>(
 #[derive(Clone, Copy)]
 pub(super) enum DomAttributeSemantics {
     Vue { development: bool },
-    Tsrx,
+    Boolean,
 }
 
-pub(crate) fn emit_tsrx_dom<'f, P>(
+pub(crate) fn emit_dom_with_boolean_attributes<'f, P>(
     lowered: &'f Lowered<'_, P>,
     facts: &'f L2Analyses,
     options: &DomEmitOptions<'f>,
@@ -63,7 +63,7 @@ pub(crate) fn emit_tsrx_dom<'f, P>(
         options,
         false,
         false,
-        DomAttributeSemantics::Tsrx,
+        DomAttributeSemantics::Boolean,
         &mut NoLinks,
     )
     .map(|observed| observed.emit)
@@ -256,13 +256,13 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         runtime_class: lowered.artifact.features.has_runtime_class_bindings(),
         escape_names: false,
         hoist_static: options.hoist_static,
-        boolean_bare_attrs: matches!(attr_semantics, DomAttributeSemantics::Tsrx),
+        boolean_bare_attrs: matches!(attr_semantics, DomAttributeSemantics::Boolean),
         is_ts: options.is_ts,
         strict_slot_params,
         cache_handlers: options.cache_handlers,
         development: match attr_semantics {
             DomAttributeSemantics::Vue { development } => development,
-            DomAttributeSemantics::Tsrx => true,
+            DomAttributeSemantics::Boolean => true,
         },
         hoisted_scope_id: options.hoisted_scope_id,
         scope_id: options.scope_id,

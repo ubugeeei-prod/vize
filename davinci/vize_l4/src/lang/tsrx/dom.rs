@@ -22,7 +22,8 @@ use super::names::{Names, Use};
 use super::props::{Options, Props};
 use super::{EmitIssue, Failure};
 use crate::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers, emit_tsrx_dom,
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers,
+    emit_dom_with_boolean_attributes,
 };
 
 /// Names the module writes besides the runtime helpers.
@@ -63,7 +64,7 @@ pub(super) fn module<'a>(
                 .without_static_analysis()
                 .without_complexity_analysis(),
         );
-        let emit = emit_tsrx_dom(
+        let emit = emit_dom_with_boolean_attributes(
             &lowered,
             &facts,
             &DomEmitOptions {
