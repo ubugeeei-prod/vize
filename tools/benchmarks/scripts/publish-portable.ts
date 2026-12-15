@@ -64,9 +64,8 @@ export function validatePortable(
   for (const [id, runs] of Object.entries(data.devRuns)) {
     assert.equal(runs.length, data.settings.runs);
     for (const run of runs) {
-      assertViteDevRun(run, id);
+      assertViteDevRun(run, id, id === "vize-vite-plugin" ? "portable-vize" : "current");
       assert.equal(run.typeEdit.outputs, data.settings.components);
-      if (id === "vize-vite-plugin") assert.match(run.firstLoad.componentUrl ?? "", /\?vue&vize/);
     }
   }
   return { ...data, surfaces: data.surfaces.map(createSurface) };

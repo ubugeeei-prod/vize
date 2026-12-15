@@ -15,7 +15,7 @@ import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-pro
 function run(overrides: { start: number; edit: number; typeClient?: number }) {
   return {
     startMs: overrides.start,
-    firstLoad: { clientMs: 900, ssrMs: 800 },
+    firstLoad: { clientMs: 900, ssrMs: 800, componentUrl: "/src/components/Item0.vue" },
     componentEdit: {
       sawChange: true,
       sawRestore: true,
@@ -82,6 +82,28 @@ test("every dev-server step is published with both sides, slower steps included"
   );
   assert.match(rendered, /\| First load, client \| 900\.0ms \| 900\.0ms \| about even \|/u);
   assert.match(rendered, /@vitejs\/plugin-vue 3 \/ 4; @vizejs\/vite-plugin 4 \/ 4\./u);
+});
+
+test("plain SFC imports keep their URL, with the legacy ID accepted only for portable Vize", () => {
+  const sample = run({ start: 1, edit: 1 });
+  const plain = sample.firstLoad.componentUrl;
+  assertViteDevRun(sample, "vize");
+  assertViteDevRun(sample, "vize", "portable-vize");
+  sample.firstLoad.componentUrl = `${plain}?vue&vize`;
+  assert.throws(() => assertViteDevRun(sample, "vize"), /unexpected component URL/u);
+  assertViteDevRun(sample, "vize", "portable-vize");
+  for (const componentUrl of [
+    undefined,
+    "/src/components/Item1.vue",
+    `${plain}?raw`,
+    `${plain}?vue&vize-ssr`,
+  ]) {
+    const invalid = { ...sample, firstLoad: { ...sample.firstLoad, componentUrl } };
+    assert.throws(
+      () => assertViteDevRun(invalid, "vize", "portable-vize"),
+      /unexpected component URL/u,
+    );
+  }
 });
 
 test("a run that misses an edit or serves a stale component fails the lane", () => {

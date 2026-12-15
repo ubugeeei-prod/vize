@@ -10,10 +10,9 @@
  * - start: `createServer` and `listen`;
  * - first load: in the `client` environment, then in `ssr`, the entry, then
  *   `app.ts`, then every component at the URL the transformed `app.ts`
- *   imports, as a browser or the SSR module runner requests it. Requesting a
- *   bare `/ItemN.vue` instead would compile a component under a URL no client
- *   asks for (vize serves `?vue&vize`), and compile it a second time once the
- *   real URL is requested;
+ *   imports, as a browser or the SSR module runner requests it. Follow each
+ *   module graph so older releases using virtual URLs and current plugins
+ *   preserving plain .vue imports both receive their actual requests;
  * - an edit to `Item0.vue` and an edit to `src/types.ts`, the props type every
  *   component shares: the compiler's hot-update hook time over all
  *   environments, then every affected module requested again in both
