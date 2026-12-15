@@ -755,12 +755,17 @@
         "crlf",
         "symlink"
       ],
-      "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
+      "requiredQualificationSets": [
+        "native-node-bun",
+        "fresh-package-managers",
+        "musea-vue3-integrations"
+      ],
       "evidence": [
         ".github/workflows/10-musea-browser.yml",
         "npm/builder/vite-musea/src/art-module.test.ts",
         "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-        "npm/mcp-musea/src/musea.test.ts"
+        "npm/mcp-musea/src/musea.test.ts",
+        "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "condition": null,
       "currentTier": "experimental",
@@ -6625,12 +6630,17 @@
       "vue": "3.x",
       "backend": "vdom",
       "sourceKind": "art-vue",
-      "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
+      "requiredQualificationSets": [
+        "native-node-bun",
+        "fresh-package-managers",
+        "musea-vue3-integrations"
+      ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
         "npm/builder/vite-musea/src/art-module.test.ts",
         "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-        "npm/mcp-musea/src/musea.test.ts"
+        "npm/mcp-musea/src/musea.test.ts",
+        "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -6640,7 +6650,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "c93da36df082d548b88ae19ca005b66f69f573a63226859c9817b769d539736f",
+      "selectorSha256": "c0a0371d54407237905fbcd06453028c5db7cc96b6599da4615c1681c4d4abb3",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6655,12 +6665,17 @@
       "vue": "3.x",
       "backend": "vdom",
       "sourceKind": "art-vue",
-      "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
+      "requiredQualificationSets": [
+        "native-node-bun",
+        "fresh-package-managers",
+        "musea-vue3-integrations"
+      ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
         "npm/builder/vite-musea/src/art-module.test.ts",
         "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-        "npm/mcp-musea/src/musea.test.ts"
+        "npm/mcp-musea/src/musea.test.ts",
+        "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -6670,7 +6685,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a9fcc71fd4683bc53bf56d8a7d5442bebb7b8e872e4ed1c0ec668ce764e19feb",
+      "selectorSha256": "85e626e2be3209612108787c785aac7c5e0b8594c1cf6cca39ffe6a0ce4ffa38",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6685,12 +6700,17 @@
       "vue": "3.x",
       "backend": "vdom",
       "sourceKind": "art-vue",
-      "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
+      "requiredQualificationSets": [
+        "native-node-bun",
+        "fresh-package-managers",
+        "musea-vue3-integrations"
+      ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
         "npm/builder/vite-musea/src/art-module.test.ts",
         "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-        "npm/mcp-musea/src/musea.test.ts"
+        "npm/mcp-musea/src/musea.test.ts",
+        "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -6700,7 +6720,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "c6953f6308bad55ab55f02791641b3e32082ab787618d33d58e33fd66c6713a2",
+      "selectorSha256": "0d64aca2ab3b5806a3822d2ac696d42733d30af103e60f938cbfb302ec5df9c3",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6715,12 +6735,17 @@
       "vue": "3.x",
       "backend": "vdom",
       "sourceKind": "art-vue",
-      "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
+      "requiredQualificationSets": [
+        "native-node-bun",
+        "fresh-package-managers",
+        "musea-vue3-integrations"
+      ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
         "npm/builder/vite-musea/src/art-module.test.ts",
         "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-        "npm/mcp-musea/src/musea.test.ts"
+        "npm/mcp-musea/src/musea.test.ts",
+        "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -6730,7 +6755,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "186056107be1db62daff07b6960ae60554ff1f9dc59d762521c1506899b18658",
+      "selectorSha256": "07dbb20e8fcaec7cca2c4415d9121e25b3f1ff5b15b7a5b00d8b09345ed3a5d0",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6745,12 +6770,17 @@
       "vue": "3.x",
       "backend": "vdom",
       "sourceKind": "art-vue",
-      "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
+      "requiredQualificationSets": [
+        "native-node-bun",
+        "fresh-package-managers",
+        "musea-vue3-integrations"
+      ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
         "npm/builder/vite-musea/src/art-module.test.ts",
         "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-        "npm/mcp-musea/src/musea.test.ts"
+        "npm/mcp-musea/src/musea.test.ts",
+        "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -6760,7 +6790,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3609e6c94eb237ebb2fff0e61e01428c7bc18c68f4a5017e65712392f06674d0",
+      "selectorSha256": "e0f8299c89a59fd37b4d338557e9b200f8363bc1f77cbc5151a2ea541c6bf812",
       "qualification": "unbound",
       "receiptIds": []
     },

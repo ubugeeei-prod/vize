@@ -54,6 +54,23 @@ void test("one exact candidate admits all host rows without granting unrelated v
   assert.match(admitted.admission.receiptDigest, /^[0-9a-f]{64}$/u);
 });
 
+void test("Vue 3 Musea rows require every passing integration on the candidate", () => {
+  const host = buildV1ExactCandidateHostPlan(matrix)[0]!;
+  for (const integration of ["vite-gallery", "nuxt", "mcp", "vscode-art"]) {
+    const bundle = completeBundle();
+    const entry = bundle.receipts.find(({ id }) => id === `musea:${integration}`)!;
+    entry.source = "2".repeat(40);
+    const { rows } = admitV1ExactCandidateHost(matrix, bundle, candidate, host.id, runIdentity);
+    const musea = rows.filter(({ product }) => product === "musea");
+    assert.ok(
+      musea
+        .find(({ vue }) => vue === "3.x")
+        ?.gap?.includes(`musea-vue3-integrations/${integration}`),
+    );
+    assert.equal(musea.find(({ vue }) => vue === "2.7")?.receiptState, "complete");
+  }
+});
+
 void test("stale source, skipped, unsupported and missing evidence remain distinct", () => {
   const selected = matrix.requiredRows[0];
   const host = buildV1ExactCandidateHostPlan(matrix).find(({ rowIds }) =>
