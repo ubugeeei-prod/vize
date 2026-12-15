@@ -45,13 +45,17 @@ fn vize(root: &Path, args: &[&str]) -> std::process::Output {
         .unwrap()
 }
 
-fn plugin_error(output: &std::process::Output) -> String {
-    String::from_utf8_lossy(&output.stderr)
-        .lines()
-        .find_map(|line| line.trim().strip_prefix("VizePluginPlanError: "))
-        .unwrap_or_default()
-        .to_owned()
+/// A plan refusal is the whole stderr: the config and the host's message, never
+/// Node's renderer, whose frames would carry the bundled plugin modules (#14870).
+fn assert_refusal(output: &std::process::Output, root: &Path, prefix: &str, message: &str) {
+    let config = root.canonicalize().unwrap().join("vite.config.mjs");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr),
+        vize_l0::cstr!("{prefix}{}: {message}\n", config.display()).as_str()
+    );
 }
+
+const LINT_ERROR: &str = "\x1b[31mError:\x1b[0m ";
 
 #[test]
 fn empty_plugin_lists_keep_lint_output_and_exit_status_identical() {
@@ -92,9 +96,11 @@ fn unimplemented_capabilities_fail_closed_and_stay_inspectable() {
     );
     let lint = vize(dir.path(), &["lint", "src"]);
     assert_eq!(lint.status.code(), Some(2));
-    assert_eq!(
-        plugin_error(&lint),
-        "[plugin/capability-unadmitted] @acme/routes: no Vize product implements sfc.custom-block `route:json` yet; run `vize plugin inspect` for the plan"
+    assert_refusal(
+        &lint,
+        dir.path(),
+        LINT_ERROR,
+        "[plugin/capability-unadmitted] @acme/routes: no Vize product implements sfc.custom-block `route:json` yet; run `vize plugin inspect` for the plan",
     );
     let inspect = vize(dir.path(), &["plugin", "inspect"]);
     assert_eq!(
@@ -128,8 +134,9 @@ fn plan_resolution_errors_fail_every_entrypoint() {
     let message = "[plugin/owner-conflict] sfc.custom-block:route: claimed by both @acme/routes and @other/routes";
     let lint = vize(dir.path(), &["lint", "src"]);
     assert_eq!(lint.status.code(), Some(2));
-    assert_eq!(plugin_error(&lint), message);
+    assert_refusal(&lint, dir.path(), LINT_ERROR, message);
     let inspect = vize(dir.path(), &["plugin", "inspect"]);
     assert_eq!(inspect.status.code(), Some(1));
-    assert_eq!(plugin_error(&inspect), message);
+    assert_eq!(inspect.stdout, b"");
+    assert_refusal(&inspect, dir.path(), "", message);
 }

@@ -34,6 +34,7 @@ let attemptedComplete = false;
 let evaluated;
 let failureArtifacts = [];
 let configTimings;
+let refusal;
 try {
   const loaded = await importConfigModuleWithDependencies(
     configPath,
@@ -68,7 +69,15 @@ try {
 } catch (error) {
   if (observing) failureArtifacts = configModuleFailureArtifacts(error);
   configTimings = configModuleEvaluationTimings(error);
-  throw error;
+  // A refused plugin plan is a verdict on a loaded config, not a crash. The plan
+  // host loads from a `data:` URL, so Node's renderer would print its whole
+  // source at the throw site and in every frame; report the message alone.
+  const refused =
+    error?.name === "VizePluginPlanError" &&
+    error instanceof (await pluginHost()).VizePluginPlanError;
+  if (!refused) throw error;
+  refusal = error.message;
+  process.exitCode = 1;
 } finally {
   if (observing) process.stdout.write("R\n");
   const failure = {
@@ -76,6 +85,7 @@ try {
     watchDependenciesComplete: attemptedComplete,
   };
   if (failureArtifacts.length) failure.failureArtifacts = failureArtifacts;
+  if (refusal !== undefined) failure.pluginPlanRefusal = refusal;
   const result = evaluated ?? failure;
   if (stopRecording) result.inputs = stopRecording();
   if (configTimings) result.configEvaluationTimings = configTimings;
