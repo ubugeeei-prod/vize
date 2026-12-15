@@ -28,6 +28,7 @@ interface FixtureProject {
   readonly fixturePath: string;
   readonly revision: string;
   readonly coverage: readonly Tool[];
+  readonly typecheckSetup?: { readonly enabled?: boolean };
   readonly [field: string]: unknown;
 }
 
@@ -181,6 +182,12 @@ async function main(): Promise<void> {
             runs: [run],
           });
         report.summary[summaryKey(run.status)] += 1;
+        // Retain the configuration packet for diagnosis, but fail a regression
+        // in a project whose install is part of the matrix contract.
+        if (project.typecheckSetup?.enabled && run.status === "configuration") {
+          process.stderr.write(`${unit.id}: prepared typecheck still has configuration errors\n`);
+          process.exitCode = 1;
+        }
       }
     }
     report.projects.push(projectReport, ...targetReports);
