@@ -277,13 +277,13 @@ try {
   });
   run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], consumer);
   const lock = sha(await fs.readFile(path.join(consumer, "package-lock.json")));
+  // Read the pinned provider graph while adding the unsaved package tarballs.
   run(
     "npm",
     [
       "install",
       "--ignore-scripts",
       "--no-save",
-      "--package-lock=false",
       "--no-audit",
       "--no-fund",
       native.path,
