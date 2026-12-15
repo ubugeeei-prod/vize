@@ -60,8 +60,8 @@ pub use linter_rule_options::type_aware::{
 };
 pub use linter_rule_options::{
     AnchorHasContentOptions, AttributeHyphenationConfig, AttributeHyphenationOptions,
-    BlockLangBlock, BlockLangNames, BlockLangOptions, CallAfterAwaitOptions, CallAfterAwaitSpec,
-    ComponentDefinitionNameCasingStyle, ComponentNameInTemplateCasingOptions,
+    BlockLangBlock, BlockLangNames, BlockLangOptions, BooleanDefaultPolicy, CallAfterAwaitOptions,
+    CallAfterAwaitSpec, ComponentDefinitionNameCasingStyle, ComponentNameInTemplateCasingOptions,
     ConfigLintRuleOptions, ConfiguredVueRuleOptions, ConsistentTypeImportsOptions,
     CustomEventNameCasing, CustomEventNameCasingOptions, DefineMacrosOrderOptions,
     DefinePropsDestructuringOptions, EnforceStyleAttributeOptions, HeadingHasContentOptions,

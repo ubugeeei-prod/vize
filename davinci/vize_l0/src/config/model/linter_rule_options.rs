@@ -29,6 +29,7 @@ mod merge;
 mod multi_word_component_names;
 mod mustache_spacing;
 mod next_tick_style;
+mod no_boolean_default;
 mod no_mutating_props;
 mod no_undefined_refs;
 mod no_use_v_if_with_v_for;
@@ -82,6 +83,7 @@ pub use line_limits::{MaxLinesOptions, MaxLinesPerBlockOptions};
 pub use multi_word_component_names::MultiWordComponentNamesOptions;
 pub use mustache_spacing::MustacheInterpolationSpacingStyle;
 pub use next_tick_style::NextTickStyleOption;
+pub use no_boolean_default::BooleanDefaultPolicy;
 pub use no_mutating_props::NoMutatingPropsOptions;
 pub use no_use_v_if_with_v_for::NoUseVIfWithVForOptions;
 pub use prop_name_casing::{PropNameCasingOptions, PropNameCasingStyle};
@@ -166,6 +168,11 @@ pub struct ConfigLintRuleOptions {
     /// Options for `script/define-props-destructuring`.
     #[serde(rename = "script/define-props-destructuring")]
     define_props_destructuring: Option<DefinePropsDestructuringOptions>,
+    #[serde(
+        rename = "script/no-boolean-default",
+        skip_serializing_if = "Option::is_none"
+    )]
+    no_boolean_default: Option<BooleanDefaultPolicy>,
     /// Options for `script/define-macros-order`.
     #[serde(rename = "script/define-macros-order")]
     define_macros_order: Option<DefineMacrosOrderOptions>,
@@ -324,6 +331,7 @@ impl ConfigLintRuleOptions {
             && self.stable.is_empty()
             && self.define_props_destructuring.is_none()
             && self.define_macros_order.is_none()
+            && self.no_boolean_default.is_none()
             && self.component_definition_name_casing.is_none()
             && self.component_name_in_template_casing.is_none()
             && self.custom_event_name_casing.is_none()
@@ -432,12 +440,6 @@ impl ConfigLintRuleOptions {
     #[inline]
     pub fn html_button_has_type(&self) -> Option<HtmlButtonHasTypeOptions> {
         self.html_button_has_type
-    }
-
-    /// Configured iteration-variable policy for `vue/no-use-v-if-with-v-for`.
-    #[inline]
-    pub fn no_use_v_if_with_v_for(&self) -> Option<NoUseVIfWithVForOptions> {
-        self.no_use_v_if_with_v_for
     }
 
     /// Configured custom-directive exemptions.

@@ -13,8 +13,10 @@ use oxc_span::{GetSpan, Span};
 use vize_l0::{CompactString, FxHashSet};
 
 use super::{compiler_macro_is_shadowed, props_source::property_key_name};
+pub(crate) use defaults::is_false_literal;
 use resolved::append_resolved_properties;
 
+mod defaults;
 mod resolved;
 
 #[derive(Clone)]
@@ -22,6 +24,7 @@ pub(crate) struct PropDefault {
     pub(super) name: CompactString,
     pub(super) span: Span,
     pub(super) offset: usize,
+    false_literal: bool,
 }
 
 #[derive(Clone)]
@@ -42,22 +45,6 @@ pub(crate) struct SetupPropsDeclaration<'a> {
     pub(crate) uses_destructure: bool,
     pub(crate) uses_with_defaults: bool,
     pub(crate) has_unknown_defaults: bool,
-}
-
-impl SetupPropsDeclaration<'_> {
-    pub(crate) fn has_default(&self, name: &str) -> bool {
-        self.defaults.iter().any(|default| default.name == name)
-    }
-
-    pub(crate) fn default_spans<'a>(
-        &'a self,
-        name: &'a str,
-    ) -> impl Iterator<Item = (Span, usize)> + 'a {
-        self.defaults
-            .iter()
-            .filter(move |default| default.name == name)
-            .map(|default| (default.span, default.offset))
-    }
 }
 
 pub(crate) fn collect_setup_props_with_types<'a>(
@@ -208,6 +195,7 @@ fn declaration_from_expression<'a>(
                 name: CompactString::new(name),
                 span: assignment.right.span(),
                 offset,
+                false_literal: is_false_literal(&assignment.right),
             });
         }
     }
@@ -243,6 +231,7 @@ fn collect_object_defaults(
                     name: CompactString::new(name),
                     span: property.value.span(),
                     offset,
+                    false_literal: is_false_literal(&property.value),
                 });
             }
             ObjectPropertyKind::SpreadProperty(spread) => {

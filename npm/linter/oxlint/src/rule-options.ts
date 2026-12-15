@@ -55,6 +55,14 @@ export function getRuleOptions(
         return { noMutatingProps: firstOption };
       }
       break;
+    case "script/no-boolean-default":
+      if (
+        options.length === 1 &&
+        (firstOption === "no-default" || firstOption === "default-false")
+      ) {
+        return { ruleOptions: { "script/no-boolean-default": firstOption } };
+      }
+      break;
     case "script/define-macros-order":
       if (isDefineMacrosOrderOption(firstOption)) {
         return { defineMacrosOrder: firstOption };

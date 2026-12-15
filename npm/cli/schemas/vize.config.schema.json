@@ -2653,6 +2653,11 @@
           },
           "additionalProperties": false
         },
+        "script/no-boolean-default": {
+          "description": "Boolean prop defaults: no-default forbids every default; default-false also permits a false literal.",
+          "type": "string",
+          "enum": ["no-default", "default-false"]
+        },
         "vue/no-use-v-if-with-v-for": {
           "type": "object",
           "properties": {

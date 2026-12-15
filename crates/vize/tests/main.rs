@@ -275,6 +275,7 @@ mod lint_router_app_reachability_cli;
 mod lint_rpc_profile_cli;
 mod lint_rule_execution_cli;
 mod lint_rule_option_extensions_cli;
+mod lint_rule_options_boolean_default_cli;
 mod lint_rule_options_casing_cli;
 mod lint_rule_options_component_definition_name_casing_cli;
 mod lint_rule_options_real_project_cli;

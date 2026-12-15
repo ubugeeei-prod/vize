@@ -230,6 +230,7 @@ class NoRestrictedSyntaxOptions {
 }
 
 class LintRuleOptions {
+  `script/no-boolean-default`: ("no-default" | "default-false")? = null
   `script/define-macros-order`: DefineMacrosOrderOptions? = null
   `script/define-props-destructuring`: DefinePropsDestructuringOptions? = null
   `html/no-empty-palpable-content`: ContentDirectivesOptions? = null
@@ -315,7 +316,6 @@ class LinterConfig {
   crossFile: Boolean? = null
   /// Display the provide/inject tree; enables cross-file analysis.
   crossFileTree: Boolean? = null
-
   /// Display cross-file complexity; enables cross-file analysis.
   crossFileComplexity: Boolean? = null
 

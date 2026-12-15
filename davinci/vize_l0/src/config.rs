@@ -14,8 +14,8 @@ pub use document::ConfigDocument;
 pub use model::{
     AllowListOptions, AnchorHasContentOptions, ArrowParens, AttributeHyphenationConfig,
     AttributeHyphenationOptions, AttributeSortOrder, AwaitThenableOptions, BlockLangBlock,
-    BlockLangNames, BlockLangOptions, BlockSpacing, CallAfterAwaitOptions, CallAfterAwaitSpec,
-    ChecksConditionalsOptions, ChecksVoidReturnOptions, CompilerConfigEntry,
+    BlockLangNames, BlockLangOptions, BlockSpacing, BooleanDefaultPolicy, CallAfterAwaitOptions,
+    CallAfterAwaitSpec, ChecksConditionalsOptions, ChecksVoidReturnOptions, CompilerConfigEntry,
     CompilerConfigEntryWithScript, CompilerPropsDestructure, ComponentDefinitionNameCasingStyle,
     ComponentNameInTemplateCasingOptions, ConfigEntryFiles, ConfigEntryIgnore,
     ConfigExperimentalVueFlags, ConfigFeatureFlags, ConfigLintRuleOptions,

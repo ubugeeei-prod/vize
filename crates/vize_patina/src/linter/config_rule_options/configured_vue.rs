@@ -9,7 +9,18 @@ use crate::rules::vue::configured::{
     NoRestrictedHtmlElements, NoRestrictedProps, NoRestrictedStaticAttribute, NoRestrictedVOn,
     NoUnsupportedFeatures,
 };
-use vize_l0::config::ConfiguredVueRuleOptions;
+use vize_l0::config::{BooleanDefaultPolicy, ConfiguredVueRuleOptions};
+
+impl Linter {
+    /// Configure Boolean defaults without enabling an unselected script rule.
+    pub fn with_no_boolean_default(mut self, policy: BooleanDefaultPolicy) -> Self {
+        self.script_rule_overrides.insert(
+            "script/no-boolean-default",
+            Box::new(crate::rules::script::NoBooleanDefault::configured(policy)),
+        );
+        self
+    }
+}
 
 pub(super) fn apply(mut linter: Linter, options: &ConfiguredVueRuleOptions) -> Linter {
     if let Some(value) = &options.max_props {

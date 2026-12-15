@@ -265,6 +265,7 @@ class SortKeysOptions {
 }
 
 class LintRuleOptions {
+  `script/no-boolean-default`: ("no-default" | "default-false")? = null
   `script/define-macros-order`: DefineMacrosOrderOptions? = null
   `script/define-props-destructuring`: DefinePropsDestructuringOptions? = null
   `type/strict-boolean-expressions`: StrictBooleanExpressionsOptions? = null
