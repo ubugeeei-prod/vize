@@ -443,3 +443,25 @@ fn registered_type_libraries_keep_one_identity_and_custom_roots_keep_precedence(
     assert_eq!(snapshot["types"], serde_json::json!(["./local"]));
     let _ = fs::remove_dir_all(root);
 }
+
+#[cfg(unix)]
+#[test]
+fn symlinked_tsconfig_resolves_extends_and_types_beside_the_selected_path() {
+    let root = unique_case_dir("symlinked-tsconfig-types");
+    let app = root.join("app");
+    fs::create_dir_all(&app).unwrap();
+    fs::write(root.join("base.json"), r#"{"extends":"./parent.json"}"#).unwrap();
+    fs::write(
+        app.join("parent.json"),
+        r#"{"compilerOptions":{"types":["./local.d.ts"]}}"#,
+    )
+    .unwrap();
+    let selected = app.join("tsconfig.json");
+    std::os::unix::fs::symlink("../base.json", &selected).unwrap();
+    let snapshot = crate::batch::snapshot_tsconfig_compiler_options(&root, &selected).unwrap();
+    assert_eq!(
+        snapshot["types"],
+        serde_json::json!([app.join("local.d.ts")])
+    );
+    let _ = fs::remove_dir_all(root);
+}

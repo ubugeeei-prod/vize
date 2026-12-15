@@ -25,7 +25,10 @@ pub fn snapshot_tsconfig_compiler_options(
     tsconfig_path: &Path,
 ) -> CorsaResult<Map<std::string::String, Value>> {
     let project_root = vize_carton::path::canonicalize_non_verbatim(project_root);
-    let tsconfig_path = vize_carton::path::canonicalize_non_verbatim(tsconfig_path);
+    // Keep the selected spelling: relative `extends` and `types` resolve
+    // beside a symlinked config, not beside its target.
+    let tsconfig_path =
+        std::path::absolute(tsconfig_path).unwrap_or_else(|_| tsconfig_path.to_path_buf());
     let context = CompilerOptionsContext::new(&project_root);
     let flattened = context.load_flattened(Some(&tsconfig_path), None)?;
     Ok(absolute_options(
