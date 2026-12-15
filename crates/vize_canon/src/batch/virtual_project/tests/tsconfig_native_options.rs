@@ -399,3 +399,47 @@ fn relative_type_libraries_resolve_from_the_selected_config() {
     assert_eq!(snapshot["types"], config["compilerOptions"]["types"]);
     let _ = fs::remove_dir_all(root);
 }
+
+#[test]
+fn registered_type_libraries_keep_one_identity_and_custom_roots_keep_precedence() {
+    let root = unique_case_dir("registered-type-libraries");
+    let app = root.join("app");
+    fs::create_dir_all(&app).unwrap();
+    let selected = app.join("tsconfig.json");
+    let local = app.join("auto-imports.d.ts");
+    fs::write(&local, "declare const local: string").unwrap();
+    fs::write(
+        &selected,
+        r#"{"compilerOptions":{"types":["./auto-imports.d.ts","..\\shared.d.ts"]}}"#,
+    )
+    .unwrap();
+    let mut project = VirtualProject::new(&root).unwrap();
+    project.set_tsconfig_path(Some(selected.clone()));
+    project.register_path(&local).unwrap();
+    project.materialize().unwrap();
+    let config: serde_json::Value =
+        serde_json::from_slice(&fs::read(project.generated_tsconfig_path()).unwrap()).unwrap();
+    let canonical = vize_carton::path::canonicalize_non_verbatim(&root);
+    let mirror = &project
+        .find_by_original(&canonical.join("app/auto-imports.d.ts"))
+        .unwrap()
+        .virtual_path;
+    assert_eq!(
+        config["compilerOptions"]["types"],
+        serde_json::json!([
+            mirror.to_string_lossy().replace('\\', "/"),
+            canonical
+                .join("shared.d.ts")
+                .to_string_lossy()
+                .replace('\\', "/")
+        ]),
+    );
+    fs::write(
+        &selected,
+        r#"{"compilerOptions":{"typeRoots":["./custom-types"],"types":["./local"]}}"#,
+    )
+    .unwrap();
+    let snapshot = crate::batch::snapshot_tsconfig_compiler_options(&root, &selected).unwrap();
+    assert_eq!(snapshot["types"], serde_json::json!(["./local"]));
+    let _ = fs::remove_dir_all(root);
+}

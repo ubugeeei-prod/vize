@@ -177,6 +177,7 @@ impl VirtualProject {
         compiler_options_snapshot::anchor_relative_types(
             &mut compiler_options,
             original_tsconfig.as_deref(),
+            Some(self),
         );
 
         // Capture the original path-alias map and type roots before stripping
