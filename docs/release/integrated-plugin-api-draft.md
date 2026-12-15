@@ -2,8 +2,8 @@
 
 > [!WARNING]
 > This document is a design draft, not a supported API. It does not change the
-> v1 scope. V2 incubates the first experimental surface; the stable guest ABI
-> and Davinci host remain v3 work tracked in [#13074](https://github.com/ubugeeei-prod/vize/issues/13074).
+> v1 scope. V2 includes Davinci and the first experimental plugin surface.
+> The stable guest ABI is tracked separately in [#13074](https://github.com/ubugeeei-prod/vize/issues/13074).
 
 Vize should let one plugin extend Vue runtime behavior and every tool that
 understands the same source. Authors should not need separate Vite, compiler,

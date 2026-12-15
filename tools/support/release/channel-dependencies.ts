@@ -28,22 +28,7 @@ export interface ChannelDependencyException extends ChannelDependency {
   readonly reason: string;
 }
 
-export const CHANNEL_DEPENDENCY_EXCEPTIONS: readonly ChannelDependencyException[] = [
-  {
-    from: "@vizejs/nuxt",
-    field: "dependencies",
-    to: "@vizejs/vite-plugin-musea",
-    range: "workspace:*",
-    reason: "The Nuxt module installs the Musea gallery integration for existing projects.",
-  },
-  {
-    from: "@vizejs/vite-plugin-musea",
-    field: "peerDependencies",
-    to: "@vizejs/vite-plugin",
-    range: "workspace:*",
-    reason: "Musea shares the exact Vite plugin build it renders through.",
-  },
-];
+export const CHANNEL_DEPENDENCY_EXCEPTIONS: readonly ChannelDependencyException[] = [];
 
 const FIELDS: readonly DependencyField[] = [
   "dependencies",
@@ -102,15 +87,18 @@ export function channelDependencyViolation(edge: ChannelDependency): string | un
 }
 
 /** Policy violations and stale exceptions over a set of package manifests. */
-export function channelDependencyProblems(manifests: readonly DependencyManifest[]): string[] {
+export function channelDependencyProblems(
+  manifests: readonly DependencyManifest[],
+  exceptions: readonly ChannelDependencyException[] = CHANNEL_DEPENDENCY_EXCEPTIONS,
+): string[] {
   const edges = channelDependencies(manifests);
   const problems: string[] = [];
   for (const edge of edges) {
     const violation = channelDependencyViolation(edge);
-    if (violation && !CHANNEL_DEPENDENCY_EXCEPTIONS.some((exception) => sameEdge(exception, edge)))
+    if (violation && !exceptions.some((exception) => sameEdge(exception, edge)))
       problems.push(violation);
   }
-  for (const exception of CHANNEL_DEPENDENCY_EXCEPTIONS) {
+  for (const exception of exceptions) {
     const edge = edges.find((candidate) => sameEdge(candidate, exception));
     if (!edge) problems.push(`stale exception: ${exception.from} -> ${exception.to}`);
     else if (!channelDependencyViolation(edge))

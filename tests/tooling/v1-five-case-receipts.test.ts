@@ -138,10 +138,10 @@ function withOutcome(
 
 void test("the generated registry owns every combination and five-case selector exactly once", () => {
   validateV1FiveCaseSelectorRegistry(matrix);
-  assert.equal(matrix.combinations.length, 88);
-  assert.equal(matrix.caseSelectors.length, 440);
-  assert.equal(matrix.counts.caseSelectors, 440);
-  assert.equal(matrix.counts.caseObligations, 440);
+  assert.equal(matrix.combinations.length, 94);
+  assert.equal(matrix.caseSelectors.length, 470);
+  assert.equal(matrix.counts.caseSelectors, 470);
+  assert.equal(matrix.counts.caseObligations, 470);
   const byCombination = new Map<string, string[]>();
   for (const selector of matrix.caseSelectors) {
     assert.match(selector.selectorSha256, /^[0-9a-f]{64}$/u, selector.id);
@@ -182,19 +182,19 @@ void test("PR and release plans partition the same stable selector IDs exactly o
   assert.equal(pr.registrySha256, release.registrySha256);
   assert.deepEqual(pr.shards.flatMap(({ selectorIds: ids }) => ids).toSorted(), selectorIds);
   assert.deepEqual(release.shards.flatMap(({ selectorIds: ids }) => ids).toSorted(), selectorIds);
-  assert.equal(new Set(pr.shards.flatMap(({ selectorIds: ids }) => ids)).size, 440);
-  assert.equal(new Set(release.shards.flatMap(({ selectorIds: ids }) => ids)).size, 440);
+  assert.equal(new Set(pr.shards.flatMap(({ selectorIds: ids }) => ids)).size, 470);
+  assert.equal(new Set(release.shards.flatMap(({ selectorIds: ids }) => ids)).size, 470);
   for (const shard of [...pr.shards, ...release.shards]) {
     assert.ok(shard.selectorIds.length > 0, shard.id);
     assert.equal(shard.selectorInventorySha256, digestV1FiveCaseValue(shard.selectorIds), shard.id);
   }
 });
 
-void test("one exact candidate admits all 440 selectors without granting unrelated gaps", () => {
+void test("one exact candidate admits all 470 selectors without granting unrelated gaps", () => {
   const admitted = admitV1FiveCaseReceipts(matrix, { sourceSha, candidateSha, mode: "release" }, [
     completeBundle(),
   ]);
-  assert.equal(admitted.counts.admittedCaseSelectors, 440);
+  assert.equal(admitted.counts.admittedCaseSelectors, 470);
   assert.equal(admitted.counts.missingCaseSelectors, 0);
   assert.equal(admitted.counts.skippedCaseSelectors, 0);
   assert.equal(admitted.counts.staleCaseSelectors, 0);

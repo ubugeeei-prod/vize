@@ -43,7 +43,7 @@ void test("one exact candidate admits all host rows without granting unrelated v
     admissions(completeBundle()),
     runIdentity,
   );
-  assert.equal(admitted.counts.completeRequiredRows, 420);
+  assert.equal(admitted.counts.completeRequiredRows, 504);
   assert.equal(
     admitted.requiredRows.every(({ receiptState }) => receiptState === "complete"),
     true,

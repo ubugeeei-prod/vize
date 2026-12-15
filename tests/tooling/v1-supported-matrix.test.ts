@@ -64,9 +64,11 @@ void test("every supported language and product combination has an owner and the
   }
   assert.deepEqual([...surfaces].toSorted(), [
     "compiler",
+    "formatter",
     "integration",
     "linter",
     "lsp-editor",
+    "musea",
     "typechecker",
   ]);
 });

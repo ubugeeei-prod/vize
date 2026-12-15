@@ -171,7 +171,7 @@ void test("the channel range policy rejects new cross-channel coupling", () => {
       withEdge("@vizejs/vite-plugin", { dependencies: { "@vizejs/ui": "workspace:*" } }),
     ),
     [
-      '@vizejs/vite-plugin (v1-alpha) dependencies @vizejs/ui (early) "workspace:*": a hard dependency stays in its channel or points at v1 alpha',
+      '@vizejs/vite-plugin (v1-alpha) dependencies @vizejs/ui (v2-preview) "workspace:*": a hard dependency stays in its channel or points at v1 alpha',
     ],
   );
   assert.deepEqual(
@@ -184,19 +184,29 @@ void test("the channel range policy rejects new cross-channel coupling", () => {
   );
   assert.deepEqual(
     channelDependencyProblems(
-      withEdge("@vizejs/fmt", { peerDependencies: { "@vizejs/lsp": "workspace:*" } }),
+      withEdge("@vizejs/fmt", { peerDependencies: { "@vizejs/ui": "workspace:*" } }),
     ),
     [
-      '@vizejs/fmt (v0) peerDependencies @vizejs/lsp (v1-alpha) "workspace:*": a peer across channels takes an open >= lower bound',
+      '@vizejs/fmt (v1-alpha) peerDependencies @vizejs/ui (v2-preview) "workspace:*": a peer across channels takes an open >= lower bound',
     ],
   );
   assert.deepEqual(
     channelDependencyProblems(
-      withEdge("@vizejs/fmt", { peerDependencies: { "@vizejs/lsp": ">=0.800.0" } }),
+      withEdge("@vizejs/fmt", { peerDependencies: { "@vizejs/ui": ">=0.800.0" } }),
     ),
     [],
   );
 
+  const oldException = {
+    from: "@vizejs/nuxt",
+    field: "dependencies",
+    to: "@vizejs/vite-plugin-musea",
+    range: "workspace:*",
+    reason: "Previously crossed release channels.",
+  } as const;
+  assert.deepEqual(channelDependencyProblems(base, [oldException]), [
+    "unneeded exception: @vizejs/nuxt -> @vizejs/vite-plugin-musea",
+  ]);
   const withoutMusea = base.map((manifest) =>
     manifest.name === "@vizejs/nuxt"
       ? {
@@ -209,7 +219,7 @@ void test("the channel range policy rejects new cross-channel coupling", () => {
         }
       : manifest,
   );
-  assert.deepEqual(channelDependencyProblems(withoutMusea), [
+  assert.deepEqual(channelDependencyProblems(withoutMusea, [oldException]), [
     "stale exception: @vizejs/nuxt -> @vizejs/vite-plugin-musea",
   ]);
   assert.equal(npmProduct("@vizejs/not-a-package"), undefined);
