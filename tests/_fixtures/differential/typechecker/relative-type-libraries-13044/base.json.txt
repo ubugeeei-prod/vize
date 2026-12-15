@@ -1,0 +1,6 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "types": ["./auto-imports.d.ts", "../shared.d.ts", "vite/client"]
+  }
+}

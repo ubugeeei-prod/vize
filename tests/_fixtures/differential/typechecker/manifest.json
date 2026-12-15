@@ -73018,6 +73018,55 @@
       }
     },
     {
+      "id": "typechecker/regression/relative-type-libraries-13044",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "relative-type-libraries-13044/app/App.vue.txt",
+          "sha256": "a0936c785e87b3322b7527627ee93f1ed7d696f4c444a00414d302027674189f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-type-libraries-13044/app/auto-imports.d.ts.txt",
+          "sha256": "88f90cd2ecbe0723eade298d75a4646736adb605621733f83cb03b9edcfeaffe",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-type-libraries-13044/app/tsconfig.web.json.txt",
+          "sha256": "cda5d51b18b5c772148c7f898ba28d4119d9d01e4806107ce58ae4026463ea1b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-type-libraries-13044/base.json.txt",
+          "sha256": "51320a2dab3276d82eee83172ac11a6e08cb7567b7de9d56ffdc92b2200d341f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-type-libraries-13044/shared.d.ts.txt",
+          "sha256": "673f4ea66b690a1fc37c32da690df991f270d26d2f9b55954a941ba0da076bfc",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "vize_canon::batch::virtual_project::tests::tsconfig_native_options::relative_type_libraries_resolve_from_the_selected_config; #13044 SPlayer/n8n shape: compilerOptions.types inherited from a parent config lists ./ and ../ declaration files that must resolve beside the selected tsconfig, not the generated virtual config (previously TS2688), while package names such as vite/client stay intact. No native promotion credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/relaxed-fallthrough-undefined-12491",
       "state": "active",
       "targets": [
