@@ -29305,7 +29305,7 @@
   },
   "realProjects": {
     "registry": "tests/_fixtures/vue-ecosystem-fixtures.json",
-    "registrySha256": "0609736ce4527be0fea712b672886ac05729338d0f5c5d579fe153f3e18f49f1",
+    "registrySha256": "39d499b02e0c5b1087d52a1fa2a8b8a6501ba20b23bf9c16389b4ca9a57ae08e",
     "requiredTools": [
       "compiler",
       "formatter",
