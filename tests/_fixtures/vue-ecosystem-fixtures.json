@@ -4067,6 +4067,15 @@
       "license": { "spdx": "Apache-2.0", "files": ["LICENSE"] },
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json"
+        ]
+      },
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt"
     },
@@ -4425,6 +4434,15 @@
       "license": { "spdx": "MIT", "files": ["LICENSE"] },
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "yarn",
+        "packageManagerVersion": "1.22.22",
+        "lockfile": "yarn.lock",
+        "requiredOutputs": [
+          "node_modules/@types/webpack-env/index.d.ts"
+        ]
+      },
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt"
     },
@@ -9298,6 +9316,15 @@
         "**/*.vue"
       ],
       "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/@types/webpack-env/index.d.ts"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
