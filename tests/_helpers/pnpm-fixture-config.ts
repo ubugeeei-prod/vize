@@ -42,6 +42,36 @@ export function hoistVueRuntimePackages(nodeModulesDir: string): void {
   }
 }
 
+export function hoistPnpmPackage(nodeModulesDir: string, packageName: string): void {
+  const link = path.join(nodeModulesDir, packageName);
+  // Check if already a valid symlink or real dir
+  try {
+    const stat = fs.lstatSync(link);
+    if (stat.isSymbolicLink()) {
+      try {
+        fs.statSync(link);
+        return; // valid
+      } catch {
+        fs.unlinkSync(link); // broken — remove
+      }
+    } else {
+      return; // real dir
+    }
+  } catch {
+    // does not exist
+  }
+  const pnpmDir = path.join(nodeModulesDir, ".pnpm");
+  if (!fs.existsSync(pnpmDir)) return;
+  const candidates = fs.readdirSync(pnpmDir).filter((d) => d.startsWith(`${packageName}@`));
+  for (const candidate of candidates) {
+    const target = path.join(pnpmDir, candidate, "node_modules", packageName);
+    if (fs.existsSync(target)) {
+      fs.symlinkSync(target, link, "dir");
+      return;
+    }
+  }
+}
+
 export function patchPnpmMinimumReleaseAgeExclude(
   workspacePath: string,
   packageName: string,

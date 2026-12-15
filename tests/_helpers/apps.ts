@@ -23,6 +23,7 @@ import {
   writeFrontendPhpconStaffRoute,
 } from "./app-fixture-runtime.ts";
 import {
+  hoistPnpmPackage,
   hoistVueRuntimePackages,
   patchPnpmMinimumReleaseAgeExclude as patchPnpmAgeExclude,
 } from "./pnpm-fixture-config.ts";
@@ -251,36 +252,6 @@ function patchNuxtUiFormComponent(formPath: string): void {
 
   if (nextSource !== source) {
     fs.writeFileSync(formPath, nextSource);
-  }
-}
-
-function hoistPnpmPackage(nodeModulesDir: string, packageName: string): void {
-  const link = path.join(nodeModulesDir, packageName);
-  // Check if already a valid symlink or real dir
-  try {
-    const stat = fs.lstatSync(link);
-    if (stat.isSymbolicLink()) {
-      try {
-        fs.statSync(link);
-        return; // valid
-      } catch {
-        fs.unlinkSync(link); // broken — remove
-      }
-    } else {
-      return; // real dir
-    }
-  } catch {
-    // does not exist
-  }
-  const pnpmDir = path.join(nodeModulesDir, ".pnpm");
-  if (!fs.existsSync(pnpmDir)) return;
-  const candidates = fs.readdirSync(pnpmDir).filter((d) => d.startsWith(`${packageName}@`));
-  for (const candidate of candidates) {
-    const target = path.join(pnpmDir, candidate, "node_modules", packageName);
-    if (fs.existsSync(target)) {
-      fs.symlinkSync(target, link, "dir");
-      return;
-    }
   }
 }
 
