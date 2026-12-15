@@ -1,6 +1,10 @@
 import "../../lib/Actions.pkl" as ci
 
-local nativeHostEnv = new Dynamic { NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169" }
+local intelCargoTarget = "x86_64-apple-darwin"
+local nativeHostEnv = new Dynamic {
+  NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
+  VIZE_NATIVE_SMOKE_CARGO_TARGET = "${{ matrix.target == 'darwin-x64' && '\(intelCargoTarget)' || '' }}"
+}
 
 local nativeHostSteps = new Listing {
   ci.use(ci.checkout)
@@ -40,7 +44,8 @@ local nativeHostSteps = new Listing {
     `if` = "github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'"
     run = "node --test tests/tooling/native-build-token.test.ts"
   }
-  ci.command("Build CLI", "cargo build --profile ci -p vize --features legacy")
+  // napi always passes --target. Share its Cargo build directory on Intel macOS.
+  ci.command("Build CLI", "cargo build --profile ci -p vize --features legacy ${{ env.VIZE_NATIVE_SMOKE_CARGO_TARGET && format('--target {0}', env.VIZE_NATIVE_SMOKE_CARGO_TARGET) || '' }}")
   new Dynamic {
     name = "Smoke CLI"
     shell = "bash"
@@ -183,7 +188,8 @@ jobs {
     `if` = "github.event_name != 'workflow_dispatch' || !inputs.host_only || inputs.target != 'darwin-arm64'"
     name = "Fresh install smoke (${{ matrix.platform.target }}, Node ${{ matrix.node-version }})"
     `runs-on` = "${{ matrix.platform.runner }}"
-    `timeout-minutes` = 45
+    // Cold Intel addon builds took up to 37 minutes before staging and consumer checks.
+    `timeout-minutes` = "${{ matrix.platform.target == 'darwin-x64' && 60 || 45 }}"
     strategy {
       `fail-fast` = false
       matrix {
@@ -225,6 +231,7 @@ jobs {
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-native-smoke/scripts"
       NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
+      VIZE_NATIVE_SMOKE_CARGO_TARGET = "${{ matrix.platform.target == 'darwin-x64' && '\(intelCargoTarget)' || '' }}"
       // Bound Intel compilation without changing production release flags.
       CARGO_PROFILE_RELEASE_OPT_LEVEL = "${{ matrix.platform.target == 'darwin-x64' && '1' || '3' }}"
       CARGO_PROFILE_RELEASE_LTO = "off"
