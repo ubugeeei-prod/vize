@@ -12,24 +12,28 @@ also recorded in the [alpha tracker](https://github.com/ubugeeei-prod/vize/issue
 The [v1.0.0 quality tracker](https://github.com/ubugeeei-prod/vize/issues/14618) records
 the current audit, delivery order, and acceptance criteria.
 
-| Channel           | Products and release obligations                                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| v1                | VDOM/Vapor compiler, Nuxt/Vite integrations, native linter and all owned rules, typechecker/Content Mapper, LSP and shipped editor extensions |
-| Independent v0    | Glyph formatter and Musea                                                                                                                     |
-| Early development | UI and Fresco                                                                                                                                 |
-| v2 roadmap        | Additional frameworks, dialects, environments and adapters, including ESLint, Prettier and Babel integrations                                 |
-| v3 roadmap        | Complete Davinci migration and product unification                                                                                            |
+| Channel | Products and release obligations                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| v1      | VDOM/Vapor compiler, Nuxt/Vite integrations, native linter and all owned rules, typechecker/Content Mapper, LSP and shipped editor extensions, Glyph formatter and Musea |
+| v2      | Additional languages, frameworks, dialects, environments and adapters, including ESLint, Prettier and Babel integrations, UI, Fresco and the complete Davinci migration  |
 
-Independent channels do not block the v1 decision merely because they remain experimental.
-A regression in shared code that affects a v1 product still blocks that product's qualification.
-Naming a product in the v1 scope is an obligation to qualify it, not a promotion of its current tier.
+The [product registry](../../tools/support/release/product-channels.ts) assigns each artifact
+to its channel. A regression in shared code that affects a v1 product still blocks that product.
+Current package support tiers stay in effect until qualification passes.
 
-The generated [supported matrix](./v1-supported-matrix.json) is the qualification inventory.
-At source `e0489ebde616c1fc13ef11834c9c6424f6cbb42b` (2026-12-09 audit), it reports
-`releaseReady: false`, six blocking gaps, and zero completed required host rows out of 420.
-Content Mapper has 44 obligations, of which 12 are unbound and none is marked complete.
-These counts describe missing joined qualification evidence; they do not mean every implemented
-feature fails. Read the generated inventory again for any later candidate.
+The generated [supported matrix](./v1-supported-matrix.json) lists required cases and
+host rows. Glyph must preserve SFC semantics and be idempotent on Vue and Art files.
+Musea must support the Art authoring and preview lifecycle, including Vue 2.7 host
+compatibility, Vue 3 gallery builds, Nuxt, the MCP server and the shipped Art extension.
+
+Every project in the [fixture registry](../../tests/_fixtures/vue-ecosystem-fixtures.json)
+must run at its pinned revision on the same candidate. Exercise compilation, lint,
+each configured typecheck target, formatting, highlighting and real editor operations
+on authored inputs. Projects without SFCs need coverage of their actual sources.
+A configuration failure, skipped check, empty glob or synthetic probe alone leaves
+the project unqualified. Compare diagnostics and edits against expected behavior,
+including genuine errors in upstream code. A successful matrix job alone cannot
+establish this.
 
 Stable release acceptance requires terminal Actions results and admitted positive, negative,
 boundary, malformed-edit and repair receipts for one exact candidate, including its declared

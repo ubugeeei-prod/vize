@@ -204,7 +204,7 @@ export const PRODUCT_CHANNELS = {
     npm: ["@vizejs/plugin-sdk"],
   },
   formatter: {
-    channel: "v0",
+    channel: "v1-alpha",
     owner: "formatter/vize_glyph",
     label: {
       en: "Glyph formatter",
@@ -217,7 +217,7 @@ export const PRODUCT_CHANNELS = {
     crates: ["vize_glyph"],
   },
   musea: {
-    channel: "v0",
+    channel: "v1-alpha",
     owner: "musea/vize_musea",
     label: { en: "Musea", ja: "Musea", "pt-BR": "Musea", fr: "Musea", "zh-CN": "Musea" },
     npm: ["@vizejs/vite-plugin-musea", "@vizejs/musea-mcp-server", "@vizejs/musea-nuxt"],
@@ -225,13 +225,13 @@ export const PRODUCT_CHANNELS = {
     vscode: [{ name: "vize-art", openVsx: false }],
   },
   ui: {
-    channel: "early",
+    channel: "v2-preview",
     owner: "ui/@vizejs/ui",
     label: { en: "UI", ja: "UI", "pt-BR": "UI", fr: "UI", "zh-CN": "UI" },
     npm: ["@vizejs/ui"],
   },
   fresco: {
-    channel: "early",
+    channel: "v2-preview",
     owner: "fresco/vize_fresco",
     label: { en: "Fresco", ja: "Fresco", "pt-BR": "Fresco", fr: "Fresco", "zh-CN": "Fresco" },
     npm: ["@vizejs/fresco", "@vizejs/fresco-native", "@vizejs/create-fresco", "@vizejs/tui"],
@@ -310,7 +310,7 @@ export const PRODUCT_CHANNELS = {
     ],
   },
   davinci: {
-    channel: "v3-preview",
+    channel: "v2-preview",
     owner: "davinci/levels",
     label: {
       en: "Davinci levels",

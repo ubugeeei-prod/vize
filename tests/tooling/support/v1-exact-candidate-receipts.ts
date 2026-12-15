@@ -64,6 +64,10 @@ export function completeBundle(): V1ExactCandidateReceiptBundle {
         environment: manager.id,
       }),
     );
+  for (const environment of ["vite-gallery", "nuxt", "mcp", "vscode-art"])
+    receipts.push(
+      receipt(`musea:${environment}`, { qualificationSet: "musea-vue3-integrations", environment }),
+    );
   for (const editor of matrix.environments.editors)
     receipts.push(
       receipt(`editor:${editor.id}`, {

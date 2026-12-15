@@ -22,9 +22,9 @@ void test("six renderer/language families join only thirty selectors without hos
   );
   const result = admitV1Qualification(matrix, identity, bundles, []);
   assert.equal(result.counts.admittedCaseSelectors, 30);
-  assert.equal(result.counts.missingCaseSelectors, 410);
+  assert.equal(result.counts.missingCaseSelectors, 440);
   assert.equal(result.counts.completeRequiredRows, 0);
-  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.counts.blockingGaps, 7);
   assert.equal(result.releaseReady, false);
   assert.deepEqual(
     [

@@ -63,7 +63,7 @@
     "vize": {
       "stability": "experimental",
       "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers",
-      "channel": "early"
+      "channel": "v2-preview"
     }
   }
 }

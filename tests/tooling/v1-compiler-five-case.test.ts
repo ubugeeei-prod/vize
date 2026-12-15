@@ -41,9 +41,9 @@ void test("JavaScript and TypeScript receipts join only their ten actual selecto
   const bundles = [...bundle(), ...bundle([attempt("sfc-ts"), attempt("sfc-ts")], "sfc-ts")];
   const result = admitV1Qualification(matrix, identity, bundles, []);
   assert.equal(result.counts.admittedCaseSelectors, 10);
-  assert.equal(result.counts.missingCaseSelectors, 430);
+  assert.equal(result.counts.missingCaseSelectors, 460);
   assert.equal(result.counts.completeRequiredRows, 0);
-  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.counts.blockingGaps, 7);
   assert.equal(result.releaseReady, false);
   assert.deepEqual(
     [
@@ -76,9 +76,9 @@ void test("all four SFC dialects join only twenty selectors and preserve every h
   const bundles = VDOM_SOURCE_KINDS.flatMap((kind) => bundle([attempt(kind), attempt(kind)], kind));
   const result = admitV1Qualification(matrix, identity, bundles, []);
   assert.equal(result.counts.admittedCaseSelectors, 20);
-  assert.equal(result.counts.missingCaseSelectors, 420);
+  assert.equal(result.counts.missingCaseSelectors, 450);
   assert.equal(result.counts.completeRequiredRows, 0);
-  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.counts.blockingGaps, 7);
   assert.equal(result.releaseReady, false);
   for (const kind of VDOM_SOURCE_KINDS)
     for (const other of VDOM_SOURCE_KINDS)
@@ -166,9 +166,9 @@ void test("five partial selectors never grant another combination, host row or r
   assert.equal(bundles.flatMap((row) => row.receipts).length, 5);
   const result = admitV1Qualification(matrix, identity, bundles, []);
   assert.equal(result.counts.admittedCaseSelectors, 5);
-  assert.equal(result.counts.missingCaseSelectors, 435);
+  assert.equal(result.counts.missingCaseSelectors, 465);
   assert.equal(result.counts.completeRequiredRows, 0);
-  assert.equal(result.counts.blockingGaps, 6);
+  assert.equal(result.counts.blockingGaps, 7);
   assert.equal(result.releaseReady, false);
   assert.deepEqual(
     result.caseSelectors

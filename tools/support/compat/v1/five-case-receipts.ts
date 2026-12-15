@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
+import { MUSEA_VUE3_INTEGRATIONS } from "./product-profiles.ts";
 import {
   buildV1SupportMatrix,
   digestV1FiveCaseSelector,
@@ -48,6 +49,7 @@ export interface V1FiveCaseReceiptBody {
   id: string;
   selectorId: string;
   selectorSha256: string;
+  museaIntegration?: (typeof MUSEA_VUE3_INTEGRATIONS)[number];
   combinationId: string;
   case: (typeof V1_CASES)[number];
   sourceSha: string;
@@ -435,14 +437,19 @@ function admitSelector(
   const passed = exact.filter(({ outcome }) => outcome === "passed");
   const skipped = exact.some(({ outcome }) => outcome === "skipped");
   const unsupported = exact.some(({ outcome }) => outcome === "unsupported");
+  const missing = selector.requiredQualificationSets.includes("musea-vue3-integrations")
+    ? MUSEA_VUE3_INTEGRATIONS.filter(
+        (integration) => !passed.some(({ museaIntegration }) => museaIntegration === integration),
+      )
+    : [];
   const state: V1FiveCaseReceiptState =
-    passed.length > 0
+    passed.length > 0 && missing.length === 0
       ? "complete"
       : unsupported
         ? "unsupported"
         : skipped
           ? "skipped"
-          : owned.length > 0
+          : owned.length > 0 && exact.length === 0
             ? "stale"
             : "missing";
   const gap =
@@ -454,7 +461,9 @@ function admitSelector(
           ? "The exact selector was skipped."
           : state === "stale"
             ? "Only stale source, candidate, selector, mode, Vue or host/product identities exist."
-            : "No receipt owns this selector.";
+            : missing.length > 0
+              ? `Missing Musea integration receipts: ${missing.join(", ")}.`
+              : "No receipt owns this selector.";
   return {
     ...selector,
     qualification: state === "complete" ? "complete" : "gap",
