@@ -13,6 +13,10 @@ pub(super) fn emit_static_pair<L: DomLinks>(cx: &mut EmitCx<'_, L>, attr: &Attri
         return;
     }
     cx.push_named_key(attr.name, attr.name);
+    if cx.boolean_bare_attrs && attr.value.is_none() {
+        cx.buf.push(": true");
+        return;
+    }
     cx.buf.push(": \"");
     if let Some(value) = attr.value {
         cx.push_attr_value(value);
@@ -32,6 +36,10 @@ pub(in crate::targets::dom::artifact) fn emit_unlinked_static_pair<L: DomLinks>(
         return;
     }
     super::super::js::push_ident_key(cx, attr.name);
+    if cx.boolean_bare_attrs && attr.value.is_none() {
+        cx.buf.push(": true");
+        return;
+    }
     cx.buf.push(": \"");
     if let Some(value) = attr.value {
         cx.buf

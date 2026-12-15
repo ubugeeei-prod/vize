@@ -165,6 +165,7 @@ pub use self::helper::RuntimeHelpers;
 pub use self::js::parse_rejected_expression_is_raw_js;
 pub use self::options::ReactiveRead;
 pub use self::options::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+pub(crate) use self::run::emit_tsrx_dom;
 pub use self::run::{emit_dom, emit_dom_with_options};
 pub use self::transform_expr::{
     TransformContent, TransformExpressions, TransformRefusal, TransformScopeMark, TransformedExpr,
@@ -249,6 +250,7 @@ struct EmitCx<'facts, L = NoLinks> {
     /// `hoist_static`: static props and static VNode declarations are emitted
     /// only when the public transform option enabled them.
     hoist_static: bool,
+    boolean_bare_attrs: bool,
     /// The shipped lane's `is_ts`: expressions are type-erased first.
     is_ts: bool,
     /// The SFC module selector refuses malformed slot params before assembly.

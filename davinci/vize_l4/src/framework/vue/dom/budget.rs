@@ -8,7 +8,7 @@ use vize_l2::provenance::NoProvenance;
 use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
 use vize_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
 
-use super::run::{DomEmitObservation, EmitBody, emit_dom_observed_into};
+use super::run::{DomAttributeSemantics, DomEmitObservation, EmitBody, emit_dom_observed_into};
 use super::{DomEmit, DomEmitOptions, EmitError};
 use crate::write::NoLinks;
 
@@ -323,7 +323,7 @@ fn emit_dom_source_with_options_and_observer_into<'a, O: PassObserver, L: EmitBo
             options,
             strict_slot_params,
             no_slotted,
-            development,
+            DomAttributeSemantics::Vue { development },
             recorded,
         )
     })

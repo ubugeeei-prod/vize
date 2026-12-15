@@ -45,6 +45,30 @@ pub fn emit_dom_with_options<'f, P>(
     emit_dom_with_emit_budget(lowered, facts, options).map(|(emit, _)| emit)
 }
 
+/// The authored template semantics are selected without changing public DOM options.
+#[derive(Clone, Copy)]
+pub(super) enum DomAttributeSemantics {
+    Vue { development: bool },
+    Tsrx,
+}
+
+pub(crate) fn emit_tsrx_dom<'f, P>(
+    lowered: &'f Lowered<'_, P>,
+    facts: &'f L2Analyses,
+    options: &DomEmitOptions<'f>,
+) -> Result<DomEmit, EmitError> {
+    emit_dom_observed_into(
+        lowered,
+        facts,
+        options,
+        false,
+        false,
+        DomAttributeSemantics::Tsrx,
+        &mut NoLinks,
+    )
+    .map(|observed| observed.emit)
+}
+
 pub(super) fn emit_dom_with_emit_budget<'f, P>(
     lowered: &'f Lowered<'_, P>,
     facts: &'f L2Analyses,
@@ -68,7 +92,7 @@ pub(super) fn emit_dom_observed<'f, P>(
         options,
         strict_slot_params,
         no_slotted,
-        development,
+        DomAttributeSemantics::Vue { development },
         &mut NoLinks,
     )
 }
@@ -166,7 +190,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
     options: &DomEmitOptions<'f>,
     strict_slot_params: bool,
     no_slotted: bool,
-    development: bool,
+    attr_semantics: DomAttributeSemantics,
     recorded: &mut L,
 ) -> Result<DomEmitObservation, EmitError> {
     if options.is_ts && !cfg!(feature = "typescript") {
@@ -232,10 +256,14 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         runtime_class: lowered.artifact.features.has_runtime_class_bindings(),
         escape_names: false,
         hoist_static: options.hoist_static,
+        boolean_bare_attrs: matches!(attr_semantics, DomAttributeSemantics::Tsrx),
         is_ts: options.is_ts,
         strict_slot_params,
         cache_handlers: options.cache_handlers,
-        development,
+        development: match attr_semantics {
+            DomAttributeSemantics::Vue { development } => development,
+            DomAttributeSemantics::Tsrx => true,
+        },
         hoisted_scope_id: options.hoisted_scope_id,
         scope_id: options.scope_id,
         no_slotted,
