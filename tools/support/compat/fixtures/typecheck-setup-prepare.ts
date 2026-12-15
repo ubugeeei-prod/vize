@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 import {
   installArguments,
   packageManagerRunner,
@@ -16,6 +17,7 @@ type SetupProject = {
   typecheckSetup?: {
     enabled?: boolean;
     workingDirectory?: string;
+    nodeVersion?: string;
     packageManager: "npm" | "pnpm" | "yarn";
     packageManagerVersion: string;
     lockfile: string;
@@ -44,7 +46,13 @@ export async function prepareTypecheckSetupProject({
   const lockfileBefore = readFileSync(lockfilePath);
   requireCleanFixture(fixtureRoot, "before typecheck setup dependency installation");
 
-  const managerRunner = packageManagerRunner(setup.packageManager, setup.packageManagerVersion);
+  const runner = packageManagerRunner(setup.packageManager, setup.packageManagerVersion);
+  const { managerRunner, nodeVersion } = await setupRuntime(
+    runner,
+    setup.nodeVersion,
+    workingDirectory,
+    args.timeoutMs,
+  );
   const probe = await runPackageManager(managerRunner, ["--version"], {
     cwd: workingDirectory,
     encoding: "utf8",
@@ -114,7 +122,7 @@ export async function prepareTypecheckSetupProject({
     revision: project.revision,
     evidence: {
       commitSha,
-      runtime: { name: "node", version: process.versions.node },
+      runtime: { name: "node", version: nodeVersion },
     },
     workingDirectory: relative(fixtureRoot, workingDirectory) || ".",
     packageManager: { name: setup.packageManager, version: detectedVersion },
@@ -133,6 +141,37 @@ export async function prepareTypecheckSetupProject({
   return artifact;
 }
 
+// Some fixtures enforce a different Node major at install time. Keep the
+// version probe, frozen install and any prepare command on the same runtime.
+async function setupRuntime(
+  runner: ReturnType<typeof packageManagerRunner>,
+  nodeVersion: string | undefined,
+  cwd: string,
+  timeoutMs: number,
+) {
+  if (nodeVersion === undefined || nodeVersion === process.versions.node) {
+    return { managerRunner: runner, nodeVersion: process.versions.node };
+  }
+  const prefix = ["env", "exec", "--node", nodeVersion];
+  const result = await runTypecheckCommand("vp", [...prefix, "node", "--version"], {
+    cwd,
+    timeoutMs,
+  });
+  if (result.status !== 0 || result.stdout.trim() !== `v${nodeVersion}`) {
+    throw new Error(
+      `Could not select Node ${nodeVersion} for typecheck setup: ${result.stderr.trim()}`,
+    );
+  }
+  return {
+    managerRunner: {
+      ...runner,
+      command: "vp",
+      prefixArgs: [...prefix, runner.command, ...runner.prefixArgs],
+    },
+    nodeVersion,
+  };
+}
+
 function validateTypecheckSetupTarget(project: SetupProject, fixtureRoot: string) {
   const setup = project.typecheckSetup;
   if (setup?.enabled !== true) {
@@ -143,6 +182,9 @@ function validateTypecheckSetupTarget(project: SetupProject, fixtureRoot: string
   const invalid = (message: string): never => {
     throw new Error(`Invalid typecheck setup target for ${String(project.id)}: ${message}`);
   };
+  if (setup.nodeVersion !== undefined && !/^\d+\.\d+\.\d+$/u.test(setup.nodeVersion)) {
+    invalid("nodeVersion must be an exact semantic version");
+  }
   const workingDirectory = setup.workingDirectory ?? ".";
   if (workingDirectory !== ".") {
     requireNormalizedRelativePath(workingDirectory, "workingDirectory", invalid);

@@ -78,7 +78,17 @@ export function qualifyLockfileBytes(
   return Buffer.from(source.replace(settings, qualifiedSettings), "utf8");
 }
 
-export function packageManagerRunner(manager: "npm" | "pnpm" | "yarn", version: string) {
+type PackageManagerRunner = {
+  manager: "npm" | "pnpm" | "yarn";
+  command: string;
+  prefixArgs: string[];
+  label: string;
+};
+
+export function packageManagerRunner(
+  manager: "npm" | "pnpm" | "yarn",
+  version: string,
+): PackageManagerRunner {
   if (manager === "pnpm" || manager === "yarn") {
     return {
       manager,
@@ -97,8 +107,6 @@ type CommandOptions = {
   maxBuffer?: number;
   timeout?: number;
 };
-
-type PackageManagerRunner = ReturnType<typeof packageManagerRunner>;
 
 export function runPackageManager(
   runner: PackageManagerRunner,

@@ -1,0 +1,14 @@
+#!@@NODE@@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+
+const args = process.argv.slice(2);
+assert.deepEqual(args.slice(0, 4), ["env", "exec", "--node", "22.22.0"]);
+if (args[4] === "node") {
+  assert.equal(args[5], "--version");
+  console.log("@@VERSION@@");
+} else {
+  assert.equal(args[4], "corepack");
+  const result = spawnSync(args[4], args.slice(5), { stdio: "inherit" });
+  process.exitCode = result.status ?? 1;
+}

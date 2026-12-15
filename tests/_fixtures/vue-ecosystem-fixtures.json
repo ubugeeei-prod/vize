@@ -1560,6 +1560,17 @@
       "license": { "spdx": "LicenseRef-MSCL-1.0-GPL", "files": ["license", "app/license"] },
       "vueGlobs": ["app/src/**/*.vue"],
       "tsconfig": "app/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "nodeVersion": "22.22.0",
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.27.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "app/node_modules/@directus/tsconfig/package.json",
+          "app/node_modules/@directus/tsconfig/configs/vue3/tsconfig.json"
+        ]
+      },
       "coverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
       "diff": "e2e-vrt",
       "lspAuthoredOracle": {
