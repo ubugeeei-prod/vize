@@ -5,7 +5,7 @@
 
 use serde_json::Value;
 use std::{fs, path::Path, process::Command};
-use vize_carton::path::canonicalize_non_verbatim;
+use vize_l0::path::canonicalize_non_verbatim;
 
 const APP: &str = "<template>\n  <div v-for=\"item in items\">{{ item }}</div>\n</template>\n";
 
