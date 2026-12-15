@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 
 import { readToolingProgram } from "./support/program-path.ts";
 import {
   artifactPath,
   cleanup,
   commit,
+  expectedInvocationArgs,
   git,
   run,
   setup,
@@ -66,8 +68,12 @@ for (const [pin, reported, error] of [
         .trim()
         .split("\n")
         .map((line) => JSON.parse(line) as string[]);
-      assert.ok(delegations.length > 0, "install must run through the selected vp runtime");
-      for (const delegation of delegations) assert.equal(delegation[0], "corepack");
+      assert.ok(
+        delegations.some((delegation) =>
+          isDeepStrictEqual(delegation, ["corepack", ...expectedInvocationArgs(manager)]),
+        ),
+        "install must run through the selected vp runtime",
+      );
       assert.ok(
         fs.existsSync(fixture.invocationPath),
         "the delegated install must reach the manager",
