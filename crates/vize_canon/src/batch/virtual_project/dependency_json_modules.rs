@@ -141,3 +141,36 @@ fn materialize_writes_dependency_package_json_module() {
     let _ = fs::remove_dir_all(&project_root);
     let _ = fs::remove_dir_all(&package_root);
 }
+
+#[test]
+fn relative_json_above_app_root_resolves_to_the_materialized_file() {
+    let workspace = unique_case_dir("external-json");
+    let app = workspace.join("app");
+    let src = app.join("src");
+    let assets = workspace.join("assets");
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&assets).unwrap();
+    let entry = src.join("data.ts");
+    fs::write(assets.join("data.json"), r#"{"count":12}"#).unwrap();
+    fs::write(src.join("local.json"), "{}").unwrap();
+    fs::write(
+        &entry,
+        r#"import data from '../../assets/data.json'
+import local from './local.json'
+import missing from '../../assets/missing.json'
+export { data, local, missing }
+"#,
+    )
+    .unwrap();
+    let mut project = VirtualProject::new(&app).unwrap();
+    project.register_path(&entry).unwrap();
+    project.materialize().unwrap();
+    let script = fs::read_to_string(project.virtual_root().join("src/data.ts")).unwrap();
+    let target = script.lines().next().unwrap().split('\'').nth(1).unwrap();
+    let mirrored = Path::new(target);
+    assert!(mirrored.starts_with(project.virtual_root()));
+    assert_eq!(fs::read_to_string(mirrored).unwrap(), r#"{"count":12}"#);
+    assert!(script.contains("'./local.json'"));
+    assert!(script.contains("'../../assets/missing.json'"));
+    let _ = fs::remove_dir_all(workspace);
+}
