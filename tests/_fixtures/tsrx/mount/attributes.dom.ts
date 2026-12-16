@@ -11,6 +11,9 @@ export const Field = /* @__PURE__ */ _defineComponent(function Field(__props) {
       __props.name
     ], 8 /* PROPS */, ["for"]),
     _createElementVNode("input", {
+      required: true,
+      "data-enabled": true,
+      "data-empty": "",
       id: id,
       type: "text",
       value: __props.value,

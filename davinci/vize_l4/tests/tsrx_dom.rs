@@ -5,7 +5,10 @@
 #[cfg(test)]
 mod cases {
     use std::path::Path;
+    use vize_l0::Allocator;
+    use vize_l1_to_l2::LegacyCaps;
     use vize_l4::lang::tsrx::{CompileOptions, Target, compile};
+    use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
 
     const MODULES: [&str; 19] = [
         "and",
@@ -28,6 +31,20 @@ mod cases {
         "typed",
         "values",
     ];
+
+    #[test]
+    fn vue_dom_keeps_bare_attributes_equivalent_to_empty_strings() {
+        let arena = Allocator::default();
+        let emit = |source| {
+            emit_dom_source_with_options(&arena, source, LegacyCaps::VUE3, &DomEmitOptions::DEFAULT)
+                .unwrap()
+                .code
+        };
+        assert_eq!(
+            emit("<input required data-enabled />"),
+            emit("<input required=\"\" data-enabled=\"\" />"),
+        );
+    }
 
     #[test]
     fn mounted_parity_modules_emit_their_committed_dom_output() {
