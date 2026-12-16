@@ -3,21 +3,24 @@ use std::collections::BTreeSet;
 
 use poc_support::Error;
 use poc_support::vue::{Binding, Bindings};
-use rustpython_parser::ast::Ranged;
-use rustpython_parser::{Parse, ast};
+use ruff_python_ast as ast;
+use ruff_python_parser::parse_module;
+use ruff_text_size::{Ranged, TextSize};
 use vize_l0::{Span, String};
 
 use super::{emit, unsupported};
 
-/// Parse a Python module with RustPython, then lower the supported setup DSL.
+/// Parse a Python module with Ruff's parser, then lower the supported setup DSL.
 pub(crate) fn script(source: &str, base: u32) -> Result<(String, String, Bindings), Error> {
-    let suite = ast::Suite::parse(source, "<script setup lang=python>").map_err(|error| {
-        let offset = u32::from(error.offset);
-        Error::new(
-            "Python parse error",
-            Span::new(base + offset, base + offset.saturating_add(1)),
-        )
-    })?;
+    let suite = parse_module(source)
+        .map_err(|error| {
+            let offset = u32::from(error.location.start());
+            Error::new(
+                "Python parse error",
+                Span::new(base + offset, base + offset.saturating_add(1)),
+            )
+        })?
+        .into_suite();
     let mut lowered = LoweredScript::default();
     let mut cursor = 0usize;
     for statement in &suite {
@@ -58,8 +61,12 @@ impl LoweredScript {
     fn statement(&mut self, statement: &ast::Stmt, source: &str, base: u32) -> Result<(), Error> {
         match statement {
             ast::Stmt::ImportFrom(node)
-                if node.module.as_ref().is_some_and(|module| module == "vue")
-                    && node.level.as_ref().is_none_or(|level| level.to_u32() == 0) =>
+                if node
+                    .module
+                    .as_ref()
+                    .is_some_and(|module| module.as_str() == "vue")
+                    && node.level == 0
+                    && !node.is_lazy =>
             {
                 self.vue_import(node, source, base)
             }
@@ -111,13 +118,10 @@ impl LoweredScript {
 
     fn props(&mut self, values: &[ast::Expr], source: &str, base: u32) -> Result<(), Error> {
         for value in values {
-            let ast::Expr::Constant(constant) = value else {
+            let ast::Expr::StringLiteral(name) = value else {
                 return Err(unsupported(source, base, value.range()));
             };
-            let ast::Constant::Str(name) = &constant.value else {
-                return Err(unsupported(source, base, value.range()));
-            };
-            self.bindings.declare(name, Binding::Prop);
+            self.bindings.declare(name.value.to_str(), Binding::Prop);
         }
         Ok(())
     }
@@ -155,12 +159,14 @@ impl LoweredScript {
         source: &str,
         base: u32,
     ) -> Result<(), Error> {
-        if !node.decorator_list.is_empty()
+        let parameters = &node.parameters;
+        if node.is_async
+            || !node.decorator_list.is_empty()
             || node.returns.is_some()
-            || !node.type_params.is_empty()
-            || node.args.vararg.is_some()
-            || node.args.kwarg.is_some()
-            || !node.args.kwonlyargs.is_empty()
+            || node.type_params.is_some()
+            || parameters.vararg.is_some()
+            || parameters.kwarg.is_some()
+            || !parameters.kwonlyargs.is_empty()
         {
             return Err(unsupported(source, base, node.range));
         }
@@ -173,19 +179,20 @@ impl LoweredScript {
             .map_err(|_| unsupported(source, base, node.range))?;
         let mut first = true;
         let mut local_names = BTreeSet::default();
-        for argument in node.args.posonlyargs.iter().chain(&node.args.args) {
+        for argument in parameters.posonlyargs.iter().chain(&parameters.args) {
+            let parameter = &argument.parameter;
             if argument.default.is_some()
-                || argument.def.annotation.is_some()
-                || !is_js_binding(argument.def.arg.as_str())
-                || !local_names.insert(String::from(argument.def.arg.as_str()))
+                || parameter.annotation.is_some()
+                || !is_js_binding(parameter.name.as_str())
+                || !local_names.insert(String::from(parameter.name.as_str()))
             {
-                return Err(unsupported(source, base, argument.def.range));
+                return Err(unsupported(source, base, parameter.range));
             }
             if !first {
                 self.body.push_str(", ");
             }
             first = false;
-            self.body.push_str(argument.def.arg.as_str());
+            self.body.push_str(parameter.name.as_str());
         }
         self.body.push_str(") {\n");
         for statement in &node.body {
@@ -347,18 +354,19 @@ fn define_props(expression: &ast::Expr) -> Option<&[ast::Expr]> {
     let ast::Expr::Call(call) = expression else {
         return None;
     };
-    if !call.keywords.is_empty() || call.args.len() != 1 {
+    let arguments = &call.arguments;
+    if !arguments.keywords.is_empty() || arguments.args.len() != 1 {
         return None;
     }
     let ast::Expr::Name(function) = call.func.as_ref() else {
         return None;
     };
-    let ast::Expr::List(list) = call.args.first()? else {
+    let ast::Expr::List(list) = arguments.args.first()? else {
         return None;
     };
     (function.id.as_str() == "define_props").then_some(list.elts.as_slice())
 }
 
-fn offset(value: ast::text_size::TextSize) -> usize {
+fn offset(value: TextSize) -> usize {
     u32::from(value) as usize
 }
