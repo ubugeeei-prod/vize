@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 export const NUXT_UI_HMR_MODULE_PATH = "/components/Matrix.vue";
 
 export function logVizeClientModules(
@@ -26,6 +28,28 @@ export function isVizeClientCompletion(
   const loggedPath = message.slice(prefix.length);
   const via = loggedPath.indexOf(" via ");
   const acceptedPath = via < 0 ? loggedPath : loggedPath.slice(0, via);
+  return matchesClientModule(acceptedPath, initialModuleUrl, viteBaseUrl);
+}
+
+/** Vite reports a comma-separated list and may collapse repeated updates. */
+export function isVizeServerUpdate(
+  line: string,
+  initialModuleUrl: string,
+  viteBaseUrl: string,
+): boolean {
+  const plain = stripVTControlCharacters(line).trim();
+  const update = /\bhmr update (.+?)(?: \(x\d+\))?$/u.exec(plain);
+  if (!update?.[1]) return false;
+  return update[1]
+    .split(",")
+    .some((entry) => matchesClientModule(entry.trim(), initialModuleUrl, viteBaseUrl));
+}
+
+function matchesClientModule(
+  acceptedPath: string,
+  initialModuleUrl: string,
+  viteBaseUrl: string,
+): boolean {
   if (!acceptedPath.startsWith("/") || acceptedPath.startsWith("//")) return false;
   try {
     const initial = new URL(initialModuleUrl);

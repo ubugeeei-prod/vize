@@ -10,7 +10,9 @@ import {
 import { getProcessLogs } from "../../_helpers/server";
 import { installSourceRestore } from "./source-restore";
 import {
+  isVizeClientCompletion,
   isVizeClientModuleUrl,
+  isVizeServerUpdate,
   logVizeClientModules,
   NUXT_UI_HMR_MODULE_PATH,
 } from "./vize-client-module";
@@ -23,8 +25,6 @@ const ROUTE_RULES_RELOAD = /page reload virtual:nuxt:.*route-rules\.mjs/i;
 // repo-relative path. Match the root-relative suffix, which also holds if Nuxt
 // ever serves the file through `/@fs/<absolute path>`.
 const PROBE_MODULE_PATH = NUXT_UI_HMR_MODULE_PATH;
-const PROBE_HMR_UPDATE = /hmr update .*\/components\/Matrix\.vue\?vue&vize/;
-const PROBE_HOT_UPDATED = /\[vite\] hot updated: .*\/components\/Matrix\.vue\?vue&vize/;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -197,7 +197,10 @@ export async function verifyNuxtUiAuthoredSourceHmr(options: {
   await expect(warmup).toHaveCount(0);
   await expect(updated).toHaveCount(0);
   await waitForHydration();
-  logVizeClientModules("Nuxt UI", [await initialClientModule]);
+  const clientModule = await initialClientModule;
+  const moduleUrl = clientModule.url();
+  const viteBaseUrl = new URL("/_nuxt/", page.url()).href;
+  logVizeClientModules("Nuxt UI", [clientModule]);
   await waitForNuxtUiHmrReady(page, devServer, startupLogStart, async () => {
     await expect(original).toBeVisible();
     await waitForHydration();
@@ -210,7 +213,9 @@ export async function verifyNuxtUiAuthoredSourceHmr(options: {
       hmrRequests.push(request.url());
   });
   page.on("console", (message) => {
-    if (PROBE_HOT_UPDATED.test(message.text())) completedHmrUpdates.push(message.text());
+    if (isVizeClientCompletion(message.text(), moduleUrl, viteBaseUrl)) {
+      completedHmrUpdates.push(message.text());
+    }
   });
   // A killed worker skips `finally`, so keep a process-level source restore too.
   const restoreGuard = installSourceRestore(sourcePath, originalSource);
@@ -278,7 +283,10 @@ export async function verifyNuxtUiAuthoredSourceHmr(options: {
   ).toBe(probe);
   expect(fs.readFileSync(sourcePath, "utf8")).toBe(originalSource);
   const updateLogs = getProcessLogs(devServer).slice(updateLogStart).join("\n");
-  expect(updateLogs).toMatch(PROBE_HMR_UPDATE);
+  expect(
+    updateLogs.split("\n").some((line) => isVizeServerUpdate(line, moduleUrl, viteBaseUrl)),
+    JSON.stringify({ moduleUrl, viteBaseUrl, updateLogs }),
+  ).toBe(true);
   expect(updateLogs).not.toMatch(/page reload/i);
   expect(consoleErrors.filter(isFatalError)).toHaveLength(0);
   expect(hydrationErrors).toHaveLength(0);
