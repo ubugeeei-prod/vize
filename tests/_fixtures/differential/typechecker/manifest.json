@@ -77185,7 +77185,7 @@
       "targets": [
         "batch"
       ],
-      "test": "batch::virtual_project::tsconfig_gen::compiler_snapshot::tests::conditional_package_capture_tracks_missing_preferred_configs",
+      "test": "batch::virtual_project::tsconfig_gen::compiler_snapshot::tests::packages::conditional_package_capture_tracks_missing_preferred_configs",
       "inputs": [
         {
           "path": "tsconfig-conditional-exports-13044/package.json.txt",

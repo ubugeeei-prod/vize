@@ -131,7 +131,7 @@ fn editor_aliases_follow_the_export_and_recover_when_it_returns() {
     )
     .unwrap();
     fs::write(package.join("package.json"),
-        include_str!("../../../../tests/_fixtures/differential/typechecker/tsconfig-exported-subpath-13044/package.json.txt"),
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/tsconfig-exported-subpath-13044/package.json.txt")),
     ).unwrap();
     fs::write(
         package.join("vue3.json"),
