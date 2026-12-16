@@ -124,7 +124,12 @@ fn path_references_retain_original_sources_native_reports_and_configuration() {
                 case.0
             );
             block_on(bridge.shutdown()).unwrap();
-            let mut checker = BatchTypeChecker::new(&root).unwrap();
+            let mut checker = BatchTypeChecker::with_options_and_corsa_path(
+                &root,
+                Default::default(),
+                Some(&backend),
+            )
+            .unwrap();
             checker
                 .scan_paths(&[paths[1].clone(), paths[4].clone()])
                 .unwrap();
