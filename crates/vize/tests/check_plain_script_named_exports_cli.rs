@@ -281,26 +281,15 @@ fn check_keeps_exported_tuple_types_used_by_the_same_component_precise() {
         &[
             (
                 "src/Carousel.vue",
-                r#"<script lang="ts">
-import { defineComponent, type PropType } from "vue";
-export const modes = ["hover", "click"] as const;
-export type Mode = typeof modes[number];
-export default defineComponent({
-  props: { mode: { type: String as PropType<Mode>, required: true } },
-});
-</script>
-<template>{{ mode }}</template>
-"#,
+                include_str!(
+                    "../../../tests/_fixtures/differential/typechecker/plain-script-array-type-query-13044/src/Carousel.vue.txt"
+                ),
             ),
             (
                 "src/Consumer.vue",
-                r#"<script setup lang="ts">
-import { modes, type Mode } from "./Carousel.vue";
-const value: Mode = modes[0];
-const wrong: Mode = "focus";
-</script>
-<template>{{ value }} {{ wrong }}</template>
-"#,
+                include_str!(
+                    "../../../tests/_fixtures/differential/typechecker/plain-script-array-type-query-13044/src/Consumer.vue.txt"
+                ),
             ),
         ],
     );
