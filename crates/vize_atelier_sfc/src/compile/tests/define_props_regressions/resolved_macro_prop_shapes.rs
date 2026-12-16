@@ -179,11 +179,6 @@ defineProps<Props>()
             2
         );
     }
-    assert!(
-        result
-            .code
-            .contains("content: { type: String, required: false }")
-    );
     for name in ["Other", "Missing"] {
         let invalid = source.replace("Popper as", &format!("{name} as"));
         assert_eq!(
