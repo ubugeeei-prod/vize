@@ -56,12 +56,12 @@ test("fixture tool matrix plans every registered project across all four require
     assert.match(markdown, /\bRequested\b/);
     assert.match(markdown, /\bTransitive Authored\b/);
     assert.match(markdown, /\bTransitive Dependencies\b/);
-    // vuetify, lx-music-desktop and shadcn-vue each add one `<project>@<target>` typecheck unit.
+    // Scalar adds ten typecheck units. Vuetify, lx-music-desktop and shadcn-vue add one each.
     assert.equal(report.summary.projectCount, 150);
     assert.equal(report.summary.toolCount, 4);
-    assert.equal(report.summary.runCount, 603);
-    assert.equal(report.summary.plannedRuns, 603);
-    assert.equal(report.projects.length, 153);
+    assert.equal(report.summary.runCount, 613);
+    assert.equal(report.summary.plannedRuns, 613);
+    assert.equal(report.projects.length, 163);
     for (const project of report.projects) {
       assert.deepEqual(
         project.runs.map((entry: { tool: string }) => entry.tool),
@@ -131,6 +131,54 @@ test("shadcn-vue keeps every original glob and checks the Nuxt app with its own 
     assert.deepEqual(checkInputs(app.runs[0].command), {
       operands: ["apps/**/*.vue"],
       tsconfig: "apps/v4/tsconfig.json",
+    });
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+test("Scalar checks each @/ import against its own package or web app config", () => {
+  const { outputDir, result } = run(["--dry-run", "--project", "scalar", "--tool", "typechecker"]);
+  try {
+    assert.equal(result.status, 0, result.stderr);
+    const { projects } = JSON.parse(fs.readFileSync(path.join(outputDir, "summary.json"), "utf8"));
+    const inputs = new Map<string, ReturnType<typeof checkInputs>>();
+    for (const project of projects) {
+      assert.equal(project.runs.length, 1);
+      inputs.set(project.id, checkInputs(project.runs[0].command));
+    }
+    assert.equal(projects.length, 11);
+    assert.deepEqual(inputs.get("scalar"), {
+      operands: [
+        "examples/ssg/**/*.vue",
+        "examples/web/**/*.vue",
+        "integrations/nuxt/**/*.vue",
+        "packages/draggable/**/*.vue",
+        "packages/openapi-to-markdown/**/*.vue",
+        "packages/react-renderer/**/*.vue",
+        "packages/use-toasts/**/*.vue",
+      ],
+      tsconfig: "tsconfig.json",
+    });
+    for (const name of [
+      "agent-chat",
+      "api-client",
+      "api-reference",
+      "blocks",
+      "components",
+      "icons",
+      "pre-post-request-scripts",
+      "sidebar",
+      "use-codemirror",
+    ]) {
+      assert.deepEqual(inputs.get(`scalar@${name}`), {
+        operands: [`packages/${name}/**/*.vue`],
+        tsconfig: `packages/${name}/tsconfig.json`,
+      });
+    }
+    assert.deepEqual(inputs.get("scalar@scalar-app"), {
+      operands: ["projects/scalar-app/**/*.vue"],
+      tsconfig: "projects/scalar-app/tsconfig.web.json",
     });
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
@@ -368,7 +416,7 @@ test("fixture tool matrix shards every project exactly once with balanced sizes"
       fs.rmSync(outputDir, { recursive: true, force: true });
     }
   }
-  assert.equal(projectIds.size, 153);
+  assert.equal(projectIds.size, 163);
   assert.deepEqual(
     [...new Set(shardSizes)].sort((a, b) => a - b),
     [13, 14],

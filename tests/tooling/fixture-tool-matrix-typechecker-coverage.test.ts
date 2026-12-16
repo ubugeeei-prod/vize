@@ -7,6 +7,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import {
+  collectTypecheckerAuthoredPaths,
+  collectVueInputPaths,
+} from "../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
 import { runTool } from "../../tools/support/compat/fixtures/tool-matrix-run.mjs";
 import {
   summarizeTypecheckerCoverage,
@@ -15,6 +19,27 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const project = { id: "coverage", expectedVueFileCount: 1 };
+
+test("authored paths match the per-extension globs, including hidden inputs", () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-authored-paths-"));
+  try {
+    const extensions = ["vue", "ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
+    const patterns = extensions.flatMap((ext) => [`**/*.${ext}`, `**/.*/**/*.${ext}`]);
+    for (const dir of ["src", ".nuxt/.generated", "src/node_modules", ".git", ".yarn"]) {
+      fs.mkdirSync(path.join(cwd, dir), { recursive: true });
+      for (const ext of [...extensions, "css"]) {
+        fs.writeFileSync(path.join(cwd, dir, `日本語.${ext}`), "");
+      }
+    }
+    fs.writeFileSync(path.join(cwd, ".types.d.ts"), "");
+    assert.deepEqual(collectTypecheckerAuthoredPaths(cwd), collectVueInputPaths(cwd, patterns));
+    fs.mkdirSync(path.join(cwd, "src/.yarn"));
+    fs.writeFileSync(path.join(cwd, "src/.yarn/nested.js"), "");
+    assert.deepEqual(collectTypecheckerAuthoredPaths(cwd), collectVueInputPaths(cwd, patterns));
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+});
 
 function digest(files: string[]) {
   const hash = createHash("sha256");
