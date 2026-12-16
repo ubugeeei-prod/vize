@@ -45,7 +45,7 @@ fn interpolation_values_and_spans_in_i18n_rules() {
 
 #[test]
 fn interpolation_with_static_text_is_one_record_for_the_whole_run() {
-    let source = "<template><p>Before {{ label }} after</p></template>";
+    let source = "<template><p>Before {{label}} after</p></template>";
     let document = PluginDocument::build(source, "Text.vue").unwrap();
     let records = document
         .nodes
@@ -55,8 +55,10 @@ fn interpolation_with_static_text_is_one_record_for_the_whole_run() {
     let [node] = records.as_slice() else {
         panic!("expected one mixed text run")
     };
-    let run = "Before {{ label }} after";
     assert_eq!(node.kind, "ui.interpolation");
-    assert_eq!(node.value.as_deref(), Some(run));
-    assert_eq!(&source[node.start as usize..node.end as usize], run);
+    assert_eq!(node.value.as_deref(), Some("Before {{ label }} after"));
+    assert_eq!(
+        &source[node.start as usize..node.end as usize],
+        "Before {{label}} after"
+    );
 }

@@ -64,18 +64,14 @@ them through an adapter and executes the original plugin unchanged.
 ### Reading template interpolations
 
 A single mustache such as `{{ t('hello') }}` gives a `ui.interpolation` record
-whose `value` is just `t('hello')`. A run with multiple mustaches or surrounding
-text keeps the whole run in `value`, including the braces, as in
-`{{ first }} {{ last }}` or `Hello {{ name }}`. The static text in that run
-has no separate `ui.text` record.
+whose `value` is just `t('hello')`. Multiple mustaches or surrounding text
+produce one record for the run. Its `value` includes braces and normalizes
+mustache spacing. For example, `Hello {{name}}` becomes `Hello {{ name }}`.
+The static text has no separate `ui.text` record.
 
-That run `value` is rebuilt with normalized mustache spacing, so authored
-`Hello {{name}}` gives `Hello {{ name }}`. It is not an exact source slice.
-Read the authored text from the report span when preparing a fix.
-
-A report covers the whole run, including the braces even for a single
-mustache. A fix replaces that same span. Preserve surrounding text and other
-mustaches when changing one expression.
+A report covers the whole original run, including the braces even for a single
+mustache. A fix replaces that same span. Avoid using `value` to calculate
+source offsets or to reconstruct the surrounding text for a fix.
 
 ## Typed visitor capability descriptors
 
