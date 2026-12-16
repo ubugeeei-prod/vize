@@ -161,11 +161,16 @@ mod tests {
   /* block "@/decoy" comment */
   "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
 }"#;
-        let value: serde_json::Value =
-            serde_json::from_str(&super::load::strip_jsonc_sugar(source)).unwrap();
+        let dir = temp_dir();
+        fs::write(
+            dir.path().join("tsconfig.json"),
+            ["\u{feff}", source].concat(),
+        )
+        .unwrap();
+        let paths = super::project_paths(&dir.path().join("App.vue")).unwrap();
         assert_eq!(
-            value["compilerOptions"]["paths"]["@/*"][0],
-            serde_json::json!("./src/*")
+            paths.entries,
+            vec![("@/*".to_owned(), "./src/*".to_owned())]
         );
     }
 
@@ -191,6 +196,46 @@ mod tests {
             paths.entries,
             vec![("#c/*".to_string(), "../src/*".to_string())]
         );
+    }
+
+    #[test]
+    fn editor_aliases_follow_the_export_and_recover_when_it_returns() {
+        let dir = temp_dir();
+        let root = dir.path();
+        let package = root.join("node_modules/@scope/config");
+        let configs = package.join("configs/vue3");
+        let src = root.join("src/App.vue");
+        fs::create_dir_all(&configs).unwrap();
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(
+            root.join("tsconfig.json"),
+            r#"{"extends":"@scope/config/vue3"}"#,
+        )
+        .unwrap();
+        fs::write(package.join("package.json"),
+            include_str!("../../../../tests/_fixtures/differential/typechecker/tsconfig-exported-subpath-13044/package.json.txt"),
+        ).unwrap();
+        fs::write(
+            package.join("vue3.json"),
+            r#"{"compilerOptions":{"paths":{"wrong/*":["*"]}}}"#,
+        )
+        .unwrap();
+        let target = configs.join("tsconfig.json");
+        let exported = r#"{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}"#;
+        fs::write(&target, exported).unwrap();
+        let paths = super::project_paths(&src).unwrap();
+        assert_eq!(
+            paths.anchor,
+            vize_l0::path::canonicalize_non_verbatim(&configs)
+        );
+        assert_eq!(
+            paths.entries,
+            vec![("@/*".to_owned(), "./src/*".to_owned())]
+        );
+        fs::remove_file(&target).unwrap();
+        assert!(super::project_paths(&src).is_none());
+        fs::write(&target, exported).unwrap();
+        assert_eq!(super::project_paths(&src).unwrap().entries, paths.entries);
     }
 
     #[test]
