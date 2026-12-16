@@ -8,7 +8,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { hoistVuefesPackages, installPnpmDependencies } from "../_helpers/apps.ts";
+import {
+  hoistNuxtI18nPackages,
+  installPnpmDependencies,
+  patchNuxtConfig,
+} from "../_helpers/apps.ts";
 import { patchPnpmMinimumReleaseAgeExclude } from "../_helpers/pnpm-fixture-config.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -68,6 +72,14 @@ test("fixture pnpm workspace patch adds one release-age exclude", () => {
 });
 
 test("Vue Fes resolves Vue runtimes and vue-i18n from its own install", () => {
+  checkNuxtI18nPackages("vue-i18n@10.0.8_vue@3.6.0-alpha.2");
+});
+
+test("Frontend PHP Conference resolves vue-i18n beside its own Intlify packages", () => {
+  checkNuxtI18nPackages("vue-i18n@11.3.0_vue@3.6.0-beta.10_typescript@5.9.3_");
+});
+
+function checkNuxtI18nPackages(install: string): void {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vize-fixture-vue-runtime-"));
   const nodeModulesDir = path.join(tempRoot, "node_modules");
   const vueVersion = "3.6.0-beta.10";
@@ -100,15 +112,9 @@ test("Vue Fes resolves Vue runtimes and vue-i18n from its own install", () => {
     fs.mkdirSync(path.dirname(runtimeDomLink), { recursive: true });
     fs.symlinkSync(staleDir, runtimeDomLink, process.platform === "win32" ? "junction" : "dir");
 
-    const i18n = path.join(
-      nodeModulesDir,
-      ".pnpm",
-      "vue-i18n@10.0.8_vue@3.6.0-alpha.2",
-      "node_modules",
-      "vue-i18n",
-    );
+    const i18n = path.join(nodeModulesDir, ".pnpm", install, "node_modules", "vue-i18n");
     fs.mkdirSync(i18n, { recursive: true });
-    hoistVuefesPackages(nodeModulesDir);
+    hoistNuxtI18nPackages(nodeModulesDir);
     assert.equal(fs.realpathSync(path.join(nodeModulesDir, "vue-i18n")), fs.realpathSync(i18n));
 
     for (const name of runtimeNames) {
@@ -120,7 +126,7 @@ test("Vue Fes resolves Vue runtimes and vue-i18n from its own install", () => {
   } finally {
     fs.rmSync(tempRoot, { force: true, recursive: true });
   }
-});
+}
 
 test("fixture install child cannot discover or mutate the parent Git repository", () => {
   const tempRoot = fs.mkdtempSync(path.join(root, ".fixture-install-safety-"));
@@ -205,3 +211,24 @@ function writeNpxShim(binDir: string, probeScript: string): void {
   fs.writeFileSync(shim, shellLauncher("exec", { COMMAND: [process.execPath, probeScript] }));
   fs.chmodSync(shim, 0o755);
 }
+
+test("a Nuxt visual reference removes an existing Vize module only from the reference", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-nuxt-reference-"));
+  try {
+    const filename = path.join(directory, "nuxt.config.ts");
+    for (const quote of ["'", '"']) {
+      for (const enableVize of [false, true]) {
+        const modules = [`"@nuxt/fonts"`, `"motion-v/nuxt"`, `${quote}@vizejs/nuxt${quote}`];
+        const config = `export default defineNuxtConfig({\n  modules: [\n    ${modules.join(",\n    ")},\n  ],\n});\n`;
+        fs.writeFileSync(filename, config);
+        patchNuxtConfig(filename, { enableVize, removeModules: ["@nuxt/fonts"] });
+        const actual = fs.readFileSync(filename, "utf8");
+        assert.equal(actual.includes("@nuxt/fonts"), false);
+        assert.ok(actual.includes("motion-v/nuxt"));
+        assert.equal(actual.split("@vizejs/nuxt").length - 1, enableVize ? 1 : 0);
+      }
+    }
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});

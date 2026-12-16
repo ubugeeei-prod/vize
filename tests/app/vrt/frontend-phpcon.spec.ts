@@ -15,7 +15,7 @@ import {
   installVisualStabilityHooks,
   prepareStableVisualState,
 } from "../../_helpers/visual-parity";
-import { waitForMountedAppContent } from "../../_helpers/assertions";
+import { collectConsoleErrors, waitForMountedAppContent } from "../../_helpers/assertions";
 import {
   DEFAULT_VIEWPORT,
   FRONTEND_PHPCON_VRT_TIMEOUT,
@@ -95,7 +95,10 @@ async function compareRoute(
     const referencePage = await context.newPage();
     const candidatePage = await context.newPage();
 
-    await Promise.all([setupPage(referencePage), setupPage(candidatePage)]);
+    await Promise.all([
+      setupPage(referencePage, apps.reference.name),
+      setupPage(candidatePage, apps.candidate.name),
+    ]);
     await Promise.all([
       openRoute(referencePage, apps.reference.url, route),
       openRoute(candidatePage, apps.candidate.url, route),
@@ -143,7 +146,8 @@ function actionForRoute(routeName: string): VisualRoute["action"] {
   return undefined;
 }
 
-async function setupPage(page: Page): Promise<void> {
+async function setupPage(page: Page, name: string): Promise<void> {
+  await collectConsoleErrors(page, name);
   await mockViteHmrSocket(page);
   await installVisualStabilityHooks(page);
   await page.addInitScript(seedLocalStorage, { values: { "nuxt-color-mode": "light" } });
@@ -205,6 +209,25 @@ async function openRoute(page: Page, baseUrl: string, route: VisualRoute): Promi
   expect(response?.status()).toBeLessThan(500);
   await expect(page.locator("#__nuxt")).toBeAttached({ timeout: 15_000 });
   await waitForMountedAppContent(page, "#__nuxt");
+  // The SSR markup contains the buttons even before their listeners exist.
+  if (route.action) {
+    await expect
+      .poll(
+        () =>
+          page.locator("#__nuxt").evaluate((root) => {
+            const app = (
+              root as HTMLElement & {
+                __vue_app__?: {
+                  config: { globalProperties: { $nuxt?: { isHydrating: boolean } } };
+                };
+              }
+            ).__vue_app__;
+            return app?.config.globalProperties.$nuxt?.isHydrating;
+          }),
+        { message: `Nuxt hydration for ${route.name} at ${baseUrl}`, timeout: 30_000 },
+      )
+      .toBe(false);
+  }
   await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
   await page.waitForTimeout(1000);
 }
