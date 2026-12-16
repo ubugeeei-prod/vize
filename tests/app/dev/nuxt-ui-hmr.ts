@@ -285,7 +285,7 @@ export async function verifyNuxtUiAuthoredSourceHmr(options: {
   const updateLogs = getProcessLogs(devServer).slice(updateLogStart).join("\n");
   expect(
     updateLogs.split("\n").some((line) => isVizeServerUpdate(line, moduleUrl, viteBaseUrl)),
-    updateLogs,
+    JSON.stringify({ moduleUrl, viteBaseUrl, updateLogs }),
   ).toBe(true);
   expect(updateLogs).not.toMatch(/page reload/i);
   expect(consoleErrors.filter(isFatalError)).toHaveLength(0);

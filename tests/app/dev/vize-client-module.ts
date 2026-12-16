@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 export const NUXT_UI_HMR_MODULE_PATH = "/components/Matrix.vue";
 
 export function logVizeClientModules(
@@ -35,7 +37,8 @@ export function isVizeServerUpdate(
   initialModuleUrl: string,
   viteBaseUrl: string,
 ): boolean {
-  const update = /\bhmr update (.+?)(?: \(x\d+\))?$/u.exec(line);
+  const plain = stripVTControlCharacters(line).trim();
+  const update = /\bhmr update (.+?)(?: \(x\d+\))?$/u.exec(plain);
   if (!update?.[1]) return false;
   return update[1]
     .split(",")

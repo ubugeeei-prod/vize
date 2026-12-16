@@ -183,6 +183,9 @@ test("Nuxt UI server updates and client completions match the loaded Matrix modu
     const url = initial + query;
     const accepted = path + query;
     assert.equal(isVizeServerUpdate("[info] hmr update " + accepted, url, base), true);
+    const repeated =
+      "[info] hmr update \u001b[32m" + accepted + "\u001b[39m \u001b[2m(x3)\u001b[22m";
+    assert.equal(isVizeServerUpdate(repeated, url, base), true);
     assert.equal(
       isVizeServerUpdate("hmr update /other.vue, " + accepted + " (x3)", url, base),
       true,
