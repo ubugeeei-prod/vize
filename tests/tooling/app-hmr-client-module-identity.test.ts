@@ -5,6 +5,7 @@ import { MISSKEY_HMR_TARGETS } from "../app/dev/misskey-hmr-targets.ts";
 import {
   isVizeClientCompletion,
   isVizeClientModuleUrl,
+  isVizeServerUpdate,
   NUXT_UI_HMR_MODULE_PATH,
 } from "../app/dev/vize-client-module.ts";
 
@@ -171,5 +172,31 @@ test("authored component identities retain exact completion, origin and hot time
         false,
       );
     }
+  }
+});
+
+test("Nuxt UI server updates and client completions match the loaded Matrix module", () => {
+  const base = origin + "/_nuxt/";
+  const path = NUXT_UI_HMR_MODULE_PATH;
+  const initial = origin + "/_nuxt" + path;
+  for (const query of ["", "?vue&vize"]) {
+    const url = initial + query;
+    const accepted = path + query;
+    assert.equal(isVizeServerUpdate("[info] hmr update " + accepted, url, base), true);
+    assert.equal(
+      isVizeServerUpdate("hmr update /other.vue, " + accepted + " (x3)", url, base),
+      true,
+    );
+    assert.equal(isVizeClientCompletion("[vite] hot updated: " + accepted, url, base), true);
+    for (const other of [
+      "/other" + accepted,
+      path + "?raw",
+      path + (query ? "" : "?vue&vize"),
+      path + ".ts",
+    ]) {
+      assert.equal(isVizeServerUpdate("hmr update " + other, url, base), false);
+      assert.equal(isVizeClientCompletion("[vite] hot updated: " + other, url, base), false);
+    }
+    assert.equal(isVizeServerUpdate("page reload " + accepted, url, base), false);
   }
 });
