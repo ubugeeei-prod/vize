@@ -56,7 +56,7 @@ function firstVueFile(dir: string): string | null {
 
 /** Files the config selects after include, exclude and extends are applied. */
 function selectedFiles(file: string): Set<string> {
-  const { config } = ts.readConfigFile(file, ts.sys.readFile);
+  const { config } = ts.readConfigFile(file, (name) => ts.sys.readFile(name));
   const parsed = ts.parseJsonConfigFileContent(
     config,
     ts.sys,
