@@ -75,8 +75,11 @@ impl<'de> Deserialize<'de> for Target {
                 // Like a JS object, a duplicate key keeps its first position
                 // and takes the last value.
                 while let Some((key, value)) = map.next_entry::<String, Target>()? {
-                    if let Some(&index) = positions.get(&key) {
-                        entries[index].1 = value;
+                    if let Some(entry) = positions
+                        .get(&key)
+                        .and_then(|&index| entries.get_mut(index))
+                    {
+                        entry.1 = value;
                     } else {
                         positions.insert(key.clone(), entries.len());
                         entries.push((key, value));
