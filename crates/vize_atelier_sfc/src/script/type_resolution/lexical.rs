@@ -81,3 +81,25 @@ pub(super) fn append_comment_tail(chars: &mut Peekable<Chars<'_>>, out: &mut Str
         }
     }
 }
+
+/// Vue checks the leading comments of each individual heritage element.
+/// A marker inside a type argument or after the base has no effect.
+pub(super) fn ignored_interface_base(mut base: &str) -> bool {
+    loop {
+        let (comment, rest) = if let Some(block) = base.strip_prefix("/*") {
+            let Some(parts) = block.split_once("*/") else {
+                return false;
+            };
+            parts
+        } else if let Some(line) = base.strip_prefix("//") {
+            line.split_once(['\r', '\n', '\u{2028}', '\u{2029}'])
+                .unwrap_or((line, ""))
+        } else {
+            return false;
+        };
+        if comment.contains("@vue-ignore") {
+            return true;
+        }
+        base = rest.trim_start();
+    }
+}

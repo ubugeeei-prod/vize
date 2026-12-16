@@ -38,7 +38,7 @@ pub(crate) fn build_interface_type_source(
     let mut merged = String::default();
     for base in bases {
         let trimmed = base.trim();
-        if trimmed.is_empty() {
+        if trimmed.is_empty() || lexical::ignored_interface_base(trimmed) {
             continue;
         }
         if !merged.is_empty() {

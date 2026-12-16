@@ -3658,6 +3658,61 @@
       }
     },
     {
+      "id": "compiler/sfc/props-vue-ignore-extends",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "props-vue-ignore-extends",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "023d0d3e16a769c0867ccceb699e4355582248a11b934751ef8c86e4c9966cfc",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "props-vue-ignore-extends/module.expected.txt",
+        "sha256": "c3ae11c1d2b5dc2667cd6e3759212e79a5fae48b7b1218663c6c3482998b9ca7",
+        "source": "The published @vizejs/native 0.837.0 props-trailing-line-comment control has the same Layout.vue source with the annotated extends clause absent. Vue 3.5.38 omits that base from runtime props."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler adapter is unavailable. Compare complete SSR output without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/qualification-20261105",
       "state": "active",
       "targets": ["ssr"],
