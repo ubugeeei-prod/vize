@@ -75,7 +75,7 @@
   "vue/no-use-v-if-with-v-for.description": "v-forと同じ要素でのv-ifの使用を禁止する",
   "vue/no-use-v-if-with-v-for.message_access": "同じ要素でv-ifとv-forを使用しないでください。v-if条件からv-forスコープ変数にアクセスできません",
   "vue/no-use-v-if-with-v-for.message_perf": "同じ要素でv-ifとv-forを使用しないでください。先にcomputedプロパティでリストをフィルタリングしてください",
-  "vue/no-use-v-if-with-v-for.help": "v-ifをラッパー要素に移動するか、computedプロパティを使用してください",
+  "vue/no-use-v-if-with-v-for.help": "Vue 3 では、同じ要素の v-if が v-for より先に評価されるため、その v-for の変数は条件式から参照できません。v-for をラッパーの <template> に移すか、算出プロパティでリストを絞り込んでください。",
   "vue/no-unused-vars.description": "v-forディレクティブで未使用の変数定義を禁止する",
   "vue/no-unused-vars.message": "変数'{name}'は定義されていますが使用されていません",
   "vue/no-unused-vars.help": "未使用の変数を削除するか、意図的に使用しないことを示すために_を接頭辞として付けてください",

@@ -120,6 +120,21 @@ fn full_current_results_and_independent_fix_applications() {
             "{}",
             case.id
         );
-        insta::assert_snapshot!(case.id.as_str(), first_bytes);
+        // The two historical oracles remain immutable. Check every current
+        // field against exact successor bytes for the corrected help.
+        let current_help = match case.id.as_str() {
+            "h11-v-if-with-v-for-substring-identifier-is-not-a-re-982" => Some(include_str!(
+                "fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt"
+            )),
+            "h11-v-if-with-v-for-real-identifier-reference-is-fla-982" => Some(include_str!(
+                "fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt"
+            )),
+            _ => None,
+        };
+        if let Some(expected) = current_help {
+            assert_eq!(format!("{first_bytes}\n"), expected, "{}", case.id);
+        } else {
+            insta::assert_snapshot!(case.id.as_str(), first_bytes);
+        }
     }
 }

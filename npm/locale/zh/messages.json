@@ -75,7 +75,7 @@
   "vue/no-use-v-if-with-v-for.description": "禁止在同一元素上使用v-if和v-for",
   "vue/no-use-v-if-with-v-for.message_access": "避免在同一元素上使用v-if和v-for。v-if条件无法访问v-for作用域变量",
   "vue/no-use-v-if-with-v-for.message_perf": "避免在同一元素上使用v-if和v-for。先使用computed属性过滤列表",
-  "vue/no-use-v-if-with-v-for.help": "**问题:** `v-for`优先级高于`v-if`，导致在过滤前迭代整个列表。\n\n**方案1:** 使用computed属性:\n```vue\n<script setup>\nconst activeUsers = computed(() => \n  users.filter(u => u.isActive)\n)\n</script>\n<template>\n  <li v-for=\"user in activeUsers\" :key=\"user.id\">\n</template>\n```\n\n**方案2:** 用`<template>`包装:\n```vue\n<template v-for=\"user in users\" :key=\"user.id\">\n  <li v-if=\"user.isActive\">{{ user.name }}</li>\n</template>\n```",
+  "vue/no-use-v-if-with-v-for.help": "**问题:** 在 Vue 3 中，同一元素上的 `v-if` 先于 `v-for` 求值，因此条件不能引用该 `v-for` 声明的别名。\n\n**方案1:** 使用computed属性:\n```vue\n<script setup>\nconst activeUsers = computed(() => \n  users.filter(u => u.isActive)\n)\n</script>\n<template>\n  <li v-for=\"user in activeUsers\" :key=\"user.id\">{{ user.name }}</li>\n</template>\n```\n\n**方案2:** 用`<template>`包装:\n```vue\n<template v-for=\"user in users\" :key=\"user.id\">\n  <li v-if=\"user.isActive\">{{ user.name }}</li>\n</template>\n```",
   "vue/no-unused-vars.description": "禁止v-for指令中未使用的变量定义",
   "vue/no-unused-vars.message": "变量'{name}'已定义但从未使用",
   "vue/no-unused-vars.help": "**选项:**\n\n1. 在模板中使用该变量\n2. 删除未使用的变量:\n```vue\n<!-- 之前 -->\n<li v-for=\"(item, index) in items\" :key=\"item.id\">\n\n<!-- 之后（如果index未使用） -->\n<li v-for=\"item in items\" :key=\"item.id\">\n```\n\n3. 添加`_`前缀表示故意不使用:\n```vue\n<li v-for=\"(_item, index) in items\" :key=\"index\">\n```",

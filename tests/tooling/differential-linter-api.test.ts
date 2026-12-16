@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   currentReportReference,
+  currentVIfVForHelpReference,
   loadLinterManifest,
   validateLinterReport,
 } from "../differential/linter-api.ts";
@@ -14,6 +15,52 @@ import { nativeArgv, NATIVE_APIS, validateNativeContract } from "../differential
 import { sourceInspectedDialectCoverage } from "../differential/source-dialect-coverage.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+void test("Vue 3 directive help selects only exact current-source history successors", () => {
+  const producer = fs.mkdtempSync(path.join(os.tmpdir(), "vize-directive-help-owner-"));
+  const catalog = "crates/vize_carton/src/i18n/en.json";
+  const catalogPath = path.join(producer, catalog);
+  const fixtureRoot = "crates/vize_patina/tests";
+  fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
+  try {
+    for (const name of [
+      "h11-v-if-with-v-for-substring-identifier-is-not-a-re-982",
+      "h11-v-if-with-v-for-real-identifier-reference-is-fla-982",
+    ]) {
+      const id = `linter/current-api/${name}`;
+      const legacy = fs.readFileSync(
+        path.join(repoRoot, `${fixtureRoot}/snapshots/integration__lint_history__${name}.snap`),
+      );
+      const body = legacy.subarray(legacy.indexOf(Buffer.from("\n---\n"), 4) + 5);
+      const expected = fs.readFileSync(
+        path.join(repoRoot, `${fixtureRoot}/fixtures/v-if-v-for-help-12020/${name}.txt`),
+      );
+      fs.writeFileSync(catalogPath, "{}");
+      assert.deepEqual(currentVIfVForHelpReference(id, legacy, producer, "--current-api"), body);
+      fs.copyFileSync(path.join(repoRoot, catalog), catalogPath);
+      // Unrelated catalog changes do not change the relevant producer identity.
+      const catalogJson = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+      catalogJson["some.unrelated.translation"] = "updated";
+      fs.writeFileSync(catalogPath, JSON.stringify(catalogJson));
+      assert.notDeepEqual(body, expected);
+      assert.deepEqual(
+        currentVIfVForHelpReference(id, legacy, producer, "--current-api"),
+        expected,
+      );
+      assert.throws(() => currentVIfVForHelpReference(id, legacy, producer, "--report"));
+      assert.throws(() =>
+        currentVIfVForHelpReference(
+          id,
+          Buffer.concat([legacy, Buffer.from("changed")]),
+          producer,
+          "--current-api",
+        ),
+      );
+    }
+  } finally {
+    fs.rmSync(producer, { recursive: true, force: true });
+  }
+});
 
 void test("current report documentation references retain legacy source and exact selectors", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-report-docs-owner-"));
