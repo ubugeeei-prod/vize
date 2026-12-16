@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const registryPath = path.join(root, "tests", "_fixtures", "vue-ecosystem-fixtures.json");
@@ -231,7 +232,16 @@ test("app typechecks load their aliases and dependencies from the pinned workspa
     const fixture = path.join(root, project.fixturePath);
     if (!fs.existsSync(path.join(fixture, cwd, "package.json"))) continue;
     assert.ok(fs.existsSync(path.join(fixture, cwd, locks[manager])), id);
-    const source = fs.readFileSync(path.join(fixture, config), "utf8");
-    assert.match(source, /"@\/\*"\s*:/, id);
+    const configPath = path.join(fixture, config);
+    const parsed = ts.readConfigFile(configPath, ts.sys.readFile);
+    assert.equal(parsed.error, undefined, id);
+    const options: ts.CompilerOptions = parsed.config.compilerOptions;
+    const configDir = path.dirname(configPath);
+    const sourceDir = path.join(configDir, id === "solidtime" ? "resources/js" : "src");
+    const targets = options.paths?.["@/*"]?.map((target) =>
+      path.resolve(configDir, options.baseUrl ?? ".", target),
+    );
+    assert.deepEqual(targets, [path.join(sourceDir, "*")], id);
+    assert.ok(fs.statSync(sourceDir).isDirectory(), id);
   }
 });
