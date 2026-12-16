@@ -5,6 +5,9 @@ use ropey::RopeSlice;
 use tower_lsp::lsp_types::{Position, Range};
 
 /// Convert a byte offset to an LSP Position (0-based line and character).
+///
+/// A byte boundary between CR and LF maps to the preceding line's end: LSP
+/// cannot address the interior of a CRLF. The inverse returns the CR offset.
 pub fn offset_to_position(rope: &DocumentText, offset: usize) -> Option<Position> {
     if offset > rope.len_bytes() {
         return None;
@@ -17,7 +20,14 @@ pub fn offset_to_position(rope: &DocumentText, offset: usize) -> Option<Position
         return Some(Position::new(line as u32, 0));
     }
     let text = rope.line(line);
-    let char_idx = text.byte_to_char(line_offset);
+    let column_offset = if text.get_byte(line_offset) == Some(b'\n')
+        && text.get_byte(line_offset - 1) == Some(b'\r')
+    {
+        line_offset - 1
+    } else {
+        line_offset
+    };
+    let char_idx = text.byte_to_char(column_offset);
     // Rope nodes already store UTF-16 lengths. Use those measures instead of
     // walking the whole line for every edit, diagnostic, or token.
     let character = text.char_to_utf16_cu(char_idx);

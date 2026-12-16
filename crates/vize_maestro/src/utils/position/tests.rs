@@ -25,6 +25,17 @@ fn rope_positions_reject_line_terminators_and_use_utf16_ranges() {
 }
 
 #[test]
+fn a_crlf_interior_uses_the_preceding_utf16_line_end() {
+    let rope = DocumentText::new("a😀\r\nb");
+    let end = Position::new(0, 3);
+    assert_eq!(offset_to_position(&rope, 5), Some(end));
+    assert_eq!(offset_to_position(&rope, 6), Some(end));
+    assert_eq!(position_to_offset(&rope, end), Some(5));
+    assert_eq!(offset_to_position(&rope, 7), Some(Position::new(1, 0)));
+    assert_eq!(offset_to_position(&rope, 9), None);
+}
+
+#[test]
 fn rope_utf16_tree_measures_cross_many_chunks() {
     let source = vize_l0::cstr!("prefix\n{}x\n", "a😀".repeat(8192));
     let rope = DocumentText::new(&source);
