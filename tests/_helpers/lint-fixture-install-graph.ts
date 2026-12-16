@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import { replaceNpmxStorybookPreview } from "./npmx-install-manifest.ts";
 import {
   assertPinnedFixtureFiles,
   sha256,
@@ -35,11 +36,14 @@ export function prepareSeparateLintInstallGraph(
   );
   assert.equal(
     effectivePackage,
-    originalPackage.replace(
-      JSON.stringify(originalDependency.specifier),
-      JSON.stringify(replacement.specifier),
+    replaceNpmxStorybookPreview(
+      originalPackage.replace(
+        JSON.stringify(originalDependency.specifier),
+        JSON.stringify(replacement.specifier),
+      ),
+      fs.readFileSync(path.join(sourceRoot, "pnpm-workspace.yaml"), "utf8"),
     ),
-    "only the explicitly reviewed dependency declaration may change in the installer manifest",
+    "only the explicitly reviewed dependency declarations may change in the installer manifest",
   );
   const effectiveBlobs = source.blobs.map((blob) => {
     if (!(blob.path in metadata.effectiveInputs)) return blob;

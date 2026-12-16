@@ -1,3 +1,4 @@
+import { patchNpmxPackageJson } from "./npmx-install-manifest.ts";
 import { installMisskeyDevResponses } from "./browser/misskey.ts";
 import type { Page } from "@playwright/test";
 import { execFileSync, execSync } from "node:child_process";
@@ -164,17 +165,6 @@ function patchNpmxLunariaModule(modulePath: string): void {
   if (nextSource !== source) {
     fs.writeFileSync(modulePath, nextSource);
   }
-}
-
-function patchNpmxPackageJson(packageJsonPath: string): void {
-  const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-  if (pkg.dependencies?.["@lunariajs/core"] === "0.1.1") {
-    return;
-  }
-
-  pkg.dependencies ??= {};
-  pkg.dependencies["@lunariajs/core"] = "0.1.1";
-  fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, "\t") + "\n");
 }
 
 function patchNpmxPrerenderRoutes(configPath: string): void {
