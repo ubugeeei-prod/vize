@@ -292,7 +292,12 @@ fn dotted_extends_appends_json_and_observes_the_exact_candidate_first() {
             .unwrap()
     };
     assert_eq!(load().options["strict"], true);
-    assert!(host.0.borrow().contains(&exact));
+    let mut observations = host.0.take();
+    observations.dedup();
+    assert_eq!(
+        observations,
+        [selected.clone(), exact.clone(), suffixed.clone()]
+    );
     std::fs::write(&exact, r#"{"compilerOptions":{"strict":false}}"#).unwrap();
     assert_eq!(load().options["strict"], false);
     std::fs::remove_file(&exact).unwrap();
@@ -357,8 +362,10 @@ fn package_exports_select_root_and_most_specific_config_before_file_lookup() {
     host.0.take();
     std::fs::remove_file(&exported).unwrap();
     assert_eq!(load(pattern.clone()).unresolved_extends.len(), 1);
-    assert!(host.0.borrow().contains(&exported));
-    assert!(!host.0.borrow().contains(&physical));
+    assert_eq!(
+        *host.0.borrow(),
+        [selected.clone(), manifest.clone(), exported.clone()]
+    );
     std::fs::write(&exported, r#"{"compilerOptions":{"strict":true}}"#).unwrap();
     assert_eq!(load(pattern).options["strict"], true);
 }
