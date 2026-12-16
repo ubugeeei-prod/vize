@@ -121,6 +121,7 @@ mod package_shadow_runtime;
 mod package_shadow_scope;
 mod package_source_index;
 mod passthrough;
+pub(in crate::batch) use passthrough::rewrite_external_json_import;
 mod paths;
 pub(in crate::batch) use paths::script_virtual_path;
 mod project;

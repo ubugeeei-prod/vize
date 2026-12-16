@@ -1,0 +1,3 @@
+import data from '../../assets/data.json'
+import local from './local.json'
+export { data, local }

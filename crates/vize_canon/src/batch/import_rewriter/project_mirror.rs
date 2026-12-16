@@ -15,6 +15,7 @@ use super::{
     ImportRewriter, RewriteResult, RewriteSyntaxMode, SyntaxRewrite, VirtualAliasRewritePolicy,
     authored_vue_ts, rewrite_relative_vue_specifier, source_may_contain_relative_specifier,
 };
+use crate::batch::virtual_project::rewrite_external_json_import;
 
 #[derive(Clone, Copy)]
 pub(in crate::batch) struct VirtualProjectRewriteOptions<'a> {
@@ -67,6 +68,9 @@ impl ImportRewriter {
         let rewrite_specifier = |path: &str, mode| {
             if let Some(rewritten) = module_resolver.and_then(|resolve| resolve(path, mode)) {
                 return Some(rewritten.into());
+            }
+            if let Some(rewritten) = rewrite_external_json_import(path, source_dir, roots) {
+                return Some(rewritten);
             }
             // A declaration keeps its authored identity before a `.vue`
             // spelling is sent to an SFC mirror.
@@ -233,6 +237,9 @@ impl ImportRewriter {
         mirrorable_project_files: Option<&FxHashSet<PathBuf>>,
         alias_rewrite_policy: Option<&VirtualAliasRewritePolicy>,
     ) -> Option<String> {
+        if let Some(rewritten) = rewrite_external_json_import(path, source_dir, roots) {
+            return Some(rewritten);
+        }
         if let Some(rewritten) =
             authored_vue_ts::rewrite_authored_or_missing_vue_import(path, source_dir, true, false)
         {
