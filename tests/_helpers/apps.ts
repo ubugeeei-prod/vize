@@ -118,7 +118,7 @@ export function installPnpmDependencies(cwd: string, options: PnpmInstallOptions
   });
 }
 
-function patchNuxtConfig(
+export function patchNuxtConfig(
   configPath: string,
   opts?: { enableVize?: boolean; removeModules?: string[] },
 ): void {
@@ -135,15 +135,15 @@ function patchNuxtConfig(
     changed = true;
   }
 
-  // Remove modules that cause issues in the e2e environment
-  if (opts?.removeModules) {
-    for (const mod of opts.removeModules) {
-      const escapedMod = mod.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const re = new RegExp(`\\s*["']${escapedMod}["'],?\\n?`);
-      if (re.test(config)) {
-        config = config.replace(re, "\n");
-        changed = true;
-      }
+  // The Nuxt reference must also drop a Vize release enabled by the fixture.
+  const removeModules = [...(opts?.removeModules ?? [])];
+  if (!enableVize) removeModules.push("@vizejs/nuxt");
+  for (const mod of removeModules) {
+    const escapedMod = mod.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`\\s*["']${escapedMod}["'],?\\n?`);
+    if (re.test(config)) {
+      config = config.replace(re, "\n");
+      changed = true;
     }
   }
 

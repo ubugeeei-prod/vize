@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { hoistVuefesPackages, installPnpmDependencies } from "../_helpers/apps.ts";
+import { hoistVuefesPackages, installPnpmDependencies, patchNuxtConfig } from "../_helpers/apps.ts";
 import { patchPnpmMinimumReleaseAgeExclude } from "../_helpers/pnpm-fixture-config.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -205,3 +205,24 @@ function writeNpxShim(binDir: string, probeScript: string): void {
   fs.writeFileSync(shim, shellLauncher("exec", { COMMAND: [process.execPath, probeScript] }));
   fs.chmodSync(shim, 0o755);
 }
+
+test("a Nuxt visual reference removes an existing Vize module only from the reference", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-nuxt-reference-"));
+  try {
+    const filename = path.join(directory, "nuxt.config.ts");
+    for (const quote of ["'", '"']) {
+      for (const enableVize of [false, true]) {
+        const modules = [`"@nuxt/fonts"`, `"motion-v/nuxt"`, `${quote}@vizejs/nuxt${quote}`];
+        const config = `export default defineNuxtConfig({\n  modules: [\n    ${modules.join(",\n    ")},\n  ],\n});\n`;
+        fs.writeFileSync(filename, config);
+        patchNuxtConfig(filename, { enableVize, removeModules: ["@nuxt/fonts"] });
+        const actual = fs.readFileSync(filename, "utf8");
+        assert.equal(actual.includes("@nuxt/fonts"), false);
+        assert.ok(actual.includes("motion-v/nuxt"));
+        assert.equal(actual.split("@vizejs/nuxt").length - 1, enableVize ? 1 : 0);
+      }
+    }
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
