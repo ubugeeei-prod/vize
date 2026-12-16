@@ -18,24 +18,10 @@ const initialManifest = {
 const registration = JSON.parse(readFileSync(manifestPath, "utf8")).vaporHandlerReceiverCases;
 const paths = approved.sources.map(({ path }) => path);
 
-// Discover the admitted merge in the checked-out ancestry instead of relying
-// on transient fork commit IDs. The pinned before/after bytes come from the
-// introducing commit (or its eventual upstream squash) and the upstream baseline.
-const admittedRevision = execFileSync(
-  "git",
-  [
-    "log",
-    "--first-parent",
-    "-1",
-    "--format=%H",
-    "-S",
-    '"vaporHandlerReceiverCases"',
-    "--",
-    manifestPath,
-  ],
-  { encoding: "utf8" },
-).trim();
-assert.match(admittedRevision, /^[a-f0-9]{40}$/);
+// The upstream merge of #14728 contains the complete admission. Later
+// compiler changes (including #14746) deliberately have different bytes.
+// Resolve neither a transient fork head nor a pickaxe hit on a PR merge.
+const admittedRevision = "9c94fdbca07de610c22768a356968e47060655d1";
 const gitBytes = (revision: string, path: string) =>
   execFileSync("git", ["show", `${revision}:${path}`]);
 const baselineRevision = "f1b4aab67a4c1e1872dde1a0bcf268846429b597";
@@ -76,6 +62,10 @@ function gate(
 }
 
 test("admit an exact authored Vapor CSR input, render oracle and executable Rust witness", () => {
+  assert.deepEqual(
+    JSON.parse(gitBytes(admittedRevision, manifestPath).toString("utf8")).vaporHandlerReceiverCases,
+    registration,
+  );
   assert.deepEqual(gate(), {
     product: "compiler",
     state: "new-inputs-registered",
