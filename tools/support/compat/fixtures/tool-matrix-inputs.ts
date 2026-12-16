@@ -3,24 +3,21 @@ import { createHash } from "node:crypto";
 import { globSync, statSync, realpathSync, readdirSync, readFileSync } from "node:fs";
 import { resolve, relative, extname, isAbsolute } from "node:path";
 
-const typecheckerAuthoredGlobs = [
-  "vue",
-  "ts",
-  "tsx",
-  "mts",
-  "cts",
-  "js",
-  "jsx",
-  "mjs",
-  "cjs",
-].flatMap((extension) => [`**/*.${extension}`, `**/.*/**/*.${extension}`]);
+const authoredExtensions = [".vue", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
 
 export function collectVueInputPaths(cwd: string, patterns: readonly string[]): string[] {
   return collectInputPaths(cwd, patterns);
 }
 
 export function collectInputPaths(cwd: string, patterns: readonly string[]): string[] {
-  return [...new Set(patterns.flatMap((pattern) => collectPatternPaths(cwd, pattern)))]
+  return sortedInputPaths(
+    cwd,
+    patterns.flatMap((pattern) => collectPatternPaths(cwd, pattern)),
+  );
+}
+
+function sortedInputPaths(cwd: string, paths: string[]): string[] {
+  return [...new Set(paths)]
     .filter((entry) => statSync(resolve(cwd, entry)).isFile())
     .map((entry) => entry.replaceAll("\\", "/"))
     .map((file) => ({ file, bytes: Buffer.from(file) }))
@@ -38,17 +35,28 @@ function collectPatternPaths(cwd: string, pattern: string): string[] {
   }
 
   const prefix = match[1].replace(/\/$/, ""),
-    root = resolve(cwd, prefix),
-    extension = `.${match[2]}`,
-    files: string[] = [];
-  if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) return files;
+    root = resolve(cwd, prefix);
+  return collectRecursivePaths(cwd, root, [`.${match[2]}`]).files;
+}
+
+function collectRecursivePaths(
+  cwd: string,
+  root: string,
+  extensions: readonly string[],
+): { files: string[]; nestedMetadata: boolean } {
+  const files: string[] = [];
+  let nestedMetadata = false;
   function walk(directory: string): void {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (entry.isDirectory()) {
-        if ([".git", ".yarn", "node_modules"].includes(entry.name)) continue;
+        if (entry.name === "node_modules") continue;
+        if (entry.name === ".git" || entry.name === ".yarn") {
+          if (directory !== root) nestedMetadata = true;
+          continue;
+        }
         walk(resolve(directory, entry.name));
       } else if (
-        entry.name.endsWith(extension) &&
+        extensions.some((extension) => entry.name.endsWith(extension)) &&
         (entry.isFile() ||
           (entry.isSymbolicLink() && statSync(resolve(directory, entry.name)).isFile()))
       ) {
@@ -56,8 +64,8 @@ function collectPatternPaths(cwd: string, pattern: string): string[] {
       }
     }
   }
-  walk(root);
-  return files;
+  if (statSync(root, { throwIfNoEntry: false })?.isDirectory()) walk(root);
+  return { files, nestedMetadata };
 }
 
 function expandHiddenRecursiveGlobs(pattern: string): string[] {
@@ -87,7 +95,14 @@ function recursiveGlobIndexes(pattern: string): number[] {
 }
 
 export function collectTypecheckerAuthoredPaths(cwd: string): string[] {
-  return collectVueInputPaths(cwd, typecheckerAuthoredGlobs);
+  // The recursive walk already visits dot directories. Share it across all
+  // extensions, but keep the hidden glob's root-only metadata exclusions.
+  const { files, nestedMetadata } = collectRecursivePaths(cwd, resolve(cwd), authoredExtensions);
+  if (!nestedMetadata) return sortedInputPaths(cwd, files);
+  const hidden = authoredExtensions.flatMap((extension) =>
+    collectPatternPaths(cwd, `**/.*/**/*${extension}`),
+  );
+  return sortedInputPaths(cwd, files.concat(hidden));
 }
 
 export function collectOwnedScriptFiles(cwd: string): string[] {
