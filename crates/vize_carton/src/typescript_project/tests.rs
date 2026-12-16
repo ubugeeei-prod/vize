@@ -157,6 +157,14 @@ impl CompilerConfigHost for ObservedFiles {
         let text = std::fs::read_to_string(path).map_err(|error| cstr!("{error}"))?;
         parse_jsonc_value(&text).map_err(|error| cstr!("{error}"))
     }
+    fn read_extends_package(
+        &self,
+        path: &Path,
+    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+        self.observe(path);
+        vize_l0::typescript_project::ConfigPackage::read(path)
+    }
+
     fn configuration_error(&self, message: String) -> String {
         message
     }
@@ -368,4 +376,32 @@ fn package_exports_select_root_and_most_specific_config_before_file_lookup() {
     );
     std::fs::write(&exported, r#"{"compilerOptions":{"strict":true}}"#).unwrap();
     assert_eq!(load(pattern).options["strict"], true);
+}
+
+#[test]
+fn duplicate_export_keeps_its_priority_and_uses_the_last_value() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = crate::path::canonicalize_non_verbatim(temp.path());
+    let package = root.join("node_modules/policy");
+    let selected = root.join("tsconfig.json");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(&selected, r#"{"extends":"policy"}"#).unwrap();
+    std::fs::write(
+        package.join("package.json"),
+        r#"{"exports":{
+            "types":"./loose.json",
+            "default":"./loose.json",
+            "types":[false,42,"./strict.json"]
+        }}"#,
+    )
+    .unwrap();
+    for (name, strict) in [("loose.json", false), ("strict.json", true)] {
+        let config = json!({"compilerOptions":{"strict":strict}});
+        std::fs::write(package.join(name), serde_json::to_vec(&config).unwrap()).unwrap();
+    }
+    let host = ObservedFiles(RefCell::default());
+    let loaded = CompilerOptionsContext::observed(&root)
+        .load_flattened(Some(&selected), &host)
+        .unwrap();
+    assert_eq!(loaded.options["strict"], true);
 }

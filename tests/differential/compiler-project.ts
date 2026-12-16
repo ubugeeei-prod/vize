@@ -95,6 +95,18 @@ const cohorts = new Map<
 >([
   [COMPILER_PROJECT_ROOT, { inputs, selector: "TypeScript paths" }],
   [
+    "imported-props-conditional-config-13044",
+    {
+      inputs: [
+        ...conditionsInputs,
+        ["policy.package.json.txt", "dependency", "node_modules/policy/package.json"],
+        ["policy.source.json.txt", "dependency", "node_modules/policy/source.json"],
+        ["policy.tsconfig.json.txt", "dependency", "node_modules/policy/tsconfig.json"],
+      ],
+      selector: "custom conditions inherited through a conditional tsconfig export",
+    },
+  ],
+  [
     CONDITIONS_PROJECT_ROOT,
     { inputs: conditionsInputs, selector: "TypeScript custom export conditions" },
   ],

@@ -83,6 +83,36 @@ fn inherited_conditions_and_named_custom_conditions_reach_source() {
 }
 
 #[test]
+fn conditional_config_export_selects_the_macro_project() {
+    let project =
+        project(r#"{"exports":{".":{"source":"./src/index.ts","default":"./dist/index.js"}}}"#);
+    let root = project.path();
+    write(root, "tsconfig.json", r#"{"extends":"policy"}"#);
+    write(
+        root,
+        "node_modules/policy/package.json",
+        include_str!(
+            "../../../../tests/_fixtures/differential/compiler/imported-props-conditional-config-13044/policy.package.json.txt"
+        ),
+    );
+    write(
+        root,
+        "node_modules/policy/source.json",
+        include_str!(
+            "../../../../tests/_fixtures/differential/compiler/imported-props-conditional-config-13044/policy.source.json.txt"
+        ),
+    );
+    write(
+        root,
+        "node_modules/policy/tsconfig.json",
+        include_str!(
+            "../../../../tests/_fixtures/differential/compiler/imported-props-conditional-config-13044/policy.tsconfig.json.txt"
+        ),
+    );
+    assert_eq!(compile(root, "Layout.vue", "lib", false), expected());
+}
+
+#[test]
 fn package_key_order_precedes_the_order_of_custom_conditions() {
     let project = project(
         r#"{"exports":{".":{"development":"./src/development.ts","source":"./src/index.ts"}}}"#,

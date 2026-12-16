@@ -1,0 +1,13 @@
+{
+  "name": "@scope/config",
+  "exports": {
+    "./*": {
+      "import": "./*.json",
+      "require": [
+        "./missing.json",
+        "./configs/*/tsconfig.json"
+      ],
+      "default": "./*.json"
+    }
+  }
+}

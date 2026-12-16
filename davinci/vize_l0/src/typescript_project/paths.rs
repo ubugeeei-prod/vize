@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::CompilerConfigHost;
+use super::{CompilerConfigHost, ExportSelection, ExportTarget};
 use crate::String as CompactString;
 use serde_json::Value;
 
@@ -75,49 +75,47 @@ fn resolve_package_tsconfig_path<H: CompilerConfigHost + ?Sized>(
         let package_root = dir.join("node_modules").join(package);
         let package_json = package_root.join("package.json");
         observe(&package_json);
-        let manifest = host.read_jsonc_observed(&package_json).ok();
-        if let Some(exports) = manifest
-            .as_ref()
-            .and_then(|value| value.get("exports"))
-            .filter(|value| !value.is_null())
-        {
-            // Select the key before probing files. A blocked or broken export
-            // must not expose a less specific pattern or a physical decoy.
+        let manifest = host.read_extends_package(&package_json);
+        if let Some(exports) = manifest.as_ref().and_then(|value| value.exports.as_ref()) {
+            // tsconfig extends uses TypeScript's require lookup. A selected
+            // export never falls back to a same-named physical config.
             let (target, capture) = config_export(exports, subpath)?;
-            if target.is_null() {
-                return None;
-            }
-            if let Some(target) = target.as_str() {
-                let relative = target.strip_prefix("./")?;
-                let expanded;
-                let relative = if let Some(capture) = capture {
-                    expanded = relative.replace('*', capture);
-                    expanded.as_str()
-                } else {
-                    relative
-                };
-                if !relative.ends_with(".json")
-                    || relative.contains(['\\', ':'])
-                    || relative.split('/').any(|part| {
-                        matches!(part, "" | "." | "..") || part.eq_ignore_ascii_case("node_modules")
-                    })
-                {
-                    return None;
-                }
-                let path = package_root.join(relative);
-                observe(&path);
-                host.observe(&path);
-                return path
-                    .is_file()
-                    .then(|| crate::path::canonicalize_non_verbatim(&path));
-            }
-            // Keep the existing lookup for conditional and array targets.
-            // The host's JSON map does not preserve authored condition order.
+            let selection = target.select(
+                &|key| matches!(key, "types" | "require" | "node"),
+                &mut |target| {
+                    let relative = target.strip_prefix("./")?;
+                    let expanded;
+                    let relative = if let Some(capture) = capture {
+                        expanded = relative.replace('*', capture);
+                        expanded.as_str()
+                    } else {
+                        relative
+                    };
+                    if !relative.ends_with(".json")
+                        || relative.contains(['\\', ':'])
+                        || relative.split('/').any(|part| {
+                            matches!(part, "" | "." | "..")
+                                || part.eq_ignore_ascii_case("node_modules")
+                        })
+                    {
+                        return None;
+                    }
+                    let path = package_root.join(relative);
+                    observe(&path);
+                    host.observe(&path);
+                    path.is_file()
+                        .then(|| crate::path::canonicalize_non_verbatim(&path))
+                },
+            );
+            return match selection {
+                Some(ExportSelection::Path(path)) => Some(path),
+                Some(ExportSelection::Excluded) | None => None,
+            };
         }
         let from_package_json = manifest
             .as_ref()
             .filter(|_| subpath.is_none())
-            .and_then(|value| value.get("tsconfig"))
+            .and_then(|value| value.tsconfig.as_ref())
             .and_then(Value::as_str)
             .map(|target| package_root.join(target));
         let base = subpath.map_or_else(
@@ -156,19 +154,23 @@ fn resolve_package_tsconfig_path<H: CompilerConfigHost + ?Sized>(
 /// Root shorthand and exact keys precede patterns. Among matching patterns
 /// TypeScript prefers the longest prefix, then the longest suffix.
 fn config_export<'a, 'b>(
-    exports: &'a Value,
+    exports: &'a ExportTarget,
     subpath: Option<&'b str>,
-) -> Option<(&'a Value, Option<&'b str>)> {
+) -> Option<(&'a ExportTarget, Option<&'b str>)> {
+    let ExportTarget::Object(map) = exports else {
+        return subpath.is_none().then_some((exports, None));
+    };
     let Some(subpath) = subpath else {
-        if let Some(map) = exports.as_object()
-            && map.keys().any(|key| key.starts_with('.'))
-        {
-            return Some((map.get(".")?, None));
+        if map.iter().any(|(key, _)| key.starts_with('.')) {
+            let (_, target) = map.iter().find(|(key, _)| key == ".")?;
+            return Some((target, None));
         }
         return Some((exports, None));
     };
-    let map = exports.as_object()?;
-    if let Some(exact) = map.get(crate::cstr!("./{subpath}").as_str()) {
+    if let Some((_, exact)) = map
+        .iter()
+        .find(|(key, _)| key.strip_prefix("./") == Some(subpath))
+    {
         return Some((exact, None));
     }
     map.iter()
@@ -333,7 +335,7 @@ pub fn strip_json_comments(content: &str) -> CompactString {
     output
 }
 
-fn strip_trailing_commas(content: &str) -> CompactString {
+pub(super) fn strip_trailing_commas(content: &str) -> CompactString {
     let mut output = CompactString::with_capacity(content.len());
     let chars: Vec<char> = content.chars().collect();
     let mut index = 0usize;
