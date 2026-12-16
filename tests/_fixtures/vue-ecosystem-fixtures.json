@@ -3585,6 +3585,16 @@
       "license": { "spdx": "MIT", "files": ["LICENSE.md"] },
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "resources/assets/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.32.1",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/lucide-vue-next/package.json"
+        ]
+      },
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt",
       "lspAuthoredOracle": {
@@ -5107,6 +5117,17 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/pinia/package.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -6777,6 +6798,17 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "yarn",
+        "packageManagerVersion": "1.22.22",
+        "lockfile": "yarn.lock",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/@types/node/package.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -6959,6 +6991,17 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/@electron/remote/package.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
