@@ -186,5 +186,17 @@ defineProps<Props>()
             Some("V_SFC_TYPE_RESOLUTION")
         );
     }
+    // The base-only marker must not change a callable prop's runtime type.
+    let query = "handler: typeof VTooltipType";
+    let member = source
+        .replace(heritage, "")
+        .replace("content?: string", &format!("content?: string\n  {query}"));
+    assert_eq!(
+        compile(&member).unwrap().code,
+        compile(&member.replace(query, "handler: any"))
+            .unwrap()
+            .code
+            .replace("handler: any", query)
+    );
     let _ = fs::remove_dir_all(project);
 }
