@@ -201,3 +201,34 @@ fn compiles_the_pinned_nested_indexed_access_project() {
         ],
     );
 }
+
+#[test]
+fn aliased_props_resolve_through_declaration_imports_exported_locally() {
+    for barrel in [
+        "import { ContentProps } from './detail.js'; export { ContentProps }",
+        "export { Local as ContentProps }; import { ContentProps as Local } from './detail.js'",
+    ] {
+        let output = compile(
+            &[
+                (
+                    "detail.d.ts",
+                    "export interface ContentProps { as?: string; align: string }",
+                ),
+                ("index.d.ts", barrel),
+            ],
+            r#"<script setup lang="ts">
+import type { ContentProps as ImportedProps } from './index.js'
+interface ContentProps extends Omit<ImportedProps, 'as'> { open?: boolean }
+defineProps<ContentProps>()
+</script>
+<template><div /></template>"#,
+        );
+        assert_props(
+            &output,
+            &[
+                "align: { type: String, required: true },",
+                "open: { type: Boolean, required: false }",
+            ],
+        );
+    }
+}

@@ -109,3 +109,94 @@ const props = defineProps<Props>()
     });
     let _ = fs::remove_dir_all(project);
 }
+
+#[test]
+fn callable_value_query_in_partial_base_has_no_named_props() {
+    let project = temp_compile_project_dir("callable-value-query");
+    let package = project.join("node_modules/floating-vue");
+    fs::create_dir_all(&package).unwrap();
+    fs::write(
+        package.join("package.json"),
+        r#"{"name":"floating-vue","types":"index.d.ts"}"#,
+    )
+    .unwrap();
+    fs::write(
+        package.join("index.d.ts"),
+        r#"
+export interface Popper { wrongNamespace: number }
+export declare const Popper: () => { wrongReturnType: boolean }
+export declare const Other: { enabled: boolean }
+"#,
+    )
+    .unwrap();
+    let source = r#"<script setup lang="ts">
+import type { Popper as VTooltipType } from 'floating-vue'
+export interface Props extends Partial<typeof VTooltipType> {
+  content?: string
+}
+defineProps<Props>()
+</script>
+<template><span>{{ content }}</span></template>"#;
+    let compile = |text: &str| {
+        let descriptor = parse_sfc(text, SfcParseOptions::default()).unwrap();
+        compile_sfc(
+            &descriptor,
+            SfcCompileOptions {
+                script: ScriptCompileOptions {
+                    id: Some(
+                        project
+                            .join("Tooltip.vue")
+                            .to_string_lossy()
+                            .as_ref()
+                            .to_compact_string(),
+                    ),
+                    is_ts: true,
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        )
+    };
+    let result = compile(source).expect("resolved callable query");
+    let heritage = " extends Partial<typeof VTooltipType>";
+    let control = compile(&source.replace(heritage, "")).unwrap();
+    assert_eq!(
+        result.code,
+        control.code.replace(
+            "interface Props {",
+            &format!("interface Props{heritage} {{")
+        )
+    );
+    use crate::compile::targets_tests::{BUILDS, DOM_INLINE, SSR, assert_targets_alike};
+    for build in BUILDS {
+        assert_eq!(
+            assert_targets_alike(
+                &project.join("Tooltip.vue").to_string_lossy(),
+                source,
+                build,
+                &[DOM_INLINE, SSR]
+            ),
+            2
+        );
+    }
+    for name in ["Other", "Missing"] {
+        let invalid = source.replace("Popper as", &format!("{name} as"));
+        assert_eq!(
+            compile(&invalid).unwrap_err().code.as_deref(),
+            Some("V_SFC_TYPE_RESOLUTION")
+        );
+    }
+    // The base-only marker must not change a callable prop's runtime type.
+    let query = "handler: typeof VTooltipType";
+    let member = source
+        .replace(heritage, "")
+        .replace("content?: string", &format!("content?: string\n  {query}"));
+    assert_eq!(
+        compile(&member).unwrap().code,
+        compile(&member.replace(query, "handler: any"))
+            .unwrap()
+            .code
+            .replace("handler: any", query)
+    );
+    let _ = fs::remove_dir_all(project);
+}

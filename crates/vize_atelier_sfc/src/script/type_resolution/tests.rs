@@ -202,3 +202,22 @@ fn unresolved_property_shapes_preserve_value_type_boundaries() {
         Some("title: string")
     );
 }
+
+#[test]
+fn only_leading_ignore_comments_skip_an_interface_base() {
+    for marker in [
+        "/** @vue-ignore */",
+        "/* docs */ /* @vue-ignore */",
+        "// @vue-ignore\n",
+    ] {
+        let source = cstr!("interface Props extends First, {marker} Hidden, Last {{ a: string }}");
+        assert_eq!(build(&source).as_str(), "First & Last & { a: string }");
+    }
+    for base in [
+        "Pick<Base, '@vue-ignore'>",
+        "Base /* @vue-ignore */",
+        "Pick</* @vue-ignore */ T, 'x'>",
+    ] {
+        assert!(!lexical::ignored_interface_base(base));
+    }
+}

@@ -2,10 +2,10 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ImportDeclarationSpecifier, Statement};
+use oxc_ast::ast::{BindingPattern, ImportDeclarationSpecifier, Statement, TSType};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_carton::{String, ToCompactString};
+use vize_carton::{FxHashMap, String, ToCompactString};
 
 use crate::parse_sfc;
 use crate::script::build_interface_type_source;
@@ -55,6 +55,10 @@ use walk::TypeDependency;
 pub(super) struct FileTypeSummary {
     interfaces: Vec<(String, String)>,
     type_aliases: Vec<(String, String)>,
+    /// Direct value exports whose declared type is a function with no named members.
+    callable_exports: Vec<String>,
+    /// Local export name to (existing import edge, name in the imported module).
+    forwarded_imports: FxHashMap<String, (usize, String)>,
     /// Import/re-export specifiers to follow, in source order.
     specifiers: Vec<String>,
     /// Type-bearing edges with enough export identity to prune named barrels.
@@ -135,6 +139,10 @@ fn extract_script_summary_binding(
         return;
     }
 
+    // Declaration bundles often split an import and its public export.
+    // Join them after the scan so an export may precede the import.
+    let mut imported_names = FxHashMap::default();
+    let mut local_exports = Vec::new();
     for stmt in ret.program.body.iter() {
         match stmt {
             Statement::TSInterfaceDeclaration(iface) => {
@@ -198,6 +206,12 @@ fn extract_script_summary_binding(
                         };
                         if let Some(imported) = imported {
                             bindings.bind(&local.name, &imported, summary.dependencies.len());
+                            if follows_value_imports {
+                                imported_names.insert(
+                                    local.name.as_str(),
+                                    (summary.dependencies.len(), imported.clone()),
+                                );
+                            }
                             requested.push(imported);
                         }
                         summary.imports.push((
@@ -244,6 +258,19 @@ fn extract_script_summary_binding(
                                 String::from(source.get(type_start..type_end).unwrap_or_default()),
                             ));
                         }
+                        oxc_ast::ast::Declaration::VariableDeclaration(vars) if vars.declare => {
+                            for variable in &vars.declarations {
+                                if let BindingPattern::BindingIdentifier(id) = &variable.id
+                                    && let Some(annotation) = &variable.type_annotation
+                                    && matches!(
+                                        annotation.type_annotation,
+                                        TSType::TSFunctionType(_)
+                                    )
+                                {
+                                    summary.callable_exports.push(id.name.to_compact_string());
+                                }
+                            }
+                        }
                         _ => {}
                     }
                 }
@@ -264,6 +291,10 @@ fn extract_script_summary_binding(
                             })
                             .collect(),
                     });
+                } else if follows_value_imports {
+                    for specifier in &export_decl.specifiers {
+                        local_exports.push((specifier.exported.name(), specifier.local.name()));
+                    }
                 }
             }
             Statement::ExportAllDeclaration(export_decl) => {
@@ -275,6 +306,13 @@ fn extract_script_summary_binding(
                 });
             }
             _ => {}
+        }
+    }
+    for (exported, local) in local_exports {
+        if let Some(imported) = imported_names.get(local.as_str()) {
+            summary
+                .forwarded_imports
+                .insert(exported.to_compact_string(), imported.clone());
         }
     }
 }

@@ -1,0 +1,10 @@
+<script setup lang="ts">
+interface Props extends /** @vue-ignore */ Omit<ImgHTMLAttributes, "src" | "alt"> {
+  a: string
+  b?: string
+}
+
+const props = defineProps<Props>()
+</script>
+
+<template><div>{{ props.a }}</div></template>

@@ -38,7 +38,7 @@ pub(crate) fn build_interface_type_source(
     let mut merged = String::default();
     for base in bases {
         let trimmed = base.trim();
-        if trimmed.is_empty() {
+        if trimmed.is_empty() || lexical::ignored_interface_base(trimmed) {
             continue;
         }
         if !merged.is_empty() {
@@ -330,7 +330,9 @@ fn resolve_type_to_object_body_inner(
     }
 
     let base_name = strip_generic_params(trimmed);
-    if !is_type_reference_name(base_name) {
+    // A value query needs its own import binding, distinct from the type namespace.
+    let bound_query = trimmed.starts_with("typeof ") && type_aliases.contains_key(trimmed);
+    if !bound_query && !is_type_reference_name(base_name) {
         if collect_missing {
             missing(trimmed);
         }

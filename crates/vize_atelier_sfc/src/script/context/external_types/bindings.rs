@@ -144,6 +144,11 @@ fn resolve_in(
     if !seen.insert((id, name.into())) {
         return None;
     }
+    if let Some((index, imported)) = summary.forwarded_imports.get(name) {
+        let dependency = summary.dependencies.get(*index)?;
+        let target = graph.target(module, dependency, facts.edges.get(*index)?, project)?;
+        return resolve_in(graph, target, imported, project, seen);
+    }
     let dependencies = summary.dependencies.iter().zip(facts.edges.iter());
     for (dependency, edge) in dependencies.clone() {
         let TypeDependency::NamedReexport { bindings, .. } = dependency else {

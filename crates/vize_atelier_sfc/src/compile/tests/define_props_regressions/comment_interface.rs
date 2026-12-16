@@ -126,3 +126,49 @@ fn trailing_line_comments_preserve_runtime_props() {
         }
     }
 }
+
+#[test]
+fn vue_ignore_excludes_only_the_annotated_interface_base() {
+    let source = include_str!(
+        "../../../../../../tests/_fixtures/differential/compiler/props-vue-ignore-extends/Layout.vue.txt"
+    );
+    let options = SfcCompileOptions {
+        parse: SfcParseOptions {
+            filename: "Layout.vue".into(),
+            ..Default::default()
+        },
+        template: TemplateCompileOptions {
+            ssr: true,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let compile = |source: &str| {
+        let descriptor = parse_sfc(source, options.parse.clone()).unwrap();
+        compile_sfc_for_adapter_with_project(
+            &descriptor,
+            options.clone(),
+            Default::default(),
+            Default::default(),
+            Default::default(),
+            SfcScriptOutputMode::SeparateTemplate,
+            Default::default(),
+            false,
+            None,
+        )
+    };
+    let result = compile(source).expect("ignored base needs no runtime props");
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert!(result.warnings.is_empty(), "{:?}", result.warnings);
+    assert_eq!(
+        result.code.as_str(),
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/compiler/props-vue-ignore-extends/module.expected.txt"
+        )
+    );
+    let unmarked = source.replace("/** @vue-ignore */ ", "");
+    assert_eq!(
+        compile(&unmarked).unwrap_err().code.as_deref(),
+        Some("V_SFC_TYPE_RESOLUTION")
+    );
+}
