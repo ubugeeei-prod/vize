@@ -3814,6 +3814,73 @@
       "vueGlobs": ["**/*.vue"],
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "curator-compare",
+      "typecheckPerformance": {
+        "targets": [
+          {
+            "id": "root",
+            "tsconfig": "tsconfig.json",
+            "corpusGlobs": [
+              "examples/ssg/**/*.vue",
+              "examples/web/**/*.vue",
+              "integrations/nuxt/**/*.vue",
+              "packages/draggable/**/*.vue",
+              "packages/openapi-to-markdown/**/*.vue",
+              "packages/react-renderer/**/*.vue",
+              "packages/use-toasts/**/*.vue"
+            ]
+          },
+          {
+            "id": "agent-chat",
+            "tsconfig": "packages/agent-chat/tsconfig.json",
+            "corpusGlobs": ["packages/agent-chat/**/*.vue"]
+          },
+          {
+            "id": "api-client",
+            "tsconfig": "packages/api-client/tsconfig.json",
+            "corpusGlobs": ["packages/api-client/**/*.vue"]
+          },
+          {
+            "id": "api-reference",
+            "tsconfig": "packages/api-reference/tsconfig.json",
+            "corpusGlobs": ["packages/api-reference/**/*.vue"]
+          },
+          {
+            "id": "blocks",
+            "tsconfig": "packages/blocks/tsconfig.json",
+            "corpusGlobs": ["packages/blocks/**/*.vue"]
+          },
+          {
+            "id": "components",
+            "tsconfig": "packages/components/tsconfig.json",
+            "corpusGlobs": ["packages/components/**/*.vue"]
+          },
+          {
+            "id": "icons",
+            "tsconfig": "packages/icons/tsconfig.json",
+            "corpusGlobs": ["packages/icons/**/*.vue"]
+          },
+          {
+            "id": "pre-post-request-scripts",
+            "tsconfig": "packages/pre-post-request-scripts/tsconfig.json",
+            "corpusGlobs": ["packages/pre-post-request-scripts/**/*.vue"]
+          },
+          {
+            "id": "sidebar",
+            "tsconfig": "packages/sidebar/tsconfig.json",
+            "corpusGlobs": ["packages/sidebar/**/*.vue"]
+          },
+          {
+            "id": "use-codemirror",
+            "tsconfig": "packages/use-codemirror/tsconfig.json",
+            "corpusGlobs": ["packages/use-codemirror/**/*.vue"]
+          },
+          {
+            "id": "scalar-app",
+            "tsconfig": "projects/scalar-app/tsconfig.web.json",
+            "corpusGlobs": ["projects/scalar-app/**/*.vue"]
+          }
+        ]
+      },
       "lspAuthoredOracle": {
         "templateBinding": {
           "file": "packages/api-client/src/v2/blocks/scalar-auth-selector-block/components/OAuthScopesInput.vue",
