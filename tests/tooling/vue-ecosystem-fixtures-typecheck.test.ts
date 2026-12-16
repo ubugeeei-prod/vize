@@ -233,7 +233,7 @@ test("app typechecks load their aliases and dependencies from the pinned workspa
     if (!fs.existsSync(path.join(fixture, cwd, "package.json"))) continue;
     assert.ok(fs.existsSync(path.join(fixture, cwd, locks[manager])), id);
     const configPath = path.join(fixture, config);
-    const parsed = ts.readConfigFile(configPath, ts.sys.readFile);
+    const parsed = ts.readConfigFile(configPath, (file) => ts.sys.readFile(file));
     assert.equal(parsed.error, undefined, id);
     const options: ts.CompilerOptions = parsed.config.compilerOptions;
     const configDir = path.dirname(configPath);
