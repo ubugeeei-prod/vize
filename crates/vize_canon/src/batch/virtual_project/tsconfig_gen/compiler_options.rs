@@ -100,6 +100,19 @@ impl shared::CompilerConfigHost for CanonConfigHost<'_> {
         // Reusing it avoids a second ancestor-link scan for every config read.
         read_jsonc(path, self.inputs)
     }
+    fn read_extends_package(&self, path: &Path) -> Option<shared::ConfigPackage> {
+        // Reuse the captured bytes, so condition priority and validation
+        // describe the same manifest even if it changes during a load.
+        match self.inputs {
+            Some(inputs) => shared::ConfigPackage::parse(
+                &inputs
+                    .read_content(&shared::normalize_path_lexically(path))
+                    .ok()?,
+            )
+            .ok(),
+            None => shared::ConfigPackage::read(path),
+        }
+    }
     fn configuration_error(&self, message: vize_carton::String) -> CorsaError {
         CorsaError::Configuration(message)
     }

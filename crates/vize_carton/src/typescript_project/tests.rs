@@ -157,6 +157,14 @@ impl CompilerConfigHost for ObservedFiles {
         let text = std::fs::read_to_string(path).map_err(|error| cstr!("{error}"))?;
         parse_jsonc_value(&text).map_err(|error| cstr!("{error}"))
     }
+    fn read_extends_package(
+        &self,
+        path: &Path,
+    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+        self.observe(path);
+        vize_l0::typescript_project::ConfigPackage::read(path)
+    }
+
     fn configuration_error(&self, message: String) -> String {
         message
     }

@@ -239,6 +239,50 @@ mod tests {
     }
 
     #[test]
+    fn editor_aliases_follow_condition_order_and_explicit_blocks() {
+        let dir = temp_dir();
+        let root = dir.path();
+        let src = root.join("src/App.vue");
+        let package = root.join("node_modules/@scope/config");
+        let manifest = package.join("package.json");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(package.join("configs/vue3")).unwrap();
+        fs::write(
+            root.join("tsconfig.json"),
+            r#"{"extends":"@scope/config/vue3"}"#,
+        )
+        .unwrap();
+        fs::write(
+            package.join("configs/vue3/tsconfig.json"),
+            r#"{"compilerOptions":{"paths":{"@/*":["./correct/*"]}}}"#,
+        )
+        .unwrap();
+        fs::write(
+            package.join("vue3.json"),
+            r#"{"compilerOptions":{"paths":{"@/*":["./other/*"]}}}"#,
+        )
+        .unwrap();
+        let targets = || super::project_paths(&src).unwrap().entries;
+        fs::write(&manifest, r#"{"exports":{"./*":{"require":["./absent.json","./configs/*/tsconfig.json"],"default":"./*.json"}}}"#).unwrap();
+        assert_eq!(
+            targets(),
+            vec![("@/*".to_owned(), "./correct/*".to_owned())]
+        );
+        fs::write(
+            &manifest,
+            r#"{"exports":{"./*":{"default":"./*.json","require":"./configs/*/tsconfig.json"}}}"#,
+        )
+        .unwrap();
+        assert_eq!(targets(), vec![("@/*".to_owned(), "./other/*".to_owned())]);
+        fs::write(
+            &manifest,
+            r#"{"exports":{"./*":{"types":null,"default":"./*.json"}}}"#,
+        )
+        .unwrap();
+        assert!(super::project_paths(&src).is_none());
+    }
+
+    #[test]
     fn child_paths_replace_extended_paths() {
         let dir = temp_dir();
         let root = dir.path();

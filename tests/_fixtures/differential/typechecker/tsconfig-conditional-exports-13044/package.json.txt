@@ -1,0 +1,23 @@
+{
+  "name": "policy",
+  "exports": {
+    ".": {
+      "types": "./strict.json",
+      "default": "./loose.json"
+    },
+    "./*": {
+      "import": "./loose.json",
+      "require": [
+        "./preferred/*.json",
+        {
+          "node": "./active/*.json"
+        }
+      ],
+      "default": "./loose.json"
+    },
+    "./private": [
+      null,
+      "./loose.json"
+    ]
+  }
+}

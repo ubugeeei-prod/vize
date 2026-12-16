@@ -238,7 +238,7 @@ impl CompilerInputs {
         }
     }
 
-    fn read_content(&self, path: &Path) -> CorsaResult<vize_carton::String> {
+    pub(super) fn read_content(&self, path: &Path) -> CorsaResult<vize_carton::String> {
         if let Some(content) = self.content.borrow().get(path) {
             return Ok(content.clone());
         }

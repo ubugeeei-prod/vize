@@ -33,6 +33,14 @@ impl CompilerConfigHost for FileHost {
             .map_err(|error| cstr!("invalid TypeScript project {}: {error}", path.display()))
     }
 
+    fn read_extends_package(
+        &self,
+        path: &Path,
+    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+        self.observe(path);
+        vize_l0::typescript_project::ConfigPackage::read(path)
+    }
+
     fn configuration_error(&self, message: String) -> String {
         message
     }

@@ -1,6 +1,8 @@
 //! Effective TypeScript options shared by compiler and checker consumers.
 
+mod package;
 mod paths;
+pub use package::{ConfigPackage, Selection as ExportSelection, Target as ExportTarget};
 mod rebase;
 pub use paths::{
     normalize_path_lexically, normalize_tsconfig_path_target, parse_jsonc_value,
@@ -24,6 +26,11 @@ pub trait CompilerConfigHost {
     fn read_jsonc_observed(&self, path: &Path) -> Result<Value, Self::Error> {
         self.observe(path);
         self.read_jsonc(path)
+    }
+    /// Override on byte-backed hosts to preserve package condition order.
+    /// Value-only hosts keep using their observed reader.
+    fn read_extends_package(&self, path: &Path) -> Option<ConfigPackage> {
+        serde_json::from_value(self.read_jsonc_observed(path).ok()?).ok()
     }
     fn configuration_error(&self, message: crate::String) -> Self::Error;
     fn observe(&self, _path: &Path) {}

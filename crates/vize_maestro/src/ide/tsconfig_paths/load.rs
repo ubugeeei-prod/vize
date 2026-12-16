@@ -110,6 +110,14 @@ impl CompilerConfigHost for EditorConfigHost {
             .map_err(|_| ())
     }
 
+    fn read_extends_package(
+        &self,
+        path: &Path,
+    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+        self.observe(path);
+        vize_l0::typescript_project::ConfigPackage::read(path)
+    }
+
     fn configuration_error(&self, _message: vize_l0::String) {}
 }
 

@@ -473,6 +473,96 @@
       }
     },
     {
+      "id": "compiler/project/imported-props-conditional-config-13044",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "imported-props-conditional-config-13044",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "c8d4320c8f99ab8456c47a358a0bc5f00a7fe9a8aba240fdfe7872a712f0fba9"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "role": "config",
+            "sha256": "b1fc5d9d294e1ef4b46bc7a4fe588b53a7660e7fa9d160d34fd8beb60413bbe9"
+          },
+          {
+            "path": "lib.package.json.txt",
+            "role": "dependency",
+            "sha256": "a111fa69c52af5e7d924eab932e487c0dcbae5dded4f98ad27ef78f495d29a29"
+          },
+          {
+            "path": "lib.index.ts.txt",
+            "role": "dependency",
+            "sha256": "560ad6555a99b5e53f506ebf7870c6a73c8cd2c03b0d3480a1fe70f88d89d9a5"
+          },
+          {
+            "path": "lib.runtime.js.txt",
+            "role": "dependency",
+            "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+          },
+          {
+            "path": "policy.package.json.txt",
+            "role": "dependency",
+            "sha256": "354df247e79048eddd458225f471faeb01966ef3541f2a512535d6eb9685ea6b"
+          },
+          {
+            "path": "policy.source.json.txt",
+            "role": "dependency",
+            "sha256": "f0ecafc8f4e5d491c7655f955de585008e599fb920c33b5de50111026a989793"
+          },
+          {
+            "path": "policy.tsconfig.json.txt",
+            "role": "dependency",
+            "sha256": "fbdb0715d8e390671a91d466ec4f1d74576da571227af4237b9d12b4ecf278da"
+          }
+        ]
+      },
+      "reference": {
+        "path": "imported-props-conditional-config-13044/module.expected.txt",
+        "sha256": "ac78bc5a1b70cffca7bdc5e72307ab4855c22a943f7a81f1a64e884ed5b0167b",
+        "source": "The macro-export-conditions-11918 project with its compiler options supplied directly selects the same source interface. Compare the complete SSR module including required label and optional count."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-project-v1",
+        "native": null,
+        "reasons": {
+          "native": "This project captures CLI SSR output. Bundler consumers are verified separately."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-project-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-project-v1 project inputs with custom conditions inherited through a conditional tsconfig export"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/project/imported-props-module-scoped-names",
       "state": "active",
       "targets": ["ssr"],

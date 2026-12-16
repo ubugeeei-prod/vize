@@ -521,3 +521,49 @@ fn rejected_absence_attempt_retains_both_default_config_candidates() {
     assert_eq!(existing.dependencies, expected);
     assert!(CompilerConfigurationSnapshot::capture(&root, None).is_err());
 }
+
+#[test]
+fn conditional_package_capture_tracks_missing_preferred_configs() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let config = root.join("tsconfig.json");
+    let package = root.join("node_modules/policy");
+    let manifest = package.join("package.json");
+    let preferred = package.join("preferred/web.json");
+    let active = package.join("active/web.json");
+    std::fs::create_dir_all(package.join("active")).unwrap();
+    std::fs::create_dir_all(package.join("preferred")).unwrap();
+    std::fs::write(&manifest, include_str!(concat!(env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/tsconfig-conditional-exports-13044/package.json.txt"))).unwrap();
+    let strict = r#"{"compilerOptions":{"strict":true}}"#;
+    let loose = r#"{"compilerOptions":{"strict":false}}"#;
+    for name in ["web.json", "loose.json", "tsconfig.json", "private.json"] {
+        std::fs::write(package.join(name), loose).unwrap();
+    }
+    std::fs::write(&active, strict).unwrap();
+    std::fs::write(package.join("strict.json"), strict).unwrap();
+    let capture = || CompilerConfigurationSnapshot::capture(&root, Some(&config)).unwrap();
+    std::fs::write(&config, r#"{"extends":"policy"}"#).unwrap();
+    assert_eq!(capture().flattened.options["strict"], true);
+    std::fs::write(&config, r#"{"extends":"policy/web"}"#).unwrap();
+    let before = capture();
+    assert_eq!(before.flattened.options["strict"], true);
+    for path in [&manifest, &active, &preferred] {
+        assert_observed_once(before.dependencies(), path);
+    }
+    let changed =
+        CompilerConfigurationSnapshot::capture_with_observer(&root, Some(&config), false, || {
+            std::fs::write(&preferred, loose).unwrap()
+        });
+    assert_eq!(
+        vize_carton::cstr!("{}", changed.err().unwrap()),
+        CONFIGURATION_CHANGED_ERROR
+    );
+    assert_eq!(capture().flattened.options["strict"], false);
+    std::fs::remove_file(&preferred).unwrap();
+    assert_eq!(capture().flattened.options["strict"], true);
+    std::fs::write(&config, r#"{"extends":"policy/private"}"#).unwrap();
+    let blocked = capture();
+    assert_eq!(blocked.unresolved_extends().len(), 1);
+    assert_eq!(blocked.unresolved_extends()[0].specifier, "policy/private");
+}
