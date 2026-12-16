@@ -37,6 +37,14 @@ interface FixtureProject {
   fixturePath?: string;
   tsconfig?: string;
   typecheckPerformance?: TypecheckPerformance;
+  typecheckSetup?: {
+    enabled: boolean;
+    workingDirectory?: string;
+    packageManager: string;
+    packageManagerVersion: string;
+    lockfile: string;
+    requiredOutputs: string[];
+  };
 }
 
 const requiredTypecheckProjects = ["voicevox", "elk", "misskey"] as const;
@@ -188,4 +196,42 @@ test("Lew UI typechecks under its fixture tsconfig", () => {
   const project = registry.projects.find((candidate) => candidate.id === "lew-ui");
 
   assert.equal(project?.tsconfig, "tsconfig.json");
+});
+
+test("app typechecks load their aliases and dependencies from the pinned workspace", () => {
+  const { projects } = readRegistry();
+  const cases = [
+    ["solidtime", "tsconfig.json", ".", "npm", "@vue/tsconfig/tsconfig.json"],
+    ["frappe-builder", "frontend/tsconfig.json", ".", "yarn", "@types/node/package.json"],
+    [
+      "gui-for-singbox",
+      "frontend/tsconfig.app.json",
+      "frontend",
+      "pnpm",
+      "@vue/tsconfig/tsconfig.dom.json",
+    ],
+    ["vue3-antd-admin", "tsconfig.json", ".", "pnpm", "@vue/tsconfig/tsconfig.dom.json"],
+  ] as const;
+  const locks = { npm: "package-lock.json", pnpm: "pnpm-lock.yaml", yarn: "yarn.lock" };
+  for (const [id, config, cwd, manager, input] of cases) {
+    const project = projects.find((candidate) => candidate.id === id);
+    assert.ok(project?.fixturePath, id);
+    assert.equal(project.tsconfig, config, id);
+    assert.equal(project.typecheckPerformance?.corpusGlobs, undefined, id);
+    const setup = project.typecheckSetup;
+    assert.ok(setup?.enabled, id);
+    assert.equal(setup.workingDirectory ?? ".", cwd, id);
+    assert.equal(setup.packageManager, manager, id);
+    assert.match(setup.packageManagerVersion, /^\d+\.\d+\.\d+$/, id);
+    assert.equal(setup.lockfile, locks[manager], id);
+    for (const output of ["vue/package.json", input]) {
+      assert.ok(setup.requiredOutputs.includes(`node_modules/${output}`), id);
+    }
+
+    const fixture = path.join(root, project.fixturePath);
+    if (!fs.existsSync(path.join(fixture, cwd, "package.json"))) continue;
+    assert.ok(fs.existsSync(path.join(fixture, cwd, locks[manager])), id);
+    const source = fs.readFileSync(path.join(fixture, config), "utf8");
+    assert.match(source, /"@\/\*"\s*:/, id);
+  }
 });
