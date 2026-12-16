@@ -32,6 +32,7 @@ type Project = {
   id: string;
   fixturePath: string;
   tsconfig?: string;
+  typecheckSetup?: { enabled: boolean; requiredOutputs: string[] };
   coverage?: string[];
 };
 
@@ -84,9 +85,12 @@ function stripJsonc(text: string): string {
 }
 
 /** `null` when the config does not parse; this test is not about JSON hygiene. */
-function readTsconfig(
-  file: string,
-): { files?: unknown[]; include?: unknown[]; references?: unknown[] } | null {
+function readTsconfig(file: string): {
+  files?: unknown[];
+  include?: unknown[];
+  references?: unknown[];
+  compilerOptions?: { paths?: Record<string, string[]> };
+} | null {
   try {
     const value: unknown = JSON.parse(stripJsonc(fs.readFileSync(file, "utf8")));
     return typeof value === "object" && value !== null ? (value as never) : null;
@@ -112,8 +116,6 @@ const KNOWN_SOLUTION_STYLE: Record<string, string> = {
   "mall-admin-web": "./tsconfig.app.json is the likely repoint; unverified",
   douyin: "./tsconfig.app.json is the likely repoint; unverified",
   "vue-fabric-editor": "only ./tsconfig.node.json is referenced; no app config in the pinned tree",
-  "sigma-file-manager": "./tsconfig.app.json is the likely repoint; unverified",
-  "vue-bits": "./tsconfig.app.json is the likely repoint; unverified",
   "portal-vue": "./tsconfig.app.json is the likely repoint; unverified",
 };
 
@@ -181,4 +183,33 @@ test("SPlayer pins the concrete web tsconfig used by Vue sources", () => {
       config.include.some((entry) => typeof entry === "string" && entry.includes(".vue")),
     "SPlayer web tsconfig must include Vue source globs",
   );
+});
+
+test("DBX, Sigma and Vue Bits resolve @/ from the app's source directory", () => {
+  const registry = projects();
+  for (const [id, config] of [
+    ["dbx", "apps/desktop/tsconfig.json"],
+    ["sigma-file-manager", "tsconfig.app.json"],
+    ["vue-bits", "tsconfig.app.json"],
+  ] as const) {
+    const project = registry.find((candidate) => candidate.id === id);
+    assert.ok(project, id);
+    assert.equal(project.tsconfig, config, id);
+    assert.ok(project.typecheckSetup?.enabled, id);
+    const required =
+      id === "dbx"
+        ? ["node_modules/@lucide/vue/package.json", "node_modules/vue/package.json"]
+        : ["node_modules/@vue/tsconfig/tsconfig.dom.json"];
+    for (const output of required) {
+      assert.ok(project.typecheckSetup.requiredOutputs.includes(output), output);
+    }
+    const file = path.join(REPO_ROOT, project.fixturePath, config);
+    if (!fs.existsSync(file)) continue;
+    const app = readTsconfig(file);
+    assert.ok(
+      app?.include?.some((entry) => typeof entry === "string" && entry.includes(".vue")),
+      id,
+    );
+    assert.deepEqual(app?.compilerOptions?.paths?.["@/*"], ["./src/*"], id);
+  }
 });
