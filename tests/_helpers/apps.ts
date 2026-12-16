@@ -1331,7 +1331,7 @@ function setupFrontendPhpconWorktree(opts?: { enableVize?: boolean; variant?: st
     env: FRONTEND_PHPCON_E2E_ENV,
     timeout: 300_000,
   });
-  hoistVueRuntimePackages(path.join(frontendDir, "node_modules"));
+  hoistNuxtI18nPackages(path.join(frontendDir, "node_modules"));
 
   if (enableVize) {
     createVizeSymlinks(path.join(frontendDir, "node_modules"));
@@ -1460,7 +1460,7 @@ export const vuefesApp: AppConfig = {
   },
 };
 
-export function hoistVuefesPackages(nodeModulesDir: string): void {
+export function hoistNuxtI18nPackages(nodeModulesDir: string): void {
   hoistVueRuntimePackages(nodeModulesDir);
   // Nuxt resolves vue-i18n from the app root. Keep the fixture's transitive
   // copy beside its own Intlify packages in both visual parity variants.
@@ -1503,7 +1503,7 @@ function setupVuefesWorktree(opts?: { enableVize?: boolean; variant?: string }):
   installPnpmDependencies(vuefesDir, {
     timeout: 300_000,
   });
-  hoistVuefesPackages(path.join(vuefesDir, "node_modules"));
+  hoistNuxtI18nPackages(path.join(vuefesDir, "node_modules"));
 
   if (enableVize) {
     createVizeSymlinks(path.join(vuefesDir, "node_modules"));
