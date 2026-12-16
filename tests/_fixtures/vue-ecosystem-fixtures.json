@@ -4812,6 +4812,17 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/@vue/tsconfig/tsconfig.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -4943,6 +4954,18 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "frontend/tsconfig.app.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "workingDirectory": "frontend",
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.27.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/@vue/tsconfig/tsconfig.dom.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -7382,6 +7405,17 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "frontend/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "yarn",
+        "packageManagerVersion": "1.22.22",
+        "lockfile": "yarn.lock",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/@types/node/package.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -9571,6 +9605,17 @@
         "src/**/*.vue"
       ],
       "note": "Mixed SFC x TSX application (99 .vue + 29 .tsx at this revision).",
+      "tsconfig": "tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.10.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/vue/package.json",
+          "node_modules/@vue/tsconfig/tsconfig.dom.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
