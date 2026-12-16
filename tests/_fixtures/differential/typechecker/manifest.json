@@ -73048,6 +73048,55 @@
       }
     },
     {
+      "id": "typechecker/regression/relative-json-above-app-root-13044",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "relative-json-above-app-root-13044/app/src/App.vue.txt",
+          "sha256": "e8fed89c5033939ca578498d9621f9fb24217c489abdb46277a6a14d5dab6945",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-json-above-app-root-13044/app/src/data.ts.txt",
+          "sha256": "d5501de26729cf13fd333bee4486f077a57bac9c9e6986f3331fd944014f8d8e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-json-above-app-root-13044/app/src/local.json.txt",
+          "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-json-above-app-root-13044/app/tsconfig.json.txt",
+          "sha256": "f1c6448d2461195457e0d864851fa97a07835b4e03c85bdcd24be0eeb013cefd",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "relative-json-above-app-root-13044/assets/data.json.txt",
+          "sha256": "576f713c59b043695b6e61837f7638f66d0f147da21df0d1bed26efdab881dc8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "vize_canon::batch::virtual_project::dependency_json_modules::relative_json_above_app_root_resolves_to_the_materialized_file; #13044 DBX shape: an app-root module imports ../../assets/data.json from outside the app root, which Canon mirrors under __vize_external__ but previously left with its original relative spelling (TS2307). The import must point at the mirrored JSON while local and missing JSON imports keep their authored specifiers. No native promotion credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/relative-type-libraries-13044",
       "state": "active",
       "targets": [
