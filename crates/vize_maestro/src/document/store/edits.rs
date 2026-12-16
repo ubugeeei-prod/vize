@@ -165,8 +165,16 @@ impl super::DocumentStore {
             .iter()
             .filter_map(|(start, end, diagnostic)| {
                 let range = Range {
-                    start: offset_to_position(&document.content, *start)?,
-                    end: offset_to_position(&document.content, *end)?,
+                    // An edit joining a CR and LF can leave a carried anchor
+                    // inside the new line ending. Do not publish that column.
+                    start: offset_to_position(
+                        &document.content,
+                        document.content.carried_diagnostic_offset(*start),
+                    )?,
+                    end: offset_to_position(
+                        &document.content,
+                        document.content.carried_diagnostic_offset(*end),
+                    )?,
                 };
                 Some(NativeDiagnostic {
                     diagnostic: Diagnostic {

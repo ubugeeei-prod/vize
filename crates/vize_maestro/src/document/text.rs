@@ -87,6 +87,20 @@ impl DocumentText {
         self.rope.try_byte_to_char(byte)
     }
 
+    /// Map a byte boundary inside CRLF to the preceding line end.
+    #[cfg(feature = "native")]
+    pub(super) fn carried_diagnostic_offset(&self, byte: usize) -> usize {
+        match byte.checked_sub(1) {
+            Some(previous)
+                if self.rope.get_byte(byte) == Some(b'\n')
+                    && self.rope.get_byte(previous) == Some(b'\r') =>
+            {
+                previous
+            }
+            _ => byte,
+        }
+    }
+
     /// Replace a character range and update exceptional boundaries atomically.
     pub fn replace(&mut self, range: Range<usize>, inserted: &str) {
         assert!(range.start <= range.end, "reversed document edit");
