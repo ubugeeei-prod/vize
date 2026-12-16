@@ -214,7 +214,9 @@ fn emit_template_text(text: &str, out: &mut dyn Write) -> Result<(), ()> {
         &text
             .replace('\\', "\\\\")
             .replace('`', "\\`")
-            .replace("${", "\\${"),
+            // Every literal `$` is escaped: adjacent parts can form `${` only
+            // once joined, so escaping the `${` pair inside one part is not enough.
+            .replace('$', "\\$"),
     )
     .map_err(|_| ())
 }
