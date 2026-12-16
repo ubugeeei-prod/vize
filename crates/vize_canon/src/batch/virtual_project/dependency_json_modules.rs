@@ -166,11 +166,20 @@ export { data, local, missing }
     project.register_path(&entry).unwrap();
     project.materialize().unwrap();
     let script = fs::read_to_string(project.virtual_root().join("src/data.ts")).unwrap();
-    let target = script.lines().next().unwrap().split('\'').nth(1).unwrap();
-    let mirrored = Path::new(target);
-    assert!(mirrored.starts_with(project.virtual_root()));
-    assert_eq!(fs::read_to_string(mirrored).unwrap(), r#"{"count":12}"#);
-    assert!(script.contains("'./local.json'"));
-    assert!(script.contains("'../../assets/missing.json'"));
+    let original = vize_carton::path::canonicalize_non_verbatim(&assets.join("data.json"));
+    let mirrored =
+        super::external_mirror::external_mirror_path(project.virtual_root(), &original).unwrap();
+    let target = mirrored.to_str().unwrap();
+    #[cfg(windows)]
+    let target = target.replace('\\', "/");
+    assert_eq!(
+        script.lines().take(3).collect::<Vec<_>>(),
+        [
+            cstr!("import data from '{target}'").as_str(),
+            "import local from './local.json'",
+            "import missing from '../../assets/missing.json'",
+        ]
+    );
+    assert_eq!(fs::read_to_string(&mirrored).unwrap(), r#"{"count":12}"#);
     let _ = fs::remove_dir_all(workspace);
 }
