@@ -424,4 +424,6 @@ mod tests {
 mod observed;
 
 #[cfg(test)]
+mod interpolation_tests;
+#[cfg(test)]
 mod model_expression_tests;

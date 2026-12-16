@@ -61,6 +61,18 @@ and `vize build` compiles their defaults into VDOM, SSR and Vapor output. v1
 `definePlugin` rule plugins may also appear in `vue.plugins`; the host records
 them through an adapter and executes the original plugin unchanged.
 
+### Reading template interpolations
+
+A single mustache such as `{{ t('hello') }}` gives a `ui.interpolation` record
+whose `value` is just `t('hello')`. A run with multiple mustaches or surrounding
+text keeps the full source in `value`, including the braces, as in
+`{{ first }} {{ last }}` or `Hello {{ name }}`. The static text in that run
+has no separate `ui.text` record.
+
+A report covers the whole run, including the braces even for a single
+mustache. A fix replaces that same span. Preserve surrounding text and other
+mustaches when changing one expression.
+
 ## Typed visitor capability descriptors
 
 `@vizejs/plugin-sdk/visitor` defines the stable versioned descriptor boundary for

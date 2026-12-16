@@ -320,3 +320,19 @@ Acceptance requires:
    and v1 differential gates pass.
 6. Publish independently maintained JS and native plugins and verify fresh Node
    and Bun consumers before promotion.
+
+### Acceptance case for script and custom-block projections
+
+The [vue-i18n fixture](../../tests/_fixtures/differential/linter/plugin-interpolation-14869)
+from [#14869](https://github.com/ubugeeei-prod/vize/issues/14869) exercises
+`no-missing-keys` across a component and a project locale file. Run it with
+`locales/en.json` and the component's inline `<i18n>` block in scope.
+
+- Report `script.missing` in the setup initializer and `nested.missing` in the function.
+- Report `template.missing` in the interpolation, `attribute.missing` in
+  `:title` and `directive.missing` in `v-t`.
+- Resolve `known` from the locale file and `blockKnown` from the inline block.
+  If either definition is removed, underline only its call in the shared text run.
+
+This is a target for step 4. The current template records alone lack the
+script calls, locale data and individual call ranges needed to run the rule.

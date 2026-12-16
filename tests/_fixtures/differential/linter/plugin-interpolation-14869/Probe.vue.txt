@@ -1,0 +1,18 @@
+<script setup>
+const { t } = useI18n()
+const label = t('script.missing')
+function later() {
+  return t('nested.missing')
+}
+</script>
+
+<template>
+  <p>{{ t('template.missing') }}</p>
+  <p :title="t('attribute.missing')" />
+  <p v-t="'directive.missing'" />
+  <p>{{ t('known') }} {{ t('blockKnown') }}</p>
+</template>
+
+<i18n lang="json">
+{ "en": { "blockKnown": "Block value" } }
+</i18n>
