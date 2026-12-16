@@ -202,19 +202,24 @@ test("Lew UI typechecks under its fixture tsconfig", () => {
 test("app typechecks load their aliases and dependencies from the pinned workspace", () => {
   const { projects } = readRegistry();
   const cases = [
-    ["solidtime", "tsconfig.json", ".", "npm", "@vue/tsconfig/tsconfig.json"],
-    ["frappe-builder", "frontend/tsconfig.json", ".", "yarn", "@types/node/package.json"],
+    ["solidtime", "tsconfig.json", ".", "npm", "@vue/tsconfig/tsconfig.json", "resources/js"],
+    ["vuetorrent", "tsconfig.json", ".", "npm", "pinia/package.json", "src"],
+    ["antares", "tsconfig.json", ".", "npm", "@electron/remote/package.json", "src/renderer"],
+    ["piclist", "tsconfig.json", ".", "yarn", "@types/node/package.json", "src/renderer"],
+    ["koel", "resources/assets/tsconfig.json", ".", "pnpm", "lucide-vue-next/package.json", "js"],
+    ["frappe-builder", "frontend/tsconfig.json", ".", "yarn", "@types/node/package.json", "src"],
     [
       "gui-for-singbox",
       "frontend/tsconfig.app.json",
       "frontend",
       "pnpm",
       "@vue/tsconfig/tsconfig.dom.json",
+      "src",
     ],
-    ["vue3-antd-admin", "tsconfig.json", ".", "pnpm", "@vue/tsconfig/tsconfig.dom.json"],
+    ["vue3-antd-admin", "tsconfig.json", ".", "pnpm", "@vue/tsconfig/tsconfig.dom.json", "src"],
   ] as const;
   const locks = { npm: "package-lock.json", pnpm: "pnpm-lock.yaml", yarn: "yarn.lock" };
-  for (const [id, config, cwd, manager, input] of cases) {
+  for (const [id, config, cwd, manager, input, source] of cases) {
     const project = projects.find((candidate) => candidate.id === id);
     assert.ok(project?.fixturePath, id);
     assert.equal(project.tsconfig, config, id);
@@ -237,7 +242,7 @@ test("app typechecks load their aliases and dependencies from the pinned workspa
     assert.equal(parsed.error, undefined, id);
     const options: ts.CompilerOptions = parsed.config.compilerOptions;
     const configDir = path.dirname(configPath);
-    const sourceDir = path.join(configDir, id === "solidtime" ? "resources/js" : "src");
+    const sourceDir = path.join(configDir, source);
     const targets = options.paths?.["@/*"]?.map((target) =>
       path.resolve(configDir, options.baseUrl ?? ".", target),
     );
