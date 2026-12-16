@@ -19,6 +19,8 @@ fn python_ast_expressions_lower_to_javascript() {
         ("-(-count)", "-(-count)"),
         ("3 < (2 < 1)", "3 < (2 < 1)"),
         (r#"f"\\{name}""#, r#"`\\${name}`"#),
+        (r#"f'$' '{name}'"#, r#"`\${name}`"#),
+        (r#"f'${{x}}' f'{name}'"#, r#"`\${x}${name}`"#),
         (r#""line\n\"quoted\"\\tail""#, r#""line\n\"quoted\"\\tail""#),
     ];
     for (python, javascript) in cases {
