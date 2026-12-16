@@ -275,3 +275,90 @@ fn exported_config_subpath_precedes_the_physical_file() {
     std::fs::write(&manifest, "{}").unwrap();
     assert_eq!(load().options["strict"], false);
 }
+
+#[test]
+fn dotted_extends_appends_json_and_observes_the_exact_candidate_first() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path().canonicalize().unwrap();
+    let selected = root.join("tsconfig.json");
+    let exact = root.join("tsconfig.web");
+    let suffixed = root.join("tsconfig.web.json");
+    std::fs::write(&selected, r#"{"extends":"./tsconfig.web"}"#).unwrap();
+    std::fs::write(&suffixed, r#"{"compilerOptions":{"strict":true}}"#).unwrap();
+    let host = ObservedFiles(RefCell::default());
+    let load = || {
+        CompilerOptionsContext::observed(&root)
+            .load_flattened(Some(&selected), &host)
+            .unwrap()
+    };
+    assert_eq!(load().options["strict"], true);
+    assert!(host.0.borrow().contains(&exact));
+    std::fs::write(&exact, r#"{"compilerOptions":{"strict":false}}"#).unwrap();
+    assert_eq!(load().options["strict"], false);
+    std::fs::remove_file(&exact).unwrap();
+    std::fs::create_dir(&exact).unwrap();
+    assert_eq!(load().options["strict"], true);
+    std::fs::write(&selected, r#"{"extends":"./missing.json"}"#).unwrap();
+    std::fs::write(root.join("missing.json.json"), "{}").unwrap();
+    assert_eq!(load().unresolved_extends.len(), 1);
+}
+
+#[test]
+fn package_exports_select_root_and_most_specific_config_before_file_lookup() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let package = root.join("node_modules/policy");
+    let selected = root.join("tsconfig.json");
+    let manifest = package.join("package.json");
+    let exported = package.join("configs/web.json");
+    let physical = package.join("vue/web.json");
+    std::fs::create_dir_all(exported.parent().unwrap()).unwrap();
+    std::fs::create_dir_all(physical.parent().unwrap()).unwrap();
+    std::fs::write(&exported, r#"{"compilerOptions":{"strict":true}}"#).unwrap();
+    for decoy in [package.join("tsconfig.json"), physical.clone()] {
+        std::fs::write(decoy, r#"{"compilerOptions":{"strict":false}}"#).unwrap();
+    }
+    let host = ObservedFiles(RefCell::default());
+    let load = |exports: Value| {
+        std::fs::write(
+            &manifest,
+            serde_json::to_vec(&json!({"exports":exports})).unwrap(),
+        )
+        .unwrap();
+        CompilerOptionsContext::observed(&root)
+            .load_flattened(Some(&selected), &host)
+            .unwrap()
+    };
+    std::fs::write(&selected, r#"{"extends":"policy"}"#).unwrap();
+    assert_eq!(load(json!("./configs/web.json")).options["strict"], true);
+    assert_eq!(
+        load(json!({".":"./configs/web.json"})).options["strict"],
+        true
+    );
+    std::fs::write(&selected, r#"{"extends":"policy/vue/web"}"#).unwrap();
+    let pattern = json!({"./*":"./*.json","./vue/*":"./configs/*.json"});
+    assert_eq!(load(pattern.clone()).options["strict"], true);
+    assert_eq!(
+        load(json!({"./vue/*":"./*.json","./vue/web":"./configs/web.json"})).options["strict"],
+        true
+    );
+    assert_eq!(
+        load(json!({"./vue/*":"./vue/*.json","./vue/*b":"./configs/*b.json"})).options["strict"],
+        true
+    );
+    for blocked in [
+        json!({"./vue/web":null, "./*":"./*.json"}),
+        json!({"./private/*":"./configs/*.json"}),
+        json!({"./vue/*":"./../*.json"}),
+        json!({"./vue/*":"./configs/*"}),
+    ] {
+        assert_eq!(load(blocked).unresolved_extends.len(), 1);
+    }
+    host.0.take();
+    std::fs::remove_file(&exported).unwrap();
+    assert_eq!(load(pattern.clone()).unresolved_extends.len(), 1);
+    assert!(host.0.borrow().contains(&exported));
+    assert!(!host.0.borrow().contains(&physical));
+    std::fs::write(&exported, r#"{"compilerOptions":{"strict":true}}"#).unwrap();
+    assert_eq!(load(pattern).options["strict"], true);
+}
