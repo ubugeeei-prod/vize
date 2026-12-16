@@ -29305,7 +29305,7 @@
   },
   "realProjects": {
     "registry": "tests/_fixtures/vue-ecosystem-fixtures.json",
-    "registrySha256": "39d499b02e0c5b1087d52a1fa2a8b8a6501ba20b23bf9c16389b4ca9a57ae08e",
+    "registrySha256": "4ed8757a31e5e6a9c12c67f5a274766eaf6c04288649aa5bf44bba76ea9f0b26",
     "requiredTools": [
       "compiler",
       "formatter",
@@ -29315,7 +29315,7 @@
       "typechecker"
     ],
     "projectCount": 150,
-    "typecheckTargetCount": 153,
+    "typecheckTargetCount": 163,
     "projects": [
       {
         "id": "vue-vben-admin",
@@ -29584,7 +29584,19 @@
       {
         "id": "scalar",
         "revision": "62753f5528c30d7cef9cfd9461b6611bc5a2b4de",
-        "typecheckTargets": ["scalar"],
+        "typecheckTargets": [
+          "scalar",
+          "scalar@agent-chat",
+          "scalar@api-client",
+          "scalar@api-reference",
+          "scalar@blocks",
+          "scalar@components",
+          "scalar@icons",
+          "scalar@pre-post-request-scripts",
+          "scalar@sidebar",
+          "scalar@use-codemirror",
+          "scalar@scalar-app"
+        ],
         "requiresNonSfcInputs": false
       },
       {
