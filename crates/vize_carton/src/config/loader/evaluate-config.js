@@ -34,6 +34,7 @@ let attemptedComplete = false;
 let evaluated;
 let failureArtifacts = [];
 let configTimings;
+let refusal;
 try {
   const loaded = await importConfigModuleWithDependencies(
     configPath,
@@ -68,7 +69,8 @@ try {
 } catch (error) {
   if (observing) failureArtifacts = configModuleFailureArtifacts(error);
   configTimings = configModuleEvaluationTimings(error);
-  throw error;
+  refusal = await pluginPlanRefusal(error);
+  if (refusal === undefined) throw error;
 } finally {
   if (observing) process.stdout.write("R\n");
   const failure = {
@@ -76,6 +78,7 @@ try {
     watchDependenciesComplete: attemptedComplete,
   };
   if (failureArtifacts.length) failure.failureArtifacts = failureArtifacts;
+  if (refusal !== undefined) failure.pluginPlanRefusal = refusal;
   const result = evaluated ?? failure;
   if (stopRecording) result.inputs = stopRecording();
   if (configTimings) result.configEvaluationTimings = configTimings;
@@ -84,4 +87,16 @@ try {
 }
 // The result is out. Timers, servers or promises the config left behind must
 // not keep this process, or the host waiting on it, alive.
-process.exit();
+process.exit(refusal === undefined ? undefined : 1);
+
+/**
+ * The message of a plan the plugin host refused, or `undefined` for any other
+ * error. A refusal is a verdict on a loaded config, not a crash: the host loads
+ * from a `data:` URL, so Node's uncaught-error renderer would print its whole
+ * source at the throw site and in every frame.
+ */
+async function pluginPlanRefusal(error) {
+  if (error?.name !== "VizePluginPlanError") return undefined;
+  const host = await pluginHost();
+  return error instanceof host.VizePluginPlanError ? error.message : undefined;
+}

@@ -193,9 +193,7 @@ fn load_raw_checked_at(
                 }
                 Err(error) => {
                     *failure_identity = super::failure_identity::from_error(error.as_ref());
-                    return Err(
-                        crate::cstr!("failed to parse {}: {error}", candidate.display()).into(),
-                    );
+                    return Err(load_failure(&candidate, error.as_ref()));
                 }
             }
         }
@@ -230,6 +228,14 @@ fn parse(
     })
     .map_err(|error| {
         *failure_identity = super::failure_identity::from_error(error.as_ref());
-        crate::cstr!("failed to parse {}: {error}", path.display()).into()
+        load_failure(path, error.as_ref())
     })
+}
+
+/// A refused plugin plan names the config it refused; it parsed and loaded.
+fn load_failure(path: &Path, error: &(dyn std::error::Error + 'static)) -> std::string::String {
+    match super::js::plugin_plan_refusal(error) {
+        Some(refusal) => crate::cstr!("{}: {refusal}", path.display()).into(),
+        None => crate::cstr!("failed to parse {}: {error}", path.display()).into(),
+    }
 }

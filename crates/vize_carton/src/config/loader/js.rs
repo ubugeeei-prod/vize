@@ -27,6 +27,30 @@ use super::{
 /// Shared with the native projection, which reads its schema literal.
 pub(super) const VITE_RUNTIME: &str = include_str!("vite-runtime.mjs");
 
+/// The config loaded and the plugin plan host refused its plan.
+///
+/// Only the host's own message travels: Node's renderer would print the
+/// bundled plan module, a `data:` URL, at the throw site and in every frame.
+#[derive(Debug)]
+pub(super) struct PluginPlanRefusal(std::string::String);
+
+impl std::fmt::Display for PluginPlanRefusal {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for PluginPlanRefusal {}
+
+/// The refusal message, when `error` is a refused plugin plan.
+pub(super) fn plugin_plan_refusal<'a>(
+    error: &'a (dyn std::error::Error + 'static),
+) -> Option<&'a str> {
+    error
+        .downcast_ref::<PluginPlanRefusal>()
+        .map(|refusal| refusal.0.as_str())
+}
+
 /// Evaluate a JS-like config file through Node and deserialize the result.
 pub(super) fn parse_js_config_observed(
     path: &Path,
@@ -209,6 +233,8 @@ pub(super) fn evaluate_with_node(
         dependencies: Vec<std::string::String>,
         #[serde(default, rename = "failureArtifacts")]
         failure_artifacts: Vec<(std::string::String, std::string::String)>,
+        #[serde(default, rename = "pluginPlanRefusal")]
+        plugin_plan_refusal: Option<std::string::String>,
         #[serde(default, rename = "configEvaluationTimings")]
         timings: Vec<Timing>,
         #[serde(default)]
@@ -258,6 +284,13 @@ pub(super) fn evaluate_with_node(
             .as_ref()
             .is_ok_and(|evaluated| evaluated.config.is_some());
     if !child.status.success() && !delivered {
+        if let Ok(Evaluation {
+            plugin_plan_refusal: Some(message),
+            ..
+        }) = evaluated
+        {
+            return Err(Box::new(PluginPlanRefusal(message)));
+        }
         let artifacts = evaluated
             .as_ref()
             .ok()
