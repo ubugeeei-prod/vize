@@ -65,9 +65,13 @@ them through an adapter and executes the original plugin unchanged.
 
 A single mustache such as `{{ t('hello') }}` gives a `ui.interpolation` record
 whose `value` is just `t('hello')`. A run with multiple mustaches or surrounding
-text keeps the full source in `value`, including the braces, as in
+text keeps the whole run in `value`, including the braces, as in
 `{{ first }} {{ last }}` or `Hello {{ name }}`. The static text in that run
 has no separate `ui.text` record.
+
+That run `value` is rebuilt with normalized mustache spacing, so authored
+`Hello {{name}}` gives `Hello {{ name }}`. It is not an exact source slice.
+Read the authored text from the report span when preparing a fix.
 
 A report covers the whole run, including the braces even for a single
 mustache. A fix replaces that same span. Preserve surrounding text and other
