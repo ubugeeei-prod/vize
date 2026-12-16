@@ -4,11 +4,13 @@ use super::super::DocumentStore;
 use crate::ide::diagnostics::NativeFamily;
 
 #[test]
-fn a_carried_range_starts_at_line_end_when_an_edit_forms_crlf() -> std::io::Result<()> {
+fn a_carried_range_starts_at_line_end_when_an_edit_forms_crlf() {
     let source = include_str!(
         "../../../../../../tests/_fixtures/differential/lsp/crlf-carried-diagnostic-range/App.vue.txt"
     );
-    let uri = Url::parse("file:///carried-crlf.vue").map_err(std::io::Error::other)?;
+    let uri = Url::parse("file:///carried-crlf.vue");
+    assert!(uri.is_ok(), "the fixed test URI parses");
+    let Ok(uri) = uri else { return };
     let store = DocumentStore::new();
     store.open(uri.clone(), source.into(), 1, "vue".into());
 
@@ -44,9 +46,12 @@ fn a_carried_range_starts_at_line_end_when_an_edit_forms_crlf() -> std::io::Resu
         2
     ));
 
-    let family = store
-        .carried_native(&uri, 2)
-        .ok_or_else(|| std::io::Error::other("expected carried native diagnostics"))?;
+    let family = store.carried_native(&uri, 2);
+    assert!(
+        family.is_some(),
+        "the edited version has carried diagnostics"
+    );
+    let Some(family) = family else { return };
     assert!(!family.owns_script_syntax);
     assert_eq!(family.diagnostics.len(), 1);
     assert_eq!(
@@ -56,5 +61,4 @@ fn a_carried_range_starts_at_line_end_when_an_edit_forms_crlf() -> std::io::Resu
             .map(|record| record.diagnostic.range),
         Some(range)
     );
-    Ok(())
 }
