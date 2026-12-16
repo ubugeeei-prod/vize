@@ -11,7 +11,7 @@ export function createFilter(
     ? Array.isArray(exclude)
       ? exclude
       : [exclude]
-    : [/node_modules/];
+    : [/(?:^|[/\\])node_modules(?:[/\\]|$)/];
 
   return (id: string) => {
     const matchInclude = includePatterns.some((pattern) => matchesPattern(pattern, id));
