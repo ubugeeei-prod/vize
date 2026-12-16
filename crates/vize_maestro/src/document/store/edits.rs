@@ -186,3 +186,6 @@ impl super::DocumentStore {
 
 #[cfg(all(test, feature = "native"))]
 mod tests;
+
+#[cfg(all(test, feature = "native"))]
+mod crlf_tests;

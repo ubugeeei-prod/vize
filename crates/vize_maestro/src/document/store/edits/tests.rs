@@ -94,16 +94,6 @@ fn ranges_move_through_inserts_and_deletes_around_them() {
 }
 
 #[test]
-fn a_carried_range_starts_at_line_end_when_an_edit_forms_crlf() {
-    let moved = carried(
-        "a😀\nb",
-        vec![diagnostic(range((0, 3), (1, 1)), "cross-line")],
-        vec![vec![edit(range((0, 3), (0, 3)), "\r")]],
-    );
-    assert_eq!(moved, vec![("cross-line".into(), range((0, 3), (1, 1)))]);
-}
-
-#[test]
 fn an_edit_overlapping_a_range_drops_only_that_diagnostic() {
     let text = "const a: number = 'x';\nconst b: number = 'y';\n";
     let moved = carried(
