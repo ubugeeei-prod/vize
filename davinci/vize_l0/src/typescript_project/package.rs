@@ -71,12 +71,15 @@ impl<'de> Deserialize<'de> for Target {
             }
             fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Target, M::Error> {
                 let mut entries: Vec<(String, Target)> = Vec::new();
+                let mut positions = crate::FxHashMap::<String, usize>::default();
                 // Like a JS object, a duplicate key keeps its first position
                 // and takes the last value.
                 while let Some((key, value)) = map.next_entry::<String, Target>()? {
-                    match entries.iter_mut().find(|(existing, _)| *existing == key) {
-                        Some((_, existing)) => *existing = value,
-                        None => entries.push((key, value)),
+                    if let Some(&index) = positions.get(&key) {
+                        entries[index].1 = value;
+                    } else {
+                        positions.insert(key.clone(), entries.len());
+                        entries.push((key, value));
                     }
                 }
                 Ok(Target::Object(entries))
