@@ -34,6 +34,29 @@ test("unsaved importer retarget and repair retain both complete dependency compl
   }
 });
 
+test("retargeting a compact SFC uses the dirty buffer's UTF-16 positions", async () => {
+  const fixture = createFixture(true);
+  const request = fixture.session.request.bind(fixture.session);
+  fixture.session.request = async (method, params) => {
+    if (method === "textDocument/definition" || method === "textDocument/completion") {
+      const source = fixture.importerText();
+      const tag = "FeatureChild ";
+      const offset = source.indexOf(`<${tag}`) + 1;
+      assert.deepEqual(
+        (params as { position: typeof position }).position,
+        offsetToPosition(source, offset + (method === "textDocument/completion" ? tag.length : 0)),
+      );
+    }
+    return request(method, params);
+  };
+  try {
+    assert.equal(await fixture.run(), 4);
+    fixture.assertRestored();
+  } finally {
+    fixture.dispose();
+  }
+});
+
 for (const [name, retargeted, labels, failure] of [
   [
     "stale dirty dependency after retarget",
@@ -160,13 +183,16 @@ test("importer overlay reports cleanup failure after its semantic checks pass", 
 
 const position = { line: 0, character: 0 };
 
-function createFixture() {
+function createFixture(compact = false) {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "vize-importer-overlay-"));
-  const importerSource = `<script setup lang="ts">
+  const multiline = `<script setup lang="ts">
 import FeatureChild from './FeatureChild.vue'
 </script>
 <template><FeatureChild /></template>
 `;
+  const importerSource = compact
+    ? multiline.replaceAll("\n", "").replace("<template>", "<template>🌱")
+    : multiline;
   const childSource = `<script setup lang="ts">
 defineProps<{ active?: boolean }>()
 </script>

@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { offsetToPosition } from "./lsp/assertions.ts";
 import type { LspRange } from "./lsp/protocol.ts";
 import {
+  anchoredSymbolRange,
   assertRangeInDocument,
   locations,
   replaceUniqueAnchor,
   textDocumentPosition,
+  uniqueAnchorOffset,
   type OracleSession,
 } from "./real-project-lsp-authored-utils.ts";
 import {
@@ -49,6 +52,14 @@ export async function exerciseAuthoredImporterOverlay(
     lifecycle.copiedImportSpecifier,
     oracle.componentBoundary.importerFile,
   );
+  // The edited import and the tag may share a line. Re-anchor in the
+  // dirty buffer rather than reusing positions from the on-disk source.
+  const { tagAnchor, tagName, importerFile } = oracle.componentBoundary;
+  const copiedTagRange = anchoredSymbolRange(copiedImporter, tagAnchor, tagName, importerFile);
+  const copiedCompletionPosition = offsetToPosition(
+    copiedImporter,
+    uniqueAnchorOffset(copiedImporter, tagAnchor, importerFile) + tagAnchor.length,
+  );
   const assertUnsaved = () => {
     for (const document of [importer, dependency])
       assert.equal(
@@ -75,7 +86,7 @@ export async function exerciseAuthoredImporterOverlay(
     await expectDefinition(
       session,
       importer.uri,
-      tagRange,
+      copiedTagRange,
       copiedUri,
       dependency.source,
       timeoutMs(),
@@ -83,7 +94,7 @@ export async function exerciseAuthoredImporterOverlay(
     const copiedLabels = await requestCompletion(
       session,
       importer.uri,
-      completionPosition,
+      copiedCompletionPosition,
       timeoutMs(),
     );
     assert.deepEqual(
