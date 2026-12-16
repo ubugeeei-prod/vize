@@ -24,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import ts from "typescript";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const REGISTRY = path.join(REPO_ROOT, "tests/_fixtures/vue-ecosystem-fixtures.json");
@@ -35,6 +36,38 @@ type Project = {
   typecheckSetup?: { enabled: boolean; requiredOutputs: string[] };
   coverage?: string[];
 };
+
+/** First `.vue` file under `dir` in sorted walk order, or `null`. */
+function firstVueFile(dir: string): string | null {
+  if (!fs.existsSync(dir)) return null;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isFile() && entry.name.endsWith(".vue")) return full;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name === "node_modules") continue;
+    const found = firstVueFile(path.join(dir, entry.name));
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Files the config selects after include, exclude and extends are applied. */
+function selectedFiles(file: string): Set<string> {
+  const { config } = ts.readConfigFile(file, ts.sys.readFile);
+  const parsed = ts.parseJsonConfigFileContent(
+    config,
+    ts.sys,
+    path.dirname(file),
+    undefined,
+    file,
+    undefined,
+    [{ extension: ".vue", isMixedContent: true, scriptKind: ts.ScriptKind.Deferred }],
+  );
+  return new Set(parsed.fileNames.map((name) => path.resolve(name)));
+}
 
 function projects(): Project[] {
   const registry = JSON.parse(fs.readFileSync(REGISTRY, "utf8")) as { projects: Project[] };
@@ -206,12 +239,11 @@ test("DBX, Sigma and Vue Bits resolve @/ from the app's source directory", () =>
     const file = path.join(REPO_ROOT, project.fixturePath, config);
     if (!fs.existsSync(file)) continue;
     const app = readTsconfig(file);
-    assert.ok(
-      app?.include?.some((entry) => typeof entry === "string" && entry.includes(".vue")),
-      id,
-    );
-    // Compare resolved targets so `src/*` and `./src/*` are equivalent.
     const configDir = path.dirname(file);
+    const sample = firstVueFile(path.join(configDir, "src"));
+    assert.ok(sample, `${id}: no .vue file under src`);
+    assert.ok(selectedFiles(file).has(path.resolve(sample)), `${id}: ${sample} not selected`);
+    // Compare resolved targets so `src/*` and `./src/*` are equivalent.
     const baseDir = path.resolve(configDir, app?.compilerOptions?.baseUrl ?? ".");
     const targets = app?.compilerOptions?.paths?.["@/*"]?.map((target) =>
       path.resolve(baseDir, target),
