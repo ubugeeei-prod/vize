@@ -113,7 +113,7 @@ fn failed_package_capture_retains_missing_manifest_and_symlink_ancestor() {
 #[test]
 fn conditional_package_capture_tracks_missing_preferred_configs() {
     let temp = tempfile::tempdir().unwrap();
-    let root = temp.path().canonicalize().unwrap();
+    let root = vize_carton::path::canonicalize_non_verbatim(temp.path());
     let config = root.join("tsconfig.json");
     let package = root.join("node_modules/policy");
     let manifest = package.join("package.json");

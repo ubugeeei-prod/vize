@@ -39,6 +39,8 @@ pub enum Target {
     Object(Vec<(String, Target)>),
     Array(Vec<Target>),
     Null,
+    /// A boolean or number leaf. It never selects a path and never blocks fallback.
+    Unsupported,
 }
 
 impl<'de> Deserialize<'de> for Target {
@@ -55,10 +57,27 @@ impl<'de> Deserialize<'de> for Target {
             fn visit_unit<E: serde::de::Error>(self) -> Result<Target, E> {
                 Ok(Target::Null)
             }
+            fn visit_bool<E: serde::de::Error>(self, _: bool) -> Result<Target, E> {
+                Ok(Target::Unsupported)
+            }
+            fn visit_i64<E: serde::de::Error>(self, _: i64) -> Result<Target, E> {
+                Ok(Target::Unsupported)
+            }
+            fn visit_u64<E: serde::de::Error>(self, _: u64) -> Result<Target, E> {
+                Ok(Target::Unsupported)
+            }
+            fn visit_f64<E: serde::de::Error>(self, _: f64) -> Result<Target, E> {
+                Ok(Target::Unsupported)
+            }
             fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Target, M::Error> {
-                let mut entries = Vec::new();
-                while let Some(entry) = map.next_entry()? {
-                    entries.push(entry);
+                let mut entries: Vec<(String, Target)> = Vec::new();
+                // Like a JS object, a duplicate key keeps its first position
+                // and takes the last value.
+                while let Some((key, value)) = map.next_entry::<String, Target>()? {
+                    match entries.iter_mut().find(|(existing, _)| *existing == key) {
+                        Some((_, existing)) => *existing = value,
+                        None => entries.push((key, value)),
+                    }
                 }
                 Ok(Target::Object(entries))
             }
@@ -90,6 +109,7 @@ impl Target {
         match self {
             Self::Path(target) => probe(target).map(Selection::Path),
             Self::Null => Some(Selection::Excluded),
+            Self::Unsupported => None,
             Self::Object(entries) => entries
                 .iter()
                 .filter(|(key, _)| key == "default" || active(key))
