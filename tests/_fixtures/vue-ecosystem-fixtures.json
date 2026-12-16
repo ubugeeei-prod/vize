@@ -4669,6 +4669,41 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "prepare": [
+          "npm",
+          "run",
+          "build:dts",
+          "--workspace=buefy"
+        ],
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json",
+          "node_modules/vue/package.json",
+          "packages/buefy/dist/buefy.d.ts"
+        ]
+      },
+      "typecheckPerformance": {
+        "targets": [
+          {
+            "id": "library",
+            "tsconfig": "packages/buefy/tsconfig.json",
+            "corpusGlobs": [
+              "packages/buefy/src/**/*.vue"
+            ]
+          },
+          {
+            "id": "docs",
+            "tsconfig": "packages/docs/tsconfig.json",
+            "corpusGlobs": [
+              "packages/docs/src/**/*.vue"
+            ]
+          }
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
