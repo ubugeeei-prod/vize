@@ -89,7 +89,7 @@ function readTsconfig(file: string): {
   files?: unknown[];
   include?: unknown[];
   references?: unknown[];
-  compilerOptions?: { paths?: Record<string, string[]> };
+  compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
 } | null {
   try {
     const value: unknown = JSON.parse(stripJsonc(fs.readFileSync(file, "utf8")));
@@ -210,6 +210,12 @@ test("DBX, Sigma and Vue Bits resolve @/ from the app's source directory", () =>
       app?.include?.some((entry) => typeof entry === "string" && entry.includes(".vue")),
       id,
     );
-    assert.deepEqual(app?.compilerOptions?.paths?.["@/*"], ["./src/*"], id);
+    // Compare resolved targets so `src/*` and `./src/*` are equivalent.
+    const configDir = path.dirname(file);
+    const baseDir = path.resolve(configDir, app?.compilerOptions?.baseUrl ?? ".");
+    const targets = app?.compilerOptions?.paths?.["@/*"]?.map((target) =>
+      path.resolve(baseDir, target),
+    );
+    assert.deepEqual(targets, [path.join(configDir, "src", "*")], id);
   }
 });
