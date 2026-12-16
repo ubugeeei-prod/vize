@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { prepareSeparateLintInstallGraph } from "../_helpers/lint-fixture-install-graph.ts";
+import { patchNpmxPackageJson } from "../_helpers/npmx-install-manifest.ts";
 import {
   assertPinnedFixtureFiles,
   readPinnedFixtureSource,
@@ -20,11 +21,14 @@ function withGraph(run: (source: string, install: string, closure: string, pin: 
   try {
     for (const dir of [source, install, closure]) fs.mkdirSync(dir);
     const pkg =
-      '{"packageManager":"pnpm@11.20.0","dependencies":{"@lunariajs/core":"https://example.com/missing.tgz"}}\n';
+      '{"packageManager":"pnpm@11.20.0","dependencies":{"@lunariajs/core":"https://example.com/missing.tgz"},"devDependencies":{"@storybook-vue/nuxt": "catalog:storybook","@storybook/addon-docs": "catalog:storybook","storybook": "catalog:storybook"}}\n';
+    const workspace =
+      "catalogs:\n  storybook:\n    '@storybook-vue/nuxt': 'https://pkg.pr.new/@storybook-vue/nuxt@1021'\n";
     const lock = "original unavailable preview integrity\n";
     for (const dir of [source, install]) {
       fs.writeFileSync(path.join(dir, "Original.vue"), "<template><div /></template>\n");
       fs.writeFileSync(path.join(dir, "package.json"), pkg);
+      fs.writeFileSync(path.join(dir, "pnpm-workspace.yaml"), workspace);
       fs.writeFileSync(path.join(dir, "pnpm-lock.yaml"), lock);
     }
     execFileSync("git", ["init", "-q"], { cwd: source });
@@ -38,7 +42,10 @@ function withGraph(run: (source: string, install: string, closure: string, pin: 
       cwd: source,
       encoding: "utf8",
     }).trim();
-    const effective = pkg.replace('"https://example.com/missing.tgz"', '"0.2.0"');
+    const effective = pkg
+      .replace('"https://example.com/missing.tgz"', '"0.2.0"')
+      .replace('"@storybook-vue/nuxt": "catalog:storybook"', '"@storybook-vue/nuxt": "10.0.4"')
+      .replace('"storybook": "catalog:storybook"', '"storybook": "10.6.10"');
     fs.writeFileSync(path.join(closure, "package.json"), effective);
     fs.writeFileSync(
       path.join(closure, "pnpm-lock.yaml"),
@@ -87,10 +94,13 @@ test("a separate installer changes two explicit inputs while lint retains every 
   });
 });
 
-test("a sidecar cannot admit a second manifest change by updating its checksum", () => {
+test("a sidecar cannot admit an unrelated catalog change by updating its checksum", () => {
   withGraph((root, install, closure, pin) => {
     const filename = path.join(closure, "package.json");
-    fs.appendFileSync(filename, " ");
+    fs.writeFileSync(
+      filename,
+      fs.readFileSync(filename, "utf8").replace("catalog:storybook", "10.6.10"),
+    );
     const metadataPath = path.join(closure, "source.json");
     const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"));
     metadata.effectiveInputs["package.json"] = sha256(fs.readFileSync(filename));
@@ -114,6 +124,30 @@ test("migration rejects a different source pin and source/installer alias", () =
     assert.throws(
       () => prepareSeparateLintInstallGraph(root, install, source, closure),
       /authored source pin/,
+    );
+  });
+});
+
+test("browser setup pins the expired preview and peer only in the affected catalog", () => {
+  withGraph((_root, install) => {
+    const filename = path.join(install, "package.json");
+    const workspace = path.join(install, "pnpm-workspace.yaml");
+    const original = fs.readFileSync(filename, "utf8");
+    patchNpmxPackageJson(filename);
+    patchNpmxPackageJson(filename);
+    const patched = JSON.parse(fs.readFileSync(filename, "utf8"));
+    assert.deepEqual(patched.devDependencies, {
+      "@storybook-vue/nuxt": "10.0.4",
+      "@storybook/addon-docs": "catalog:storybook",
+      storybook: "10.6.10",
+    });
+    assert.equal(patched.dependencies["@lunariajs/core"], "0.1.1");
+    fs.writeFileSync(filename, original);
+    fs.writeFileSync(workspace, fs.readFileSync(workspace, "utf8").replace("@1021", "@10210"));
+    patchNpmxPackageJson(filename);
+    assert.deepEqual(
+      JSON.parse(fs.readFileSync(filename, "utf8")).devDependencies,
+      JSON.parse(original).devDependencies,
     );
   });
 });
