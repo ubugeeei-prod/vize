@@ -2,7 +2,7 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ImportDeclarationSpecifier, Statement};
+use oxc_ast::ast::{BindingPattern, ImportDeclarationSpecifier, Statement, TSType};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{String, ToCompactString};
@@ -55,6 +55,8 @@ use walk::TypeDependency;
 pub(super) struct FileTypeSummary {
     interfaces: Vec<(String, String)>,
     type_aliases: Vec<(String, String)>,
+    /// Direct value exports whose declared type is a function with no named members.
+    callable_exports: Vec<String>,
     /// Import/re-export specifiers to follow, in source order.
     specifiers: Vec<String>,
     /// Type-bearing edges with enough export identity to prune named barrels.
@@ -243,6 +245,19 @@ fn extract_script_summary_binding(
                                 type_alias.id.name.to_compact_string(),
                                 String::from(source.get(type_start..type_end).unwrap_or_default()),
                             ));
+                        }
+                        oxc_ast::ast::Declaration::VariableDeclaration(vars) if vars.declare => {
+                            for variable in &vars.declarations {
+                                if let BindingPattern::BindingIdentifier(id) = &variable.id
+                                    && let Some(annotation) = &variable.type_annotation
+                                    && matches!(
+                                        annotation.type_annotation,
+                                        TSType::TSFunctionType(_)
+                                    )
+                                {
+                                    summary.callable_exports.push(id.name.to_compact_string());
+                                }
+                            }
                         }
                         _ => {}
                     }
