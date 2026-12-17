@@ -30,6 +30,15 @@ steps = new Listing {
     }
   }
   new Dynamic {
+    name = "Checkout CSS observation base"
+    `if` = "${{ env.BENCHMARK_CSS_BASE_SHA != env.BENCHMARK_BASE_SHA }}"
+    uses = ci.checkout
+    with {
+      path = "css-base"
+      ref = "${{ env.BENCHMARK_CSS_BASE_SHA }}"
+    }
+  }
+  new Dynamic {
     name = "Check base checkout"
     id = "base-integrity"
     `working-directory` = "base"
@@ -96,7 +105,11 @@ steps = new Listing {
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success'"
     uses = ci.cache
     with {
-      path = "base/target/ci-opt/vize"
+      path = """
+      base/target/ci-opt/vize
+      base/target/ci-opt/vize-lsp
+
+      """
       key = "${{ runner.os }}-${{ runner.arch }}-benchmark-base-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_BASE_SHA }}"
     }
   }
@@ -121,7 +134,11 @@ steps = new Listing {
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'"
     uses = ci.cache
     with {
-      path = "head/target/ci-opt/vize"
+      path = """
+      head/target/ci-opt/vize
+      head/target/ci-opt/vize-lsp
+
+      """
       key = "${{ runner.os }}-${{ runner.arch }}-benchmark-head-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_HEAD_SHA }}"
     }
   }
@@ -142,9 +159,25 @@ steps = new Listing {
     run = #". "${{ env.VIZE_CI_FILES }}/compare-base-and-head.sh""#
   }
   new Dynamic {
+    name = "Cache CSS observation base CLI"
+    id = "cache-css-base-cli"
+    `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure' && env.BENCHMARK_CSS_BASE_SHA != env.BENCHMARK_BASE_SHA"
+    uses = ci.cache
+    with {
+      path = "css-base/target/ci-opt/vize"
+      key = "${{ runner.os }}-${{ runner.arch }}-benchmark-css-base-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_CSS_BASE_SHA }}"
+    }
+  }
+  new Dynamic {
+    name = "Build CSS observation base CLI"
+    // The cache step runs only when the CSS observation needs its own base.
+    `if` = "steps.cache-css-base-cli.outcome == 'success' && steps.cache-css-base-cli.outputs.cache-hit != 'true'"
+    run = #". "${{ env.VIZE_CI_FILES }}/build-css-observation-base-cli.sh""#
+  }
+  new Dynamic {
     name = "Observe CSS completion and hover on existing base and head CLIs"
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'"
-    run = #"node head/tools/benchmarks/scripts/css-documentation.ts "$GITHUB_WORKSPACE/base/target/ci-opt/vize" "$GITHUB_WORKSPACE/head/target/ci-opt/vize" "$BENCHMARK_BASE_SHA" "$BENCHMARK_HEAD_SHA" "$GITHUB_WORKSPACE/css-documentation-observations.json""#
+    run = #". "${{ env.VIZE_CI_FILES }}/observe-css-completion-and-hover.sh""#
   }
   new Dynamic {
     name = "Record benchmark build provenance"

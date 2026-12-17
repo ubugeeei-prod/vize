@@ -6,7 +6,7 @@ import { promisify } from "util";
 import { workspace, type ExtensionContext } from "vscode";
 import { parseVizeVersion, serverMatchesExtension } from "./extension-core.js";
 import { downloadFile } from "./release-download.js";
-import { extractReleaseArchive } from "./release-archive.js";
+import { extractReleaseArchive, releaseServerExecutables } from "./release-archive.js";
 import { pruneDownloadedServerVersions } from "./server-cache.js";
 import { trustedServerPath, workspaceDevServerPaths } from "./server-trust.js";
 import { serverInvocation } from "./server-command.js";
@@ -350,8 +350,10 @@ export function createServerDiscovery(
       await verifyArchiveChecksum(archivePath, checksumPath);
       if (generation !== state.configurationSyncGeneration) return undefined;
 
-      await extractReleaseArchive(archivePath, installDir, exeName);
-      if (generation !== state.configurationSyncGeneration) return undefined;
+      for (const name of releaseServerExecutables(exeName)) {
+        await extractReleaseArchive(archivePath, installDir, name);
+        if (generation !== state.configurationSyncGeneration) return undefined;
+      }
 
       const candidate = await inspectServerCandidate({
         path: serverPath,

@@ -88,11 +88,20 @@ fn append_checks(
     let contract = cstr!(
         "0 extends (1 & typeof {component}) ? any : typeof {component} extends {{ readonly __vizeComponentMarker: true }} ? any : typeof {component} extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof {result}) ? any : (typeof {result} extends infer R ? R extends {{ __ctx?: {{ slots: unknown }} }} ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends {{ __ctx?: {{ slots: infer S }} }} ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any"
     );
+    // One alias per usage, declared before its first slot: TypeScript checks
+    // every conditional in a spelled contract, so each slot name indexes the
+    // same alias instead of re-spelling and re-checking the whole contract.
+    let mut declared = false;
     for slot in &usage.slots {
         let Some(range) = slot_navigation_source_range(source.template, slot) else {
             continue;
         };
-        vize_l0::emit_ts!(ts, "{indent}void (undefined as unknown as ({contract})[");
+        ts.push_str(indent);
+        if !declared {
+            declared = true;
+            vize_l0::emit_ts!(ts, "type {result}_slots = {contract}; ");
+        }
+        vize_l0::emit_ts!(ts, "void (undefined as unknown as {result}_slots[");
         let start = ts.len();
         let name_range = push_ts_single_quoted_literal(ts, slot.name.as_str());
         let end = ts.len();

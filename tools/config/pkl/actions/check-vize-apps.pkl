@@ -37,7 +37,7 @@ runs {
     new Dynamic {
       name = "Install vize CLI"
       shell = "bash"
-      run = "sudo install -m 0755 target/ci/vize /usr/local/bin/vize"
+      run = "sudo install -m 0755 target/ci/vize target/ci/vize-lsp /usr/local/bin/"
     }
     // Use this commit-built CLI without waiting for npm or building a second binary.
     new Dynamic {

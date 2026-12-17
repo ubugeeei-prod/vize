@@ -23,8 +23,8 @@ export function verifyMuslCliBinary(arguments_: readonly string[]): number {
   if (arguments_.length !== 1) {
     throw new Error("Usage: node tools/ci/commands/github/verify-musl-cli-binary.ts <rust-target>");
   }
-  // `vize` and the `vize-tools` companion it starts ship in the same archive.
-  for (const executable of ["vize", "vize-tools"]) {
+  // `vize` and the `vize-tools` and `vize-lsp` companions it starts ship in the same archive.
+  for (const executable of ["vize", "vize-tools", "vize-lsp"]) {
     verifyMuslExecutable(path.join("target", arguments_[0]!, "release", executable));
   }
   return 0;

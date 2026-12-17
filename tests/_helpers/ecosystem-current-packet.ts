@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { forwardEcosystemVirtualTs } from "./ecosystem-packet-transition.ts";
 import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
-import { forwardEcosystemNativeSlots } from "./ecosystem-native-slot-successor.ts";
+import { forwardEcosystemSlotChecks } from "./ecosystem-native-slot-successor.ts";
 
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
 const manifestSha256 = "f4d0de04a177bc28064dc555c99f65e4fda5de62c64e260b907bf1c060c712ec";
@@ -218,7 +218,7 @@ export function buildCurrentEcosystemExpected<T extends Receipt>(
     const { virtualTs: _code, ...rest } = file;
     assert.equal(JSON.stringify(rest).includes(manifest.cache.literalTarget), false);
     if (file.virtualTs !== undefined) {
-      file.virtualTs = forwardEcosystemNativeSlots(
+      file.virtualTs = forwardEcosystemSlotChecks(
         file.file,
         forwardDisplayNames(
           displayNames,

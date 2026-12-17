@@ -25,6 +25,23 @@ test("editor artifacts reject another commit and altered server bytes", async (c
   await assert.rejects(verifyArtifact(binary, receipt, source));
 });
 
+test("editor artifacts bind the vize-lsp that `vize lsp` starts", async (context) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "vize-artifact-lsp-"));
+  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const binary = path.join(directory, "vize");
+  const server = path.join(directory, "vize-lsp");
+  const receipt = path.join(directory, "server.json");
+  const source = "a".repeat(40);
+  await fs.writeFile(binary, "source build");
+  await fs.writeFile(server, "source build server");
+  await writeArtifact(binary, receipt, source);
+  await verifyArtifact(binary, receipt, source);
+  await fs.appendFile(server, "changed");
+  await assert.rejects(verifyArtifact(binary, receipt, source));
+  await fs.rm(server);
+  await assert.rejects(verifyArtifact(binary, receipt, source));
+});
+
 test("host qualification requires executed cases, native identity and intact packets", async (context) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "vize-host-receipt-"));
   context.after(() => fs.rm(directory, { recursive: true, force: true }));

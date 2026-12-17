@@ -182,14 +182,23 @@ async function launch({
       path.basename(server),
     );
     fs.mkdirSync(path.dirname(cached), { recursive: true });
-    // One executable path for every run: a fresh copy would time the first-exec
-    // malware and code-signing scans that an installed cache pays only once.
-    try {
-      if (process.platform === "win32") fs.linkSync(server, cached);
-      else fs.symlinkSync(server, cached);
-    } catch {
-      fs.copyFileSync(server, cached);
-      fs.chmodSync(cached, 0o755);
+    // A release cache holds `vize` and the `vize-lsp` the extension starts.
+    const languageServer = path.join(
+      path.dirname(server),
+      process.platform === "win32" ? "vize-lsp.exe" : "vize-lsp",
+    );
+    const executables = [server, ...(fs.existsSync(languageServer) ? [languageServer] : [])];
+    for (const executable of executables) {
+      const entry = path.join(path.dirname(cached), path.basename(executable));
+      // One executable path for every run: a fresh copy would time the first-exec
+      // malware and code-signing scans that an installed cache pays only once.
+      try {
+        if (process.platform === "win32") fs.linkSync(executable, entry);
+        else fs.symlinkSync(executable, entry);
+      } catch {
+        fs.copyFileSync(executable, entry);
+        fs.chmodSync(entry, 0o755);
+      }
     }
     fs.writeFileSync(
       path.join(userData, "User/settings.json"),
