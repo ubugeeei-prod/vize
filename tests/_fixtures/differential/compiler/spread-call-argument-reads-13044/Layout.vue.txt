@@ -1,0 +1,10 @@
+<script setup>
+const xs = 4
+const sizes = (mode, size) => [mode, String(size)]
+const join = (...parts) => parts.join(' ')
+</script>
+
+<template>
+  <div :class="join(...sizes('xs', xs))" />
+  <div :data-size="new Set(...[[xs]]).size" />
+</template>
