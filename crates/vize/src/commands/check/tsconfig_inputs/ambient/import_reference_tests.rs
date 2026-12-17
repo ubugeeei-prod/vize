@@ -52,3 +52,29 @@ fn owned_nuxt_reference_imports_are_kept_without_admitting_hidden_siblings() {
     );
     assert_eq!(without_reference, Vec::<std::path::PathBuf>::new());
 }
+
+#[test]
+fn relative_type_directive_loads_only_the_declared_global_component_entry() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    let core = root.join("packages/core");
+    let plugin = root.join(".histoire/node_modules/@histoire/plugin-vue");
+    std::fs::create_dir_all(&core).unwrap();
+    std::fs::create_dir_all(&plugin).unwrap();
+    std::fs::write(core.join("tsconfig.json"), r#"{"files":["env.d.ts"]}"#).unwrap();
+    std::fs::write(
+        core.join("env.d.ts"),
+        "/// <reference types=\"../../.histoire/node_modules/@histoire/plugin-vue/components\" />\n",
+    ).unwrap();
+    let augmentation =
+        "export {};\ndeclare module 'vue' { interface GlobalComponents { Story: unknown } }\n";
+    std::fs::write(plugin.join("components.d.ts"), augmentation).unwrap();
+    std::fs::write(plugin.join("unrelated.d.ts"), augmentation).unwrap();
+
+    let files = collect_hidden_ambient_declaration_files(
+        &core,
+        Some(&core.join("tsconfig.json")),
+        &mut TsconfigInputCache::default(),
+    );
+    assert_eq!(files, vec![plugin.join("components.d.ts")]);
+}

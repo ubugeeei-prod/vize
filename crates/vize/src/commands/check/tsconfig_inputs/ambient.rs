@@ -29,6 +29,7 @@ mod content_mapper;
 mod installed_references;
 mod nuxt_reference_overrides;
 mod realpaths;
+mod relative_type_directives;
 mod top_level;
 
 pub(crate) use augmentation_imports::AugmentationImports;
@@ -181,7 +182,9 @@ fn collect_ambient_declaration_files_from(
                 files.push(referenced);
             }
         }
-        for referenced in reference_type_declaration_files(&path, &content, &mut contents) {
+        for referenced in
+            reference_type_declaration_files(&path, &content, Some(&project_root), &mut contents)
+        {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
             }
@@ -272,7 +275,8 @@ fn follow_declaration_references(
                 files.push(referenced);
             }
         }
-        for referenced in reference_type_declaration_files(&path, &content, contents) {
+        for referenced in reference_type_declaration_files(&path, &content, project_root, contents)
+        {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
             }
@@ -394,6 +398,7 @@ fn reference_path_declaration_files(
 fn reference_type_declaration_files(
     path: &Path,
     content: &str,
+    project_root: Option<&Path>,
     contents: &mut DeclarationContents,
 ) -> Vec<PathBuf> {
     let Some(base_dir) = path.parent() else {
@@ -402,7 +407,17 @@ fn reference_type_declaration_files(
     reference_type_packages(content)
         .into_iter()
         .flat_map(|reference| {
-            resolve_type_reference_declaration_files_reading(base_dir, reference.as_str(), contents)
+            if reference.starts_with("./") || reference.starts_with("../") {
+                relative_type_directives::declaration(base_dir, &reference, project_root)
+                    .into_iter()
+                    .collect()
+            } else {
+                resolve_type_reference_declaration_files_reading(
+                    base_dir,
+                    reference.as_str(),
+                    contents,
+                )
+            }
         })
         .collect()
 }
