@@ -34,7 +34,7 @@
       "admittedBy": ["compiler", "lint", "lsp"]
     }
   },
-  "lintDocuments": ["template"],
+  "lintDocuments": ["template", "script", "custom-block"],
   "recordKinds": [
     "ui.element",
     "ui.component",
@@ -57,7 +57,9 @@
     "vue.show",
     "vue.html",
     "vue.text",
-    "vue.cloak"
+    "vue.cloak",
+    "script.call",
+    "sfc.custom-block"
   ],
   "factGroups": [
     "templateScopes",

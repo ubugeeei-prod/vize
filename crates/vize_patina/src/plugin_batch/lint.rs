@@ -26,7 +26,7 @@ use vize_l0::{FxHashMap, FxHashSet, String, cstr};
 
 use super::batch::{BuiltBatch, PluginSpec, build_batch, build_v2_batch, validate_spec};
 use super::directives::{DIRECTIVE_CONTRACT_RULE, directive_contract_diagnostics};
-use super::document::{PluginDocument, PluginNode};
+use super::document::{PluginDocument, PluginNode, Projections};
 use super::facts::REGISTRY;
 use crate::LintDiagnostic;
 use rules::Rules;
@@ -79,6 +79,7 @@ pub struct PluginLintJobs {
     digest: String,
     jobs: Vec<Job>,
     directives: Vec<DirectiveContract>,
+    projections: Projections,
 }
 
 /// One Vue document lowered once, with its batch for every job.
@@ -139,7 +140,16 @@ impl PluginLintJobs {
                 )
                 .collect(),
         );
+        let mut projections = Projections::default();
+        for job in &jobs {
+            if job.capability == "lint.rule" {
+                for kind in job.visit.iter().flatten() {
+                    projections.select(kind);
+                }
+            }
+        }
         Ok(Some(Self {
+            projections,
             digest: plan.digest().into(),
             jobs,
             directives,
@@ -175,7 +185,8 @@ impl PluginLintJobs {
     /// Lower one SFC for every job. `Ok(None)` when the plugin records cannot
     /// represent its template.
     pub fn lower(&self, source: &str, filename: &str) -> Result<Option<LoweredDocument>, String> {
-        let Ok(document) = PluginDocument::build(source, filename) else {
+        let Ok(document) = PluginDocument::build_selected(source, filename, self.projections)
+        else {
             return Ok(None);
         };
         let mut facts = AnalysisManager::new(&REGISTRY);
@@ -232,44 +243,59 @@ impl PluginLintJobs {
     /// only the documents it has a batch for. v2 batches travel as JSON
     /// values; v1 batches keep their exact string packets.
     pub fn request(&self, documents: &[&LoweredDocument]) -> Result<Vec<u8>, String> {
-        let text = |value: &str| serde_json::to_string(value).map_err(|error| cstr!("{error}"));
-        let mut request = std::string::String::from("{\"digest\":");
-        request.push_str(&text(&self.digest)?);
-        request.push_str(",\"jobs\":[");
+        fn text(out: &mut Vec<u8>, value: &str) -> Result<(), String> {
+            serde_json::to_writer(out, value).map_err(|error| cstr!("{error}"))
+        }
+
+        // Batches dominate the packet. Reserve their known bytes plus space
+        // for the envelope, then escape strings directly into the final buffer.
+        let bytes = documents
+            .iter()
+            .flat_map(|doc| {
+                doc.batches
+                    .iter()
+                    .flatten()
+                    .map(|batch| batch.json.len() + doc.document.filename.len() + 24)
+            })
+            .sum::<usize>();
+        let mut request = Vec::with_capacity(bytes + self.digest.len() + 128 * self.jobs.len());
+        request.extend_from_slice(b"{\"digest\":");
+        text(&mut request, &self.digest)?;
+        request.extend_from_slice(b",\"jobs\":[");
         for (position, job) in self.jobs.iter().enumerate() {
             if position > 0 {
-                request.push(',');
+                request.push(b',');
             }
-            request.push_str("{\"capability\":");
-            request.push_str(&text(job.capability)?);
-            request.push_str(",\"documents\":[");
+            request.extend_from_slice(b"{\"capability\":");
+            text(&mut request, job.capability)?;
+            request.extend_from_slice(b",\"documents\":[");
             let mut first = true;
             for lowered in documents {
                 let Some(Some(built)) = lowered.batches.get(position) else {
                     continue;
                 };
                 if !first {
-                    request.push(',');
+                    request.push(b',');
                 }
                 first = false;
-                request.push_str("{\"file\":");
-                request.push_str(&text(&lowered.document.filename)?);
-                request.push_str(",\"batch\":");
+                request.extend_from_slice(b"{\"file\":");
+                text(&mut request, &lowered.document.filename)?;
+                request.extend_from_slice(b",\"batch\":");
                 if job.capability == "lint.rule" {
-                    request.push_str(&built.json);
+                    request.extend_from_slice(built.json.as_bytes());
                 } else {
-                    request.push_str(&text(&built.json)?);
+                    text(&mut request, &built.json)?;
                 }
-                request.push('}');
+                request.push(b'}');
             }
-            request.push_str("],\"key\":");
-            request.push_str(&text(&job.key)?);
-            request.push_str(",\"plugin\":");
-            request.push_str(&text(&job.plugin)?);
-            request.push('}');
+            request.extend_from_slice(b"],\"key\":");
+            text(&mut request, &job.key)?;
+            request.extend_from_slice(b",\"plugin\":");
+            text(&mut request, &job.plugin)?;
+            request.push(b'}');
         }
-        request.push_str("]}");
-        Ok(request.into_bytes())
+        request.extend_from_slice(b"]}");
+        Ok(request)
     }
 
     /// Map the sidecar's answer to diagnostics, per job and then per document.

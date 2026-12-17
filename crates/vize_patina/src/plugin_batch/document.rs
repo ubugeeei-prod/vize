@@ -1,18 +1,10 @@
-//! The plugin document: one SFC template lowered to L2 and flattened into
-//! page-order node records (P4-16 spike).
-//!
-//! Every op line of the L2 page — ops and attached bindings — becomes one
-//! [`PluginNode`] whose `id` is its L2 `NodeId` (dense page order,
-//! `folio-format.md` "Node numbering"), so a JS report names a node the way
-//! the L2 side tables key it. The records are owned: the document outlives
-//! the lowering arena, which both crossing shapes the spike measures need
-//! (a serialized batch and a proxy handle).
+//! Owned records of an SFC. Template ops and bindings keep their L2
+//! `NodeId` in dense page order for reports and side tables. Selected v2
+//! script and custom block records follow the template in the same SFC
+//! coordinate frame. All records outlive the lowering arena.
 
 #![expect(
     clippy::disallowed_types,
-    reason = "N-API values cross the boundary as std `String`s"
-)]
-#![expect(
     clippy::disallowed_methods,
     reason = "N-API values cross the boundary as std `String`s"
 )]
@@ -29,6 +21,9 @@ use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{BindingOp, DynamicName, Op, Region};
 
 use super::error::HostError;
+
+mod projections;
+pub(super) use projections::Projections;
 
 /// One L2 op line.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -54,6 +49,9 @@ pub struct PluginNode {
     /// a `ui.for` source, text content.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
+    /// Cooked value of a script call's first literal argument (v2 only).
+    #[serde(skip)]
+    pub first_string_argument: Option<Box<str>>,
     /// Static attributes, as authored.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub attrs: Vec<(String, Option<String>)>,
@@ -129,6 +127,14 @@ impl PluginDocument {
     ///
     /// [`HostError::Split`] when the SFC container cannot be split.
     pub fn build(source: &str, filename: &str) -> Result<Self, HostError> {
+        Self::build_selected(source, filename, Projections::default())
+    }
+
+    pub(super) fn build_selected(
+        source: &str,
+        filename: &str,
+        projections: Projections,
+    ) -> Result<Self, HostError> {
         let descriptor = parse_sfc(source, SfcParseOptions::default())
             .map_err(|error| HostError::Split(error.message.to_string()))?;
         let mut document = Self {
@@ -139,9 +145,23 @@ impl PluginDocument {
             scopes: Vec::new(),
             texts: SideTable::new(),
         };
-        let Some(template) = descriptor.template else {
-            return Ok(document);
-        };
+        if let Some(template) = descriptor.template.as_ref() {
+            // Script and custom-block projections do not read the template, so
+            // an unsupported template only drops the template records for them.
+            match document.lower_template(source, template) {
+                Err(_) if projections.any() => {}
+                result => result?,
+            }
+        }
+        projections.append(&mut document, &descriptor);
+        Ok(document)
+    }
+
+    fn lower_template(
+        &mut self,
+        source: &str,
+        template: &vize_croquis::sfc::SfcTemplateBlock<'_>,
+    ) -> Result<(), HostError> {
         if !vize_l1::container::lang::is_html_template(template.lang.as_deref())
             || template.src.is_some()
         {
@@ -152,7 +172,7 @@ impl PluginDocument {
         }
         let (start, end) = (template.loc.start, template.loc.end);
         let Some(content) = source.get(start..end) else {
-            return Ok(document);
+            return Ok(());
         };
         let root = SourceRoot::new(source).map_err(|_| HostError::Split("too large".into()))?;
         let block = root
@@ -161,17 +181,20 @@ impl PluginDocument {
         let allocator = Allocator::new();
         let (tree, errors) = vize_l1::markup::parse(&allocator, content);
         let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
-        let mut walk = Walk::default();
+        // L2 already counted the template ops. Grow only for extra projections.
+        let mut walk = Walk {
+            nodes: Vec::with_capacity(lowered.op_count as usize),
+        };
         walk.region(&lowered.artifact.root, None);
-        document.nodes = walk.nodes;
-        document.texts = core::mem::take(&mut lowered.artifact.texts);
+        self.nodes = walk.nodes;
+        self.texts = core::mem::take(&mut lowered.artifact.texts);
         // Visit only populated scopes, then restore page order in the output buffer.
         for (node, facts) in lowered.artifact.scopes.iter() {
             let names = facts.bindings.iter().map(|b| b.name.to_string()).collect();
-            document.scopes.push((node.index(), names));
+            self.scopes.push((node.index(), names));
         }
-        document.scopes.sort_unstable_by_key(|(id, _)| *id);
-        Ok(document)
+        self.scopes.sort_unstable_by_key(|(id, _)| *id);
+        Ok(())
     }
 
     /// 1-based line and UTF-16 column of a byte offset.
@@ -202,7 +225,7 @@ impl Walk {
         fill: impl FnOnce(&mut PluginNode),
     ) -> usize {
         let at = self.nodes.len();
-        let mut node = PluginNode {
+        let node = self.nodes.push_mut(PluginNode {
             id: at as u32,
             parent,
             kind,
@@ -210,15 +233,15 @@ impl Walk {
             end: span.end,
             name: None,
             value: None,
+            first_string_argument: None,
             attrs: Vec::new(),
             attribute_spans: Vec::new(),
             alias: None,
             modifiers: Vec::new(),
             expression_span: None,
             value_span: None,
-        };
-        fill(&mut node);
-        self.nodes.push(node);
+        });
+        fill(node);
         at
     }
 

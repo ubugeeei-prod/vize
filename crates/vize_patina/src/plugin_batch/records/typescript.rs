@@ -77,7 +77,7 @@ fn in_namespace(namespace: &str) -> impl Iterator<Item = &'static super::RecordS
 fn declarations() -> String {
     let mut out = String::from(HEADER);
     out.push_str(SHARED_TYPES);
-    out.push_str("\n/** Kind-specific fields of every public template record. */\n");
+    out.push_str("\n/** Kind-specific fields of every public record. */\n");
     out.push_str("export interface RecordFields {\n");
     for record in RECORDS {
         out.push_str(&format!("  /** {} */\n", record.doc));

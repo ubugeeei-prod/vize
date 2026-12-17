@@ -29,4 +29,10 @@ export const RECORD_KEYS = Object.freeze({
     text: "vue.text",
     cloak: "vue.cloak",
   }),
+  script: Object.freeze({
+    call: "script.call",
+  }),
+  sfc: Object.freeze({
+    customBlock: "sfc.custom-block",
+  }),
 });

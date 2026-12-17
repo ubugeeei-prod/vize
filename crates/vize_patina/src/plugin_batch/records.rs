@@ -20,6 +20,10 @@ pub enum FieldType {
     Name,
     /// `value`: a string.
     Value,
+    /// A string literal in the first argument position.
+    FirstStringArgument,
+    /// Custom block attributes from the SFC descriptor.
+    Attributes,
     /// `attrs`: every static attribute, `[]` when there is none.
     Attrs,
     /// `alias`: a `v-for`'s alias positions.
@@ -35,6 +39,8 @@ impl FieldType {
         match self {
             Self::Name => "name",
             Self::Value => "value",
+            Self::FirstStringArgument => "firstStringArgument",
+            Self::Attributes => "attributes",
             Self::Attrs => "attrs",
             Self::Alias => "alias",
             Self::Parts => "parts",
@@ -45,7 +51,8 @@ impl FieldType {
     #[must_use]
     pub const fn typescript(self) -> &'static str {
         match self {
-            Self::Name | Self::Value => "string",
+            Self::Name | Self::Value | Self::FirstStringArgument => "string",
+            Self::Attributes => "readonly (readonly [name: string, value: string])[]",
             Self::Attrs => "readonly StaticAttribute[]",
             Self::Alias => "ForAlias",
             Self::Parts => "readonly InterpolationPart[]",
@@ -292,6 +299,29 @@ pub const RECORDS: &[RecordSchema] = &[
         doc: "A `v-cloak` directive.",
         fields: &[],
     },
+    RecordSchema {
+        kind: "script.call",
+        key: "call",
+        doc: "A call expression in an inline script or script setup block.",
+        fields: &[
+            required(FieldType::Name, "The callee as authored."),
+            required(FieldType::Value, "The full call as authored."),
+            optional(
+                FieldType::FirstStringArgument,
+                "The decoded first argument when it is a string literal.",
+            ),
+        ],
+    },
+    RecordSchema {
+        kind: "sfc.custom-block",
+        key: "customBlock",
+        doc: "A custom block in the SFC, without resolving external sources.",
+        fields: &[
+            required(FieldType::Name, "The block tag name."),
+            required(FieldType::Value, "The inline block content as authored."),
+            required(FieldType::Attributes, "Block attributes in name order."),
+        ],
+    },
 ];
 
 /// The schema of one public kind.
@@ -337,6 +367,11 @@ impl Serialize for V2Record<'_> {
                     .value
                     .as_ref()
                     .map(|value| map.serialize_entry("value", value)),
+                FieldType::FirstStringArgument => node
+                    .first_string_argument
+                    .as_ref()
+                    .map(|value| map.serialize_entry("firstStringArgument", value)),
+                FieldType::Attributes => Some(map.serialize_entry("attributes", &node.attrs)),
                 FieldType::Attrs => Some(map.serialize_entry("attrs", &node.attrs)),
                 FieldType::Alias => node
                     .alias

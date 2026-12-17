@@ -17,12 +17,12 @@ export type PluginLintLevel = "off" | "warn" | "error";
 /** Whether a rule's fixes are safe to apply automatically. */
 export type PluginLintFixable = "none" | "safe" | "unsafe";
 
-/** Every public template record kind. */
+/** Every public record kind. */
 export type RecordKind = keyof RecordFields;
-/** A visitor namespace: `ui` (portable template records) or `vue` (Vue dialect records). */
+/** A visitor namespace (`ui`, `vue`, `script` or `sfc`). */
 export type RecordNamespace = keyof RecordKeys;
 
-/** One immutable public template record of kind `K`. Records of every kind have their own fields. */
+/** One immutable public record of kind `K`. Records of every kind have their own fields. */
 export type PluginRecord<K extends RecordKind = RecordKind> = K extends RecordKind
   ? {
       /** Stable within one document, in page order: a record's descendants have larger ids. */

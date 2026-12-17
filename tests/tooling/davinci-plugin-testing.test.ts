@@ -204,3 +204,62 @@ test("runRecords runs handlers on built records without lowering a template", as
     [{ names: "row,i" }],
   );
 });
+
+test("v2 projects nested script calls and custom block ranges without a template", async () => {
+  const rule = defineRule({
+    id: "project",
+    messages: { seen: "{value}" },
+    visit: {
+      script: {
+        call(node, ctx) {
+          if (node.name !== "t" || !node.firstStringArgument) return;
+          const [parent] = ctx.ancestors(node, records.script.call);
+          ctx.report({
+            node,
+            messageId: "seen",
+            data: { value: [parent?.name ?? "-", node.firstStringArgument].join("/") },
+          });
+        },
+      },
+      sfc: {
+        customBlock(node, ctx) {
+          const attrs = Object.fromEntries(node.attributes);
+          if (node.name !== "i18n" || attrs.lang !== "json" || "src" in attrs) return;
+          const start = node.value.indexOf("key");
+          ctx.report({
+            node,
+            range: [start, start + 3],
+            messageId: "seen",
+            data: { value: attrs.locale ?? "" },
+          });
+        },
+      },
+    },
+  });
+  const code = [
+    '<script lang="ts">const a = t("a")</script>',
+    '<script setup lang="ts">',
+    'const text = "t(ignored)" // t("comment")',
+    'const b: string = wrap(t("b\\u002ec"))',
+    "const c = t(dynamic)",
+    "</script>",
+    '<i18n locale="en" lang="json">{"😀":"key"}</i18n>',
+    '<i18n src="./other.json" lang="json"></i18n>',
+  ].join("\r\n");
+  const expected = formatResults(await lintRule(rule, [{ code }]));
+  assert.equal(
+    expected,
+    [
+      "Test.vue:1:29-1:35 error test/project: -/a",
+      "Test.vue:4:24-4:37 error test/project: wrap/b.c",
+      "Test.vue:7:38-7:41 error test/project: en",
+    ].join("\n"),
+  );
+  for (const template of [
+    '<template lang="pug">p hello</template>',
+    '<template src="./view.html"/>',
+  ]) {
+    const result = await lintRule(rule, [{ code: code + "\r\n" + template }]);
+    assert.equal(formatResults(result), expected);
+  }
+});
