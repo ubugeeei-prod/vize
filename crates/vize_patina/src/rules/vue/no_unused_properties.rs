@@ -80,6 +80,7 @@
 #[cfg(test)]
 mod tests;
 mod usage;
+mod whole_props;
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
@@ -91,9 +92,9 @@ use vize_l0::{CompactString, FxHashSet};
 use vize_relief::RootNode;
 
 use self::usage::{
-    PROPS_OBJECT, PropsAccess, classify_props_access, push_script_references, reads_whole_props,
-    template_references,
+    PropsAccess, classify_props_access, push_script_references, template_references,
 };
+use self::whole_props::{PROPS_OBJECT, reads_whole_props};
 use super::macro_type_argument::macro_type_argument_span;
 
 static META: RuleMeta = RuleMeta {
