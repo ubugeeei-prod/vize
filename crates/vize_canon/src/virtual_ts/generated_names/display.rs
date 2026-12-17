@@ -71,23 +71,57 @@ pub(crate) fn name_slots(stem: Option<&str>, summary: &vize_croquis::Croquis) {
     });
 }
 
+/// Name the props a component resolves on top of the `Props` its own module
+/// declares (models, defaults or setup-scoped props joined to it) after its
+/// file: `Child.vue` → `ChildProps`, or `ChildVueProps` (then `_`-suffixed)
+/// when the SFC binds that name. Called only where that alias is declared;
+/// a projection without a file keeps the `$ResolvedProps` spelling.
+pub(crate) fn name_resolved_props(summary: &vize_croquis::Croquis) {
+    super::CURRENT.with_borrow_mut(|projection| {
+        if let (Some(stem), None) = &projection.file {
+            let name = file_named(&component_base(stem), "Props", |name| {
+                crate::virtual_ts::helpers::hygiene::authored_binding(summary, name)
+            });
+            projection.file.1 = Some(name);
+        }
+    });
+}
+
+/// The spelling a file gave `base` in this projection, if any.
+pub(super) fn spelling<'a>(projection: &'a super::Projection, base: &str) -> Option<&'a String> {
+    match base {
+        super::SLOTS => projection.slots.as_ref(),
+        RESOLVED_PROPS => projection.file.1.as_ref(),
+        _ => None,
+    }
+}
+
+/// The resolved props alias spelling of a projection without a file.
+const RESOLVED_PROPS: &str = "$ResolvedProps";
+
+/// `{base}{suffix}`, or `{base}Vue{suffix}` and then `_` suffixes while
+/// `bound` reports the SFC binds the candidate.
+fn file_named(base: &str, suffix: &str, bound: impl Fn(&str) -> bool) -> String {
+    let mut name = cstr!("{base}{suffix}");
+    if bound(&name) {
+        name = cstr!("{base}Vue{suffix}");
+        while bound(&name) {
+            name.push('_');
+        }
+    }
+    name
+}
+
 /// [`name_slots`] over whichever names `bound` reports the SFC binds.
 pub(super) fn name_slots_with(stem: Option<&str>, bound: impl Fn(&str) -> bool) {
     let Some(stem) = stem else {
         return;
     };
+    super::CURRENT.with_borrow_mut(|projection| projection.file.0 = Some(String::from(stem)));
     if !bound(PUBLIC_SLOTS) {
         return super::set_slots(String::const_new(PUBLIC_SLOTS));
     }
-    let base = component_base(stem);
-    let mut name = cstr!("{base}Slots");
-    if bound(&name) {
-        name = cstr!("{base}VueSlots");
-        while bound(&name) {
-            name.push('_');
-        }
-    }
-    super::set_slots(name);
+    super::set_slots(file_named(&component_base(stem), "Slots", bound));
 }
 
 /// The instance alias for a projection of `stem`'s file.
