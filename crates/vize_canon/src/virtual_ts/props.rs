@@ -105,14 +105,15 @@ pub(crate) fn generate_props_type(
         .unwrap_or_default();
 
     ts.push_str("// ========== Exported Types ==========\n");
-    let resolved = names::declared("$ResolvedProps");
+    // Only the branches that declare it spell the resolved props alias.
+    let resolved = || names::declared("$ResolvedProps");
     let props_head = names::export_type("Props");
     let mut exports_props = false;
 
     if emission.is_deferred_to_setup() && define_props_type_args.is_some() {
     } else if imported_props_would_collide {
         if let Some(inner_type) = define_props_inner_type {
-            append!(*ts, "type {resolved} = ");
+            append!(*ts, "type {} = ", resolved());
             if has_models {
                 append_model_base(ts, inner_type);
                 append_model_props_type_literal(ts, summary, script, models, generic_param);
@@ -121,7 +122,7 @@ pub(crate) fn generate_props_type(
             }
             ts.push_str(";\n");
         } else if has_props || has_models {
-            append!(*ts, "type {resolved} = ");
+            append!(*ts, "type {} = ", resolved());
             append_macro_props_type_literal(
                 ts,
                 summary,
@@ -144,16 +145,17 @@ pub(crate) fn generate_props_type(
             let record = names::lib("Record");
             append!(
                 *ts,
-                "type {resolved}{generic_decl} = {record}<string, unknown>;\n"
+                "type {}{generic_decl} = {record}<string, unknown>;\n",
+                resolved()
             );
         } else {
-            append!(*ts, "type {resolved}{generic_decl} = {{}};\n");
+            append!(*ts, "type {}{generic_decl} = {{}};\n", resolved());
         }
     } else if props_already_defined {
         if let Some(inner_type) =
             define_props_inner_type.filter(|_| hoisted_props_alias_replaced(summary))
         {
-            append!(*ts, "type {resolved}{generic_decl} = ");
+            append!(*ts, "type {}{generic_decl} = ", resolved());
             if has_models {
                 append_model_base(ts, inner_type);
                 append_model_props_type_literal(ts, summary, script, models, generic_param);
@@ -162,7 +164,7 @@ pub(crate) fn generate_props_type(
             }
             ts.push_str(";\n");
         } else if has_models {
-            append!(*ts, "type {resolved} = Props & ");
+            append!(*ts, "type {} = Props & ", resolved());
             append_model_props_type_literal(ts, summary, script, models, generic_param);
             append_unextracted_options_tail(ts, emission);
             ts.push_str(";\n");

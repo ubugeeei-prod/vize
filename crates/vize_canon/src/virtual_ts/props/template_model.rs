@@ -273,7 +273,7 @@ pub(crate) fn generate_props_variables(
     let props_start = ts.len() + "  const ".len();
     append!(
         *ts,
-        "  const {props_object_binding}: {template_props_type_ref} = {{}} as {template_props_type_ref};\n"
+        "  const {props_object_binding} = {{}} as {template_props_type_ref};\n"
     );
     if props_object_binding == "props"
         && let Some(anchor) = props_shadow_anchor
@@ -302,7 +302,6 @@ pub(crate) fn generate_props_variables(
             binding_mappings.emit(
                 ts,
                 props_object_binding,
-                template_props_type_ref,
                 prop.name.as_str(),
                 defaulted_prop_names.contains(&prop.name),
             );
@@ -313,7 +312,6 @@ pub(crate) fn generate_props_variables(
                 ts,
                 binding_mappings,
                 props_object_binding,
-                template_props_type_ref,
                 props,
                 defaulted_prop_names,
                 &mut emitted_names,
@@ -354,7 +352,6 @@ pub(crate) fn generate_props_variables(
             ts,
             binding_mappings,
             props_object_binding,
-            template_props_type_ref,
             props,
             defaulted_prop_names,
             &mut emitted_names,
@@ -369,7 +366,6 @@ pub(crate) fn generate_props_variables(
         binding_mappings.emit(
             ts,
             props_object_binding,
-            template_props_type_ref,
             model.name.as_str(),
             model.default_value.is_some(),
         );

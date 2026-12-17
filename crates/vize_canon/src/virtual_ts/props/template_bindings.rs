@@ -41,7 +41,6 @@ pub(super) fn emit_macro_template_prop_bindings(
     ts: &mut crate::virtual_ts::TextBuf,
     binding_mappings: &mut PropBindingMappings<'_>,
     props_object_binding: &str,
-    props_type_ref: &str,
     props: &[PropDefinition],
     defaulted_prop_names: &FxHashSet<String>,
     emitted_names: &mut FxHashSet<String>,
@@ -55,7 +54,6 @@ pub(super) fn emit_macro_template_prop_bindings(
         binding_mappings.emit(
             ts,
             props_object_binding,
-            props_type_ref,
             prop.name.as_str(),
             defaulted_prop_names.contains(&prop.name),
         );

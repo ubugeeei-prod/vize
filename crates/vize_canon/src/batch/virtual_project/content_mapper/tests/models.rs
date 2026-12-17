@@ -113,7 +113,7 @@ defineModel<string>("title", { required: true });
 "#;
     let result =
         generate_vue_content_mapper_transform(Path::new("PublicProps.vue"), source).expect("model");
-    let marker = "type $ResolvedProps = Props & {\n  \"title\"";
+    let marker = "type PublicPropsProps = Props & {\n  \"title\"";
     let generated =
         result.text.find(marker).expect("resolved model prop") + marker.len() - "\"title\"".len();
     let original = source.find("\"title\"").unwrap();
@@ -130,14 +130,14 @@ defineModel<string>("title", { required: true });
     assert!(
         result
             .text
-            .contains("$props: $ResolvedProps & __EmitProps<Emits>;"),
+            .contains("$props: PublicPropsProps & __EmitProps<Emits>;"),
         "text:\n{}",
         result.text
     );
     assert!(
         result
             .text
-            .contains("$ComponentInput<$ResolvedProps, __EmitProps<Emits>, $a>"),
+            .contains("$ComponentInput<PublicPropsProps, __EmitProps<Emits>, $a>"),
         "text:\n{}",
         result.text
     );
@@ -162,14 +162,14 @@ defineModel<string>("title", { required: true });
     assert!(
         result
             .text
-            .contains("type $ResolvedProps = Props & {\n  \"title\""),
+            .contains("type ImportedPropsProps = Props & {\n  \"title\""),
         "model props should extend imported Props through the private alias:\n{}",
         result.text
     );
     assert!(
         result
             .text
-            .contains("$props: $ResolvedProps & __EmitProps<Emits>;"),
+            .contains("$props: ImportedPropsProps & __EmitProps<Emits>;"),
         "public instance should use the resolved props alias:\n{}",
         result.text
     );

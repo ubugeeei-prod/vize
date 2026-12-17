@@ -72,7 +72,6 @@ impl<'a> PropBindingMappings<'a> {
         &mut self,
         ts: &mut crate::virtual_ts::TextBuf,
         props_object_binding: &str,
-        props_type_ref: &str,
         name: &str,
         has_default: bool,
     ) {
@@ -82,7 +81,7 @@ impl<'a> PropBindingMappings<'a> {
             let exclude = crate::virtual_ts::generated_names::lib("Exclude");
             append!(
                 *ts,
-                "  const {binding} = {props_object_binding}[\"{name}\"] as {exclude}<{props_type_ref}[\"{name}\"], undefined>;\n"
+                "  const {binding} = {props_object_binding}[\"{name}\"] as {exclude}<(typeof {props_object_binding})[\"{name}\"], undefined>;\n"
             );
         } else {
             append!(

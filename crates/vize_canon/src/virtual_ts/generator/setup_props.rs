@@ -154,6 +154,9 @@ impl SetupPropsPlan {
                 || has_models
                 || crate::virtual_ts::props::hoisted_props_alias_replaced(summary)
                 || imported_props_would_collide);
+        if uses_resolved_props {
+            crate::virtual_ts::generated_names::display::name_resolved_props(summary);
+        }
         Self {
             // Resolve through the synthesized intersection when an authored
             // module-level `Props` must absorb models or deferred setup props.

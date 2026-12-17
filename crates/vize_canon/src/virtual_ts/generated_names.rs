@@ -44,6 +44,8 @@ struct Projection {
     emits: ModuleEmits,
     /// The spelling of the slots contract, named after the SFC's file.
     slots: Option<String>,
+    /// The SFC's file stem, and the resolved props alias named after it.
+    file: (Option<String>, Option<String>),
     /// Shared helpers are declared once per program by the helper module.
     shared_helpers: bool,
 }
@@ -116,6 +118,7 @@ fn bind_names<'a>(
         forwarded: Vec::new(),
         emits: ModuleEmits::Unbound,
         slots: None,
+        file: (None, None),
         shared_helpers: false,
     };
     Binding(Some(CURRENT.with_borrow_mut(|current| {
@@ -161,10 +164,8 @@ pub(crate) fn program_helper(name: &'static str, constraints: &'static [&'static
 /// reference use this spelling.
 pub(crate) fn declared(base: &'static str) -> String {
     CURRENT.with_borrow(|projection| {
-        if base == SLOTS
-            && let Some(slots) = &projection.slots
-        {
-            return fresh(projection, slots).unwrap_or_else(|| slots.clone());
+        if let Some(named) = display::spelling(projection, base) {
+            return fresh(projection, named).unwrap_or_else(|| named.clone());
         }
         let base = projection.owned(base);
         fresh(projection, base).unwrap_or(String::const_new(base))
