@@ -19,6 +19,12 @@ on {
         required = true
         type = "string"
       }
+      css_base_sha {
+        description = "Optional full lowercase 40-character base SHA for the CSS observation; empty uses base_sha"
+        required = false
+        default = ""
+        type = "string"
+      }
     }
   }
 }
@@ -34,6 +40,17 @@ env {
   CARGO_TERM_COLOR = "always"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
   BENCHMARK_BASE_SHA = "${{ github.event_name == 'schedule' && 'cea92c7994b4b84c1e42ed74c023b17c0c54090d' || github.event_name == 'workflow_dispatch' && inputs.base_sha || github.event.pull_request.base.sha }}"
+  // The long baseline above predates both the CSS documentation feature
+  // (added 2026-10-08) and the formatter configuration carrier the CSS
+  // observation qualifies before it starts a server (unified 2026-10-19). Its
+  // fmt accepts vize.config.json but ignores formatter.tabWidth, so the config
+  // contract refuses it and the observation could never measure anything. The
+  // CSS step therefore gets its own pinned base: a5f3c1309e, the first main
+  // commit with the unified configuration. It has the CSS feature, refuses the
+  // retired vize.config.json with the exact migration error and honors the
+  // canonical vite.config carrier (checked on v0.475.0, the first release
+  // containing it). Every other step keeps measuring against the long baseline.
+  BENCHMARK_CSS_BASE_SHA = "${{ github.event_name == 'schedule' && 'a5f3c1309ee47f54f5bd092f1ec18cb842317f26' || github.event_name == 'workflow_dispatch' && (inputs.css_base_sha || inputs.base_sha) || github.event.pull_request.base.sha }}"
   BENCHMARK_HEAD_SHA = "${{ github.event_name == 'schedule' && github.sha || github.event_name == 'workflow_dispatch' && inputs.head_sha || github.event.pull_request.head.sha }}"
   // Keep the fastest lane above the runner's noise floor (#1411).
   VIZE_BENCH_FILE_COUNT = 1000

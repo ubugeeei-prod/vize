@@ -9,11 +9,13 @@
 //! and meaning as the Vue type it shadows, so the message is reworded to the
 //! name Vue (and `vue-tsc`) uses. An elaboration into a component's private
 //! members is reported against the component type that holds them
-//! ([`constituents`]).
+//! ([`constituents`]), and a failed component input check names the props it
+//! found ([`invalid_props`]).
 
 use vize_carton::{String, ToCompactString};
 
 mod constituents;
+mod invalid_props;
 
 /// Private helper alias and the Vue type it is a copy of.
 const PUBLIC_NAMES: [(&str, &str); 3] = [
@@ -35,7 +37,9 @@ pub fn present_internal_type_names(message: &str) -> String {
             presented = replace_type_reference(&presented, private, public);
         }
     }
-    constituents::present_generated_constituents(presented)
+    invalid_props::present_invalid_component_props(constituents::present_generated_constituents(
+        presented,
+    ))
 }
 
 fn replace_type_reference(message: &str, private: &str, public: &str) -> String {
