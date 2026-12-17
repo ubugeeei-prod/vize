@@ -1,6 +1,7 @@
 use core::fmt::{self, Write};
 
-use rustpython_parser::{Parse, ast};
+use ruff_python_ast as ast;
+use ruff_python_parser::parse_expression;
 use vize_l0::String;
 
 const PREC_TERNARY: u8 = 1;
@@ -14,7 +15,9 @@ const PREC_POWER: u8 = 8;
 const PREC_PRIMARY: u8 = 9;
 
 pub(super) fn parse(source: &str) -> Result<ast::Expr, ()> {
-    ast::Expr::parse(source.trim(), "<template expression>").map_err(|_| ())
+    parse_expression(source.trim())
+        .map(ruff_python_parser::Parsed::into_expr)
+        .map_err(|_| ())
 }
 
 pub(super) fn expression(expr: &ast::Expr) -> Result<String, ()> {
@@ -35,7 +38,10 @@ fn emit(expr: &ast::Expr, out: &mut dyn Write, parent: u8) -> Result<(), ()> {
     }
     match expr {
         ast::Expr::Name(node) => out.write_str(node.id.as_str()).map_err(|_| ())?,
-        ast::Expr::Constant(node) => emit_constant(&node.value, out)?,
+        ast::Expr::NoneLiteral(_) => out.write_str("null").map_err(|_| ())?,
+        ast::Expr::BooleanLiteral(node) => write!(out, "{}", node.value).map_err(|_| ())?,
+        ast::Expr::StringLiteral(node) => emit_string(node.value.to_str(), out)?,
+        ast::Expr::NumberLiteral(node) => emit_number(&node.value, out)?,
         ast::Expr::BoolOp(node) => {
             let operator = match node.op {
                 ast::BoolOp::And => " && ",
@@ -77,19 +83,23 @@ fn emit(expr: &ast::Expr, out: &mut dyn Write, parent: u8) -> Result<(), ()> {
             };
             emit(&node.operand, out, operand_parent)?;
         }
-        ast::Expr::IfExp(node) => {
+        ast::Expr::If(node) => {
             emit(&node.test, out, PREC_OR)?;
             out.write_str(" ? ").map_err(|_| ())?;
             emit(&node.body, out, PREC_TERNARY)?;
             out.write_str(" : ").map_err(|_| ())?;
             emit(&node.orelse, out, PREC_TERNARY)?;
         }
-        ast::Expr::Compare(node) if node.ops.len() == 1 && node.comparators.len() == 1 => {
-            emit(&node.left, out, precedence.saturating_add(1))?;
+        ast::Expr::Compare(node) if node.ops.len() == 1 && node.operands.len() == 2 => {
+            emit(
+                node.operands.first().ok_or(())?,
+                out,
+                precedence.saturating_add(1),
+            )?;
             let operator = node.ops.first().and_then(compare_operator).ok_or(())?;
             write!(out, " {operator} ").map_err(|_| ())?;
             emit(
-                node.comparators.first().ok_or(())?,
+                node.operands.get(1).ok_or(())?,
                 out,
                 precedence.saturating_add(1),
             )?;
@@ -107,7 +117,7 @@ fn emit(expr: &ast::Expr, out: &mut dyn Write, parent: u8) -> Result<(), ()> {
         }
         ast::Expr::List(node) => emit_sequence(&node.elts, '[', ']', out)?,
         ast::Expr::Tuple(node) => emit_sequence(&node.elts, '[', ']', out)?,
-        ast::Expr::JoinedStr(node) => emit_joined_string(&node.values, out)?,
+        ast::Expr::FString(node) => emit_f_string(&node.value, out)?,
         _ => return Err(()),
     }
     if wrapped {
@@ -117,19 +127,20 @@ fn emit(expr: &ast::Expr, out: &mut dyn Write, parent: u8) -> Result<(), ()> {
 }
 
 fn emit_call(node: &ast::ExprCall, out: &mut dyn Write) -> Result<(), ()> {
-    if !node.keywords.is_empty() {
+    let arguments = &node.arguments;
+    if !arguments.keywords.is_empty() {
         return Err(());
     }
     if let ast::Expr::Name(name) = node.func.as_ref()
         && name.id.as_str() == "len"
-        && node.args.len() == 1
+        && arguments.args.len() == 1
     {
-        emit(node.args.first().ok_or(())?, out, PREC_PRIMARY)?;
+        emit(arguments.args.first().ok_or(())?, out, PREC_PRIMARY)?;
         return out.write_str(".length").map_err(|_| ());
     }
     emit(&node.func, out, PREC_PRIMARY)?;
     out.write_char('(').map_err(|_| ())?;
-    emit_arguments(&node.args, out)?;
+    emit_arguments(&arguments.args, out)?;
     out.write_char(')').map_err(|_| ())
 }
 
@@ -169,42 +180,53 @@ fn emit_joined(
     Ok(())
 }
 
-fn emit_joined_string(values: &[ast::Expr], out: &mut dyn Write) -> Result<(), ()> {
+fn emit_f_string(value: &ast::FStringValue, out: &mut dyn Write) -> Result<(), ()> {
     out.write_char('`').map_err(|_| ())?;
-    for value in values {
-        match value {
-            ast::Expr::Constant(node) => match &node.value {
-                ast::Constant::Str(text) => out
-                    .write_str(
-                        &text
-                            .replace('\\', "\\\\")
-                            .replace('`', "\\`")
-                            .replace("${", "\\${"),
-                    )
-                    .map_err(|_| ())?,
-                _ => return Err(()),
-            },
-            ast::Expr::FormattedValue(node)
-                if node.conversion == ast::ConversionFlag::None && node.format_spec.is_none() =>
-            {
-                out.write_str("${").map_err(|_| ())?;
-                emit(&node.value, out, 0)?;
-                out.write_char('}').map_err(|_| ())?;
+    for part in value {
+        match part {
+            ast::FStringPartRef::Literal(literal) => emit_template_text(&literal.value, out)?,
+            ast::FStringPartRef::FString(f_string) => {
+                for element in &f_string.elements {
+                    match element {
+                        ast::InterpolatedStringElement::Literal(literal) => {
+                            emit_template_text(&literal.value, out)?;
+                        }
+                        ast::InterpolatedStringElement::Interpolation(node)
+                            if node.conversion == ast::ConversionFlag::None
+                                && node.format_spec.is_none()
+                                && node.debug_text.is_none() =>
+                        {
+                            out.write_str("${").map_err(|_| ())?;
+                            emit(&node.expression, out, 0)?;
+                            out.write_char('}').map_err(|_| ())?;
+                        }
+                        ast::InterpolatedStringElement::Interpolation(_) => return Err(()),
+                    }
+                }
             }
-            _ => return Err(()),
         }
     }
     out.write_char('`').map_err(|_| ())
 }
 
-fn emit_constant(value: &ast::Constant, out: &mut dyn Write) -> Result<(), ()> {
+fn emit_template_text(text: &str, out: &mut dyn Write) -> Result<(), ()> {
+    out.write_str(
+        &text
+            .replace('\\', "\\\\")
+            .replace('`', "\\`")
+            // Every literal `$` is escaped: adjacent parts can form `${` only
+            // once joined, so escaping the `${` pair inside one part is not enough.
+            .replace('$', "\\$"),
+    )
+    .map_err(|_| ())
+}
+
+fn emit_number(value: &ast::Number, out: &mut dyn Write) -> Result<(), ()> {
     match value {
-        ast::Constant::None => out.write_str("null").map_err(|_| ()),
-        ast::Constant::Bool(value) => write!(out, "{value}").map_err(|_| ()),
-        ast::Constant::Str(value) => emit_string(value, out),
-        ast::Constant::Int(value) => write!(out, "{value}").map_err(|_| ()),
-        ast::Constant::Float(value) => write!(out, "{value}").map_err(|_| ()),
-        _ => Err(()),
+        // A JavaScript number cannot hold a Python integer beyond `u64` exactly.
+        ast::Number::Int(value) => write!(out, "{}", value.as_u64().ok_or(())?).map_err(|_| ()),
+        ast::Number::Float(value) => write!(out, "{value}").map_err(|_| ()),
+        ast::Number::Complex { .. } => Err(()),
     }
 }
 
@@ -233,7 +255,7 @@ fn emit_string(value: &str, out: &mut dyn Write) -> Result<(), ()> {
 
 fn precedence(expr: &ast::Expr) -> Result<u8, ()> {
     Ok(match expr {
-        ast::Expr::IfExp(_) => PREC_TERNARY,
+        ast::Expr::If(_) => PREC_TERNARY,
         ast::Expr::BoolOp(node) => match node.op {
             ast::BoolOp::Or => PREC_OR,
             ast::BoolOp::And => PREC_AND,
@@ -247,13 +269,16 @@ fn precedence(expr: &ast::Expr) -> Result<u8, ()> {
         },
         ast::Expr::UnaryOp(_) => PREC_UNARY,
         ast::Expr::Name(_)
-        | ast::Expr::Constant(_)
+        | ast::Expr::NoneLiteral(_)
+        | ast::Expr::BooleanLiteral(_)
+        | ast::Expr::StringLiteral(_)
+        | ast::Expr::NumberLiteral(_)
         | ast::Expr::Call(_)
         | ast::Expr::Attribute(_)
         | ast::Expr::Subscript(_)
         | ast::Expr::List(_)
         | ast::Expr::Tuple(_)
-        | ast::Expr::JoinedStr(_) => PREC_PRIMARY,
+        | ast::Expr::FString(_) => PREC_PRIMARY,
         _ => return Err(()),
     })
 }
@@ -308,21 +333,18 @@ pub(super) fn enumerate_bindings(expr: &ast::Expr, each: &mut dyn FnMut(&str)) {
             enumerate_bindings(&node.right, each);
         }
         ast::Expr::UnaryOp(node) => enumerate_bindings(&node.operand, each),
-        ast::Expr::IfExp(node) => {
+        ast::Expr::If(node) => {
             enumerate_bindings(&node.test, each);
             enumerate_bindings(&node.body, each);
             enumerate_bindings(&node.orelse, each);
         }
-        ast::Expr::Compare(node) => {
-            enumerate_bindings(&node.left, each);
-            visit_many(&node.comparators, each);
-        }
+        ast::Expr::Compare(node) => visit_many(&node.operands, each),
         ast::Expr::Call(node) => {
             if !matches!(node.func.as_ref(), ast::Expr::Name(name) if name.id.as_str() == "len") {
                 enumerate_bindings(&node.func, each);
             }
-            visit_many(&node.args, each);
-            for keyword in &node.keywords {
+            visit_many(&node.arguments.args, each);
+            for keyword in &node.arguments.keywords {
                 enumerate_bindings(&keyword.value, each);
             }
         }
@@ -333,8 +355,13 @@ pub(super) fn enumerate_bindings(expr: &ast::Expr, each: &mut dyn FnMut(&str)) {
         }
         ast::Expr::List(node) => visit_many(&node.elts, each),
         ast::Expr::Tuple(node) => visit_many(&node.elts, each),
-        ast::Expr::JoinedStr(node) => visit_many(&node.values, each),
-        ast::Expr::FormattedValue(node) => enumerate_bindings(&node.value, each),
+        ast::Expr::FString(node) => {
+            for element in node.value.elements() {
+                if let ast::InterpolatedStringElement::Interpolation(interpolation) = element {
+                    enumerate_bindings(&interpolation.expression, each);
+                }
+            }
+        }
         _ => {}
     }
 }
@@ -347,20 +374,25 @@ fn visit_many(values: &[ast::Expr], each: &mut dyn FnMut(&str)) {
 
 pub(super) fn is_constant(expr: &ast::Expr) -> bool {
     match expr {
-        ast::Expr::Constant(_) => true,
+        ast::Expr::NoneLiteral(_)
+        | ast::Expr::BooleanLiteral(_)
+        | ast::Expr::StringLiteral(_)
+        | ast::Expr::NumberLiteral(_) => true,
         ast::Expr::List(node) => node.elts.iter().all(is_constant),
         ast::Expr::Tuple(node) => node.elts.iter().all(is_constant),
         ast::Expr::UnaryOp(node) => is_constant(&node.operand),
         ast::Expr::BinOp(node) => is_constant(&node.left) && is_constant(&node.right),
         ast::Expr::BoolOp(node) => node.values.iter().all(is_constant),
-        ast::Expr::Compare(node) => {
-            is_constant(&node.left) && node.comparators.iter().all(is_constant)
-        }
-        ast::Expr::IfExp(node) => {
+        ast::Expr::Compare(node) => node.operands.iter().all(is_constant),
+        ast::Expr::If(node) => {
             is_constant(&node.test) && is_constant(&node.body) && is_constant(&node.orelse)
         }
-        ast::Expr::JoinedStr(node) => node.values.iter().all(is_constant),
-        ast::Expr::FormattedValue(node) => is_constant(&node.value),
+        ast::Expr::FString(node) => node.value.elements().all(|element| match element {
+            ast::InterpolatedStringElement::Literal(_) => true,
+            ast::InterpolatedStringElement::Interpolation(interpolation) => {
+                is_constant(&interpolation.expression)
+            }
+        }),
         _ => false,
     }
 }
