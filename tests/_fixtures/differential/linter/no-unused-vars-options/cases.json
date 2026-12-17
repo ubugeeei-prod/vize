@@ -1,0 +1,51 @@
+{
+  "schema": "vize.patina.no-unused-vars-options",
+  "version": 1,
+  "reference": "eslint-plugin-vue.original.json",
+  "cases": [
+    {
+      "id": "no-unused-vars/default",
+      "file": "Aliases.vue.txt",
+      "rule": "vue/no-unused-vars",
+      "options": null
+    },
+    {
+      "id": "no-unused-vars/empty",
+      "file": "Aliases.vue.txt",
+      "rule": "vue/no-unused-vars",
+      "options": {}
+    },
+    {
+      "id": "no-unused-vars/underscore",
+      "file": "Aliases.vue.txt",
+      "rule": "vue/no-unused-vars",
+      "options": {
+        "ignorePattern": "^_"
+      }
+    },
+    {
+      "id": "no-unused-vars/ignored-prefix",
+      "file": "Aliases.vue.txt",
+      "rule": "vue/no-unused-vars",
+      "options": {
+        "ignorePattern": "^ignored"
+      }
+    },
+    {
+      "id": "no-unused-vars/anchored-suffix",
+      "file": "Aliases.vue.txt",
+      "rule": "vue/no-unused-vars",
+      "options": {
+        "ignorePattern": "(Row|Key)$"
+      }
+    },
+    {
+      "id": "no-unused-vars/empty-pattern",
+      "file": "Aliases.vue.txt",
+      "rule": "vue/no-unused-vars",
+      "options": {
+        "ignorePattern": ""
+      }
+    }
+  ]
+}

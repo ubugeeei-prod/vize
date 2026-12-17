@@ -75,6 +75,13 @@ properties: Mapping<String, JsonSchema> = new {
   ["vue/no-lone-template"] = flags(new Mapping { ["ignoreAccessible"] = false })
   ["vue/no-static-inline-styles"] = flags(new Mapping { ["allowBinding"] = false })
   ["vue/no-unused-components"] = flags(new Mapping { ["ignoreWhenBindingPresent"] = true })
+  ["vue/no-unused-vars"] = new JsonSchema {
+    type = "object"
+    properties {
+      ["ignorePattern"] = new JsonSchema { type = "string" }
+    }
+    additionalProperties = false
+  }
   ["vue/no-v-html"] = new JsonSchema {
     type = "object"
     properties {

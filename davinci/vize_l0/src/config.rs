@@ -62,7 +62,7 @@ pub use model::{
 pub use model::{
     AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
     NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
-    NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
 pub use model::{TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions};
 pub use model::{

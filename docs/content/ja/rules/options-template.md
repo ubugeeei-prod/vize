@@ -240,6 +240,40 @@ export default { components: { Card } };
 </template>
 ```
 
+## `vue/no-unused-vars`
+
+`ignorePattern` に既定値はありません。そのため eslint-plugin-vue と同じく、`_item` のような別名も
+使われていなければ報告します。名前が正規表現に一致する未使用の `v-for` やスロットの別名は報告しません。
+パターンは Rust の正規表現の構文で、eslint-plugin-vue が付ける `u` フラグと同じく Unicode を扱います。
+空のパターンやコンパイルできないパターンは何も除外しません。
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/no-unused-vars": "warn" },
+    ruleOptions: { "vue/no-unused-vars": { ignorePattern: "^_" } },
+  },
+});
+```
+
+この設定で報告される例:
+
+```vue
+<template>
+  <li v-for="(item, index) in items" :key="item.id">{{ item.name }}</li>
+</template>
+```
+
+この設定に沿った例:
+
+```vue
+<template>
+  <li v-for="(item, _index) in items" :key="item.id">{{ item.name }}</li>
+</template>
+```
+
 ## `vue/no-v-html`
 
 `ignorePattern` に既定値はありません。式が正規表現に一致する `v-html` は報告しません。

@@ -3,6 +3,7 @@
 mod attribute_hyphenation_ignore;
 mod attribute_order_options;
 mod jade_profile_lint;
+mod no_unused_vars_options;
 mod plain_script_rules;
 mod public_expression_reports;
 mod v_bind_prop_longform;

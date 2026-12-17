@@ -1026,6 +1026,9 @@ export interface LintRuleOptions {
   "vue/no-unused-components"?: {
     ignoreWhenBindingPresent?: boolean;
   };
+  "vue/no-unused-vars"?: {
+    ignorePattern?: string;
+  };
   "vue/no-v-html"?: {
     ignorePattern?: string;
   };

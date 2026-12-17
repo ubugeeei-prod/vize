@@ -2975,6 +2975,15 @@
           },
           "additionalProperties": false
         },
+        "vue/no-unused-vars": {
+          "type": "object",
+          "properties": {
+            "ignorePattern": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "vue/no-v-html": {
           "type": "object",
           "properties": {

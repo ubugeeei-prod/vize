@@ -328,6 +328,10 @@ class NoVHtmlOptions {
   ignorePattern: String? = null
 }
 
+class NoUnusedVarsOptions {
+  ignorePattern: String? = null
+}
+
 /// eslint-plugin-vue attribute group names for `vue/attribute-order`.
 typealias AttributeOrderGroup =
   "DEFINITION"

@@ -89,7 +89,7 @@ pub use linter_rule_options::{
 pub use linter_rule_options::{
     AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
     NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
-    NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
 pub use linter_rule_options::{
     TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions,

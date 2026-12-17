@@ -196,3 +196,14 @@ was not. Upstream's fix and suggestion are not ported; the rule still reports wi
 The audited surface advances from 50 to 51 mapped rules with typed options; 37 mapped configurable
 rules still lack typed options. The 88 mapped / 23 unimplemented / 1 intentional-divergence census
 is unchanged.
+
+## Unused template aliases
+
+`vue/no-unused-vars` takes eslint-plugin-vue's `ignorePattern`. An unused `v-for` or slot alias
+whose name matches the pattern is not reported; without it, underscore-prefixed aliases are
+reported, as upstream. The rule previously held an unconfigurable prefix check, which the regular
+expression replaces. A pinned fixture compares six option rows with eslint-plugin-vue 10.12.0,
+range for range. Upstream's "prefix with `_`" suggestion is not ported.
+
+The audited surface advances from 51 to 52 mapped rules with typed options; 36 mapped configurable
+rules still lack typed options.

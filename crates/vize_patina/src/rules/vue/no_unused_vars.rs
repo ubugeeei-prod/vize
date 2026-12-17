@@ -31,14 +31,16 @@
 //!
 //! ## Options
 //!
-//! An ignore pattern can be configured explicitly; the default matches
-//! eslint-plugin-vue and reports underscore-prefixed aliases too.
+//! `ignorePattern`, as in eslint-plugin-vue: an unused alias whose name
+//! matches the regular expression is not reported. Without it, as upstream,
+//! underscore-prefixed aliases are reported too.
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{ArrowFunctionExpression, BindingPattern, IdentifierReference};
 use oxc_ast_visit::{Visit, walk::walk_arrow_function_expression};
+use regex::Regex;
 use vize_croquis::UnusedVarContext;
 use vize_l0::String;
 use vize_l0::cstr;
@@ -57,24 +59,24 @@ static META: RuleMeta = RuleMeta {
 /// Disallow unused v-for and v-slot variables
 #[derive(Default)]
 pub struct NoUnusedVars {
-    /// Optional pattern for variables to ignore.
-    ignore_pattern: Option<String>,
+    /// Names that are never reported.
+    ignore_pattern: Option<Regex>,
 }
 
 impl NoUnusedVars {
-    /// Check if a variable name should be ignored
-    fn should_ignore(&self, name: &str) -> bool {
-        // Check custom ignore pattern
-        if let Some(pattern) = &self.ignore_pattern {
-            if pattern == "^_" {
-                return name.starts_with('_');
-            }
-            if name.starts_with(pattern.as_str()) {
-                return true;
-            }
+    /// The rule with eslint-plugin-vue's `ignorePattern`. A pattern that is
+    /// not a valid regular expression ignores nothing.
+    pub fn with_ignore_pattern(pattern: &str) -> Self {
+        Self {
+            ignore_pattern: Regex::new(pattern).ok(),
         }
+    }
 
-        false
+    /// Whether an unused alias is exempt from reporting.
+    fn should_ignore(&self, name: &str) -> bool {
+        self.ignore_pattern
+            .as_ref()
+            .is_some_and(|pattern| pattern.is_match(name))
     }
 }
 

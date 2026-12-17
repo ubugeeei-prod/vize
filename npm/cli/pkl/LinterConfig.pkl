@@ -346,6 +346,7 @@ class LintRuleOptions {
   `vue/no-static-inline-styles`: LintRuleOptionTypes.NoStaticInlineStylesOptions? = null
   `vue/no-unused-components`: LintRuleOptionTypes.NoUnusedComponentsOptions? = null
   `vue/no-v-html`: LintRuleOptionTypes.NoVHtmlOptions? = null
+  `vue/no-unused-vars`: LintRuleOptionTypes.NoUnusedVarsOptions? = null
   `vue/attribute-order`: LintRuleOptionTypes.AttributeOrderOptions? = null
   `ecosystem/tailwind-no-restricted-classes`: LintRuleOptionTypes.TailwindRestrictedClassesOptions? = null
   `ecosystem/tailwind-no-unknown-classes`: LintRuleOptionTypes.TailwindUnknownClassesOptions? = null
