@@ -5,12 +5,28 @@
 use super::super::config::Linter;
 use crate::rule::Rule;
 use crate::rules::vue::{
-    NoDuplicateAttributes, NoLoneTemplate, NoMultipleTemplateRoot, NoStaticInlineStyles,
-    NoUnusedComponents, NoVHtml,
+    AttributeGroup, ConfiguredAttributeOrder, NoDuplicateAttributes, NoLoneTemplate,
+    NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoVHtml,
 };
-use vize_l0::config::TemplateRuleOptions;
+use vize_l0::config::{AttributeOrderGroup, TemplateRuleOptions};
 
 pub(super) fn apply(mut linter: Linter, options: &TemplateRuleOptions) -> Linter {
+    if let Some(value) = &options.attribute_order {
+        let order = value.order.as_ref().map(|order| {
+            order
+                .iter()
+                .map(|entry| entry.groups().iter().flat_map(|group| groups(*group)))
+        });
+        replace(
+            &mut linter,
+            ConfiguredAttributeOrder::new(
+                order,
+                value.alphabetical,
+                value.sort_line_length,
+                value.ignore_v_bind_object,
+            ),
+        );
+    }
     if let Some(value) = options.no_duplicate_attributes {
         replace(
             &mut linter,
@@ -61,6 +77,31 @@ pub(super) fn apply(mut linter: Linter, options: &TemplateRuleOptions) -> Linter
         replace(&mut linter, rule);
     }
     linter
+}
+
+/// The rule groups one configured name stands for.
+fn groups(group: AttributeOrderGroup) -> &'static [AttributeGroup] {
+    match group {
+        AttributeOrderGroup::Definition => &[AttributeGroup::Definition],
+        AttributeOrderGroup::ListRendering => &[AttributeGroup::ListRendering],
+        AttributeOrderGroup::Conditionals => &[AttributeGroup::Conditionals],
+        AttributeOrderGroup::RenderModifiers => &[AttributeGroup::RenderModifiers],
+        AttributeOrderGroup::Global => &[AttributeGroup::Global],
+        AttributeOrderGroup::Unique => &[AttributeGroup::Unique],
+        AttributeOrderGroup::Slot => &[AttributeGroup::Slot],
+        AttributeOrderGroup::TwoWayBinding => &[AttributeGroup::TwoWayBinding],
+        AttributeOrderGroup::OtherDirectives => &[AttributeGroup::OtherDirectives],
+        AttributeOrderGroup::OtherAttr => &[
+            AttributeGroup::AttrDynamic,
+            AttributeGroup::AttrStatic,
+            AttributeGroup::AttrShorthandBool,
+        ],
+        AttributeOrderGroup::AttrDynamic => &[AttributeGroup::AttrDynamic],
+        AttributeOrderGroup::AttrStatic => &[AttributeGroup::AttrStatic],
+        AttributeOrderGroup::AttrShorthandBool => &[AttributeGroup::AttrShorthandBool],
+        AttributeOrderGroup::Events => &[AttributeGroup::Events],
+        AttributeOrderGroup::Content => &[AttributeGroup::Content],
+    }
 }
 
 fn replace(linter: &mut Linter, rule: impl Rule + 'static) {

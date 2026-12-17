@@ -969,6 +969,47 @@ export interface LintRuleOptions {
     allowModifiers?: boolean;
   };
   "musea/prefer-design-tokens"?: MuseaPreferDesignTokensOptions;
+  "vue/attribute-order"?: {
+    order?: (
+      | (
+          | "DEFINITION"
+          | "LIST_RENDERING"
+          | "CONDITIONALS"
+          | "RENDER_MODIFIERS"
+          | "GLOBAL"
+          | "UNIQUE"
+          | "SLOT"
+          | "TWO_WAY_BINDING"
+          | "OTHER_DIRECTIVES"
+          | "OTHER_ATTR"
+          | "ATTR_DYNAMIC"
+          | "ATTR_STATIC"
+          | "ATTR_SHORTHAND_BOOL"
+          | "EVENTS"
+          | "CONTENT"
+        )
+      | (
+          | "DEFINITION"
+          | "LIST_RENDERING"
+          | "CONDITIONALS"
+          | "RENDER_MODIFIERS"
+          | "GLOBAL"
+          | "UNIQUE"
+          | "SLOT"
+          | "TWO_WAY_BINDING"
+          | "OTHER_DIRECTIVES"
+          | "OTHER_ATTR"
+          | "ATTR_DYNAMIC"
+          | "ATTR_STATIC"
+          | "ATTR_SHORTHAND_BOOL"
+          | "EVENTS"
+          | "CONTENT"
+        )[]
+    )[];
+    alphabetical?: boolean;
+    sortLineLength?: boolean;
+    ignoreVBindObject?: boolean;
+  };
   "vue/no-duplicate-attributes"?: {
     allowCoexistClass?: boolean;
     allowCoexistStyle?: boolean;

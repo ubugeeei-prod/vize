@@ -225,7 +225,7 @@ pub use crate::rules::opinionated::vue::NoInlineStyle;
 pub use crate::rules::opinionated::vue::PreferPropsShorthand;
 pub use crate::rules::opinionated::vue::RequireComponentRegistration;
 pub use crate::rules::opinionated::vue::ScopedEventNames;
-pub use attribute_order::AttributeOrder;
+pub use attribute_order::{AttributeGroup, AttributeOrder, ConfiguredAttributeOrder};
 pub use no_lone_template::NoLoneTemplate;
 pub use no_non_component_keep_alive_child::NoNonComponentKeepAliveChild;
 pub use sfc_element_order::{SfcElementOrder, SfcElementOrderGroup, SfcElementOrderOptions};

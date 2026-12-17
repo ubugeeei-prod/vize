@@ -106,6 +106,7 @@ export default defineConfig({}).withVue({
 | `vue/v-slot-style` | `"shorthand" \| "longform"` or `{ atComponent?: SlotStyle; default?: SlotStyle; named?: "shorthand" \| "longform" }`, where `SlotStyle` also accepts `"v-slot"` | Defaults to `atComponent: "v-slot"`, `default: "shorthand"`, and `named: "shorthand"`. Bare `v-slot` is rejected for `named` because it would erase the slot name. |
 | `vue/attribute-hyphenation` | `"always" \| "never"` or `{ style?, ignore? }` | Configures whether component prop attributes should be hyphenated in templates. See [attribute options](./options-attributes.md). |
 | `vue/valid-v-slot` | `{ allowModifiers?: boolean }` | Defaults to `false`. Permit static and dynamic named-slot modifiers with `true`; argless modifiers and references to the slot's own parameters remain invalid. |
+| `vue/attribute-order` | `{ order?: Array<Group \| Group[]>; alphabetical?: boolean; sortLineLength?: boolean; ignoreVBindObject?: boolean }` | eslint-plugin-vue's `vue/attributes-order` options and defaults. `order` defaults to the style guide order; groups left out are not checked. See [template options](./options-template.md#vue-attribute-order). |
 | `vue/no-duplicate-attributes` | `{ allowCoexistClass?: boolean; allowCoexistStyle?: boolean }` | Both default to `true`, as in eslint-plugin-vue. `false` reports `:class` next to `class`, or `:style` next to `style`. See [template options](./options-template.md#vue-no-duplicate-attributes). |
 | `vue/no-multiple-template-root` | `{ disallowComments?: boolean }` | Defaults to `false`. `true` also reports comments placed directly in the template root. |
 | `vue/no-lone-template` | `{ ignoreAccessible?: boolean }` | Defaults to `false`. `true` accepts a nested `<template>` with an `id` or a `ref`. |
@@ -137,8 +138,7 @@ export default defineConfig({}).withVue({
 ## Detailed Examples
 
 - [Type Rule Options](./options-type.md): strict boolean conditions and nullable allowances.
-- [Script Rule Options](./options-script.md): restricted globals, restricted members, and custom
-  event casing.
+- [Script Rule Options](./options-script.md): restricted globals, restricted members, and custom event casing.
 - [Vue Rule Options](./options-vue.md): component casing, prop mutation depth, SFC block order,
   self-closing tags, event names, and attribute casing.
 - [Musea Rule Options](./options-musea.md): design-token inventory configuration.
