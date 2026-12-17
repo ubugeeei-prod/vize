@@ -33,7 +33,10 @@ runEntrypoint(() => {
     expectations: {
       "emacs/vize.el": [
         "lexical-binding: t",
-        `defcustom vize-eglot-command '("vize" "lsp")`,
+        "defcustom vize-eglot-command (vize--default-command)",
+        '(executable-find "vize-lsp")',
+        '(list "vize-lsp")',
+        '(list "vize" "lsp")',
         "defcustom vize-eglot-profile nil",
         "recommended . (:editor t :ecosystem t :lint t :typecheck t)",
         "define-derived-mode vize-vue-mode",
