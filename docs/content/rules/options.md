@@ -138,8 +138,7 @@ export default defineConfig({}).withVue({
 ## Detailed Examples
 
 - [Type Rule Options](./options-type.md): strict boolean conditions and nullable allowances.
-- [Script Rule Options](./options-script.md): restricted globals, restricted members, and custom
-  event casing.
+- [Script Rule Options](./options-script.md): restricted globals, restricted members, and custom event casing.
 - [Vue Rule Options](./options-vue.md): component casing, prop mutation depth, SFC block order,
   self-closing tags, event names, and attribute casing.
 - [Musea Rule Options](./options-musea.md): design-token inventory configuration.
