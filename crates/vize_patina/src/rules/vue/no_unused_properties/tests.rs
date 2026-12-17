@@ -162,7 +162,13 @@ fn ignores_every_prop_when_the_template_reads_the_whole_props_object() {
 
 #[test]
 fn a_named_dollar_props_member_reads_only_that_prop() {
-    for read in ["$props.to", "$props?.to", "this.$props.to"] {
+    for read in [
+        "$props.to",
+        "$props?.to",
+        "this.$props.to",
+        "$props /* note */ .to",
+        "$props.to }} {{ state.$props",
+    ] {
         let sfc = format!(
             "<script setup lang=\"ts\">\ndefineProps<{{ to?: string; disabled?: boolean }}>();\n</script>\n\n<template>\n  <div>{{{{ {read} }}}}</div>\n</template>\n"
         );

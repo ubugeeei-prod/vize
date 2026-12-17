@@ -462,16 +462,52 @@ pub(super) fn reads_whole_props(template: &str) -> bool {
                 .get(end..)
                 .and_then(|after| after.chars().next())
                 .is_some_and(is_identifier_char);
-        standalone && !reads_member(template, end)
+        standalone
+            && is_props_object(template.get(..start).unwrap_or_default())
+            && !reads_member(template, end)
     })
+}
+
+/// Whether a `$props` token preceded by `before` is Vue's props object: bare
+/// `$props` or `this.$props`, not a member of another object (`state.$props`).
+fn is_props_object(before: &str) -> bool {
+    let before = before.trim_end();
+    let Some(object) = before
+        .strip_suffix("?.")
+        .or_else(|| before.strip_suffix('.'))
+    else {
+        return true;
+    };
+    let object = object.trim_end();
+    object
+        .strip_suffix("this")
+        .is_some_and(|rest| !rest.chars().next_back().is_some_and(is_identifier_char))
 }
 
 /// Whether the text after a token at `end` reads a named member (`.name` or
 /// `?.name`).
 fn reads_member(source: &str, end: usize) -> bool {
-    let rest = source.get(end..).unwrap_or_default().trim_start();
+    let rest = skip_trivia(source.get(end..).unwrap_or_default());
     rest.strip_prefix("?.")
         .or_else(|| rest.strip_prefix('.'))
-        .and_then(|member| member.trim_start().chars().next())
+        .and_then(|member| skip_trivia(member).chars().next())
         .is_some_and(is_identifier_start)
+}
+
+/// `source` without leading whitespace and JavaScript comments.
+fn skip_trivia(mut source: &str) -> &str {
+    loop {
+        source = source.trim_start();
+        if let Some(rest) = source.strip_prefix("/*") {
+            source = rest
+                .find("*/")
+                .map_or("", |close| rest.get(close + 2..).unwrap_or_default());
+        } else if let Some(rest) = source.strip_prefix("//") {
+            source = rest
+                .find('\n')
+                .map_or("", |newline| rest.get(newline..).unwrap_or_default());
+        } else {
+            return source;
+        }
+    }
 }
