@@ -349,9 +349,33 @@ function main(): void {
       );
       const result = singleCheckerResult(corpus.id, tsc.id, variant.id, run);
       console.log(`${key}: one checker, ${result.types} types, ${result.instantiations} inst`);
+      const symbols = run.stats.find(([name]) => name === "Symbols")?.[1];
+      console.log(`pinned ${corpus.id} ${variant.id} tsc checkers=1 symbols=${symbols} types=${result.types} inst=${result.instantiations}`);
       return result;
     }),
   );
+  // Measurement-only: multi-checker counts with pinned file placement.
+  for (const corpus of corpora) {
+    for (const variant of VARIANTS.filter((variant) => variant.mapper === "vize")) {
+      for (const host of PAIR_HOSTS.filter((host) => host.id === "tsrs-default" || host.id === "tsc")) {
+        for (const seed of [1, 2, 3]) {
+          const lane = { corpus, host, variant };
+          const tsconfig = mapperTsconfigName(mapperOf(variant));
+          const run = hostRun(
+            [bin(host), ...hostArgs(host, cwd(lane), tsconfig, ["--checkers", "4"])],
+            cwd(lane),
+            tsconfig,
+            join(work, "time", `${laneKey(lane)}.pinned-${seed}.time`),
+            { TSRS_CHECKER_ASSIGNMENT: `random:${seed}` },
+          );
+          const stat = (name: string) => run.stats.find(([key]) => key === name)?.[1];
+          console.log(
+            `pinned ${corpus.id} ${variant.id} ${host.id} checkers=4 seed=${seed} symbols=${stat("Symbols")} types=${stat("Types")} inst=${stat("Instantiations")}`,
+          );
+        }
+      }
+    }
+  }
 
   // One untimed vue-tsc run per corpus on the tsconfig both mapper configs extend.
   const references: ReferenceResult[] = corpora.map((corpus) => {
