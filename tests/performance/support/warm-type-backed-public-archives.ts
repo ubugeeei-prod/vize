@@ -101,6 +101,7 @@ function untar(archive: Buffer, root: string): Row[] {
   return members.map((entry) => {
     assert.ok(CLI_EXECUTABLES.includes(entry.name), `unexpected archive member ${entry.name}`);
     assert.ok(entry.type === "0" && entry.size > 0 && entry.size < 256 * 1024 * 1024, entry.name);
+    assert.equal(entry.data.length, entry.size, `${entry.name} is truncated`);
     assert.ok(entry.mode & 0o111, `${entry.name} must be executable`);
     writeMember(root, entry.name, entry.data, entry.mode);
     return { path: entry.name, bytes: entry.size, mode: entry.mode, sha256: sha256(entry.data) };
