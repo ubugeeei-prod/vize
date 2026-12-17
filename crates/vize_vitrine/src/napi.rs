@@ -42,6 +42,8 @@ mod plugin;
 #[cfg(feature = "napi")]
 mod plugin_lint;
 #[cfg(feature = "napi")]
+mod plugin_lint_harness;
+#[cfg(feature = "napi")]
 mod plugin_output;
 #[cfg(feature = "napi")]
 pub(crate) mod plugin_plan;

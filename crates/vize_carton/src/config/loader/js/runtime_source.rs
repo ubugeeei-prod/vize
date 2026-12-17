@@ -80,14 +80,31 @@ fn assemble_with(
     Ok(source)
 }
 
-/// A dynamic import of one bundled module. The source travels as a JSON string
-/// literal and is URL-encoded only when the import actually runs.
-fn lazy_import(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &'static str> {
+/// The plugin tools as one ES module, exactly as the lint sidecar imports
+/// them: plan resolution, inspection and lint jobs. In-process hosts such as
+/// the SDK's test harness import it instead of a copy that could drift.
+///
+/// # Errors
+///
+/// A bundled module whose imports cannot be resolved.
+pub fn plugin_tools_module() -> Result<vize_l0::String, &'static str> {
+    let capabilities = (CAPABILITIES_PATH, CAPABILITIES);
+    bundle(&[CANONICAL, capabilities, PLAN, INSPECT, LINT], REGISTRY)
+}
+
+fn bundle(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &'static str> {
     let mut bundle = vize_l0::String::default();
     for (_, module) in modules {
         append_module(module, modules, true, &mut bundle, registry)?;
         bundle.push('\n');
     }
+    Ok(bundle)
+}
+
+/// A dynamic import of one bundled module. The source travels as a JSON string
+/// literal and is URL-encoded only when the import actually runs.
+fn lazy_import(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &'static str> {
+    let bundle = bundle(modules, registry)?;
     let literal = serde_json::to_string(bundle.as_str())
         .map_err(|_| "unencodable plugin module in the product runtime")?;
     let mut import = vize_l0::String::from(

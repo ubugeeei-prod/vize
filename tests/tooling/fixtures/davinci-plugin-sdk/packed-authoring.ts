@@ -26,8 +26,10 @@ import {
   defineRule,
   defineVizePlugin,
   facts,
+  records,
   type VizePluginEntry,
 } from "@vizejs/plugin-sdk/v2";
+import { record, runRecords, testRule } from "@vizejs/plugin-sdk/testing";
 
 export const plugin = definePlugin({
   name: "packed-types",
@@ -408,6 +410,22 @@ defineVizePlugin({
     api.lint.rule(strictRule, { limit: "5" });
   },
 });
+const packedRule = defineRule({
+  id: "packed",
+  messages: { raw: "Use {token}." },
+  options: { strict: true },
+  visit: { ui: { element: true } },
+});
+testRule(packedRule, {
+  options: { strict: false },
+  invalid: [
+    { code: "<template><p /></template>", errors: [{ messageId: "raw", data: { token: "x" } }] },
+  ],
+});
+// @ts-expect-error expected reports need their placeholder data
+testRule(packedRule, { invalid: [{ code: "", errors: [{ messageId: "raw" }] }] });
+// @ts-expect-error built records carry exactly their kind's fields
+void runRecords(packedRule, [record(records.ui.element, { name: "p" })]);
 designSystem({ strict: true }) satisfies VizePluginEntry;
 designSystem({ strict: true })[PLUGIN_ENTRY].apiVersion satisfies 2;
 // @ts-expect-error options are canonical data, not callbacks
