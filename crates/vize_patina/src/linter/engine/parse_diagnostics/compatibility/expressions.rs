@@ -12,13 +12,12 @@ use vize_l1::markup::{SurfaceChild, SurfaceTree, Token};
 
 /// Where a rejected expression was written.
 enum Owner {
-    Interpolation,
+    /// The authored interpolation content.
+    Interpolation((usize, usize)),
     /// A `v-for` value: Vue trims the iterated source before reading it.
     ForValue,
     /// Any other directive value; `whole` when the span is the full value.
-    Value {
-        whole: bool,
-    },
+    Value { whole: bool },
     /// A dynamic argument inside an attribute name.
     Name,
 }
@@ -28,7 +27,7 @@ pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
         return false;
     };
     if text.trim().is_empty() {
-        return in_interpolation(tree.source, &tree.children, span);
+        return in_empty_interpolation(tree.source, &tree.children, span);
     }
     // Every other accepted form is identifier-shaped once trimmed, so other
     // rejected expressions skip locating their owner.
@@ -36,8 +35,19 @@ pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
         return false;
     }
     match owner(tree.source, &tree.children, span) {
-        Some(Owner::Interpolation | Owner::ForValue) => true,
-        Some(Owner::Value { whole: true } | Owner::Name) => is_simple_identifier(text),
+        // Lowering trims with Rust's broader whitespace set, so read the
+        // authored content rather than the narrowed span.
+        Some(Owner::Interpolation((start, end))) => tree
+            .source
+            .get(start..end)
+            .is_some_and(|content| is_simple_identifier(content.trim_matches(is_vue_whitespace))),
+        Some(Owner::ForValue) => {
+            is_simple_identifier(text) && only_padded_by(tree.source, span, is_js_trim_whitespace)
+        }
+        Some(Owner::Name) => {
+            is_simple_identifier(text) && only_padded_by(tree.source, span, |_| false)
+        }
+        Some(Owner::Value { whole: true }) => is_simple_identifier(text),
         Some(Owner::Value { whole: false }) | None => false,
     }
 }
@@ -63,6 +73,29 @@ fn is_vue_whitespace(character: char) -> bool {
     matches!(character, ' ' | '\t' | '\n' | '\r' | '\u{C}')
 }
 
+/// Whitespace JavaScript's `String.prototype.trim` removes; unlike Rust's
+/// `char::is_whitespace` it keeps U+0085.
+fn is_js_trim_whitespace(character: char) -> bool {
+    character.is_whitespace() && character != '\u{85}'
+}
+
+/// Whether every whitespace character lowering trimmed next to `span` is one
+/// `allowed` also trims.
+fn only_padded_by(source: &str, span: Span, allowed: fn(char) -> bool) -> bool {
+    let before = source.get(..span.start as usize).unwrap_or_default();
+    let after = source.get(span.end as usize..).unwrap_or_default();
+    before
+        .chars()
+        .rev()
+        .take_while(|character| character.is_whitespace())
+        .chain(
+            after
+                .chars()
+                .take_while(|character| character.is_whitespace()),
+        )
+        .all(allowed)
+}
+
 /// The authored byte range of a token borrowed from `source`.
 fn token_range(source: &str, token: &Token<'_>) -> (usize, usize) {
     let start = (token.text.as_ptr() as usize)
@@ -75,13 +108,19 @@ fn contains((start, end): (usize, usize), span: Span) -> bool {
     start <= span.start as usize && span.end as usize <= end
 }
 
-fn in_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> bool {
+/// Whether `span` sits in an interpolation whose authored content is blank to
+/// Vue, which keeps characters such as U+0085 that Rust's `trim` removes.
+fn in_empty_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> bool {
     children.iter().any(|child| match child {
         SurfaceChild::Interpolation(interpolation) => {
-            contains(token_range(source, &interpolation.content), span)
+            let (start, end) = token_range(source, &interpolation.content);
+            contains((start, end), span)
+                && source
+                    .get(start..end)
+                    .is_some_and(|content| content.trim_matches(is_vue_whitespace).is_empty())
         }
         SurfaceChild::Element(element) => vize_l0::recursion::ensure_sufficient_stack(|| {
-            in_interpolation(source, &element.children, span)
+            in_empty_interpolation(source, &element.children, span)
         }),
         _ => false,
     })
@@ -90,8 +129,8 @@ fn in_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> 
 fn owner(source: &str, children: &[SurfaceChild<'_>], span: Span) -> Option<Owner> {
     children.iter().find_map(|child| match child {
         SurfaceChild::Interpolation(interpolation) => {
-            contains(token_range(source, &interpolation.content), span)
-                .then_some(Owner::Interpolation)
+            let content = token_range(source, &interpolation.content);
+            contains(content, span).then_some(Owner::Interpolation(content))
         }
         SurfaceChild::Element(element) => {
             element

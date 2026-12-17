@@ -372,6 +372,26 @@ fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
     // Vue only rewrites the exact directive value; padding reaches its parser.
     let rejected = r#"<svg :class=" class " /><p :id="class + 1" />"#;
     assert_eq!(l1(rejected).len(), 2, "{:?}", l1(rejected));
+
+    // Vue keeps U+0085, which Rust's `trim` strips before the span is taken.
+    for rejected in [
+        "<p>{{ \u{85}class }}</p>",
+        "<p>{{ \u{85} }}</p>",
+        "<p v-for=\"item in \u{85}class\" />",
+        "<p :[\u{85}class]=\"x\" />",
+    ] {
+        let actual = l1(rejected);
+        assert!(
+            actual
+                .iter()
+                .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression."),
+            "{rejected:?}: {actual:?}"
+        );
+    }
+    assert_eq!(
+        l1("<p>{{\n\tclass  }}</p><p v-for=\"item in  class \" />"),
+        Vec::<Observed>::new()
+    );
 }
 
 #[test]
