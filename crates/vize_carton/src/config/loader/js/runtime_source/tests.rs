@@ -39,11 +39,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "a1c94102e725a551fe99c23e3722ac061c89beb8ebee6095710380e10160f802"
+        "1c4a9d5ff31b2c8aa54cf5185f52096114f25a4dea2e84dd9768a854482e7cee"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "015577f22b7f010f445f0bee74188cb55e7a93144205ec578cba01ed3d10f52d"
+        "753482f94c42dec67a4cc59b1e8e66722341856941d5bb2d4bd4dcc557b1d2dd"
     );
 }
 
@@ -382,5 +382,20 @@ fn before_boolean_default_policy_runtime_keeps_its_complete_source_and_native_as
     assert_eq!(
         digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
         "c5fb61cb9dce1d225ffec730f69b4e101bdffc03ec569e0f012ec1dfb3890cff"
+    );
+}
+
+#[test]
+fn before_attribute_order_runtime_keeps_its_complete_source_and_native_assembly() {
+    const BEFORE: &str = include_str!(
+        "../../../../../../../tests/_fixtures/differential/linter/attribute-order-options/vite-runtime.before-attribute-order.mjs.txt"
+    );
+    assert_eq!(
+        digest(BEFORE.as_bytes()),
+        "a1c94102e725a551fe99c23e3722ac061c89beb8ebee6095710380e10160f802"
+    );
+    assert_eq!(
+        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        "015577f22b7f010f445f0bee74188cb55e7a93144205ec578cba01ed3d10f52d"
     );
 }

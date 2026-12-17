@@ -178,3 +178,21 @@ rules still lack typed options. The 88 mapped / 23 unimplemented / 1 intentional
 is unchanged. Config parsing/merging, the canonical runtime, Pkl/schema/types, native script rules,
 CLI imported-type paths and Oxlint projection are checked as separate surfaces. Delivery and public
 consumer acceptance are tracked in #14857; these counts do not establish v1 admission.
+
+## Attribute order
+
+`vue/attribute-order` takes the options of eslint-plugin-vue's `vue/attributes-order` under the
+same names and defaults: `order` (with the `OTHER_ATTR` alias and unchecked omitted groups),
+`alphabetical`, `sortLineLength` and `ignoreVBindObject`. Invalid orders (repeated positions,
+repeated groups in a position, `OTHER_ATTR` beside an `ATTR_*` group) are refused when the config
+loads, where upstream throws when the rule starts. A pinned fixture compares nine option rows with
+eslint-plugin-vue 10.12.0, range for range.
+
+`slot-scope`, and `scope` on a `<template>`, now belong to `OTHER_DIRECTIVES`, as in
+vue-eslint-parser, which reads them as directives. Before, they shared the `UNIQUE` position, so
+`v-model` or a custom directive before `slot-scope` was reported and `slot-scope` before `:key`
+was not. Upstream's fix and suggestion are not ported; the rule still reports without a fix.
+
+The audited surface advances from 50 to 51 mapped rules with typed options; 37 mapped configurable
+rules still lack typed options. The 88 mapped / 23 unimplemented / 1 intentional-divergence census
+is unchanged.

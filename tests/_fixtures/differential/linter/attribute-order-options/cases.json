@@ -1,0 +1,108 @@
+{
+  "schema": "vize.patina.attribute-order-options",
+  "version": 1,
+  "reference": "eslint-plugin-vue.original.json",
+  "cases": [
+    {
+      "id": "attribute-order/default",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": null
+    },
+    {
+      "id": "attribute-order/empty",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {}
+    },
+    {
+      "id": "attribute-order/alphabetical",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "alphabetical": true
+      }
+    },
+    {
+      "id": "attribute-order/split-attributes",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "order": [
+          "DEFINITION",
+          "LIST_RENDERING",
+          "CONDITIONALS",
+          "RENDER_MODIFIERS",
+          "GLOBAL",
+          [
+            "UNIQUE",
+            "SLOT"
+          ],
+          "TWO_WAY_BINDING",
+          "OTHER_DIRECTIVES",
+          "ATTR_DYNAMIC",
+          "ATTR_STATIC",
+          "ATTR_SHORTHAND_BOOL",
+          "EVENTS",
+          "CONTENT"
+        ]
+      }
+    },
+    {
+      "id": "attribute-order/events-first",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "order": [
+          "EVENTS",
+          "CONDITIONALS",
+          [
+            "OTHER_ATTR",
+            "TWO_WAY_BINDING"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "attribute-order/sort-line-length",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "sortLineLength": true
+      }
+    },
+    {
+      "id": "attribute-order/sort-line-length-alphabetical",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "sortLineLength": true,
+        "alphabetical": true
+      }
+    },
+    {
+      "id": "attribute-order/ignore-v-bind-object",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "ignoreVBindObject": true
+      }
+    },
+    {
+      "id": "attribute-order/other-attr-alphabetical",
+      "file": "Attributes.vue.txt",
+      "rule": "vue/attribute-order",
+      "options": {
+        "order": [
+          "CONDITIONALS",
+          [
+            "OTHER_ATTR",
+            "EVENTS"
+          ],
+          "OTHER_DIRECTIVES"
+        ],
+        "alphabetical": true
+      }
+    }
+  ]
+}

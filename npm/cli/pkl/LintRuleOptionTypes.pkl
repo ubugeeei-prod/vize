@@ -328,6 +328,31 @@ class NoVHtmlOptions {
   ignorePattern: String? = null
 }
 
+/// eslint-plugin-vue attribute group names for `vue/attribute-order`.
+typealias AttributeOrderGroup =
+  "DEFINITION"
+  | "LIST_RENDERING"
+  | "CONDITIONALS"
+  | "RENDER_MODIFIERS"
+  | "GLOBAL"
+  | "UNIQUE"
+  | "SLOT"
+  | "TWO_WAY_BINDING"
+  | "OTHER_DIRECTIVES"
+  | "OTHER_ATTR"
+  | "ATTR_DYNAMIC"
+  | "ATTR_STATIC"
+  | "ATTR_SHORTHAND_BOOL"
+  | "EVENTS"
+  | "CONTENT"
+
+class AttributeOrderOptions {
+  order: Listing<AttributeOrderGroup | Listing<AttributeOrderGroup>>? = null
+  alphabetical: Boolean = false
+  sortLineLength: Boolean = false
+  ignoreVBindObject: Boolean = false
+}
+
 /// `linter.tailwind`: the Tailwind v4 CSS entry, or one entry per file glob, and the
 /// helper functions whose arguments are class lists.
 class TailwindSettings {

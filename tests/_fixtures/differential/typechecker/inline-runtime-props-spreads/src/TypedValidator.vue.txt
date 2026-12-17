@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { toneProps } from "./shared"
+
+defineProps({
+  ...toneProps,
+  size: { type: String, validator: (value: string) => value.length > 0 },
+})
+</script>
+
+<template>
+  <p :data-tone="tone.toUpperCase()" :data-size="size" />
+</template>
