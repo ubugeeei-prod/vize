@@ -359,13 +359,14 @@ type $FallthroughSpreadGuard<
   C,
   P,
   A,
-  __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>,
+  F = $FallthroughProps<C>,
+  __K = $InvalidFallthroughSpreadKeys<P, F, A>,
 > = string extends keyof P
   ? unknown
   : [__K] extends [never]
     ? unknown
     : {
-        readonly __vizeInvalidFallthroughSpreadValues: __K;
+        readonly [K in __K & keyof F]?: F[K];
       };
 export type $FallthroughSpreadChecker<C, P> = <A>(
   props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>,
