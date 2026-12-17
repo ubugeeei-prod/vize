@@ -4,6 +4,7 @@
 # record-only: only a ledger carries the digest; an edit leaves a stale record.
 path	digests	class	owners
 .cargo/audit.toml	blob:f7cef9068cfbb306ceb2153248e6ec2457394c7e	enforced	editors/vscode/test/css-hover-source-custody.json
+crates/vize/Cargo.toml	sha256:f5ee3908b744550e300a3d0651f9fca27e4b5a02fef1407b3371bcf7fa958873	enforced	tools/ci/workflows/07-upstream-style-products/scripts/product-source-rebind.json
 crates/vize/src/commands/check/imports/test_modules/tests.rs	sha256:22fea079d9cccfed91d6d0e51101ee5ad515155b56185f6f1c35e095cabc8cfb	record-only	tests/performance/support/warm-type-backed-path-host-manifest.json
 crates/vize/src/commands/check/nuxt/generated_dir.rs	sha256:abd8560de8a6e90dfabe21379d1a9832ee1f3bf508e60bff1361ccbfecd6821d	enforced	tests/performance/support/warm-type-backed-path-host-manifest.json
 crates/vize/src/commands/check/nuxt/tsconfig_aliases.rs	sha256:087abeb4cd9b98dd57f211277eb6e8cf0311f2007a583ab91274acf2b283e79b	enforced	tests/performance/support/warm-type-backed-path-host-manifest.json
