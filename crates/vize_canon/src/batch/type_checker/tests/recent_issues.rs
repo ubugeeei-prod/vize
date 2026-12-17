@@ -445,6 +445,7 @@ watchEffect(() => {
     let _ = std::fs::remove_dir_all(&project_root);
 }
 
+mod component_input_props_display;
 mod component_member_display;
 mod legacy_external_component_props;
 mod options_projection;
