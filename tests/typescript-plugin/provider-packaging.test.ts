@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   artifactName,
+  lspArtifactName,
   mapperArtifactName,
   toolsArtifactName,
   LAUNCHER_NAME,
@@ -124,6 +125,7 @@ void test("all eight controlled native artifacts retain one exact provider inven
       for (const name of [
         artifactName(platform),
         toolsArtifactName(platform),
+        lspArtifactName(platform),
         mapperArtifactName(platform),
       ])
         fs.writeFileSync(path.join(artifacts, "cli", name), "controlled executable");
@@ -185,6 +187,8 @@ void test("release executable companions reject foreign names, directories and l
     ["foreign.node", "file", /Unexpected native artifact/],
     ["cli", "file", /physical directory/],
     ["launcher", "file", /physical directory/],
+    ["cli/vize-lsp-linux-x64-gnu.exe", "file", /Unexpected native companion artifact/],
+    ["cli/vize-lsp-win32-arm64-msvc.exe", "link", /physical regular file/],
     ["cli/foreign", "file", /Unexpected native companion artifact/],
     ["cli/vize-content-mapper-foreign", "file", /Unexpected native companion artifact/],
     ["cli/vize-content-mapper-linux-x64-gnu", "directory", /physical regular file/],

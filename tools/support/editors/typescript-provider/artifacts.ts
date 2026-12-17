@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   artifactName,
+  lspArtifactName,
   mapperArtifactName,
   toolsArtifactName,
   LAUNCHER_NAME,
@@ -189,6 +190,7 @@ export function stageProvider(
           return [
             artifactName(platform),
             toolsArtifactName(platform),
+            lspArtifactName(platform),
             mapperArtifactName(platform),
           ];
         }),
