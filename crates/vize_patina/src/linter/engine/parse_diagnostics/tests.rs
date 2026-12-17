@@ -392,6 +392,17 @@ fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
         l1("<p>{{\n\tclass  }}</p><p v-for=\"item in  class \" />"),
         Vec::<Observed>::new()
     );
+
+    // Vue skips an interpolation that JavaScript's `trim` leaves empty.
+    for accepted in ["<p>{{ \u{a0} }}</p>", "<p>{{\u{b}}}</p>"] {
+        let actual = l1(accepted);
+        assert!(
+            !actual
+                .iter()
+                .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression."),
+            "{accepted:?}: {actual:?}"
+        );
+    }
 }
 
 #[test]

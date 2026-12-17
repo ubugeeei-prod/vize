@@ -117,7 +117,7 @@ fn contains((start, end): (usize, usize), span: Span) -> bool {
 }
 
 /// Whether `span` sits in an interpolation whose authored content is blank to
-/// Vue, which keeps characters such as U+0085 that Rust's `trim` removes.
+/// Vue's `content.trim()`, which keeps U+0085 that Rust's `trim` removes.
 fn in_empty_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> bool {
     children.iter().any(|child| match child {
         SurfaceChild::Interpolation(interpolation) => {
@@ -125,7 +125,7 @@ fn in_empty_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Spa
             contains((start, end), span)
                 && source
                     .get(start..end)
-                    .is_some_and(|content| content.trim_matches(is_vue_whitespace).is_empty())
+                    .is_some_and(|content| content.trim_matches(is_js_trim_whitespace).is_empty())
         }
         SurfaceChild::Element(element) => vize_l0::recursion::ensure_sufficient_stack(|| {
             in_empty_interpolation(source, &element.children, span)
