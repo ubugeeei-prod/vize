@@ -1,0 +1,15 @@
+<script lang="ts">
+import type { TeleportProps } from './Teleport'
+
+export interface DrawerPortalProps extends TeleportProps {}
+</script>
+
+<script setup lang="ts">
+defineProps<DrawerPortalProps>()
+</script>
+
+<template>
+  <Teleport v-bind="$props">
+    <slot />
+  </Teleport>
+</template>

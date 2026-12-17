@@ -1,0 +1,9 @@
+<script setup lang="ts">
+defineProps<{ to?: string; disabled?: boolean }>()
+</script>
+
+<template>
+  <Teleport :to="$props.to">
+    <slot />
+  </Teleport>
+</template>

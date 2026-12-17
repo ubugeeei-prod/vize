@@ -24,6 +24,9 @@
 //!   so nothing is reported for the component. That is the blanket suppression
 //!   the rule has always applied; what is recovered here is the unassigned
 //!   (`defineProps<{ … }>()`, `defineProps([…])`) and destructured spellings.
+//! * A template that reads the props object as a whole (`v-bind="$props"`,
+//!   `$props[key]`) uses every prop, so nothing is reported for the component.
+//!   `$props.msg` reads only `msg`.
 //! * Any name a `const { … } = defineProps(...)` pattern binds: it becomes a
 //!   script binding this does not follow. A prop the pattern does *not* name is
 //!   still checked.
@@ -77,6 +80,7 @@
 #[cfg(test)]
 mod tests;
 mod usage;
+mod whole_props;
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
@@ -90,6 +94,7 @@ use vize_relief::RootNode;
 use self::usage::{
     PropsAccess, classify_props_access, push_script_references, template_references,
 };
+use self::whole_props::PROPS_OBJECT;
 use super::macro_type_argument::macro_type_argument_span;
 
 static META: RuleMeta = RuleMeta {
@@ -195,6 +200,9 @@ impl Rule for NoUnusedProperties {
             }
 
             let mut referenced = template_references(root);
+            if referenced.contains(PROPS_OBJECT) {
+                return;
+            }
             push_script_references(
                 declaring_script,
                 Some(call_span),
