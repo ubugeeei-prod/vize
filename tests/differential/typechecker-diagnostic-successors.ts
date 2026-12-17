@@ -43,6 +43,16 @@ const records = [
     "38ea4ea27159a41df7ea23fd955c957fee7b6a02250fc45f0962ebd76b0c2793",
     "optionsThisDisplayName",
   ],
+  [
+    "with-defaults-display-name",
+    "0ddf846ae7b305062a5a39951e621fef1bdcf77955cd6b4895dbf081ba88afc7",
+    "withDefaultsDisplayName",
+  ],
+  [
+    "component-member-display",
+    "ffd93b341a91d5ce0130a8406defc0d40b7281eec6747d580fc7f29f64085fd2",
+    "componentMemberDisplay",
+  ],
 ] as const;
 type Record = {
   schema: string;

@@ -1,0 +1,24 @@
+{
+  "schema": "vize.lsp.with-defaults-display-name-successor.v1",
+  "credit": {
+    "wholeProductNative": false,
+    "parity": false
+  },
+  "cases": [
+    {
+      "id": "lsp/fix-history/tc-with-defaults-macro-inference-5763-reka-generic-vmodel-unsuppressed",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "No overload matches this call.\n  The last overload gave the following error.\n    Type 'T[] | NonNullable<T> | undefined' is not assignable to type '(Readonly<$MappedOmit<LooseRequired<Props<T>>, \"modelValue\" | \"open\">> & { readonly modelValue: T | T[] | undefined; readonly open: boolean | undefined; } & { readonly [K in \"defaultOpen\" | ... 4 more ... | Extract<...>]-?: ...; } & { ...; })[\"modelValue\"] | undefined'.\n      Type 'T[]' is not assignable to type '((T | T[]) & boolean) | undefined'.\n        Type 'T[]' is not assignable to type 'T[] & true'.\n          Type 'T[]' is not assignable to type 'true'.",
+          "after": "No overload matches this call.\n  The last overload gave the following error.\n    Type 'T[] | NonNullable<T> | undefined' is not assignable to type '(Readonly<MappedOmit<LooseRequired<Props<T>>, \"modelValue\" | \"open\">> & { readonly modelValue: T | T[] | undefined; readonly open: boolean | undefined; } & { readonly [K in \"defaultOpen\" | ... 4 more ... | Extract<...>]-?: ...; } & { ...; })[\"modelValue\"] | undefined'.\n      Type 'T[]' is not assignable to type '((T | T[]) & boolean) | undefined'.\n        Type 'T[]' is not assignable to type 'T[] & true'.\n          Type 'T[]' is not assignable to type 'true'."
+        }
+      ]
+    }
+  ]
+}

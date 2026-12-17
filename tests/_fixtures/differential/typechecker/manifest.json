@@ -64221,6 +64221,50 @@
       }
     },
     {
+      "id": "typechecker/component-member-display/component-member-elaborations-name-the-component-type",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::component_member_display::component_member_elaborations_name_the_component_type",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "component-member-display/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "component-member-display/Child.vue.txt",
+          "sha256": "32fa2cf70a75ee2b7d7c5ddecb8df37ef60c8de103217dacf2a2386579cd3ed8"
+        },
+        {
+          "file": "src/use.ts",
+          "path": "component-member-display/use.ts.txt",
+          "sha256": "8770c14c4c11cd24b8c248e72f5f6468f92a6863da5d599dc60b3a15bad2cc9e"
+        },
+        {
+          "file": "cases.json",
+          "path": "component-member-display/cases.json",
+          "sha256": "b78db4f91d916415f127d2b676f5090dad4825b230f3f101aaed05fd9a6790d1"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_member_display::component_member_elaborations_name_the_component_type; a failed assignment to a component's instance (TS2322) or component value (TS2322) and an `h()` call without props (TS2769) name `ChildInstance`/`ChildComponent` instead of printing the literal shape of a member that carries `__vize` markers. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/component-tag-navigation-14311",
       "state": "active",
       "targets": [
@@ -78458,6 +78502,46 @@
               "ts"
             ],
             "selector": "Required actual source CLI beta content-mapper protocol; guarded v-for const aliases stay narrowed while the unguarded payload error remains."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/with-defaults-display-name/with-defaults-props-print-vue-mapped-omit",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::with_defaults_display_name::with_defaults_props_print_vue_mapped_omit",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "with-defaults-display-name/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/Badge.vue",
+          "path": "with-defaults-display-name/Badge.vue.txt",
+          "sha256": "08cfd65f58522443a56b398f7c4703ba5deb47e8b485d67ebff77440663bb259"
+        },
+        {
+          "file": "cases.json",
+          "path": "with-defaults-display-name/cases.json",
+          "sha256": "9286253843c3bafad1ee22782e5eed96aad64285c0464ae4c8d8912ffb6e616c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::with_defaults_display_name::with_defaults_props_print_vue_mapped_omit; `withDefaults` props print with Vue's `MappedOmit` over the defaulted keys, as vue-tsc prints them, instead of the generated `$MappedOmit` copy, in a script assignment (TS2322) and a template member read (TS2551). Input-only registration; no native parity claim."
           }
         ]
       }
