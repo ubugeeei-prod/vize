@@ -132,7 +132,7 @@ jobs:
         if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success'
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
-          path: base/target/ci-opt/vize
+          path: "base/target/ci-opt/vize\nbase/target/ci-opt/vize-lsp\n"
           key: ${{ runner.os }}-${{ runner.arch }}-benchmark-base-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_BASE_SHA }}
 
       # Inject ci-opt so old bases build and both sides use identical settings.
@@ -154,7 +154,7 @@ jobs:
         if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
-          path: head/target/ci-opt/vize
+          path: "head/target/ci-opt/vize\nhead/target/ci-opt/vize-lsp\n"
           key: ${{ runner.os }}-${{ runner.arch }}-benchmark-head-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_HEAD_SHA }}
 
       - name: Build head CLI

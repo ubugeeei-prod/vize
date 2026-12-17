@@ -29,7 +29,7 @@ runs:
       run: . "$GITHUB_ACTION_PATH/scripts/build-vize-cli.sh"
     - name: Install vize CLI
       shell: bash
-      run: sudo install -m 0755 target/ci/vize /usr/local/bin/vize
+      run: sudo install -m 0755 target/ci/vize target/ci/vize-lsp /usr/local/bin/
     # Use this commit-built CLI without waiting for npm or building a second binary.
     - name: Lint authored source with the opinionated preset
       shell: bash
