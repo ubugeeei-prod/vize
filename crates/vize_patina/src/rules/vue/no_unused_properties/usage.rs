@@ -294,6 +294,7 @@ pub(super) fn push_identifier_tokens(
     names: &mut FxHashSet<CompactString>,
     shadowed: &FxHashSet<CompactString>,
 ) {
+    let mut checked_props = false;
     let mut chars = source.char_indices().peekable();
     let mut previous: Option<(&str, usize)> = None;
     while let Some((offset, ch)) = chars.next() {
@@ -316,7 +317,12 @@ pub(super) fn push_identifier_tokens(
             ((between == "." || between == "?.") && (object == "this" || object == "$props"))
                 .then_some(object)
         });
-        if member_of.is_some()
+        if name == super::whole_props::PROPS_OBJECT {
+            if !checked_props && !shadowed.contains(name) {
+                checked_props = true;
+                super::whole_props::collect_props(source, names);
+            }
+        } else if member_of.is_some()
             || (!is_member_name(source, previous, offset) && !shadowed.contains(name))
         {
             names.insert(CompactString::new(name));
@@ -432,11 +438,11 @@ fn is_static_expression(exp: &ExpressionNode<'_>) -> bool {
 /// Identifiers may be non-ASCII (`ラベル`, `día`), so scan by character rather
 /// than by byte; otherwise such references read as absent.
 #[inline]
-pub(super) fn is_identifier_start(ch: char) -> bool {
+fn is_identifier_start(ch: char) -> bool {
     ch.is_alphabetic() || ch == '_' || ch == '$'
 }
 
 #[inline]
-pub(super) fn is_identifier_char(ch: char) -> bool {
+fn is_identifier_char(ch: char) -> bool {
     ch.is_alphanumeric() || ch == '_' || ch == '$'
 }

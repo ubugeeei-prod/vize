@@ -94,7 +94,7 @@ use vize_relief::RootNode;
 use self::usage::{
     PropsAccess, classify_props_access, push_script_references, template_references,
 };
-use self::whole_props::{PROPS_OBJECT, reads_whole_props};
+use self::whole_props::PROPS_OBJECT;
 use super::macro_type_argument::macro_type_argument_span;
 
 static META: RuleMeta = RuleMeta {
@@ -200,6 +200,9 @@ impl Rule for NoUnusedProperties {
             }
 
             let mut referenced = template_references(root);
+            if referenced.contains(PROPS_OBJECT) {
+                return;
+            }
             push_script_references(
                 declaring_script,
                 Some(call_span),
@@ -213,16 +216,6 @@ impl Rule for NoUnusedProperties {
                     plain.lang.as_deref(),
                     &mut referenced,
                 );
-            }
-
-            // Reading the whole props object uses every prop.
-            if referenced.contains(PROPS_OBJECT)
-                && descriptor
-                    .template
-                    .as_ref()
-                    .is_some_and(|template| reads_whole_props(&template.content))
-            {
-                return;
             }
 
             // Vue consumes `modelModifiers` for the default `v-model` even when
