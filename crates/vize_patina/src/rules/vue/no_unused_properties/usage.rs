@@ -139,23 +139,19 @@ fn collect_children(
                     if let Some(argument) = directive.arg.as_ref()
                         && !is_static_expression(argument)
                     {
-                        push_identifier_tokens(expression_source(argument, source), names, &local);
+                        push_expression_tokens(argument, source, names, &local);
                     }
                     if matches!(directive.name, "for" | "slot") {
                         continue;
                     }
                     if let Some(exp) = directive.exp.as_ref() {
-                        push_identifier_tokens(expression_source(exp, source), names, &local);
+                        push_expression_tokens(exp, source, names, &local);
                     }
                 }
                 collect_children(&element.children, names, source, &local);
             }
             TemplateChildNode::Interpolation(interpolation) => {
-                push_identifier_tokens(
-                    expression_source(&interpolation.content, source),
-                    names,
-                    shadowed,
-                );
+                push_expression_tokens(&interpolation.content, source, names, shadowed);
             }
             // `v-if` / `v-for` are still plain directives in the parse this
             // reads, so these arms only matter if a transformed AST is ever
@@ -163,21 +159,13 @@ fn collect_children(
             TemplateChildNode::If(if_node) => {
                 for branch in if_node.branches.iter() {
                     if let Some(condition) = branch.condition.as_ref() {
-                        push_identifier_tokens(
-                            expression_source(condition, source),
-                            names,
-                            shadowed,
-                        );
+                        push_expression_tokens(condition, source, names, shadowed);
                     }
                     collect_children(&branch.children, names, source, shadowed);
                 }
             }
             TemplateChildNode::For(for_node) => {
-                push_identifier_tokens(
-                    expression_source(&for_node.source, source),
-                    names,
-                    shadowed,
-                );
+                push_expression_tokens(&for_node.source, source, names, shadowed);
                 let mut local = shadowed.clone();
                 for alias in [
                     for_node.value_alias.as_ref(),
@@ -198,6 +186,34 @@ fn collect_children(
             _ => {}
         }
     }
+}
+
+/// Push the tokens of a template expression, reading `$props` off its
+/// retained parse.
+fn push_expression_tokens(
+    exp: &ExpressionNode<'_>,
+    source: &str,
+    names: &mut FxHashSet<CompactString>,
+    shadowed: &FxHashSet<CompactString>,
+) {
+    push_tokens(
+        expression_source(exp, source),
+        retained_expression(exp),
+        names,
+        shadowed,
+    );
+}
+
+/// The expression's retained parse, while its bytes still describe the node.
+fn retained_expression<'a>(exp: &ExpressionNode<'a>) -> Option<&'a Expression<'a>> {
+    let ExpressionNode::Simple(simple) = exp else {
+        return None;
+    };
+    simple
+        .js_ast
+        .filter(|ast| ast.raw == simple.content)?
+        .as_expression()
+        .map(|parsed| parsed.ast)
 }
 
 fn expression_source<'a>(exp: &'a ExpressionNode<'a>, source: &'a str) -> &'a str {
@@ -294,6 +310,17 @@ pub(super) fn push_identifier_tokens(
     names: &mut FxHashSet<CompactString>,
     shadowed: &FxHashSet<CompactString>,
 ) {
+    push_tokens(source, None, names, shadowed);
+}
+
+/// [`push_identifier_tokens`], reading `$props` off `retained`, the parse of
+/// `source`, when there is one.
+fn push_tokens(
+    source: &str,
+    retained: Option<&Expression<'_>>,
+    names: &mut FxHashSet<CompactString>,
+    shadowed: &FxHashSet<CompactString>,
+) {
     let mut checked_props = false;
     let mut chars = source.char_indices().peekable();
     let mut previous: Option<(&str, usize)> = None;
@@ -320,7 +347,7 @@ pub(super) fn push_identifier_tokens(
         if name == super::whole_props::PROPS_OBJECT {
             if !checked_props && !shadowed.contains(name) {
                 checked_props = true;
-                super::whole_props::collect_props(source, names);
+                super::whole_props::collect_props(retained, names);
             }
         } else if member_of.is_some()
             || (!is_member_name(source, previous, offset) && !shadowed.contains(name))

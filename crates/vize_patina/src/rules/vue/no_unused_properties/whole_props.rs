@@ -1,28 +1,26 @@
 //! Inspect only expressions whose token scan encountered `$props`.
-//! The AST distinguishes a named read from forwarding, including through
-//! parentheses and comments. A computed read may use any prop.
-use oxc_allocator::Allocator;
+//! The retained AST distinguishes a named read from forwarding, including
+//! through parentheses and comments. A computed read may use any prop.
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
 use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
-use oxc_parser::Parser;
-use oxc_span::SourceType;
 use vize_l0::{CompactString, FxHashSet};
 
 pub(super) const PROPS_OBJECT: &str = "$props";
 
-pub(super) fn collect_props(source: &str, names: &mut FxHashSet<CompactString>) {
-    let arena = Allocator::default();
-    let parser = || Parser::new(&arena, source, SourceType::ts());
-    let mut reads = Reads(names);
-    if let Ok(expression) = parser().parse_expression() {
-        reads.visit_expression(&expression);
-    } else {
-        // Inline event handlers can contain several statements.
-        let parsed = parser().parse();
-        if parsed.panicked {
-            reads.0.insert(CompactString::new(PROPS_OBJECT));
-        } else {
-            reads.visit_program(&parsed.program);
+/// Push the props `expression` reads: a named `$props.msg` reads `msg`, any
+/// other `$props` read records [`PROPS_OBJECT`], which uses every prop.
+///
+/// Without a retained parse (multi-statement handlers, `v-for` sources,
+/// unparseable expressions) every `$props` counts as a whole read. That only
+/// suppresses findings, the safe direction for this rule.
+pub(super) fn collect_props(
+    expression: Option<&Expression<'_>>,
+    names: &mut FxHashSet<CompactString>,
+) {
+    match expression {
+        Some(expression) => Reads(names).visit_expression(expression),
+        None => {
+            names.insert(CompactString::new(PROPS_OBJECT));
         }
     }
 }
