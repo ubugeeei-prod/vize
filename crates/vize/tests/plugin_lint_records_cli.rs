@@ -98,7 +98,14 @@ fn a_typed_rule_reports_each_missing_key_on_the_call_that_names_it() {
             ])
         })
         .collect();
-    let missing = |key: &str| ["'", key, "' does not exist in localization messages."].concat();
+    let missing = |key: &str| {
+        [
+            "[vize:i18n/no-missing-keys] '",
+            key,
+            "' does not exist in localization messages.",
+        ]
+        .concat()
+    };
     assert_eq!(
         found,
         [
