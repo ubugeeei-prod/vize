@@ -204,7 +204,7 @@ declare global {
   };
   type $ComponentInputProps<T, Declared = {}> = T extends unknown
     ? Partial<T> &
-        Partial<$KebabProps<T>> &
+        Partial<{ [K in keyof T & string as $KebabCase<K>]: T[K] }> &
         Declared &
         $FallthroughAttrs<T & Declared> &
         $PublicComponentInputProps

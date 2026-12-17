@@ -8,7 +8,7 @@ type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = 
 type $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};
 type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : Record<string, unknown>) & (C extends { readonly __vizeFallthroughProps?: infer __F } ? 0 extends (1 & __F) ? {} : NonNullable<__F> : {});
 type $ComponentFallthroughProps<C> = { [K in keyof $ComponentFallthroughSurface<C>]: $ComponentFallthroughSurface<C>[K] };
-type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & Partial<$KebabProps<T>> & Declared & $FallthroughAttrs<T & Declared> & $PublicComponentInputProps : never;
+type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & Partial<{ [K in keyof T & string as $KebabCase<K>]: T[K] }> & Declared & $FallthroughAttrs<T & Declared> & $PublicComponentInputProps : never;
 type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string ? K extends keyof A ? never : $KebabCase<K> extends keyof A ? never : K : never;
 type $IsPropKeyUnion<T, U = T> = T extends unknown ? U extends T ? false : true : false;
 type $ComponentMissingInputGuard<T, Authored> = T extends unknown ? [$MissingRequiredInputKeys<T, Authored>] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: $MissingRequiredInputKeys<T, Authored>; readonly extra: never; } } : never;
