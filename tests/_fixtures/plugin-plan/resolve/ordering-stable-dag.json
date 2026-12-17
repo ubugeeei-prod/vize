@@ -135,7 +135,7 @@
   ],
   "runtime": "node",
   "expect": {
-    "digest": "bde96b89461a0cb2c05bd76db7c164b84d1a64ef9944fbb63b150a6ef0cc516a",
+    "digest": "9710a48761c3d664702cdff4e7c375453077c0a572167441496c921afb35d9d4",
     "plan": {
       "claims": [
         {
@@ -179,6 +179,7 @@
                 "messages": {
                   "found": "Found {name}."
                 },
+                "options": {},
                 "visit": [
                   "ui.element"
                 ]
@@ -233,6 +234,7 @@
                 "messages": {
                   "found": "Found {name}."
                 },
+                "options": {},
                 "visit": [
                   "ui.element"
                 ]
@@ -289,6 +291,7 @@
                 "messages": {
                   "found": "Found {name}."
                 },
+                "options": {},
                 "visit": [
                   "ui.element"
                 ]
@@ -343,6 +346,7 @@
                 "messages": {
                   "found": "Found {name}."
                 },
+                "options": {},
                 "visit": [
                   "ui.element"
                 ]

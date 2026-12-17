@@ -4,7 +4,7 @@ use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
 
-use super::field;
+use super::{field, targets};
 use crate::plugin_batch::{batch::diagnostics, document::PluginDocument};
 use crate::{Fix, LintDiagnostic, Severity, TextEdit};
 use vize_carton::config::plugin_plan::{PlannedCapability, PlannedPlugin};
@@ -20,7 +20,7 @@ pub(super) enum Rules {
         messages: FxHashMap<String, String>,
         /// `meta.docs`, shown as help.
         docs: Option<String>,
-        /// `meta.fixable === "safe"`: `--fix` may apply its fixes.
+        /// `fixable: "safe"`: `--fix` may apply its fixes.
         safe_fixes: bool,
     },
     /// A v1 plugin's rules by public ID; `None` is configured off.
@@ -138,42 +138,57 @@ impl Rules {
                     .ok_or_else(|| invalid("reports must be an array"))?;
                 let mut mapped = Vec::with_capacity(reports.len());
                 for report in reports {
-                    let node = field(report, "node")
-                        .as_u64()
-                        .and_then(|node| {
-                            document
-                                .nodes
-                                .iter()
-                                .find(|candidate| u64::from(candidate.id) == node)
-                        })
-                        .ok_or_else(|| invalid("a report names a node the document lacks"))?;
                     let template = field(report, "messageId")
                         .as_str()
                         .and_then(|message| messages.get(message))
                         .ok_or_else(|| invalid("a report names an undeclared message"))?;
                     let message = render(template, field(report, "data"))
                         .map_err(|detail| invalid(&detail))?;
-                    let attribute = report
-                        .get("attribute")
-                        .map(|value| {
-                            value
-                                .as_str()
-                                .ok_or_else(|| invalid("attribute must be a string"))
-                        })
-                        .transpose()?;
-                    let span = node.report_span(attribute).ok_or_else(|| {
-                        invalid("a report names a static attribute the node lacks")
-                    })?;
-                    let diagnostic = diagnostic(id, *severity, &message, span.start, span.end);
+                    let (_, span) = targets::resolve(document, report).map_err(invalid)?;
+                    let severity = match field(report, "severity") {
+                        Value::Null => *severity,
+                        Value::String(level) if level == "warn" => Severity::Warning,
+                        _ => return Err(invalid("a report severity can only be \"warn\"")),
+                    };
+                    let diagnostic = diagnostic(id, severity, &message, span.start, span.end);
                     let diagnostic = match docs {
                         Some(docs) => diagnostic.with_help(docs.as_str()),
                         None => diagnostic,
                     };
-                    mapped.push(match field(report, "fix").as_str() {
-                        Some(text) => diagnostic.with_fix(Fix::new(
-                            cstr!("Apply the {id} fix"),
-                            TextEdit::replace(span.start, span.end, text),
-                        )),
+                    let edits = match (report.get("fix"), report.get("edits")) {
+                        (None, None) => None,
+                        (Some(Value::String(text)), None) => {
+                            Some(vec![TextEdit::replace(span.start, span.end, text)])
+                        }
+                        (None, Some(Value::Array(edits))) if !edits.is_empty() => Some(
+                            edits
+                                .iter()
+                                .map(|edit| {
+                                    let (_, at) =
+                                        targets::resolve(document, edit).map_err(invalid)?;
+                                    let text = field(edit, "text")
+                                        .as_str()
+                                        .ok_or_else(|| invalid("an edit needs replacement text"))?;
+                                    Ok(TextEdit::replace(at.start, at.end, text))
+                                })
+                                .collect::<Result<Vec<_>, String>>()?,
+                        ),
+                        _ => return Err(invalid("a fix is replacement text or a list of edits")),
+                    };
+                    mapped.push(match edits {
+                        Some(mut edits) => {
+                            edits.sort_by_key(|edit| (edit.start, edit.end));
+                            if edits
+                                .windows(2)
+                                .any(|pair| matches!(pair, [left, right] if left.end > right.start))
+                            {
+                                return Err(invalid("the edits of one fix overlap"));
+                            }
+                            diagnostic.with_fix(Fix {
+                                message: cstr!("Apply the {id} fix"),
+                                edits,
+                            })
+                        }
                         None => diagnostic,
                     });
                 }
@@ -277,3 +292,5 @@ fn intern(id: &str) -> &'static str {
 
 #[cfg(test)]
 mod attribute_report_tests;
+#[cfg(test)]
+mod target_tests;

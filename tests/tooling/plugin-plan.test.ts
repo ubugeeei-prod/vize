@@ -20,7 +20,11 @@ import {
   resolvePluginPlan,
 } from "../../crates/vize_carton/src/config/loader/plugin-plan.js";
 import { definePlugin } from "../../npm/plugin-sdk/index.js";
-import { PLUGIN_ENTRY as SDK_ENTRY, defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
+import {
+  PLUGIN_ENTRY as SDK_ENTRY,
+  defineRule,
+  defineVizePlugin,
+} from "../../npm/plugin-sdk/v2.js";
 
 type Manifest = { capabilities: { id: string }[] } & Record<string, unknown>;
 type FixtureEntry = {
@@ -100,14 +104,22 @@ test("the SDK lowers setup once into an entry the host plans", () => {
     cacheInputs: [{ name: "tokens", value: "v1" }],
     setup(api, authored: typeof options) {
       setups++;
-      api.lint.rule({
-        id: "no-raw-color",
-        meta: { messages: { raw: "Use {token}." }, defaultLevel: "warn", fixable: "safe" },
-        visit: ["ui.bind"],
-        run(context) {
-          if (authored.strict) context.report({ node: context.nodes[0]!, messageId: "raw" });
-        },
-      });
+      api.lint.rule(
+        defineRule({
+          id: "no-raw-color",
+          messages: { raw: "Use {token}." },
+          defaultLevel: "warn",
+          fixable: "safe",
+          visit: {
+            ui: {
+              bind(node, ctx) {
+                if (authored.strict)
+                  ctx.report({ node, messageId: "raw", data: { token: "$brand" } });
+              },
+            },
+          },
+        }),
+      );
       api.sfc.block("design", { lang: "json" });
     },
   });
@@ -149,7 +161,9 @@ test("authored data that is not canonical fails closed before planning", () => {
     name: "opts",
     version: "1",
     setup(api) {
-      api.lint.rule({ id: "a", meta: { messages: { m: "m" } }, visit: ["ui.element"], run() {} });
+      api.lint.rule(
+        defineRule({ id: "a", messages: { m: "m" }, visit: { ui: { element: true } } }),
+      );
     },
   });
   for (const [options, message] of [
@@ -170,13 +184,12 @@ test("authored data that is not canonical fails closed before planning", () => {
         setup(api) {
           api.lint.rule({
             id: "a",
-            meta: { messages: {}, severity: "error" } as never,
-            visit: [],
-            run() {},
-          });
+            messages: { m: "m" },
+            visit: { ui: { element: true } },
+          } as never);
         },
       })(),
-    /meta has unknown field `severity`/,
+    /api.lint.rule needs a defineRule result/,
   );
   assert.throws(
     () => resolvePluginPlan({} as never),
