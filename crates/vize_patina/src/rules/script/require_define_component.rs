@@ -93,9 +93,11 @@ impl ScriptRule for RequireDefineComponent {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        // Not the sole block of an SFC means a `<script setup>` sibling
-        // owns the component; this block only contributes extra options.
-        if !sfc.is_sfc || sfc.is_script_setup || !sfc.typescript || !sfc.sole_script_block {
+        // Only an SFC's sole script block owns the component: beside
+        // `<script setup>` this block only contributes extra options.
+        // Standalone modules are never a sole SFC block, so this also
+        // excludes them.
+        if !sfc.sole_script_block || sfc.is_script_setup || !sfc.typescript {
             return;
         }
 

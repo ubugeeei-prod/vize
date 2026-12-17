@@ -53,12 +53,14 @@ fn ignores_javascript_setup_and_standalone_modules() {
     for context in [
         SfcScriptContext {
             is_sfc: true,
+            sole_script_block: true,
             ..Default::default()
         },
         SfcScriptContext {
             is_sfc: true,
             is_script_setup: true,
             typescript: true,
+            sole_script_block: true,
             ..Default::default()
         },
         SfcScriptContext {
