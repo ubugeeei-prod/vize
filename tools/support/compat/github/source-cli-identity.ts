@@ -10,6 +10,8 @@ export const CLI_MEMBERS = [
   "target/ci/vize",
   "target/ci/vize.differential-build.json",
   "target/ci/examples/cli_build_result_oracle",
+  // `vize lsp` hands its command line to the `vize-lsp` beside `vize`.
+  "target/ci/vize-lsp",
 ] as const;
 export const ORACLE_RECIPE =
   "cargo build --profile ci -p vize_atelier_sfc --example cli_build_result_oracle";
@@ -228,7 +230,7 @@ export function verifySourceCliConsumerUse(
   );
   assert.deepEqual(
     producer.members.map((entry) => entry.mode),
-    [0o755, 0o644, 0o755],
+    [0o755, 0o644, 0o755, 0o755],
   );
   for (const entry of producer.members) {
     assert.ok(Number.isSafeInteger(entry.bytes) && entry.bytes > 0);

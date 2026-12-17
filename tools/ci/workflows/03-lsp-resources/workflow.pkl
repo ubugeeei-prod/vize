@@ -76,7 +76,7 @@ jobs {
       }
       new Dynamic {
         name = "Measure the resident server"
-        run = #"rust-script tools/commands/davinci/resource-budgets.rs --measure --preset "${RESOURCE_PRESET}" --runs 3 --keystrokes 20 --idle-seconds 60 --server target/ci-opt/vize --out "${RUNNER_TEMP}/resource.json""#
+        run = #"rust-script tools/commands/davinci/resource-budgets.rs --measure --preset "${RESOURCE_PRESET}" --runs 3 --keystrokes 20 --idle-seconds 60 --server target/ci-opt/vize-lsp --out "${RUNNER_TEMP}/resource.json""#
       }
       new Dynamic {
         name = "Every number carries its methodology"

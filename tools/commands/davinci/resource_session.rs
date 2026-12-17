@@ -32,8 +32,10 @@ pub struct Session {
 impl Session {
     pub fn spawn(server: &Path, workspace: &Path) -> Result<Self, String> {
         let spawned_at = Instant::now();
+        // `vize-lsp` is the language server itself; `vize` takes the `lsp` subcommand.
+        let language_server = server.file_stem().is_some_and(|stem| stem == "vize-lsp");
         let mut child = Command::new(server)
-            .arg("lsp")
+            .args(if language_server { &[][..] } else { &["lsp"][..] })
             .current_dir(workspace)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

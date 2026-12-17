@@ -22,6 +22,7 @@
     "fixes.js",
     "fixes.d.ts",
     "README.md",
+    "docs/v2.md",
     "sandbox.js",
     "sandbox-worker.js",
     "sandbox.d.ts",
