@@ -31,7 +31,7 @@ export interface InterpolationTextPart {
 /** One part of an interpolation run, in document order. */
 export type InterpolationPart = InterpolationExpressionPart | InterpolationTextPart;
 
-/** Kind-specific fields of every public template record. */
+/** Kind-specific fields of every public record. */
 export interface RecordFields {
   /** A native element. */
   readonly "ui.element": {
@@ -133,6 +133,24 @@ export interface RecordFields {
   readonly "vue.text": {};
   /** A `v-cloak` directive. */
   readonly "vue.cloak": {};
+  /** A call expression in an inline script or script setup block. */
+  readonly "script.call": {
+    /** The callee as authored. */
+    readonly name: string;
+    /** The full call as authored. */
+    readonly value: string;
+    /** The decoded first argument when it is a string literal. */
+    readonly firstStringArgument?: string;
+  };
+  /** A custom block in the SFC, without resolving external sources. */
+  readonly "sfc.custom-block": {
+    /** The block tag name. */
+    readonly name: string;
+    /** The inline block content as authored. */
+    readonly value: string;
+    /** Block attributes in name order. */
+    readonly attributes: readonly (readonly [name: string, value: string])[];
+  };
 }
 
 /** Visitor keys: each namespace maps a camelCase key to its record kind. */
@@ -162,5 +180,11 @@ export interface RecordKeys {
     readonly html: "vue.html";
     readonly text: "vue.text";
     readonly cloak: "vue.cloak";
+  };
+  readonly script: {
+    readonly call: "script.call";
+  };
+  readonly sfc: {
+    readonly customBlock: "sfc.custom-block";
   };
 }

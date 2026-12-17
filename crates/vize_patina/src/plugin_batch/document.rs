@@ -31,6 +31,9 @@ use vize_l2::op::{BindingOp, DynamicName, Op, Region};
 
 use super::error::HostError;
 
+mod projections;
+pub(super) use projections::Projections;
+
 /// One L2 op line.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PluginNode {
@@ -55,6 +58,9 @@ pub struct PluginNode {
     /// a `ui.for` source, text content.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
+    /// Cooked value of a script call's first literal argument (v2 only).
+    #[serde(skip)]
+    pub first_string_argument: Option<Box<str>>,
     /// Static attributes, as authored.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub attrs: Vec<(String, Option<String>)>,
@@ -130,6 +136,14 @@ impl PluginDocument {
     ///
     /// [`HostError::Split`] when the SFC container cannot be split.
     pub fn build(source: &str, filename: &str) -> Result<Self, HostError> {
+        Self::build_selected(source, filename, Projections::default())
+    }
+
+    pub(super) fn build_selected(
+        source: &str,
+        filename: &str,
+        projections: Projections,
+    ) -> Result<Self, HostError> {
         let descriptor = parse_sfc(source, SfcParseOptions::default())
             .map_err(|error| HostError::Split(error.message.to_string()))?;
         let mut document = Self {
@@ -140,9 +154,18 @@ impl PluginDocument {
             scopes: Vec::new(),
             texts: SideTable::new(),
         };
-        let Some(template) = descriptor.template else {
-            return Ok(document);
-        };
+        if let Some(template) = descriptor.template.as_ref() {
+            document.lower_template(source, template)?;
+        }
+        projections.append(&mut document, &descriptor);
+        Ok(document)
+    }
+
+    fn lower_template(
+        &mut self,
+        source: &str,
+        template: &vize_croquis::sfc::SfcTemplateBlock<'_>,
+    ) -> Result<(), HostError> {
         if !vize_l1::container::lang::is_html_template(template.lang.as_deref())
             || template.src.is_some()
         {
@@ -153,7 +176,7 @@ impl PluginDocument {
         }
         let (start, end) = (template.loc.start, template.loc.end);
         let Some(content) = source.get(start..end) else {
-            return Ok(document);
+            return Ok(());
         };
         let root = SourceRoot::new(source).map_err(|_| HostError::Split("too large".into()))?;
         let block = root
@@ -164,16 +187,16 @@ impl PluginDocument {
         let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
         let mut walk = Walk::default();
         walk.region(&lowered.artifact.root, None);
-        document.nodes = walk.nodes;
-        document.texts = core::mem::take(&mut lowered.artifact.texts);
+        self.nodes = walk.nodes;
+        self.texts = core::mem::take(&mut lowered.artifact.texts);
         for id in 0..lowered.op_count {
             let facts = NodeId::from_index(id).and_then(|node| lowered.artifact.scopes.get(node));
             if let Some(facts) = facts {
                 let names = facts.bindings.iter().map(|b| b.name.to_string()).collect();
-                document.scopes.push((id, names));
+                self.scopes.push((id, names));
             }
         }
-        Ok(document)
+        Ok(())
     }
 
     /// 1-based line and UTF-16 column of a byte offset.
@@ -212,6 +235,7 @@ impl Walk {
             end: span.end,
             name: None,
             value: None,
+            first_string_argument: None,
             attrs: Vec::new(),
             attribute_spans: Vec::new(),
             alias: None,

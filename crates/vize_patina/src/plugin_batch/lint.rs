@@ -26,7 +26,7 @@ use vize_l0::{FxHashMap, FxHashSet, String, cstr};
 
 use super::batch::{BuiltBatch, PluginSpec, build_batch, build_v2_batch};
 use super::directives::{DIRECTIVE_CONTRACT_RULE, directive_contract_diagnostics};
-use super::document::PluginDocument;
+use super::document::{PluginDocument, Projections};
 use super::facts::REGISTRY;
 use crate::LintDiagnostic;
 use rules::Rules;
@@ -79,6 +79,7 @@ pub struct PluginLintJobs {
     digest: String,
     jobs: Vec<Job>,
     directives: Vec<DirectiveContract>,
+    projections: Projections,
 }
 
 /// One Vue document lowered once, with its batch for every job.
@@ -137,7 +138,16 @@ impl PluginLintJobs {
                 )
                 .collect(),
         );
+        let mut projections = Projections::default();
+        for job in &jobs {
+            if job.capability == "lint.rule" {
+                for kind in job.visit.iter().flatten() {
+                    projections.select(kind);
+                }
+            }
+        }
         Ok(Some(Self {
+            projections,
             digest: plan.digest().into(),
             jobs,
             directives,
@@ -173,7 +183,8 @@ impl PluginLintJobs {
     /// Lower one SFC for every job. `Ok(None)` when the plugin records cannot
     /// represent its template.
     pub fn lower(&self, source: &str, filename: &str) -> Result<Option<LoweredDocument>, String> {
-        let Ok(document) = PluginDocument::build(source, filename) else {
+        let Ok(document) = PluginDocument::build_selected(source, filename, self.projections)
+        else {
             return Ok(None);
         };
         let mut facts = AnalysisManager::new(&REGISTRY);

@@ -54,6 +54,8 @@ pub const NODE_KINDS: &[&str] = &[
     "vue.html",
     "vue.text",
     "vue.cloak",
+    "script.call",
+    "sfc.custom-block",
 ];
 
 /// A plugin manifest as the host reads it.
@@ -100,7 +102,9 @@ pub fn build_batch(
     spec: &PluginSpec<'_>,
     manager: &mut AnalysisManager<'_, PluginDocument>,
 ) -> Result<BuiltBatch, HostError> {
-    build(document, spec, manager, |node| node)
+    build(document, spec, manager, template_nodes(document), |node| {
+        node
+    })
 }
 
 /// Build an API v2 rule's batch: every record serialized under the public
@@ -115,16 +119,25 @@ pub fn build_v2_batch(
     spec: &PluginSpec<'_>,
     manager: &mut AnalysisManager<'_, PluginDocument>,
 ) -> Result<BuiltBatch, HostError> {
-    build(document, spec, manager, |node| super::records::V2Record {
-        document,
-        node,
+    build(document, spec, manager, &document.nodes, |node| {
+        super::records::V2Record { document, node }
     })
+}
+
+// v2 appends its projections after the template. A v1 wildcard, parent
+// array and report lookup must all keep exactly the original template IDs.
+fn template_nodes(document: &PluginDocument) -> &[PluginNode] {
+    let end = document
+        .nodes
+        .partition_point(|node| !matches!(node.kind, "script.call" | "sfc.custom-block"));
+    document.nodes.get(..end).unwrap_or_default()
 }
 
 fn build<'d, N: Serialize>(
     document: &'d PluginDocument,
     spec: &PluginSpec<'_>,
     manager: &mut AnalysisManager<'_, PluginDocument>,
+    records: &'d [PluginNode],
     record: impl Fn(&'d PluginNode) -> N,
 ) -> Result<BuiltBatch, HostError> {
     let demand = validate_spec(spec)?;
@@ -132,7 +145,7 @@ fn build<'d, N: Serialize>(
         spec.visit
             .is_none_or(|kinds| kinds.iter().any(|k| k == node.kind))
     };
-    let nodes: Vec<N> = document.nodes.iter().filter(visited).map(record).collect();
+    let nodes: Vec<N> = records.iter().filter(visited).map(record).collect();
     let parent = |node: &PluginNode| node.parent.map_or(-1, i64::from);
     let mut facts = demanded_facts(manager, document, demand);
     facts.extend(super::production::project(document, spec.demands)?);
@@ -140,7 +153,7 @@ fn build<'d, N: Serialize>(
         schema: BATCH_SCHEMA,
         plugin: spec.name,
         file: &document.filename,
-        parents: document.nodes.iter().map(parent).collect(),
+        parents: records.iter().map(parent).collect(),
         nodes,
         facts,
     };
@@ -235,7 +248,7 @@ pub fn diagnostics(
     }
     let mut out = Vec::with_capacity(reports.len());
     for report in reports {
-        let Some(node) = document.nodes.get(report.node as usize) else {
+        let Some(node) = template_nodes(document).get(report.node as usize) else {
             return Err(HostError::UnknownNode {
                 plugin: plugin.to_owned(),
                 rule: report.rule,
