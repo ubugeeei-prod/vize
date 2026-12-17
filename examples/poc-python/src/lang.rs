@@ -1,6 +1,6 @@
-//! Python on the Lang axis, parsed with RustPython and lowered to JavaScript.
+//! Python on the Lang axis, parsed with Ruff's parser and lowered to JavaScript.
 //!
-//! RustPython recognizes the complete Python grammar and supplies source
+//! Ruff's parser recognizes the complete Python grammar and supplies source
 //! ranges. This example deliberately lowers a smaller, documented semantic
 //! surface and refuses every other AST node at its precise range.
 
@@ -8,7 +8,7 @@ mod emit;
 mod script;
 
 use poc_support::Error;
-use rustpython_parser::ast;
+use ruff_text_size::TextRange;
 use vize_l0::Span;
 #[cfg(test)]
 use vize_l0::String;
@@ -52,7 +52,7 @@ fn expression(source: &str) -> Result<String, ()> {
     emit::expression(&parsed)
 }
 
-fn unsupported(_source: &str, base: u32, range: ast::text_size::TextRange) -> Error {
+fn unsupported(_source: &str, base: u32, range: TextRange) -> Error {
     let start = u32::from(range.start());
     let end = u32::from(range.end()).max(start.saturating_add(1));
     Error::new(

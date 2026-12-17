@@ -61,7 +61,7 @@ export const sdk4CleanupPackages = [
       "base64",
       "compact_str",
       "memchr",
-      "rustc-hash 2.1.3",
+      "rustc-hash",
       "serde",
       "serde_json",
       "smallvec",
