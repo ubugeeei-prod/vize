@@ -10,7 +10,6 @@
 
 #![expect(
     clippy::expect_used,
-    clippy::indexing_slicing,
     reason = "the bench asserts its plan and fixture shape by panicking"
 )]
 
@@ -19,7 +18,7 @@ use davinci_harness::stage::bench_stage_with_metrics;
 use serde_json::{Value, json};
 use vize_carton::config::plugin_plan::verify_plugin_plan;
 use vize_l0::{FxHashMap, cstr};
-use vize_patina::plugin_batch::lint::PluginLintJobs;
+use vize_patina::plugin_batch::lint::{LoweredDocument, PluginLintJobs};
 
 const FIXTURE: &str = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue";
 const SOURCE: &str =
@@ -74,47 +73,35 @@ fn jobs(visit: &[&str]) -> PluginLintJobs {
         .expect("the bench rule is enabled")
 }
 
-/// The sidecar's answer to `request`: one report per visited record.
-fn answer(request: &[u8]) -> Vec<u8> {
-    let request: Value = serde_json::from_slice(request).expect("the request is JSON");
-    let jobs: Vec<Value> = request["jobs"]
-        .as_array()
-        .expect("jobs")
+/// The sidecar's answer for one document: one report per visited record.
+/// Built from the document itself, so no request encoding runs before the
+/// answer probe and each probe starts from the same allocator state.
+fn answer(jobs: &PluginLintJobs, lowered: &LoweredDocument, visit: &[&str]) -> Vec<u8> {
+    let reports: Vec<Value> = lowered
+        .document
+        .nodes
         .iter()
-        .map(|job| {
-            let documents: Vec<Value> = job["documents"]
-                .as_array()
-                .expect("documents")
-                .iter()
-                .map(|document| {
-                    // A batch is a JSON value, or a string packet before v2 batches travelled raw.
-                    let batch = match &document["batch"] {
-                        Value::String(text) => serde_json::from_str(text).expect("a batch is JSON"),
-                        batch => batch.clone(),
-                    };
-                    let reports: Vec<Value> = batch["nodes"]
-                        .as_array()
-                        .expect("nodes")
-                        .iter()
-                        .map(|node| json!({ "messageId": "m", "node": node["id"] }))
-                        .collect();
-                    json!({ "file": document["file"], "reports": reports })
-                })
-                .collect();
-            json!({
-                "capability": job["capability"],
-                "documents": documents,
-                "jsNs": 0,
-                "key": job["key"],
-                "plugin": job["plugin"],
-            })
-        })
+        .filter(|node| visit.contains(&node.kind))
+        .map(|node| json!({ "messageId": "m", "node": node.id }))
         .collect();
-    serde_json::to_vec(&json!({ "digest": request["digest"], "jobs": jobs })).expect("encodes")
+    serde_json::to_vec(&json!({
+        "digest": jobs.digest(),
+        "jobs": [{
+            "capability": "lint.rule",
+            "documents": [{ "file": "large.vue", "reports": reports }],
+            "jsNs": 0,
+            "key": "bench/rule",
+            "plugin": "bench",
+        }],
+    }))
+    .expect("encodes")
 }
 
 fn davinci_plugin_batch(criterion: &mut Criterion) {
-    let visited = jobs(&["ui.bind", "ui.interpolation", "vue.directive"]);
+    // Probe order keeps every window's allocator history independent of the
+    // request encoding, which is measured last.
+    const VISIT: [&str; 3] = ["ui.bind", "ui.interpolation", "vue.directive"];
+    let visited = jobs(&VISIT);
     bench_stage_with_metrics(
         criterion,
         &cstr!("patina_plugin_rule_lower_large"),
@@ -129,13 +116,7 @@ fn davinci_plugin_batch(criterion: &mut Criterion) {
         .lower(SOURCE, "large.vue")
         .expect("lowers")
         .expect("represents large.vue");
-    bench_stage_with_metrics(
-        criterion,
-        &cstr!("patina_plugin_rule_request_large"),
-        FIXTURE,
-        |window| window.measure(|| visited.request(&[&lowered])).is_ok(),
-    );
-    let response = answer(&visited.request(&[&lowered]).expect("encodes"));
+    let response = answer(&visited, &lowered, &VISIT);
     bench_stage_with_metrics(
         criterion,
         &cstr!("patina_plugin_rule_answer_large"),
@@ -156,6 +137,12 @@ fn davinci_plugin_batch(criterion: &mut Criterion) {
                 .measure(|| unvisited.lower(SOURCE, "large.vue"))
                 .is_ok()
         },
+    );
+    bench_stage_with_metrics(
+        criterion,
+        &cstr!("patina_plugin_rule_request_large"),
+        FIXTURE,
+        |window| window.measure(|| visited.request(&[&lowered])).is_ok(),
     );
 }
 
