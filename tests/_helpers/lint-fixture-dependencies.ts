@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { readGeneratedFixtureLock } from "../../tools/support/compat/fixtures/generated-fixture-lock.ts";
 import { type AppConfig, syncGitFixtureWorktree } from "./apps.ts";
+import { attachNpmxWorkspaceDependencies } from "./npmx-check.ts";
 import { prepareSeparateLintInstallGraph } from "./lint-fixture-install-graph.ts";
 import { resolveLintEnvironmentCli } from "./lint-fixture-runtime.ts";
 import {
@@ -25,6 +26,7 @@ export interface PreparedLintFixture {
   root: string;
   env: NodeJS.ProcessEnv;
   verify: () => void;
+  runProject: (args: string[], timeout: number) => void;
 }
 
 function prepareMissingUpstreamLock(name: string, root: string, revision: string): void {
@@ -34,20 +36,24 @@ function prepareMissingUpstreamLock(name: string, root: string, revision: string
   fs.writeFileSync(path.join(root, "pnpm-lock.yaml"), lock);
 }
 
-/** Lint evaluates real configs, without the source rewrites needed for browser fixtures. */
-export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixture {
+/** Evaluate real configs, without the source rewrites needed for browser fixtures. */
+export function prepareLintFixtureDependencies(
+  app: AppConfig,
+  lane: "lint" | "check" = "lint",
+): PreparedLintFixture {
   const name = app.name;
   assert.ok(["naive-ui", "npmx.dev", "voicevox", "misskey"].includes(name));
+  assert.ok(lane === "lint" || name === "npmx.dev");
   const sourceDir = path.join(testsDir, "_fixtures", "_git", name);
   const expectedRevision = execFileSync("git", ["rev-parse", `HEAD:tests/_fixtures/_git/${name}`], {
     cwd: repositoryDir,
     encoding: "utf8",
   }).trim();
   const source = readPinnedFixtureSource(sourceDir, expectedRevision);
-  const root = syncGitFixtureWorktree(name, "lint");
+  const root = syncGitFixtureWorktree(name, lane);
   exportPinnedFixtureGitlinks(root, sourceDir, source);
   assertPinnedFixtureFiles(root, source);
-  const installRoot = name === "npmx.dev" ? syncGitFixtureWorktree(name, "lint-install") : root;
+  const installRoot = name === "npmx.dev" ? syncGitFixtureWorktree(name, `${lane}-install`) : root;
   const migration =
     name === "npmx.dev"
       ? prepareSeparateLintInstallGraph(root, installRoot, source, path.join(dependencyDir, name))
@@ -69,7 +75,16 @@ export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixt
     GIT_CEILING_DIRECTORIES: path.dirname(root),
     HUSKY: "0",
   };
-  const prefix = ["env", "exec", "--node", process.versions.node, "pnpm"];
+  if (lane === "check") {
+    assert.equal(
+      process.versions.node.split(".")[0],
+      pkg.engines.node,
+      "use the fixture's Node major",
+    );
+  }
+  const prefix = ["env", "exec", "--node", process.versions.node];
+  if (lane === "check") prefix.push("--package-manager", `pnpm@${manager[1]}`);
+  prefix.push("pnpm");
   const environmentCli = resolveLintEnvironmentCli();
   const actualManager = execFileSync(environmentCli, [...prefix, "--version"], {
     cwd: root,
@@ -78,13 +93,15 @@ export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixt
     timeout: 120_000,
   }).trim();
   assert.equal(actualManager, manager[1], "fixture must run its authored package-manager version");
-  console.log(`[vize:lint-setup] ${name}@${source.revision} with ${pkg.packageManager}`);
+  console.log(`[vize:${lane}-setup] ${name}@${source.revision} with ${pkg.packageManager}`);
   execFileSync(
     environmentCli,
     [...prefix, "install", "--frozen-lockfile", "--ignore-scripts", "--prefer-offline"],
     { cwd: installRoot, env, stdio: "inherit", timeout: 900_000 },
   );
   migration?.attach();
+  const verifyWorkspaceLinks =
+    lane === "check" ? attachNpmxWorkspaceDependencies(root, installRoot) : undefined;
   // This exact authored postinstall command provides the eagerly imported
   // Electron path. Browser downloads and application generators are unrelated
   // to reading these original lint inputs and remain in their existing suites.
@@ -131,6 +148,7 @@ export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixt
     assertPinnedFixtureFiles(root, source);
     assert.equal(sha256(fs.readFileSync(lockPath)), lockSha256, "frozen dependency lock changed");
     migration?.verify();
+    verifyWorkspaceLinks?.();
     for (const [file, expected] of Object.entries(generatedHashes)) {
       assert.equal(
         sha256(fs.readFileSync(path.join(root, file))),
@@ -140,10 +158,11 @@ export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixt
     }
   };
   verify();
+  const laneConfig = lane === "lint" ? app.lint! : app.check!;
   const relativeCwd =
     name === "misskey"
       ? path.join("packages", "frontend")
-      : path.relative(sourceDir, app.lint!.cwd);
+      : path.relative(sourceDir, laneConfig.cwd);
   assert.ok(!relativeCwd.startsWith(".."), "lint must remain inside the authenticated fixture");
   const requireProject = createRequire(path.join(root, relativeCwd, "package.json"));
   const viteManifest = requireProject.resolve("vite/package.json");
@@ -174,14 +193,29 @@ export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixt
     null,
     2,
   )}\n`;
-  fs.writeFileSync(path.join(root, ".vize-lint-dependencies.json"), receipt);
-  const artifactDir = path.join(repositoryDir, ".vize", "artifacts", "lint-fixtures");
+  fs.writeFileSync(path.join(root, `.vize-${lane}-dependencies.json`), receipt);
+  const artifactDir = path.join(repositoryDir, ".vize", "artifacts", `${lane}-fixtures`);
   fs.mkdirSync(artifactDir, { recursive: true });
   fs.writeFileSync(path.join(artifactDir, `${name}.json`), receipt);
   return {
-    app: { ...app, lint: { ...app.lint!, cwd: path.join(root, relativeCwd) } },
+    app: { ...app, [lane]: { ...laneConfig, cwd: path.join(root, relativeCwd) } },
     root,
     env,
     verify,
+    runProject(args, timeout) {
+      // pnpm exec may try to reinstall from the deliberately unmodified source manifest.
+      // Invoke the installed project CLI directly, as the pinned workspace scripts would.
+      const [name, ...rest] = args;
+      assert.ok(name === "vp" || name === "nuxt");
+      const bin = path.join(root, "node_modules", ".bin");
+      const packageRoot = path.join(root, "node_modules", name === "vp" ? "vite-plus" : "nuxt");
+      const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
+      execFileSync(process.execPath, [path.resolve(packageRoot, manifest.bin[name]), ...rest], {
+        cwd: root,
+        env: { ...env, PATH: `${bin}${path.delimiter}${env.PATH}` },
+        stdio: "inherit",
+        timeout,
+      });
+    },
   };
 }
