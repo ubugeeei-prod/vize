@@ -3,9 +3,10 @@ use super::{PluginDocument, Span, Walk};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression};
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
-use oxc_span::{GetSpan, SourceType};
-use vize_croquis::sfc::{SfcDescriptor, SfcScriptBlock};
+use oxc_span::GetSpan;
+use vize_croquis::sfc::SfcDescriptor;
+
+use crate::linter::sfc_scripts::lint_scripts;
 
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Projections {
@@ -34,10 +35,44 @@ impl Projections {
             nodes: core::mem::take(&mut document.nodes),
         };
         if self.calls {
-            let mut scripts = [descriptor.script.as_ref(), descriptor.script_setup.as_ref()];
-            scripts.sort_by_key(|block| block.map(|script| script.loc.start));
-            for script in scripts.into_iter().flatten() {
-                walk.calls(&document.source, script);
+            let arena = Allocator::default();
+            let scripts = lint_scripts(&arena, descriptor);
+            let mut blocks = [
+                descriptor.script.as_ref().map(|block| (block, false)),
+                descriptor.script_setup.as_ref().map(|block| (block, true)),
+            ];
+            blocks.sort_by_key(|entry| entry.map(|(block, _)| block.loc.start));
+            for (block, setup) in blocks.into_iter().flatten() {
+                if block.src.is_some()
+                    || !matches!(
+                        block.lang.as_deref().map(str::trim),
+                        None | Some(
+                            "js" | "javascript"
+                                | "mjs"
+                                | "ts"
+                                | "typescript"
+                                | "mts"
+                                | "jsx"
+                                | "tsx"
+                        )
+                    )
+                {
+                    continue;
+                }
+                let parsed = if setup {
+                    scripts.script_setup()
+                } else {
+                    scripts.script()
+                };
+                if let Some(parsed) = parsed.filter(|parsed| !parsed.panicked) {
+                    Calls {
+                        walk: &mut walk,
+                        content: block.content.as_ref(),
+                        offset: block.loc.start as u32,
+                        parent: None,
+                    }
+                    .visit_program(&parsed.program);
+                }
             }
         }
         if self.blocks {
@@ -63,36 +98,6 @@ impl Projections {
             }
         }
         document.nodes = walk.nodes;
-    }
-}
-
-impl Walk {
-    fn calls(&mut self, source: &str, block: &SfcScriptBlock<'_>) {
-        if block.src.is_some() {
-            return;
-        }
-        let ty = match block.lang.as_deref().map(str::trim) {
-            None | Some("js" | "javascript" | "mjs") => SourceType::mjs(),
-            Some("ts" | "typescript" | "mts") => SourceType::ts(),
-            Some("jsx") => SourceType::jsx(),
-            Some("tsx") => SourceType::tsx(),
-            _ => return,
-        };
-        let start = block.loc.start;
-        let Some(content) = source.get(start..block.loc.end) else {
-            return;
-        };
-        let arena = Allocator::default();
-        let parsed = Parser::new(&arena, content, ty).parse();
-        if !parsed.panicked {
-            Calls {
-                walk: self,
-                content,
-                offset: start as u32,
-                parent: None,
-            }
-            .visit_program(&parsed.program);
-        }
     }
 }
 
