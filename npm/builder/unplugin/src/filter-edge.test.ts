@@ -90,3 +90,15 @@ void test("empty array exclude excludes nothing", (t) => {
   t.assert.equal(filter("/proj/node_modules/x/App.vue"), true);
   t.assert.equal(filter("/proj/src/App.vue"), true);
 });
+
+void test("default dependency exclusion matches complete node_modules path segments", (t) => {
+  const filter = createFilter();
+
+  t.assert.equal(filter("/work/node_modules_migration/App.vue"), true);
+  t.assert.equal(filter("/work/src/my-node_modules/App.tsx"), true);
+  t.assert.equal(filter("/work/src/node_modules.vue"), true);
+  t.assert.equal(filter(String.raw`C:\work\node_modules_migration\App.vue`), true);
+  t.assert.equal(filter("node_modules/pkg/App.vue"), false);
+  t.assert.equal(filter("/work/./node_modules/pkg/App.vue"), false);
+  t.assert.equal(filter(String.raw`C:\work\node_modules\pkg\App.vue`), false);
+});

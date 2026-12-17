@@ -270,3 +270,47 @@ const badCount: toPageCount = 5;
 
     let _ = std::fs::remove_dir_all(&project_root);
 }
+
+#[test]
+fn check_keeps_exported_tuple_types_used_by_the_same_component_precise() {
+    let Some(corsa_path) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let project_root = create_cli_project(
+        "plain-script-exported-tuple-prop",
+        &[
+            (
+                "src/Carousel.vue",
+                include_str!(
+                    "../../../tests/_fixtures/differential/typechecker/plain-script-array-type-query-13044/src/Carousel.vue.txt"
+                ),
+            ),
+            (
+                "src/Consumer.vue",
+                include_str!(
+                    "../../../tests/_fixtures/differential/typechecker/plain-script-array-type-query-13044/src/Consumer.vue.txt"
+                ),
+            ),
+        ],
+    );
+
+    let output = run_check_json(&project_root, &corsa_path);
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    let json: serde_json::Value = serde_json::from_str(stdout).unwrap();
+    // Inferring the tuple through __setup() made Mode circular and erased
+    // the consumer error by widening the type to any.
+    assert_eq!(json["fileCount"], 2, "{stdout}");
+    assert_eq!(json["errorCount"], 1, "{stdout}");
+    let consumer = json["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|file| file["file"].as_str().unwrap().ends_with("Consumer.vue"))
+        .unwrap();
+    let diagnostic = consumer["diagnostics"][0].as_str().unwrap();
+    assert!(
+        diagnostic.contains("4:7 [TS2322]") && diagnostic.contains("focus"),
+        "{stdout}"
+    );
+    let _ = std::fs::remove_dir_all(project_root);
+}

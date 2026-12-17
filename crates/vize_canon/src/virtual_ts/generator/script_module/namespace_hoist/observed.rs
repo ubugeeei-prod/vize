@@ -14,8 +14,7 @@ impl NamespaceHoistPlan {
             // A function with an assigned property stays beside its assignments,
             // unless a class, enum or namespace gives it a module-scope partner.
             let mut partners = FxHashSet::default();
-            // Canon publishes all namespace ranges first, then their merge
-            // partners and other callable or nominal declarations in source order.
+            // Publish namespaces first, then queried arrays and merge partners.
             for (decl, span) in program.body.iter().filter_map(top_level_declaration) {
                 if matches!(decl, Declaration::TSModuleDeclaration(_)) {
                     spans.push((span.start, span.end));
@@ -39,6 +38,7 @@ impl NamespaceHoistPlan {
                     partners.insert(name);
                 }
             }
+            super::array_exports::collect(&program.body, &mut spans, &mut hoisted);
             for (decl, span) in program.body.iter().filter_map(top_level_declaration) {
                 let Some(name) = merge_partner_name(decl) else {
                     continue;

@@ -24,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import ts from "typescript";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const REGISTRY = path.join(REPO_ROOT, "tests/_fixtures/vue-ecosystem-fixtures.json");
@@ -32,8 +33,41 @@ type Project = {
   id: string;
   fixturePath: string;
   tsconfig?: string;
+  typecheckSetup?: { enabled: boolean; requiredOutputs: string[] };
   coverage?: string[];
 };
+
+/** First `.vue` file under `dir` in sorted walk order, or `null`. */
+function firstVueFile(dir: string): string | null {
+  if (!fs.existsSync(dir)) return null;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isFile() && entry.name.endsWith(".vue")) return full;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name === "node_modules") continue;
+    const found = firstVueFile(path.join(dir, entry.name));
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Files the config selects after include, exclude and extends are applied. */
+function selectedFiles(file: string): Set<string> {
+  const { config } = ts.readConfigFile(file, (name) => ts.sys.readFile(name));
+  const parsed = ts.parseJsonConfigFileContent(
+    config,
+    ts.sys,
+    path.dirname(file),
+    undefined,
+    file,
+    undefined,
+    [{ extension: ".vue", isMixedContent: true, scriptKind: ts.ScriptKind.Deferred }],
+  );
+  return new Set(parsed.fileNames.map((name) => path.resolve(name)));
+}
 
 function projects(): Project[] {
   const registry = JSON.parse(fs.readFileSync(REGISTRY, "utf8")) as { projects: Project[] };
@@ -84,9 +118,12 @@ function stripJsonc(text: string): string {
 }
 
 /** `null` when the config does not parse; this test is not about JSON hygiene. */
-function readTsconfig(
-  file: string,
-): { files?: unknown[]; include?: unknown[]; references?: unknown[] } | null {
+function readTsconfig(file: string): {
+  files?: unknown[];
+  include?: unknown[];
+  references?: unknown[];
+  compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
+} | null {
   try {
     const value: unknown = JSON.parse(stripJsonc(fs.readFileSync(file, "utf8")));
     return typeof value === "object" && value !== null ? (value as never) : null;
@@ -112,8 +149,6 @@ const KNOWN_SOLUTION_STYLE: Record<string, string> = {
   "mall-admin-web": "./tsconfig.app.json is the likely repoint; unverified",
   douyin: "./tsconfig.app.json is the likely repoint; unverified",
   "vue-fabric-editor": "only ./tsconfig.node.json is referenced; no app config in the pinned tree",
-  "sigma-file-manager": "./tsconfig.app.json is the likely repoint; unverified",
-  "vue-bits": "./tsconfig.app.json is the likely repoint; unverified",
   "portal-vue": "./tsconfig.app.json is the likely repoint; unverified",
 };
 
@@ -181,4 +216,38 @@ test("SPlayer pins the concrete web tsconfig used by Vue sources", () => {
       config.include.some((entry) => typeof entry === "string" && entry.includes(".vue")),
     "SPlayer web tsconfig must include Vue source globs",
   );
+});
+
+test("DBX, Sigma and Vue Bits resolve @/ from the app's source directory", () => {
+  const registry = projects();
+  for (const [id, config] of [
+    ["dbx", "apps/desktop/tsconfig.json"],
+    ["sigma-file-manager", "tsconfig.app.json"],
+    ["vue-bits", "tsconfig.app.json"],
+  ] as const) {
+    const project = registry.find((candidate) => candidate.id === id);
+    assert.ok(project, id);
+    assert.equal(project.tsconfig, config, id);
+    assert.ok(project.typecheckSetup?.enabled, id);
+    const required =
+      id === "dbx"
+        ? ["node_modules/@lucide/vue/package.json", "node_modules/vue/package.json"]
+        : ["node_modules/@vue/tsconfig/tsconfig.dom.json"];
+    for (const output of required) {
+      assert.ok(project.typecheckSetup.requiredOutputs.includes(output), output);
+    }
+    const file = path.join(REPO_ROOT, project.fixturePath, config);
+    if (!fs.existsSync(file)) continue;
+    const app = readTsconfig(file);
+    const configDir = path.dirname(file);
+    const sample = firstVueFile(path.join(configDir, "src"));
+    assert.ok(sample, `${id}: no .vue file under src`);
+    assert.ok(selectedFiles(file).has(path.resolve(sample)), `${id}: ${sample} not selected`);
+    // Compare resolved targets so `src/*` and `./src/*` are equivalent.
+    const baseDir = path.resolve(configDir, app?.compilerOptions?.baseUrl ?? ".");
+    const targets = app?.compilerOptions?.paths?.["@/*"]?.map((target) =>
+      path.resolve(baseDir, target),
+    );
+    assert.deepEqual(targets, [path.join(configDir, "src", "*")], id);
+  }
 });

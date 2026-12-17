@@ -294,3 +294,27 @@ fn owned_projection_outlives_both_original_arenas() {
     compare_plans(&plan, &previous(None, block), &summary);
     assert_eq!(public_footer(&plan, &summary).2, 1);
 }
+
+#[test]
+fn an_exported_query_can_relocate_the_only_value_without_a_namespace() {
+    let source = r#"<script lang="ts">
+export const modes = ["hover", "click"] as const;
+export type Mode = typeof modes[number];
+</script>"#;
+    let descriptor = parse_sfc(source, Default::default()).unwrap();
+    let block = frame(&descriptor);
+    let arena = Allocator::new();
+    let (ts, tsx) = parses(&arena, block);
+    let observed = PlainScriptBridge::new(&descriptor, &ts, tsx.as_ref()).unwrap();
+    let summary = analyze_sfc_descriptor(&descriptor, None, SfcCroquisOptions::full());
+    compare_plans(&observed, &previous(None, block), &summary);
+    let ranges: Vec<_> = observed
+        .relocated_declarations()
+        .map(|span| span.slice(source))
+        .collect();
+    assert_eq!(
+        ranges,
+        [r#"export const modes = ["hover", "click"] as const;"#]
+    );
+    public_footer(&observed, &summary);
+}
