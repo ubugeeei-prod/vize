@@ -256,7 +256,7 @@ fn nuxt_data_defaults_only_remove_the_fallback_null() {
     std::fs::write(
         project.join("src/Profile.vue"),
         r#"<script setup lang="ts">
-type Profile = { name: string }
+type Profile = { name: string; handle?: string }
 const load = async (): Promise<Profile> => ({ name: 'Ada' })
 const options = { default: () => ({ name: '' }) }
 const { data: profile } = await useFetch<Profile>(() => '/profile', { ...options, lazy: true })
@@ -265,7 +265,7 @@ watchEffect(() => { profile.value.name; users.data.value.length })
 useAsyncData(load, options).data.value.name
 useAsyncData('profile', load, options).data.value.name
 useLazyAsyncData(load, options).data.value.name
-useLazyAsyncData('profile', load, options).data.value.name
+useLazyAsyncData(() => 'profile', load, options).data.value.name
 const absent = useFetch<Profile>('/profile')
 const empty = useLazyFetch<Profile>('/profile', { default: () => null })
 const nullable = useAsyncData<Profile | null>(load, options)
@@ -275,6 +275,9 @@ empty.data.value.name
 nullable.data.value.name
 optional.data.value.name
 profile.value.missing
+declare const maybe: { default?: () => Profile }
+useFetch<Profile>('/maybe', maybe).data.value.name
+useFetch<Profile>('/empty', { default: () => undefined }).data.value.name
 </script>
 <template>{{ profile.name }}</template>
 "#,
@@ -288,6 +291,8 @@ profile.value.missing
             "src/Profile.vue error:18:1 [TS18047] 'nullable.data.value' is possibly 'null'.",
             "src/Profile.vue error:19:1 [TS18047] 'optional.data.value' is possibly 'null'.",
             "src/Profile.vue error:20:15 [TS2339] Property 'missing' does not exist on type 'Profile'.",
+            "src/Profile.vue error:22:1 [TS2531] Object is possibly 'null'.",
+            "src/Profile.vue error:23:1 [TS2531] Object is possibly 'null'.",
         ]
     );
     std::fs::remove_dir_all(project).unwrap();
