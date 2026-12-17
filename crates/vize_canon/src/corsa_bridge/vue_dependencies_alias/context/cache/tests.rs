@@ -188,6 +188,34 @@ fn watched_session_trusts_stamps_until_the_event_invalidates_them() {
 }
 
 #[test]
+fn a_watched_event_keeps_contexts_whose_inputs_did_not_move() {
+    let root = tempfile::tempdir().unwrap();
+    let source = root.path().join("App.vue");
+    let config = root.path().join("tsconfig.json");
+    std::fs::write(&source, "<template />\n").unwrap();
+    std::fs::write(&config, r#"{"strict":true}"#).unwrap();
+    let overlays = FxHashMap::default();
+    let context = Arc::new(AliasContext::for_host(&source, "<template />\n", &overlays));
+    let mut cached = capture(&source, "<template />\n", &overlays);
+    cached.stamp(&context);
+    let request = cached.clone();
+    let mut cache = SessionCache::default();
+    cache.trust_watched_disk_inputs();
+    cache.insert(source.clone(), cached, context);
+
+    // An event for an unrelated file: the context proves its inputs once.
+    std::fs::write(root.path().join("Other.vue"), "<template />\n").unwrap();
+    cache.invalidate_disk_inputs();
+    assert!(cache.get(&source, &request).is_some());
+
+    // Proven again, it is trusted until the next event, as before.
+    std::fs::write(&config, r#"{"strict":false}"#).unwrap();
+    assert!(cache.get(&source, &request).is_some());
+    cache.invalidate_disk_inputs();
+    assert!(cache.get(&source, &request).is_none());
+}
+
+#[test]
 fn a_clean_sweep_vouches_until_a_sweep_sees_the_change() {
     let root = tempfile::tempdir().unwrap();
     let source = root.path().join("App.vue");
