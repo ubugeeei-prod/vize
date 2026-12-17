@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ class?: string }>()
+</script>
+
+<template>
+  <svg :class="class" viewBox="0 0 24 24" />
+</template>

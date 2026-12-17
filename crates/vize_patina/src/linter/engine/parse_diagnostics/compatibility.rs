@@ -130,6 +130,7 @@ fn invalid_expression_spans(template: &LintInput<'_>) -> Vec<Span> {
             rejected.push(span);
         }
     });
+    rejected.retain(|span| !expressions::reads_as_identifier(template.surface(), *span));
     rejected
 }
 

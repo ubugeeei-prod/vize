@@ -24,6 +24,9 @@
 //!   so nothing is reported for the component. That is the blanket suppression
 //!   the rule has always applied; what is recovered here is the unassigned
 //!   (`defineProps<{ … }>()`, `defineProps([…])`) and destructured spellings.
+//! * A template that reads the props object as a whole (`v-bind="$props"`,
+//!   `$props[key]`) uses every prop, so nothing is reported for the component.
+//!   `$props.msg` reads only `msg`.
 //! * Any name a `const { … } = defineProps(...)` pattern binds: it becomes a
 //!   script binding this does not follow. A prop the pattern does *not* name is
 //!   still checked.
@@ -88,7 +91,8 @@ use vize_l0::{CompactString, FxHashSet};
 use vize_relief::RootNode;
 
 use self::usage::{
-    PropsAccess, classify_props_access, push_script_references, template_references,
+    PROPS_OBJECT, PropsAccess, classify_props_access, push_script_references, reads_whole_props,
+    template_references,
 };
 use super::macro_type_argument::macro_type_argument_span;
 
@@ -208,6 +212,16 @@ impl Rule for NoUnusedProperties {
                     plain.lang.as_deref(),
                     &mut referenced,
                 );
+            }
+
+            // Reading the whole props object uses every prop.
+            if referenced.contains(PROPS_OBJECT)
+                && descriptor
+                    .template
+                    .as_ref()
+                    .is_some_and(|template| reads_whole_props(&template.content))
+            {
+                return;
             }
 
             // Vue consumes `modelModifiers` for the default `v-model` even when

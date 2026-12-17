@@ -364,6 +364,47 @@ fn accepts_empty_interpolations_and_line_comments_vue_compiles() {
 }
 
 #[test]
+fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
+    let accepted =
+        r#"<svg :class="class" /><p>{{ class }}</p><p v-if="if" @click="class" :[class]="x" />"#;
+    assert_eq!(l1(accepted), Vec::<Observed>::new());
+
+    // Vue only rewrites the exact directive value; padding reaches its parser.
+    let rejected = r#"<svg :class=" class " /><p :id="class + 1" />"#;
+    assert_eq!(l1(rejected).len(), 2, "{:?}", l1(rejected));
+
+    // Vue keeps U+0085, which Rust's `trim` strips before the span is taken.
+    for rejected in [
+        "<p>{{ \u{85}class }}</p>",
+        "<p v-for=\"item in \u{85}class\" />",
+        "<p :[\u{85}class]=\"x\" />",
+    ] {
+        let actual = l1(rejected);
+        assert!(
+            actual
+                .iter()
+                .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression."),
+            "{rejected:?}: {actual:?}"
+        );
+    }
+    assert_eq!(
+        l1("<p>{{\n\tclass  }}</p><p v-for=\"item in  class \" />"),
+        Vec::<Observed>::new()
+    );
+
+    // Vue skips an interpolation that JavaScript's `trim` leaves empty.
+    for accepted in ["<p>{{ \u{a0} }}</p>", "<p>{{\u{b}}}</p>"] {
+        let actual = l1(accepted);
+        assert!(
+            !actual
+                .iter()
+                .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression."),
+            "{accepted:?}: {actual:?}"
+        );
+    }
+}
+
+#[test]
 fn reports_retained_expression_and_character_reference_errors() {
     let source = r#"<p :title="a +">x</p><p>{{ a b }}</p><p>Tom &amp Jerry &unknown;</p>"#;
     let actual = l1(source);

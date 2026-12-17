@@ -147,6 +147,36 @@ defineProps<{ msg: string }>();
 }
 
 #[test]
+fn ignores_every_prop_when_the_template_reads_the_whole_props_object() {
+    for read in [
+        r#"v-bind="$props""#,
+        r#":data="$props[key]""#,
+        r#":data="$props?.[key]""#,
+    ] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\ndefineProps<{{ to?: string; disabled?: boolean }}>();\n</script>\n\n<template>\n  <Teleport {read}><slot /></Teleport>\n</template>\n"
+        );
+        assert_eq!(findings(&lint_sfc(&sfc)), none(), "{read}");
+    }
+}
+
+#[test]
+fn a_named_dollar_props_member_reads_only_that_prop() {
+    for read in [
+        "$props.to",
+        "$props?.to",
+        "this.$props.to",
+        "$props /* note */ .to",
+        "$props.to }} {{ state.$props",
+    ] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\ndefineProps<{{ to?: string; disabled?: boolean }}>();\n</script>\n\n<template>\n  <div>{{{{ {read} }}}}</div>\n</template>\n"
+        );
+        assert_eq!(findings(&lint_sfc(&sfc)).len(), 1, "{read}");
+    }
+}
+
+#[test]
 fn ignores_a_prop_read_in_a_dynamic_directive_argument() {
     let sfc = r#"<script setup lang="ts">
 defineProps<{ msg: string }>();
