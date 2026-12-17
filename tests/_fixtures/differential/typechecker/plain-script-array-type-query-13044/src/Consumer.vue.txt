@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import { modes, type Mode } from "./Carousel.vue";
+const value: Mode = modes[0];
+const wrong: Mode = "focus";
+</script>
+<template>{{ value }} {{ wrong }}</template>

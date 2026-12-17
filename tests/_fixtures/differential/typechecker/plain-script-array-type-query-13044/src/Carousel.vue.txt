@@ -1,0 +1,9 @@
+<script lang="ts">
+import { defineComponent, type PropType } from "vue";
+export const modes = ["hover", "click"] as const;
+export type Mode = typeof modes[number];
+export default defineComponent({
+  props: { mode: { type: String as PropType<Mode>, required: true } },
+});
+</script>
+<template>{{ mode }}</template>

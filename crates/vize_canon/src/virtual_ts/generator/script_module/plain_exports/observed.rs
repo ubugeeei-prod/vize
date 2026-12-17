@@ -108,8 +108,16 @@ impl<'a> PlainScriptBridge<'a> {
         // Namespace relocation retries TSX only for a fatal first parse.
         // After a retry retain its independent original recovery policy.
         let mut needs_hoist = retried;
+        let mut exports_type = false;
         declarations.visit_declaration_statements(|statement| {
             let form = statement.kind();
+            exports_type |= matches!(
+                statement.export,
+                DeclarationExport::Named | DeclarationExport::TypeOnly
+            ) && matches!(
+                form,
+                Some(ScriptDeclarationKind::TypeAlias | ScriptDeclarationKind::Interface)
+            );
             if statement.export != DeclarationExport::TypeOnly {
                 needs_hoist |= matches!(
                     form,
@@ -152,7 +160,9 @@ impl<'a> PlainScriptBridge<'a> {
             });
         });
         drop(other_names);
-        let hoist = if needs_hoist {
+        // A type query can require relocation even in a module whose only
+        // named value export is an array literal.
+        let hoist = if needs_hoist || (exports_type && !exports.is_empty()) {
             // Relocation keeps a recovered TS tree when its parse completed.
             let hoist_parse = if ts.parsed().panicked { original } else { ts };
             NamespaceHoistPlan::from_authored_program(&hoist_parse.parsed().program, block.source())

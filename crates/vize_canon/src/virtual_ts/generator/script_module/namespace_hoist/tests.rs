@@ -249,3 +249,37 @@ fn expando_functions_stay_beside_their_property_assignments() {
         vec!["namespace g {\n  export const x = 1;\n}", "function g() {}"]
     );
 }
+
+#[test]
+fn queried_literal_arrays_move_once_without_moving_setup_dependencies() {
+    let script = r#"export const modes = ["hover", "click"] as const;
+export type Mode = typeof modes[number];
+export const methods = ["escape", "outside"];
+export const unused = [1, 2] as const;
+const local = "click";
+export const captured = [local] as const;
+export const spread = [...modes] as const;
+export const paired = [1] as const, other = local;
+export const typed: readonly [typeof local] = ["click"] as const;
+export interface Config {
+  method: typeof methods[number];
+  nested: [typeof captured, typeof spread, typeof paired, typeof typed];
+}
+"#;
+    assert_eq!(
+        hoisted_text(script),
+        vec![
+            r#"export const modes = ["hover", "click"] as const;"#,
+            r#"export const methods = ["escape", "outside"];"#
+        ]
+    );
+    let mut exports = vec![
+        export("modes", PlainScriptExportKind::Value),
+        export("unused", PlainScriptExportKind::Value),
+    ];
+    plan(script).reconcile_exports(&mut exports);
+    assert_eq!(
+        exports,
+        vec![export("unused", PlainScriptExportKind::Value)]
+    );
+}
