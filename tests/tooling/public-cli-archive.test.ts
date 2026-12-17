@@ -70,7 +70,21 @@ test("an older release installs vize alone", () => {
 });
 
 test("unknown, missing or non-executable members are refused", () => {
-  assert.throws(() => unpack([["vize", 0o755], ["install.sh", 0o755]]), /unexpected archive member/);
+  assert.throws(
+    () =>
+      unpack([
+        ["vize", 0o755],
+        ["install.sh", 0o755],
+      ]),
+    /unexpected archive member/,
+  );
   assert.throws(() => unpack([["vize-lsp", 0o755]]), /archive must contain vize/);
-  assert.throws(() => unpack([["vize", 0o755], ["vize-lsp", 0o644]]), /vize-lsp must be executable/);
+  assert.throws(
+    () =>
+      unpack([
+        ["vize", 0o755],
+        ["vize-lsp", 0o644],
+      ]),
+    /vize-lsp must be executable/,
+  );
 });
