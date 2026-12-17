@@ -4591,6 +4591,17 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "apps/desktop/tsconfig.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.27.0",
+        "lockfile": "pnpm-lock.yaml",
+        "requiredOutputs": [
+          "node_modules/@lucide/vue/package.json",
+          "node_modules/vue/package.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -5696,6 +5707,16 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "tsconfig.app.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
@@ -6325,6 +6346,16 @@
       "vueGlobs": [
         "**/*.vue"
       ],
+      "tsconfig": "tsconfig.app.json",
+      "typecheckSetup": {
+        "enabled": true,
+        "packageManager": "npm",
+        "packageManagerVersion": "11.9.0",
+        "lockfile": "package-lock.json",
+        "requiredOutputs": [
+          "node_modules/@vue/tsconfig/tsconfig.dom.json"
+        ]
+      },
       "coverage": [
         "compiler",
         "linter",
