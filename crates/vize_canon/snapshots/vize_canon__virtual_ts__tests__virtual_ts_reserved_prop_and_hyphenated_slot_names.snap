@@ -275,7 +275,7 @@ defineProps<{
   type $SlotContract_0 = $StructuralSlots<typeof TrendChart>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, { readonly "area-gradient": true; }> = {};
   void __vize_required_slots_0;
-  void (undefined as unknown as (0 extends (1 & typeof TrendChart) ? any : typeof TrendChart extends { readonly __vizeComponentMarker: true } ? any : typeof TrendChart extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_0) ? any : (typeof __vize_native_slot_check_0 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['area-gradient']);
+  type __vize_native_slot_check_0_slots = 0 extends (1 & typeof TrendChart) ? any : typeof TrendChart extends { readonly __vizeComponentMarker: true } ? any : typeof TrendChart extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_0) ? any : (typeof __vize_native_slot_check_0 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any; void (undefined as unknown as __vize_native_slot_check_0_slots['area-gradient']);
 
   // Mark used components as referenced
   void TrendChart;
