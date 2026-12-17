@@ -91,6 +91,7 @@ const evidence = {
   ],
   plugins: [
     "npm/plugin-sdk/README.md",
+    "npm/plugin-sdk/docs/v2.md",
     "tests/tooling/docs-public-api.test.ts",
     "tests/tooling/davinci-plugin-doc-examples.test.ts",
   ],
