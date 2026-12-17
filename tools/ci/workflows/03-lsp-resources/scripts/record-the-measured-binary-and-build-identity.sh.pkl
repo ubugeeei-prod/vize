@@ -4,6 +4,6 @@ interpreter = "bash"
 
 commands {
   #"""
-  vp exec node tools/support/compat/davinci/lsp-build-identity.ts target/ci-opt/vize ci-opt "${RUNNER_TEMP}/resource-build.jsonl" "${RUNNER_TEMP}/resource-build-identity.json"
+  vp exec node tools/support/compat/davinci/lsp-build-identity.ts target/ci-opt/vize-lsp ci-opt "${RUNNER_TEMP}/resource-build.jsonl" "${RUNNER_TEMP}/resource-build-identity.json"
   """#
 }

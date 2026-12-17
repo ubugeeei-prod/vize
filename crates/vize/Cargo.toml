@@ -14,6 +14,12 @@ autotests = false
 name = "vize"
 path = "src/main.rs"
 
+# The language server alone, shipped beside `vize`; editors start it directly.
+[[bin]]
+name = "vize-lsp"
+path = "src/bin/vize-lsp.rs"
+required-features = ["maestro"]
+
 [lib]
 name = "vize"
 path = "src/lib.rs"

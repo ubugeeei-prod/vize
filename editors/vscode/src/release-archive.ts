@@ -2,6 +2,11 @@ import * as fs from "fs";
 import * as path from "path";
 import * as zlib from "zlib";
 
+/** The executables the extension takes from a release archive: `vize` and its language server. */
+export function releaseServerExecutables(exeName: string): string[] {
+  return [exeName, exeName.endsWith(".exe") ? "vize-lsp.exe" : "vize-lsp"];
+}
+
 export async function extractReleaseArchive(
   archivePath: string,
   destinationDir: string,

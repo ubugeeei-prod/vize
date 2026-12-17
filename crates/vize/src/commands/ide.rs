@@ -80,16 +80,17 @@ enum EditorOperation {
     Uninstall,
 }
 
-pub fn run(args: IdeArgs) {
-    match args.command {
-        Some(IdeCommands::Vscode(editor_args)) => run_vscode(editor_args),
-        Some(IdeCommands::Zed(editor_args)) => run_zed(editor_args),
-        None => run_lsp(args),
+/// Install or manage an editor extension.
+pub fn run_editor(command: IdeCommands) {
+    match command {
+        IdeCommands::Vscode(editor_args) => run_vscode(editor_args),
+        IdeCommands::Zed(editor_args) => run_zed(editor_args),
     }
 }
 
-/// Run LSP server (default behavior)
-fn run_lsp(args: IdeArgs) {
+/// Run the language server (`vize ide` without an editor subcommand). The
+/// `vize` executable hands this to `vize-lsp`.
+pub fn run_lsp(args: IdeArgs) {
     let result = match transport_from_port(args.port) {
         LspTransport::Stdio => vize_maestro::serve_blocking(),
         LspTransport::Tcp(port) => {

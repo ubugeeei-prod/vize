@@ -1,7 +1,7 @@
 /**
- * Archives release CLI executables from `target/<target>/release`: `vize` and
- * the `vize-tools` companion it starts for diagnostics, inspection and repro
- * commands ship side by side.
+ * Archives release CLI executables from `target/<target>/release`: `vize`, the
+ * `vize-tools` companion it starts for diagnostics, inspection and repro
+ * commands, and the `vize-lsp` language server ship side by side.
  *
  * Usage: node tools/support/github/create-cli-archive.ts
  *   <target> <archive> <executable>...

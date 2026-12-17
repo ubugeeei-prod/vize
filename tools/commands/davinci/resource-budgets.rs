@@ -10,11 +10,11 @@
 //! toml = "0.9"
 //! ```
 //!
-//! Davinci P5-11a (TS-44 baselines): measures the resident `vize lsp` and
+//! Davinci P5-11a (TS-44 baselines): measures the resident language server (`vize-lsp`) and
 //! gates `docs/davinci/plan/budgets.toml [resource]`.
 //!
 //!   --measure  --preset <id> [--runs N] [--keystrokes K] [--idle-seconds S]
-//!              [--server <vize>] [--out <json>]   record one measurement
+//!              [--server <vize-lsp>] [--out <json>]   record one measurement
 //!   --check    --measurement <json>                every pinned ceiling holds
 //!   --validate                                     every number carries its methodology
 //!   --ratchet  <base budgets.toml>                 no ceiling loosened or dropped

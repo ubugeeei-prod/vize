@@ -475,7 +475,9 @@ vize ide vscode
 vize ide zed
 ```
 
-`vize lsp` starts the language server directly. `vize ide` adds editor-specific install and
+The language server is its own executable, `vize-lsp`, installed beside `vize` (npm, GitHub
+Releases and the platform packages all ship it). Editors start `vize-lsp` directly; `vize lsp`
+takes the same arguments and hands them to `vize-lsp`. `vize ide` adds editor-specific install and
 management commands for the VS Code and Zed integrations. With `--port`, `--token-file <path>` (or
 `VIZE_LSP_TOKEN`) pairs the server with the client that sends the token as
 `initializationOptions.vizeToken`; see [Language server](./language-server.md#other-editors).

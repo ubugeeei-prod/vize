@@ -307,6 +307,7 @@ mod lsp_bound_event_casing_cli;
 mod lsp_canceled_hover_cli;
 mod lsp_checked_prop_rename_cli;
 mod lsp_cli;
+mod lsp_companion_cli;
 mod lsp_completion_sibling_overlay_cli;
 mod lsp_component_api_hover_cli;
 mod lsp_component_attribute_authority_cli;
