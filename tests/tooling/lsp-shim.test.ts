@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const cli = path.join(root, "npm/cli");
 const shim = path.join(cli, "bin/vize-lsp");
-const launcher = path.join(root, "tests/tooling/support/lsp-shim/node-launcher.mjs");
+const launcher = path.join(root, "tests/tooling/support/lsp-shim/node-launcher.ts");
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "vize-lsp-shim-"));
 after(() => fs.rmSync(scratch, { recursive: true, force: true }));
 const posix = process.platform !== "win32";
