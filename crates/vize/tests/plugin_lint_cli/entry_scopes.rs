@@ -108,7 +108,7 @@ fn root_off_can_be_enabled_by_an_entry_and_ignored_matches_stay_off() {
 }
 
 #[test]
-fn fix_uses_each_file_policy_and_reuses_the_sidecar() {
+fn fix_uses_each_file_policy_and_skips_the_empty_relint_batch() {
     let dir = scoped(
         r#"{ "@acme/design/no-raw-color": "error", "team-conventions/no-index-key": "off" }"#,
         r#"[{ files: ["Disabled.vue"], linter: { rules: { "@acme/design/no-raw-color": "off" } } }]"#,
@@ -135,7 +135,8 @@ fn fix_uses_each_file_policy_and_reuses_the_sidecar() {
         "<template>\n  <button color>Go</button>\n</template>\n"
     );
     assert_eq!(receipt(&output)["processes"], 1);
-    assert_eq!(receipt(&output)["crossings"], 2);
+    // Re-lint still lowers Error.vue, but the fix removed its only binding.
+    assert_eq!(receipt(&output)["crossings"], 1);
     assert_eq!(receipt(&output)["documents"], 2);
 }
 

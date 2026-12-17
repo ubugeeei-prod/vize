@@ -199,7 +199,7 @@ impl PluginLintHost {
             Err(error) => return PluginLintOutcome::Failed(error.into_string()),
         };
         let native = std::mem::take(&mut lowered.native);
-        if !jobs.crosses() {
+        if !jobs.crosses_for(&[&lowered]) {
             return PluginLintOutcome::Diagnostics(native);
         }
         let request = match jobs.request(&[&lowered]) {

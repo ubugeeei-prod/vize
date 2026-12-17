@@ -370,7 +370,10 @@ export interface RuleDefinition<
   readonly use?: U;
   /** Record selection and handlers. Handlers run in page order; fragments' handlers run first. */
   readonly visit: V & KnownKeys<V>;
-  /** Called once per document after the walk, with every visited record. Defaults to none. */
+  /**
+   * Called once per document after the walk, with every visited record.
+   * Documents without a visited record are skipped. Defaults to none.
+   */
   readonly run?: (
     context: BatchContext<
       M & UsedMessages<U>,

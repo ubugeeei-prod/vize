@@ -21,7 +21,6 @@ use serde::Serialize;
 // The compiler's descriptor: `<script vapor>` is the setup block there.
 use vize_atelier_sfc::parse_sfc;
 use vize_croquis::sfc::SfcParseOptions;
-use vize_l0::id::NodeId;
 use vize_l0::side_table::SideTable;
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1_to_l2::lower_source_block;
@@ -194,13 +193,12 @@ impl PluginDocument {
         walk.region(&lowered.artifact.root, None);
         self.nodes = walk.nodes;
         self.texts = core::mem::take(&mut lowered.artifact.texts);
-        for id in 0..lowered.op_count {
-            let facts = NodeId::from_index(id).and_then(|node| lowered.artifact.scopes.get(node));
-            if let Some(facts) = facts {
-                let names = facts.bindings.iter().map(|b| b.name.to_string()).collect();
-                self.scopes.push((id, names));
-            }
+        // Visit only populated scopes, then restore page order in the output buffer.
+        for (node, facts) in lowered.artifact.scopes.iter() {
+            let names = facts.bindings.iter().map(|b| b.name.to_string()).collect();
+            self.scopes.push((node.index(), names));
         }
+        self.scopes.sort_unstable_by_key(|(id, _)| *id);
         Ok(())
     }
 

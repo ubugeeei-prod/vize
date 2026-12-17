@@ -47,7 +47,7 @@ void test("instruction inputs retain all three complete original formatter bench
   }
 });
 
-void test("formatter collection is separate from the fourteen-suite level gate", () => {
+void test("formatter collection is separate from the fifteen-suite level gate", () => {
   assert.deepEqual(formatterInstructionSuites(), [["vize_glyph", "formatter_instructions"]]);
   assert.deepEqual(
     levelInstructionSuites(root).map(([pkg, bench]) => [
@@ -68,6 +68,7 @@ void test("formatter collection is separate from the fourteen-suite level gate",
       ["vize_l1_to_l2", "l1_to_l2_storage"],
       ["vize_patina", "davinci_markup"],
       ["vize_patina", "davinci_script_lint"],
+      ["vize_patina", "davinci_plugin_batch"],
       ["vize_musea", "davinci_art"],
     ],
   );
