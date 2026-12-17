@@ -116,7 +116,7 @@
   "template-undefined": "pass",
   "ts-import-vue-bad": "pass",
   "ts-import-vue-ok": "pass",
-  "unknown-prop-strict": "fail",
+  "unknown-prop-strict": "pass",
   "v-bind-object-bad": "pass",
   "v-bind-object-ok": "pass",
   "v-bind-same-name-bad": "pass",
