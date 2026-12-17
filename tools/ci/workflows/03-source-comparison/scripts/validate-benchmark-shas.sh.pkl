@@ -13,6 +13,10 @@ commands {
     echo "::error title=Invalid head_sha::head_sha must be a full lowercase 40-character commit SHA"
     exit 1
   fi
+  if [[ ! "$BENCHMARK_CSS_BASE_SHA" =~ $full_sha ]]; then
+    echo "::error title=Invalid css_base_sha::css_base_sha must be a full lowercase 40-character commit SHA"
+    exit 1
+  fi
   if [[ "$BENCHMARK_BASE_SHA" == "$BENCHMARK_HEAD_SHA" ]]; then
     echo "::error title=Invalid benchmark range::base_sha must differ from head_sha"
     exit 1

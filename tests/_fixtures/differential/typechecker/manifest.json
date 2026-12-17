@@ -64221,6 +64221,55 @@
       }
     },
     {
+      "id": "typechecker/component-input-props-display/component-input-checks-name-missing-and-extra-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::component_input_props_display::component_input_checks_name_missing_and_extra_props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "component-input-props-display/tsconfig.json.txt",
+          "sha256": "467d58344712e0ff2d7e747af2c76ee0e2a38d038b1dc779e780e0cc3b5168ce"
+        },
+        {
+          "file": "src/Alpha.vue",
+          "path": "component-input-props-display/Alpha.vue.txt",
+          "sha256": "0c0d2e4ef269338c1493a0bfbf1e819f7bd69212908f133ed9ac1053a981dd54"
+        },
+        {
+          "file": "src/Beta.vue",
+          "path": "component-input-props-display/Beta.vue.txt",
+          "sha256": "cd54ab8750a645b3eb00ac5b0ebc8228a1251987bcabcb54879363f20ace406c"
+        },
+        {
+          "file": "src/Parent.tsx",
+          "path": "component-input-props-display/Parent.tsx.txt",
+          "sha256": "fb6b380d88f799434a970598b7284b5887fd6736b9b43c5f14e081329d5d0558"
+        },
+        {
+          "file": "cases.json",
+          "path": "component-input-props-display/cases.json",
+          "sha256": "56f3930fb8c9696a92a61b11d0ac92c207a005eab9fb854af82de84936fd8057"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "tsx"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_input_props_display::component_input_checks_name_missing_and_extra_props; a TSX union component whose spread props fail the component input check (TS2322) names the missing required prop and the key that is no prop instead of the `__vizeInvalidComponentProps` guard marker. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/component-member-display/component-member-elaborations-name-the-component-type",
       "state": "active",
       "targets": [
