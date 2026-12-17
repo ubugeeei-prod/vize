@@ -4,12 +4,25 @@ pub(in super::super) mod retained;
 mod scopes;
 mod type_reads;
 
-use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey};
+use oxc_ast::ast::{Argument, ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey};
 
 use super::super::IdentifierRef;
 use assignment_target::{walk_assignment_target, walk_simple_assignment_target};
 use facts::IdentifierWalk;
 use scopes::{walk_function_body, walk_parameters};
+
+/// A spread argument reads its operand like any other argument.
+fn walk_arguments(arguments: &[Argument<'_>], identifiers: &mut IdentifierWalk) {
+    for argument in arguments {
+        match argument {
+            Argument::SpreadElement(spread) => walk_expr(&spread.argument, identifiers),
+            _ => match argument.as_expression() {
+                Some(expression) => walk_expr(expression, identifiers),
+                None => identifiers.refuse(),
+            },
+        }
+    }
+}
 
 pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk) {
     type_reads::refuse_expression_types(expr, identifiers);
@@ -93,23 +106,11 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
                 identifiers.refuse();
             }
             walk_expr(&call.callee, identifiers);
-            for arg in call.arguments.iter() {
-                if let Some(e) = arg.as_expression() {
-                    walk_expr(e, identifiers);
-                } else {
-                    identifiers.refuse();
-                }
-            }
+            walk_arguments(&call.arguments, identifiers);
         }
         Expression::NewExpression(new_expr) => {
             walk_expr(&new_expr.callee, identifiers);
-            for arg in new_expr.arguments.iter() {
-                if let Some(e) = arg.as_expression() {
-                    walk_expr(e, identifiers);
-                } else {
-                    identifiers.refuse();
-                }
-            }
+            walk_arguments(&new_expr.arguments, identifiers);
         }
         Expression::ArrowFunctionExpression(arrow) => {
             let mut locals: Vec<&str> = Vec::new();
