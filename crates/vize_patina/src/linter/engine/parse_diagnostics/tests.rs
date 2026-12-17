@@ -373,19 +373,19 @@ fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
     let rejected = r#"<svg :class=" class " /><p :id="class + 1" />"#;
     assert_eq!(l1(rejected).len(), 2, "{:?}", l1(rejected));
 
+    let has_parse_error = |source: &str| {
+        l1(source)
+            .iter()
+            .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression.")
+    };
+
     // Vue keeps U+0085, which Rust's `trim` strips before the span is taken.
     for rejected in [
         "<p>{{ \u{85}class }}</p>",
         "<p v-for=\"item in \u{85}class\" />",
         "<p :[\u{85}class]=\"x\" />",
     ] {
-        let actual = l1(rejected);
-        assert!(
-            actual
-                .iter()
-                .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression."),
-            "{rejected:?}: {actual:?}"
-        );
+        assert!(has_parse_error(rejected), "{rejected:?}");
     }
     assert_eq!(
         l1("<p>{{\n\tclass  }}</p><p v-for=\"item in  class \" />"),
@@ -394,13 +394,7 @@ fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
 
     // Vue skips an interpolation that JavaScript's `trim` leaves empty.
     for accepted in ["<p>{{ \u{a0} }}</p>", "<p>{{\u{b}}}</p>"] {
-        let actual = l1(accepted);
-        assert!(
-            !actual
-                .iter()
-                .any(|diagnostic| diagnostic.message == "Error parsing JavaScript expression."),
-            "{accepted:?}: {actual:?}"
-        );
+        assert!(!has_parse_error(accepted), "{accepted:?}");
     }
 }
 
