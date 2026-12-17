@@ -226,4 +226,8 @@ fn test_unescape_json_string() {
     assert_eq!(unescape_json_string("hello\\tworld"), "hello\tworld");
     assert_eq!(unescape_json_string("he said \\\"hi\\\""), "he said \"hi\"");
     assert_eq!(unescape_json_string("path\\\\to\\\\file"), "path\\to\\file");
+    assert_eq!(unescape_json_string("雪🌸 \\u00e9t\\u00e9"), "雪🌸 été");
+    assert_eq!(unescape_json_string("tail\\"), "tail\\");
+    assert_eq!(unescape_json_string("keep \\q"), "keep \\q");
+    assert_eq!(unescape_json_string(""), "");
 }
