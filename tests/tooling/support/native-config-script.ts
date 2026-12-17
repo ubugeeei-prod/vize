@@ -10,7 +10,7 @@ import { after } from "node:test";
 const pins = {
   validator: "866f0e42210ce4264432883dcff21f855af86a04577945ef1a0167b0b57462c9",
   runtime: "cde41c8df8265822f1d83dcb0b0003ce09a2213dc8c95d47a858dae7480fa988",
-  assembled: "8b9a8ceeaeb54e92e2bf8e3057158b90b182d46bb38776cff1afc199c8ad9443",
+  assembled: "d7e377e0a379338f91926e2497d0a99bd49d2bfd99ef2f1e9ad43616b8b9b250",
 } as const;
 // Statically spliced modules and the lazily imported config plugin host, in the
 // native config-runtime assembly order (runtime_source.rs `OWNED`, `PLUGIN_HOST`).
