@@ -37,7 +37,7 @@ function prepareMissingUpstreamLock(name: string, root: string, revision: string
 /** Lint evaluates real configs, without the source rewrites needed for browser fixtures. */
 export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixture {
   const name = app.name;
-  assert.ok(["naive-ui", "npmx.dev", "voicevox", "misskey"].includes(name));
+  assert.ok(["elk", "naive-ui", "npmx.dev", "voicevox", "misskey"].includes(name));
   const sourceDir = path.join(testsDir, "_fixtures", "_git", name);
   const expectedRevision = execFileSync("git", ["rev-parse", `HEAD:tests/_fixtures/_git/${name}`], {
     cwd: repositoryDir,

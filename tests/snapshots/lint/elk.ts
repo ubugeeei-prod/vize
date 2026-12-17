@@ -1,14 +1,16 @@
-import { describe, it, before } from "node:test";
+import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { elkApp, VIZE_BIN, requireVizeBin } from "../../_helpers/apps.ts";
+import { prepareLintFixtureDependencies } from "../../_helpers/lint-fixture-dependencies.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_DIR = path.join(__dirname, "__snapshots__");
 const app = elkApp;
+let fixture: ReturnType<typeof prepareLintFixtureDependencies>;
 
 interface LintFileResult {
   file: string;
@@ -17,12 +19,16 @@ interface LintFileResult {
 }
 
 describe(`${app.name} lint (linter)`, () => {
+  // Lint the installed project, as its users do: Vize recognizes a Nuxt
+  // project by its installed `nuxt` and only then knows Nuxt's auto-imports.
   before(() => {
     requireVizeBin();
+    fixture = prepareLintFixtureDependencies(app);
   });
+  after(() => fixture?.verify());
 
   it("vize lint does not crash and snapshot matches", () => {
-    const lintConfig = app.lint!;
+    const lintConfig = fixture.app.lint!;
     const patterns = lintConfig.patterns.map((p) => `'${p}'`).join(" ");
     // The snapshot records warnings too, so `--quiet` (errors only) is not passed.
     const cmd = `${VIZE_BIN} lint ${patterns} --format json`;
