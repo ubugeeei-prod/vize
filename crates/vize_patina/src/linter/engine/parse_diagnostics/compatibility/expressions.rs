@@ -22,6 +22,10 @@ enum Owner {
     Name,
 }
 
+// Only reached for an expression that already failed to parse; keep it out
+// of the expression walk that calls it.
+#[cold]
+#[inline(never)]
 pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
     let Some(text) = tree.source.get(span.start as usize..span.end as usize) else {
         return false;
