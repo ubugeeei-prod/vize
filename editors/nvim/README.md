@@ -6,8 +6,8 @@ Neovim integration for the Vize language server.
 require("vize").setup()
 ```
 
-The plugin configures `vim.lsp.config("vize", ...)` with `cmd = { "vize", "lsp" }` and filetypes
-for `vue` and `art-vue`. By default, the server reads `vue` settings from `vite.config.*`
+The plugin configures `vim.lsp.config("vize", ...)` with `cmd = { "vize-lsp" }` (or
+`{ "vize", "lsp" }` when `vize-lsp` is not installed) and filetypes for `vue` and `art-vue`. By default, the server reads `vue` settings from `vite.config.*`
 and `vueCompilerOptions` from `tsconfig.json`, including nested projects.
 Named profiles and explicit `init_options` override project features.
 

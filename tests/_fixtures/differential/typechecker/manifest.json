@@ -65763,6 +65763,51 @@
       }
     },
     {
+      "id": "typechecker/fallthrough-spread-display/invalid-fallthrough-spread-values-name-the-attribute-type",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_spread_display::invalid_fallthrough_spread_values_name_the_attribute_type",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "fallthrough-spread-display/tsconfig.json.txt",
+          "sha256": "1d79872a71dfb4571c49b5c60aded1729ac0b15d2d6d5de26db9d2b76ef14961"
+        },
+        {
+          "file": "src/Field.vue",
+          "path": "fallthrough-spread-display/Field.vue.txt",
+          "sha256": "1ab809928240c6706513e59ecaa339c107e22793633b52e7f6314a6c2841f384"
+        },
+        {
+          "file": "src/Form.vue",
+          "path": "fallthrough-spread-display/Form.vue.txt",
+          "sha256": "3bed4be6fbeb81ff172f25ea948ee51b80095c6827016c8c79e7110ea9797af0"
+        },
+        {
+          "file": "cases.json",
+          "path": "fallthrough-spread-display/cases.json",
+          "sha256": "ff829dd47b3e96854532acaef307566e795e51629df179e1be3230a9ff585cbd"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_spread_display::invalid_fallthrough_spread_values_name_the_attribute_type; a `v-bind` spread whose `title` value the root `<input>` rejects (TS2345) reports the attribute's own type (\"Types of property 'title' are incompatible\") instead of the `__vizeInvalidFallthroughSpreadValues` guard marker, and a valid spread stays clean. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generated-project-user-storage",
       "state": "active",
       "targets": [
@@ -72901,6 +72946,45 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::options_array_native_root_13113::standard_tsgo_types_options_array_emits_on_a_native_root_child; the reporter's four children and parent plus undeclared and DOM event controls on the Options API native-root child, checked through tsc 7.1 with the Vize mapper in embedded and published-SDK installs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/options-spread-argument-reads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "options-spread-argument-reads/src/Col.vue.txt",
+          "sha256": "09de500723574256f51246f6c56c06e606dd314a556a626d9fa72cf61c32026a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-spread-argument-reads/src/props.ts.txt",
+          "sha256": "85d3afbdc780ebd5be3fa36d9028e5568c0f6ab3ae43774c6861109467a1a842",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-spread-argument-reads/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_options_spread_argument_cli::spread_call_arguments_read_instance_props reproduces #13044 (varlet Col): an Options API template spreads a call into another call and reads an imported prop only inside the spread. The prop must resolve, and the bad mode argument must still report TS2345 at 3:30, as vue-tsc does. Input-only batch registration."
           }
         ]
       }

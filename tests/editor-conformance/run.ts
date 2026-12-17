@@ -2,7 +2,7 @@ import { shellLauncher } from "../../tools/support/process-launcher.ts";
 // TS-45 runner: `node tests/editor-conformance/run.ts <neovim|helix|zed|vscode> [--out <dir>]`
 //
 // 1. materializes the shared `real-vue` fixture in a fresh temporary workspace;
-// 2. puts a `vize` shim first on PATH that runs the real server (VIZE_SERVER_PATH
+// 2. puts `vize` and `vize-lsp` shims first on PATH that run the real server (VIZE_SERVER_PATH
 //    or target/{ci,release,debug}/vize) behind `lsp-tap.mjs`, so each editor
 //    launches the server exactly the way its packaged integration does;
 // 3. lets the client's driver play the scenario through the editor;
@@ -56,6 +56,14 @@ async function main(argv: string[]): Promise<number> {
     shellLauncher("exec", { COMMAND: [process.execPath, tap, server] }),
     { mode: 0o755 },
   );
+  // Editors start the language server, `vize-lsp`, from beside `vize`.
+  const languageServer = path.join(path.dirname(server), "vize-lsp");
+  if (fs.existsSync(languageServer))
+    fs.writeFileSync(
+      path.join(shimDir, "vize-lsp"),
+      shellLauncher("exec", { COMMAND: [process.execPath, tap, languageServer] }),
+      { mode: 0o755 },
+    );
   const transcript = path.join(out, `${id}.transcript.jsonl`);
   fs.rmSync(transcript, { force: true });
   const context: DriverContext = {

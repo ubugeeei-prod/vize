@@ -18,7 +18,7 @@ described in its section, and the final trace example uses the workspace-only
 > below is frozen and unaffected.
 
 `@vizejs/plugin-sdk/v2` defines one plugin for every Vize product: typed,
-declarative lint rules, composition and plans. See [docs/v2.md](docs/v2.md).
+declarative lint rules, composition, testing and plans. See [docs/v2.md](docs/v2.md).
 
 ## Typed visitor capability descriptors
 

@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import Field from "./Field.vue";
+
+const valid: { title?: string } = {};
+const invalid: { title?: number } = {};
+</script>
+
+<template>
+  <Field label="name" v-bind="valid" />
+  <Field label="name" v-bind="invalid" />
+</template>

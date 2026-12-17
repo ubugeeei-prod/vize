@@ -44,6 +44,7 @@ fn restore_if_current(current: String, entry: &Value) -> String {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::fallthrough_spread_values::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -57,6 +58,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 }
 
 pub(super) fn preamble_before(current: &str) -> String {
+    let current = &super::fallthrough_spread_values::preamble_before(current);
     record()["compiledPreambles"]
         .as_array()
         .unwrap()
@@ -79,7 +81,10 @@ mod tests {
                 let path = entry["path"].as_str().unwrap();
                 (
                     entry,
-                    fs::read_to_string(support::repository().join(path)).unwrap(),
+                    super::super::fallthrough_spread_values::source_before(
+                        path,
+                        fs::read_to_string(support::repository().join(path)).unwrap(),
+                    ),
                 )
             })
             .collect();
@@ -87,11 +92,15 @@ mod tests {
         assert_eq!(preambles.len(), 2);
         images.push((
             &preambles[0],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            super::super::fallthrough_spread_values::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            ),
         ));
         images.push((
             &preambles[1],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            super::super::fallthrough_spread_values::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            ),
         ));
         for (entry, current) in images {
             assert_eq!(support::hash(current.as_bytes()), entry["after"]["sha256"]);

@@ -23,5 +23,5 @@ Profiles:
 - `off`: starts Vize with every feature explicitly disabled, including project-enabled features.
 
 The package registers `vize-vue-mode`, `vize-art-vue-mode`, and common Vue major modes with
-`eglot-server-programs`. Eglot starts `("vize" "lsp")` and passes `:initializationOptions` for
-the selected profile.
+`eglot-server-programs`. Eglot starts `("vize-lsp")` (or `("vize" "lsp")` when `vize-lsp` is not
+installed) and passes `:initializationOptions` for the selected profile.

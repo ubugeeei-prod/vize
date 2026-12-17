@@ -163,8 +163,8 @@ language, is `editors/helix/languages.toml` in the repository.
 
 ```toml
 [language-server.vize]
-command = "vize"
-args = ["lsp"]
+command = "vize-lsp"
+args = []
 
 [language-server.vize.config]
 editor = true

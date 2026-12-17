@@ -57,6 +57,23 @@ test("relocated project API exports cannot inherit the original initialization l
   }
 });
 
+test("plugin testing exports require both canonical facade slots", () => {
+  const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
+  const harness = "module.exports.PluginLintHarness = nativeBinding.PluginLintHarness;\n";
+  const tools = "module.exports.pluginToolsModule = nativeBinding.pluginToolsModule;\n";
+  const without = current.replace(harness, "").replace(tools, "");
+  assert.deepEqual(
+    originalNativeLoaderModule("index.js", Buffer.from(without)),
+    originalNativeLoaderModule("index.js", Buffer.from(current)),
+  );
+  for (const addition of [harness, tools]) {
+    const missing = current.replace(addition, "");
+    for (const changed of [missing, missing + addition, current + addition]) {
+      assert.throws(() => originalNativeLoaderModule("index.js", Buffer.from(changed)));
+    }
+  }
+});
+
 test("source formatting exports require their exact canonical facade slot", () => {
   const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
   const addition =

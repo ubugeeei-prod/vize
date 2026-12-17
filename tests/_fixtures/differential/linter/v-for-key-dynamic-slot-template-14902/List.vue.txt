@@ -1,0 +1,11 @@
+<script setup lang="ts">
+defineProps<{ names: string[] }>()
+</script>
+
+<template>
+  <ul>
+    <template v-for="name in names">
+      <li>{{ name }}</li>
+    </template>
+  </ul>
+</template>
