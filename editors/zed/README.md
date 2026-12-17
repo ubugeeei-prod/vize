@@ -131,8 +131,7 @@ configure only `Art Vue`.
   "lsp": {
     "vize": {
       "binary": {
-        "path": "/path/to/vize",
-        "arguments": ["lsp"]
+        "path": "/path/to/vize-lsp"
       }
     }
   }

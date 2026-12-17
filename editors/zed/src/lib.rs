@@ -13,6 +13,9 @@ struct VizeExtension;
 impl VizeExtension {
     const SERVER_NAME: &'static str = "vize";
     const SERVER_BINARY: &'static str = "vize";
+    /// The language server alone, installed beside `vize`; started directly so
+    /// no `vize lsp` process sits in between.
+    const LANGUAGE_SERVER_BINARY: &'static str = "vize-lsp";
 
     fn server_command_from_settings(
         settings: LspSettings,
@@ -29,7 +32,7 @@ impl VizeExtension {
         let args = binary
             .as_ref()
             .and_then(|binary| binary.arguments.clone())
-            .unwrap_or_else(|| vec!["lsp".to_string()]);
+            .unwrap_or_else(|| default_arguments(&command));
         let env = merge_env(shell_env, binary.and_then(|binary| binary.env));
 
         Ok(zed::Command { command, args, env })
@@ -57,7 +60,9 @@ impl zed::Extension for VizeExtension {
         let settings = LspSettings::for_worktree(language_server_id.as_ref(), worktree)?;
         Self::server_command_from_settings(
             settings,
-            worktree.which(Self::SERVER_BINARY),
+            worktree
+                .which(Self::LANGUAGE_SERVER_BINARY)
+                .or_else(|| worktree.which(Self::SERVER_BINARY)),
             worktree.shell_env(),
         )
     }
@@ -91,6 +96,17 @@ fn configured_binary_path(binary: &CommandSettings) -> Option<String> {
         None
     } else {
         Some(path.to_string())
+    }
+}
+
+/// `vize-lsp` is the server itself; `vize` takes the `lsp` subcommand.
+fn default_arguments(command: &str) -> Vec<String> {
+    let name = command.rsplit(['/', '\\']).next().unwrap_or(command);
+    let name = name.strip_suffix(".exe").unwrap_or(name);
+    if name == VizeExtension::LANGUAGE_SERVER_BINARY {
+        Vec::new()
+    } else {
+        vec!["lsp".to_string()]
     }
 }
 

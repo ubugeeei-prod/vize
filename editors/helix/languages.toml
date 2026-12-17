@@ -1,6 +1,7 @@
 [language-server.vize]
-command = "vize"
-args = ["lsp"]
+# The language server alone, installed beside `vize` (`vize lsp` also works).
+command = "vize-lsp"
+args = []
 
 [[language]]
 name = "vue"

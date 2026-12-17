@@ -10,13 +10,13 @@ function readRepoFile(relativePath: string): string {
   return fs.readFileSync(path.join(root, relativePath), "utf-8");
 }
 
-test("helix languages.toml registers the vize language server with the lsp command", () => {
+test("helix languages.toml registers the vize language server as vize-lsp", () => {
   const config = readRepoFile("editors/helix/languages.toml");
 
-  // Language server registration: command `vize` invoked with the `lsp` subcommand.
+  // Language server registration: the `vize-lsp` executable, with no subcommand.
   assert.match(config, /^\[language-server\.vize\]$/m);
-  assert.match(config, /^command = "vize"$/m);
-  assert.match(config, /^args = \["lsp"\]$/m);
+  assert.match(config, /^command = "vize-lsp"$/m);
+  assert.match(config, /^args = \[\]$/m);
 
   // The server owns project discovery and feature defaults.
   assert.doesNotMatch(config, /^\[language-server\.vize\.config\]$/m);

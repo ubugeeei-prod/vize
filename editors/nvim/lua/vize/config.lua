@@ -53,6 +53,17 @@ local profiles = {
   },
 }
 
+-- The language server alone, `vize-lsp`, is installed beside `vize`; starting
+-- it directly leaves no `vize lsp` process in between. Installs without it
+-- (and Windows npm shims, which are not executables) keep `vize lsp`.
+local function default_cmd()
+  local server = vim.fn.exepath("vize-lsp")
+  if server ~= "" and (vim.fn.has("win32") == 0 or server:lower():match("%.exe$")) then
+    return { "vize-lsp" }
+  end
+  return { "vize", "lsp" }
+end
+
 local default_config = {
   autostart = true,
   cmd = { "vize", "lsp" },
@@ -93,7 +104,9 @@ function M.profile(name)
 end
 
 function M.default_config()
-  return copy(default_config)
+  local config = copy(default_config)
+  config.cmd = default_cmd()
+  return config
 end
 
 function M.normalize(opts)
