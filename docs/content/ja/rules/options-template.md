@@ -10,6 +10,51 @@ title: テンプレートのルールのオプション
 使います。オプションだけではルールは有効になりません。後から一致する設定はそのルールの
 オプション全体を置き換え、`{}` で既定値に戻します。未定義のフィールドや型の合わない値は拒否します。
 
+## `vue/attribute-order`
+
+eslint-plugin-vue の `vue/attributes-order` と同じオプションと既定値です。
+
+- `order` は位置を順に並べます。各要素はグループ 1 つか、同じ位置を共有するグループの配列です。
+  グループは `DEFINITION`、`LIST_RENDERING`、`CONDITIONALS`、`RENDER_MODIFIERS`、`GLOBAL`、
+  `UNIQUE`、`SLOT`、`TWO_WAY_BINDING`、`OTHER_DIRECTIVES`、`ATTR_DYNAMIC`、`ATTR_STATIC`、
+  `ATTR_SHORTHAND_BOOL`、`EVENTS`、`CONTENT` です。`OTHER_ATTR` は 3 つの `ATTR_*` をまとめた名前で、
+  それらと同時には指定できません。指定しなかったグループは検査しません。既定はスタイルガイドの順序で、
+  `UNIQUE` と `SLOT` が同じ位置を共有し、`OTHER_ATTR` は `OTHER_DIRECTIVES` の後に来ます。
+- `alphabetical: true` は、同じ位置の属性を名前順に並べます。`:title` のようなバインディングは引数で、
+  その他のディレクティブは `v-on:click.stop` の形で比べます。同じ名前なら静的な属性がバインディングより先です。
+- `sortLineLength: true` は、同じ位置の属性をまず長さで並べ、`alphabetical` が有効なら次に名前で並べます。
+- `ignoreVBindObject: true` は `v-bind="object"` を検査しません。指定しなくても、ほかの属性と隣り合う
+  オブジェクト展開は検査しません。動かすとどちらの値が優先されるかが変わるためです。
+
+Vue のテンプレートパーサーと同じく、`slot-scope` と `<template>` の `scope` はディレクティブとして扱います。
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/attribute-order": "error" },
+    ruleOptions: { "vue/attribute-order": { alphabetical: true } },
+  },
+});
+```
+
+この設定で報告される例:
+
+```vue
+<template>
+  <input :value="value" :disabled="disabled" @input="update" />
+</template>
+```
+
+この設定に沿った例:
+
+```vue
+<template>
+  <input :disabled="disabled" :value="value" @input="update" />
+</template>
+```
+
 ## `vue/no-duplicate-attributes`
 
 `allowCoexistClass` と `allowCoexistStyle` はどちらも既定で `true` です。`class` と `:class`、

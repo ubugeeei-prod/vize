@@ -297,6 +297,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Restricted Tailwind class tests share one helper-driven lint call.
         + 1
         // Quoted-key collision vectors add one loop-driven template call.
+        + 1
+        // Attribute-order option tests lint through one helper-driven call.
         + 1,
     rule_fixture_skipped: 87
         + 4
@@ -386,6 +388,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The restricted Tailwind class helper remains an explicit scanner skip.
         + 1
         // Quoted-key collision inputs are asserted by their complete rule vectors.
+        + 1
+        // The attribute-order option helper remains an explicit scanner skip.
         + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
