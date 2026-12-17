@@ -216,7 +216,8 @@ patina_lint_sfc_large_ecosystem = { wall_p50_ns = 0, allocs = 3819, rss_peak_byt
 patina_lint_sfc_large_opinionated = { wall_p50_ns = 0, allocs = 8448, rss_peak_bytes = 0, wall_tolerance = 0.05 }
 # The native half of one v2 plugin rule pass over large.vue: lowering with the
 # rule's batch, the sidecar request, and report mapping. A rule that visits no
-# record of the document builds no batch.
+# record of the document builds no batch. These probes gate instructions
+# (instruction-budgets.toml); their allocations are not measured.
 patina_plugin_rule_answer_large = { wall_p50_ns = 0, allocs = 0, rss_peak_bytes = 0, wall_tolerance = 0.05 }
 patina_plugin_rule_lower_large = { wall_p50_ns = 0, allocs = 0, rss_peak_bytes = 0, wall_tolerance = 0.05 }
 patina_plugin_rule_lower_unvisited_large = { wall_p50_ns = 0, allocs = 0, rss_peak_bytes = 0, wall_tolerance = 0.05 }
