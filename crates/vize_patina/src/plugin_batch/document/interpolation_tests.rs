@@ -132,3 +132,48 @@ fn interpolation_parts_keep_condensed_text_and_authored_ranges() {
         .unwrap();
     assert_eq!(document.interpolation_parts(other), None);
 }
+
+fn authored_parts(source: &str) -> Vec<(String, String)> {
+    let document = PluginDocument::build(source, "Text.vue").unwrap();
+    let node = document
+        .nodes
+        .iter()
+        .find(|node| node.kind == "ui.interpolation")
+        .unwrap();
+    document
+        .interpolation_parts(node)
+        .unwrap()
+        .into_iter()
+        .map(|part| {
+            (
+                part.value,
+                source[part.start as usize..part.end as usize].to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn interpolation_parts_decode_static_entities() {
+    let source = "<template><p>&amp; {{foo}} &lt;</p></template>";
+    assert_eq!(
+        authored_parts(source),
+        [
+            ("& ".to_owned(), "&amp; ".to_owned()),
+            ("foo".to_owned(), "foo".to_owned()),
+            (" <".to_owned(), " &lt;".to_owned()),
+        ]
+    );
+}
+
+#[test]
+fn interpolation_parts_end_at_the_expression_before_a_dropped_comment() {
+    let source = "<template><p>{{ foo }}<!--c-->{{ bar }}</p></template>";
+    assert_eq!(
+        authored_parts(source),
+        [
+            ("foo".to_owned(), "foo".to_owned()),
+            ("bar".to_owned(), "bar".to_owned()),
+        ]
+    );
+}

@@ -42,8 +42,15 @@ impl PluginDocument {
         if let Some(compound) = self.compound(node) {
             let part = |part: &vize_l2::analysis::text_facts::TextPart| {
                 let span = self.part_range(part);
+                let value = if part.dynamic || !part.text.contains('&') {
+                    part.text.as_str().to_owned()
+                } else {
+                    vize_l4::targets::dom::artifact::decode_html_entities(part.text.as_str())
+                        .as_str()
+                        .to_owned()
+                };
                 InterpolationPart {
-                    value: part.text.as_str().to_owned(),
+                    value,
                     dynamic: part.dynamic,
                     start: span.start,
                     end: span.end,
@@ -78,19 +85,23 @@ impl PluginDocument {
 
     /// A static part's authored token, or a dynamic part's trimmed expression
     /// between its `{{ }}` (or raw-HTML `{{{ }}}`) delimiters.
+    ///
+    /// A dynamic part's recorded end may extend over a dropped comment that
+    /// follows it, so the end comes from the recorded (authored, trimmed)
+    /// expression length rather than from the closing delimiter.
     fn part_range(&self, part: &vize_l2::analysis::text_facts::TextPart) -> Span {
         if !part.dynamic {
             return part.span;
         }
         let width = if part.raw_html { 3 } else { 2 };
-        let start = part.span.start.saturating_add(width);
-        let end = part.span.end.saturating_sub(width).max(start);
+        let start = part.span.start.saturating_add(width).min(part.span.end);
         let inner = self
             .source
-            .get(start as usize..end as usize)
+            .get(start as usize..part.span.end as usize)
             .unwrap_or_default();
         let lead = (inner.len() - inner.trim_start().len()) as u32;
-        let length = inner.trim().len() as u32;
-        Span::new(start + lead, start + lead + length)
+        let length = part.text.len() as u32;
+        let from = start + lead;
+        Span::new(from, from.saturating_add(length).min(part.span.end))
     }
 }
