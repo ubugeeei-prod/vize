@@ -96,7 +96,7 @@ export function withCompletionResolveDataSuccessor(
   const parentSha256s = sourceServerSha256s(context.build);
   for (const process of witness.processes) {
     // Unix `vize lsp` execs `vize-lsp` in place; Windows starts it as a child.
-    const sourcePid =
+    const sourcePid: number =
       process.launch.parentSha256 === context.build.binarySha256
         ? process.launch.parentPid
         : (process.launch.launcherPid ?? process.launch.parentPid);
