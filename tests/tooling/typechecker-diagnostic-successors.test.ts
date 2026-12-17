@@ -19,7 +19,7 @@ const records = [
     /\(\s*"(tests\/_fixtures\/tooling\/[^"]+)",\s*"([a-f0-9]{64})",\s*"(vize\.[^"]+)",\s*\)/gu,
   ),
 ].map(([, file, digest]) => ({ path: file, sha256: digest }));
-assert.equal(records.length, 9, "every original Rust display authority is accounted for");
+assert.equal(records.length, 10, "every original Rust display authority is accounted for");
 
 test("current diagnostic expectations join every exact Rust successor without mutating originals or earning native credit", () => {
   const original = structuredClone(loaded.cases);

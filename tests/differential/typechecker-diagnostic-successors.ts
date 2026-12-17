@@ -53,6 +53,11 @@ const records = [
     "ffd93b341a91d5ce0130a8406defc0d40b7281eec6747d580fc7f29f64085fd2",
     "componentMemberDisplay",
   ],
+  [
+    "fallthrough-spread-display",
+    "1368e3a818c95b429ee3715edfa36cf73722a7abfcc52121c314ff59ebb7eac0",
+    "fallthroughSpreadDisplay",
+  ],
 ] as const;
 type Record = {
   schema: string;

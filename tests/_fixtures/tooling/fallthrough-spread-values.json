@@ -1,0 +1,131 @@
+{
+  "schema": "vize.fallthroughSpreadValuesSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 13274,
+        "sha256": "c07563a66464b9c5b3f2096a6ad4dddc9fda1b5ffc996b81500baf554099caa7"
+      },
+      "after": {
+        "bytes": 13298,
+        "sha256": "fb6f0bc3a24c88632edf971185e1d6ec52382c5e1db7e61ae952205f052d30ab"
+      },
+      "hunks": [
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K] };"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "before": {
+        "bytes": 28353,
+        "sha256": "16280ee205ddd4375317706a9d72e70e81530487301d14c25a72f5650be1c483"
+      },
+      "after": {
+        "bytes": 28377,
+        "sha256": "0e0a701b26d2c9754f015b259b24515c59a2dbc95ab76d9a3d726370b3b6659b"
+      },
+      "hunks": [
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K] };"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 19434,
+        "sha256": "82ec60a86b24ab91514b9faba31b6cfbb9c94816360c26da3af395810f9e98e8"
+      },
+      "after": {
+        "bytes": 19458,
+        "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+      },
+      "hunks": [
+        {
+          "before": "        readonly __vizeInvalidFallthroughSpreadValues: __K;\n",
+          "after": "        readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K];\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 19434,
+        "sha256": "82ec60a86b24ab91514b9faba31b6cfbb9c94816360c26da3af395810f9e98e8"
+      },
+      "after": {
+        "bytes": 19458,
+        "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+      },
+      "hunks": [
+        {
+          "before": "        readonly __vizeInvalidFallthroughSpreadValues: __K;\n",
+          "after": "        readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K];\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 19434,
+        "sha256": "82ec60a86b24ab91514b9faba31b6cfbb9c94816360c26da3af395810f9e98e8"
+      },
+      "after": {
+        "bytes": 19458,
+        "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+      },
+      "hunks": [
+        {
+          "before": "        readonly __vizeInvalidFallthroughSpreadValues: __K;\n",
+          "after": "        readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K];\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 65457,
+        "sha256": "f08a14ef41979b8073c432c5dc7389204c7297fcdd8f5aa401ebf18d3d6838ba"
+      },
+      "after": {
+        "bytes": 65481,
+        "sha256": "d793ac9badba0bc8b4e807cc82dfb6d27ce51d312428ac29cc871518176dc065"
+      },
+      "hunks": [
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K] };"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 65248,
+        "sha256": "b977c16c722f7b3917133124299e298fc404e087963f57f8a10067bd93a60ba4"
+      },
+      "after": {
+        "bytes": 65272,
+        "sha256": "68f7bcbe98183d0085510a502b92c28a211e5cb5e688a9d94e9a9141888b6fc2"
+      },
+      "hunks": [
+        {
+          "before": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly __vizeInvalidFallthroughSpreadValues: __K };",
+          "after": "type $FallthroughSpreadGuard<C, P, A, __K = $InvalidFallthroughSpreadKeys<P, $FallthroughProps<C>, A>> = string extends keyof P ? unknown : [__K] extends [never] ? unknown : { readonly [K in __K & keyof $FallthroughProps<C>]?: $FallthroughProps<C>[K] };"
+        }
+      ]
+    }
+  ]
+}

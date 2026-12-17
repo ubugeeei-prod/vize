@@ -446,6 +446,7 @@ watchEffect(() => {
 }
 
 mod component_member_display;
+mod fallthrough_spread_display;
 mod legacy_external_component_props;
 mod options_projection;
 mod options_this_display_name;

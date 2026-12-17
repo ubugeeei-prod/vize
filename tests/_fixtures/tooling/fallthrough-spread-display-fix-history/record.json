@@ -1,0 +1,18 @@
+{
+  "schema": "vize.fallthroughSpreadDisplayFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "optional-fallthrough-spread-10170",
+      "case": "optional-valid-invalid-control",
+      "frozenPackSha256": "180278e816865e4e17a8d16828c161e45899230af11047ecab287fa3cc0d96e5",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ title?: number; label: string; }' is not assignable to parameter of type '{ title?: number | undefined; label: string; } & { readonly __vizeInvalidFallthroughSpreadValues: \"title\"; }'.\nProperty '__vizeInvalidFallthroughSpreadValues' is missing in type '{ title?: number; label: string; }' but required in type '{ readonly __vizeInvalidFallthroughSpreadValues: \"title\"; }'.",
+          "after": "Argument of type '{ title?: number; label: string; }' is not assignable to parameter of type '{ title?: number | undefined; label: string; } & { readonly title?: string | undefined; }'.\nType '{ title?: number; label: string; }' is not assignable to type '{ readonly title?: string | undefined; }'.\nTypes of property 'title' are incompatible.\nType 'number | undefined' is not assignable to type 'string | undefined'.\nType 'number' is not assignable to type 'string'."
+        }
+      ]
+    }
+  ]
+}
