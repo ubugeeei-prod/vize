@@ -27,12 +27,10 @@ pub(super) fn leading_type_directives(
                 if let Some(directive) = type_directive(comment) {
                     return Some((start..start + comment.len(), directive));
                 }
-            } else if let Some(comment) = rest.strip_prefix("/*") {
-                rest = comment.split_once("*/")?.1;
             } else {
                 // Code begins here. Slash-shaped text later in the file can be a
                 // real comment, template literal text, or part of another token.
-                return None;
+                rest = rest.strip_prefix("/*")?.split_once("*/")?.1;
             }
         }
     })
@@ -68,9 +66,9 @@ fn type_directive(comment: &str) -> Option<TypeDirective<'_>> {
                 mode,
             });
         }
-        if trimmed.len() == body.len() {
-            return None;
-        }
+        // TypeScript only recognizes attributes preceded by whitespace, but
+        // a glued attribute must not discard an earlier spaced attribute.
+        let separated = trimmed.len() != body.len();
         let (name, remainder) =
             trimmed.split_at(trimmed.find(|ch| ch == '=' || is_whitespace(ch))?);
         let value = remainder
@@ -82,9 +80,9 @@ fn type_directive(comment: &str) -> Option<TypeDirective<'_>> {
             return None;
         }
         let (value, tail) = value.strip_prefix(quote)?.split_once(quote)?;
-        if types.is_none() && name.eq_ignore_ascii_case("types") {
+        if separated && types.is_none() && name.eq_ignore_ascii_case("types") {
             types = Some(value);
-        } else if mode.is_none() && name.eq_ignore_ascii_case("resolution-mode") {
+        } else if separated && mode.is_none() && name.eq_ignore_ascii_case("resolution-mode") {
             mode = Some(value);
         }
         body = tail;
@@ -114,5 +112,32 @@ mod tests {
             .map(|(span, directive)| (source.get(span), directive.types))
             .collect::<Vec<_>>();
         assert_eq!(actual, [(Some("/// <reference types = './ok'/>"), "./ok")]);
+    }
+
+    #[test]
+    fn ignores_glued_attributes_without_discarding_other_attributes() {
+        for (text, expected) in [
+            (
+                r#"/// <reference types="./ok"resolution-mode="require"/>"#,
+                Some(("./ok", None)),
+            ),
+            (
+                r#"/// <reference resolution-mode="require"types="./no"/>"#,
+                None,
+            ),
+            (
+                r#"/// <reference name="noop"types="./no" types="./yes"/>"#,
+                Some(("./yes", None)),
+            ),
+            (
+                r#"/// <reference types="./ok"name="noop" resolution-mode = "require"/>"#,
+                Some(("./ok", Some("require"))),
+            ),
+        ] {
+            let actual = leading_type_directives(text)
+                .map(|(_, directive)| (directive.types, directive.mode))
+                .collect::<Vec<_>>();
+            assert_eq!(actual, expected.into_iter().collect::<Vec<_>>(), "{text}");
+        }
     }
 }
