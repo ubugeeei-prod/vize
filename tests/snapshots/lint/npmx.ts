@@ -28,7 +28,8 @@ describe(`${app.name} lint (linter)`, () => {
   it("vize lint does not crash and snapshot matches", () => {
     const lintConfig = fixture.app.lint!;
     const patterns = lintConfig.patterns.map((p) => `'${p}'`).join(" ");
-    const cmd = `${VIZE_BIN} lint ${patterns} --format json --quiet`;
+    // The snapshot records warnings too, so `--quiet` (errors only) is not passed.
+    const cmd = `${VIZE_BIN} lint ${patterns} --format json`;
     console.log(`Running: ${cmd}`);
 
     let stdout: string;
