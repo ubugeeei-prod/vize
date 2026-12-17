@@ -300,9 +300,10 @@ test("editor integrations launch vize lsp by default", () => {
     .replace(/^export /gm, "");
   // Execute the factory: a workspace Node bin needs an argv prefix, while a
   // native server retains exactly the same lsp/debug subcommand contract.
-  for (const prefix of [[], ["/workspace 日本語/bin/vize.cjs"]]) {
+  const load = (prefix: string[], sibling: string | undefined) => {
     const context = vm.createContext({
       serverInvocation: (command: string) => ({ command, args: prefix, env: {} }),
+      languageServerPath: () => sibling,
       serverProcessEnv: (env: unknown) => env,
       TransportKind: { stdio: "stdio" },
       process,
@@ -310,14 +311,27 @@ test("editor integrations launch vize lsp by default", () => {
     new vm.Script(source).runInContext(context);
     const createOptions = context.createServerOptions as (serverPath: string) => {
       run: { command: string; args: string[]; transport: string };
-      debug: { args: string[] };
+      debug: { command: string; args: string[] };
     };
-    const options = createOptions("/server");
+    return createOptions("/server");
+  };
+  // Without a `vize-lsp` beside it (older releases, npm bins), `vize lsp` runs.
+  for (const prefix of [[], ["/workspace 日本語/bin/vize.cjs"]]) {
+    const options = load(prefix, undefined);
     assert.equal(options.run.command, "/server");
     assert.deepEqual(Array.from(options.run.args), [...prefix, "lsp"]);
     assert.deepEqual(Array.from(options.debug.args), [...prefix, "lsp", "--debug"]);
     assert.equal(options.run.transport, "stdio");
   }
+  // A native `vize` with `vize-lsp` beside it starts the server directly.
+  const native = load([], "/vize-lsp");
+  assert.equal(native.run.command, "/vize-lsp");
+  assert.deepEqual(Array.from(native.run.args), []);
+  assert.equal(native.debug.command, "/vize-lsp");
+  assert.deepEqual(Array.from(native.debug.args), ["--debug"]);
+  // A Node bin keeps its argv prefix and `vize lsp`, even beside a native server.
+  const node = load(["/bin/vize.cjs"], "/vize-lsp");
+  assert.deepEqual(Array.from(node.run.args), ["/bin/vize.cjs", "lsp"]);
   assert.match(readRepoFile("editors/zed/src/lib.rs"), /vec!\["lsp"\.to_string\(\)\]/);
   assert.match(readRepoFile("editors/emacs/vize.el"), /'\("vize" "lsp"\)/);
   assert.match(readRepoFile("editors/helix/languages.toml"), /args = \["lsp"\]/);

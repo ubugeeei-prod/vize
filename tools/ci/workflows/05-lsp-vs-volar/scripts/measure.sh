@@ -14,15 +14,15 @@ tsrs_fast="$RUNNER_TEMP/tsrs-fast"
 printf '#!/bin/sh\nexport TSRS_FAST=1\nexec "%s" "$@"\n' "$tools/.bin/tsrs" > "$tsrs_fast"
 chmod +x "$tsrs_fast"
 args=(
-  --vize "head=$RUNNER_TEMP/vize-head"
-  --vize "head-tsrs-fast=$RUNNER_TEMP/vize-head"
+  --vize "head=$RUNNER_TEMP/vize-head/vize"
+  --vize "head-tsrs-fast=$RUNNER_TEMP/vize-head/vize"
   --vize-env "head-tsrs-fast:CORSA_PATH=$tsrs_fast"
 )
 for id in $FIXTURE_IDS; do args+=(--fixture "$id"); done
 if [ -n "$COMPARE_REF" ]; then
   args+=(
-    --vize "compare=$RUNNER_TEMP/vize-compare"
-    --vize "compare-tsrs-fast=$RUNNER_TEMP/vize-compare"
+    --vize "compare=$RUNNER_TEMP/vize-compare/vize"
+    --vize "compare-tsrs-fast=$RUNNER_TEMP/vize-compare/vize"
     --vize-env "compare-tsrs-fast:CORSA_PATH=$tsrs_fast"
     --meta "compare=$COMPARE_REF"
   )

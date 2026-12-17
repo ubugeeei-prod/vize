@@ -154,11 +154,11 @@ function treeObservation(directory: string, installDir: string): Record<string, 
   return result;
 }
 
-function runLspRuntimeCheck(runtime: string, vizeBin: string, installDir: string) {
+function runLspRuntimeCheck(command: string, args: readonly string[], installDir: string) {
   const app = path.join(installDir, "src/App.vue");
-  const context = JSON.stringify([runtime, vizeBin, installDir, app]);
-  const command = process.env.NODE_BIN ?? "node";
-  runCommand(command, [consumerProgram(installDir, "lsp.mjs"), context], installDir);
+  const context = JSON.stringify([command, args, installDir, app]);
+  const node = process.env.NODE_BIN ?? "node";
+  runCommand(node, [consumerProgram(installDir, "lsp.mjs"), context], installDir);
 }
 
 export function runRuntimeChecks(
@@ -225,8 +225,26 @@ export function runRuntimeChecks(
       );
       observations.build = treeObservation(path.join(installDir, "vize-build"), installDir);
       console.log(`${runtimePrefix}: vize build`);
-      runLspRuntimeCheck(runtime, vizeBin, installDir);
+      runLspRuntimeCheck(runtime, [vizeBin, "lsp"], installDir);
       console.log(`${runtimePrefix}: vize lsp`);
+      if (kind === "node" && process.platform !== "win32") {
+        // Editors start `vize-lsp`; through npm's link it must reach the
+        // native server in the platform package, not the Node launcher.
+        const serverBin = path.join(installDir, "node_modules", ".bin", "vize-lsp");
+        // Products packed with only the Node binding (no native executables
+        // staged) have no native server to reach; the bin falls back to the
+        // Node launcher, which the LSP session below still exercises.
+        const nativeServers = fs.globSync("node_modules/@vizejs/native-*/vize-lsp", {
+          cwd: installDir,
+        });
+        if (nativeServers.length > 0) {
+          const version = runCommand(serverBin, ["--version"], installDir);
+          if (!version.startsWith("vize-lsp "))
+            throw new Error(`${serverBin} must start the native language server, got: ${version}`);
+        }
+        runLspRuntimeCheck(serverBin, [], installDir);
+        console.log(`${runtimePrefix}: vize-lsp`);
+      }
     }
     if (kind === "node" && !parityPass)
       runInitChecks(installDir, vizeBin, packages, allPackages, tempDir);

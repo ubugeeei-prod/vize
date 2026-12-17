@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-const [runtime, bin, root, app] = JSON.parse(process.argv[2]);
-const child = spawn(runtime, [bin, "lsp"], { cwd: root, stdio: ["pipe", "pipe", "pipe"] });
+const [command, args, root, app] = JSON.parse(process.argv[2]);
+const child = spawn(command, args, { cwd: root, stdio: ["pipe", "pipe", "pipe"] });
 let buffer = Buffer.alloc(0);
 let stderr = "";
 let settled = false;

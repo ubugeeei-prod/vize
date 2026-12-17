@@ -55,14 +55,19 @@ section below shows where those switches go.
 
 ## Get the `vize` binary
 
-The VS Code extension finds or downloads the server for you. Other editors run `vize lsp` from
-your `PATH`. Install the CLI globally, or point the editor at a binary from
-[GitHub Releases](https://github.com/ubugeeei-prod/vize/releases):
+The VS Code extension finds or downloads the server for you. Other editors run the language
+server, `vize-lsp`, from your `PATH`. It is installed beside `vize`: install the CLI globally, or
+point the editor at the binaries from
+[GitHub Releases](https://github.com/ubugeeei-prod/vize/releases) (keep `vize` and `vize-lsp` in
+the same directory):
 
 ```bash
 npm install -g vize
-vize --version
+vize-lsp --version
 ```
+
+`vize lsp` takes the same server options as `vize-lsp` and hands them to it, so existing editor
+configurations keep working. Only `vize-lsp` takes `--version`; use `vize --version` otherwise.
 
 The server reads the same project settings as the CLI: `vite.config.*` and `tsconfig.json`. See
 [Configuration](./configuration.md).
@@ -183,9 +188,9 @@ Vize works with Eglot:
 Any LSP client can run the server over stdio. Use TCP when the client cannot spawn a process:
 
 ```bash
-vize lsp
-vize lsp --port 9527
-vize lsp --debug
+vize-lsp
+vize-lsp --port 9527
+vize-lsp --debug
 ```
 
 Send the profile switches (`lint`, `typecheck`, `editor`, `ecosystem`, or single features such as
@@ -198,7 +203,7 @@ send the same token as `initializationOptions.vizeToken`. A connection whose fir
 that `initialize` is closed, and the server waits for the next one:
 
 ```bash
-vize lsp --port 9527 --token-file /path/to/token
+vize-lsp --port 9527 --token-file /path/to/token
 ```
 
 ```json
@@ -208,7 +213,7 @@ vize lsp --port 9527 --token-file /path/to/token
 ## Troubleshooting
 
 For a machine-readable session profile, launch the server with
-`vize lsp --profile-json /absolute/path/lsp-profile.json`. The report is written
+`vize-lsp --profile-json /absolute/path/lsp-profile.json`. The report is written
 after the editor completes the normal shutdown/exit handshake; stdio remains
 reserved for LSP messages. Builds with `cargo build --release -p vize --features profiling`
 also report Rust allocation counts and requested bytes. Ordinary builds report

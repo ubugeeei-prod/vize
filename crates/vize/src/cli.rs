@@ -2,10 +2,12 @@
 
 use clap::{Parser, Subcommand};
 
+mod companion;
 #[cfg(feature = "glyph")]
 mod fmt_bool_args;
+#[cfg(feature = "maestro")]
+mod lsp_server;
 mod process_allocator;
-mod tools;
 
 fn parse_from(args: impl IntoIterator<Item = std::ffi::OsString>) -> Cli {
     #[cfg(feature = "glyph")]
@@ -102,15 +104,25 @@ enum Commands {
     Ready(crate::commands::ready::ReadyArgs),
 }
 
+#[cfg(feature = "maestro")]
+pub use lsp_server::run_lsp_from_env;
+
 /// Native Content Mapper entrypoint without the unrelated CLI command graph.
 #[doc(hidden)]
 pub fn run_content_mapper_from_env() {
     crate::commands::content_mapper::run_from_env();
 }
 
-/// The `vize` executable: tool commands run in the companion executable.
+/// The `vize` executable: tool commands and the language server run in
+/// their companion executables.
 pub fn run_from_env() {
-    run(parse_from(std::env::args_os()), tools::forward);
+    run(
+        parse_from(std::env::args_os()),
+        Linked {
+            tool: companion::forward_tool,
+            lsp: companion::forward_lsp,
+        },
+    );
 }
 
 /// The companion executable: the same command line, with every command linked.
@@ -118,7 +130,7 @@ pub fn run_from_env() {
 pub fn run_tools_from_env() {
     // Usage lines name `vize`, whichever executable path started the process.
     let args = std::iter::once(std::ffi::OsString::from("vize")).chain(std::env::args_os().skip(1));
-    run(parse_from(args), run_tool);
+    run(parse_from(args), Linked::ALL);
 }
 
 /// In-process CLI (the Node binding), with every command linked.
@@ -126,7 +138,7 @@ pub fn run_tools_from_env() {
 pub fn run_from_args(args: Vec<String>) {
     let args = std::iter::once(std::ffi::OsString::from("vize"))
         .chain(args.into_iter().map(std::ffi::OsString::from));
-    run(parse_from(args), run_tool);
+    run(parse_from(args), Linked::ALL);
 }
 
 /// Commands whose code lives only in the companion executable. The `vize`
@@ -142,6 +154,38 @@ enum ToolCommand {
     Plugin(crate::commands::plugin::PluginArgs),
     Repro(crate::commands::repro::ReproArgs),
     Reduce(crate::commands::reduce::ReduceArgs),
+}
+
+/// The language server commands, linked only into `vize-lsp` (and the
+/// in-process CLI). The `vize` executable hands them to `vize-lsp`.
+pub(crate) enum LspCommand {
+    #[cfg(feature = "maestro")]
+    Lsp(crate::commands::lsp::LspArgs),
+    #[cfg(feature = "maestro")]
+    Ide(crate::commands::ide::IdeArgs),
+}
+
+/// How commands that live in a companion executable run in this process.
+struct Linked {
+    tool: fn(ToolCommand),
+    lsp: fn(LspCommand),
+}
+
+impl Linked {
+    /// Every command runs in this process.
+    const ALL: Self = Self {
+        tool: run_tool,
+        lsp: run_lsp,
+    };
+}
+
+fn run_lsp(command: LspCommand) {
+    match command {
+        #[cfg(feature = "maestro")]
+        LspCommand::Lsp(args) => crate::commands::lsp::run(args),
+        #[cfg(feature = "maestro")]
+        LspCommand::Ide(args) => crate::commands::ide::run_lsp(args),
+    }
 }
 
 fn run_tool(command: ToolCommand) {
@@ -168,7 +212,8 @@ fn reuses_config_evaluations(command: Option<&Commands>) -> bool {
     }
 }
 
-fn run(cli: Cli, tool: fn(ToolCommand)) {
+fn run(cli: Cli, linked: Linked) {
+    let tool = linked.tool;
     if reuses_config_evaluations(cli.command.as_ref()) {
         crate::config::enable_config_evaluation_cache();
     }
@@ -191,9 +236,12 @@ fn run(cli: Cli, tool: fn(ToolCommand)) {
         Some(Commands::ContentMapper(args)) => crate::commands::content_mapper::run(args),
         Some(Commands::Musea(args)) => crate::commands::musea::run(args),
         #[cfg(feature = "maestro")]
-        Some(Commands::Lsp(args)) => crate::commands::lsp::run(args),
+        Some(Commands::Lsp(args)) => (linked.lsp)(LspCommand::Lsp(args)),
         #[cfg(feature = "maestro")]
-        Some(Commands::Ide(args)) => crate::commands::ide::run(args),
+        Some(Commands::Ide(args)) => match args.command {
+            Some(command) => crate::commands::ide::run_editor(command),
+            None => (linked.lsp)(LspCommand::Ide(args)),
+        },
         Some(Commands::Repro(args)) => tool(ToolCommand::Repro(args)),
         Some(Commands::Reduce(args)) => tool(ToolCommand::Reduce(args)),
         Some(Commands::Upgrade(args)) => crate::commands::upgrade::run(args),

@@ -26,7 +26,9 @@ reference support in addition to syntax highlighting.
 
 ## Vize Extension
 
-The Vize extension starts `vize lsp` and can opt into specific capability bundles.
+The Vize extension starts the language server, `vize-lsp`, from the same directory as the `vize`
+it finds (an npm project install runs `vize lsp` instead) and can opt into specific capability
+bundles.
 When you open a Vue file with the extension still disabled, or with no capabilities enabled, the extension now offers a one-click recommended workspace setup so hover, jump, and diagnostics do not silently stay off.
 That setup writes `vize.enable`, `vize.lint.enable`, `vize.typecheck.enable`, and `vize.editor.enable` for the current workspace.
 If you manually set only `vize.enable: true`, Vize also uses that recommended diagnostics and
@@ -84,7 +86,7 @@ existing Vue tooling.
 ```diagram
 VS Code
   ↕ Language Server Protocol
-vize lsp
+vize-lsp
   → parser and semantic analysis
   → lint rules
   → type checker

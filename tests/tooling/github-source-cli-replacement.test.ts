@@ -54,7 +54,7 @@ void test("real replacement objects refuse a false tuple over original physical 
     assert.equal(command(consumer, "git", ["rev-parse", "HEAD^{tree}"]), replacement.sourceTree);
     assert.deepEqual(sourceCliCheckout(consumer), original);
     assert.equal(fs.readFileSync(path.join(consumer, "Cargo.toml"), "utf8"), cargo);
-    for (const member of [CLI_MEMBERS[0], CLI_MEMBERS[2]]) {
+    for (const member of [CLI_MEMBERS[0], CLI_MEMBERS[2], CLI_MEMBERS[3]]) {
       fs.mkdirSync(path.dirname(path.join(producer, member)), { recursive: true });
       fs.writeFileSync(path.join(producer, member), `complete inert ${member}\n`, { mode: 0o755 });
     }

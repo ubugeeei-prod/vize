@@ -7,5 +7,5 @@ rust-script tools/commands/davinci/resource-budgets.rs \
   --runs 3 \
   --keystrokes 20 \
   --idle-seconds 60 \
-  --server target/x86_64-unknown-linux-gnu/release/vize \
+  --server target/x86_64-unknown-linux-gnu/release/vize-lsp \
   --out "${RUNNER_TEMP}/release-resource.json"

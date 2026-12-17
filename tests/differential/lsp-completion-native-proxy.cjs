@@ -35,7 +35,13 @@ function sourceParent() {
       { encoding: "utf8" },
     ),
   );
-  return { pid: parent.ProcessId, executable: parent.ExecutablePath };
+  // Windows has no exec: `vize.exe lsp` runs `vize-lsp.exe` as its child, so
+  // the source CLI is the parent's parent.
+  return {
+    pid: parent.ProcessId,
+    executable: parent.ExecutablePath,
+    launcherPid: parent.ParentProcessId,
+  };
 }
 const parent = sourceParent();
 fs.writeFileSync(
@@ -44,6 +50,7 @@ fs.writeFileSync(
     parentPid: parent.pid,
     parentExe: parent.executable,
     parentSha256: hash(parent.executable),
+    launcherPid: parent.launcherPid,
     pid: process.pid,
     real,
     args: process.argv.slice(2),

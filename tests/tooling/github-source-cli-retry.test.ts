@@ -87,7 +87,7 @@ function fixture() {
     "fixture",
   ]);
   command(base, "git", ["clone", "--quiet", producer, consumer]);
-  for (const member of [CLI_MEMBERS[0], CLI_MEMBERS[2]]) {
+  for (const member of [CLI_MEMBERS[0], CLI_MEMBERS[2], CLI_MEMBERS[3]]) {
     fs.mkdirSync(path.dirname(path.join(producer, member)), { recursive: true });
     fs.writeFileSync(path.join(producer, member), `complete inert ${member}\n`, { mode: 0o755 });
   }

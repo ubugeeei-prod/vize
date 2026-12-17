@@ -105,7 +105,11 @@ steps = new Listing {
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success'"
     uses = ci.cache
     with {
-      path = "base/target/ci-opt/vize"
+      path = """
+      base/target/ci-opt/vize
+      base/target/ci-opt/vize-lsp
+
+      """
       key = "${{ runner.os }}-${{ runner.arch }}-benchmark-base-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_BASE_SHA }}"
     }
   }
@@ -130,7 +134,11 @@ steps = new Listing {
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'"
     uses = ci.cache
     with {
-      path = "head/target/ci-opt/vize"
+      path = """
+      head/target/ci-opt/vize
+      head/target/ci-opt/vize-lsp
+
+      """
       key = "${{ runner.os }}-${{ runner.arch }}-benchmark-head-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_HEAD_SHA }}"
     }
   }
