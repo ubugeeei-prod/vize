@@ -8,17 +8,18 @@
 //! on a generated context type, a component's instance and component value
 //! print under names taken from its file, its slots contract under the name
 //! the component exports it as, `Slots`, a property an Options API `this`
-//! lacks is missing on the component instance, and `withDefaults` props omit
-//! their defaulted keys through Vue's `MappedOmit`. Each record lists every
-//! message that changed, by pack, case and diagnostic index, with its text
-//! before and after, applied in order. Files, positions, codes and order stay
-//! frozen.
+//! lacks is missing on the component instance, `withDefaults` props omit
+//! their defaulted keys through Vue's `MappedOmit`, and an elaboration into a
+//! component's private members names the component type that holds them.
+//! Each record lists every message that changed, by pack, case and diagnostic
+//! index, with its text before and after, applied in order. Files, positions,
+//! codes and order stay frozen.
 use super::super::fix_history_contract::{Case, Diagnostic};
 use super::super::fix_history_observation::digest;
 use std::path::Path;
 
 /// Path, digest and schema of each record, in the order they apply.
-const RECORDS: [(&str, &str, &str); 8] = [
+const RECORDS: [(&str, &str, &str); 9] = [
     (
         "tests/_fixtures/tooling/authored-prop-types-fix-history/record.json",
         "cf476bae1ad41e249500ebec4026d91d5be57271f3e15badf25baf9d895418c4",
@@ -58,6 +59,11 @@ const RECORDS: [(&str, &str, &str); 8] = [
         "tests/_fixtures/tooling/with-defaults-display-name-fix-history/record.json",
         "0ddf846ae7b305062a5a39951e621fef1bdcf77955cd6b4895dbf081ba88afc7",
         "vize.withDefaultsDisplayNameFixHistory.v1",
+    ),
+    (
+        "tests/_fixtures/tooling/component-member-display-fix-history/record.json",
+        "ffd93b341a91d5ce0130a8406defc0d40b7281eec6747d580fc7f29f64085fd2",
+        "vize.componentMemberDisplayFixHistory.v1",
     ),
 ];
 

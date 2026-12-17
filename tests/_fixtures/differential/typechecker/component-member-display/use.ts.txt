@@ -1,0 +1,10 @@
+import { h } from "vue";
+import Child from "./Child.vue";
+
+const instance: InstanceType<typeof Child> = document.createElement("div");
+const component: typeof Child = "Child";
+const vnode = h(Child, {});
+
+void instance;
+void component;
+void vnode;
