@@ -104,7 +104,12 @@ fn spread_call_arguments_read_instance_props() {
         .unwrap()
         .iter()
         .flat_map(|file| {
-            let name = file["file"].as_str().unwrap().rsplit('/').next().unwrap();
+            let name = file["file"]
+                .as_str()
+                .unwrap()
+                .rsplit(['/', '\\'])
+                .next()
+                .unwrap();
             file["diagnostics"]
                 .as_array()
                 .unwrap()
