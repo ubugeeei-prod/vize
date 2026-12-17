@@ -276,7 +276,7 @@ export async function publicLspCli(
   // The archive holds `vize` and, from the `vize-lsp` split on, the
   // `vize-tools` and `vize-lsp` executables it starts; `vize lsp` needs the
   // language server beside it.
-  const members = unpack.members.map((member) => member.path);
+  const members = unpack.members.map((member) => String(member.path));
   assert.equal(members[0], "vize");
   if (members.length > 1) {
     assert.deepEqual(
