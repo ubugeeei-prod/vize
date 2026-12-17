@@ -65,9 +65,7 @@ test("v2 reads interpolation parts and forwards a part selector to the host", ()
   assert.deepEqual(result.jobs[0]!.documents, [
     {
       file: "Probe.vue",
-      reports: [
-        { data: { key: "k" }, fix: "t('other')", messageId: "missing", node: 1, part: 2 },
-      ],
+      reports: [{ data: { key: "k" }, fix: "t('other')", messageId: "missing", node: 1, part: 2 }],
     },
   ]);
 });
