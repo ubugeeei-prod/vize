@@ -168,7 +168,9 @@ invalidating a plan that is valid today.
   JavaScript time.
 - **Fixes.** A fix replaces the reported record's authored span: the whole
   attribute for `ui.bind`, and the whole text run (adjacent text and every
-  mustache) for `ui.interpolation`. `--fix` applies only the fixes of rules
+  mustache) for `ui.interpolation`. A v2 report with `part` (an index into
+  the `interpolation-parts` fact) narrows the range and the fix to that one
+  expression or static text. `--fix` applies only the fixes of rules
   declared `fixable: "safe"`. It never applies unsafe fixes or v1 suggestions.
   Each pass fixes, re-lints (built-in rules and their fixes) and writes the
   changed files in parallel, one write per file. The plugins then see only

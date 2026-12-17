@@ -73,6 +73,44 @@ A report covers the whole original run, including the braces even for a single
 mustache. A fix replaces that same span. Avoid using `value` to calculate
 source offsets or to reconstruct the surrounding text for a fix.
 
+To read and report each expression on its own, demand `interpolation-parts`.
+It maps every `ui.interpolation` record ID to its parts in document order. A
+single mustache is one dynamic part. A run has one part per expression and per
+static text between them, so `Hi {{ name }}!` gives `Hi `, `name` and `!`.
+Each part has `value` (the trimmed expression, or the text as Vue renders it),
+`dynamic`, and its authored `start` and `end`. A dynamic part's range covers
+only the expression inside the braces. Report `part` with the index to
+underline and fix only that range:
+
+```ts
+import { defineVizePlugin } from "@vizejs/plugin-sdk/v2";
+
+export const i18n = defineVizePlugin({
+  apiVersion: 2,
+  stability: "experimental",
+  name: "i18n",
+  version: "0.1.0",
+  cacheInputs: [],
+  setup(api) {
+    api.lint.rule({
+      id: "no-legacy-key",
+      meta: { messages: { legacy: "Rename the {key} key." }, defaultLevel: "warn" },
+      visit: ["ui.interpolation"],
+      demands: ["interpolation-parts"],
+      run(context) {
+        const parts = context.facts("interpolation-parts");
+        for (const node of context.nodes) {
+          for (const [part, { value, dynamic }] of (parts.get(node.id) ?? []).entries()) {
+            if (dynamic && value.includes("legacy."))
+              context.report({ node, part, messageId: "legacy", data: { key: value } });
+          }
+        }
+      },
+    });
+  },
+});
+```
+
 ## Typed visitor capability descriptors
 
 `@vizejs/plugin-sdk/visitor` defines the stable versioned descriptor boundary for

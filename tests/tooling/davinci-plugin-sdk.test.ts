@@ -235,7 +235,7 @@ test("demands are static: unknown groups refuse, undeclared reads throw", () => 
   const unknown = definePlugin({ ...team, demands: ["future-facts"] });
   assert.throws(() => lint(TODO_LIST, [unknown]), {
     message:
-      "team-conventions: fact group `future-facts` is not available to JS plugins (available: templateScopes, bindings, undefined-refs, component-usages, reactivity, provide-inject, race-conditions, unused-bindings, component-signature, prop-types, emit-types, slot-types, reactivity-classes, component-references, binding-initializers)",
+      "team-conventions: fact group `future-facts` is not available to JS plugins (available: templateScopes, bindings, undefined-refs, component-usages, reactivity, provide-inject, race-conditions, unused-bindings, component-signature, prop-types, emit-types, slot-types, reactivity-classes, component-references, binding-initializers, interpolation-parts)",
   });
   const undeclared = definePlugin({ ...team, demands: [] });
   assert.throws(() => lint(TODO_LIST, [undeclared]), {

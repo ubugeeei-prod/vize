@@ -18,6 +18,11 @@ const HISTORICAL_REGISTRY: &str = include_str!(
 const BEFORE_INITIALIZER_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/vite-runtime.before-initializers.mjs.txt"
 );
+// The registry before the `interpolation-parts` fact group. Runtimes frozen
+// against it keep their postimages when a later group is registered.
+const BEFORE_INTERPOLATION_PARTS_REGISTRY: &str = include_str!(
+    "../../../../../../../tests/_fixtures/differential/linter/plugin-interpolation-14869/plugin-registry.before-interpolation-parts.json"
+);
 /// The product runtime before the `vue/next-tick-style` option.
 const BEFORE_NEXT_TICK_STYLE_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/next-tick-style-resolution/vite-runtime.before-next-tick-style.mjs.txt"
@@ -43,7 +48,7 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "015577f22b7f010f445f0bee74188cb55e7a93144205ec578cba01ed3d10f52d"
+        "39fccb57a150ab0669cc9392cc4016c06bf54561d5aa05de1f48263a2a91d87f"
     );
 }
 
@@ -347,9 +352,13 @@ fn pre_next_tick_style_runtime_keeps_its_whole_postimage() {
     );
     assert_eq!(
         digest(
-            super::assemble(BEFORE_NEXT_TICK_STYLE_RUNTIME, false)
-                .unwrap()
-                .as_bytes()
+            super::assemble_with_registry(
+                BEFORE_NEXT_TICK_STYLE_RUNTIME,
+                false,
+                BEFORE_INTERPOLATION_PARTS_REGISTRY
+            )
+            .unwrap()
+            .as_bytes()
         ),
         "803398ffaf42d9513e3fe320e92ded582353b76923105e0ccd9da8e09e75e89a"
     );
@@ -365,7 +374,11 @@ fn before_restricted_classes_runtime_keeps_its_complete_source_and_native_assemb
         "80980491a12163a07a84b8a0b3c83a8c351f991bff79e0a44db1b44634f5082f"
     );
     assert_eq!(
-        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        digest(
+            super::assemble_with_registry(BEFORE, false, BEFORE_INTERPOLATION_PARTS_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
         "135fc51066e35e81f312034f55f4fc41cbd8187515b50741612e04e1ff618b43"
     );
 }
@@ -380,7 +393,11 @@ fn before_boolean_default_policy_runtime_keeps_its_complete_source_and_native_as
         "e491f44805b5600bb3e2dd191739f2c685929474a04883ad0b24c293fb3f1117"
     );
     assert_eq!(
-        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        digest(
+            super::assemble_with_registry(BEFORE, false, BEFORE_INTERPOLATION_PARTS_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
         "c5fb61cb9dce1d225ffec730f69b4e101bdffc03ec569e0f012ec1dfb3890cff"
     );
 }

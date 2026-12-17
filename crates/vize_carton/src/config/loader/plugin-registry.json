@@ -74,7 +74,8 @@
     "slot-types",
     "reactivity-classes",
     "component-references",
-    "binding-initializers"
+    "binding-initializers",
+    "interpolation-parts"
   ],
   "reservedDirectives": [
     "bind",

@@ -161,9 +161,19 @@ impl Rules {
                                 .ok_or_else(|| invalid("attribute must be a string"))
                         })
                         .transpose()?;
-                    let span = node.report_span(attribute).ok_or_else(|| {
-                        invalid("a report names a static attribute the node lacks")
-                    })?;
+                    let span = match report.get("part") {
+                        Some(part) if attribute.is_none() => part
+                            .as_u64()
+                            .and_then(|part| usize::try_from(part).ok())
+                            .and_then(|part| document.part_span(node, part))
+                            .ok_or_else(|| {
+                                invalid("a report names a part the interpolation lacks")
+                            })?,
+                        Some(_) => return Err(invalid("a report names an attribute and a part")),
+                        None => node.report_span(attribute).ok_or_else(|| {
+                            invalid("a report names a static attribute the node lacks")
+                        })?,
+                    };
                     let diagnostic = diagnostic(id, *severity, &message, span.start, span.end);
                     let diagnostic = match docs {
                         Some(docs) => diagnostic.with_help(docs.as_str()),

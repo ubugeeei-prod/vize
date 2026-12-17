@@ -113,6 +113,19 @@ function runRule(run, plugin, rule, batch) {
           where,
           "attribute must name a static attribute of the reported node",
         );
+      const part = report.part;
+      if (
+        part !== undefined &&
+        (!Number.isSafeInteger(part) ||
+          part < 0 ||
+          attribute !== undefined ||
+          node.kind !== "ui.interpolation")
+      )
+        throw new VizePluginPlanError(
+          "report-invalid",
+          where,
+          "part must index an interpolation-parts entry of the reported ui.interpolation",
+        );
       const data = report.data ?? undefined;
       if (
         data !== undefined &&
@@ -145,6 +158,7 @@ function runRule(run, plugin, rule, batch) {
         messageId: report.messageId,
         ...(attribute === undefined ? {} : { attribute }),
         node: node.id,
+        ...(part === undefined ? {} : { part }),
       });
     },
   });

@@ -334,5 +334,7 @@ from [#14869](https://github.com/ubugeeei-prod/vize/issues/14869) exercises
 - Resolve `known` from the locale file and `blockKnown` from the inline block.
   If either definition is removed, underline only its call in the shared text run.
 
-This is a target for step 4. The current template records alone lack the
-script calls, locale data and individual call ranges needed to run the rule.
+This is a target for step 4. Template calls already have individual ranges:
+the `interpolation-parts` fact and a report's `part` index underline one call
+in a shared text run. The script calls, the inline block and the locale data
+still need the projections above.

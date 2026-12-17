@@ -28,7 +28,7 @@ use vize_l0::analysis::{
 };
 use vize_l0::pass::AnalysisId;
 
-use super::document::{PluginDocument, PluginNode};
+use super::document::{InterpolationPart, PluginDocument, PluginNode};
 use super::error::HostError;
 
 /// `templateScopes` — for every binding-introducing op, the names it binds
@@ -85,6 +85,27 @@ fn scope_entries(document: &PluginDocument, node: &PluginNode) -> Option<Vec<Sco
     Some(names.iter().map(slot).collect())
 }
 
+/// `interpolation-parts` — for every `ui.interpolation` record, its parts in
+/// document order: one dynamic part for a single mustache, and the static
+/// text and expressions of a merged run, each with its own authored range.
+pub struct InterpolationParts;
+
+impl Analysis for InterpolationParts {
+    const ID: AnalysisId = AnalysisId::new(FIXTURE_BASE + 1);
+    const NAME: &'static str = "interpolation-parts";
+    const STRATUM: u8 = 0;
+    const DEPENDS: Demand = Demand::NONE;
+    type Key = u32;
+    type Value = Vec<InterpolationPart>;
+}
+
+impl AnalysisProducer<PluginDocument> for InterpolationParts {
+    fn produce(document: &PluginDocument, _: &AnalysisView<'_>) -> AnalysisTable<Self> {
+        let parts = |node: &PluginNode| Some((node.id, document.interpolation_parts(node)?));
+        document.nodes.iter().filter_map(parts).collect()
+    }
+}
+
 fn is_identifier(text: &str) -> bool {
     let mut chars = text.chars();
     let head = |c: char| c.is_alphabetic() || c == '_' || c == '$';
@@ -92,8 +113,10 @@ fn is_identifier(text: &str) -> bool {
 }
 
 /// Every group a JS plugin may demand.
-pub const REGISTRY: AnalysisRegistry<PluginDocument> =
-    AnalysisRegistry::new(&[ProducerEntry::of::<TemplateScopes>()]);
+pub const REGISTRY: AnalysisRegistry<PluginDocument> = AnalysisRegistry::new(&[
+    ProducerEntry::of::<TemplateScopes>(),
+    ProducerEntry::of::<InterpolationParts>(),
+]);
 
 /// The names of [`REGISTRY`]'s groups, as the unknown-demand error lists them.
 pub const JS_VISIBLE: &[&str] = &[
@@ -112,6 +135,7 @@ pub const JS_VISIBLE: &[&str] = &[
     "reactivity-classes",
     "component-references",
     "binding-initializers",
+    InterpolationParts::NAME,
 ];
 
 /// The host reads facts on the plugins' behalf; its demand is every
@@ -120,7 +144,9 @@ pub struct JsPluginHost;
 
 impl AnalysisConsumer for JsPluginHost {
     const NAME: &'static str = "js-plugin-host";
-    const DEMAND: Demand = Demand::NONE.with(TemplateScopes::ID);
+    const DEMAND: Demand = Demand::NONE
+        .with(TemplateScopes::ID)
+        .with(InterpolationParts::ID);
 }
 
 /// Resolve a manifest's demand names.
@@ -161,6 +187,12 @@ pub fn demanded_facts(
     {
         let rows: Vec<_> = table.iter().collect();
         facts.insert(TemplateScopes::NAME.to_owned(), serde_json::json!(rows));
+    }
+    if demand.contains(InterpolationParts::ID)
+        && let Ok(table) = view.get::<InterpolationParts>()
+    {
+        let rows: Vec<_> = table.iter().collect();
+        facts.insert(InterpolationParts::NAME.to_owned(), serde_json::json!(rows));
     }
     facts
 }

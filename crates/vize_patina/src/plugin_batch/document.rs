@@ -22,9 +22,11 @@ use serde::Serialize;
 use vize_atelier_sfc::parse_sfc;
 use vize_croquis::sfc::SfcParseOptions;
 use vize_l0::id::NodeId;
+use vize_l0::side_table::SideTable;
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1_to_l2::lower_source_block;
-use vize_l2::expr::ExprRef;
+use vize_l2::analysis::text_facts::TextParts;
+use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{BindingOp, DynamicName, Op, Region};
 
 use super::error::HostError;
@@ -66,6 +68,10 @@ pub struct PluginNode {
     /// frozen batch packets are unchanged.
     #[serde(skip)]
     pub modifiers: Vec<String>,
+    /// A single-mustache `ui.interpolation`'s trimmed expression range.
+    /// Host-side only; merged runs keep their parts in the document.
+    #[serde(skip)]
+    pub expression_span: Option<Span>,
 }
 
 impl PluginNode {
@@ -107,6 +113,9 @@ pub struct PluginDocument {
     pub nodes: Vec<PluginNode>,
     /// `lowered.artifact.scopes` names per binding-introducing op, in id order.
     pub scopes: Vec<(u32, Vec<String>)>,
+    /// The recorded parts of every merged text/interpolation run, keyed by
+    /// its `ui.interpolation` record (moved from the L2 artifact).
+    pub texts: SideTable<TextParts>,
 }
 
 impl PluginDocument {
@@ -125,6 +134,7 @@ impl PluginDocument {
             production: super::production::ProductionDocument::default(),
             nodes: Vec::new(),
             scopes: Vec::new(),
+            texts: SideTable::new(),
         };
         let Some(template) = descriptor.template else {
             return Ok(document);
@@ -147,10 +157,11 @@ impl PluginDocument {
             .map_err(|_| HostError::Split("template is not a source slice".into()))?;
         let allocator = Allocator::new();
         let (tree, errors) = vize_l1::markup::parse(&allocator, content);
-        let lowered = lower_source_block(&allocator, &tree, &errors, block);
+        let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
         let mut walk = Walk::default();
         walk.region(&lowered.artifact.root, None);
         document.nodes = walk.nodes;
+        document.texts = core::mem::take(&mut lowered.artifact.texts);
         for id in 0..lowered.op_count {
             let facts = NodeId::from_index(id).and_then(|node| lowered.artifact.scopes.get(node));
             if let Some(facts) = facts {
@@ -201,6 +212,7 @@ impl Walk {
             attribute_spans: Vec::new(),
             alias: None,
             modifiers: Vec::new(),
+            expression_span: None,
         };
         fill(&mut node);
         self.nodes.push(node);
@@ -242,7 +254,13 @@ impl Walk {
             }
             Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
                 self.push(parent, op.mnemonic(), interpolation.span, |node| {
-                    node.value = Some(interpolation.expression.source().to_owned());
+                    let expression = &interpolation.expression;
+                    node.value = Some(expression.source().to_owned());
+                    let compound = matches!(
+                        expression,
+                        ExprRef::Opaque(opaque) if opaque.reason == OpaqueReason::Compound
+                    );
+                    node.expression_span = (!compound).then(|| expression.span());
                 });
             }
             Op::Comment(comment) => {
@@ -422,6 +440,9 @@ mod tests {
 
 #[cfg(feature = "plugin-template-facts")]
 mod observed;
+
+mod parts;
+pub use parts::InterpolationPart;
 
 #[cfg(test)]
 mod interpolation_tests;

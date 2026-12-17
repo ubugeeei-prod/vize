@@ -36,6 +36,16 @@ export interface BindingInitializerFact {
   /** Half-open UTF-8 call span in the authored SFC. */
   readonly span: readonly [number, number];
 }
+/**
+ * One part of a `ui.interpolation` record, in document order. A single
+ * mustache is one dynamic part; a run of text and mustaches has one part per
+ * expression and per static text between them.
+ */
+export interface InterpolationPartFact extends FactRange {
+  /** The trimmed expression, or the static text as Vue renders it (whitespace condensed). */
+  readonly value: string;
+  readonly dynamic: boolean;
+}
 /** Unresolved template reference and its authored byte offset. */
 export interface UndefinedRefFact {
   readonly name: string;
@@ -365,6 +375,8 @@ export interface FactGroups {
   readonly templateScopes: ReadonlyMap<number, readonly TemplateScopeEntry[]>;
   readonly bindings: ReadonlyMap<string, BindingFact>;
   readonly "binding-initializers": ReadonlyMap<string, BindingInitializerFact>;
+  /** Keys are `ui.interpolation` record IDs. Ranges cover the expression inside its braces. */
+  readonly "interpolation-parts": ReadonlyMap<number, readonly InterpolationPartFact[]>;
   readonly "undefined-refs": ReadonlyMap<number, UndefinedRefFact>;
   readonly "unused-bindings": ReadonlyMap<string, UnusedBindingFact>;
   /** Keys are serialized JSON tuples [module | null, export]. */

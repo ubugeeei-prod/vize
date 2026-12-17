@@ -53,10 +53,15 @@ export interface PluginLintReport<MessageId extends string = string> {
   node: PluginNode;
   /** Target one named static attribute instead of the whole node. */
   attribute?: string;
+  /**
+   * Target one part of a `ui.interpolation` record instead of the whole run:
+   * an index into its `interpolation-parts` fact. Cannot combine with `attribute`.
+   */
+  part?: number;
   messageId: MessageId;
   /** Interpolation values for `{name}` placeholders. Defaults to none. */
   data?: Readonly<Record<string, string | number | boolean>>;
-  /** Replacement text for the reported node or attribute's authored span. Defaults to no fix. */
+  /** Replacement text for the reported node, attribute or part's authored span. Defaults to no fix. */
   fix?: string;
 }
 
