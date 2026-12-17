@@ -10,10 +10,7 @@ type Entry = {
   hunks: { before: string; after: string }[];
 };
 const raw = readFileSync(
-  new URL(
-    "../../../../tests/_fixtures/tooling/fallthrough-spread-values.json",
-    import.meta.url,
-  ),
+  new URL("../../../../tests/_fixtures/tooling/fallthrough-spread-values.json", import.meta.url),
 );
 assert.equal(
   createHash("sha256").update(raw).digest("hex"),
