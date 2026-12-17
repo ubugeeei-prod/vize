@@ -4,7 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
+import { CORSA_BIN, npmxApp, VIZE_BIN } from "../_helpers/apps.ts";
 import { attachNpmxWorkspaceDependencies, prepareNpmxAppCheck } from "../_helpers/npmx-check.ts";
+import { runPreparedNpmxChecks } from "../scripts/npmx-prepared-check.ts";
 
 test("check requires the generated app config without running the full postinstall", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-npmx-check-"));
@@ -56,3 +58,118 @@ test("the check sees workspace-specific packages without overwriting authored pa
   fs.unlinkSync(path.join(root, "cli/node_modules"));
   assert.throws(verify, { code: "ENOENT" });
 });
+
+const brokenReference = "reference could not start\n";
+const badCandidateJson = '{"fileCount":\n';
+const candidateStderr = "candidate output was interrupted\n";
+const cases = ["reference failure", "candidate timeout", "candidate malformed JSON"] as const;
+
+for (const scenario of cases) {
+  test(`preserves completed process evidence on ${scenario}`, (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-npmx-evidence-"));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const referencePackage = path.join(root, "node_modules", "vue-tsc");
+    fs.mkdirSync(referencePackage, { recursive: true });
+    fs.writeFileSync(
+      path.join(referencePackage, "package.json"),
+      JSON.stringify({ version: "3.3.9", bin: { "vue-tsc": "index.js" } }),
+    );
+    fs.writeFileSync(
+      path.join(root, "package.json"),
+      JSON.stringify({ devDependencies: { "vue-tsc": "3.3.9" } }),
+    );
+    const output = fs.mkdtempSync(path.join(root, "evidence-"));
+    const read = (file: string) => fs.readFileSync(path.join(output, file), "utf8");
+    const referenceFailed = scenario === "reference failure";
+    const timedOut = scenario === "candidate timeout";
+    const timeout = Object.assign(new Error("candidate timed out"), { code: "ETIMEDOUT" });
+    const referenceStatus = referenceFailed ? 2 : 0;
+    const referenceStderr = referenceFailed ? brokenReference : "reference backend active\n";
+    const referenceArgs = [
+      path.join(fs.realpathSync(referencePackage), "index.js"),
+      "-b",
+      "--noEmit",
+      "--pretty",
+      "false",
+    ];
+    const candidateArgs = [
+      "check",
+      ...npmxApp.check!.patterns,
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      CORSA_BIN,
+    ];
+    const events: string[] = [];
+    assert.throws(
+      () =>
+        runPreparedNpmxChecks(
+          { root, env: {}, verify: () => events.push("verified") },
+          output,
+          (command) => {
+            events.push(command);
+            if (command === process.execPath) {
+              return {
+                pid: 1,
+                stdout: "",
+                stderr: referenceStderr,
+                output: [null, "", referenceStderr],
+                status: referenceStatus,
+                signal: null,
+              };
+            }
+            return {
+              pid: 2,
+              stdout: badCandidateJson,
+              stderr: candidateStderr,
+              output: [null, badCandidateJson, candidateStderr],
+              status: timedOut ? null : 1,
+              signal: timedOut ? "SIGTERM" : null,
+              error: timedOut ? timeout : undefined,
+            };
+          },
+        ),
+      referenceFailed
+        ? /vue-tsc did not complete a type check \(status 2\)/
+        : timedOut
+          ? { code: "ETIMEDOUT" }
+          : SyntaxError,
+    );
+    assert.deepEqual(
+      events,
+      referenceFailed ? [process.execPath] : [process.execPath, "verified", VIZE_BIN],
+    );
+    assert.equal(read("vue-tsc.stdout"), "");
+    assert.equal(read("vue-tsc.stderr"), referenceStderr);
+    assert.deepEqual(JSON.parse(read("commands.json")), {
+      cwd: root,
+      reference: {
+        command: process.execPath,
+        args: referenceArgs,
+        version: "3.3.9",
+        status: referenceStatus,
+        signal: null,
+      },
+      ...(referenceFailed
+        ? {}
+        : {
+            candidate: {
+              command: VIZE_BIN,
+              args: candidateArgs,
+              status: timedOut ? null : 1,
+              signal: timedOut ? "SIGTERM" : null,
+              ...(timedOut
+                ? { error: { name: "Error", code: "ETIMEDOUT", message: "candidate timed out" } }
+                : {}),
+            },
+          }),
+    });
+    if (referenceFailed) {
+      assert.equal(fs.existsSync(path.join(output, "vize.json")), false);
+    } else {
+      assert.equal(read("vize.json"), badCandidateJson);
+      assert.equal(read("vize.stderr"), candidateStderr);
+    }
+  });
+}
