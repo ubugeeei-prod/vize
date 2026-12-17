@@ -196,12 +196,12 @@ test("benchmark schedule gates long-term drift against a fixed commit", () => {
   assert.match(checkBaseStep, /merge-base --is-ancestor "\$BASE_SHA" "\$HEAD_SHA"/);
   // Each cached binary is keyed by runner platform, build profile, resolved
   // toolchain, and its own commit, so a stale artifact can never be reused.
-  assert.equal(cacheBaseInputs.path, "base/target/ci-opt/vize");
+  assert.equal(cacheBaseInputs.path, "base/target/ci-opt/vize\nbase/target/ci-opt/vize-lsp\n");
   assert.equal(
     cacheBaseInputs.key,
     "${{ runner.os }}-${{ runner.arch }}-benchmark-base-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_BASE_SHA }}",
   );
-  assert.equal(cacheHeadInputs.path, "head/target/ci-opt/vize");
+  assert.equal(cacheHeadInputs.path, "head/target/ci-opt/vize\nhead/target/ci-opt/vize-lsp\n");
   assert.equal(
     cacheHeadInputs.key,
     "${{ runner.os }}-${{ runner.arch }}-benchmark-head-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_HEAD_SHA }}",
