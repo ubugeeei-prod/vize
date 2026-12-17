@@ -239,6 +239,14 @@ type Merge<U> = (U extends unknown ? (value: U) => void : never) extends (value:
   ? I
   : never;
 type Simplify<T> = { [Key in keyof T]: T[Key] } & {};
+/** Option defaults widened to their option types: `true` is a default, not the only value. */
+export type Widen<T> = T extends boolean
+  ? boolean
+  : T extends readonly (infer Item)[]
+    ? readonly Widen<Item>[]
+    : T extends object
+      ? { readonly [Key in keyof T]: Widen<T[Key]> }
+      : T;
 
 /** A reusable, typed piece of a rule: its own messages, facts, option defaults and visitor. */
 export interface RuleFragment<
@@ -321,7 +329,7 @@ export interface FragmentDefinition<
   M extends Messages,
   F extends FactDemands,
   O extends PluginData,
-  V extends Visitor<RuleContext<M, F, O, RecordKind, PluginLintFixable>>,
+  V extends Visitor<RuleContext<M, F, Widen<O>, RecordKind, PluginLintFixable>>,
 > {
   /** Defaults to `{}`. */
   readonly messages?: M;
@@ -339,7 +347,7 @@ export interface RuleDefinition<
   F extends FactDemands,
   O extends PluginData,
   V extends Visitor<
-    RuleContext<M & UsedMessages<U>, F & UsedFacts<U>, O & UsedOptions<U>, RecordKind, X>
+    RuleContext<M & UsedMessages<U>, F & UsedFacts<U>, Widen<O> & UsedOptions<U>, RecordKind, X>
   >,
   X extends PluginLintFixable,
   U extends readonly AnyFragment[],
@@ -367,7 +375,7 @@ export interface RuleDefinition<
     context: BatchContext<
       M & UsedMessages<U>,
       F & UsedFacts<U>,
-      O & UsedOptions<U>,
+      Widen<O> & UsedOptions<U>,
       VisitedKinds<V> | UsedKinds<U>,
       X
     >,
@@ -381,17 +389,17 @@ export declare const facts: FactTokens;
 
 /** Define a reusable fragment of a rule. */
 export declare function defineFragment<
-  const V extends Visitor<RuleContext<M, F, O, RecordKind, PluginLintFixable>>,
+  const V extends Visitor<RuleContext<M, F, Widen<O>, RecordKind, PluginLintFixable>>,
   const M extends Messages = {},
   F extends FactDemands = {},
   O extends PluginData = {},
->(definition: FragmentDefinition<M, F, O, V>): RuleFragment<M, F, O, VisitedKinds<V>>;
+>(definition: FragmentDefinition<M, F, O, V>): RuleFragment<M, F, Widen<O>, VisitedKinds<V>>;
 
 /** Define one lint rule. Its handlers compile into one callback per document. */
 export declare function defineRule<
   const M extends Messages,
   const V extends Visitor<
-    RuleContext<M & UsedMessages<U>, F & UsedFacts<U>, O & UsedOptions<U>, RecordKind, X>
+    RuleContext<M & UsedMessages<U>, F & UsedFacts<U>, Widen<O> & UsedOptions<U>, RecordKind, X>
   >,
   F extends FactDemands = {},
   O extends PluginData = {},
@@ -402,7 +410,7 @@ export declare function defineRule<
 ): LintRule<
   Simplify<M & UsedMessages<U>>,
   Simplify<F & UsedFacts<U>>,
-  Simplify<O & UsedOptions<U>>,
+  Simplify<Widen<O> & UsedOptions<U>>,
   VisitedKinds<V> | UsedKinds<U>,
   X
 >;

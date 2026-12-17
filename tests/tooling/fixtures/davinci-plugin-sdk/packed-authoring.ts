@@ -390,6 +390,24 @@ export const designSystem = defineVizePlugin<{ strict: boolean }>({
     api.vue.directive("track", { modifiers: { once: { optional: true, default: false } } });
   },
 });
+const strictRule = defineRule({
+  id: "strict",
+  messages: { m: "m" },
+  options: { strict: true, limit: 3 },
+  visit: { ui: { element: true } },
+});
+defineVizePlugin({
+  apiVersion: 2,
+  stability: "experimental",
+  name: "options",
+  version: "1",
+  setup(api) {
+    // Defaults type the options; they do not pin their values.
+    api.lint.rule(strictRule, { strict: false, limit: 5 });
+    // @ts-expect-error options keep their default's type
+    api.lint.rule(strictRule, { limit: "5" });
+  },
+});
 designSystem({ strict: true }) satisfies VizePluginEntry;
 designSystem({ strict: true })[PLUGIN_ENTRY].apiVersion satisfies 2;
 // @ts-expect-error options are canonical data, not callbacks
