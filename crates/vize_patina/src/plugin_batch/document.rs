@@ -1,18 +1,10 @@
-//! The plugin document: one SFC template lowered to L2 and flattened into
-//! page-order node records (P4-16 spike).
-//!
-//! Every op line of the L2 page — ops and attached bindings — becomes one
-//! [`PluginNode`] whose `id` is its L2 `NodeId` (dense page order,
-//! `folio-format.md` "Node numbering"), so a JS report names a node the way
-//! the L2 side tables key it. The records are owned: the document outlives
-//! the lowering arena, which both crossing shapes the spike measures need
-//! (a serialized batch and a proxy handle).
+//! Owned records of an SFC. Template ops and bindings keep their L2
+//! `NodeId` in dense page order for reports and side tables. Selected v2
+//! script and custom block records follow the template in the same SFC
+//! coordinate frame. All records outlive the lowering arena.
 
 #![expect(
     clippy::disallowed_types,
-    reason = "N-API values cross the boundary as std `String`s"
-)]
-#![expect(
     clippy::disallowed_methods,
     reason = "N-API values cross the boundary as std `String`s"
 )]
