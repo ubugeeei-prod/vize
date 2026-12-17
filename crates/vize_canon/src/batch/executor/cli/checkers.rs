@@ -76,7 +76,7 @@ fn resolve_unsharded_checker_count(
 /// to 8 still cuts wall time about 28% for at most 10% more CPU and 6% more
 /// RSS, while 16 costs up to 23% more CPU and 13% more RSS for another 15%.
 /// Diagnostics were identical at every width.
-const UNSHARDED_CHECKER_WIDTH: usize = 8;
+const UNSHARDED_CHECKER_WIDTH: usize = 4;
 
 fn explicit_checker_count(value: Option<&str>) -> Option<usize> {
     value
