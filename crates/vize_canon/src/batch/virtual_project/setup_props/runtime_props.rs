@@ -2,8 +2,12 @@ use std::path::Path;
 
 use oxc_ast::ast::{BindingPattern, CallExpression, Declaration, Expression, Statement};
 use oxc_ast_visit::{Visit, walk::walk_call_expression};
-use vize_carton::{FxHashMap, FxHashSet, cstr};
-use vize_croquis::macros::PropDefinition;
+use oxc_span::SourceType;
+use vize_carton::{CompactString, FxHashMap, FxHashSet, cstr};
+use vize_croquis::{
+    macros::PropDefinition,
+    script_parser::{ScriptParses, with_shared_parse},
+};
 
 use super::{
     RuntimePropResolveCache,
@@ -24,14 +28,30 @@ use collect::{
     collect_props_from_expression, collect_props_from_factory_body,
 };
 
+/// The runtime props of the `defineProps()` call in `source`, an SFC script
+/// block parsed as `source_type`. `path` is the SFC, for its relative imports.
+/// `companion_imports` are the imports of the SFC's other script block, which
+/// the macro's argument reads as well; the block's own imports shadow them.
 pub(super) fn resolve_inline_runtime_props(
+    parses: Option<&ScriptParses<'_>>,
     source: &str,
+    source_type: SourceType,
+    companion_imports: &[(CompactString, RuntimeImport)],
     path: &Path,
     visited: &mut RuntimePropVisitSet,
     cache: &RuntimePropResolveCache,
 ) -> Vec<PropDefinition> {
-    parse_ts(source, path, |program| {
-        let imports = collect_imports(program);
+    with_shared_parse(parses, source, source_type, |parsed| {
+        if parsed.panicked {
+            return Vec::new();
+        }
+        let program = &parsed.program;
+        let mut imports = collect_imports(program);
+        for (local, import) in companion_imports {
+            imports
+                .entry(local.as_str())
+                .or_insert_with(|| import.clone());
+        }
         let local_values = collect_top_level_values(program);
         let mut props = Vec::new();
 
@@ -82,7 +102,6 @@ pub(super) fn resolve_inline_runtime_props(
         .visit_program(program);
         dedupe_props(props)
     })
-    .unwrap_or_default()
 }
 
 pub(super) fn resolve_imported_runtime_props(

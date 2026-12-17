@@ -62,6 +62,7 @@ mod check_hoisted_workspace_cli;
 mod check_imported_raw_callback_cli;
 mod check_importer_scoped_package_cli;
 mod check_incremental_augmentation_cli;
+mod check_inline_runtime_props_cli;
 mod check_instance_props_cli;
 mod check_intersected_wrapper_props_cli;
 mod check_jsx_component_contract_cli;
