@@ -49,6 +49,31 @@ export const pinnedEnv = (seed: number): Record<string, string> => ({
   TSRS_CHECKER_ASSIGNMENT: `random:${seed}`,
 });
 
+/** One pinned multi-checker run: its seed, checkers and placement environment. */
+export type Pin = { seed: number; checkers: number; env: Record<string, string> };
+
+/** Counts of every corpus, variant and seed at {@link PINNED_CHECKERS} pinned checkers. */
+export function pinnedSweep<C extends { id: string }, V extends { id: PinnedCounts["variant"] }>(
+  host: string,
+  corpora: readonly C[],
+  variants: readonly V[],
+  run: (corpus: C, variant: V, pin: Pin) => StatEntry[],
+): PinnedCounts[] {
+  return corpora.flatMap((corpus) =>
+    variants.flatMap((variant) =>
+      PINNED_SEEDS.map((seed) => {
+        const pin = { seed, checkers: PINNED_CHECKERS, env: pinnedEnv(seed) };
+        const lane = { corpus: corpus.id, host, variant: variant.id, seed, checkers: pin.checkers };
+        const counts = pinnedCounts(lane, run(corpus, variant, pin));
+        console.log(
+          `${corpus.id}-${host}-${variant.id}: seed ${seed}, ${counts.symbols} symbols, ${counts.types} types, ${counts.instantiations} inst`,
+        );
+        return counts;
+      }),
+    ),
+  );
+}
+
 const signed = (base: number, head: number): string => {
   const delta = head - base;
   return delta === 0 ? "0" : `${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString("en-US")}`;

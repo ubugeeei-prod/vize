@@ -58,13 +58,7 @@ import {
   requireGnuTime,
 } from "./typecheck-corpus-pair-host.ts";
 import { batchVsMapper, renderBatchDiff } from "./typecheck-corpus-pair-batch.ts";
-import {
-  PINNED_CHECKERS,
-  PINNED_SEEDS,
-  type PinnedCounts,
-  pinnedCounts,
-  pinnedEnv,
-} from "./typecheck-corpus-pair-pinned.ts";
+import { type PinnedCounts, pinnedCounts, pinnedSweep } from "./typecheck-corpus-pair-pinned.ts";
 import {
   assertProbeDiagnosticIdentity,
   dispatchAllowsOutputChange,
@@ -342,62 +336,34 @@ function main(): void {
   const startup = startupRuns(bins, PAIR_HOSTS, runs, work);
   cold.stop();
 
-  // Untimed: one checker splits no files, so its counts move only with the text's meaning.
+  // Untimed counts: one checker, then several checkers whose file placement a seed pins.
+  const vizeVariants = VARIANTS.filter((variant) => variant.mapper === "vize");
+  const untimed = (lane: Lane, checkers: number, suffix: string, env?: Record<string, string>) => {
+    const tsconfig = mapperTsconfigName(mapperOf(lane.variant));
+    const args = hostArgs(lane.host, cwd(lane), tsconfig, ["--checkers", String(checkers)]);
+    const time = join(work, "time", `${laneKey(lane)}.${suffix}.time`);
+    return hostRun([bin(lane.host), ...args], cwd(lane), tsconfig, time, env);
+  };
   const pinned: PinnedCounts[] = [];
+  // One checker splits no files, so its counts move only with the text's meaning.
   const singleChecker = corpora.flatMap((corpus) =>
-    VARIANTS.filter((variant) => variant.mapper === "vize").map((variant): SingleCheckerResult => {
+    vizeVariants.map((variant): SingleCheckerResult => {
       const lane = { corpus, host: tsc, variant };
       const key = laneKey(lane);
-      const tsconfig = mapperTsconfigName(mapperOf(variant));
-      const run = hostRun(
-        [bin(tsc), ...hostArgs(tsc, cwd(lane), tsconfig, ["--checkers", "1"])],
-        cwd(lane),
-        tsconfig,
-        join(work, "time", `${key}.single.time`),
-      );
+      const run = untimed(lane, 1, "single");
       const result = singleCheckerResult(corpus.id, tsc.id, variant.id, run);
       console.log(`${key}: one checker, ${result.types} types, ${result.instantiations} inst`);
-      const counts = pinnedCounts(
-        { corpus: corpus.id, host: tsc.id, variant: variant.id, seed: null, checkers: 1 },
-        run.stats,
-      );
-      pinned.push(counts);
+      const ids = { corpus: corpus.id, host: tsc.id, variant: variant.id };
+      pinned.push(pinnedCounts({ ...ids, seed: null, checkers: 1 }, run.stats));
       return result;
     }),
   );
-
-  // Untimed: several checkers whose file placement a seed pins.
   const tsrsDefault = PAIR_HOSTS.find((host) => host.id === "tsrs-default")!;
-  for (const corpus of corpora)
-    for (const variant of VARIANTS.filter((variant) => variant.mapper === "vize"))
-      for (const seed of PINNED_SEEDS) {
-        const lane = { corpus, host: tsrsDefault, variant };
-        const tsconfig = mapperTsconfigName(mapperOf(variant));
-        const run = hostRun(
-          [
-            bin(tsrsDefault),
-            ...hostArgs(tsrsDefault, cwd(lane), tsconfig, ["--checkers", String(PINNED_CHECKERS)]),
-          ],
-          cwd(lane),
-          tsconfig,
-          join(work, "time", `${laneKey(lane)}.pinned-${seed}.time`),
-          pinnedEnv(seed),
-        );
-        const counts = pinnedCounts(
-          {
-            corpus: corpus.id,
-            host: tsrsDefault.id,
-            variant: variant.id,
-            seed,
-            checkers: PINNED_CHECKERS,
-          },
-          run.stats,
-        );
-        pinned.push(counts);
-        console.log(
-          `${laneKey(lane)}: seed ${seed}, ${counts.symbols} symbols, ${counts.types} types, ${counts.instantiations} inst`,
-        );
-      }
+  const sweep = pinnedSweep(tsrsDefault.id, corpora, vizeVariants, (corpus, variant, pin) => {
+    const lane = { corpus, host: tsrsDefault, variant };
+    return untimed(lane, pin.checkers, `pinned-${pin.seed}`, pin.env).stats;
+  });
+  pinned.push(...sweep);
 
   // One untimed vue-tsc run per corpus on the tsconfig both mapper configs extend.
   const references: ReferenceResult[] = corpora.map((corpus) => {
