@@ -2,9 +2,14 @@ import * as fs from "fs";
 import * as path from "path";
 import * as zlib from "zlib";
 
-/** The executables the extension takes from a release archive: `vize` and its language server. */
+/**
+ * The executables the extension takes from a release archive: the language
+ * server, then `vize`. `vize` marks a complete cache, so it is written last and
+ * an interrupted install is downloaded again instead of starting without its
+ * server.
+ */
 export function releaseServerExecutables(exeName: string): string[] {
-  return [exeName, exeName.endsWith(".exe") ? "vize-lsp.exe" : "vize-lsp"];
+  return [exeName.endsWith(".exe") ? "vize-lsp.exe" : "vize-lsp", exeName];
 }
 
 export async function extractReleaseArchive(

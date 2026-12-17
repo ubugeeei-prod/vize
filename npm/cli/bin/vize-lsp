@@ -168,4 +168,8 @@ if [ -z "$node" ]; then
   printf '%s\n' "vize-lsp: $reason, and no node or bun was found to run the Node launcher (set NODE or PATH)" >&2
   exit 127
 fi
+# `vize lsp` has no version flag; `vize --version` reports the same release.
+case ${1:-} in
+--version | -v | -V) [ $# -eq 1 ] && exec "$node" "$dir/vize" --version ;;
+esac
 exec "$node" "$dir/vize" lsp "$@"

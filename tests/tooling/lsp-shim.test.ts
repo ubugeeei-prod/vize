@@ -64,8 +64,8 @@ function project(nativeServer: boolean): { dir: string; bin: string } {
   return { dir, bin };
 }
 
-function start(bin: string, cwd: string) {
-  return spawnSync(bin, ["--debug"], {
+function start(bin: string, cwd: string, args = ["--debug"]) {
+  return spawnSync(bin, args, {
     cwd,
     encoding: "utf8",
     env: { PATH: process.env.PATH, NODE: process.execPath },
@@ -89,6 +89,15 @@ test("without a native language server the Node launcher serves `vize lsp`", { s
   assert.deepEqual(
     [result.status, result.stdout, result.stderr],
     [0, "node launcher: lsp --debug", ""],
+  );
+});
+
+test("without a native language server `--version` asks `vize --version`", { skip }, () => {
+  const { dir, bin } = project(false);
+  const result = start(bin, dir, ["--version"]);
+  assert.deepEqual(
+    [result.status, result.stdout, result.stderr],
+    [0, "node launcher: --version", ""],
   );
 });
 

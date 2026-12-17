@@ -66,8 +66,8 @@ npm install -g vize
 vize-lsp --version
 ```
 
-`vize lsp` takes the same arguments as `vize-lsp` and hands them to it, so existing editor
-configurations keep working.
+`vize lsp` takes the same server options as `vize-lsp` and hands them to it, so existing editor
+configurations keep working. Only `vize-lsp` takes `--version`; use `vize --version` otherwise.
 
 The server reads the same project settings as the CLI: `vite.config.*` and `tsconfig.json`. See
 [Configuration](./configuration.md).

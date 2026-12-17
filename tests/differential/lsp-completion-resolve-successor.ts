@@ -95,7 +95,12 @@ export function withCompletionResolveDataSuccessor(
   let requests = 0;
   const parentSha256s = sourceServerSha256s(context.build);
   for (const process of witness.processes) {
-    assert.equal(process.launch.parentPid, witness.sourceCliPid);
+    // Unix `vize lsp` execs `vize-lsp` in place; Windows starts it as a child.
+    const sourcePid =
+      process.launch.parentSha256 === context.build.binarySha256
+        ? process.launch.parentPid
+        : (process.launch.launcherPid ?? process.launch.parentPid);
+    assert.equal(sourcePid, witness.sourceCliPid);
     assert(
       parentSha256s.includes(process.launch.parentSha256),
       "native producer must be launched by the source-built language server",

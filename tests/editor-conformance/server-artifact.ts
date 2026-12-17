@@ -6,7 +6,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-type Artifact = { sourceSha: string; sha256: string };
+// `lspSha256` is the digest of the `vize-lsp` beside `vize`, which `vize lsp` runs.
+type Artifact = { sourceSha: string; sha256: string; lspSha256?: string };
 
 export async function sha256(file: string): Promise<string> {
   const digest = createHash("sha256");
@@ -18,9 +19,23 @@ function sourceIdentity(sourceSha: string) {
   assert.match(sourceSha, /^[a-f0-9]{40}$/, "A complete source commit is required");
 }
 
+function languageServer(binary: string): string {
+  return path.join(path.dirname(binary), binary.endsWith(".exe") ? "vize-lsp.exe" : "vize-lsp");
+}
+
+async function exists(file: string): Promise<boolean> {
+  return fs.access(file).then(
+    () => true,
+    () => false,
+  );
+}
+
 export async function writeArtifact(binary: string, receipt: string, sourceSha: string) {
   sourceIdentity(sourceSha);
-  await fs.writeFile(receipt, JSON.stringify({ sourceSha, sha256: await sha256(binary) }, null, 2));
+  const artifact: Artifact = { sourceSha, sha256: await sha256(binary) };
+  const server = languageServer(binary);
+  if (await exists(server)) artifact.lspSha256 = await sha256(server);
+  await fs.writeFile(receipt, JSON.stringify(artifact, null, 2));
 }
 
 export async function verifyArtifact(binary: string, receipt: string, sourceSha: string) {
@@ -28,6 +43,13 @@ export async function verifyArtifact(binary: string, receipt: string, sourceSha:
   const artifact = JSON.parse(await fs.readFile(receipt, "utf8")) as Artifact;
   assert.equal(artifact.sourceSha, sourceSha, "The server must come from this source commit");
   assert.equal(artifact.sha256, await sha256(binary), "The downloaded server digest must match");
+  if (artifact.lspSha256 !== undefined) {
+    assert.equal(
+      artifact.lspSha256,
+      await sha256(languageServer(binary)),
+      "The vize-lsp beside the server must be the source-built one",
+    );
+  }
   return artifact;
 }
 

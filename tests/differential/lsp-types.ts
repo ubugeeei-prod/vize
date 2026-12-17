@@ -88,6 +88,8 @@ export type NativeCompletionWitness = {
       parentPid: number;
       parentExe: string;
       parentSha256: string;
+      /** Windows only: the parent's parent, which started `vize-lsp.exe`. */
+      launcherPid?: number;
       pid: number;
       real: string;
       args: string[];
