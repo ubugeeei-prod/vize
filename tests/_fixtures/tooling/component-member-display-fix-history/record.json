@@ -1,0 +1,54 @@
+{
+  "schema": "vize.componentMemberDisplayFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "component-option-statics-1615",
+      "case": "storybook-like-meta-wrong-component",
+      "frozenPackSha256": "f1130a65910f8e140c0f246197243c01a898784ff2000e0420d2f0d189b0a523",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type 'string' is not assignable to type 'AppComponent'.\nType 'string' is not assignable to type '{ readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props | undefined; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<HTMLAttributes & ReservedProps> | undefined; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { ...; } | undefined; }'.",
+          "after": "Type 'string' is not assignable to type 'AppComponent'."
+        }
+      ]
+    },
+    {
+      "pack": "component-render-h-props-9855",
+      "case": "missing-and-wrong-props",
+      "frozenPackSha256": "9e5bb91fd64abba40ee30ad3555af02d3b06c521f5ae09eee780f67f0caa4819",
+      "changes": [
+        {
+          "index": 0,
+          "before": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<CounterInstance>'.\nType '{}' is not assignable to type 'CounterInstance'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<CounterInstance>'.\nType '{}' is not assignable to type 'CounterInstance'.\nType '{}' is missing the following properties from type 'CounterInstance': $props, $emit, $slots"
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-on-sfc",
+      "frozenPackSha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<ChildInstance> | null'.\nType 'Element' is not assignable to type 'ChildInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<ChildInstance> | null'.\nType 'Element' is not assignable to type 'ChildInstance'.\nType 'Element' is missing the following properties from type 'ChildInstance': $props, $emit, $slots"
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-wrong-label-type",
+      "frozenPackSha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<ChildInstance> | null'.\nType 'Element' is not assignable to type 'ChildInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<ChildInstance> | null'.\nType 'Element' is not assignable to type 'ChildInstance'.\nType 'Element' is missing the following properties from type 'ChildInstance': $props, $emit, $slots"
+        }
+      ]
+    }
+  ]
+}

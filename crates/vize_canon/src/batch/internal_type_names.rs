@@ -7,9 +7,13 @@
 //! prints the alias name it sees, and a user would then read a name they can
 //! neither import nor look up. Each private alias here has the same parameters
 //! and meaning as the Vue type it shadows, so the message is reworded to the
-//! name Vue (and `vue-tsc`) uses.
+//! name Vue (and `vue-tsc`) uses. An elaboration into a component's private
+//! members is reported against the component type that holds them
+//! ([`constituents`]).
 
 use vize_carton::{String, ToCompactString};
+
+mod constituents;
 
 /// Private helper alias and the Vue type it is a copy of.
 const PUBLIC_NAMES: [(&str, &str); 3] = [
@@ -31,7 +35,7 @@ pub fn present_internal_type_names(message: &str) -> String {
             presented = replace_type_reference(&presented, private, public);
         }
     }
-    presented
+    constituents::present_generated_constituents(presented)
 }
 
 fn replace_type_reference(message: &str, private: &str, public: &str) -> String {

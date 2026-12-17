@@ -2,25 +2,6 @@
   "schema": "vize.generatedDisplayNamesRemaining.v1",
   "cases": [
     {
-      "pack": "component-option-statics-1615",
-      "case": "storybook-like-meta-wrong-component",
-      "names": [
-        "__vizeComponentMarker",
-        "__vizeFallthroughProps",
-        "__vizeFallthroughSource",
-        "__vizeHasFallthroughProps",
-        "__vizeNativeFallthroughRoot",
-        "__vizeRawProps"
-      ]
-    },
-    {
-      "pack": "component-render-h-props-9855",
-      "case": "missing-and-wrong-props",
-      "names": [
-        "__vizeRawProps"
-      ]
-    },
-    {
       "pack": "component-slot-event-kebab-false-positives-2134",
       "case": "tsx-kebab-prop-wrong-type",
       "names": [
@@ -40,20 +21,6 @@
       "case": "optional-valid-invalid-control",
       "names": [
         "__vizeInvalidFallthroughSpreadValues"
-      ]
-    },
-    {
-      "pack": "tsx-sfc-component-props-5962",
-      "case": "tsx-reserved-key-and-ref-on-sfc",
-      "names": [
-        "__vizeRawProps"
-      ]
-    },
-    {
-      "pack": "tsx-sfc-component-props-5962",
-      "case": "tsx-reserved-key-and-ref-wrong-label-type",
-      "names": [
-        "__vizeRawProps"
       ]
     },
     {
