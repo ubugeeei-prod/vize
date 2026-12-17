@@ -204,6 +204,7 @@ impl ServerState {
     /// invalidation to answer. The next Corsa-using request flushes this bit
     /// instead.
     pub(crate) fn mark_corsa_disk_state_dirty(&self) {
+        diagnosis_trace("dirty_mark", 1);
         self.invalidate_canonical_editor_paths();
         let _change = self.corsa_environment_change();
         let bridge = { self.corsa_bridge.read().clone() };
@@ -298,6 +299,10 @@ impl ServerState {
             && let Some(bridge) = self.corsa_bridge.read().as_ref()
         {
             bridge.forget_cached_vue_virtual_documents(&[path]);
+            diagnosis_trace("dirty_retire_membership", 1);
+            if std::env::var_os("VIZE_TRACE_EDITOR_PREPARATION").is_some() {
+                tracing::info!(target: "vize_editor_preparation", phase = "dirty_retire_uri", uri = %uri, event = "begin");
+            }
             bridge.mark_disk_project_state_dirty();
         }
     }
@@ -375,3 +380,11 @@ impl ServerState {
 mod tests;
 #[cfg(test)]
 mod typed_router_tests;
+
+/// Diagnosis-only counter (never merged).
+pub(crate) fn diagnosis_trace(name: &'static str, items: usize) {
+    if std::env::var_os("VIZE_TRACE_EDITOR_PREPARATION").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        tracing::info!(target: "vize_editor_preparation", phase = name, id = 0u64, items, event = "begin");
+        tracing::info!(target: "vize_editor_preparation", phase = name, id = 0u64, elapsed_ms = 0.0f64, completed = true, event = "end");
+    }
+}

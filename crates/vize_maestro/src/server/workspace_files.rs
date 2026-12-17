@@ -137,6 +137,7 @@ pub(super) async fn invalidate_changed_document_disk_project_state(
             typ: FileChangeType::CHANGED,
         }],
     ) {
+        crate::server::state::diagnosis_trace("dirty_workspace_files_1", 1);
         invalidate_corsa_disk_state(&server.state);
     }
 }

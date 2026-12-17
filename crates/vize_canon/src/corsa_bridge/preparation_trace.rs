@@ -60,3 +60,10 @@ impl Drop for Phase {
         }
     }
 }
+
+/// Diagnosis-only counter (never merged).
+pub(crate) fn count(name: &'static str, items: usize) {
+    if enabled() {
+        Phase::start(name, items).finish();
+    }
+}

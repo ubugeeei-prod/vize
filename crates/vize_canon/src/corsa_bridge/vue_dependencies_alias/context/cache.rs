@@ -110,6 +110,7 @@ impl SessionCache {
     }
 
     pub(in crate::corsa_bridge) fn clear(&mut self) {
+        crate::corsa_bridge::preparation_trace::count("alias_cache_clear", self.slots.len());
         self.slots.clear();
         self.project_snapshots.clear();
         self.project_members.clear();
@@ -128,6 +129,7 @@ impl SessionCache {
     /// context whose inputs moved is retired. The materialized snapshot stays
     /// for the next rebuild to remove stale mirror files precisely.
     pub(in crate::corsa_bridge) fn invalidate_disk_inputs(&mut self) {
+        crate::corsa_bridge::preparation_trace::count("alias_cache_invalidate", self.slots.len());
         for cached in self.slots.values_mut() {
             cached.needs_disk_validation = true;
         }

@@ -125,6 +125,10 @@ impl CorsaProjectClient {
             .explicit_project_config
             .clone()
             .unwrap_or_else(|| workspace_config_path(&root));
+        crate::corsa_bridge::preparation_trace::count(
+            "editor_transport_spawn",
+            usize::from(self.shared_editor_transport),
+        );
         if self.shared_editor_transport {
             self.retire_project_session()?;
             self.replace_project_transport(&config, &root)?;
@@ -253,6 +257,10 @@ impl CorsaProjectClient {
         &mut self,
         discard: bool,
     ) -> Result<(), String> {
+        crate::corsa_bridge::preparation_trace::count(
+            "editor_transport_retire_shared",
+            usize::from(self.editor_lsp.is_some()),
+        );
         // Keep the snapshot alive until its owning process is reaped: a full
         // SDK release queue makes snapshot drop synchronously call its peer.
         let session = self.session.take();
