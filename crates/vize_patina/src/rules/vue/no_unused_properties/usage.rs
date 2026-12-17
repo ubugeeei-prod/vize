@@ -262,9 +262,7 @@ impl<'a> Visit<'a> for ScriptReferenceVisitor<'_> {
     fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         // `count.value` names a member of another object. Only `this.msg` and
         // `$props.msg` read a prop.
-        // `this.$props` is the props object, not a prop named `$props`.
         if self.outside_excluded(it.property.span.start, it.property.span.end)
-            && it.property.name != WHOLE_PROPS
             && is_prop_member_object(&it.object)
         {
             self.names
@@ -289,23 +287,8 @@ fn is_prop_member_object(object: &Expression<'_>) -> bool {
     }
 }
 
-/// The name [`push_identifier_tokens`] records when a template reads the
-/// props object as a whole, which uses every prop.
-pub(super) const WHOLE_PROPS: &str = "$props";
-
-/// Whether the text after a token at `end` reads a named member (`.name` or
-/// `?.name`).
-fn reads_member(source: &str, end: usize) -> bool {
-    let rest = source.get(end..).unwrap_or_default().trim_start();
-    rest.strip_prefix("?.")
-        .or_else(|| rest.strip_prefix('.'))
-        .and_then(|member| member.trim_start().chars().next())
-        .is_some_and(is_identifier_start)
-}
-
 /// Push identifier tokens from `source`, skipping `shadowed` names and member
-/// names other than `this.name` / `$props.name`. A whole-object `$props` read
-/// is recorded as [`WHOLE_PROPS`].
+/// names other than `this.name` / `$props.name`.
 pub(super) fn push_identifier_tokens(
     source: &str,
     names: &mut FxHashSet<CompactString>,
@@ -328,27 +311,29 @@ pub(super) fn push_identifier_tokens(
         let Some(name) = source.get(offset..end) else {
             continue;
         };
-        // The object this token is a member of, when it follows `object.` or
-        // `object?.`.
         let member_of = previous.and_then(|(object, object_end)| {
             let between = source.get(object_end..offset)?.trim();
-            (between == "." || between == "?.").then_some(object)
+            ((between == "." || between == "?.") && (object == "this" || object == "$props"))
+                .then_some(object)
         });
-        if ch == '$' && name == WHOLE_PROPS {
-            // `$props.msg` reads one prop; `v-bind="$props"` or `$props[key]`
-            // reads the whole object.
-            if !reads_member(source, end) {
-                names.insert(CompactString::new(WHOLE_PROPS));
-            }
-        } else if match member_of {
-            // Only `this.name` and `$props.name` read a prop.
-            Some(object) => object == "this" || object == WHOLE_PROPS,
-            None => !shadowed.contains(name),
-        } {
+        if member_of.is_some()
+            || (!is_member_name(source, previous, offset) && !shadowed.contains(name))
+        {
             names.insert(CompactString::new(name));
         }
         previous = Some((name, end));
     }
+}
+
+fn is_member_name(source: &str, previous: Option<(&str, usize)>, offset: usize) -> bool {
+    let Some((_, object_end)) = previous else {
+        return false;
+    };
+    let Some(between) = source.get(object_end..offset) else {
+        return false;
+    };
+    let between = between.trim();
+    between == "." || between == "?."
 }
 
 /// Identifiers on the right of `=` inside a `v-for` or `v-slot` pattern are
@@ -454,4 +439,39 @@ fn is_identifier_start(ch: char) -> bool {
 #[inline]
 fn is_identifier_char(ch: char) -> bool {
     ch.is_alphanumeric() || ch == '_' || ch == '$'
+}
+
+/// The props object's name. The token scan records it for `$props.msg` and
+/// for a whole-object read alike.
+pub(super) const PROPS_OBJECT: &str = "$props";
+
+/// Whether `template` reads the props object as a whole (`v-bind="$props"`,
+/// `$props[key]`), which uses every prop. `$props.msg` reads only `msg`.
+///
+/// Only consulted when the token scan has recorded [`PROPS_OBJECT`], so a
+/// template without it pays nothing. Counting a `$props` in a comment or a
+/// text node only suppresses findings, the safe direction for this rule.
+pub(super) fn reads_whole_props(template: &str) -> bool {
+    template.match_indices(PROPS_OBJECT).any(|(start, _)| {
+        let end = start + PROPS_OBJECT.len();
+        let standalone = !template
+            .get(..start)
+            .and_then(|before| before.chars().next_back())
+            .is_some_and(is_identifier_char)
+            && !template
+                .get(end..)
+                .and_then(|after| after.chars().next())
+                .is_some_and(is_identifier_char);
+        standalone && !reads_member(template, end)
+    })
+}
+
+/// Whether the text after a token at `end` reads a named member (`.name` or
+/// `?.name`).
+fn reads_member(source: &str, end: usize) -> bool {
+    let rest = source.get(end..).unwrap_or_default().trim_start();
+    rest.strip_prefix("?.")
+        .or_else(|| rest.strip_prefix('.'))
+        .and_then(|member| member.trim_start().chars().next())
+        .is_some_and(is_identifier_start)
 }

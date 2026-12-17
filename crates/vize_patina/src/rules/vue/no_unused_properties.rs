@@ -91,7 +91,8 @@ use vize_l0::{CompactString, FxHashSet};
 use vize_relief::RootNode;
 
 use self::usage::{
-    PropsAccess, WHOLE_PROPS, classify_props_access, push_script_references, template_references,
+    PROPS_OBJECT, PropsAccess, classify_props_access, push_script_references, reads_whole_props,
+    template_references,
 };
 use super::macro_type_argument::macro_type_argument_span;
 
@@ -214,7 +215,12 @@ impl Rule for NoUnusedProperties {
             }
 
             // Reading the whole props object uses every prop.
-            if referenced.contains(WHOLE_PROPS) {
+            if referenced.contains(PROPS_OBJECT)
+                && descriptor
+                    .template
+                    .as_ref()
+                    .is_some_and(|template| reads_whole_props(&template.content))
+            {
                 return;
             }
 
