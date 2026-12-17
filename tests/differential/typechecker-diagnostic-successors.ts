@@ -53,6 +53,11 @@ const records = [
     "ffd93b341a91d5ce0130a8406defc0d40b7281eec6747d580fc7f29f64085fd2",
     "componentMemberDisplay",
   ],
+  [
+    "component-input-props-display",
+    "881288440a0686925baeaed6627c4a1b8477069e68e3a52b7823e9a9fe8f8c78",
+    "componentInputPropsDisplay",
+  ],
 ] as const;
 type Record = {
   schema: string;
