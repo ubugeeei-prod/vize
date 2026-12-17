@@ -16,6 +16,7 @@ fn ts_sfc() -> SfcScriptContext<'static> {
     SfcScriptContext {
         is_sfc: true,
         typescript: true,
+        sole_script_block: true,
         ..Default::default()
     }
 }
@@ -67,6 +68,31 @@ fn ignores_javascript_setup_and_standalone_modules() {
     ] {
         assert_eq!(lint(source, context).error_count, 0);
     }
+}
+
+#[test]
+fn ignores_option_companions_of_script_setup() {
+    let source = "export default { inheritAttrs: false }";
+    let companion = SfcScriptContext {
+        sole_script_block: false,
+        ..ts_sfc()
+    };
+    assert_eq!(lint(source, companion).error_count, 0);
+}
+
+#[test]
+fn companion_of_script_setup_is_not_reported_in_an_sfc() {
+    let source = "<script lang=\"ts\">\nexport default { inheritAttrs: false }\n</script>\n<script setup lang=\"ts\">\ndefineProps<{ msg: string }>()\n</script>\n<template><div>{{ msg }}</div></template>\n";
+    let result =
+        crate::Linter::with_preset(crate::LintPreset::HappyPath).lint_sfc(source, "Companion.vue");
+    assert_eq!(
+        result
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.rule_name == META.name)
+            .count(),
+        0
+    );
 }
 
 #[test]

@@ -27198,6 +27198,43 @@
       }
     },
     {
+      "id": "linter/require-define-component-setup-companion-14902",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "require-define-component-setup-companion-14902",
+        "files": [
+          {
+            "path": "Companion.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "9573fe499f80ab44f4eea32efcfd14999add3d2dee96c32ddcff641627278abe"
+          },
+          {
+            "path": "Options.vue.txt",
+            "role": "negative-control",
+            "sha256": "b804bf9f0fa53c7caa0fe35feb5850268bfd0d96bcdddb887366bc50fe66dad7"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/require-explicit-emits-parity-10822",
       "state": "active",
       "targets": [

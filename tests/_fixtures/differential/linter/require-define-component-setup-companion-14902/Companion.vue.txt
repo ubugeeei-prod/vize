@@ -1,0 +1,11 @@
+<script lang="ts">
+export default { inheritAttrs: false }
+</script>
+
+<script setup lang="ts">
+defineProps<{ msg: string }>()
+</script>
+
+<template>
+  <div v-bind="$attrs">{{ msg }}</div>
+</template>
