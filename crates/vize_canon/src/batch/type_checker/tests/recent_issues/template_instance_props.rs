@@ -212,7 +212,7 @@ fn runtime_object_props_reach_template_dollar_props() {
         return;
     };
 
-    let props_type = r#"Readonly<Readonly<$MappedOmit<Props, "isActive">> & { readonly isActive: boolean; } & {}>"#;
+    let props_type = r#"Readonly<Readonly<MappedOmit<Props, "isActive">> & { readonly isActive: boolean; } & {}>"#;
     assert_eq!(
         snapshot,
         vec![

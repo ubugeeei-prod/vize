@@ -29305,7 +29305,7 @@
   },
   "realProjects": {
     "registry": "tests/_fixtures/vue-ecosystem-fixtures.json",
-    "registrySha256": "22ca2ab7b59c2af7ce8175f1a1db6ab667ab9a5afc84612121a47226982471e3",
+    "registrySha256": "4ba47fcdc31a514b526066f0623d5a78d5c2cb4d8f2527c70b8d96b4907ca364",
     "requiredTools": [
       "compiler",
       "formatter",
@@ -29315,7 +29315,7 @@
       "typechecker"
     ],
     "projectCount": 150,
-    "typecheckTargetCount": 163,
+    "typecheckTargetCount": 164,
     "projects": [
       {
         "id": "vue-vben-admin",
@@ -29698,7 +29698,7 @@
       {
         "id": "buefy",
         "revision": "4f094cd51a229a0ac16097c77bf537ab4e94f701",
-        "typecheckTargets": ["buefy"],
+        "typecheckTargets": ["buefy", "buefy@docs"],
         "requiresNonSfcInputs": false
       },
       {
