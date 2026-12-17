@@ -1,0 +1,9 @@
+import type { PropType } from "vue"
+
+const ariaProps = {
+  ariaLabel: { type: String },
+  ariaOrientation: { type: String as PropType<"horizontal" | "vertical"> },
+}
+
+export const useAriaProps = <T extends keyof typeof ariaProps>(keys: T[]) =>
+  Object.fromEntries(keys.map((key) => [key, ariaProps[key]])) as Pick<typeof ariaProps, T>

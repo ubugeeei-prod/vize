@@ -72,7 +72,7 @@ fn collect_type_based_with_defaults_default_names(
     cache: &RuntimePropResolveCache,
 ) {
     let expression_source = cstr!("withDefaults({runtime_args})");
-    let mut visited = FxHashSet::default();
+    let mut visited = RuntimePropVisitSet::default();
     let allocator = Allocator::default();
     let Ok(Expression::CallExpression(call)) =
         Parser::new(&allocator, expression_source.as_str(), SourceType::ts()).parse_expression()

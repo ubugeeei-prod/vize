@@ -235,6 +235,7 @@ test("module import Rust CLI gates use the fail-closed Corsa helper", () => {
 
 test("plain script and reference Rust CLI gates use the fail-closed Corsa helper", () => {
   const files = [
+    ["check_imported_props_unlisted_spread_cli.rs", 1],
     ["check_inline_runtime_props_cli.rs", 1],
     ["check_plain_script_named_exports_cli.rs", 3],
     ["check_plain_script_namespace_cli.rs", 3],

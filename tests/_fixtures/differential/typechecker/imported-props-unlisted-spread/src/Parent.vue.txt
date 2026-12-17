@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import Picker from "./Picker.vue"
+</script>
+
+<template>
+  <Picker aria-label="Pick a date" size="lg" />
+  <Picker :size="1" />
+</template>

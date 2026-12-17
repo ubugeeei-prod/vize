@@ -47,18 +47,26 @@ pub(super) fn collect_props_from_object<'a>(
                     default_value: options.defaulted.then(|| RESOLVED_RUNTIME_DEFAULT.into()),
                 });
             }
-            ObjectPropertyKind::SpreadProperty(spread) => collect_props_from_spread_expression(
-                &spread.argument,
-                source,
-                path,
-                root_runtime_binding,
-                root_type_is_local,
-                imports,
-                local_values,
-                visited,
-                cache,
-                props,
-            ),
+            ObjectPropertyKind::SpreadProperty(spread) => {
+                let listed = props.len();
+                collect_props_from_spread_expression(
+                    &spread.argument,
+                    source,
+                    path,
+                    root_runtime_binding,
+                    root_type_is_local,
+                    imports,
+                    local_values,
+                    visited,
+                    cache,
+                    props,
+                );
+                // A spread whose props this walk cannot list still names
+                // props: only the checker's type of the object has them.
+                if props.len() == listed {
+                    visited.note_unlisted_spread();
+                }
+            }
         }
     }
 }

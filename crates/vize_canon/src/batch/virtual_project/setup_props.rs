@@ -21,7 +21,7 @@ pub(super) use cache::RuntimePropResolveCache;
 
 use crate::virtual_ts::RESOLVED_RUNTIME_DEFAULT;
 use default_props::merge_type_based_with_defaults_into_croquis;
-use imports::{collect_imports, find_imported_runtime_binding};
+use imports::{RuntimePropVisitSet, collect_imports, find_imported_runtime_binding};
 use runtime_props::{resolve_imported_runtime_props, resolve_inline_runtime_props};
 use syntax::runtime_arg_identifier;
 
@@ -91,7 +91,7 @@ fn merge_imported_runtime_props_into_croquis(
         return;
     };
 
-    let mut visited = FxHashSet::default();
+    let mut visited = RuntimePropVisitSet::default();
     let props = if let Some(runtime_binding) = runtime_arg_identifier(runtime_arg) {
         let import =
             find_imported_runtime_binding(&script_setup.content, runtime_binding).or_else(|| {
@@ -102,14 +102,20 @@ fn merge_imported_runtime_props_into_croquis(
         let Some(import) = import else {
             return;
         };
-        resolve_imported_runtime_props(
+        let props = resolve_imported_runtime_props(
             path,
             import.source.as_str(),
             import.imported.as_str(),
             runtime_binding,
             &mut visited,
             cache,
-        )
+        );
+        // The listing is partial: leave the props unlisted, so the contract
+        // and the template are typed from the checker's `typeof` the object.
+        if visited.has_unlisted_spread() {
+            return;
+        }
+        props
     } else {
         // The block's own language, through the projection's parse of it: a
         // `.vue` path would read `lang="ts"` source as JavaScript.
@@ -347,5 +353,40 @@ mod tests {
             .collect::<Vec<_>>();
         names.sort_unstable();
         assert_eq!(names, ["size", "target"]);
+    }
+
+    #[test]
+    fn imported_props_with_an_unlisted_spread_stay_typed_from_the_checker() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("props.ts"),
+            "import { useAriaProps } from './aria';\n\
+             export const listed = { size: String };\n\
+             export const partial = { size: String, ...useAriaProps(['ariaLabel']) };\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.path().join("aria.ts"),
+            "export const useAriaProps = (keys: string[]) => Object.fromEntries(keys.map((key) => [key, String]));\n",
+        )
+        .unwrap();
+        let names = |binding: &str| {
+            let croquis = augment_at(
+                &vize_carton::cstr!(
+                    "<script setup lang=\"ts\">import {{ {binding} }} from './props';\ndefineProps({binding});</script>"
+                ),
+                &dir.path().join("Component.vue"),
+            );
+            croquis
+                .macros
+                .props()
+                .iter()
+                .map(|prop| vize_carton::String::from(prop.name.as_str()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(names("listed"), ["size"]);
+        // A partial listing would hide `ariaLabel`; none at all keeps the
+        // component on `typeof partial`.
+        assert_eq!(names("partial"), Vec::<vize_carton::String>::new());
     }
 }
