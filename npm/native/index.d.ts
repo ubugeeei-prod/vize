@@ -32,6 +32,26 @@ export declare class PluginLintSession {
   lint(source: string, filename: string): any;
 }
 
+/** Plugin rules of one resolved plan, linting documents in batches. */
+export declare class PluginLintHarness {
+  /**
+   * Verify `plan` (canonical JSON) against `digest` and plan the rules
+   * `levels` (a JSON object of public rule IDs to `off`, `warn` or
+   * `error`) configures. Throws `[plugin/<code>]` refusals.
+   */
+  constructor(plan: string, digest: string, levels: string);
+  /**
+   * Lower `documents` and return the one lint request for all of them,
+   * or `null` when no rule crosses into JavaScript.
+   */
+  request(documents: Array<HarnessDocumentNapi>): string | null;
+  /**
+   * Map the runtime's `response` (or none) to each requested document's
+   * sorted diagnostics.
+   */
+  answer(response?: string | undefined | null): Array<any>;
+}
+
 /** Compose output hooks with any native compiler's checked result. */
 export declare function applyOutputPlugins(
   compiled: CompileResult,
@@ -1408,6 +1428,15 @@ export interface PluginLintOutputNapi {
   /** Suggested replacements over host-owned node spans. */
   fixes: Array<PluginFixNapi>;
   factProviders: Array<ProviderCostNapi>;
+}
+
+/** The plugin tools module the lint sidecar runs, for in-process hosts. */
+export declare function pluginToolsModule(): string;
+
+/** One document a harness lints. */
+export interface HarnessDocumentNapi {
+  filename: string;
+  source: string;
 }
 
 export declare function printCssAst(

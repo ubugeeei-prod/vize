@@ -405,3 +405,19 @@ fn before_attribute_order_runtime_keeps_its_complete_source_and_native_assembly(
         "015577f22b7f010f445f0bee74188cb55e7a93144205ec578cba01ed3d10f52d"
     );
 }
+
+#[test]
+fn in_process_hosts_import_the_exact_sidecar_plugin_tools() {
+    let module = super::plugin_tools_module().unwrap();
+    assert_eq!(module.matches(" from \"./").count(), 0);
+    assert_eq!(module.matches("export function resolvePluginPlan(").count(), 1);
+    assert_eq!(module.matches("export function runPluginLintJobs(").count(), 1);
+    let literal = serde_json::to_string(module.as_str()).unwrap();
+    assert_eq!(
+        super::vite_tools_runtime()
+            .unwrap()
+            .matches(literal.as_str())
+            .count(),
+        1
+    );
+}
