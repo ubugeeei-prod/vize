@@ -56,7 +56,7 @@ crates/vize_patina/src/rules/opinionated/vue/use_v_on_exact.rs	@keydown.ctrl
 crates/vize_patina/src/rules/opinionated/vue/use_v_on_exact.rs	@click.ctrl
 crates/vize_patina/src/rules/opinionated/vue/use_v_on_exact.rs	@click.shift
 crates/vize_patina/src/rules/opinionated/vue/v_on_handler_style.rs	@submit.prevent
-crates/vize_patina/src/rules/vue/attribute_order.rs	@keydown.meta.s.prevent
+crates/vize_patina/src/rules/vue/attribute_order/tests.rs	@keydown.meta.s.prevent
 crates/vize_patina/src/rules/vue/compatibility_template/restricted/tests.rs	@click.stop
 crates/vize_patina/src/rules/vue/compatibility_template/restricted/tests.rs	v-on:keyup.stop.prevent
 crates/vize_patina/src/rules/vue/compatibility_template/restricted/tests.rs	@click.STOP
