@@ -164,7 +164,9 @@ invalidating a plan that is valid today.
   policy travel in one request to a trusted Node sidecar. The sidecar starts as soon as a plugin rule
   is enabled, so Node startup and its own `vite.config.*` evaluation overlap the
   built-in pass. One process serves every pass of the run. It refuses a plan
-  whose digest differs (`plan-stale`). Each rule runs once per document.
+  whose digest differs (`plan-stale`). Each rule runs once per document
+  that has a record it visits; other documents build no batch or facts for it,
+  and a pass with no such document makes no request.
   Reports name visited records; the host owns spans, severity, message
   rendering (`{name}` placeholders from bounded `data`) and ordering.
 - **Receipt.** `vize lint --profile` prints a `vize_plugin_receipt:` JSON

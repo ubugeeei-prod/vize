@@ -149,7 +149,7 @@ export function build(root, target, out) {
     buildEnvironment,
   );
   const suites = memorySuites(root);
-  assert.equal(suites.length, 15, "fourteen level and one formatter providers required");
+  assert.equal(suites.length, 16, "fifteen level and one formatter providers required");
   const args = [
     "bench",
     "--locked",

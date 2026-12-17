@@ -124,6 +124,10 @@ harness = false
 name = "davinci_script_lint"
 harness = false
 
+[[bench]]
+name = "davinci_plugin_batch"
+harness = false
+
 [[test]]
 name = "davinci_markup_differential"
 required-features = ["legacy-differential"]

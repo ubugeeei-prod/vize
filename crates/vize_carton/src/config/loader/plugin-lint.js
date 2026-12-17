@@ -43,7 +43,12 @@ function runJob(resolved, job) {
         reports:
           capability.id === "lint.plugin-v1"
             ? run(batch)
-            : runRule(run, plugin, capability.data, JSON.parse(batch)),
+            : runRule(
+                run,
+                plugin,
+                capability.data,
+                typeof batch === "string" ? JSON.parse(batch) : batch,
+              ),
       };
     } catch (error) {
       if (error instanceof VizePluginPlanError) throw error;

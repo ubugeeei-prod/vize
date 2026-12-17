@@ -191,7 +191,9 @@ impl PluginLint {
                 let position = *positions.get(position).ok_or_else(|| {
                     String::from("[plugin/plan-invalid] missing scoped receipt job")
                 })?;
-                receipt.record_batch(position, built.nodes, built.json.len());
+                if let Some(built) = built {
+                    receipt.record_batch(position, built.nodes, built.json.len());
+                }
             }
             documents.push((index, lowered));
         }
@@ -199,10 +201,11 @@ impl PluginLint {
         let Some(sidecar_slot) = self.sidecar.as_ref() else {
             return Ok(());
         };
-        if documents.is_empty() || !jobs.crosses() {
+        let lowered: Vec<_> = documents.iter().map(|(_, lowered)| lowered).collect();
+        // Documents without a record any rule visits never cross into JS.
+        if !jobs.crosses_for(&lowered) {
             return Ok(());
         }
-        let lowered: Vec<_> = documents.iter().map(|(_, lowered)| lowered).collect();
         let request = jobs.request(&lowered)?;
         let sidecar = Instant::now();
         let response = sidecar_slot

@@ -34,40 +34,33 @@ pub(super) fn resolve<'d>(
         ),
         None => None,
     };
-    // The span the target covers and, for a range, its value and where
-    // that value was authored.
-    let (span, value) = match (attribute, part) {
+    let span = match (attribute, part) {
         (Some(_), Some(_)) => return Err("a target names an attribute and a part"),
-        (None, Some(part)) => {
-            let span = document
-                .part_span(node, part)
-                .ok_or("a report names a part the interpolation lacks")?;
-            let value = document
-                .interpolation_parts(node)
-                .and_then(|parts| parts.into_iter().nth(part))
-                .map(|part| (span, part.value));
-            (span, value)
-        }
-        (attribute, None) => {
-            let span = node
-                .report_span(attribute)
-                .ok_or("a report names a static attribute the node lacks")?;
-            let value = node
-                .value_span
-                .zip(node.value.clone())
-                .filter(|_| attribute.is_none());
-            (span, value)
-        }
+        (None, Some(part)) => document
+            .part_span(node, part)
+            .ok_or("a report names a part the interpolation lacks")?,
+        (attribute, None) => node
+            .report_span(attribute)
+            .ok_or("a report names a static attribute the node lacks")?,
     };
     let Some(range) = target.get("range") else {
         return Ok((node, span));
     };
-    let (value_span, value) =
-        value.ok_or("a range needs a target whose value has an authored span")?;
+    // Only a subrange needs the rendered value to verify its authored bytes.
+    let parts = part.and_then(|_| document.interpolation_parts(node));
+    let (value_span, value) = match part {
+        Some(index) => parts
+            .as_ref()
+            .and_then(|parts| parts.get(index))
+            .map(|part| (span, part.value.as_str())),
+        None if attribute.is_none() => node.value_span.zip(node.value.as_deref()),
+        None => None,
+    }
+    .ok_or("a range needs a target whose value has an authored span")?;
     let authored = document
         .source
         .get(value_span.start as usize..value_span.end as usize)
-        .filter(|authored| *authored == value.as_str())
+        .filter(|authored| *authored == value)
         .ok_or("a range needs a value that is its authored text")?;
     let bounds = range
         .as_array()
