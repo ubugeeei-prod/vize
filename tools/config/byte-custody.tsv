@@ -184,7 +184,6 @@ crates/vize_canon/src/lsp_client/session_storage.rs	sha256:258a461d1621f3126a0f6
 crates/vize_canon/src/projection/expr.rs	sha256:c0a867ee80e8a32940eb3c13bfdcf5efc5e21a94072cbedec0ba837021c4c3dc	enforced	tests/_fixtures/differential/typechecker/manifest.json
 crates/vize_canon/src/projection/expr/tests.rs	sha256:02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a	enforced	tests/_fixtures/differential/typechecker/manifest.json
 crates/vize_canon/src/virtual_ts/expressions/generic_props_call.rs	sha256:ed55d4370e4775efb15e2836c02c829fcd7ef3277b17a834fe15d36dc8db4792	enforced	tests/_fixtures/tooling/native-function-slot-navigation-14788.json
-crates/vize_canon/src/virtual_ts/expressions/native_slot_names.rs	sha256:621fe2369a79e7b80457151ad90f433aac98ba003ae3f78c61a1a3da2cdf62cf	enforced	tests/_fixtures/tooling/native-function-slot-navigation-14788.json
 crates/vize_canon/src/virtual_ts/expressions/unchecked_prop_values.rs	sha256:6acfd2e5ad8e4e869d0ba72052dbcbbc9290627f61bb67782c1e3e505c6e38c0	enforced	tests/_fixtures/tooling/shared-usage-gates.json
 crates/vize_canon/src/virtual_ts/generator/anchors/contextual_names.rs	blob:e7e4a6428ddc731250163df61a202f8ce4ca8216	enforced	editors/vscode/test/css-hover-source-custody.json
 crates/vize_canon/src/virtual_ts/generator/binding_output.rs	sha256:ccb683178c93c39bdecfa9b19fa14cfa9314118a598051edd1cc45e6dd895ff3	enforced	tests/_fixtures/tooling/component-metadata-13430.json

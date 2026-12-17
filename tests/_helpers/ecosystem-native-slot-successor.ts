@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 
+import { forwardNativeSlotContractAliases } from "./native-slot-contract-alias-transition.ts";
+
 const bytes = fs.readFileSync(
   new URL("../_fixtures/ecosystem-current-packet-463bb/native-slot-names.json", import.meta.url),
 );
@@ -34,4 +36,9 @@ export function forwardEcosystemNativeSlots(file: string, source: string): strin
   }
   assert.deepEqual(identity(current), record.after);
   return current;
+}
+
+/** The recorded native-slot successor, then the per-usage slot contract alias. */
+export function forwardEcosystemSlotChecks(file: string, source: string): string {
+  return forwardNativeSlotContractAliases(forwardEcosystemNativeSlots(file, source));
 }
