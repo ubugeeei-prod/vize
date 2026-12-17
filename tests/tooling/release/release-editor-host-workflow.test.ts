@@ -1,5 +1,6 @@
 import { readAutomationPrograms, workflowProgram } from "../support/automation-source.ts";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,7 +11,7 @@ import {
   prepareReleaseZedProfile,
   writeReleaseZedSettings,
 } from "../../editor-conformance/release-zed-settings.ts";
-import { readRepoFile } from "../support/github-workflows.ts";
+import { readRepoFile, root } from "../support/github-workflows.ts";
 
 type Step = {
   env?: Record<string, unknown>;
@@ -126,6 +127,39 @@ test("release editor hosts install the supplied CLI and VSIX without rebuilding 
   );
   assert.equal(zed?.if, "inputs.release-workspace != ''");
 });
+
+test(
+  "release hosts require a matching language server beside the supplied CLI",
+  { skip: process.platform === "win32" },
+  (t) => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-release-host-"));
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    const cli = path.join(cwd, "vize");
+    const server = path.join(cwd, "vize-lsp");
+    const installer = path.join(
+      root,
+      ".github/actions/vscode-host-smoke/scripts/install-and-verify-the-supplied-release-cli.sh",
+    );
+    const install = () =>
+      spawnSync("bash", [installer], {
+        cwd,
+        env: { ...process.env, PREBUILT_SERVER: cli, EXPECTED_VERSION: "1.2.3" },
+        encoding: "utf8",
+      });
+    fs.writeFileSync(cli, "#!/bin/sh\necho vize 1.2.3\n", { mode: 0o755 });
+    assert.equal(install().status, 1);
+    fs.writeFileSync(server, "#!/bin/sh\necho vize-lsp 1.2.2\n", { mode: 0o755 });
+    assert.equal(install().status, 1);
+    fs.writeFileSync(server, "#!/bin/sh\necho vize-lsp 1.2.3\n");
+    const result = install();
+    assert.equal(result.status, 0, result.stderr);
+    for (const file of [cli, server]) {
+      const staged = path.join(cwd, "target", "ci", path.basename(file));
+      fs.accessSync(staged, fs.constants.X_OK);
+      assert.deepEqual(fs.readFileSync(staged), fs.readFileSync(file));
+    }
+  },
+);
 
 test("release Zed settings trust the isolated worktree and opt Vize into Vue", (t) => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-release-zed-settings-"));

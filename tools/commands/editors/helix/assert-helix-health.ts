@@ -37,7 +37,8 @@ function resolveServerPath(): string {
   const configured = process.env.VIZE_SERVER_PATH?.trim();
   const candidate = configured || path.join(repositoryRoot, "target", "ci", "vize");
   try {
-    return fs.realpathSync(candidate);
+    const cli = fs.realpathSync(candidate);
+    return fs.realpathSync(path.join(path.dirname(cli), "vize-lsp"));
   } catch (error) {
     throw new Error(`Vize server does not exist: ${String(error)}`);
   }

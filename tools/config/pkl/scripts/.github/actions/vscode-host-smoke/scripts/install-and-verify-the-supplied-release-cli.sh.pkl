@@ -7,8 +7,12 @@ commands {
   #"""
   test -n "$EXPECTED_VERSION"
   test -f "$PREBUILT_SERVER"
+  language_server="$(dirname "$PREBUILT_SERVER")/vize-lsp"
+  test -x "$language_server"
   mkdir -p target/ci
   install -m 0755 "$PREBUILT_SERVER" target/ci/vize
+  install -m 0755 "$language_server" target/ci/vize-lsp
   test "$(target/ci/vize --version)" = "vize $EXPECTED_VERSION"
+  test "$(target/ci/vize-lsp --version)" = "vize-lsp $EXPECTED_VERSION"
   """#
 }

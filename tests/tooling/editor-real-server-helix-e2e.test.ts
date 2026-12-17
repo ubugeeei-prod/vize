@@ -48,6 +48,7 @@ test("CI checks the package with a pinned official Helix before the server scena
 test("the official Helix health guard checks both packaged language entries exactly", () => {
   const health = readRepoFile("tools", "commands", "editors", "helix", "assert-helix-health.ts");
 
+  assert.match(health, /path\.join\(path\.dirname\(cli\), "vize-lsp"\)/);
   assert.match(health, /\["--health", language\]/);
   assert.match(health, /for \(const language of \["vue", "art-vue"\]\)/);
   assert.match(health, /configured\.length !== 1 \|\| configured\[0\] !== expectedServer/);
@@ -58,12 +59,12 @@ test("the official Helix health guard checks both packaged language entries exac
 test("the Helix health parser preserves UTF-8 and isolates configured servers", () => {
   const output = [
     "Configured language servers:",
-    "\u001B[32m✓\u001B[0m vize: /tmp/vize",
+    "\u001B[32m✓\u001B[0m vize: /tmp/vize-lsp",
     "Configured debug adapter: None",
   ].join("\n");
   assert.deepEqual(
     linesBetween(stripAnsi(output), "Configured language servers:", "Configured debug adapter:"),
-    ["✓ vize: /tmp/vize"],
+    ["✓ vize: /tmp/vize-lsp"],
   );
 });
 

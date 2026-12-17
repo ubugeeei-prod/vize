@@ -23,8 +23,8 @@ fn run() -> Result<(), String> {
     let languages = common::read_text(repo.join("editors/helix/languages.toml"))?;
     for needle in [
         "[language-server.vize]",
-        "command = \"vize\"",
-        "args = [\"lsp\"]",
+        "command = \"vize-lsp\"",
+        "args = []",
     ] {
         if !languages.contains(needle) {
             return Err(format!("Helix languages.toml missing {needle}"));
