@@ -72855,6 +72855,45 @@
       }
     },
     {
+      "id": "typechecker/regression/plain-script-array-type-query-13044",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "plain-script-array-type-query-13044/src/Carousel.vue.txt",
+          "sha256": "795210da7a01527106bc25c856b8b70486cff720ddc034cee45d2cd5a6d35b6b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "plain-script-array-type-query-13044/src/Consumer.vue.txt",
+          "sha256": "68987ec852b4c803dd7891a1a7b07c0dc8e49aa4fb57f256bb49900d3d2c0891",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "plain-script-array-type-query-13044/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_plain_script_named_exports_cli::check_keeps_exported_tuple_types_used_by_the_same_component_precise reproduces #13044 on a Buefy-style prop. The exported array determines the prop type and the consumer must reject an invalid mode at 4:7 with TS2322. Input-only batch registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/plain-script-expando-12989",
       "state": "active",
       "targets": [

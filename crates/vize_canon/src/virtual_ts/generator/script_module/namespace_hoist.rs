@@ -45,6 +45,8 @@ use vize_carton::{CompactString, FxHashSet, append};
 
 use super::plain_exports::{PlainScriptExport, collect_declaration_exports};
 
+mod array_exports;
+
 /// Plain-`<script>` declarations that have to be emitted at module scope so a
 /// `namespace` is not stranded inside `__setup()`.
 #[derive(Debug, Default)]
@@ -121,11 +123,12 @@ impl NamespaceHoistPlan {
                 namespace_names.insert(name);
             }
         }
+        let mut hoisted = FxHashSet::default();
+        array_exports::collect(&parsed.program.body, &mut spans, &mut hoisted);
         if spans.is_empty() && namespace_names.is_empty() {
             return Self::default();
         }
 
-        let mut hoisted = FxHashSet::default();
         for statement in &parsed.program.body {
             let Some((declaration, span)) = top_level_declaration(statement) else {
                 continue;

@@ -2272,6 +2272,47 @@
       }
     },
     {
+      "id": "lsp/regression/crlf-carried-diagnostic-range",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "crlf-carried-diagnostic-range",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "33bc2f4095230a0c11b1f41aef04adcb7ecb52a4b7b27924cf4de1a07512baa5"
+          }
+        ]
+      },
+      "case": {
+        "path": "crlf-carried-diagnostic-range/case.json",
+        "sha256": "c84f951819300deaa491590be9466db64cb343fa822925931c9a0e2bd335cfb6"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": true,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/css-bind-captured-scope-12549",
       "state": "active",
       "targets": [
