@@ -64,23 +64,14 @@ them through an adapter and executes the original plugin unchanged.
 ### Reading template interpolations
 
 A single mustache such as `{{ t('hello') }}` gives a `ui.interpolation` record
-whose `value` is just `t('hello')`. Multiple mustaches or surrounding text
-produce one record for the run. Its `value` includes braces and normalizes
-mustache spacing. For example, `Hello {{name}}` becomes `Hello {{ name }}`.
-The static text has no separate `ui.text` record.
+whose `value` is `t('hello')`. A run of mustaches and text gives one record whose
+`value` normalizes braces (`Hello {{name}}` becomes `Hello {{ name }}`) and no
+`ui.text` record. Reports and fixes cover the whole authored run, braces included.
 
-A report covers the whole original run, including the braces even for a single
-mustache. A fix replaces that same span. Avoid using `value` to calculate
-source offsets or to reconstruct the surrounding text for a fix.
-
-To read and report each expression on its own, demand `interpolation-parts`.
-It maps every `ui.interpolation` record ID to its parts in document order. A
-single mustache is one dynamic part. A run has one part per expression and per
-static text between them, so `Hi {{ name }}!` gives `Hi `, `name` and `!`.
-Each part has `value` (the trimmed expression, or the text as Vue renders it),
-`dynamic`, and its authored `start` and `end`. A dynamic part's range covers
-only the expression inside the braces. Report `part` with the index to
-underline and fix only that range:
+Demand `interpolation-parts` to address one expression. It maps each record ID
+to its parts in document order (`Hi {{ name }}!` gives `Hi `, `name` and `!`),
+each with `value`, `dynamic` and authored `start`/`end`. A dynamic part spans
+only the expression inside its braces. Report `part` to target just that range:
 
 ```ts
 import { defineVizePlugin } from "@vizejs/plugin-sdk/v2";
@@ -94,7 +85,7 @@ export const i18n = defineVizePlugin({
   setup(api) {
     api.lint.rule({
       id: "no-legacy-key",
-      meta: { messages: { legacy: "Rename the {key} key." }, defaultLevel: "warn" },
+      meta: { messages: { legacy: "Rename this legacy key." }, defaultLevel: "warn" },
       visit: ["ui.interpolation"],
       demands: ["interpolation-parts"],
       run(context) {
@@ -102,7 +93,7 @@ export const i18n = defineVizePlugin({
         for (const node of context.nodes) {
           for (const [part, { value, dynamic }] of (parts.get(node.id) ?? []).entries()) {
             if (dynamic && value.includes("legacy."))
-              context.report({ node, part, messageId: "legacy", data: { key: value } });
+              context.report({ node, part, messageId: "legacy" });
           }
         }
       },
