@@ -165,7 +165,7 @@ type $ComponentFallthroughProps<C> = {
 };
 type $ComponentInputProps<T, Declared = {}> = T extends unknown
   ? Partial<T> &
-      Partial<$KebabProps<T>> &
+      Partial<{ [K in keyof T & string as $KebabCase<K>]: T[K] }> &
       Declared &
       $FallthroughAttrs<T & Declared> &
       $PublicComponentInputProps
@@ -205,7 +205,6 @@ type $ComponentInput<T, Declared, Authored> =
     : T extends unknown
       ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
       : never;
-type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
 type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined]
   ? string extends T
     ? false
@@ -294,7 +293,7 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U
             keyof Src extends keyof any
               ?
                   | (Pick<
-                      $AuthoredKeyWitness<Jsx>,
+                      { [K in keyof Jsx]: unknown },
                       keyof Jsx &
                         ($IsAny<Declared & $PublicComponentInputProps> extends true
                           ? never
@@ -428,7 +427,6 @@ export type {
   $ComponentInputGuardFor,
   $ComponentInputFor,
   $ComponentInput,
-  $AuthoredKeyWitness,
   $IsUnit,
   $JsxExtras,
   $ComponentInputGuard,

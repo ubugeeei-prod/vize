@@ -41,7 +41,6 @@ import type {
   $ComponentInputGuardFor,
   $ComponentInputFor,
   $ComponentInput,
-  $AuthoredKeyWitness,
   $IsUnit,
   $JsxExtras,
   $ComponentInputGuard,

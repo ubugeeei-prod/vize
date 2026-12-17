@@ -204,7 +204,7 @@ declare global {
   };
   type $ComponentInputProps<T, Declared = {}> = T extends unknown
     ? Partial<T> &
-        Partial<$KebabProps<T>> &
+        Partial<{ [K in keyof T & string as $KebabCase<K>]: T[K] }> &
         Declared &
         $FallthroughAttrs<T & Declared> &
         $PublicComponentInputProps
@@ -233,7 +233,6 @@ declare global {
       : T extends unknown
         ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
         : never;
-  type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
   // prettier-ignore
   type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined] ? string extends T ? false : number extends T ? false : bigint extends T ? false : symbol extends T ? false : true : false;
   // prettier-ignore
@@ -241,7 +240,7 @@ declare global {
   // prettier-ignore
   type $ComponentInputGuard<T, D, A, U, S, X = Exclude<keyof A, keyof $ComponentInputProps<T, D>>, N = Exclude<$RequiredKeys<T>, keyof A>, M = N extends string ? A extends { [P in $KebabCase<N>]: unknown } ? never : N : never> = [M] extends [never] ? [X] extends [never] ? [N] extends [never] ? T : Pick<T, Exclude<keyof T, N>> : $JsxExtras<T, X, U, S, [N] extends [never] ? T : Pick<T, Exclude<keyof T, N>>> : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
   // prettier-ignore
-  type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, keyof Src extends keyof any ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof $ComponentInputProps<T, Declared> : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & { [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<T, Declared, Jsx, U, Src> }[0] : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;
+  type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, keyof Src extends keyof any ? (Pick<{ [K in keyof Jsx]: unknown }, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof $ComponentInputProps<T, Declared> : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & { [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<T, Declared, Jsx, U, Src> }[0] : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;
   type $IsUnknown<T> = unknown extends T ? ([keyof T] extends [never] ? true : false) : false;
   type $UsePublicInstance<T> = 0 extends 1 & T ? true : $IsUnknown<T>;
   type $LiteralKeys<T> = keyof {
