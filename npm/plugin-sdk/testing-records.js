@@ -44,6 +44,8 @@ export async function runRecords(rule, roots, { options, facts = {}, file = "Tes
     runtime: globalThis.Bun ? "bun" : "node",
   });
   const visited = nodes.filter((node) => rule.kinds.includes(node.kind));
+  // As in `vize lint`, a document without a visited record never reaches the rule.
+  if (visited.length === 0) return [];
   const batch = JSON.stringify({
     schema: 1,
     plugin: "test",

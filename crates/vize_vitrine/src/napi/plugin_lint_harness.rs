@@ -80,10 +80,11 @@ impl PluginLintHarnessNapi {
                 }
             }
         }
-        if !jobs.crosses() {
+        let documents: Vec<&LoweredDocument> = self.lowered.iter().collect();
+        // As in `vize lint`, documents no rule visits never cross into JS.
+        if !jobs.crosses_for(&documents) {
             return Ok(None);
         }
-        let documents: Vec<&LoweredDocument> = self.lowered.iter().collect();
         let request = jobs.request(&documents).map_err(invalid)?;
         String::from_utf8(request).map(Some).map_err(invalid)
     }
