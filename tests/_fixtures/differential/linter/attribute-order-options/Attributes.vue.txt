@@ -1,0 +1,35 @@
+<script setup lang="ts">
+defineProps<{ items: string[] }>()
+</script>
+
+<template>
+  <section>
+    <div class="panel" v-if="open" />
+    <div :title="title" class="panel" disabled />
+    <div disabled class="panel" :title="title" />
+    <div id="main" v-for="item in items" :key="item" />
+    <input v-model="value" ref="field" />
+    <div @click="go" v-focus :zeta="zeta" />
+    <div v-html="html" class="panel" />
+    <Card :beta="beta" :alpha="alpha" />
+    <Card alpha="a" :alpha="alpha" />
+    <Card :alpha="alpha" alpha="a" />
+    <Card v-bind="attrs" :zeta="zeta" class="panel" />
+    <Card :zeta="zeta" v-bind="attrs" />
+    <Card class="a-very-long-class-name" :x="x" />
+    <Card v-if="open" #default="scope" />
+    <Card #default="scope" v-if="open" />
+    <div slot="header" v-if="open" />
+    <div @click="go" @blur="leave" />
+    <div v-focus v-blur @click.stop="go" @click="go" />
+    <Card is="Panel" v-for="item in items" :key="item" />
+    <div :key="key" id="main" />
+    <div v-show="open" v-once id="main" v-model="value" />
+    <Card v-bind="attrs" />
+    <input v-model="value" v-bind="attrs" @input="go" />
+    <div v-bind="attrs" v-if="open" />
+    <div v-model="value" slot-scope="scope" />
+    <div slot-scope="scope" slot="item" />
+    <template scope="scope" v-focus />
+  </section>
+</template>

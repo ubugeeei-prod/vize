@@ -9,6 +9,54 @@ These options use the names and defaults of
 matching entry replaces the rule's full option object, and `{}` selects the defaults again. Unknown
 fields and values of the wrong type are rejected.
 
+## `vue/attribute-order`
+
+The options of eslint-plugin-vue's `vue/attributes-order`, with the same defaults.
+
+- `order` lists positions. Each entry is a group, or an array of groups that share a position.
+  The groups are `DEFINITION`, `LIST_RENDERING`, `CONDITIONALS`, `RENDER_MODIFIERS`, `GLOBAL`,
+  `UNIQUE`, `SLOT`, `TWO_WAY_BINDING`, `OTHER_DIRECTIVES`, `ATTR_DYNAMIC`, `ATTR_STATIC`,
+  `ATTR_SHORTHAND_BOOL`, `EVENTS` and `CONTENT`; `OTHER_ATTR` stands for the three `ATTR_*`
+  groups and cannot be combined with them. Groups left out are not checked. The default is the
+  style guide order, with `UNIQUE` and `SLOT` sharing a position and `OTHER_ATTR` after
+  `OTHER_DIRECTIVES`.
+- `alphabetical: true` sorts attributes that share a position by name. A binding such as `:title`
+  sorts by its argument, other directives as `v-on:click.stop`, and a static attribute goes before
+  a binding of the same name.
+- `sortLineLength: true` sorts attributes that share a position by their length first, then by
+  name when `alphabetical` is on.
+- `ignoreVBindObject: true` never checks `v-bind="object"`. Without it, an object spread next to
+  another attribute is skipped, because moving it would change which value wins.
+
+`slot-scope`, and `scope` on a `<template>`, are directives here, as in Vue's template parser.
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/attribute-order": "error" },
+    ruleOptions: { "vue/attribute-order": { alphabetical: true } },
+  },
+});
+```
+
+Bad with this config:
+
+```vue
+<template>
+  <input :value="value" :disabled="disabled" @input="update" />
+</template>
+```
+
+Good with this config:
+
+```vue
+<template>
+  <input :disabled="disabled" :value="value" @input="update" />
+</template>
+```
+
 ## `vue/no-duplicate-attributes`
 
 `allowCoexistClass` and `allowCoexistStyle` both default to `true`, so `class` may sit next to

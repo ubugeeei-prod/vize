@@ -39,11 +39,12 @@
     "mapped": 88,
     "unimplemented": 23,
     "intentionalDivergence": 1,
-    "mappedWithTypedOptions": 50,
-    "mappedWithoutTypedOptions": 38
+    "mappedWithTypedOptions": 51,
+    "mappedWithoutTypedOptions": 37
   },
   "mappedWithTypedOptions": [
     ["vue/attribute-hyphenation", "vue/attribute-hyphenation"],
+    ["vue/attributes-order", "vue/attribute-order"],
     ["vue/block-lang", "vue/block-lang"],
     ["vue/block-order", "vue/sfc-element-order"],
     ["vue/component-definition-name-casing", "vue/component-definition-name-casing"],
