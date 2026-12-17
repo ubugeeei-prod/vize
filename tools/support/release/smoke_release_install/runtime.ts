@@ -157,8 +157,8 @@ function treeObservation(directory: string, installDir: string): Record<string, 
 function runLspRuntimeCheck(command: string, args: readonly string[], installDir: string) {
   const app = path.join(installDir, "src/App.vue");
   const context = JSON.stringify([command, args, installDir, app]);
-  const command = process.env.NODE_BIN ?? "node";
-  runCommand(command, [consumerProgram(installDir, "lsp.mjs"), context], installDir);
+  const node = process.env.NODE_BIN ?? "node";
+  runCommand(node, [consumerProgram(installDir, "lsp.mjs"), context], installDir);
 }
 
 export function runRuntimeChecks(
