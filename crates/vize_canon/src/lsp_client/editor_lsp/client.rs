@@ -428,6 +428,10 @@ impl CorsaProjectClient {
     /// Drop the editor session so the next request respawns it after a project
     /// session transition.
     pub(in crate::lsp_client) fn retire_editor_lsp(&mut self) -> Result<(), String> {
+        crate::corsa_bridge::preparation_trace::count(
+            "editor_transport_retire",
+            usize::from(self.editor_lsp.is_some()),
+        );
         if self.project_session_attached_to_editor {
             return self.retire_shared_editor_transport(false);
         }

@@ -110,6 +110,12 @@ async fn did_change_in_context(
         server.state.observe_workspace_project_file_events(changes);
         server.state.invalidate_component_interfaces();
         if changes_invalidate_disk_project_state(&server.state, changes) {
+            crate::server::state::diagnosis_trace("dirty_watched", changes.len());
+            if std::env::var_os("VIZE_TRACE_EDITOR_PREPARATION").is_some() {
+                for change in changes.iter() {
+                    tracing::info!(target: "vize_editor_preparation", phase = "dirty_watched_uri", uri = %change.uri, typ = ?change.typ, event = "begin");
+                }
+            }
             invalidate_corsa_disk_state(&server.state);
         }
         // Any watched change can affect an open importer; declaration changes

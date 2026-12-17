@@ -107,6 +107,7 @@ impl SessionCache {
     }
 
     pub(in crate::corsa_bridge) fn clear(&mut self) {
+        crate::corsa_bridge::preparation_trace::count("alias_cache_clear", self.slots.len());
         self.slots.clear();
         self.project_snapshots.clear();
         self.project_members.clear();
@@ -123,6 +124,7 @@ impl SessionCache {
     /// Retire compiled contexts while keeping the materialized snapshot that
     /// the next rebuild needs to remove stale mirror files precisely.
     pub(in crate::corsa_bridge) fn invalidate_disk_inputs(&mut self) {
+        crate::corsa_bridge::preparation_trace::count("alias_cache_invalidate", self.slots.len());
         self.slots.clear();
         self.project_overlay_identities.clear();
         self.reset_prebuilt();

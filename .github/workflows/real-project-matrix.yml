@@ -224,6 +224,7 @@ jobs:
           VIZE_LSP_BIN: target/ci/vize
           VIZE_LSP_REQUIRE_SOURCE_BUILD: "1"
           VIZE_LSP_BUILD_RECIPE: "cargo build --profile ci -p vize"
+          VIZE_TRACE_EDITOR_PREPARATION: "1"
         run: . "${{ env.VIZE_CI_FILES }}/check-real-project-lsp-lifecycle.sh"
 
       - name: Validate source-bound LSP wire

@@ -20,6 +20,7 @@ pub(super) async fn did_create_files(server: &MaestroServer, params: &CreateFile
         // reverse edge yet. Keep the fallback bounded by editor-open files.
         dependents = include_open_typecheck_documents(&state, dependents);
         record_created_files(&state, params);
+        crate::server::state::diagnosis_trace("dirty_project_op_1", 1);
         invalidate_corsa_disk_state(&state);
     }
     record_created_files(&server.state, params);
@@ -42,6 +43,7 @@ pub(super) async fn did_delete_files(server: &MaestroServer, params: &DeleteFile
         dependents.extend(affected);
         record_deleted_files(&state, params);
         forget_corsa_vue_files(&state, &deleted);
+        crate::server::state::diagnosis_trace("dirty_project_op_2", 1);
         invalidate_corsa_disk_state(&state);
     }
     record_deleted_files(&server.state, params);
@@ -68,6 +70,7 @@ pub(super) async fn did_rename_files(server: &MaestroServer, params: &RenameFile
         );
         record_renames(&state, params);
         forget_corsa_vue_files(&state, &removed);
+        crate::server::state::diagnosis_trace("dirty_project_op_3", 1);
         invalidate_corsa_disk_state(&state);
     }
     record_renames(&server.state, params);

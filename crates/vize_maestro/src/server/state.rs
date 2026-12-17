@@ -87,6 +87,8 @@ use config::host::ProjectModel;
 pub(crate) use config::host::ExitStorageLease;
 #[cfg(feature = "native")]
 pub(crate) use corsa_requests::{CorsaRequestScope, CorsaRequestStamp};
+#[cfg(feature = "native")]
+pub(crate) use corsa::diagnosis_trace;
 pub use features::LspFeatureConfig;
 #[cfg(feature = "experimental-source-navigation")]
 pub(crate) use module_links::physical::{ModuleTargetGateError, ModuleTargetStamp};
