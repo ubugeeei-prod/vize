@@ -2,8 +2,8 @@
 #![expect(clippy::unwrap_used, reason = "fixture assertions panic")]
 
 use super::{
-    collect_hidden_ambient_declaration_files, collect_installed_type_references,
-    normalize_input_path,
+    collect_ambient_declaration_files, collect_hidden_ambient_declaration_files,
+    collect_installed_type_references, normalize_input_path,
 };
 use crate::commands::check::tsconfig_inputs::TsconfigInputCache;
 
@@ -79,7 +79,7 @@ fn relative_type_directive_loads_only_the_declared_global_component_entry() {
         let directive = vize_l0::cstr!("/// <reference types=\"{reference}\" />");
         let authored = vize_l0::cstr!("{directive}\r\ndeclare const existingGlobal: string;\r\n");
         std::fs::write(&env, &authored).unwrap();
-        let files = collect_hidden_ambient_declaration_files(
+        let files = collect_ambient_declaration_files(
             &core,
             Some(&tsconfig),
             &mut TsconfigInputCache::default(),
