@@ -23,6 +23,17 @@ const BEFORE_INITIALIZER_RUNTIME: &str = include_str!(
 const BEFORE_RULE_OPTIONS_CAPABILITIES: &str = include_str!(
     "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/plugin-capabilities.before-rule-options.js.txt"
 );
+/// The plugin registry before `script.call` and `sfc.custom-block` records.
+/// Every runtime predecessor below that was frozen against the then-current
+/// registry was assembled with these exact bytes.
+const BEFORE_SCRIPT_RECORDS_REGISTRY: &str = include_str!(
+    "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/plugin-registry.before-script-records.json.txt"
+);
+/// The plugin capability schemas before `script.call` and `sfc.custom-block`
+/// records.
+const BEFORE_SCRIPT_RECORDS_CAPABILITIES: &str = include_str!(
+    "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/plugin-capabilities.before-script-records.js.txt"
+);
 /// The product runtime before the `vue/next-tick-style` option.
 const BEFORE_NEXT_TICK_STYLE_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/next-tick-style-resolution/vite-runtime.before-next-tick-style.mjs.txt"
@@ -53,7 +64,7 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "8b9a8ceeaeb54e92e2bf8e3057158b90b182d46bb38776cff1afc199c8ad9443"
+        "d7e377e0a379338f91926e2497d0a99bd49d2bfd99ef2f1e9ad43616b8b9b250"
     );
 }
 
@@ -353,9 +364,12 @@ fn pre_next_tick_style_runtime_keeps_its_whole_postimage() {
     );
     assert_eq!(
         digest(
-            historical(BEFORE_NEXT_TICK_STYLE_RUNTIME, super::REGISTRY)
-                .unwrap()
-                .as_bytes()
+            historical(
+                BEFORE_NEXT_TICK_STYLE_RUNTIME,
+                BEFORE_SCRIPT_RECORDS_REGISTRY
+            )
+            .unwrap()
+            .as_bytes()
         ),
         "803398ffaf42d9513e3fe320e92ded582353b76923105e0ccd9da8e09e75e89a"
     );
@@ -371,7 +385,11 @@ fn before_restricted_classes_runtime_keeps_its_complete_source_and_native_assemb
         "80980491a12163a07a84b8a0b3c83a8c351f991bff79e0a44db1b44634f5082f"
     );
     assert_eq!(
-        digest(historical(BEFORE, super::REGISTRY).unwrap().as_bytes()),
+        digest(
+            historical(BEFORE, BEFORE_SCRIPT_RECORDS_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
         "135fc51066e35e81f312034f55f4fc41cbd8187515b50741612e04e1ff618b43"
     );
 }
@@ -386,7 +404,11 @@ fn before_boolean_default_policy_runtime_keeps_its_complete_source_and_native_as
         "e491f44805b5600bb3e2dd191739f2c685929474a04883ad0b24c293fb3f1117"
     );
     assert_eq!(
-        digest(historical(BEFORE, super::REGISTRY).unwrap().as_bytes()),
+        digest(
+            historical(BEFORE, BEFORE_SCRIPT_RECORDS_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
         "c5fb61cb9dce1d225ffec730f69b4e101bdffc03ec569e0f012ec1dfb3890cff"
     );
 }
@@ -401,7 +423,11 @@ fn before_attribute_order_runtime_keeps_its_complete_source_and_native_assembly(
         "a1c94102e725a551fe99c23e3722ac061c89beb8ebee6095710380e10160f802"
     );
     assert_eq!(
-        digest(historical(BEFORE, super::REGISTRY).unwrap().as_bytes()),
+        digest(
+            historical(BEFORE, BEFORE_SCRIPT_RECORDS_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
         "015577f22b7f010f445f0bee74188cb55e7a93144205ec578cba01ed3d10f52d"
     );
 }
@@ -438,7 +464,16 @@ fn before_no_unused_vars_runtime_keeps_its_complete_source_and_native_assembly()
         "1c4a9d5ff31b2c8aa54cf5185f52096114f25a4dea2e84dd9768a854482e7cee"
     );
     assert_eq!(
-        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        digest(
+            super::assemble_with(
+                BEFORE,
+                false,
+                BEFORE_SCRIPT_RECORDS_REGISTRY,
+                BEFORE_SCRIPT_RECORDS_CAPABILITIES,
+            )
+            .unwrap()
+            .as_bytes()
+        ),
         "827d49eac615fbf9f031ebc5bd0f69377cdf7b89c20e91f0f20a18e7db447849"
     );
 }
