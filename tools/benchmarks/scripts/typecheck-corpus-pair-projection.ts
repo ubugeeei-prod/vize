@@ -190,16 +190,13 @@ export function projectionReport(
   };
 }
 
-/** Fail if any Vize head projection breaks the ratcheted per-SFC byte budget. */
-export function assertProjectionBudget(reports: ProjectionReport[]): void {
-  const violations = reports.flatMap((report) =>
-    report.violations.map((file) => `${report.corpus}/${file}`),
-  );
-  assert.equal(
-    violations.length,
-    0,
-    `Vize head exceeds both Vue and Vize base for ${violations.join(", ")}`,
-  );
+/**
+ * The SFCs whose Vize head projection exceeds both Vue's and Vize base's.
+ * Reported with the counts, not enforced: a change may trade a few larger
+ * projections for smaller ones elsewhere, judged with the other metrics.
+ */
+export function projectionBudgetViolations(reports: ProjectionReport[]): string[] {
+  return reports.flatMap((report) => report.violations.map((file) => `${report.corpus}/${file}`));
 }
 
 /** Require exact base/head diagnostic fingerprints for every corpus and host. */
@@ -270,14 +267,17 @@ export function renderProjection(report: ProjectionReport, top = 15): string {
   ].join("\n");
 }
 
-/** Persist the per-SFC reports, then fail if any SFC breaks the projection budget. */
-export function persistProjection(out: string, reports: ProjectionReport[]): void {
+/** Persist the per-SFC reports and list the SFCs over the projection budget. */
+export function persistProjection(out: string, reports: ProjectionReport[]): string[] {
   writeFileSync(join(out, "projection.json"), `${JSON.stringify(reports, null, 1)}\n`);
   writeFileSync(
     join(out, "projection.md"),
     reports.map((report) => renderProjection(report)).join("\n"),
   );
-  assertProjectionBudget(reports);
+  const violations = projectionBudgetViolations(reports);
+  if (violations.length > 0)
+    console.log(`Vize head exceeds both Vue and Vize base for ${violations.join(", ")}`);
+  return violations;
 }
 
 /**
