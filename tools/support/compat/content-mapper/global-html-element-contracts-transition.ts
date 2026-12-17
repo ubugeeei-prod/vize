@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  beforeFallthroughSpreadValues,
+  beforeFallthroughSpreadValuesIn,
+} from "./fallthrough-spread-values-transition.ts";
 type Identity = { bytes: number; sha256: string };
 type Entry = {
   path: string;
@@ -42,9 +46,11 @@ function restore(text: string, entry: Entry): string {
   return text;
 }
 export function beforeGlobalHtmlElementContracts(path: string, text: string): string {
+  text = beforeFallthroughSpreadValues(path, text);
   const entry = record.files.find((entry) => entry.path === path);
   return entry ? restore(text, entry) : text;
 }
 export function beforeGlobalHtmlElementContractsIn(text: string): string {
+  text = beforeFallthroughSpreadValuesIn(text);
   return record.compiledPreambles.reduce((text, entry) => restore(text, entry), text);
 }

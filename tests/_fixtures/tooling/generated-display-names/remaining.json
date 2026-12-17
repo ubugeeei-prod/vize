@@ -17,13 +17,6 @@
       ]
     },
     {
-      "pack": "optional-fallthrough-spread-10170",
-      "case": "optional-valid-invalid-control",
-      "names": [
-        "__vizeInvalidFallthroughSpreadValues"
-      ]
-    },
-    {
       "pack": "tsx-sfc-component-props-5962",
       "case": "tsx-union-component-wrong-alpha-type",
       "names": [

@@ -65763,6 +65763,51 @@
       }
     },
     {
+      "id": "typechecker/fallthrough-spread-display/invalid-fallthrough-spread-values-name-the-attribute-type",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_spread_display::invalid_fallthrough_spread_values_name_the_attribute_type",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "fallthrough-spread-display/tsconfig.json.txt",
+          "sha256": "1d79872a71dfb4571c49b5c60aded1729ac0b15d2d6d5de26db9d2b76ef14961"
+        },
+        {
+          "file": "src/Field.vue",
+          "path": "fallthrough-spread-display/Field.vue.txt",
+          "sha256": "1ab809928240c6706513e59ecaa339c107e22793633b52e7f6314a6c2841f384"
+        },
+        {
+          "file": "src/Form.vue",
+          "path": "fallthrough-spread-display/Form.vue.txt",
+          "sha256": "3bed4be6fbeb81ff172f25ea948ee51b80095c6827016c8c79e7110ea9797af0"
+        },
+        {
+          "file": "cases.json",
+          "path": "fallthrough-spread-display/cases.json",
+          "sha256": "ff829dd47b3e96854532acaef307566e795e51629df179e1be3230a9ff585cbd"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_spread_display::invalid_fallthrough_spread_values_name_the_attribute_type; a `v-bind` spread whose `title` value the root `<input>` rejects (TS2345) reports the attribute's own type (\"Types of property 'title' are incompatible\") instead of the `__vizeInvalidFallthroughSpreadValues` guard marker, and a valid spread stays clean. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generated-project-user-storage",
       "state": "active",
       "targets": [
