@@ -241,3 +241,59 @@ fn a_manifest_reached_only_through_nuxt_references_owns_use_template_ref() {
     );
     let _ = std::fs::remove_dir_all(&project);
 }
+
+#[test]
+fn nuxt_data_defaults_only_remove_the_fallback_null() {
+    let Some(corsa_path) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let project = unique_case_dir("nuxt-data-defaults");
+    let _ = std::fs::remove_dir_all(&project);
+    std::fs::create_dir_all(project.join("src")).unwrap();
+    link_workspace_vue(&project).unwrap();
+    crate::check_canon_recent_issues_cli::write_tsconfig(&project);
+    std::fs::write(project.join("nuxt.config.ts"), "export default {}\n").unwrap();
+    std::fs::write(
+        project.join("src/Profile.vue"),
+        r#"<script setup lang="ts">
+type Profile = { name: string; handle?: string }
+const load = async (): Promise<Profile> => ({ name: 'Ada' })
+const options = { default: () => ({ name: '' }) }
+const { data: profile } = await useFetch<Profile>(() => '/profile', { ...options, lazy: true })
+const users = useLazyFetch<Profile[]>('/users', { default: () => [] })
+watchEffect(() => { profile.value.name; users.data.value.length })
+useAsyncData(load, options).data.value.name
+useAsyncData('profile', load, options).data.value.name
+useLazyAsyncData(load, options).data.value.name
+useLazyAsyncData(() => 'profile', load, options).data.value.name
+const absent = useFetch<Profile>('/profile')
+const empty = useLazyFetch<Profile>('/profile', { default: () => null })
+const nullable = useAsyncData<Profile | null>(load, options)
+const optional = useLazyAsyncData('maybe', load, { lazy: true })
+absent.data.value.name
+empty.data.value.name
+nullable.data.value.name
+optional.data.value.name
+profile.value.missing
+declare const maybe: { default?: () => Profile }
+useFetch<Profile>('/maybe', maybe).data.value.name
+useFetch<Profile>('/empty', { default: () => undefined }).data.value.name
+</script>
+<template>{{ profile.name }}</template>
+"#,
+    )
+    .unwrap();
+    assert_eq!(
+        diagnostics(&project, &corsa_path),
+        [
+            "src/Profile.vue error:16:1 [TS18047] 'absent.data.value' is possibly 'null'.",
+            "src/Profile.vue error:17:1 [TS18047] 'empty.data.value' is possibly 'null'.",
+            "src/Profile.vue error:18:1 [TS18047] 'nullable.data.value' is possibly 'null'.",
+            "src/Profile.vue error:19:1 [TS18047] 'optional.data.value' is possibly 'null'.",
+            "src/Profile.vue error:20:15 [TS2339] Property 'missing' does not exist on type 'Profile'.",
+            "src/Profile.vue error:22:1 [TS2531] Object is possibly 'null'.",
+            "src/Profile.vue error:23:1 [TS2531] Object is possibly 'null'.",
+        ]
+    );
+    std::fs::remove_dir_all(project).unwrap();
+}

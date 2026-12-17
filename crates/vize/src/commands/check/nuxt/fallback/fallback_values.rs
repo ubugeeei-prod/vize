@@ -1,10 +1,10 @@
-use vize_l0::String;
+use vize_l0::{String, cstr};
 
 /// Hardcoded `any`-typed value stubs. Skipped whenever the project ships a
 /// generated `.nuxt` import manifest, which covers all of these names with
 /// real `typeof import(...)` types.
 pub(super) fn fallback_value_stubs() -> Vec<String> {
-    vec![
+    let mut stubs = vec![
         "declare function ref<T>(value: T): Ref<UnwrapRef<T>>;".into(),
         "declare function ref<T = any>(): Ref<T | undefined>;".into(),
         "declare function computed<T>(getter: () => T): ComputedRef<T>;".into(),
@@ -51,12 +51,6 @@ pub(super) fn fallback_value_stubs() -> Vec<String> {
         "declare function definePageMeta(meta: any): void;".into(),
         "declare function defineRouteRules(rules: any): void;".into(),
         "declare function useSeoMeta(meta: any): void;".into(),
-        "declare function useFetch<T = any>(url: string | (() => string), options?: any): ({ data: Ref<T | null>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> } & Record<string, any>);".into(),
-        "declare function useAsyncData<T = any>(handler: (...args: any[]) => T | Promise<T>, options?: any): ({ data: Ref<T | null>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> } & Record<string, any>);".into(),
-        "declare function useAsyncData<T = any>(key: string, handler: (...args: any[]) => T | Promise<T>, options?: any): ({ data: Ref<T | null>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> } & Record<string, any>);".into(),
-        "declare function useLazyFetch<T = any>(url: string | (() => string), options?: any): ({ data: Ref<T | null>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> } & Record<string, any>);".into(),
-        "declare function useLazyAsyncData<T = any>(handler: (...args: any[]) => T | Promise<T>, options?: any): ({ data: Ref<T | null>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> } & Record<string, any>);".into(),
-        "declare function useLazyAsyncData<T = any>(key: string, handler: (...args: any[]) => T | Promise<T>, options?: any): ({ data: Ref<T | null>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> } & Record<string, any>);".into(),
         "declare function navigateTo(to: string | any, options?: any): any;".into(),
         "declare function createError(input: string | { statusCode?: number; statusMessage?: string; message?: string; data?: any; fatal?: boolean }): any;".into(),
         "declare function showError(error: any): any;".into(),
@@ -92,5 +86,29 @@ pub(super) fn fallback_value_stubs() -> Vec<String> {
         "declare function useRequestFetch(): typeof globalThis.fetch;".into(),
         "declare function useResponseHeaders(headers?: Record<string, string>): any;".into(),
         "declare function $fetch<T = any>(...args: any[]): Promise<T>;".into(),
-    ]
+    ];
+    // Only a required factory returning a non-null value removes the fallback null. In
+    // particular, an empty array default must not infer never[] for a fetch
+    // whose response is unknown, or narrow a nullable handler result.
+    for signature in [
+        "useFetch<T = any>(url: string | (() => string)",
+        "useLazyFetch<T = any>(url: string | (() => string)",
+        "useAsyncData<T = any>(handler: (...args: any[]) => T | Promise<T>",
+        "useAsyncData<T = any>(key: string | (() => string), handler: (...args: any[]) => T | Promise<T>",
+        "useLazyAsyncData<T = any>(handler: (...args: any[]) => T | Promise<T>",
+        "useLazyAsyncData<T = any>(key: string | (() => string), handler: (...args: any[]) => T | Promise<T>",
+    ] {
+        for (options, data) in [
+            (
+                "options: { default: () => NonNullable<unknown>; [key: string]: any }",
+                "T",
+            ),
+            ("options?: any", "T | null"),
+        ] {
+            stubs.push(cstr!(
+                "declare function {signature}, {options}): ({{ data: Ref<{data}>; pending: Ref<boolean>; error: Ref<any>; refresh: () => Promise<void> }} & Record<string, any>);"
+            ));
+        }
+    }
+    stubs
 }
