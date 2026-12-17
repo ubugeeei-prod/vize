@@ -48,6 +48,7 @@ const METRICS: &[(&str, &str)] = &[
     ("rss_idle_mib", "MiB"),
     ("idle_cpu_pct", "%"),
     ("server_binary_mib", "MiB"),
+    ("cli_binary_mib", "MiB"),
 ];
 /// Methodology every preset (its `methodology` inline table) and every metric entry must carry.
 const PRESET_FIELDS: &[&str] = &["machine", "project", "server_build", "command", "runs", "recorded_at", "recorded_run"];
@@ -272,6 +273,12 @@ fn measure(repo: &Path, args: &[String]) -> Result<(), String> {
     }
     let binary = std::fs::metadata(&server).map_err(|error| error.to_string())?.len();
     put("server_binary_mib", "file size of the measured server", vec![mib(binary)], Some(mib(binary)));
+    // The `vize` CLI ships beside `vize-lsp` from the same build and hands it `vize lsp`.
+    let cli = server.with_file_name(if cfg!(windows) { "vize.exe" } else { "vize" });
+    if cli != server {
+        let cli = std::fs::metadata(&cli).map_err(|error| format!("{}: {error}", cli.display()))?.len();
+        put("cli_binary_mib", "file size of the CLI beside the measured server", vec![mib(cli)], Some(mib(cli)));
+    }
     let output = json!({
         "preset": preset,
         "server": server.display().to_string(),
