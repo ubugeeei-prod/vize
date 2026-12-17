@@ -56,12 +56,12 @@ test("fixture tool matrix plans every registered project across all four require
     assert.match(markdown, /\bRequested\b/);
     assert.match(markdown, /\bTransitive Authored\b/);
     assert.match(markdown, /\bTransitive Dependencies\b/);
-    // Scalar adds ten typecheck units. Vuetify, lx-music-desktop and shadcn-vue add one each.
+    // Scalar adds ten typecheck units. Buefy, Vuetify, lx-music-desktop and shadcn-vue add one each.
     assert.equal(report.summary.projectCount, 150);
     assert.equal(report.summary.toolCount, 4);
-    assert.equal(report.summary.runCount, 613);
-    assert.equal(report.summary.plannedRuns, 613);
-    assert.equal(report.projects.length, 163);
+    assert.equal(report.summary.runCount, 614);
+    assert.equal(report.summary.plannedRuns, 614);
+    assert.equal(report.projects.length, 164);
     for (const project of report.projects) {
       assert.deepEqual(
         project.runs.map((entry: { tool: string }) => entry.tool),
@@ -416,7 +416,7 @@ test("fixture tool matrix shards every project exactly once with balanced sizes"
       fs.rmSync(outputDir, { recursive: true, force: true });
     }
   }
-  assert.equal(projectIds.size, 163);
+  assert.equal(projectIds.size, 164);
   assert.deepEqual(
     [...new Set(shardSizes)].sort((a, b) => a - b),
     [13, 14],
