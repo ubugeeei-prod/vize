@@ -328,35 +328,27 @@ pub(super) fn push_identifier_tokens(
         let Some(name) = source.get(offset..end) else {
             continue;
         };
+        // The object this token is a member of, when it follows `object.` or
+        // `object?.`.
         let member_of = previous.and_then(|(object, object_end)| {
             let between = source.get(object_end..offset)?.trim();
-            ((between == "." || between == "?.") && (object == "this" || object == "$props"))
-                .then_some(object)
+            (between == "." || between == "?.").then_some(object)
         });
-        if name == WHOLE_PROPS {
+        if ch == '$' && name == WHOLE_PROPS {
             // `$props.msg` reads one prop; `v-bind="$props"` or `$props[key]`
             // reads the whole object.
             if !reads_member(source, end) {
                 names.insert(CompactString::new(WHOLE_PROPS));
             }
-        } else if member_of.is_some()
-            || (!is_member_name(source, previous, offset) && !shadowed.contains(name))
-        {
+        } else if match member_of {
+            // Only `this.name` and `$props.name` read a prop.
+            Some(object) => object == "this" || object == WHOLE_PROPS,
+            None => !shadowed.contains(name),
+        } {
             names.insert(CompactString::new(name));
         }
         previous = Some((name, end));
     }
-}
-
-fn is_member_name(source: &str, previous: Option<(&str, usize)>, offset: usize) -> bool {
-    let Some((_, object_end)) = previous else {
-        return false;
-    };
-    let Some(between) = source.get(object_end..offset) else {
-        return false;
-    };
-    let between = between.trim();
-    between == "." || between == "?."
 }
 
 /// Identifiers on the right of `=` inside a `v-for` or `v-slot` pattern are
