@@ -463,6 +463,48 @@
       }
     },
     {
+      "id": "linter/attribute-order-options",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "attribute-order-options",
+        "files": [
+          {
+            "path": "Attributes.vue.txt",
+            "role": "attribute-group-and-tie-input",
+            "sha256": "cd37512bd85e69c33ef9379dc2ed57360292e57622b0046c96cca9a619b29e43"
+          },
+          {
+            "path": "cases.json",
+            "role": "pinned-option-corpus",
+            "sha256": "8edb190fecdc000716eb5c4a11a491dcf2fe20652c27442b5d7c860f8e53444f"
+          },
+          {
+            "path": "eslint-plugin-vue.original.json",
+            "role": "independent-eslint-reference",
+            "sha256": "6a35f04f8c57aa66651d6be8d6a7789582992996dec1770fce7ddab45e93c6ce"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/bom-columns-12336",
       "state": "active",
       "targets": [
