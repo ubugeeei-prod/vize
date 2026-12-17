@@ -46,14 +46,19 @@ fn resolve_test_corsa_path() -> Option<PathBuf> {
     .find(|candidate| candidate.exists())
 }
 
-/// Links each workspace package into a real `node_modules` directory; a
-/// symlinked `node_modules` hides the project's diagnostics.
+/// Links each test package into a real `node_modules` directory; a
+/// symlinked `node_modules` hides the project's diagnostics. The real Vue
+/// lives in `tests/node_modules`; the workspace root has none, and without it
+/// the props never reach the instance type.
 fn mirror_workspace_node_modules(project_root: &Path) {
     let target = project_root.join("node_modules");
     std::fs::create_dir_all(&target).unwrap();
-    let Ok(entries) = std::fs::read_dir(workspace_root().join("node_modules")) else {
-        return;
-    };
+    let modules = workspace_root().join("tests/node_modules");
+    assert!(
+        modules.join("vue/package.json").exists(),
+        "the test Vue must be installed in tests/node_modules"
+    );
+    let entries = std::fs::read_dir(modules).unwrap();
     for entry in entries.flatten() {
         if entry.file_name() == std::ffi::OsStr::new(".vize") {
             continue;
