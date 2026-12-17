@@ -80,7 +80,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        client: [ neovim, helix, zed, vscode ]
+        client: [neovim, helix, zed, vscode]
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
       CLIENT: ${{ matrix.client }}
@@ -223,7 +223,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        client: [ vim, emacs ]
+        client: [vim, emacs]
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
     steps:
