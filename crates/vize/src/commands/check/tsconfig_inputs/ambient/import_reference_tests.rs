@@ -72,12 +72,15 @@ fn relative_type_directive_loads_only_the_declared_global_component_entry() {
     std::fs::write(plugin.join("components.d.ts"), augmentation).unwrap();
     std::fs::write(plugin.join("unrelated.d.ts"), augmentation).unwrap();
 
-    for reference in [
-        "../../.histoire/node_modules/@histoire/plugin-vue/components",
-        r"..\..\.histoire\node_modules\@histoire\plugin-vue\components.d.ts",
+    for directive in [
+        r#"/// <reference types="../../.histoire/node_modules/@histoire/plugin-vue/components" />"#,
+        "/// <reference types \t=\t '..\\..\\.histoire\\node_modules\\@histoire\\plugin-vue\\components.d.ts' />",
     ] {
-        let directive = vize_l0::cstr!("/// <reference types=\"{reference}\" />");
-        let authored = vize_l0::cstr!("{directive}\r\ndeclare const existingGlobal: string;\r\n");
+        let ignored = r#"/// <reference types="../../.histoire/node_modules/@histoire/plugin-vue/unrelated" />"#;
+        let body = vize_l0::cstr!(
+            "declare const existingGlobal: string;\r\ndeclare let text: `\r\n{directive}\r\n{ignored}\r\n`;\r\n{ignored}\r\n"
+        );
+        let authored = vize_l0::cstr!("{directive}\r\n{body}");
         std::fs::write(&env, &authored).unwrap();
         let files = collect_ambient_declaration_files(
             &core,
@@ -96,13 +99,7 @@ fn relative_type_directive_loads_only_the_declared_global_component_entry() {
         );
         assert_eq!(
             overrides.get(&env).map(|source| source.as_str()),
-            Some(
-                vize_l0::cstr!(
-                    "{}\r\ndeclare const existingGlobal: string;\r\n",
-                    " ".repeat(directive.len())
-                )
-                .as_str()
-            ),
+            Some(vize_l0::cstr!("{}\r\n{body}", " ".repeat(directive.len())).as_str()),
         );
         assert_eq!(std::fs::read_to_string(&env).unwrap(), authored.as_str());
         overrides.clear();

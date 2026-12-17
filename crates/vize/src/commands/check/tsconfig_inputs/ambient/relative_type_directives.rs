@@ -8,11 +8,13 @@ use vize_canon::{PackageResolutionMode, PackageRouteResolver};
 use vize_l0::{FxHashMap, FxHashSet, String, cstr};
 
 use super::super::super::imports_aliases::PathAliasResolver;
-use super::super::type_references::{reference_directive_lines, reference_types_attribute};
 use super::{
     NODE_MODULES_DIR, TsconfigInputCache, is_declaration_file, normalize_input_path,
     path_has_component,
 };
+
+mod syntax;
+use syntax::{TypeDirective, leading_type_directives};
 
 /// The ambient collector adds declaration files to its program explicitly,
 /// so it must not add extensionless declarations rejected by Node ESM.
@@ -37,23 +39,23 @@ impl<'a> Resolution<'a> {
         content: &str,
         project_root: Option<&Path>,
     ) -> Vec<PathBuf> {
-        reference_directive_lines(content)
-            .filter_map(|line| self.resolve_line(declaring, line, project_root))
+        leading_type_directives(content)
+            .filter_map(|(_, directive)| self.resolve_directive(declaring, directive, project_root))
             .collect()
     }
 
-    fn resolve_line(
+    fn resolve_directive(
         &mut self,
         declaring: &Path,
-        line: &str,
+        directive: TypeDirective<'_>,
         project_root: Option<&Path>,
     ) -> Option<PathBuf> {
-        let reference = reference_types_attribute(line)?;
+        let reference = directive.types;
         if !is_file_relative(reference) {
             return None;
         }
         declaration(declaring.parent()?, reference, project_root, || {
-            self.allows_extensionless(declaring, resolution_mode(line))
+            self.allows_extensionless(declaring, directive.mode)
         })
     }
 
@@ -79,16 +81,6 @@ impl<'a> Resolution<'a> {
                 context.module_resolution.as_deref(),
                 Some("node16" | "node18" | "node20" | "nodenext")
             ))
-    }
-}
-
-fn resolution_mode(line: &str) -> Option<&str> {
-    let (_, mode) = line.split_once("resolution-mode")?;
-    let value = mode.trim_start().strip_prefix('=')?.trim_start();
-    match value.as_bytes().first()? {
-        b'"' => value.get(1..)?.split_once('"').map(|(value, _)| value),
-        b'\'' => value.get(1..)?.split_once('\'').map(|(value, _)| value),
-        _ => None,
     }
 }
 
@@ -167,15 +159,10 @@ pub(crate) fn collect_installed_type_references(
                 Err(_) => continue,
             },
         };
-        if !source.contains("<reference") {
-            continue;
-        }
         let mut replaced = Vec::new();
-        let mut offset = 0;
-        for line in source.split_inclusive('\n') {
-            let start = offset;
-            offset += line.len();
-            let Some(reference) = resolver.resolve_line(path, line, Some(&project_root)) else {
+        for (span, directive) in leading_type_directives(&source) {
+            let Some(reference) = resolver.resolve_directive(path, directive, Some(&project_root))
+            else {
                 continue;
             };
             // An independently configured or imported declaration already has
@@ -192,7 +179,7 @@ pub(crate) fn collect_installed_type_references(
             if imports.insert(reference) {
                 stubs.push(cstr!("// @vize-module-augmentation\nimport {literal};"));
             }
-            replaced.push(start..start + line.trim_end_matches(['\r', '\n']).len());
+            replaced.push(span);
         }
         if !replaced.is_empty() {
             // Keep the declaration's script/module classification and source
