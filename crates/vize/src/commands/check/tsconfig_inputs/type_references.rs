@@ -78,7 +78,7 @@ pub(crate) fn resolve_type_reference_declaration_files_reading(
     Vec::new()
 }
 
-fn reference_types_attribute(line: &str) -> Option<&str> {
+pub(super) fn reference_types_attribute(line: &str) -> Option<&str> {
     let line = line.trim_start();
     if !line.starts_with("///") || !line.contains("<reference") {
         return None;

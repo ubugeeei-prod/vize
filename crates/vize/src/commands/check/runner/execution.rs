@@ -208,6 +208,19 @@ pub(super) fn prepare_program(
             discover_workspace_declarations: input.discover_global_component_declarations,
         },
     );
+    let mut declaration_overrides = if input.ensure_included_sources {
+        FxHashMap::default()
+    } else {
+        crate::commands::check::tsconfig_inputs::nuxt_reference_overrides(&program_files)
+    };
+    virtual_ts_options.auto_import_stubs.extend(
+        crate::commands::check::tsconfig_inputs::collect_installed_type_references(
+            &program_files,
+            input.project_root,
+            input.tsconfig_path.as_deref(),
+            &mut declaration_overrides,
+        ),
+    );
     let checker_tsconfig = resolve_checker_tsconfig_path(
         input.tsconfig_path.as_deref(),
         input.project_root,
@@ -299,11 +312,6 @@ pub(super) fn prepare_program(
     checker.set_imports_alias_vue_template_ref(input.tsconfig_path.as_deref().is_some_and(
         crate::commands::check::tsconfig_inputs::imports_alias_reexports_vue_template_ref,
     ));
-    let declaration_overrides = if input.ensure_included_sources {
-        FxHashMap::default()
-    } else {
-        crate::commands::check::tsconfig_inputs::nuxt_reference_overrides(&program_files)
-    };
     checker
         .scan_paths_with_overrides(&program_files, &declaration_overrides)
         .map_err(|error| cstr!("{}", error))?;
