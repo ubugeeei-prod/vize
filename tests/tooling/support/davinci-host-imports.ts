@@ -93,6 +93,18 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_config_loader",
     );
   }
+  if (file === "crates/vize_vitrine/src/napi/plugin_lint_harness.rs") {
+    // The SDK test harness verifies the resolved plan and imports the exact
+    // plugin tools the lint sidecar runs, both owned by Carton.
+    storage = storage.replace(
+      /^use vize_carton::config::plugin_plan::verify_plugin_plan;$/gmu,
+      "host_plugin_plan",
+    );
+    storage = storage.replace(
+      /\bvize_carton::config::plugin_tools_module\b(?=\()/gu,
+      "host_plugin_tools",
+    );
+  }
   if (file === "crates/vize/src/lint_plan/matcher.rs") {
     storage = storage.replace(
       /^pub\(crate\) use vize_carton::config::matcher::(?:GlobSequence|\{LintPlanScope, absolute_path, normalize_path\});$/gmu,
