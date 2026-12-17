@@ -1,0 +1,22 @@
+<script setup lang="ts">
+defineProps<{
+  rows: { id: number; cells: { id: number }[] }[];
+  columns: { id: number }[];
+}>();
+
+function pick<T>(...items: T[]): T[] {
+  return items;
+}
+</script>
+<template>
+  <table>
+    <tbody>
+      <template v-for="row in rows">
+        <tr v-for="cell in pick(...row.cells)" :key="cell.id"><td>{{ cell.id }}</td></tr>
+      </template>
+      <template v-for="row in rows">
+        <tr v-for="column in pick(...columns)" :key="column.id"><td>{{ row.id }}</td></tr>
+      </template>
+    </tbody>
+  </table>
+</template>
