@@ -146,7 +146,7 @@ mod tests {
         let allocator = Allocator::default();
         let template = allocator
             .as_oxc()
-            .alloc_str("<div :data-value=\"make(item, ...args)\"></div>");
+            .alloc_str("<div :data-value=\"make(item, eval(code))\"></div>");
         let (root, errors) = vize_armature::parse(&allocator, template);
         assert!(errors.is_empty(), "{errors:?}");
         let vize_relief::TemplateChildNode::Element(element) = &root.children[0] else {

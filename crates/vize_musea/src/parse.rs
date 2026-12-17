@@ -193,8 +193,7 @@ fn parse_art_macro_metadata<'a>(
     // Cheap pre-check: defineArt() can only return Some if the literal token
     // "defineArt" appears in the source (it is a compiler macro recognized by
     // name and cannot be aliased), so skip the OXC parse otherwise.
-    let has_define_art = contains_identifier(script, "defineArt");
-    let has_define_art_meta = contains_identifier(script, "defineArtMeta");
+    let (has_define_art, has_define_art_meta) = define_art_macro_names(script);
     if !has_define_art && !has_define_art_meta {
         return None;
     }
@@ -219,18 +218,35 @@ fn parse_art_macro_metadata<'a>(
     found_define_art.then_some(metadata)
 }
 
-fn contains_identifier(source: &str, name: &str) -> bool {
-    source.match_indices(name).any(|(start, _)| {
-        let bytes = source.as_bytes();
-        let identifier = |byte: u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$');
-        !start
+/// Whether `script` names `defineArt` and `defineArtMeta` as identifiers.
+/// One scan finds both: every `defineArtMeta` starts with `defineArt`.
+fn define_art_macro_names(script: &str) -> (bool, bool) {
+    const DEFINE_ART: &str = "defineArt";
+    const META: &[u8] = b"Meta";
+    let bytes = script.as_bytes();
+    let identifier = |byte: &u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$');
+    let (mut define_art, mut define_art_meta) = (false, false);
+    for (start, _) in script.match_indices(DEFINE_ART) {
+        if start
             .checked_sub(1)
             .and_then(|before| bytes.get(before))
-            .is_some_and(|byte| identifier(*byte))
-            && !bytes
-                .get(start + name.len())
-                .is_some_and(|byte| identifier(*byte))
-    })
+            .is_some_and(identifier)
+        {
+            continue;
+        }
+        let end = start + DEFINE_ART.len();
+        if !bytes.get(end).is_some_and(identifier) {
+            define_art = true;
+        } else if bytes.get(end..end + META.len()) == Some(META)
+            && !bytes.get(end + META.len()).is_some_and(identifier)
+        {
+            define_art_meta = true;
+        }
+        if define_art && define_art_meta {
+            break;
+        }
+    }
+    (define_art, define_art_meta)
 }
 
 /// The descriptor-side copy of a `defineArt()` call's metadata.

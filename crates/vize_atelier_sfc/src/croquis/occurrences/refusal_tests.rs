@@ -150,8 +150,6 @@ fn invalid_or_unclosed_template_expression_relations_refuse_as_a_whole() {
     for expression in [
         "id +",
         "id.",
-        "f(...[id])",
-        "new f(...[id])",
         "eval('id')",
         "(() => { for(const value of [id]){ consume(value) } })()",
     ] {

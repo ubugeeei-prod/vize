@@ -228,6 +228,26 @@ mod tests {
         }
     }
 
+    #[test]
+    fn spread_arguments_report_their_operands() {
+        for source in ["join(...sizes('xs', xs))", "new Set(...sizes('xs', xs))"] {
+            let (references, complete) = parsed_references(source, true);
+            let names: Vec<&str> = references.iter().map(|r| r.name.as_str()).collect();
+            let head = if source.starts_with("new") {
+                "Set"
+            } else {
+                "join"
+            };
+            assert_eq!(names, vec![head, "sizes", "xs"], "{source}");
+            assert_eq!(
+                references.last().map(|r| r.offset),
+                source.rfind("xs").map(|offset| offset as u32),
+                "{source}"
+            );
+            assert!(complete, "{source}");
+        }
+    }
+
     /// A block-bodied handler (`@click="() => { ... }"`) reports the
     /// references that escape it, in source order, and keeps its own
     /// parameters and lexical declarations local.

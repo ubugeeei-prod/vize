@@ -1,0 +1,24 @@
+import { ssrRenderAttr as _ssrRenderAttr, ssrRenderClass as _ssrRenderClass } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<!--[--><div class="${_ssrRenderClass($setup.join(...$setup.sizes('xs', $setup.xs)))}"></div><div${_ssrRenderAttr("data-size", new Set(...[[$setup.xs]]).size)}></div><!--]-->`)
+}
+
+const xs = 4
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const sizes = (mode, size) => [mode, String(size)]
+const join = (...parts) => parts.join(' ')
+
+const __returned__ = { sizes, join, xs }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
