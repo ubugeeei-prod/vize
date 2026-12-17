@@ -10,7 +10,9 @@ publish = false
 
 [dependencies]
 poc-support = { path = "../poc-support" }
-rustpython-parser = { workspace = true }
+ruff_python_ast = { workspace = true }
+ruff_python_parser = { workspace = true }
+ruff_text_size = { workspace = true }
 vize_l0 = { workspace = true }
 vize_l2 = { workspace = true }
 

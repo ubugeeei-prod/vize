@@ -1,26 +1,32 @@
 //! Public names for Vize's private Vue helper types in diagnostic text.
 //!
 //! The generated code types `defineProps<T>()` through private copies of Vue's
-//! own aliases, `__DefineProps<__LooseRequired<T>, K>`, so that Vue 2.7 and a
-//! project's own `DefineProps` import can never collide with them. The checker
+//! own aliases, `__DefineProps<__LooseRequired<T>, K>`, and `withDefaults`
+//! through `$MappedOmit`, so that Vue 2.7 and a project's own `DefineProps`
+//! or `MappedOmit` can never collide with them. The checker
 //! prints the alias name it sees, and a user would then read a name they can
 //! neither import nor look up. Each private alias here has the same parameters
 //! and meaning as the Vue type it shadows, so the message is reworded to the
-//! name Vue (and `vue-tsc`) uses.
+//! name Vue (and `vue-tsc`) uses. An elaboration into a component's private
+//! members is reported against the component type that holds them
+//! ([`constituents`]).
 
 use vize_carton::{String, ToCompactString};
 
+mod constituents;
+
 /// Private helper alias and the Vue type it is a copy of.
-const PUBLIC_NAMES: [(&str, &str); 2] = [
+const PUBLIC_NAMES: [(&str, &str); 3] = [
     ("__DefineProps", "DefineProps"),
     ("__LooseRequired", "LooseRequired"),
+    ("$MappedOmit", "MappedOmit"),
 ];
 
 /// Reword every private helper alias in `message` to its public Vue name.
 /// Only a whole identifier applied to type arguments (`__DefineProps<`) is a
 /// reference to the alias.
 pub fn present_internal_type_names(message: &str) -> String {
-    if !message.contains("__") {
+    if !message.contains("__") && !message.contains("$MappedOmit") {
         return message.to_compact_string();
     }
     let mut presented = message.to_compact_string();
@@ -29,7 +35,7 @@ pub fn present_internal_type_names(message: &str) -> String {
             presented = replace_type_reference(&presented, private, public);
         }
     }
-    presented
+    constituents::present_generated_constituents(presented)
 }
 
 fn replace_type_reference(message: &str, private: &str, public: &str) -> String {
@@ -71,11 +77,23 @@ mod tests {
     }
 
     #[test]
+    fn with_defaults_props_read_as_vue_names_them() {
+        assert_eq!(
+            present_internal_type_names(
+                "Type 'Readonly<$MappedOmit<LooseRequired<FooProps>, \"as\">> & { readonly as: string; }' is not assignable to type 'number'."
+            ),
+            "Type 'Readonly<MappedOmit<LooseRequired<FooProps>, \"as\">> & { readonly as: string; }' is not assignable to type 'number'."
+        );
+    }
+
+    #[test]
     fn only_whole_applied_references_are_reworded() {
         for message in [
             "Cannot find name '__DefineProps'.",
             "Property 'my__DefineProps' does not exist.",
             "Type 'x__LooseRequired<T>' is not assignable.",
+            "Type 'x$MappedOmit<T, K>' is not assignable.",
+            "Cannot find name '$MappedOmit'.",
         ] {
             assert_eq!(present_internal_type_names(message), message);
         }

@@ -209,11 +209,11 @@ libc = "0.2.190"
 stacker = "0.1.25"
 # Production-grade Python grammar for the Davinci language-axis example. The
 # example owns the deliberately small Python-to-JavaScript lowering surface;
-# syntax recognition and source ranges come from RustPython.
-rustpython-parser = { version = "0.4.0", default-features = false, features = [
-  "location",
-  "num-bigint",
-] }
+# syntax recognition and source ranges come from Ruff's parser, through the
+# fork RustPython publishes to crates.io.
+ruff_python_ast = { package = "rustpython-ruff_python_ast", version = "0.16.10", default-features = false }
+ruff_python_parser = { package = "rustpython-ruff_python_parser", version = "0.16.10", default-features = false }
+ruff_text_size = { package = "rustpython-ruff_text_size", version = "0.16.10", default-features = false }
 
 
 # Allocator

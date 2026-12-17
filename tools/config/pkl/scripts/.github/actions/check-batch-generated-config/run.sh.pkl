@@ -12,7 +12,11 @@ commands {
   cargo test --locked --profile ci-opt -p vize_canon --doc SnapshotSourceText -- --nocapture | tee "$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR/doctests.log"
   rg -F 'test result: ok. 3 passed; 0 failed;' "$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR/doctests.log"
   """#
-  module.cargoTest("ci-opt", "vize_canon", List("--lib"), List("lsp_client::editor_lsp::snapshot_source::", "--", "--include-ignored", "--nocapture"))
+  module.cargoTest("ci-opt", "vize_canon", List("--lib"), List("lsp_client::editor_lsp::snapshot_source::", "--", "--nocapture"))
+  // The locked native runtime tests are ignored by default and run here. The
+  // native_beta source tests need the pinned before/after runtime from the
+  // native diagnostic DTO workflow, which runs them with that environment.
+  module.cargoTest("ci-opt", "vize_canon", List("--lib"), List("lsp_client::editor_lsp::snapshot_source::tests::native::", "--", "--ignored", "--nocapture"))
   module.command("cargo", List("test", "--locked", "-p", "vize_l1_to_l2", "--features", "legacy-differential", "--test", "davinci_lowering_corpus", "--", "--nocapture"))
   module.command("cargo", List("test", "--locked", "-p", "vize_l1_to_l2", "--features", "legacy-differential", "--test", "davinci_dom_corpus", "--", "--nocapture"))
   module.command("cargo", List("test", "--locked", "-p", "vize_l1_to_l2", "--features", "legacy-differential", "--test", "davinci_remarks_corpus", "--", "--nocapture"))

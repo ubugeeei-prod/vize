@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 const REMAINING: &str = "tests/_fixtures/tooling/generated-display-names/remaining.json";
-const REMAINING_SHA256: &str = "33c7cf704d8f8df0eb818d3fdbcca39fe567f568bea09d60fa53d321714917ea";
+const REMAINING_SHA256: &str = "e1299a77539bab47e55c383d18146807d85611f51ab805f88ed2fce6aa9c4eb8";
 
 /// Underscore-prefixed names Vue's own public types declare.
 const VUE_PUBLIC: [&str; 11] = [
