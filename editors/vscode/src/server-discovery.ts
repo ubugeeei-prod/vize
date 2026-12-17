@@ -350,9 +350,10 @@ export function createServerDiscovery(
       await verifyArchiveChecksum(archivePath, checksumPath);
       if (generation !== state.configurationSyncGeneration) return undefined;
 
-      for (const name of releaseServerExecutables(exeName))
+      for (const name of releaseServerExecutables(exeName)) {
         await extractReleaseArchive(archivePath, installDir, name);
-      if (generation !== state.configurationSyncGeneration) return undefined;
+        if (generation !== state.configurationSyncGeneration) return undefined;
+      }
 
       const candidate = await inspectServerCandidate({
         path: serverPath,

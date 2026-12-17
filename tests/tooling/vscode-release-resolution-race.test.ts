@@ -65,7 +65,9 @@ function createResolution(pauseAt?: string, cachedCandidate?: ServerCandidate) {
     candidate,
     cachedCandidate,
     downloadFile: (url: string) => operation(url.endsWith(".sha256") ? "checksum" : "archive"),
-    extractReleaseArchive: () => operation("extract"),
+    extractReleaseArchive: (_archive: string, _dir: string, name: string) =>
+      operation(`extract ${name}`),
+    releaseServerExecutables: (name: string) => [name, `${name}-lsp`],
     pruneDownloadedServerVersions: () => operation("prune", { removed: [], failed: [] }),
   });
   const hooks = vmProgramSource("release-resolution-hooks.cjs");
@@ -87,7 +89,8 @@ await test("current release resolution retains the full download, checksum and e
     "archive",
     "checksum",
     "verify",
-    "extract",
+    "extract vize",
+    "extract vize-lsp",
     "inspect",
     "prune",
   ]);
@@ -96,7 +99,15 @@ await test("current release resolution retains the full download, checksum and e
   assert.deepEqual(cached.operations, ["cached", "prune"]);
 });
 
-for (const stage of ["cached", "mkdir", "archive", "checksum", "verify", "extract"]) {
+for (const stage of [
+  "cached",
+  "mkdir",
+  "archive",
+  "checksum",
+  "verify",
+  "extract vize",
+  "extract vize-lsp",
+]) {
   await test(`disable during ${stage} prevents subsequent release effects and stale status`, async () => {
     const current = createResolution(stage);
     const pending = current.control.resolve();
