@@ -28,8 +28,7 @@
       "case": "tsx-union-component-wrong-alpha-type",
       "names": [
         "$AuthoredKeyWitness",
-        "$KebabProps",
-        "__vizeInvalidComponentProps"
+        "$KebabProps"
       ]
     }
   ]
