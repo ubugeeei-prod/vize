@@ -189,7 +189,10 @@ impl PluginDocument {
         let allocator = Allocator::new();
         let (tree, errors) = vize_l1::markup::parse(&allocator, content);
         let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
-        let mut walk = Walk::default();
+        // L2 already counted the template ops. Grow only for extra projections.
+        let mut walk = Walk {
+            nodes: Vec::with_capacity(lowered.op_count as usize),
+        };
         walk.region(&lowered.artifact.root, None);
         self.nodes = walk.nodes;
         self.texts = core::mem::take(&mut lowered.artifact.texts);
@@ -230,7 +233,7 @@ impl Walk {
         fill: impl FnOnce(&mut PluginNode),
     ) -> usize {
         let at = self.nodes.len();
-        let mut node = PluginNode {
+        let node = self.nodes.push_mut(PluginNode {
             id: at as u32,
             parent,
             kind,
@@ -245,9 +248,8 @@ impl Walk {
             modifiers: Vec::new(),
             expression_span: None,
             value_span: None,
-        };
-        fill(&mut node);
-        self.nodes.push(node);
+        });
+        fill(node);
         at
     }
 
