@@ -161,31 +161,29 @@ function createFixture(name: string, failure: string): string {
   fs.writeFileSync(
     path.join(fixture, "vite.config.mjs"),
     `import { appendFileSync } from "node:fs";
-import { defineVizePlugin } from ${JSON.stringify(sdk)};
+import { defineRule, defineVizePlugin } from ${JSON.stringify(sdk)};
 appendFileSync(${log}, "x\\n");
 setInterval(() => {}, 1000);
 const design = defineVizePlugin({
   apiVersion: 2, stability: "experimental", name: "@acme/design", version: "1.0.0",
   setup(api) {
-    api.lint.rule({
+    api.lint.rule(defineRule({
       id: "no-raw-color",
-      meta: { messages: { raw: "Use a token instead of {value}. Keep the full message." }, defaultLevel: "error" },
-      visit: ["ui.bind"],
-      run(context) {
+      messages: { raw: "Use a token instead of {value}. Keep the full message." },
+      defaultLevel: "error",
+      visit: { ui: { bind(node, ctx) {
         ${failure}
-        for (const node of context.nodes)
-          if (node.name === "color") context.report({ node, messageId: "raw", data: { value: node.value } });
-      },
-    });
-    api.lint.rule({
+        if (node.name === "color") ctx.report({ node, messageId: "raw", data: { value: node.value } });
+      } } },
+    }));
+    api.lint.rule(defineRule({
       id: "no-raw-size",
-      meta: { messages: { raw: "Avoid size {value}." }, defaultLevel: "warn" },
-      visit: ["ui.bind"],
-      run(context) {
-        for (const node of context.nodes)
-          if (node.name === "size") context.report({ node, messageId: "raw", data: { value: node.value } });
-      },
-    });
+      messages: { raw: "Avoid size {value}." },
+      defaultLevel: "warn",
+      visit: { ui: { bind(node, ctx) {
+        if (node.name === "size") ctx.report({ node, messageId: "raw", data: { value: node.value } });
+      } } },
+    }));
   },
 });
 export default { vue: { plugins: [design()] } };

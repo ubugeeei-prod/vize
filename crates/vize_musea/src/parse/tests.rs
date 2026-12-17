@@ -253,3 +253,24 @@ fn every_slice_borrows_the_source_at_file_absolute_offsets() {
         )
     );
 }
+
+#[test]
+fn define_art_macro_names_match_identifier_reads() {
+    for (script, expected) in [
+        ("defineArt({})", (true, false)),
+        ("defineArtMeta({})", (false, true)),
+        ("defineArtMeta({}); defineArt({})", (true, true)),
+        ("defineArt(); defineArtMeta()", (true, true)),
+        ("mydefineArt(); defineArtMetadata()", (false, false)),
+        (
+            "$defineArt(); defineArt_x(); defineArtMeta$()",
+            (false, false),
+        ),
+        ("const 雪 = '🌸'; defineArtMeta()", (false, true)),
+        ("defineArtMe", (false, false)),
+        ("defineArt", (true, false)),
+        ("", (false, false)),
+    ] {
+        assert_eq!(super::define_art_macro_names(script), expected, "{script}");
+    }
+}

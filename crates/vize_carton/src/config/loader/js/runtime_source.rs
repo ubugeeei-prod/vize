@@ -18,18 +18,11 @@ const CANONICAL: (&str, &str) = (
     "./plugin-canonical.js",
     include_str!("../plugin-canonical.js"),
 );
-const CAPABILITIES: (&str, &str) = (
-    "./plugin-capabilities.js",
-    include_str!("../plugin-capabilities.js"),
-);
+const CAPABILITIES_PATH: &str = "./plugin-capabilities.js";
+const CAPABILITIES: &str = include_str!("../plugin-capabilities.js");
 const PLAN: (&str, &str) = ("./plugin-plan.js", include_str!("../plugin-plan.js"));
 const INSPECT: (&str, &str) = ("./plugin-inspect.js", include_str!("../plugin-inspect.js"));
 const LINT: (&str, &str) = ("./plugin-lint.js", include_str!("../plugin-lint.js"));
-
-/// `plugin-host.js`: everything config evaluation needs, in dependency order.
-const PLUGIN_HOST: [(&str, &str); 3] = [CANONICAL, CAPABILITIES, PLAN];
-/// `plugin-tools.js`: the host plus inspection and lint jobs, in dependency order.
-const PLUGIN_TOOLS: [(&str, &str); 5] = [CANONICAL, CAPABILITIES, PLAN, INSPECT, LINT];
 
 const PLUGIN_HOST_IMPORT: &str = "import(\"./plugin-host.js\")";
 const PLUGIN_TOOLS_IMPORT: &str = "import(\"./plugin-tools.js\")";
@@ -47,14 +40,22 @@ pub(in crate::config::loader) fn vite_tools_runtime() -> Result<vize_l0::String,
 }
 
 fn assemble(runtime: &str, tools: bool) -> Result<vize_l0::String, &'static str> {
-    assemble_with_registry(runtime, tools, REGISTRY)
+    assemble_with(runtime, tools, REGISTRY, CAPABILITIES)
 }
 
-fn assemble_with_registry(
+/// Assemble with an explicit registry and capability schema module, so a
+/// historical runtime keeps the exact postimage it was frozen with.
+fn assemble_with(
     runtime: &str,
     tools: bool,
     registry: &str,
+    capabilities: &str,
 ) -> Result<vize_l0::String, &'static str> {
+    let capabilities = (CAPABILITIES_PATH, capabilities);
+    // `plugin-host.js`: everything config evaluation needs, in dependency order.
+    let plugin_host = [CANONICAL, capabilities, PLAN];
+    // `plugin-tools.js`: the host plus inspection and lint jobs, in dependency order.
+    let plugin_tools = [CANONICAL, capabilities, PLAN, INSPECT, LINT];
     let mut source = vize_l0::String::with_capacity(VALIDATION.len() + runtime.len() + 1);
     for (_, module) in OWNED {
         append_module(module, &OWNED, true, &mut source, registry)?;
@@ -64,12 +65,12 @@ fn assemble_with_registry(
     append_module(runtime, &OWNED, false, &mut body, registry)?;
     if body.contains(PLUGIN_HOST_IMPORT) {
         body = body
-            .replace(PLUGIN_HOST_IMPORT, &lazy_import(&PLUGIN_HOST, registry)?)
+            .replace(PLUGIN_HOST_IMPORT, &lazy_import(&plugin_host, registry)?)
             .into();
     }
     if body.contains(PLUGIN_TOOLS_IMPORT) {
         let replacement = if tools {
-            lazy_import(&PLUGIN_TOOLS, registry)?
+            lazy_import(&plugin_tools, registry)?
         } else {
             TOOLS_UNAVAILABLE.into()
         };

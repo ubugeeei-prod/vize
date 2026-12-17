@@ -235,7 +235,7 @@ expression: template
       type $SlotContract_2 = $StructuralSlots<typeof Panel>;
       const __vize_required_slots_2: $RequiredSlots<$SlotContract_2, { readonly "qux": true; readonly "default": true; }> = {};
       void __vize_required_slots_2;
-      void (undefined as unknown as (0 extends (1 & typeof Panel) ? any : typeof Panel extends { readonly __vizeComponentMarker: true } ? any : typeof Panel extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_2) ? any : (typeof __vize_native_slot_check_2 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any)['qux']);
+      type __vize_native_slot_check_2_slots = 0 extends (1 & typeof Panel) ? any : typeof Panel extends { readonly __vizeComponentMarker: true } ? any : typeof Panel extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof __vize_native_slot_check_2) ? any : (typeof __vize_native_slot_check_2 extends infer R ? R extends { __ctx?: { slots: unknown } } ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends { __ctx?: { slots: infer S } } ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any; void (undefined as unknown as __vize_native_slot_check_2_slots['qux']);
     },
     () => {
       (undefined as unknown as ____vize_dynamic_is_274_Check_4)({

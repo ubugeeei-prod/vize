@@ -11,7 +11,7 @@ import {
   projectViteConfigSource,
 } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
 import { definePlugin } from "../../npm/plugin-sdk/index.js";
-import { defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
+import { defineRule, defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
 
 const design = defineVizePlugin<{ strict: boolean }>({
   apiVersion: 2,
@@ -19,14 +19,19 @@ const design = defineVizePlugin<{ strict: boolean }>({
   name: "@acme/design",
   version: "1.0.0",
   setup(api, options) {
-    api.lint.rule({
-      id: "no-raw-color",
-      meta: { messages: { raw: "Use a token." } },
-      visit: ["ui.bind"],
-      run(context) {
-        if (options.strict) context.report({ node: context.nodes[0]!, messageId: "raw" });
-      },
-    });
+    api.lint.rule(
+      defineRule({
+        id: "no-raw-color",
+        messages: { raw: "Use a token." },
+        visit: {
+          ui: {
+            bind(node, ctx) {
+              if (options.strict) ctx.report({ node, messageId: "raw" });
+            },
+          },
+        },
+      }),
+    );
   },
 });
 

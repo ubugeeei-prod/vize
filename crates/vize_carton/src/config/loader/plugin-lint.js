@@ -68,51 +68,30 @@ function runRule(run, plugin, rule, batch) {
   const where = `${plugin.name}/${rule.id}`;
   const byId = new Map(batch.nodes.map((node) => [node.id, node]));
   const reports = [];
+  const refuse = (message) => {
+    throw new VizePluginPlanError("report-invalid", where, message);
+  };
   const context = Object.freeze({
     file: batch.file,
     nodes: batch.nodes,
+    parents: batch.parents,
     options: plugin.options,
+    ruleOptions: rule.options,
     facts(name) {
-      if (!rule.demands.includes(name))
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          `fact group \`${name}\` was not demanded`,
-        );
+      if (!rule.demands.includes(name)) refuse(`fact group \`${name}\` was not demanded`);
       return new Map(batch.facts[name]);
     },
     *ancestors(node, kind) {
-      if (!rule.visit.includes(kind))
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          `ancestors of kind ${kind} need ${kind} in visit`,
-        );
+      if (!rule.visit.includes(kind)) refuse(`ancestors of kind ${kind} need ${kind} in visit`);
       for (let id = batch.parents[node.id]; id !== undefined && id !== -1; id = batch.parents[id]) {
         const found = byId.get(id);
         if (found && found.kind === kind) yield found;
       }
     },
     report(report) {
-      const node = report?.node;
-      if (!node || byId.get(node.id) !== node)
-        throw new VizePluginPlanError("report-invalid", where, "a report needs a visited node");
+      if (report === null || typeof report !== "object") refuse("a report needs an object");
       if (!Object.hasOwn(rule.messages, report.messageId))
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          `undeclared message id \`${report.messageId}\``,
-        );
-      const attribute = report.attribute;
-      if (
-        attribute !== undefined &&
-        (typeof attribute !== "string" || !node.attrs?.some(([name]) => name === attribute))
-      )
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          "attribute must name a static attribute of the reported node",
-        );
+        refuse(`undeclared message id \`${report.messageId}\``);
       const data = report.data ?? undefined;
       if (
         data !== undefined &&
@@ -122,38 +101,82 @@ function runRule(run, plugin, rule, batch) {
             (value) => !["string", "number", "boolean"].includes(typeof value),
           ))
       )
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          "report data values must be strings, numbers or booleans",
-        );
-      if (report.fix !== undefined && typeof report.fix !== "string")
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          "a fix is replacement text for the reported node",
-        );
-      if (report.fix !== undefined && rule.fixable === "none")
-        throw new VizePluginPlanError(
-          "report-invalid",
-          where,
-          'fixes need meta.fixable "safe" or "unsafe"',
-        );
+        refuse("report data values must be strings, numbers or booleans");
+      const fix = report.fix ?? undefined;
+      if (fix !== undefined && rule.fixable === "none")
+        refuse('fixes need fixable "safe" or "unsafe"');
+      if (fix !== undefined && typeof fix !== "string" && !Array.isArray(fix))
+        refuse("a fix is replacement text or a list of edits");
+      const severity = report.severity ?? undefined;
+      if (severity !== undefined && severity !== "warn")
+        refuse('a report severity can only lower the configured level to "warn"');
       reports.push({
         ...(data === undefined ? {} : { data: { ...data } }),
-        ...(report.fix === undefined ? {} : { fix: report.fix }),
+        ...(Array.isArray(fix)
+          ? {
+              edits: fix.map((edit) => {
+                if (edit === null || typeof edit !== "object" || typeof edit.text !== "string")
+                  refuse("an edit needs a target and replacement text");
+                return { ...target(edit, byId, refuse), text: edit.text };
+              }),
+            }
+          : fix === undefined
+            ? {}
+            : { fix }),
         messageId: report.messageId,
-        ...(attribute === undefined ? {} : { attribute }),
-        node: node.id,
+        ...target(report, byId, refuse),
+        ...(severity === undefined ? {} : { severity }),
       });
     },
   });
   const returned = run(context);
-  if (returned !== undefined)
-    throw new VizePluginPlanError(
-      "report-invalid",
-      where,
-      "a rule returns nothing; report through context.report",
-    );
+  if (returned !== undefined) refuse("a rule returns nothing; report through context.report");
   return reports;
+}
+
+/**
+ * A report or edit target: a visited record, optionally narrowed to one
+ * static attribute, one interpolation part, or a UTF-16 range of the
+ * target's `value`. The native host maps it to authored bytes.
+ */
+function target(value, byId, refuse) {
+  const node = value.node;
+  if (!node || byId.get(node.id) !== node) refuse("a report needs a visited node");
+  const attribute = value.attribute ?? undefined;
+  const part = value.part ?? undefined;
+  const range = value.range ?? undefined;
+  if (
+    attribute !== undefined &&
+    (typeof attribute !== "string" || !node.attrs?.some(([name]) => name === attribute))
+  )
+    refuse("attribute must name a static attribute of the reported node");
+  if (
+    part !== undefined &&
+    (!Number.isSafeInteger(part) ||
+      part < 0 ||
+      attribute !== undefined ||
+      !Array.isArray(node.parts) ||
+      part >= node.parts.length)
+  )
+    refuse("part must name a part of the reported interpolation");
+  if (range !== undefined) {
+    const text = part === undefined ? node.value : node.parts[part].value;
+    if (
+      attribute !== undefined ||
+      typeof text !== "string" ||
+      !Array.isArray(range) ||
+      range.length !== 2 ||
+      !range.every(Number.isSafeInteger) ||
+      range[0] < 0 ||
+      range[0] > range[1] ||
+      range[1] > text.length
+    )
+      refuse("range must be [start, end] within the target's value");
+  }
+  return {
+    ...(attribute === undefined ? {} : { attribute }),
+    node: node.id,
+    ...(part === undefined ? {} : { part }),
+    ...(range === undefined ? {} : { range: [range[0], range[1]] }),
+  };
 }

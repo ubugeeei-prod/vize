@@ -4,13 +4,19 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { SDK_FINGERPRINT } from "./identity.js";
+import { lowerRule } from "./v2-rule.js";
+
+export { defineFragment, defineRule, facts, records } from "./v2-rule.js";
 
 export const PLUGIN_API_VERSION = 2;
 /** Hosts discover entries through this registered symbol, never by module identity. */
 export const PLUGIN_ENTRY = Symbol.for("vize.plugin.entry");
 
-const V2_RUNTIME_FINGERPRINT = createHash("sha256")
-  .update(readFileSync(new URL("v2.js", import.meta.url)))
+const V2_RUNTIME_FINGERPRINT = ["v2.js", "v2-rule.js", "v2-records.js"]
+  .reduce(
+    (hash, file) => hash.update(file).update(readFileSync(new URL(file, import.meta.url))),
+    createHash("sha256"),
+  )
   .digest("hex");
 const DEFINITION_FIELDS = [
   "after",
@@ -79,9 +85,12 @@ export function defineVizePlugin(definition) {
 }
 
 function createSetupApi(plugin, capabilities, callbacks, sources) {
-  const add = (id, data, handlers = {}) => {
+  const add = (id, data, handlers = {}, code = []) => {
     capabilities.push({ data: clone(data), id, required: true, schemaVersion: 1 });
-    sources.push(Object.entries(handlers).map(([key, callback]) => [key, String(callback)]));
+    sources.push([
+      ...Object.entries(handlers).map(([key, callback]) => [key, String(callback)]),
+      ...code,
+    ]);
     callbacks.push(
       Object.freeze(
         Object.fromEntries(
@@ -95,28 +104,10 @@ function createSetupApi(plugin, capabilities, callbacks, sources) {
   };
   return Object.freeze({
     lint: Object.freeze({
-      /** Register one plugin-namespaced rule over public template records. */
-      rule(rule) {
-        if (rule === null || typeof rule !== "object" || typeof rule.run !== "function")
-          throw new TypeError(`${plugin}: api.lint.rule needs an object with a run function`);
-        const { run, meta = {}, ...selection } = rule;
-        for (const key of Object.keys(meta)) {
-          if (!["defaultLevel", "docs", "fixable", "messages"].includes(key))
-            throw new TypeError(
-              `${plugin}: lint rule ${rule.id} meta has unknown field \`${key}\``,
-            );
-        }
-        add(
-          "lint.rule",
-          {
-            ...selection,
-            defaultLevel: meta.defaultLevel,
-            docs: meta.docs,
-            fixable: meta.fixable,
-            messages: meta.messages,
-          },
-          { run },
-        );
+      /** Register one `defineRule` rule; `options` override its option defaults key by key. */
+      rule(rule, options) {
+        const lowered = lowerRule(plugin, rule, options);
+        add("lint.rule", lowered.data, { run: lowered.run }, lowered.sources);
       },
     }),
     sfc: Object.freeze({

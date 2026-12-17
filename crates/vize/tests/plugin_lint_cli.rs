@@ -42,21 +42,18 @@ fn project(rules: &str, options: &str) -> tempfile::TempDir {
         "import {{ writeFileSync }} from \"node:fs\";\n\
          import {{ pathToFileURL }} from \"node:url\";\n\
          const load = (key) => import(pathToFileURL(process.env[key]).href);\n\
-         const {{ defineVizePlugin }} = await load(\"VIZE_TEST_PLUGIN_SDK\");\n\
+         const {{ defineRule, defineVizePlugin }} = await load(\"VIZE_TEST_PLUGIN_SDK\");\n\
          const {{ default: team }} = await load(\"VIZE_TEST_TEAM_CONVENTIONS\");\n\
          const design = defineVizePlugin({{\n\
            apiVersion: 2, stability: \"experimental\", name: \"@acme/design\", version: \"1.0.0\",\n\
            setup(api, options) {{\n\
-             api.lint.rule({{\n\
+             api.lint.rule(defineRule({{\n\
                id: \"no-raw-color\",\n\
-               meta: {{ messages: {{ raw: \"Use {{token}} instead of {{value}}.\" }}, defaultLevel: \"warn\", fixable: \"safe\" }},\n\
-               visit: [\"ui.bind\"],\n\
-               run(context) {{\n\
-                 for (const node of context.nodes) {{\n\
-                   if (node.name === \"color\") context.report({{ node, messageId: \"raw\", data: {{ token: options.token, value: node.value }}, fix: \"color\" }});\n\
-                 }}\n\
-               }},\n\
-             }});\n\
+               messages: {{ raw: \"Use {{token}} instead of {{value}}.\" }}, defaultLevel: \"warn\", fixable: \"safe\",\n\
+               visit: {{ ui: {{ bind(node, context) {{\n\
+                 if (node.name === \"color\") context.report({{ node, messageId: \"raw\", data: {{ token: options.token, value: node.value }}, fix: \"color\" }});\n\
+               }} }} }},\n\
+             }}));\n\
            }},\n\
          }});\n\
          const recorded = {{ ...team, run(batch) {{ writeFileSync(process.env.VIZE_TEST_BATCH_LOG, batch, {{ flag: \"a\" }}); return team.run(batch); }} }};\n\
@@ -387,18 +384,15 @@ fn fix_leaves_a_file_unchanged_when_built_in_fixes_revert_the_plugin_fix() {
     fs::write(
         dir.path().join("vite.config.mjs"),
         "import { pathToFileURL } from \"node:url\";\n\
-         const { defineVizePlugin } = await import(pathToFileURL(process.env.VIZE_TEST_PLUGIN_SDK).href);\n\
+         const { defineRule, defineVizePlugin } = await import(pathToFileURL(process.env.VIZE_TEST_PLUGIN_SDK).href);\n\
          const quotes = defineVizePlugin({\n\
            apiVersion: 2, stability: \"experimental\", name: \"@acme/quotes\", version: \"1.0.0\",\n\
            setup(api) {\n\
-             api.lint.rule({\n\
+             api.lint.rule(defineRule({\n\
                id: \"single\",\n\
-               meta: { messages: { q: \"Use single quotes.\" }, defaultLevel: \"warn\", fixable: \"safe\" },\n\
-               visit: [\"ui.bind\"],\n\
-               run(context) {\n\
-                 for (const node of context.nodes) context.report({ node, messageId: \"q\", fix: `:${node.name}='${node.value}'` });\n\
-               },\n\
-             });\n\
+               messages: { q: \"Use single quotes.\" }, defaultLevel: \"warn\", fixable: \"safe\",\n\
+               visit: { ui: { bind: (node, context) => context.report({ node, messageId: \"q\", fix: `:${node.name}='${node.value}'` }) } },\n\
+             }));\n\
            },\n\
          });\n\
          export default { vue: { plugins: [quotes()] } };\n",

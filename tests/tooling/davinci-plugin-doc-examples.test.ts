@@ -33,11 +33,16 @@ function consumerDirectory(): string {
 const consumer = consumerDirectory();
 after(() => rmSync(consumer, { recursive: true, force: true }));
 
-const examples = ["npm/plugin-sdk/README.md", "npm/devtools/README.md"].flatMap((document) => {
+const documents = [
+  "npm/plugin-sdk/README.md",
+  "npm/plugin-sdk/docs/v2.md",
+  "npm/devtools/README.md",
+];
+const examples = documents.flatMap((document, documentIndex) => {
   const markdown = readFileSync(path.join(root, document), "utf8");
   return [...markdown.matchAll(/^```(?:ts|js)\n([\s\S]*?)^```$/gmu)].map((match, index) => {
     const line = markdown.slice(0, match.index).split("\n").length + 1;
-    const filename = `${path.basename(path.dirname(document))}-${index + 1}.mts`;
+    const filename = `example-${documentIndex + 1}-${index + 1}.mts`;
     writeFileSync(path.join(consumer, filename), match[1]!);
     return { filename, name: `${document}:${line}` };
   });

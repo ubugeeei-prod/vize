@@ -4,7 +4,7 @@ pub(in super::super) mod retained;
 mod scopes;
 mod type_reads;
 
-use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey};
+use oxc_ast::ast::{Argument, ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey};
 
 use super::super::IdentifierRef;
 use assignment_target::{walk_assignment_target, walk_simple_assignment_target};
@@ -96,8 +96,9 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
             for arg in call.arguments.iter() {
                 if let Some(e) = arg.as_expression() {
                     walk_expr(e, identifiers);
-                } else {
-                    identifiers.refuse();
+                } else if let Argument::SpreadElement(spread) = arg {
+                    // A spread argument reads its operand like any other.
+                    walk_expr(&spread.argument, identifiers);
                 }
             }
         }
@@ -106,8 +107,9 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
             for arg in new_expr.arguments.iter() {
                 if let Some(e) = arg.as_expression() {
                     walk_expr(e, identifiers);
-                } else {
-                    identifiers.refuse();
+                } else if let Argument::SpreadElement(spread) = arg {
+                    // A spread argument reads its operand like any other.
+                    walk_expr(&spread.argument, identifiers);
                 }
             }
         }

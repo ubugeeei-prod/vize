@@ -1,96 +1,12 @@
-import type { FactGroups } from "./facts.js";
-import type { PluginNode, ScopeEntry } from "./index.js";
+import type { LintRule, PluginData } from "./v2-rule.js";
+
+export type * from "./v2-rule.js";
+export { defineFragment, defineRule, facts, records } from "./v2-rule.js";
 
 /** Experimental integrated plugin API generation. */
 export declare const PLUGIN_API_VERSION: 2;
 /** Registered symbol that hosts read from every `vue.plugins` entry. */
 export declare const PLUGIN_ENTRY: unique symbol;
-
-/** Canonical plugin data: JSON without non-integer numbers. */
-export type PluginData =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly PluginData[]
-  | { readonly [key: string]: PluginData | undefined };
-
-/** Configured severity of a plugin rule. */
-export type PluginLintLevel = "off" | "warn" | "error";
-/** Whether a rule's fixes are safe to apply automatically. */
-export type PluginLintFixable = "none" | "safe" | "unsafe";
-/** Public document domains a schema 1 rule may inspect. */
-export type PluginLintDocument = "template";
-/** Public template record kinds a rule may visit. */
-export type PluginRecordKind =
-  | "ui.element"
-  | "ui.component"
-  | "ui.text"
-  | "ui.interpolation"
-  | "ui.comment"
-  | "ui.if"
-  | "ui.for"
-  | "ui.slot"
-  | "ui.bind"
-  | "ui.on"
-  | "ui.model"
-  | "ui.slot-content"
-  | "vue.directive"
-  | "vue.css-bind"
-  | "vue.sync"
-  | "vue.slot-scope"
-  | "vue.once"
-  | "vue.memo"
-  | "vue.show"
-  | "vue.html"
-  | "vue.text"
-  | "vue.cloak";
-/** Native fact groups a rule may demand. */
-export type PluginFactGroup = keyof FactGroups | "templateScopes";
-
-/** One report from a v2 rule; the host owns ranges, severity and rendering. */
-export interface PluginLintReport<MessageId extends string = string> {
-  node: PluginNode;
-  /** Target one named static attribute instead of the whole node. */
-  attribute?: string;
-  messageId: MessageId;
-  /** Interpolation values for `{name}` placeholders. Defaults to none. */
-  data?: Readonly<Record<string, string | number | boolean>>;
-  /** Replacement text for the reported node or attribute's authored span. Defaults to no fix. */
-  fix?: string;
-}
-
-/** Read-only records and reporting for one rule over one admitted batch. */
-export interface PluginLintContext<MessageId extends string = string> {
-  readonly file: string;
-  readonly nodes: readonly PluginNode[];
-  readonly options: PluginData;
-  facts(name: "templateScopes"): ReadonlyMap<number, readonly ScopeEntry[]>;
-  facts<K extends keyof FactGroups>(name: K): FactGroups[K];
-  ancestors(node: PluginNode, kind: PluginRecordKind): IterableIterator<PluginNode>;
-  report(report: PluginLintReport<MessageId>): void;
-}
-
-/** One plugin-namespaced lint rule over public template records. */
-export interface PluginLintRule<MessageId extends string = string> {
-  /** Kebab-case; the public rule ID is `<plugin name>/<id>`. */
-  id: string;
-  meta: {
-    /** Rule documentation. Defaults to `""`. */
-    docs?: string;
-    /** Severity when the config does not name the rule. Defaults to `"off"`. */
-    defaultLevel?: PluginLintLevel;
-    /** Defaults to `"none"`. */
-    fixable?: PluginLintFixable;
-    messages: Readonly<Record<MessageId, string>>;
-  };
-  /** Defaults to `["template"]`. */
-  documents?: readonly PluginLintDocument[];
-  visit: readonly PluginRecordKind[];
-  /** Static fact demands. Defaults to `[]`. */
-  demands?: readonly PluginFactGroup[];
-  run(context: PluginLintContext<MessageId>): void;
-}
 
 /** Contract of one boolean directive modifier. */
 export interface PluginDirectiveModifier {
@@ -103,7 +19,14 @@ export interface PluginDirectiveModifier {
 /** Contribution recorder passed to `setup`. */
 export interface PluginSetupApi {
   readonly lint: {
-    rule<MessageId extends string>(rule: PluginLintRule<MessageId>): void;
+    /**
+     * Register one `defineRule` rule. `options` override its option defaults
+     * key by key and become part of the plan. Defaults to the rule's defaults.
+     */
+    rule<O>(
+      rule: LintRule<any, any, O, any, any>,
+      options?: { readonly [Key in keyof O]?: O[Key] },
+    ): void;
   };
   readonly sfc: {
     /**

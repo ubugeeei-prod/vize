@@ -24,6 +24,7 @@
   "bin": {
     "vize": "bin/vize",
     "vize-content-mapper": "bin/vize-content-mapper",
+    "vize-lsp": "bin/vize-lsp",
     "vz": "bin/vize"
   },
   "files": [

@@ -81,8 +81,10 @@ runEntrypoint(() => {
       "zed/src/lib.rs": [
         `const SERVER_NAME: &'static str = "vize";`,
         `const SERVER_BINARY: &'static str = "vize";`,
-        "worktree.which(Self::SERVER_BINARY)",
-        'unwrap_or_else(|| vec!["lsp".to_string()])',
+        `const LANGUAGE_SERVER_BINARY: &'static str = "vize-lsp";`,
+        ".which(Self::LANGUAGE_SERVER_BINARY)",
+        ".or_else(|| worktree.which(Self::SERVER_BINARY))",
+        "unwrap_or_else(|| default_arguments(&command))",
         "language_server_initialization_options",
         "settings.initialization_options",
         "language_server_workspace_configuration",

@@ -28,14 +28,16 @@ fn project(rules: &str) -> tempfile::TempDir {
         r#"import {{ appendFileSync }} from "node:fs";
 import {{ pathToFileURL }} from "node:url";
 appendFileSync({log:?}, "x\n");
-const {{ defineVizePlugin }} = await import(pathToFileURL({sdk:?}).href);
+const {{ defineRule, defineVizePlugin }} = await import(pathToFileURL({sdk:?}).href);
 const design = defineVizePlugin({{
   apiVersion: 2, stability: "experimental", name: "@acme/design", version: "1.0.0",
   setup(api, options) {{
-    api.lint.rule({{
+    api.lint.rule(defineRule({{
       id: "no-raw-color",
-      meta: {{ messages: {{ raw: "Use {{token}} instead of {{value}}." }}, defaultLevel: "warn", fixable: "safe" }},
-      visit: ["ui.bind"],
+      messages: {{ raw: "Use {{token}} instead of {{value}}." }},
+      defaultLevel: "warn",
+      fixable: "safe",
+      visit: {{ ui: {{ bind: true }} }},
       run(context) {{
         appendFileSync({runs:?}, "x\n");
         if (context.file.endsWith("Throw.vue")) throw new Error("rule-specificreason");
@@ -44,7 +46,7 @@ const design = defineVizePlugin({{
           if (node.name === "color") context.report({{ node, messageId: "raw", data: {{ token: options.token, value: node.value }}, fix: "color" }});
         }}
       }},
-    }});
+    }}));
   }},
 }});
 export default {{ vue: {{ plugins: [design({{ token: "$brand" }})], linter: {{ preset: "essential", rules: {rules} }} }} }};

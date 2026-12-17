@@ -12,3 +12,4 @@ pub mod error;
 pub mod facts;
 pub mod lint;
 pub mod production;
+pub mod records;

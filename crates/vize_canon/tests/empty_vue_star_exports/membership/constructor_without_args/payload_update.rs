@@ -32,6 +32,7 @@ mod entry_package_exports;
 mod extra_fallthrough_keys;
 mod extra_keys_policy;
 mod fallthrough_key_witness;
+mod fallthrough_spread_values;
 mod forwarded_slot_exports;
 mod generic_constructor_bound_instance;
 mod generic_event_specialization;

@@ -5,6 +5,8 @@ interpreter = "bash"
 commands {
   #"""
   cargo build --profile ci-opt -p vize
-  cp target/ci-opt/vize "$RUNNER_TEMP/vize-head"
+  # `vize lsp` starts the `vize-lsp` beside it, so both stay in one directory.
+  mkdir -p "$RUNNER_TEMP/vize-head"
+  cp target/ci-opt/vize target/ci-opt/vize-lsp "$RUNNER_TEMP/vize-head/"
   """#
 }

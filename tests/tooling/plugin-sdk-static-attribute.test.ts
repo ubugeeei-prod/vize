@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { definePlugin, runBatch, type VisitBatch } from "../../npm/plugin-sdk/index.js";
-import { defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
+import { defineRule, defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
 import { resolvePluginPlan } from "../../crates/vize_carton/src/config/loader/plugin-plan.js";
 import { runPluginLintJobs } from "../../crates/vize_carton/src/config/loader/plugin-lint.js";
 
@@ -64,15 +64,20 @@ function v2(attribute: string) {
     name: "team",
     version: "1",
     setup(api) {
-      api.lint.rule({
-        id: "remove",
-        meta: { messages: { remove: "Remove variant." }, fixable: "safe" },
-        visit: ["ui.component"],
-        demands: [],
-        run(ctx) {
-          ctx.report({ node: ctx.nodes[0]!, attribute, messageId: "remove", fix: "" });
-        },
-      });
+      api.lint.rule(
+        defineRule({
+          id: "remove",
+          messages: { remove: "Remove variant." },
+          fixable: "safe",
+          visit: {
+            ui: {
+              component(node, ctx) {
+                ctx.report({ node, attribute, messageId: "remove", fix: "" });
+              },
+            },
+          },
+        }),
+      );
     },
   });
   const plan = resolvePluginPlan([team()], { runtime: "node" });

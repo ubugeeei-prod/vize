@@ -22,6 +22,7 @@ impl PluginDocument {
             production: Default::default(),
             nodes: Vec::new(),
             scopes: Vec::new(),
+            texts: Default::default(),
         };
         let Some(template) = descriptor.template else {
             return Ok((document, None));
@@ -40,13 +41,14 @@ impl PluginDocument {
             .map_err(|_| HostError::Split("template is not a source slice".into()))?;
         let allocator = Allocator::new();
         let (tree, errors) = vize_l1::markup::parse(&allocator, content);
-        let lowered = lower_source_block(&allocator, &tree, &errors, block);
+        let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
         let result = pass(&lowered);
         let mut walk = Walk {
             nodes: Vec::with_capacity(lowered.op_count as usize),
         };
         walk.region(&lowered.artifact.root, None);
         document.nodes = walk.nodes;
+        document.texts = core::mem::take(&mut lowered.artifact.texts);
         document.scopes = lowered
             .artifact
             .scopes

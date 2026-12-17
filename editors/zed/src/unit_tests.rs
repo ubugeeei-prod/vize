@@ -15,6 +15,23 @@ fn discovered_binary_defaults_to_lsp() {
 }
 
 #[test]
+fn a_discovered_language_server_starts_without_a_subcommand() {
+    for path in ["/usr/local/bin/vize-lsp", "C:\\vize\\vize-lsp.exe"] {
+        let command = VizeExtension::server_command_from_settings(
+            LspSettings::default(),
+            Some(path.to_string()),
+            env_vars([]),
+        )
+        .unwrap();
+
+        assert_eq!(
+            (command.command.as_str(), command.args),
+            (path, Vec::<String>::new())
+        );
+    }
+}
+
+#[test]
 fn configured_binary_path_wins_over_path_lookup() {
     let command = VizeExtension::server_command_from_settings(
         settings_with_binary(binary(Some(" /opt/vize/bin/vize "), None, &[])),

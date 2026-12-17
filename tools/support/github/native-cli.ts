@@ -1,6 +1,7 @@
 /**
  * Ships the full `vize`, its `vize-tools` companion (diagnostics, inspection
- * and repro commands) and the dedicated `vize-content-mapper` executable in each `@vizejs/native-<platform>`
+ * and repro commands), the `vize-lsp` language server and the dedicated
+ * `vize-content-mapper` executable in each `@vizejs/native-<platform>`
  * package and the Windows content-mapper entry in the `vize` package, so
  * TypeScript hosts start the content mapper without Node
  * (npm/cli/bin/vize-content-mapper).
@@ -14,7 +15,7 @@
  * `build` runs in the release native job beside the N-API build, for the same
  * target, glibc floor and Vize features as the addon (`legacy` included), so
  * the executable serves the mapper exactly as the addon's `runCli` does. It
- * writes both executables under `.artifacts/vize-native/cli/`, and on x64
+ * writes every executable under `.artifacts/vize-native/cli/`, and on x64
  * Windows also `.artifacts/vize-native/launcher/vize-content-mapper.exe`.
  * `stage` copies those downloaded artifacts into the laid-out packages. Both
  * staging commands report raw binary sizes without enforcing a size limit.
@@ -82,6 +83,15 @@ export function toolsArtifactName(platform: string): string {
   return platform.startsWith("win32-") ? `vize-tools-${platform}.exe` : `vize-tools-${platform}`;
 }
 
+/** The language server `vize lsp` hands to and editors start, inside each platform package. */
+export function lspExecutableName(platform: string): string {
+  return platform.startsWith("win32-") ? "vize-lsp.exe" : "vize-lsp";
+}
+
+export function lspArtifactName(platform: string): string {
+  return platform.startsWith("win32-") ? `vize-lsp-${platform}.exe` : `vize-lsp-${platform}`;
+}
+
 export function mapperArtifactName(platform: string): string {
   return platform.startsWith("win32-")
     ? `vize-content-mapper-${platform}.exe`
@@ -116,6 +126,10 @@ export function stageNativeExecutable(platformDir: string, source: string): stri
 
 export function stageToolsExecutable(platformDir: string, source: string): string {
   return stageExecutable(platformDir, source, toolsExecutableName(path.basename(platformDir)));
+}
+
+export function stageLspExecutable(platformDir: string, source: string): string {
+  return stageExecutable(platformDir, source, lspExecutableName(path.basename(platformDir)));
 }
 
 export function stageMapperExecutable(platformDir: string, source: string): string {
@@ -187,6 +201,9 @@ export function stage(
     const tools = findOne(artifactsDir, toolsArtifactName(platform));
     if (tools === undefined) missing.push(toolsArtifactName(platform));
     else printLine(`Staged ${stageToolsExecutable(platformDir, tools)}`);
+    const lsp = findOne(artifactsDir, lspArtifactName(platform));
+    if (lsp === undefined) missing.push(lspArtifactName(platform));
+    else printLine(`Staged ${stageLspExecutable(platformDir, lsp)}`);
     const mapper = findOne(artifactsDir, mapperArtifactName(platform));
     if (mapper === undefined) missing.push(mapperArtifactName(platform));
     else printLine(`Staged ${stageMapperExecutable(platformDir, mapper)}`);
@@ -214,6 +231,8 @@ export function stageHost(nativeDir: string, executable: string, cliDir: string)
     printLine(`Staged ${stageNativeExecutable(platformDir, executable)}`);
     const tools = path.join(path.dirname(executable), toolsExecutableName(platform));
     if (fs.existsSync(tools)) printLine(`Staged ${stageToolsExecutable(platformDir, tools)}`);
+    const lsp = path.join(path.dirname(executable), lspExecutableName(platform));
+    if (fs.existsSync(lsp)) printLine(`Staged ${stageLspExecutable(platformDir, lsp)}`);
     const mapper = path.join(path.dirname(executable), mapperExecutableName(platform));
     if (fs.existsSync(mapper)) printLine(`Staged ${stageMapperExecutable(platformDir, mapper)}`);
     staged += 1;
@@ -242,6 +261,7 @@ function reportNativePackageSizes(nativeDir: string): void {
       const executables = [
         executableName(platform),
         toolsExecutableName(platform),
+        lspExecutableName(platform),
         mapperExecutableName(platform),
       ].map(size);
       const total = executables.reduce<number>((sum, bytes) => sum + (bytes ?? 0), addon);
@@ -255,8 +275,8 @@ function reportNativePackageSizes(nativeDir: string): void {
       "",
       "Raw bytes of staged binaries only (not npm archive size). — = not staged.",
       "",
-      "| Platform | Add-on (.node) | vize | vize-tools | vize-content-mapper | Total staged |",
-      "| --- | ---: | ---: | ---: | ---: | ---: |",
+      "| Platform | Add-on (.node) | vize | vize-tools | vize-lsp | vize-content-mapper | Total staged |",
+      "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
       ...rows,
     ].join("\n");
     printLine(report);
@@ -284,6 +304,8 @@ function build(target: string, crossCompile: boolean): number {
     "--bin",
     "vize-tools",
     "--bin",
+    "vize-lsp",
+    "--bin",
     "vize-content-mapper",
     "--target",
     cargoTarget,
@@ -296,11 +318,14 @@ function build(target: string, crossCompile: boolean): number {
   const toolsBuilt = path.join("target", target, "release", toolsExecutableName(platform));
   const toolsOutput = path.join(".artifacts", "vize-native", "cli", toolsArtifactName(platform));
   fs.copyFileSync(toolsBuilt, toolsOutput);
+  const lspBuilt = path.join("target", target, "release", lspExecutableName(platform));
+  const lspOutput = path.join(".artifacts", "vize-native", "cli", lspArtifactName(platform));
+  fs.copyFileSync(lspBuilt, lspOutput);
   const mapperBuilt = path.join("target", target, "release", mapperExecutableName(platform));
   const mapperOutput = path.join(".artifacts", "vize-native", "cli", mapperArtifactName(platform));
   fs.copyFileSync(mapperBuilt, mapperOutput);
   if (isLinuxGnuTarget(target)) {
-    for (const executable of [built, toolsBuilt, mapperBuilt]) {
+    for (const executable of [built, toolsBuilt, lspBuilt, mapperBuilt]) {
       const verified = runCommand("node", [
         "tools/ci/commands/github/verify-glibc-symbols.ts",
         executable,
@@ -310,6 +335,7 @@ function build(target: string, crossCompile: boolean): number {
   }
   printLine(`Built ${output}`);
   printLine(`Built ${toolsOutput}`);
+  printLine(`Built ${lspOutput}`);
   printLine(`Built ${mapperOutput}`);
   if (target !== LAUNCHER_TARGET) return 0;
   return buildLauncher(path.join(".artifacts", "vize-native", "launcher", LAUNCHER_NAME), target);

@@ -13,8 +13,9 @@ function readRepoFile(relativePath: string): string {
 test("emacs vize.el defines the eglot command default and customizable profile", () => {
   const el = readRepoFile("editors/emacs/vize.el");
 
-  // The LSP launch command defaults to running the `vize lsp` subcommand.
-  assert.match(el, /\(defcustom\s+vize-eglot-command\s+'\("vize"\s+"lsp"\)/);
+  // The LSP launch command defaults to an installed `vize-lsp`, else `vize lsp`.
+  assert.match(el, /\(defcustom\s+vize-eglot-command\s+\(vize--default-command\)/);
+  assert.match(el, /\(list "vize-lsp"\)\s+\(list "vize" "lsp"\)/);
 
   // A nil default leaves project settings to the server.
   assert.match(el, /\(defcustom\s+vize-eglot-profile\s+nil\b/);

@@ -11,7 +11,7 @@ import {
   withCurrentEcosystemPacket,
 } from "../_helpers/ecosystem-current-packet.ts";
 import { forwardEcosystemVirtualTs } from "../_helpers/ecosystem-packet-transition.ts";
-import { forwardEcosystemNativeSlots } from "../_helpers/ecosystem-native-slot-successor.ts";
+import { forwardEcosystemSlotChecks } from "../_helpers/ecosystem-native-slot-successor.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
@@ -188,7 +188,7 @@ test("ecosystem old/current whole packets and complete profile are independently
         row,
         {
           ...old,
-          virtualTs: forwardEcosystemNativeSlots(
+          virtualTs: forwardEcosystemSlotChecks(
             old.file,
             displayNames.files.find(({ file }) => file === old.file)?.virtualTs ??
               forwardEcosystemVirtualTs(old.file, old.virtualTs),
