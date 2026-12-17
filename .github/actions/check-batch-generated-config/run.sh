@@ -8,7 +8,8 @@ export VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR="${VIZE_NESTED_BATCH_CAPTURE_DIR:-target
 mkdir -p "$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR"
 cargo test --locked --profile ci-opt -p vize_canon --doc SnapshotSourceText -- --nocapture | tee "$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR/doctests.log"
 rg -F 'test result: ok. 3 passed; 0 failed;' "$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR/doctests.log"
-cargo test --locked --profile ci-opt -p vize_canon --lib lsp_client::editor_lsp::snapshot_source:: -- --include-ignored --nocapture
+cargo test --locked --profile ci-opt -p vize_canon --lib lsp_client::editor_lsp::snapshot_source:: -- --nocapture
+cargo test --locked --profile ci-opt -p vize_canon --lib lsp_client::editor_lsp::snapshot_source::tests::native:: -- --ignored --nocapture
 cargo test --locked -p vize_l1_to_l2 --features legacy-differential --test davinci_lowering_corpus -- --nocapture
 cargo test --locked -p vize_l1_to_l2 --features legacy-differential --test davinci_dom_corpus -- --nocapture
 cargo test --locked -p vize_l1_to_l2 --features legacy-differential --test davinci_remarks_corpus -- --nocapture

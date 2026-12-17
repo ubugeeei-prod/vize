@@ -64,6 +64,25 @@ export function withSlotsDisplayNameSuccessor(
   );
 }
 
+/**
+ * `withDefaults` props omit their defaulted keys through Vue's `MappedOmit`
+ * instead of the generated `$MappedOmit` copy. Only message text changes.
+ */
+export function withWithDefaultsDisplayNameSuccessor(
+  root: string,
+  id: string,
+  previous: unknown,
+): unknown {
+  return withMessageSuccessor(
+    root,
+    id,
+    previous,
+    "tests/_fixtures/differential/lsp-history/with-defaults-display-name-successor.json",
+    "2cdf39cb91c39bc850d7a2493e61b134d28c1ac7028785755cba9def653b75d4",
+    "vize.lsp.with-defaults-display-name-successor.v1",
+  );
+}
+
 function withMessageSuccessor(
   root: string,
   id: string,

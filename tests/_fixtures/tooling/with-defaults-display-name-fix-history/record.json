@@ -1,0 +1,59 @@
+{
+  "schema": "vize.withDefaultsDisplayNameFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "imported-intersection-template-props-941",
+      "case": "undeclared-template-name",
+      "frozenPackSha256": "40c097e770fcbda8fa5e4922366a776f9382f6caec053e6443ec30fdf95b1ee8",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'autoLoading' does not exist on type 'Readonly<$MappedOmit<PaginationOptions & { item: T; }, \"autoLoad\" | \"direction\">> & { readonly direction: \"down\" | \"up\"; readonly autoLoad: boolean; } & {} & { ...; }'. Did you mean 'autoLoad'?",
+          "after": "Property 'autoLoading' does not exist on type 'Readonly<MappedOmit<PaginationOptions & { item: T; }, \"autoLoad\" | \"direction\">> & { readonly direction: \"down\" | \"up\"; readonly autoLoad: boolean; } & {} & { ...; }'. Did you mean 'autoLoad'?"
+        }
+      ]
+    },
+    {
+      "pack": "loose-required-props-template-regressions-2446",
+      "case": "with-defaults-model-value-type-still-checked",
+      "frozenPackSha256": "d3466d7b21109ab99a878cbe17dd0c13584f970b3f7b127a315a5416a1479a40",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type 'Readonly<$MappedOmit<LooseRequired<FooProps>, \"as\">> & { readonly as: string; } & {}' is not assignable to type '{ modelValue: number | undefined; }'.\nTypes of property 'modelValue' are incompatible.\nType 'string | undefined' is not assignable to type 'number | undefined'.\nType 'string' is not assignable to type 'number'.",
+          "after": "Type 'Readonly<MappedOmit<LooseRequired<FooProps>, \"as\">> & { readonly as: string; } & {}' is not assignable to type '{ modelValue: number | undefined; }'.\nTypes of property 'modelValue' are incompatible.\nType 'string | undefined' is not assignable to type 'number | undefined'.\nType 'string' is not assignable to type 'number'."
+        }
+      ]
+    },
+    {
+      "pack": "template-dollar-props-4242",
+      "case": "runtime-object-props-dollar-props",
+      "frozenPackSha256": "fde7c704f640790c843b6f28ce6833882c020405a7c20840d7d90c62129139bc",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'nope' does not exist on type 'Readonly<Readonly<$MappedOmit<Props, \"isActive\">> & { readonly isActive: boolean; } & {}>'.",
+          "after": "Property 'nope' does not exist on type 'Readonly<Readonly<MappedOmit<Props, \"isActive\">> & { readonly isActive: boolean; } & {}>'."
+        },
+        {
+          "index": 1,
+          "before": "Property 'is-active' does not exist on type 'Readonly<Readonly<$MappedOmit<Props, \"isActive\">> & { readonly isActive: boolean; } & {}>'. Did you mean 'isActive'?",
+          "after": "Property 'is-active' does not exist on type 'Readonly<Readonly<MappedOmit<Props, \"isActive\">> & { readonly isActive: boolean; } & {}>'. Did you mean 'isActive'?"
+        }
+      ]
+    },
+    {
+      "pack": "with-defaults-macro-inference-5763",
+      "case": "reka-generic-vmodel-unsuppressed",
+      "frozenPackSha256": "0b71d65f4a9e4ab3ec56926d827cd920dab64c6caae56ad719ad6a3beea2c108",
+      "changes": [
+        {
+          "index": 0,
+          "before": "No overload matches this call.\nThe last overload gave the following error.\nType 'T[] | NonNullable<T> | undefined' is not assignable to type '(Readonly<$MappedOmit<LooseRequired<Props<T>>, \"modelValue\" | \"open\">> & { readonly modelValue: T | T[] | undefined; readonly open: boolean | undefined; } & { readonly [K in \"defaultOpen\" | ... 4 more ... | Extract<...>]-?: ...; })[\"modelValue\"] | undefined'.\nType 'T[]' is not assignable to type '((T | T[]) & boolean) | undefined'.\nType 'T[]' is not assignable to type 'T[] & true'.\nType 'T[]' is not assignable to type 'true'.",
+          "after": "No overload matches this call.\nThe last overload gave the following error.\nType 'T[] | NonNullable<T> | undefined' is not assignable to type '(Readonly<MappedOmit<LooseRequired<Props<T>>, \"modelValue\" | \"open\">> & { readonly modelValue: T | T[] | undefined; readonly open: boolean | undefined; } & { readonly [K in \"defaultOpen\" | ... 4 more ... | Extract<...>]-?: ...; })[\"modelValue\"] | undefined'.\nType 'T[]' is not assignable to type '((T | T[]) & boolean) | undefined'.\nType 'T[]' is not assignable to type 'T[] & true'.\nType 'T[]' is not assignable to type 'true'."
+        }
+      ]
+    }
+  ]
+}
