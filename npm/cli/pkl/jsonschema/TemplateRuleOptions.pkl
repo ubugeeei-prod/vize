@@ -20,7 +20,53 @@ local function flags(entries: Mapping<String, Boolean>): JsonSchema = new JsonSc
   additionalProperties = false
 }
 
+local attributeOrderGroups: Listing<String> = new {
+  "DEFINITION"
+  "LIST_RENDERING"
+  "CONDITIONALS"
+  "RENDER_MODIFIERS"
+  "GLOBAL"
+  "UNIQUE"
+  "SLOT"
+  "TWO_WAY_BINDING"
+  "OTHER_DIRECTIVES"
+  "OTHER_ATTR"
+  "ATTR_DYNAMIC"
+  "ATTR_STATIC"
+  "ATTR_SHORTHAND_BOOL"
+  "EVENTS"
+  "CONTENT"
+}
+
+local attributeOrderGroup: JsonSchema = new JsonSchema {
+  type = "string"
+  enum = attributeOrderGroups
+}
+
 properties: Mapping<String, JsonSchema> = new {
+  ["vue/attribute-order"] = new JsonSchema {
+    type = "object"
+    properties {
+      ["order"] = new JsonSchema {
+        type = "array"
+        items = new JsonSchema {
+          oneOf {
+            attributeOrderGroup
+            new JsonSchema {
+              type = "array"
+              items = attributeOrderGroup
+              uniqueItems = true
+            }
+          }
+        }
+        uniqueItems = true
+      }
+      ["alphabetical"] = flag(false)
+      ["sortLineLength"] = flag(false)
+      ["ignoreVBindObject"] = flag(false)
+    }
+    additionalProperties = false
+  }
   ["vue/no-duplicate-attributes"] = flags(new Mapping {
     ["allowCoexistClass"] = true
     ["allowCoexistStyle"] = true

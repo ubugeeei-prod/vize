@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use oxc_span::SourceType;
+
 use super::{RuntimePropResolveCache, resolve_inline_runtime_props};
 use crate::batch::virtual_project::setup_props::imports::RuntimePropVisitSet;
 
@@ -26,7 +28,10 @@ fn inline_expressions_cannot_be_type_query_roots_but_named_spreads_can() {
             "const shared = {{ value: {{ type: String, required: true }} }}; defineProps({argument});"
         );
         let props = resolve_inline_runtime_props(
+            None,
             &source,
+            SourceType::ts(),
+            &[],
             Path::new("fixture.ts"),
             &mut RuntimePropVisitSet::default(),
             &RuntimePropResolveCache::default(),
@@ -50,7 +55,10 @@ fn inline_expressions_cannot_be_type_query_roots_but_named_spreads_can() {
 fn required_keeps_its_literal_type_through_value_preserving_wrappers() {
     let source = "defineProps({ asConst: { type: String, required: true as const }, angle: { type: String, required: <const>true }, paren: { type: String, required: (true) }, satisfied: { type: String, required: true satisfies boolean }, asTrue: { type: String, required: true as true }, asBoolean: { type: String, required: true as boolean }, off: { type: String, required: false as const } });";
     let props = resolve_inline_runtime_props(
+        None,
         source,
+        SourceType::ts(),
+        &[],
         Path::new("fixture.ts"),
         &mut RuntimePropVisitSet::default(),
         &RuntimePropResolveCache::default(),

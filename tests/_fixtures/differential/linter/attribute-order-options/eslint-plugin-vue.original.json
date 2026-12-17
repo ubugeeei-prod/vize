@@ -1,0 +1,1389 @@
+{
+  "schema": 1,
+  "provider": {
+    "eslint-plugin-vue": "10.12.0",
+    "eslint": "10.14.0",
+    "vue-eslint-parser": "10.4.2"
+  },
+  "ruleSourceSha256": {
+    "vue/attributes-order": "11d69693019c9dbec84455c1e7a6f946f70e0faf99e3183ae432501c3ce7b679"
+  },
+  "rows": [
+    {
+      "id": "attribute-order/default",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/empty",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/alphabetical",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \":title\".",
+          "line": 8,
+          "column": 25,
+          "endLine": 8,
+          "endColumn": 38,
+          "start": 156,
+          "end": 169,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"disabled\" should go before \":title\".",
+          "line": 8,
+          "column": 39,
+          "endLine": 8,
+          "endColumn": 47,
+          "start": 170,
+          "end": 178,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"disabled\".",
+          "line": 9,
+          "column": 19,
+          "endLine": 9,
+          "endColumn": 32,
+          "start": 200,
+          "end": 213,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":alpha\" should go before \":beta\".",
+          "line": 14,
+          "column": 24,
+          "endLine": 14,
+          "endColumn": 38,
+          "start": 438,
+          "end": 452,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"alpha\" should go before \":alpha\".",
+          "line": 16,
+          "column": 26,
+          "endLine": 16,
+          "endColumn": 35,
+          "start": 519,
+          "end": 528,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \":zeta\".",
+          "line": 17,
+          "column": 39,
+          "endLine": 17,
+          "endColumn": 52,
+          "start": 570,
+          "end": 583,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@blur\" should go before \"@click\".",
+          "line": 23,
+          "column": 22,
+          "endLine": 23,
+          "endColumn": 35,
+          "start": 822,
+          "end": 835,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-blur\" should go before \"v-focus\".",
+          "line": 24,
+          "column": 18,
+          "endLine": 24,
+          "endColumn": 24,
+          "start": 856,
+          "end": 862,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@click\" should go before \"@click.stop\".",
+          "line": 24,
+          "column": 42,
+          "endLine": 24,
+          "endColumn": 53,
+          "start": 880,
+          "end": 891,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"scope\".",
+          "line": 33,
+          "column": 29,
+          "endLine": 33,
+          "endColumn": 36,
+          "start": 1287,
+          "end": 1294,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/split-attributes",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"disabled\".",
+          "line": 9,
+          "column": 19,
+          "endLine": 9,
+          "endColumn": 32,
+          "start": 200,
+          "end": 213,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":title\" should go before \"disabled\".",
+          "line": 9,
+          "column": 33,
+          "endLine": 9,
+          "endColumn": 47,
+          "start": 214,
+          "end": 228,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":alpha\" should go before \"alpha\".",
+          "line": 15,
+          "column": 21,
+          "endLine": 15,
+          "endColumn": 35,
+          "start": 476,
+          "end": 490,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":x\" should go before \"class\".",
+          "line": 19,
+          "column": 42,
+          "endLine": 19,
+          "endColumn": 48,
+          "start": 669,
+          "end": 675,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/events-first",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@input\" should go before \"v-model\".",
+          "line": 29,
+          "column": 43,
+          "endLine": 29,
+          "endColumn": 54,
+          "start": 1115,
+          "end": 1126,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/sort-line-length",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \":title\".",
+          "line": 8,
+          "column": 25,
+          "endLine": 8,
+          "endColumn": 38,
+          "start": 156,
+          "end": 169,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"disabled\" should go before \":title\".",
+          "line": 8,
+          "column": 39,
+          "endLine": 8,
+          "endColumn": 47,
+          "start": 170,
+          "end": 178,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"alpha\" should go before \":alpha\".",
+          "line": 16,
+          "column": 26,
+          "endLine": 16,
+          "endColumn": 35,
+          "start": 519,
+          "end": 528,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":x\" should go before \"class\".",
+          "line": 19,
+          "column": 42,
+          "endLine": 19,
+          "endColumn": 48,
+          "start": 669,
+          "end": 675,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-blur\" should go before \"v-focus\".",
+          "line": 24,
+          "column": 18,
+          "endLine": 24,
+          "endColumn": 24,
+          "start": 856,
+          "end": 862,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@click\" should go before \"@click.stop\".",
+          "line": 24,
+          "column": 42,
+          "endLine": 24,
+          "endColumn": 53,
+          "start": 880,
+          "end": 891,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"scope\".",
+          "line": 33,
+          "column": 29,
+          "endLine": 33,
+          "endColumn": 36,
+          "start": 1287,
+          "end": 1294,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/sort-line-length-alphabetical",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \":title\".",
+          "line": 8,
+          "column": 25,
+          "endLine": 8,
+          "endColumn": 38,
+          "start": 156,
+          "end": 169,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"disabled\" should go before \":title\".",
+          "line": 8,
+          "column": 39,
+          "endLine": 8,
+          "endColumn": 47,
+          "start": 170,
+          "end": 178,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"alpha\" should go before \":alpha\".",
+          "line": 16,
+          "column": 26,
+          "endLine": 16,
+          "endColumn": 35,
+          "start": 519,
+          "end": 528,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":x\" should go before \"class\".",
+          "line": 19,
+          "column": 42,
+          "endLine": 19,
+          "endColumn": 48,
+          "start": 669,
+          "end": 675,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-blur\" should go before \"v-focus\".",
+          "line": 24,
+          "column": 18,
+          "endLine": 24,
+          "endColumn": 24,
+          "start": 856,
+          "end": 862,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@click\" should go before \"@click.stop\".",
+          "line": 24,
+          "column": 42,
+          "endLine": 24,
+          "endColumn": 53,
+          "start": 880,
+          "end": 891,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"scope\".",
+          "line": 33,
+          "column": 29,
+          "endLine": 33,
+          "endColumn": 36,
+          "start": 1287,
+          "end": 1294,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/ignore-v-bind-object",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-for\" should go before \"id\".",
+          "line": 10,
+          "column": 20,
+          "endLine": 10,
+          "endColumn": 41,
+          "start": 251,
+          "end": 272,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"ref\" should go before \"v-model\".",
+          "line": 11,
+          "column": 28,
+          "endLine": 11,
+          "endColumn": 39,
+          "start": 315,
+          "end": 326,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"@click\".",
+          "line": 12,
+          "column": 22,
+          "endLine": 12,
+          "endColumn": 29,
+          "start": 351,
+          "end": 358,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"@click\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"v-html\".",
+          "line": 13,
+          "column": 24,
+          "endLine": 13,
+          "endColumn": 37,
+          "start": 398,
+          "end": 411,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"#default\".",
+          "line": 21,
+          "column": 28,
+          "endLine": 21,
+          "endColumn": 39,
+          "start": 748,
+          "end": 759,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"slot\".",
+          "line": 22,
+          "column": 24,
+          "endLine": 22,
+          "endColumn": 35,
+          "start": 786,
+          "end": 797,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"id\" should go before \":key\".",
+          "line": 26,
+          "column": 21,
+          "endLine": 26,
+          "endColumn": 30,
+          "start": 973,
+          "end": 982,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"slot\" should go before \"slot-scope\".",
+          "line": 32,
+          "column": 29,
+          "endLine": 32,
+          "endColumn": 40,
+          "start": 1244,
+          "end": 1255,
+          "fixable": true
+        }
+      ]
+    },
+    {
+      "id": "attribute-order/other-attr-alphabetical",
+      "findings": [
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"class\".",
+          "line": 7,
+          "column": 24,
+          "endLine": 7,
+          "endColumn": 35,
+          "start": 117,
+          "end": 128,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \":title\".",
+          "line": 8,
+          "column": 25,
+          "endLine": 8,
+          "endColumn": 38,
+          "start": 156,
+          "end": 169,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"disabled\" should go before \":title\".",
+          "line": 8,
+          "column": 39,
+          "endLine": 8,
+          "endColumn": 47,
+          "start": 170,
+          "end": 178,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \"disabled\".",
+          "line": 9,
+          "column": 19,
+          "endLine": 9,
+          "endColumn": 32,
+          "start": 200,
+          "end": 213,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":zeta\" should go before \"v-focus\".",
+          "line": 12,
+          "column": 30,
+          "endLine": 12,
+          "endColumn": 42,
+          "start": 359,
+          "end": 371,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \":alpha\" should go before \":beta\".",
+          "line": 14,
+          "column": 24,
+          "endLine": 14,
+          "endColumn": 38,
+          "start": 438,
+          "end": 452,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"alpha\" should go before \":alpha\".",
+          "line": 16,
+          "column": 26,
+          "endLine": 16,
+          "endColumn": 35,
+          "start": 519,
+          "end": 528,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"class\" should go before \":zeta\".",
+          "line": 17,
+          "column": 39,
+          "endLine": 17,
+          "endColumn": 52,
+          "start": 570,
+          "end": 583,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@blur\" should go before \"@click\".",
+          "line": 23,
+          "column": 22,
+          "endLine": 23,
+          "endColumn": 35,
+          "start": 822,
+          "end": 835,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-blur\" should go before \"v-focus\".",
+          "line": 24,
+          "column": 18,
+          "endLine": 24,
+          "endColumn": 24,
+          "start": 856,
+          "end": 862,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@click.stop\" should go before \"v-focus\".",
+          "line": 24,
+          "column": 25,
+          "endLine": 24,
+          "endColumn": 41,
+          "start": 863,
+          "end": 879,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"@click\" should go before \"v-focus\".",
+          "line": 24,
+          "column": 42,
+          "endLine": 24,
+          "endColumn": 53,
+          "start": 880,
+          "end": 891,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-if\" should go before \"v-bind\".",
+          "line": 30,
+          "column": 25,
+          "endLine": 30,
+          "endColumn": 36,
+          "start": 1154,
+          "end": 1165,
+          "fixable": true
+        },
+        {
+          "ruleId": "vue/attributes-order",
+          "message": "Attribute \"v-focus\" should go before \"scope\".",
+          "line": 33,
+          "column": 29,
+          "endLine": 33,
+          "endColumn": 36,
+          "start": 1287,
+          "end": 1294,
+          "fixable": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,13 @@
 use std::path::Path;
 
 use vize_atelier_sfc::{
-    SfcDescriptor, croquis::merge_resolved_typed_props_into_croquis_with_sources,
+    SfcDescriptor,
+    croquis::{SfcScriptParses, merge_resolved_typed_props_into_croquis_with_sources},
 };
-use vize_carton::FxHashSet;
-use vize_croquis::{BindingType, Croquis, macros::PropDefinition};
+use vize_carton::{CompactString, FxHashSet};
+use vize_croquis::{
+    BindingType, Croquis, macros::PropDefinition, script_parser::with_shared_parse,
+};
 
 #[cfg(all(test, unix))]
 mod bare_specifier_tests;
@@ -18,7 +21,7 @@ pub(super) use cache::RuntimePropResolveCache;
 
 use crate::virtual_ts::RESOLVED_RUNTIME_DEFAULT;
 use default_props::merge_type_based_with_defaults_into_croquis;
-use imports::find_imported_runtime_binding;
+use imports::{collect_imports, find_imported_runtime_binding};
 use runtime_props::{resolve_imported_runtime_props, resolve_inline_runtime_props};
 use syntax::runtime_arg_identifier;
 
@@ -48,7 +51,7 @@ pub(super) fn augment_type_based_props_from_script_context(
             &cache.type_sources,
         );
     }
-    merge_imported_runtime_props_into_croquis(croquis, descriptor, path, cache);
+    merge_imported_runtime_props_into_croquis(parses, croquis, descriptor, path, cache);
 
     let script_setup_source = descriptor
         .script_setup
@@ -70,6 +73,7 @@ pub(super) fn augment_type_based_props_from_script_context(
 }
 
 fn merge_imported_runtime_props_into_croquis(
+    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
     croquis: &mut Croquis,
     descriptor: &SfcDescriptor<'_>,
     path: &Path,
@@ -107,7 +111,31 @@ fn merge_imported_runtime_props_into_croquis(
             cache,
         )
     } else {
-        resolve_inline_runtime_props(&script_setup.content, path, &mut visited, cache)
+        // The block's own language, through the projection's parse of it: a
+        // `.vue` path would read `lang="ts"` source as JavaScript.
+        let source_type = SfcScriptParses::compile_language(script_setup.lang.as_deref());
+        let companion_imports = descriptor
+            .script
+            .as_ref()
+            .map(|script| {
+                let source_type = SfcScriptParses::compile_language(script.lang.as_deref());
+                with_shared_parse(parses, &script.content, source_type, |parsed| {
+                    collect_imports(&parsed.program)
+                        .into_iter()
+                        .map(|(local, import)| (CompactString::from(local), import))
+                        .collect::<Vec<_>>()
+                })
+            })
+            .unwrap_or_default();
+        resolve_inline_runtime_props(
+            parses,
+            &script_setup.content,
+            source_type,
+            &companion_imports,
+            path,
+            &mut visited,
+            cache,
+        )
     };
     if props.is_empty() {
         return;
@@ -156,6 +184,10 @@ mod tests {
     use super::*;
 
     fn augment(source: &str) -> Croquis {
+        augment_at(source, Path::new("/project/src/Component.vue"))
+    }
+
+    fn augment_at(source: &str, path: &Path) -> Croquis {
         let descriptor =
             vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
                 .unwrap();
@@ -168,7 +200,7 @@ mod tests {
             None,
             &mut croquis,
             &descriptor,
-            Path::new("/project/src/Component.vue"),
+            path,
             &RuntimePropResolveCache::default(),
         );
         croquis
@@ -272,5 +304,48 @@ mod tests {
                 ("authored", Some("number"), true, Some("42")),
             ]
         );
+    }
+
+    #[test]
+    fn inline_spreads_resolve_beside_typescript_only_syntax() {
+        // A typed parameter is a syntax error in JavaScript, so reading the
+        // `lang="ts"` block as the `.vue` path's language dropped the spread.
+        for lang in ["ts", "tsx"] {
+            let croquis = augment(&vize_carton::cstr!(
+                "<script setup lang=\"{lang}\">const shared = {{ target: String }};\n\
+                 defineProps({{ ...shared, size: {{ type: String, validator: (value: string) => value.length > 0 }} }});</script>"
+            ));
+            let mut names = croquis
+                .macros
+                .props()
+                .iter()
+                .map(|prop| prop.name.as_str())
+                .collect::<Vec<_>>();
+            names.sort_unstable();
+            assert_eq!(names, ["size", "target"], "{lang}");
+        }
+    }
+
+    #[test]
+    fn inline_spreads_read_imports_of_the_plain_script_block() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("shared.ts"),
+            "export const sharedProps = { target: String };\n",
+        )
+        .unwrap();
+        let croquis = augment_at(
+            "<script lang=\"ts\">import { sharedProps } from './shared';</script>\n\
+             <script setup lang=\"ts\">defineProps({ ...sharedProps, size: String });</script>",
+            &dir.path().join("Component.vue"),
+        );
+        let mut names = croquis
+            .macros
+            .props()
+            .iter()
+            .map(|prop| prop.name.as_str())
+            .collect::<Vec<_>>();
+        names.sort_unstable();
+        assert_eq!(names, ["size", "target"]);
     }
 }

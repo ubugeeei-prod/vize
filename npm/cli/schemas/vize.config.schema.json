@@ -2851,6 +2851,76 @@
         "musea/prefer-design-tokens": {
           "$ref": "#/definitions/MuseaPreferDesignTokensOptions"
         },
+        "vue/attribute-order": {
+          "type": "object",
+          "properties": {
+            "order": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "DEFINITION",
+                      "LIST_RENDERING",
+                      "CONDITIONALS",
+                      "RENDER_MODIFIERS",
+                      "GLOBAL",
+                      "UNIQUE",
+                      "SLOT",
+                      "TWO_WAY_BINDING",
+                      "OTHER_DIRECTIVES",
+                      "OTHER_ATTR",
+                      "ATTR_DYNAMIC",
+                      "ATTR_STATIC",
+                      "ATTR_SHORTHAND_BOOL",
+                      "EVENTS",
+                      "CONTENT"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "DEFINITION",
+                        "LIST_RENDERING",
+                        "CONDITIONALS",
+                        "RENDER_MODIFIERS",
+                        "GLOBAL",
+                        "UNIQUE",
+                        "SLOT",
+                        "TWO_WAY_BINDING",
+                        "OTHER_DIRECTIVES",
+                        "OTHER_ATTR",
+                        "ATTR_DYNAMIC",
+                        "ATTR_STATIC",
+                        "ATTR_SHORTHAND_BOOL",
+                        "EVENTS",
+                        "CONTENT"
+                      ]
+                    },
+                    "uniqueItems": true
+                  }
+                ]
+              },
+              "uniqueItems": true
+            },
+            "alphabetical": {
+              "default": false,
+              "type": "boolean"
+            },
+            "sortLineLength": {
+              "default": false,
+              "type": "boolean"
+            },
+            "ignoreVBindObject": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "vue/no-duplicate-attributes": {
           "type": "object",
           "properties": {

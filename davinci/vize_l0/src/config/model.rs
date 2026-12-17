@@ -87,8 +87,9 @@ pub use linter_rule_options::{
     VSlotStyleOptions, VSlotStyleValue, VSlotUniformStyle, WarnCustomDirectiveOptions, esquery,
 };
 pub use linter_rule_options::{
-    NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
-    NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
+    NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
+    NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
 pub use linter_rule_options::{
     TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions,
