@@ -39,7 +39,7 @@ function validateMembers(root: string, envelope: Envelope): void {
   );
   assert.deepEqual(
     envelope.members.map((member) => member.mode),
-    [0o755, 0o644, 0o755],
+    [0o755, 0o644, 0o755, 0o755],
   );
   for (const member of envelope.members) assert.ok(member.bytes > 0, "empty build member");
   const receipt = JSON.parse(fs.readFileSync(path.join(root, CLI_MEMBERS[1]), "utf8"));
@@ -120,7 +120,11 @@ export function restoreSourceCli(
   const types = command(root, "tar", ["-tvzf", archive])
     .split("\n")
     .map((line) => line[0]);
-  assert.deepEqual(types, ["-", "-", "-", "-"], "archive requires regular members without links");
+  assert.deepEqual(
+    types,
+    [...CLI_MEMBERS, TRANSPORT_MEMBER].map(() => "-"),
+    "archive requires regular members without links",
+  );
   const stage = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "source-cli-restore-")));
   try {
     command(stage, "tar", ["-xzf", archive]);
@@ -167,7 +171,7 @@ export function restoreSourceCli(
     );
     assert.deepEqual(
       envelope.members.map((member) => member.mode),
-      [0o755, 0o644, 0o755],
+      [0o755, 0o644, 0o755, 0o755],
     );
     for (const member of envelope.members) assert.ok(member.bytes > 0, "empty build member");
     for (const member of CLI_MEMBERS) physicalParent(root, member);
