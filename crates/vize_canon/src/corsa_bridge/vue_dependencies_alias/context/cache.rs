@@ -79,6 +79,9 @@ struct CachedContext {
     fingerprint: ContextFingerprint,
     context: Arc<AliasContext>,
     last_used: u64,
+    /// A watched disk change arrived after this context last proved its
+    /// captured inputs; its next use validates them like a standalone hit.
+    needs_disk_validation: bool,
 }
 
 impl SessionCache {
@@ -120,10 +123,14 @@ impl SessionCache {
         self.trust_watched_disk_inputs = true;
     }
 
-    /// Retire compiled contexts while keeping the materialized snapshot that
-    /// the next rebuild needs to remove stale mirror files precisely.
+    /// A watched disk change: every compiled context validates its captured
+    /// inputs on its next use, exactly as a standalone hit does, and only a
+    /// context whose inputs moved is retired. The materialized snapshot stays
+    /// for the next rebuild to remove stale mirror files precisely.
     pub(in crate::corsa_bridge) fn invalidate_disk_inputs(&mut self) {
-        self.slots.clear();
+        for cached in self.slots.values_mut() {
+            cached.needs_disk_validation = true;
+        }
         self.project_overlay_identities.clear();
         self.reset_prebuilt();
     }
@@ -144,8 +151,8 @@ impl SessionCache {
             return None;
         }
         let mut observed = crate::package_route::stamp::InputStampValidation::default();
-        let inputs_current =
-            self.disk_inputs_trusted() || cached.fingerprint.stamps_still_valid(&mut observed);
+        let inputs_current = (self.disk_inputs_trusted() && !cached.needs_disk_validation)
+            || cached.fingerprint.stamps_still_valid(&mut observed);
         if !inputs_current {
             self.slots.remove(&key);
             return None;
@@ -166,6 +173,7 @@ impl SessionCache {
         self.clock = self.clock.wrapping_add(1);
         let cached = self.slots.get_mut(&key)?;
         cached.last_used = self.clock;
+        cached.needs_disk_validation = false;
         Some(Arc::clone(&cached.context))
     }
 
@@ -181,7 +189,8 @@ impl SessionCache {
         let cached = self.slots.remove(&key)?;
         let mut observed = crate::package_route::stamp::InputStampValidation::default();
         let revisable = fingerprint.revises(&cached.fingerprint)
-            && (self.disk_inputs_trusted() || cached.fingerprint.stamps_still_valid(&mut observed));
+            && ((self.disk_inputs_trusted() && !cached.needs_disk_validation)
+                || cached.fingerprint.stamps_still_valid(&mut observed));
         revisable.then_some((cached.fingerprint, cached.context))
     }
 
@@ -213,6 +222,7 @@ impl SessionCache {
                 fingerprint,
                 context,
                 last_used: self.clock,
+                needs_disk_validation: false,
             },
         );
         let active_sources = self
