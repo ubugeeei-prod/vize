@@ -34,6 +34,10 @@ pub(super) fn reads_whole_props(template: &str) -> bool {
 /// `$props` or `this.$props`, not a member of another object (`state.$props`).
 fn is_props_object(before: &str) -> bool {
     let before = before.trim_end();
+    // `...$props` spreads the props object; its last dot is not a member access.
+    if before.ends_with("...") {
+        return true;
+    }
     let Some(object) = before
         .strip_suffix("?.")
         .or_else(|| before.strip_suffix('.'))

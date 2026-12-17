@@ -152,6 +152,7 @@ fn ignores_every_prop_when_the_template_reads_the_whole_props_object() {
         r#"v-bind="$props""#,
         r#":data="$props[key]""#,
         r#":data="$props?.[key]""#,
+        r#"v-bind="{ ...$props }""#,
     ] {
         let sfc = format!(
             "<script setup lang=\"ts\">\ndefineProps<{{ to?: string; disabled?: boolean }}>();\n</script>\n\n<template>\n  <Teleport {read}><slot /></Teleport>\n</template>\n"
