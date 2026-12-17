@@ -155,7 +155,12 @@ impl PluginDocument {
             texts: SideTable::new(),
         };
         if let Some(template) = descriptor.template.as_ref() {
-            document.lower_template(source, template)?;
+            // Script and custom-block projections do not read the template, so
+            // an unsupported template only drops the template records for them.
+            match document.lower_template(source, template) {
+                Err(_) if projections.any() => {}
+                result => result?,
+            }
         }
         projections.append(&mut document, &descriptor);
         Ok(document)

@@ -22,8 +22,12 @@ impl Projections {
         }
     }
 
+    pub(super) fn any(self) -> bool {
+        self.calls || self.blocks
+    }
+
     pub(super) fn append(self, document: &mut PluginDocument, descriptor: &SfcDescriptor<'_>) {
-        if !self.calls && !self.blocks {
+        if !self.any() {
             return;
         }
         let mut walk = Walk {
