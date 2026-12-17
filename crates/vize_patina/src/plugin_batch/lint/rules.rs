@@ -185,7 +185,7 @@ impl Rules {
                                 return Err(invalid("the edits of one fix overlap"));
                             }
                             diagnostic.with_fix(Fix {
-                                message: cstr!("Apply the {id} fix").into(),
+                                message: cstr!("Apply the {id} fix"),
                                 edits,
                             })
                         }

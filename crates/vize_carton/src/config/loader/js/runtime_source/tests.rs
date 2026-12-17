@@ -320,11 +320,7 @@ fn pre_target_static_attribute_runtime_keeps_its_whole_historical_postimage() {
         "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
     );
     assert_eq!(
-        digest(
-            historical(runtime, HISTORICAL_REGISTRY)
-                .unwrap()
-                .as_bytes()
-        ),
+        digest(historical(runtime, HISTORICAL_REGISTRY).unwrap().as_bytes()),
         "7f83d00bf32f06195f11f380e48d84f37e83471963709ab349f5e1b2d4f37485"
     );
 }

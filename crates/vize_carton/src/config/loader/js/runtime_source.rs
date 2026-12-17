@@ -24,7 +24,6 @@ const PLAN: (&str, &str) = ("./plugin-plan.js", include_str!("../plugin-plan.js"
 const INSPECT: (&str, &str) = ("./plugin-inspect.js", include_str!("../plugin-inspect.js"));
 const LINT: (&str, &str) = ("./plugin-lint.js", include_str!("../plugin-lint.js"));
 
-
 const PLUGIN_HOST_IMPORT: &str = "import(\"./plugin-host.js\")";
 const PLUGIN_TOOLS_IMPORT: &str = "import(\"./plugin-tools.js\")";
 const TOOLS_UNAVAILABLE: &str =
