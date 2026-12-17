@@ -147,7 +147,9 @@ fn test_template_v_for_dynamic_slot_forwarder_is_not_missing_key() {
 }
 
 #[test]
-fn dynamic_slot_v_for_requires_a_key_for_native_slot_content() {
+fn dynamic_slot_v_for_needs_no_key_for_native_slot_content() {
+    // Vue compiles each item to a `{ name, fn }` slot entry and drops a key
+    // written on the slot template; each slot renders only its own content.
     let result = create_linter().lint_template(
         r#"<Component>
   <template v-for="name in names" #[name]="slotProps">
@@ -156,7 +158,7 @@ fn dynamic_slot_v_for_requires_a_key_for_native_slot_content() {
 </Component>"#,
         "test.vue",
     );
-    assert_eq!(result.error_count, 1, "{:?}", result.diagnostics);
+    assert_eq!(result.error_count, 0, "{:?}", result.diagnostics);
 }
 
 #[test]
@@ -187,4 +189,23 @@ fn object_spread_and_dynamic_key_arguments_do_not_key_the_loop() {
         let result = linter.lint_template(source, "test.vue");
         assert_eq!(result.error_count, 1, "{source}: {:?}", result.diagnostics);
     }
+}
+
+#[test]
+fn test_dynamic_slot_template_children_need_no_key() {
+    let linter = create_linter();
+    for source in [
+        r#"<Child><template v-for="n in names" #[n]="p"><span>{{ p }}</span></template></Child>"#,
+        r#"<Child><template v-for="n in names" v-slot:[n]><span /></template></Child>"#,
+        r#"<Child><template v-for="n in names" :key="n" #[n]><span /></template></Child>"#,
+    ] {
+        let result = linter.lint_template(source, "test.vue");
+        assert_eq!(result.error_count, 0, "{source}");
+    }
+
+    let list = linter.lint_template(
+        r#"<Child><template v-for="n in names"><span>{{ n }}</span></template></Child>"#,
+        "test.vue",
+    );
+    assert_eq!(list.error_count, 1);
 }

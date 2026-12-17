@@ -30115,6 +30115,43 @@
       }
     },
     {
+      "id": "linter/v-for-key-dynamic-slot-template-14902",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "v-for-key-dynamic-slot-template-14902",
+        "files": [
+          {
+            "path": "TimelineChart.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "36cebc15eb154243a799307552c3a4020c5de0ab06fa4c9f7a42c2530c872c40"
+          },
+          {
+            "path": "List.vue.txt",
+            "role": "negative-control",
+            "sha256": "f22a879ae6f083fe99c694fcdc53f6446421ac40e365f76bdfde72d1782bf6cd"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/v-if-iteration-references-12020",
       "state": "active",
       "targets": [
