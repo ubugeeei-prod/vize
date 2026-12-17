@@ -262,7 +262,9 @@ impl<'a> Visit<'a> for ScriptReferenceVisitor<'_> {
     fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
         // `count.value` names a member of another object. Only `this.msg` and
         // `$props.msg` read a prop.
+        // `this.$props` is the props object, not a prop named `$props`.
         if self.outside_excluded(it.property.span.start, it.property.span.end)
+            && it.property.name != WHOLE_PROPS
             && is_prop_member_object(&it.object)
         {
             self.names
@@ -287,8 +289,23 @@ fn is_prop_member_object(object: &Expression<'_>) -> bool {
     }
 }
 
+/// The name [`push_identifier_tokens`] records when a template reads the
+/// props object as a whole, which uses every prop.
+pub(super) const WHOLE_PROPS: &str = "$props";
+
+/// Whether the text after a token at `end` reads a named member (`.name` or
+/// `?.name`).
+fn reads_member(source: &str, end: usize) -> bool {
+    let rest = source.get(end..).unwrap_or_default().trim_start();
+    rest.strip_prefix("?.")
+        .or_else(|| rest.strip_prefix('.'))
+        .and_then(|member| member.trim_start().chars().next())
+        .is_some_and(is_identifier_start)
+}
+
 /// Push identifier tokens from `source`, skipping `shadowed` names and member
-/// names other than `this.name` / `$props.name`.
+/// names other than `this.name` / `$props.name`. A whole-object `$props` read
+/// is recorded as [`WHOLE_PROPS`].
 pub(super) fn push_identifier_tokens(
     source: &str,
     names: &mut FxHashSet<CompactString>,
@@ -316,7 +333,13 @@ pub(super) fn push_identifier_tokens(
             ((between == "." || between == "?.") && (object == "this" || object == "$props"))
                 .then_some(object)
         });
-        if member_of.is_some()
+        if name == WHOLE_PROPS {
+            // `$props.msg` reads one prop; `v-bind="$props"` or `$props[key]`
+            // reads the whole object.
+            if !reads_member(source, end) {
+                names.insert(CompactString::new(WHOLE_PROPS));
+            }
+        } else if member_of.is_some()
             || (!is_member_name(source, previous, offset) && !shadowed.contains(name))
         {
             names.insert(CompactString::new(name));

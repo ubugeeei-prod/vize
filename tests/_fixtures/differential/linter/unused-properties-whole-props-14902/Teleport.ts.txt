@@ -1,0 +1,6 @@
+export interface TeleportProps {
+  to?: string
+  disabled?: boolean
+  defer?: boolean
+  forceMount?: boolean
+}
