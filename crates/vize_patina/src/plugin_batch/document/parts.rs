@@ -1,5 +1,5 @@
-//! The parts of a `ui.interpolation` record: the `interpolation-parts` fact
-//! and the report target that names one part.
+//! The parts of a `ui.interpolation` record: its `parts` field and the
+//! report target that names one part.
 //!
 //! A single mustache is one dynamic part. A merged run of text and mustaches
 //! keeps the parts the lowering recorded beside its compound op, so a rule can
