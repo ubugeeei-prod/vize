@@ -278,7 +278,12 @@ export async function publicLspCli(
   // language server beside it.
   const members = unpack.members.map((member) => member.path);
   assert.equal(members[0], "vize");
-  if (members.length > 1) assert.deepEqual(members.toSorted(), ["vize", "vize-lsp", "vize-tools"]);
+  if (members.length > 1) {
+    assert.deepEqual(
+      members.toSorted((left, right) => left.localeCompare(right)),
+      ["vize", "vize-lsp", "vize-tools"],
+    );
+  }
   const executable = contained(path.join(destination, "vize"), physicalConsumer);
   assert.equal(sha256(fs.readFileSync(executable)), unpack.members[0].sha256);
   return {
