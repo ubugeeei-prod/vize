@@ -273,7 +273,12 @@ export async function publicLspCli(
     path.join(output, "cli-archive-audit.json"),
   );
   fs.copyFileSync(`${destination}.process.json`, path.join(output, "cli-unpack-process.json"));
-  assert.equal(unpack.members.length, 1);
+  // The archive holds `vize` and, from the `vize-lsp` split on, the
+  // `vize-tools` and `vize-lsp` executables it starts; `vize lsp` needs the
+  // language server beside it.
+  const members = unpack.members.map((member) => member.path);
+  assert.equal(members[0], "vize");
+  if (members.length > 1) assert.deepEqual(members.toSorted(), ["vize", "vize-lsp", "vize-tools"]);
   const executable = contained(path.join(destination, "vize"), physicalConsumer);
   assert.equal(sha256(fs.readFileSync(executable)), unpack.members[0].sha256);
   return {

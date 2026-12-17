@@ -65,6 +65,9 @@ function unzip(archive: Buffer, root: string): Row[] {
   return rows;
 }
 
+/** The executables a Unix release archive may hold. */
+export const CLI_EXECUTABLES = ["vize", "vize-tools", "vize-lsp"];
+
 function untar(archive: Buffer, root: string): Row[] {
   const tar = zlib.gunzipSync(archive);
   const octal = (start: number, length: number) =>
@@ -89,14 +92,19 @@ function untar(archive: Buffer, root: string): Row[] {
     });
     offset += 512 + Math.ceil(size / 512) * 512;
   }
-  assert.equal(members.length, 1);
-  const [entry] = members;
-  assert.ok(
-    entry.name === "vize" && entry.type === "0" && entry.size > 0 && entry.size < 256 * 1024 * 1024,
-  );
-  assert.ok(entry.mode & 0o111);
-  writeMember(root, "vize", entry.data, entry.mode);
-  return [{ path: entry.name, bytes: entry.size, mode: entry.mode, sha256: sha256(entry.data) }];
+  // `vize` ships alone in older releases; later ones add the `vize-tools` and
+  // `vize-lsp` executables it starts. Rows list `vize` first.
+  const names = members.map((entry) => entry.name);
+  assert.ok(names.includes("vize"), "archive must contain vize");
+  assert.equal(new Set(names).size, names.length, "duplicate archive member");
+  members.sort((left, right) => Number(right.name === "vize") - Number(left.name === "vize"));
+  return members.map((entry) => {
+    assert.ok(CLI_EXECUTABLES.includes(entry.name), `unexpected archive member ${entry.name}`);
+    assert.ok(entry.type === "0" && entry.size > 0 && entry.size < 256 * 1024 * 1024, entry.name);
+    assert.ok(entry.mode & 0o111, `${entry.name} must be executable`);
+    writeMember(root, entry.name, entry.data, entry.mode);
+    return { path: entry.name, bytes: entry.size, mode: entry.mode, sha256: sha256(entry.data) };
+  });
 }
 
 /** Validate complete official archives before opening any captured authority. */
