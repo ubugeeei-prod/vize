@@ -152,7 +152,20 @@ export function originalNativeLoaderModule(name: string, body: Buffer): Buffer {
   }
   assert.equal(name, "index.js", "only the public project API facade changed");
   assert.deepEqual(Buffer.from(body.toString("utf8")), body);
-  const text = withoutLocaleCatalogs(body.toString("utf8"));
+  const facade = withoutLocaleCatalogs(body.toString("utf8"));
+  const harness = "module.exports.PluginLintHarness = nativeBinding.PluginLintHarness;\n";
+  const tools = "module.exports.pluginToolsModule = nativeBinding.pluginToolsModule;\n";
+  const text = facade.replace(harness, "").replace(tools, "");
+  if (text !== facade) {
+    const parseTemplate = "module.exports.parseTemplate = nativeBinding.parseTemplate;\n";
+    assert.equal(
+      facade,
+      text
+        .replace(pluginLintSessionExport, pluginLintSessionExport + harness)
+        .replace(parseTemplate, parseTemplate + tools),
+      "plugin testing exports retain their canonical initialization positions",
+    );
+  }
   assert.equal(
     text.split(
       'const nativeBinding = require("./native-binding");\n\n' +

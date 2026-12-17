@@ -146,7 +146,7 @@ export interface RuleTests<R> {
 /** One named case, for any test runner: `test(name, run)`. */
 export interface RuleTestCase {
   readonly name: string;
-  run(): Promise<void>;
+  run(this: void): Promise<void>;
 }
 
 /** Named cases; all cases with the same options lint in one batch. */
