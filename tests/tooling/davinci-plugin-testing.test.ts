@@ -246,12 +246,20 @@ test("v2 projects nested script calls and custom block ranges without a template
     '<i18n locale="en" lang="json">{"😀":"key"}</i18n>',
     '<i18n src="./other.json" lang="json"></i18n>',
   ].join("\r\n");
+  const expected = formatResults(await lintRule(rule, [{ code }]));
   assert.equal(
-    formatResults(await lintRule(rule, [{ code }])),
+    expected,
     [
       "Test.vue:1:29-1:35 error test/project: -/a",
       "Test.vue:4:24-4:37 error test/project: wrap/b.c",
       "Test.vue:7:38-7:41 error test/project: en",
     ].join("\n"),
   );
+  for (const template of [
+    '<template lang="pug">p hello</template>',
+    '<template src="./view.html"/>',
+  ]) {
+    const result = await lintRule(rule, [{ code: code + "\r\n" + template }]);
+    assert.equal(formatResults(result), expected);
+  }
 });
