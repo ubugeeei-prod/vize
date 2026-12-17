@@ -63,6 +63,13 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_plugin_plan",
     );
   }
+  if (file === "crates/vize_patina/benches/davinci_plugin_batch.rs") {
+    // The benchmark verifies its fixture plan through Carton before measuring lint jobs.
+    storage = storage.replace(
+      /^use vize_carton::config::plugin_plan::verify_plugin_plan;$/gmu,
+      "host_plugin_plan",
+    );
+  }
   if (file === "crates/vize_patina/src/plugin_batch/lint/host.rs") {
     // The per-document host drives Carton's plugin sidecar for the plan Carton verified.
     storage = storage.replace(
