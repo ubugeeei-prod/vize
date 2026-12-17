@@ -11,16 +11,6 @@ use assignment_target::{walk_assignment_target, walk_simple_assignment_target};
 use facts::IdentifierWalk;
 use scopes::{walk_function_body, walk_parameters};
 
-/// A spread argument reads its operand like any other argument. Kept out of
-/// line so the walk over ordinary arguments stays as it was.
-#[cold]
-#[inline(never)]
-fn walk_spread_argument(argument: &Argument<'_>, identifiers: &mut IdentifierWalk) {
-    if let Argument::SpreadElement(spread) = argument {
-        walk_expr(&spread.argument, identifiers);
-    }
-}
-
 pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk) {
     type_reads::refuse_expression_types(expr, identifiers);
     match expr {
@@ -106,8 +96,9 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
             for arg in call.arguments.iter() {
                 if let Some(e) = arg.as_expression() {
                     walk_expr(e, identifiers);
-                } else {
-                    walk_spread_argument(arg, identifiers);
+                } else if let Argument::SpreadElement(spread) = arg {
+                    // A spread argument reads its operand like any other.
+                    walk_expr(&spread.argument, identifiers);
                 }
             }
         }
@@ -116,8 +107,9 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
             for arg in new_expr.arguments.iter() {
                 if let Some(e) = arg.as_expression() {
                     walk_expr(e, identifiers);
-                } else {
-                    walk_spread_argument(arg, identifiers);
+                } else if let Argument::SpreadElement(spread) = arg {
+                    // A spread argument reads its operand like any other.
+                    walk_expr(&spread.argument, identifiers);
                 }
             }
         }
