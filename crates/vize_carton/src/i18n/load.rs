@@ -102,8 +102,15 @@ pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &
 /// Unescape JSON string escape sequences
 #[inline]
 pub(super) fn unescape_json_string(s: &str) -> String {
+    // Most catalog values carry no escape at all: copy them whole, and copy
+    // the text before the first escape whole too.
+    let Some(first_escape) = s.find('\\') else {
+        return s.to_owned();
+    };
+    let (plain, escaped) = s.split_at(first_escape);
     let mut result = String::with_capacity(s.len());
-    let mut chars = s.chars();
+    result.push_str(plain);
+    let mut chars = escaped.chars();
 
     while let Some(c) = chars.next() {
         if c == '\\' {

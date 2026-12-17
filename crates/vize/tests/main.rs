@@ -59,6 +59,7 @@ mod check_flow_depth_isolation_cli;
 mod check_function_props_cli;
 mod check_generic_dependent_scope_cli;
 mod check_hoisted_workspace_cli;
+mod check_imported_props_unlisted_spread_cli;
 mod check_imported_raw_callback_cli;
 mod check_importer_scoped_package_cli;
 mod check_incremental_augmentation_cli;

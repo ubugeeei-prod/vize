@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { pickerProps } from "./props"
+
+const props = defineProps(pickerProps)
+console.log(props.size)
+</script>
+
+<template>
+  <input :aria-label="ariaLabel" :data-size="size.toUpperCase()" />
+</template>

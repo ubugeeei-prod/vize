@@ -16,7 +16,39 @@ pub(super) struct RuntimeImport {
     pub(super) imported: CompactString,
 }
 
-pub(super) type RuntimePropVisitSet = FxHashSet<CompactString>;
+/// The exports one runtime-props walk has entered, and whether any spread it
+/// met named props the walk could not list (a factory call whose return value
+/// is computed, an object it cannot read).
+#[derive(Default)]
+pub(super) struct RuntimePropVisitSet {
+    seen: FxHashSet<CompactString>,
+    unlisted_spread: bool,
+}
+
+impl RuntimePropVisitSet {
+    /// Enters `key`; `false` when the walk already entered it.
+    pub(super) fn insert(&mut self, key: CompactString) -> bool {
+        self.seen.insert(key)
+    }
+
+    pub(super) fn note_unlisted_spread(&mut self) {
+        self.unlisted_spread = true;
+    }
+
+    pub(super) const fn has_unlisted_spread(&self) -> bool {
+        self.unlisted_spread
+    }
+
+    /// Runs `walk` with a fresh unlisted-spread fact and returns the fact it
+    /// found, keeping the walk's earlier fact as well.
+    pub(super) fn tracking_unlisted<R>(&mut self, walk: impl FnOnce(&mut Self) -> R) -> (R, bool) {
+        let before = std::mem::replace(&mut self.unlisted_spread, false);
+        let result = walk(self);
+        let found = self.unlisted_spread;
+        self.unlisted_spread |= before;
+        (result, found)
+    }
+}
 
 pub(super) fn find_imported_runtime_binding(source: &str, local: &str) -> Option<RuntimeImport> {
     parse_ts(source, "script.ts", |program| {

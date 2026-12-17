@@ -20,7 +20,9 @@ pub(crate) struct RuntimePropResolveCache {
     pub(super) type_sources: Arc<TypeSourceSnapshot>,
     // The same batch's directory listings, shared across its roots.
     passthrough_probes: Arc<PassthroughProbes>,
-    props: Mutex<FxHashMap<CompactString, Vec<PropDefinition>>>,
+    /// Each export's listed props, and whether a spread in it named props
+    /// the listing could not read.
+    props: Mutex<FxHashMap<CompactString, (Vec<PropDefinition>, bool)>>,
     default_names: Mutex<FxHashMap<CompactString, FxHashSet<CompactString>>>,
 }
 
@@ -75,14 +77,22 @@ impl RuntimePropResolveCache {
         &self,
         key: &CompactString,
         root_runtime_binding: &str,
-    ) -> Option<Vec<PropDefinition>> {
-        let props = self.props.lock().ok()?.get(key).cloned()?;
-        Some(attach_runtime_prop_types(props, root_runtime_binding))
+    ) -> Option<(Vec<PropDefinition>, bool)> {
+        let (props, unlisted) = self.props.lock().ok()?.get(key).cloned()?;
+        Some((
+            attach_runtime_prop_types(props, root_runtime_binding),
+            unlisted,
+        ))
     }
 
-    pub(super) fn insert_props(&self, key: CompactString, props: Vec<PropDefinition>) {
+    pub(super) fn insert_props(
+        &self,
+        key: CompactString,
+        props: Vec<PropDefinition>,
+        unlisted: bool,
+    ) {
         if let Ok(mut cache) = self.props.lock() {
-            cache.insert(key, detach_runtime_prop_types(props));
+            cache.insert(key, (detach_runtime_prop_types(props), unlisted));
         }
     }
 

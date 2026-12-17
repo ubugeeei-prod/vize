@@ -120,22 +120,27 @@ pub(super) fn resolve_imported_runtime_props(
     if !visited.insert(cache_key.clone()) {
         return Vec::new();
     }
-    if let Some(props) = cache.props(&cache_key, root_runtime_binding) {
+    if let Some((props, unlisted)) = cache.props(&cache_key, root_runtime_binding) {
+        if unlisted {
+            visited.note_unlisted_spread();
+        }
         return props;
     }
     let Some(source) = std::fs::read_to_string(&path).ok() else {
         return Vec::new();
     };
 
-    let props = extract_exported_runtime_props(
-        &path,
-        &source,
-        imported,
-        root_runtime_binding,
-        visited,
-        cache,
-    );
-    cache.insert_props(cache_key, props.clone());
+    let (props, unlisted) = visited.tracking_unlisted(|visited| {
+        extract_exported_runtime_props(
+            &path,
+            &source,
+            imported,
+            root_runtime_binding,
+            visited,
+            cache,
+        )
+    });
+    cache.insert_props(cache_key, props.clone(), unlisted);
     props
 }
 

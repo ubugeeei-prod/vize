@@ -1,0 +1,6 @@
+import { useAriaProps } from "./aria"
+
+export const pickerProps = {
+  size: { type: String, default: "md" },
+  ...useAriaProps(["ariaLabel"]),
+}

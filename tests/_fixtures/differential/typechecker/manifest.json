@@ -71431,6 +71431,55 @@
       }
     },
     {
+      "id": "typechecker/regression/imported-props-unlisted-spread",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "imported-props-unlisted-spread/src/Parent.vue.txt",
+          "sha256": "b745549a3b4f67b481b215c23327a76e8206762fee3eefaeb7f9e43f6c6d1b87",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-unlisted-spread/src/Picker.vue.txt",
+          "sha256": "718a7c2b6091b241d628ba742280202a4573656e6684a44a702c01cd392934cf",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-unlisted-spread/src/aria.ts.txt",
+          "sha256": "f0e5c91b987ec835cf73ef564603a785357049d02e9275571e371098186f804a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-unlisted-spread/src/props.ts.txt",
+          "sha256": "f7600b4a34ccc1ea64459a9e48a7a18d926dfb35df589092cc2d68a5b40a8a99",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-unlisted-spread/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_imported_props_unlisted_spread_cli::unlisted_spread_props_reach_template_and_parent reproduces #13044 (element-plus time-picker): defineProps of an imported props object that spreads a computed factory result. The template reads the spread prop, and the parent must reject a number for a listed prop at 7:12 with TS2322, as vue-tsc does. Input-only batch registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/imported-ref-slots-14815",
       "state": "active",
       "targets": [
