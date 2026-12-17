@@ -1096,11 +1096,7 @@
     },
     {
       "file": "packages/core/src/DismissableLayer/story/DismissableLayerBasic.story.vue",
-      "diagnostics": [
-        "error:66:14 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)",
-        "error:71:14 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)",
-        "error:76:14 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)"
-      ]
+      "diagnostics": []
     },
     {
       "file": "packages/core/src/DismissableLayer/story/DismissableLayerDialog.story.vue",
@@ -1112,15 +1108,13 @@
     },
     {
       "file": "packages/core/src/DismissableLayer/story/_DismissableBox.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:28:10 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)"
+      ]
     },
     {
       "file": "packages/core/src/DismissableLayer/story/_DismissableLayer.vue",
-      "diagnostics": [
-        "error:37:26 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: @escape-key-down=\"(ev) => {)",
-        "error:41:31 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: @pointer-down-outside=\"(ev) => {)",
-        "error:46:24 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: @focus-outside=\"(ev) => {)"
-      ]
+      "diagnostics": []
     },
     {
       "file": "packages/core/src/DismissableLayer/story/_DummyDialog.vue",
@@ -2504,9 +2498,7 @@
     },
     {
       "file": "packages/core/src/Select/SelectContentImpl.vue",
-      "diagnostics": [
-        "error:317:12 [TS2322] Type 'Direction' is not assignable to type 'never'.\nType '\"ltr\"' is not assignable to type 'never'. (source: :dir=\"rootContext.dir.value\"; binding: 'dir')"
-      ]
+      "diagnostics": []
     },
     {
       "file": "packages/core/src/Select/SelectGroup.vue",
@@ -2970,7 +2962,9 @@
     },
     {
       "file": "packages/core/src/TagsInput/story/TagsInputCombobox.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:41:16 [TS2322] Type 'AcceptableInputValue' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'. (source: :key=\"item\"; binding: 'key')"
+      ]
     },
     {
       "file": "packages/core/src/TagsInput/story/TagsInputObject.story.vue",
@@ -3729,7 +3723,7 @@
       "diagnostics": []
     }
   ],
-  "errorCount": 11,
+  "errorCount": 6,
   "warningCount": 0,
   "fileCount": 928
 }
