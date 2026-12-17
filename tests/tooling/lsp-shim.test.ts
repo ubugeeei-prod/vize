@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const cli = path.join(root, "npm/cli");
 const shim = path.join(cli, "bin/vize-lsp");
+const launcher = path.join(root, "tests/tooling/support/lsp-shim/node-launcher.mjs");
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "vize-lsp-shim-"));
 after(() => fs.rmSync(scratch, { recursive: true, force: true }));
 const posix = process.platform !== "win32";
@@ -46,11 +47,7 @@ function project(nativeServer: boolean): { dir: string; bin: string } {
   fs.mkdirSync(path.join(cliDir, "bin"));
   fs.copyFileSync(shim, path.join(cliDir, "bin/vize-lsp"));
   fs.chmodSync(path.join(cliDir, "bin/vize-lsp"), 0o755);
-  // The Node launcher stand-in reports how it was started.
-  fs.writeFileSync(
-    path.join(cliDir, "bin/vize"),
-    "process.stdout.write(`node launcher: ${process.argv.slice(2).join(' ')}`);\n",
-  );
+  fs.copyFileSync(launcher, path.join(cliDir, "bin/vize"));
   write(path.join(modules, "@vizejs/native"), "@vizejs/native");
   const platformDir = path.join(modules, `@vizejs/native-${hostPlatform()}`);
   write(platformDir, `@vizejs/native-${hostPlatform()}`);
