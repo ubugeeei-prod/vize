@@ -364,6 +364,17 @@ fn accepts_empty_interpolations_and_line_comments_vue_compiles() {
 }
 
 #[test]
+fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
+    let accepted =
+        r#"<svg :class="class" /><p>{{ class }}</p><p v-if="if" @click="class" :[class]="x" />"#;
+    assert_eq!(l1(accepted), Vec::<Observed>::new());
+
+    // Vue only rewrites the exact directive value; padding reaches its parser.
+    let rejected = r#"<svg :class=" class " /><p :id="class + 1" />"#;
+    assert_eq!(l1(rejected).len(), 2, "{:?}", l1(rejected));
+}
+
+#[test]
 fn reports_retained_expression_and_character_reference_errors() {
     let source = r#"<p :title="a +">x</p><p>{{ a b }}</p><p>Tom &amp Jerry &unknown;</p>"#;
     let actual = l1(source);

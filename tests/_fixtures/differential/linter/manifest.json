@@ -27291,6 +27291,43 @@
       }
     },
     {
+      "id": "linter/reserved-word-identifier-expression-14902",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "reserved-word-identifier-expression-14902",
+        "files": [
+          {
+            "path": "AppLogo.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "000c2c8c68a8e71ac7374211a4c180d3c5629b563a6d9aebba7c98bb97c9c09f"
+          },
+          {
+            "path": "Padded.vue.txt",
+            "role": "negative-control",
+            "sha256": "9f8152dd1e38a5563c39b4bb771a728d31ec968b2c2b23843580ed4a37adcbb0"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/restrict-plus-generic-intersection-13080",
       "state": "active",
       "targets": [
