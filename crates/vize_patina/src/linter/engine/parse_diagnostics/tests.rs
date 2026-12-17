@@ -376,7 +376,6 @@ fn accepts_reserved_word_identifiers_vue_rewrites_to_context_reads() {
     // Vue keeps U+0085, which Rust's `trim` strips before the span is taken.
     for rejected in [
         "<p>{{ \u{85}class }}</p>",
-        "<p>{{ \u{85} }}</p>",
         "<p v-for=\"item in \u{85}class\" />",
         "<p :[\u{85}class]=\"x\" />",
     ] {

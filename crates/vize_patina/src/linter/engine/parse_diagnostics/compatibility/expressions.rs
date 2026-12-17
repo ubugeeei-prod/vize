@@ -23,20 +23,20 @@ enum Owner {
 }
 
 pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
+    tree.source
+        .get(span.start as usize..span.end as usize)
+        .is_some_and(|text| text.trim().is_empty())
+        && in_interpolation(tree.source, &tree.children, span)
+}
+
+/// Whether Vue reads the rejected expression at `span` as a simple identifier.
+/// Valid templates have no rejected expression, so this stays out of line.
+#[cold]
+#[inline(never)]
+pub(super) fn reads_as_identifier(tree: &SurfaceTree<'_>, span: Span) -> bool {
     let Some(text) = tree.source.get(span.start as usize..span.end as usize) else {
         return false;
     };
-    if text.trim().is_empty() {
-        return in_empty_interpolation(tree.source, &tree.children, span);
-    }
-    accepts_identifier(tree, span, text)
-}
-
-/// Whether Vue reads the rejected non-empty `text` at `span` as a simple
-/// identifier. Kept out of line: valid templates never reach it.
-#[cold]
-#[inline(never)]
-fn accepts_identifier(tree: &SurfaceTree<'_>, span: Span, text: &str) -> bool {
     // Every accepted form is identifier-shaped once trimmed, so other
     // rejected expressions skip locating their owner.
     if !is_simple_identifier(text.trim_matches(is_vue_whitespace)) {
@@ -116,19 +116,17 @@ fn contains((start, end): (usize, usize), span: Span) -> bool {
     start <= span.start as usize && span.end as usize <= end
 }
 
-/// Whether `span` sits in an interpolation whose authored content is blank to
-/// Vue's `content.trim()`, which keeps U+0085 that Rust's `trim` removes.
-fn in_empty_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> bool {
+fn in_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> bool {
     children.iter().any(|child| match child {
         SurfaceChild::Interpolation(interpolation) => {
-            let (start, end) = token_range(source, &interpolation.content);
-            contains((start, end), span)
-                && source
-                    .get(start..end)
-                    .is_some_and(|content| content.trim_matches(is_js_trim_whitespace).is_empty())
+            let start = (interpolation.content.text.as_ptr() as usize)
+                .checked_sub(source.as_ptr() as usize)
+                .unwrap_or(usize::MAX);
+            let end = start.saturating_add(interpolation.content.text.len());
+            start <= span.start as usize && span.end as usize <= end
         }
         SurfaceChild::Element(element) => vize_l0::recursion::ensure_sufficient_stack(|| {
-            in_empty_interpolation(source, &element.children, span)
+            in_interpolation(source, &element.children, span)
         }),
         _ => false,
     })
