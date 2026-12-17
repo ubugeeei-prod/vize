@@ -87,7 +87,12 @@ fn answer(request: &[u8]) -> Vec<u8> {
                 .expect("documents")
                 .iter()
                 .map(|document| {
-                    let reports: Vec<Value> = document["batch"]["nodes"]
+                    // A batch is a JSON value, or a string packet before v2 batches travelled raw.
+                    let batch = match &document["batch"] {
+                        Value::String(text) => serde_json::from_str(text).expect("a batch is JSON"),
+                        batch => batch.clone(),
+                    };
+                    let reports: Vec<Value> = batch["nodes"]
                         .as_array()
                         .expect("nodes")
                         .iter()
