@@ -45,6 +45,7 @@ test("batch commands carry exact widths independently of environment defaults", 
     assert.ok(args.includes("--corsa-path"));
     assert.equal(args.filter((arg) => arg === "--checkers").length, 1);
   }
+  assert.equal(batchCommand("/role", "/project", "/host", "auto").indexOf("--checkers"), -1);
   assert.throws(() => batchCommand("/role", "/project", "/host", 0 as 1));
 });
 
@@ -244,6 +245,10 @@ test("one experiment pairs every huge workload and alternates role order with di
   assert.deepEqual(
     selectPairLanes().map((row) => row.id),
     PAIR_LANES.map((row) => row.id),
+  );
+  assert.deepEqual(
+    selectPairLanes("batch-auto").map((row) => row.id),
+    ["batch-auto"],
   );
   assert.throws(() => selectPairLanes("tsc,tsc"));
   assert.throws(() => selectPairLanes("missing"));

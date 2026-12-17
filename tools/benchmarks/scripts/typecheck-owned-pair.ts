@@ -51,13 +51,17 @@ export const PAIR_LANES = [
   { id: "tsrs", format: "text", mapper: "vize", host: "tsrs" },
   { id: "batch-8", format: "json", mapper: "vize", host: "tsc" },
 ] as const;
+/** Opt-in lanes, never part of the default selection. */
+export const OPT_IN_PAIR_LANES = [
+  { id: "batch-auto", format: "json", mapper: "vize", host: "tsc" },
+] as const;
 export function selectPairLanes(requested?: string) {
   if (!requested) return [...PAIR_LANES];
   const ids = requested.split(",").map((id) => id.trim());
   assert.ok(ids.every(Boolean), "pair lane IDs must be non-empty");
   assert.equal(new Set(ids).size, ids.length, "pair lane IDs must be unique");
   return ids.map((id) => {
-    const lane = PAIR_LANES.find((candidate) => candidate.id === id);
+    const lane = [...PAIR_LANES, ...OPT_IN_PAIR_LANES].find((candidate) => candidate.id === id);
     assert.ok(lane, `unknown pair lane: ${id}`);
     return lane;
   });
@@ -227,7 +231,7 @@ async function main() {
               builds[role],
               workload.directory,
               hostCorsaPath(TYPECHECK_HOSTS_DIR),
-              id === "batch-1" ? 1 : 8,
+              id === "batch-1" ? 1 : id === "batch-auto" ? "auto" : 8,
             )
           : [
               process.execPath,

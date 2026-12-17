@@ -81,8 +81,14 @@ export function assertSameEvidence(
   assert.deepEqual(head, base, "complete diagnostic packet changed");
 }
 
-export function batchCommand(build: string, project: string, backend: string, width: 1 | 8) {
-  assert.ok(width === 1 || width === 8, "explicit width must be 1 or 8");
+/** `auto` omits `--checkers`, so each build applies its own default width. */
+export function batchCommand(
+  build: string,
+  project: string,
+  backend: string,
+  width: 1 | 8 | "auto",
+) {
+  assert.ok(width === 1 || width === 8 || width === "auto", "width must be 1, 8 or auto");
   return [
     process.execPath,
     join(build, "npm/cli/bin/vize"),
@@ -90,8 +96,7 @@ export function batchCommand(build: string, project: string, backend: string, wi
     "--quiet",
     "--format",
     "json",
-    "--checkers",
-    String(width),
+    ...(width === "auto" ? [] : ["--checkers", String(width)]),
     "--tsconfig",
     join(project, "tsconfig.json"),
     "--corsa-path",
