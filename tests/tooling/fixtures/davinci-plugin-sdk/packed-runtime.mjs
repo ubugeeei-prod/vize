@@ -11,7 +11,12 @@ import {
   negotiateVisitorPlugin,
   runVisitorFixture,
 } from "@vizejs/plugin-sdk/visitor";
-import { PLUGIN_API_VERSION, PLUGIN_ENTRY, defineVizePlugin } from "@vizejs/plugin-sdk/v2";
+import {
+  PLUGIN_API_VERSION,
+  PLUGIN_ENTRY,
+  defineRule,
+  defineVizePlugin,
+} from "@vizejs/plugin-sdk/v2";
 
 const expected = [
   "BATCH_SCHEMA",
@@ -204,12 +209,13 @@ const v2 = defineVizePlugin({
   name: "packed-v2",
   version: "1",
   setup(api, options) {
-    api.lint.rule({
-      id: "packed-rule",
-      meta: { messages: { found: "found" } },
-      visit: ["ui.element"],
-      run() {},
-    });
+    api.lint.rule(
+      defineRule({
+        id: "packed-rule",
+        messages: { found: "found" },
+        visit: { ui: { element() {} } },
+      }),
+    );
     assert.deepEqual(options, { level: 1 });
   },
 });

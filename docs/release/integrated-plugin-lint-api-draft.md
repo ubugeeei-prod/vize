@@ -44,38 +44,59 @@ export default defineConfig().withVue({
 ```
 
 ```ts
-api.lint.rule({
+export const noRawColor = defineRule({
   id: "no-raw-color",
-  meta: {
-    docs: "Disallow raw colors when a design token exists.",
-    defaultLevel: "off",
-    fixable: "safe",
-    messages: {
-      raw: "Use the design token {token} instead of {value}.",
-    },
-    options: {
-      type: api.importType("@acme/design-system", "NoRawColorOptions"),
-      schema: api.importSchema("@acme/design-system/schemas", "noRawColorOptions"),
-    },
-  },
-  documents: ["template", "script", "style", "custom-block:art"],
-  visit: ["template.attribute", "css.declaration", "art.attribute"],
-  demands: ["css.colors", "design.tokens"],
-  run(context) {
-    for (const node of context.nodes) {
-      const token = context.facts("design.tokens").get(node.id);
-      if (token) {
-        context.report({
-          node,
-          messageId: "raw",
-          data: { token: token.name, value: node.value },
-          fix: context.replace(node.valueRange, token.reference),
-        });
-      }
-    }
+  docs: "Disallow raw colors when a design token exists.",
+  fixable: "safe",
+  messages: { raw: "Use the design token {token} instead of {value}." },
+  options: { allowFallback: false },
+  facts: { tokens: designTokens, colors: facts.cssColors },
+  visit: {
+    ui: { bind: checkColor },
+    css: { declaration: checkColor },
+    art: { attribute: checkColor },
   },
 });
+
+function checkColor(node: ColorRecord, ctx: ContextOf<typeof noRawColor>) {
+  const token = ctx.facts.tokens.get(node.id);
+  if (token)
+    ctx.report({
+      node,
+      range: node.valueRange,
+      messageId: "raw",
+      data: { token: token.name, value: node.value },
+      fix: token.reference,
+    });
+}
+
+api.lint.rule(noRawColor, { allowFallback: true });
 ```
+
+The authoring surface is declarative and typed end to end; `@vizejs/plugin-sdk/v2`
+ships it for template records today (see its README):
+
+- **Selection is the visitor's keys.** `visit: { ui: { bind(node, ctx) {} } }`
+  selects `ui.bind`; `true` selects a kind without a handler. The SDK lowers
+  the keys to the manifest's static `visit` list, so planning, caching and
+  admission never run rule code. New source domains arrive as new namespaces
+  (`css`, `art`, `script`), each with its own document domain.
+- **Records are typed per kind.** Kinds and fields are generated from the host
+  record schema, so a handler's `node` has exactly its kind's fields.
+- **Demands are tokens.** `facts: { tokens: designTokens }` lowers to the
+  static `demands` list and types `ctx.facts.tokens`.
+- **Messages type their data.** Placeholders in a template make `data`
+  required with exactly those names.
+- **Targets are host-owned.** A report names a record, a static attribute, an
+  interpolation part or a range of an authored `value`; `fix` replaces the
+  target or applies several non-overlapping edits. A report may lower its
+  configured severity to `warn`, never raise it.
+- **Control stays explicit.** `{ enter, exit }`, `ctx.skip()`, `ctx.stop()` and a
+  per-document `run(ctx)` over every visited record are the batch layer the
+  handlers compile to. Fragments (`defineFragment`, `use`) compose messages,
+  facts, option defaults and handlers with their types.
+- **Options are canonical plan data.** `options` declares the defaults and the
+  type; registration overrides them key by key.
 
 Rule IDs are always plugin-namespaced. Options are validated and canonicalized
 when the plan is built, before files are parsed. Presets expand to an explicit
@@ -334,5 +355,7 @@ from [#14869](https://github.com/ubugeeei-prod/vize/issues/14869) exercises
 - Resolve `known` from the locale file and `blockKnown` from the inline block.
   If either definition is removed, underline only its call in the shared text run.
 
-This is a target for step 4. The current template records alone lack the
-script calls, locale data and individual call ranges needed to run the rule.
+This is a target for step 4. The template half runs today: each
+`ui.interpolation` record carries its `parts`, and a report on one part covers
+only that call. The script calls and locale data still need the script and
+custom-block projections.

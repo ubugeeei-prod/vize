@@ -96,8 +96,8 @@ fn the_editor_admits_plugin_lint_rules() {
         .unwrap();
     let config = crate::cstr!(
         "import {{ pathToFileURL }} from \"node:url\";\n\
-         const {{ defineVizePlugin }} = await import(pathToFileURL({}).href);\n\
-         const rule = defineVizePlugin({{ apiVersion: 2, stability: \"experimental\", name: \"@acme/r\", version: \"1\", setup(api) {{ api.lint.rule({{ id: \"x\", meta: {{ messages: {{ m: \"m\" }} }}, visit: [\"ui.element\"], run() {{}} }}); }} }});\n\
+         const {{ defineRule, defineVizePlugin }} = await import(pathToFileURL({}).href);\n\
+         const rule = defineVizePlugin({{ apiVersion: 2, stability: \"experimental\", name: \"@acme/r\", version: \"1\", setup(api) {{ api.lint.rule(defineRule({{ id: \"x\", messages: {{ m: \"m\" }}, visit: {{ ui: {{ element: true }} }} }})); }} }});\n\
          export default {{ vue: {{ plugins: [rule()] }} }};\n",
         serde_json::to_string(&sdk.to_string_lossy()).unwrap()
     );

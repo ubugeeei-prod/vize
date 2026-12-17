@@ -22,9 +22,11 @@ use serde::Serialize;
 use vize_atelier_sfc::parse_sfc;
 use vize_croquis::sfc::SfcParseOptions;
 use vize_l0::id::NodeId;
+use vize_l0::side_table::SideTable;
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1_to_l2::lower_source_block;
-use vize_l2::expr::ExprRef;
+use vize_l2::analysis::text_facts::TextParts;
+use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{BindingOp, DynamicName, Op, Region};
 
 use super::error::HostError;
@@ -66,6 +68,14 @@ pub struct PluginNode {
     /// frozen batch packets are unchanged.
     #[serde(skip)]
     pub modifiers: Vec<String>,
+    /// A single-mustache `ui.interpolation`'s trimmed expression range.
+    /// Host-side only; merged runs keep their parts in the document.
+    #[serde(skip)]
+    pub expression_span: Option<Span>,
+    /// Where `value` was authored, when it is a source slice. Host-side
+    /// only: a report's `range` indexes into `value` and maps through it.
+    #[serde(skip)]
+    pub value_span: Option<Span>,
 }
 
 impl PluginNode {
@@ -107,6 +117,9 @@ pub struct PluginDocument {
     pub nodes: Vec<PluginNode>,
     /// `lowered.artifact.scopes` names per binding-introducing op, in id order.
     pub scopes: Vec<(u32, Vec<String>)>,
+    /// The recorded parts of every merged text/interpolation run, keyed by
+    /// its `ui.interpolation` record (moved from the L2 artifact).
+    pub texts: SideTable<TextParts>,
 }
 
 impl PluginDocument {
@@ -125,6 +138,7 @@ impl PluginDocument {
             production: super::production::ProductionDocument::default(),
             nodes: Vec::new(),
             scopes: Vec::new(),
+            texts: SideTable::new(),
         };
         let Some(template) = descriptor.template else {
             return Ok(document);
@@ -147,10 +161,11 @@ impl PluginDocument {
             .map_err(|_| HostError::Split("template is not a source slice".into()))?;
         let allocator = Allocator::new();
         let (tree, errors) = vize_l1::markup::parse(&allocator, content);
-        let lowered = lower_source_block(&allocator, &tree, &errors, block);
+        let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
         let mut walk = Walk::default();
         walk.region(&lowered.artifact.root, None);
         document.nodes = walk.nodes;
+        document.texts = core::mem::take(&mut lowered.artifact.texts);
         for id in 0..lowered.op_count {
             let facts = NodeId::from_index(id).and_then(|node| lowered.artifact.scopes.get(node));
             if let Some(facts) = facts {
@@ -201,6 +216,8 @@ impl Walk {
             attribute_spans: Vec::new(),
             alias: None,
             modifiers: Vec::new(),
+            expression_span: None,
+            value_span: None,
         };
         fill(&mut node);
         self.nodes.push(node);
@@ -238,11 +255,19 @@ impl Walk {
             Op::Text(text) => {
                 self.push(parent, op.mnemonic(), text.span, |node| {
                     node.value = Some(text.content.to_owned());
+                    node.value_span = Some(text.span);
                 });
             }
             Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
                 self.push(parent, op.mnemonic(), interpolation.span, |node| {
-                    node.value = Some(interpolation.expression.source().to_owned());
+                    let expression = &interpolation.expression;
+                    node.value = Some(expression.source().to_owned());
+                    let compound = matches!(
+                        expression,
+                        ExprRef::Opaque(opaque) if opaque.reason == OpaqueReason::Compound
+                    );
+                    node.expression_span = (!compound).then(|| expression.span());
+                    node.value_span = node.expression_span;
                 });
             }
             Op::Comment(comment) => {
@@ -266,6 +291,7 @@ impl Walk {
                 let binding = &for_op.binding;
                 let at = self.push(parent, op.mnemonic(), for_op.span, |node| {
                     node.value = Some(binding.source.source().to_owned());
+                    node.value_span = Some(binding.source.span());
                     node.alias = Some(ForAlias {
                         value: binding.value.source().to_owned(),
                         key: binding.key.as_ref().map(expr_text),
@@ -301,6 +327,7 @@ impl Walk {
             self.push(Some(owner), binding.mnemonic(), span, |node| {
                 node.name = name;
                 node.value = value;
+                node.value_span = binding_value_span(binding);
                 if let BindingOp::VueDirective(directive) = binding {
                     node.modifiers = directive
                         .modifiers
@@ -328,6 +355,20 @@ fn attrs(attributes: &[vize_l2::op::Attribute<'_>]) -> Vec<(String, Option<Strin
     let own =
         |attr: &vize_l2::op::Attribute<'_>| (attr.name.to_owned(), attr.value.map(str::to_owned));
     attributes.iter().map(own).collect()
+}
+
+/// Where a binding's `value` expression was authored.
+fn binding_value_span(binding: &BindingOp<'_>) -> Option<Span> {
+    let expression = match binding {
+        BindingOp::Bind(bind) => bind.value.as_ref(),
+        BindingOp::On(on) => return on.expression().map(|expression| expression.span()),
+        BindingOp::Model(model) => Some(&model.contract.read),
+        BindingOp::SlotContent(slot) => slot.params.as_ref(),
+        BindingOp::VueDirective(directive) => directive.value.as_ref(),
+        BindingOp::SlotsObject(object) => Some(&object.value),
+        _ => None,
+    };
+    expression.map(ExprRef::span)
 }
 
 /// A binding line's span, static name and expression text.
@@ -422,6 +463,9 @@ mod tests {
 
 #[cfg(feature = "plugin-template-facts")]
 mod observed;
+
+mod parts;
+pub use parts::InterpolationPart;
 
 #[cfg(test)]
 mod interpolation_tests;

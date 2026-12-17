@@ -33,7 +33,17 @@ const NORMALIZERS = {
     fields(
       data,
       where,
-      ["defaultLevel", "demands", "docs", "documents", "fixable", "id", "messages", "visit"],
+      [
+        "defaultLevel",
+        "demands",
+        "docs",
+        "documents",
+        "fixable",
+        "id",
+        "messages",
+        "options",
+        "visit",
+      ],
       ["id", "messages", "visit"],
     );
     const id = kebab(data.id, `${where} id`);
@@ -64,6 +74,7 @@ const NORMALIZERS = {
         fixable: oneOf(data.fixable ?? "none", FIXABLE, `${where} fixable`),
         id,
         messages,
+        options: record(data.options ?? {}, `${where} options`),
         visit: kinds(data.visit, `${where} visit`, { allowEmpty: false }),
       },
     };

@@ -28,7 +28,11 @@
     "visitor.js",
     "visitor.d.ts",
     "v2.js",
-    "v2.d.ts"
+    "v2.d.ts",
+    "v2-rule.js",
+    "v2-rule.d.ts",
+    "v2-records.js",
+    "v2-records.d.ts"
   ],
   "type": "module",
   "sideEffects": false,

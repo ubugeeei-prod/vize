@@ -22,11 +22,11 @@ async function unexpectedPreset(): Promise<never> {
 }
 
 const PLUGIN_SDK = JSON.stringify(new URL("../../../../plugin-sdk/v2.js", import.meta.url).href);
-const DESIGN_PLUGIN = `import { defineVizePlugin } from ${PLUGIN_SDK};
+const DESIGN_PLUGIN = `import { defineRule, defineVizePlugin } from ${PLUGIN_SDK};
 const design = defineVizePlugin({
   apiVersion: 2, stability: "experimental", name: "@acme/design", version: "1.0.0",
   setup(api) {
-    api.lint.rule({ id: "no-raw-color", meta: { messages: { raw: "raw" } }, visit: ["ui.bind"], run() {} });
+    api.lint.rule(defineRule({ id: "no-raw-color", messages: { raw: "raw" }, visit: { ui: { bind: true } } }));
   },
 });`;
 

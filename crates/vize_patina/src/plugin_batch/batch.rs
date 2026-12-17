@@ -72,12 +72,12 @@ pub struct PluginSpec<'p> {
 }
 
 #[derive(Serialize)]
-struct Batch<'d> {
+struct Batch<'d, N> {
     schema: u32,
     plugin: &'d str,
     file: &'d str,
     parents: Vec<i64>,
-    nodes: Vec<&'d PluginNode>,
+    nodes: Vec<N>,
     facts: serde_json::Map<String, serde_json::Value>,
 }
 
@@ -100,12 +100,39 @@ pub fn build_batch(
     spec: &PluginSpec<'_>,
     manager: &mut AnalysisManager<'_, PluginDocument>,
 ) -> Result<BuiltBatch, HostError> {
+    build(document, spec, manager, |node| node)
+}
+
+/// Build an API v2 rule's batch: every record serialized under the public
+/// record schema ([`super::records`]), so required fields are always present
+/// and interpolation records carry their parts.
+///
+/// # Errors
+///
+/// An unknown node kind or fact name, or a record its schema refuses.
+pub fn build_v2_batch(
+    document: &PluginDocument,
+    spec: &PluginSpec<'_>,
+    manager: &mut AnalysisManager<'_, PluginDocument>,
+) -> Result<BuiltBatch, HostError> {
+    build(document, spec, manager, |node| super::records::V2Record {
+        document,
+        node,
+    })
+}
+
+fn build<'d, N: Serialize>(
+    document: &'d PluginDocument,
+    spec: &PluginSpec<'_>,
+    manager: &mut AnalysisManager<'_, PluginDocument>,
+    record: impl Fn(&'d PluginNode) -> N,
+) -> Result<BuiltBatch, HostError> {
     let demand = validate_spec(spec)?;
     let visited = |node: &&PluginNode| {
         spec.visit
             .is_none_or(|kinds| kinds.iter().any(|k| k == node.kind))
     };
-    let nodes: Vec<&PluginNode> = document.nodes.iter().filter(visited).collect();
+    let nodes: Vec<N> = document.nodes.iter().filter(visited).map(record).collect();
     let parent = |node: &PluginNode| node.parent.map_or(-1, i64::from);
     let mut facts = demanded_facts(manager, document, demand);
     facts.extend(super::production::project(document, spec.demands)?);

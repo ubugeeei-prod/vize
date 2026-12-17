@@ -10,6 +10,7 @@ fn positions_clamp_mid_character_and_past_end_offsets() {
         production: Default::default(),
         nodes: Vec::new(),
         scopes: Vec::new(),
+        texts: Default::default(),
     };
 
     assert_eq!(document.position(3), (2, 1)); // Inside the two-byte é.
