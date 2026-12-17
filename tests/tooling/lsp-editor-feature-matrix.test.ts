@@ -332,7 +332,13 @@ test("editor integrations launch vize lsp by default", () => {
   // A Node bin keeps its argv prefix and `vize lsp`, even beside a native server.
   const node = load(["/bin/vize.cjs"], "/vize-lsp");
   assert.deepEqual(Array.from(node.run.args), ["/bin/vize.cjs", "lsp"]);
+  // Other editors start an installed `vize-lsp` directly and keep `vize lsp` otherwise.
   assert.match(readRepoFile("editors/zed/src/lib.rs"), /vec!\["lsp"\.to_string\(\)\]/);
-  assert.match(readRepoFile("editors/emacs/vize.el"), /'\("vize" "lsp"\)/);
-  assert.match(readRepoFile("editors/helix/languages.toml"), /args = \["lsp"\]/);
+  assert.match(
+    readRepoFile("editors/zed/src/lib.rs"),
+    /LANGUAGE_SERVER_BINARY: &'static str = "vize-lsp"/,
+  );
+  assert.match(readRepoFile("editors/emacs/vize.el"), /\(list "vize-lsp"\)/);
+  assert.match(readRepoFile("editors/emacs/vize.el"), /\(list "vize" "lsp"\)/);
+  assert.match(readRepoFile("editors/helix/languages.toml"), /command = "vize-lsp"\nargs = \[\]/);
 });

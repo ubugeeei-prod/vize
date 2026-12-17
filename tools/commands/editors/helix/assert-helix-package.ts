@@ -18,8 +18,8 @@ runEntrypoint(() => {
     expectations: {
       "helix/languages.toml": [
         "[language-server.vize]",
-        'command = "vize"',
-        'args = ["lsp"]',
+        'command = "vize-lsp"',
+        "args = []",
         'name = "vue"',
         'scope = "source.vue"',
         'file-types = ["vue"]',
