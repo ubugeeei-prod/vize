@@ -72,7 +72,7 @@ fn emit_binding(
         Some(script),
         &offset,
     )
-    .emit(&mut code, "props", "$ResolvedProps", name, true);
+    .emit(&mut code, "props", name, true);
     (code.into_compact(), mappings, links)
 }
 
