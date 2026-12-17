@@ -71347,6 +71347,55 @@
       }
     },
     {
+      "id": "typechecker/regression/inline-runtime-props-spreads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "inline-runtime-props-spreads/src/Parent.vue.txt",
+          "sha256": "3147f5b3c17667f6da129e8ed7d8ab43cee9a8c047af8a37199c4f071a800d3f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "inline-runtime-props-spreads/src/PlainScriptImport.vue.txt",
+          "sha256": "aba37a87e752e4749e3248660a2c56546fa9c6037a9061c7c4601e296864b499",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "inline-runtime-props-spreads/src/TypedValidator.vue.txt",
+          "sha256": "2a7477a1944fa26b6823964cff62d1550d814bbb83d4a04ac7f7c679cdd14728",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "inline-runtime-props-spreads/src/shared.ts.txt",
+          "sha256": "e546bfa3254df71c3d3a54db7c265f28dfe981c003a02ddadb425223694e9647",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "inline-runtime-props-spreads/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_inline_runtime_props_cli::spread_runtime_props_reach_template_and_parent reproduces #13044 (vuestic-ui): inline defineProps spreads an imported props object beside a typed validator, or from an import in the plain script block. Both children read the spread prop in their templates, and the parent must reject a number for it at 8:23 with TS2322, as vue-tsc does. Input-only batch registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/installed-file-mirror-13044",
       "state": "active",
       "targets": [

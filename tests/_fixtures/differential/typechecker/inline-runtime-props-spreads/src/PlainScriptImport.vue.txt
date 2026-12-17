@@ -1,0 +1,14 @@
+<script lang="ts">
+import { toneProps } from "./shared"
+</script>
+
+<script setup lang="ts">
+defineProps({
+  ...toneProps,
+  disabled: { type: Boolean, default: false },
+})
+</script>
+
+<template>
+  <p :data-tone="tone.toUpperCase()" :data-disabled="disabled" />
+</template>

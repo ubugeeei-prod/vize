@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import PlainScriptImport from "./PlainScriptImport.vue"
+import TypedValidator from "./TypedValidator.vue"
+</script>
+
+<template>
+  <TypedValidator tone="calm" size="sm" />
+  <PlainScriptImport :tone="1" />
+</template>
