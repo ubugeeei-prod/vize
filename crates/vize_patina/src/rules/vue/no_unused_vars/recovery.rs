@@ -199,15 +199,7 @@ fn report_aliases(
     let source = ctx.source;
     let mut alias_search = value_start;
     for (index, alias) in aliases.split(',').map(str::trim).enumerate() {
-        if alias.is_empty()
-            || (require_identifiers
-                && !alias
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$')))
-            || rule.should_ignore(alias)
-            || authored_identifier_reference_present(opening_before, alias)
-            || authored_identifier_reference_present(opening_after, alias)
-        {
+        if alias.is_empty() {
             continue;
         }
         let Some(relative_start) = source
@@ -218,6 +210,16 @@ fn report_aliases(
         };
         let start = alias_search + relative_start;
         alias_search = start + alias.len();
+        if (require_identifiers
+            && !alias
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$')))
+            || rule.should_ignore(alias)
+            || authored_identifier_reference_present(opening_before, alias)
+            || authored_identifier_reference_present(opening_after, alias)
+        {
+            continue;
+        }
         if ctx
             .diagnostics
             .iter()
