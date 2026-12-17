@@ -27,11 +27,16 @@ pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
     let Some(text) = tree.source.get(span.start as usize..span.end as usize) else {
         return false;
     };
+    if text.trim().is_empty() {
+        return in_interpolation(tree.source, &tree.children, span);
+    }
+    // Every other accepted form is identifier-shaped once trimmed, so other
+    // rejected expressions skip locating their owner.
+    if !is_simple_identifier(text.trim_matches(is_vue_whitespace)) {
+        return false;
+    }
     match owner(tree.source, &tree.children, span) {
-        Some(Owner::Interpolation) => {
-            text.trim().is_empty() || is_simple_identifier(text.trim_matches(is_vue_whitespace))
-        }
-        Some(Owner::ForValue) => is_simple_identifier(text.trim_matches(is_vue_whitespace)),
+        Some(Owner::Interpolation | Owner::ForValue) => true,
         Some(Owner::Value { whole: true } | Owner::Name) => is_simple_identifier(text),
         Some(Owner::Value { whole: false }) | None => false,
     }
@@ -68,6 +73,18 @@ fn token_range(source: &str, token: &Token<'_>) -> (usize, usize) {
 
 fn contains((start, end): (usize, usize), span: Span) -> bool {
     start <= span.start as usize && span.end as usize <= end
+}
+
+fn in_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> bool {
+    children.iter().any(|child| match child {
+        SurfaceChild::Interpolation(interpolation) => {
+            contains(token_range(source, &interpolation.content), span)
+        }
+        SurfaceChild::Element(element) => vize_l0::recursion::ensure_sufficient_stack(|| {
+            in_interpolation(source, &element.children, span)
+        }),
+        _ => false,
+    })
 }
 
 fn owner(source: &str, children: &[SurfaceChild<'_>], span: Span) -> Option<Owner> {
