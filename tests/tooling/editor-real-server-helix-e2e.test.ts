@@ -1,10 +1,19 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { linesBetween, stripAnsi } from "../../tools/commands/editors/helix/assert-helix-health.ts";
 import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
+
+const healthScript = fileURLToPath(
+  new URL("../../tools/commands/editors/helix/assert-helix-health.ts", import.meta.url),
+);
 
 function taskCommand(name: string): string {
   return (testAndBenchmarkTasks as Readonly<Record<string, { command: string }>>)[name].command;
@@ -45,25 +54,90 @@ test("CI checks the package with a pinned official Helix before the server scena
   assert.match(scenario, /vp run --workspace-root test:helix-extension:real-server/);
 });
 
-test("the official Helix health guard checks both packaged language entries exactly", () => {
-  const health = readRepoFile("tools", "commands", "editors", "helix", "assert-helix-health.ts");
+function runHealthGuard(options: { sibling: boolean; extraServer?: string }) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-helix-health-"));
+  try {
+    const bin = path.join(root, "release");
+    fs.mkdirSync(bin);
+    const cli = path.join(bin, "vize");
+    fs.writeFileSync(cli, "#!/bin/sh\n", { mode: 0o755 });
+    const server = path.join(bin, "vize-lsp");
+    if (options.sibling) fs.writeFileSync(server, "#!/bin/sh\n", { mode: 0o755 });
 
-  assert.match(health, /\["--health", language\]/);
-  assert.match(health, /for \(const language of \["vue", "art-vue"\]\)/);
-  assert.match(health, /configured\.length !== 1 \|\| configured\[0\] !== expectedServer/);
-  assert.match(health, /result\.status !== 0/);
-  assert.doesNotMatch(health, /configured\.includes\(/);
+    const configHome = path.join(root, "config");
+    fs.mkdirSync(path.join(configHome, "helix"), { recursive: true });
+    fs.writeFileSync(
+      path.join(configHome, "helix", "languages.toml"),
+      readRepoFile("editors", "helix", "languages.toml"),
+    );
+    const runtime = path.join(root, "runtime");
+    fs.mkdirSync(runtime);
+
+    // The fake Helix resolves `vize-lsp` from PATH like the real one and logs each call.
+    const calls = path.join(root, "calls.log");
+    const hx = path.join(root, "hx");
+    fs.writeFileSync(
+      hx,
+      [
+        "#!/bin/sh",
+        'resolved="$(realpath "$(command -v vize-lsp)")" || exit 3',
+        `printf '%s %s\\n' "$*" "$resolved" >> '${calls}'`,
+        "echo 'Configured language servers:'",
+        `printf '\\033[32m✓\\033[0m vize: %s\\n' "$resolved"`,
+        ...(options.extraServer ? [`echo '✓ other: ${options.extraServer}'`] : []),
+        "echo 'Configured debug adapter: None'",
+      ].join("\n"),
+      { mode: 0o755 },
+    );
+
+    const result = spawnSync(process.execPath, [healthScript, hx], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        VIZE_SERVER_PATH: cli,
+        XDG_CONFIG_HOME: configHome,
+        HELIX_RUNTIME: runtime,
+      },
+      timeout: 10_000,
+    });
+    const log = fs.existsSync(calls) ? fs.readFileSync(calls, "utf8") : "";
+    return { result, log, server: options.sibling ? fs.realpathSync(server) : server };
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("the official Helix health guard checks both packaged languages against the sibling server", () => {
+  const { result, log, server } = runHealthGuard({ sibling: true });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(log, `--health vue ${server}\n--health art-vue ${server}\n`);
+});
+
+test("the official Helix health guard rejects a missing sibling server", () => {
+  const { result, log } = runHealthGuard({ sibling: false });
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Vize server does not exist/);
+  assert.equal(log, "");
+});
+
+test("the official Helix health guard rejects extra configured servers", () => {
+  const { result } = runHealthGuard({ sibling: true, extraServer: "/tmp/other-lsp" });
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /did not resolve exactly the packaged Vize server/);
 });
 
 test("the Helix health parser preserves UTF-8 and isolates configured servers", () => {
   const output = [
     "Configured language servers:",
-    "\u001B[32m✓\u001B[0m vize: /tmp/vize",
+    "\u001B[32m✓\u001B[0m vize: /tmp/vize-lsp",
     "Configured debug adapter: None",
   ].join("\n");
   assert.deepEqual(
     linesBetween(stripAnsi(output), "Configured language servers:", "Configured debug adapter:"),
-    ["✓ vize: /tmp/vize"],
+    ["✓ vize: /tmp/vize-lsp"],
   );
 });
 

@@ -1,7 +1,7 @@
 import { shellLauncher } from "../../tools/support/process-launcher.ts";
 // Launch the packaged Zed extension in the actual pinned Linux editor against
 // a project that the packaged `vize init` prepared. The extension must resolve
-// `vize` from PATH, start the exact candidate through the transparent tap, and
+// `vize-lsp` from PATH, start the exact candidate through the transparent tap, and
 // receive the lint diagnostic authored in src/Lint.vue.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -17,7 +17,9 @@ const timeoutMs = 180_000;
 
 async function main() {
   const workspace = requiredDirectory("VIZE_RELEASE_ZED_WORKSPACE");
-  const server = requiredFile("VIZE_SERVER_PATH");
+  const cli = fs.realpathSync(requiredFile("VIZE_SERVER_PATH"));
+  const server = path.join(path.dirname(cli), "vize-lsp");
+  fs.accessSync(server, fs.constants.X_OK);
   const zed = requiredFile("VIZE_TEST_ZED_PATH");
   const packaged = requiredDirectory("VIZE_RELEASE_ZED_EXTENSION");
   const evidence = requiredPath("VIZE_RELEASE_ZED_EVIDENCE");
@@ -36,7 +38,7 @@ async function main() {
   fs.rmSync(transcript, { force: true });
   const tap = path.resolve(import.meta.dirname, "lsp-tap.mjs");
   fs.writeFileSync(
-    path.join(shim, "vize"),
+    path.join(shim, "vize-lsp"),
     shellLauncher("exec", { COMMAND: [process.execPath, tap, server] }),
     { mode: 0o755 },
   );
