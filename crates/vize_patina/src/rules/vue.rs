@@ -146,7 +146,7 @@ pub use no_invalid_html_attribute::NoInvalidHtmlAttribute;
 pub use no_reserved_component_names::NoReservedComponentNames;
 pub use no_template_key::NoTemplateKey;
 pub use no_textarea_mustache::NoTextareaMustache;
-pub use no_unused_vars::NoUnusedVars;
+pub use no_unused_vars::{ConfiguredNoUnusedVars, NoUnusedVars};
 pub use no_use_v_else_with_v_for::NoUseVElseWithVFor;
 pub use no_use_v_if_with_v_for::NoUseVIfWithVFor;
 pub use no_useless_template_attributes::NoUselessTemplateAttributes;

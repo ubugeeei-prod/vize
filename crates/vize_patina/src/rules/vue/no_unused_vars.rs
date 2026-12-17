@@ -31,16 +31,17 @@
 //!
 //! ## Options
 //!
-//! An ignore pattern can be configured explicitly; the default matches
-//! eslint-plugin-vue and reports underscore-prefixed aliases too.
+//! `ignorePattern`, as in eslint-plugin-vue: an unused alias whose name
+//! matches the regular expression is not reported. Without it, as upstream,
+//! underscore-prefixed aliases are reported too.
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{ArrowFunctionExpression, BindingPattern, IdentifierReference};
 use oxc_ast_visit::{Visit, walk::walk_arrow_function_expression};
+use regex::Regex;
 use vize_croquis::UnusedVarContext;
-use vize_l0::String;
 use vize_l0::cstr;
 use vize_relief::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
@@ -57,24 +58,42 @@ static META: RuleMeta = RuleMeta {
 /// Disallow unused v-for and v-slot variables
 #[derive(Default)]
 pub struct NoUnusedVars {
-    /// Optional pattern for variables to ignore.
-    ignore_pattern: Option<String>,
+    /// Constructed through `Default`, like every registered rule.
+    _default: (),
 }
 
-impl NoUnusedVars {
-    /// Check if a variable name should be ignored
-    fn should_ignore(&self, name: &str) -> bool {
-        // Check custom ignore pattern
-        if let Some(pattern) = &self.ignore_pattern {
-            if pattern == "^_" {
-                return name.starts_with('_');
-            }
-            if name.starts_with(pattern.as_str()) {
-                return true;
-            }
-        }
+/// `vue/no-unused-vars` with eslint-plugin-vue's `ignorePattern`. It replaces
+/// the registered rule only when the option is set, so the unconfigured rule
+/// pays for no pattern check.
+pub struct ConfiguredNoUnusedVars {
+    ignore_pattern: Regex,
+}
 
+impl ConfiguredNoUnusedVars {
+    /// The rule for one pattern; `None` when the pattern does not compile,
+    /// which ignores nothing.
+    pub fn new(pattern: &str) -> Option<Self> {
+        Regex::new(pattern)
+            .ok()
+            .map(|ignore_pattern| Self { ignore_pattern })
+    }
+}
+
+/// Which unused aliases a rule exempts from reporting.
+trait IgnoredAliases {
+    fn should_ignore(&self, name: &str) -> bool;
+}
+
+impl IgnoredAliases for NoUnusedVars {
+    #[inline(always)]
+    fn should_ignore(&self, _name: &str) -> bool {
         false
+    }
+}
+
+impl IgnoredAliases for ConfiguredNoUnusedVars {
+    fn should_ignore(&self, name: &str) -> bool {
+        self.ignore_pattern.is_match(name)
     }
 }
 
@@ -88,79 +107,98 @@ impl Rule for NoUnusedVars {
     }
 
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
-        // Skip if no analysis available (croquis semantic analysis required)
-        if !ctx.has_analysis() {
-            recovery::report_unparenthesized_v_for(ctx, self);
-            return;
-        }
-
-        let Some(analysis) = ctx.analysis() else {
-            return;
-        };
-        let unused_vars = analysis.unused_template_vars();
-
-        for unused in unused_vars {
-            // Skip if the variable should be ignored
-            if self.should_ignore(unused.name.as_str()) {
-                continue;
-            }
-            if same_element_directive_uses(root, unused.name.as_str(), unused.offset) {
-                continue;
-            }
-            if authored_opening_directive_uses(ctx.source, unused.name.as_str(), unused.offset) {
-                continue;
-            }
-
-            let (message, help) = match &unused.context {
-                UnusedVarContext::VForValue => (
-                    cstr!(
-                        "Variable '{}' is defined by v-for but never used",
-                        unused.name
-                    ),
-                    "If the variable is intentionally unused, prefix it with underscore: _item",
-                ),
-                UnusedVarContext::VForKey => (
-                    cstr!(
-                        "Key variable '{}' is defined by v-for but never used",
-                        unused.name
-                    ),
-                    "Consider removing the key variable or prefix it with underscore: _key",
-                ),
-                UnusedVarContext::VForIndex => (
-                    cstr!(
-                        "Index variable '{}' is defined by v-for but never used",
-                        unused.name
-                    ),
-                    "Consider removing the index variable or prefix it with underscore: _index",
-                ),
-                UnusedVarContext::VSlot { slot_name } => (
-                    cstr!(
-                        "Slot prop '{}' from slot '{}' is defined but never used",
-                        unused.name,
-                        slot_name
-                    ),
-                    "Consider removing unused slot props or prefix with underscore",
-                ),
-            };
-
-            ctx.report(
-                crate::diagnostic::LintDiagnostic::warn(
-                    ctx.current_rule,
-                    message,
-                    unused.offset,
-                    unused.offset + unused.name.len() as u32,
-                )
-                .with_help(help),
-            );
-        }
-
-        // Some template generators parenthesize a string containing ` in ` as
-        // the v-for source. Croquis deliberately rejects that ambiguous
-        // recovery shape, but eslint-plugin-vue still recovers the aliases.
-        // Keep this fallback narrow (authored empty elements only) so malformed
-        // hand-written templates do not acquire speculative scope diagnostics.
-        recovery::report_empty_v_for(ctx, self);
+        run_on_template(self, ctx, root);
     }
+}
+
+impl Rule for ConfiguredNoUnusedVars {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn template_hooks(&self) -> crate::rule::RuleHooks {
+        crate::rule::RuleHooks::TEMPLATE
+    }
+
+    fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
+        run_on_template(self, ctx, root);
+    }
+}
+
+/// Report the unused aliases `rule` does not ignore.
+fn run_on_template<'a>(rule: &impl IgnoredAliases, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
+    // Skip if no analysis available (croquis semantic analysis required)
+    if !ctx.has_analysis() {
+        recovery::report_unparenthesized_v_for(ctx, rule);
+        return;
+    }
+
+    let Some(analysis) = ctx.analysis() else {
+        return;
+    };
+    let unused_vars = analysis.unused_template_vars();
+
+    for unused in unused_vars {
+        // Skip if the variable should be ignored
+        if rule.should_ignore(unused.name.as_str()) {
+            continue;
+        }
+        if same_element_directive_uses(root, unused.name.as_str(), unused.offset) {
+            continue;
+        }
+        if authored_opening_directive_uses(ctx.source, unused.name.as_str(), unused.offset) {
+            continue;
+        }
+
+        let (message, help) = match &unused.context {
+            UnusedVarContext::VForValue => (
+                cstr!(
+                    "Variable '{}' is defined by v-for but never used",
+                    unused.name
+                ),
+                "If the variable is intentionally unused, prefix it with underscore: _item",
+            ),
+            UnusedVarContext::VForKey => (
+                cstr!(
+                    "Key variable '{}' is defined by v-for but never used",
+                    unused.name
+                ),
+                "Consider removing the key variable or prefix it with underscore: _key",
+            ),
+            UnusedVarContext::VForIndex => (
+                cstr!(
+                    "Index variable '{}' is defined by v-for but never used",
+                    unused.name
+                ),
+                "Consider removing the index variable or prefix it with underscore: _index",
+            ),
+            UnusedVarContext::VSlot { slot_name } => (
+                cstr!(
+                    "Slot prop '{}' from slot '{}' is defined but never used",
+                    unused.name,
+                    slot_name
+                ),
+                "Consider removing unused slot props or prefix with underscore",
+            ),
+        };
+
+        ctx.report(
+            crate::diagnostic::LintDiagnostic::warn(
+                ctx.current_rule,
+                message,
+                unused.offset,
+                unused.offset + unused.name.len() as u32,
+            )
+            .with_help(help),
+        );
+    }
+
+    // Some template generators parenthesize a string containing ` in ` as
+    // the v-for source. Croquis deliberately rejects that ambiguous
+    // recovery shape, but eslint-plugin-vue still recovers the aliases.
+    // Keep this fallback narrow (authored empty elements only) so malformed
+    // hand-written templates do not acquire speculative scope diagnostics.
+    recovery::report_empty_v_for(ctx, rule);
 }
 
 include!("no_unused_vars/authored_references.rs");

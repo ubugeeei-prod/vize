@@ -1,4 +1,4 @@
-use super::NoUnusedVars;
+use super::{ConfiguredNoUnusedVars, IgnoredAliases, NoUnusedVars};
 use crate::linter::Linter;
 use crate::rule::{Rule, RuleCategory};
 
@@ -16,6 +16,14 @@ fn test_default_does_not_ignore_underscore_prefix() {
     assert!(!rule.should_ignore("_"));
     assert!(!rule.should_ignore("item"));
     assert!(!rule.should_ignore("index"));
+}
+
+#[test]
+fn configured_pattern_ignores_matching_names_only() {
+    let rule = ConfiguredNoUnusedVars::new("^_").unwrap();
+    assert!(rule.should_ignore("_item"));
+    assert!(!rule.should_ignore("item_"));
+    assert!(ConfiguredNoUnusedVars::new("(").is_none());
 }
 
 #[test]

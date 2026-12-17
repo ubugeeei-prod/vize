@@ -39,8 +39,8 @@
     "mapped": 88,
     "unimplemented": 23,
     "intentionalDivergence": 1,
-    "mappedWithTypedOptions": 51,
-    "mappedWithoutTypedOptions": 37
+    "mappedWithTypedOptions": 52,
+    "mappedWithoutTypedOptions": 36
   },
   "mappedWithTypedOptions": [
     ["vue/attribute-hyphenation", "vue/attribute-hyphenation"],
@@ -82,6 +82,7 @@
     ["vue/no-undef-components", "vue/require-component-registration"],
     ["vue/no-unsupported-features", "vue/no-unsupported-features"],
     ["vue/no-unused-components", "vue/no-unused-components"],
+    ["vue/no-unused-vars", "vue/no-unused-vars"],
     ["vue/no-use-v-if-with-v-for", "vue/no-use-v-if-with-v-for"],
     ["vue/no-v-html", "vue/no-v-html"],
     ["vue/prop-name-casing", "vue/prop-name-casing"],

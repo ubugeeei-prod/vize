@@ -240,6 +240,40 @@ export default { components: { Card } };
 </template>
 ```
 
+## `vue/no-unused-vars`
+
+`ignorePattern` has no default, so, as upstream, an alias such as `_item` is reported when it is
+unused. An unused `v-for` or slot alias whose name matches the regular expression is not reported.
+The pattern uses Rust regex syntax, which is Unicode-aware like the `u` flag upstream applies. An
+empty pattern ignores nothing, and a pattern that does not compile ignores nothing.
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/no-unused-vars": "warn" },
+    ruleOptions: { "vue/no-unused-vars": { ignorePattern: "^_" } },
+  },
+});
+```
+
+Bad with this config:
+
+```vue
+<template>
+  <li v-for="(item, index) in items" :key="item.id">{{ item.name }}</li>
+</template>
+```
+
+Good with this config:
+
+```vue
+<template>
+  <li v-for="(item, _index) in items" :key="item.id">{{ item.name }}</li>
+</template>
+```
+
 ## `vue/no-v-html`
 
 `ignorePattern` has no default. A `v-html` whose expression matches the regular expression is not

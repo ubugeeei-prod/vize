@@ -24449,6 +24449,48 @@
       }
     },
     {
+      "id": "linter/no-unused-vars-options",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-unused-vars-options",
+        "files": [
+          {
+            "path": "Aliases.vue.txt",
+            "role": "v-for-and-slot-alias-input",
+            "sha256": "51b56c063293489c1f6d857e5ee4b9e18166bdccbdcdd1c6b119ef44cd366338"
+          },
+          {
+            "path": "cases.json",
+            "role": "pinned-option-corpus",
+            "sha256": "66b68f0a0391d010f76526d1aa9fba9b5ec05629162ed5ac4f8b7635dcb486da"
+          },
+          {
+            "path": "eslint-plugin-vue.original.json",
+            "role": "independent-eslint-reference",
+            "sha256": "aa8bc47506fc755d1b9ba45154a4b1ffa2d0b6384f072fac0850f327a9d38f3f"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/nuxtjs-composition-api-12336",
       "state": "active",
       "targets": [

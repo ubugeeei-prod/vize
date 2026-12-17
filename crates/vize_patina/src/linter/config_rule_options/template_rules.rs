@@ -5,8 +5,9 @@
 use super::super::config::Linter;
 use crate::rule::Rule;
 use crate::rules::vue::{
-    AttributeGroup, ConfiguredAttributeOrder, NoDuplicateAttributes, NoLoneTemplate,
-    NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoVHtml,
+    AttributeGroup, ConfiguredAttributeOrder, ConfiguredNoUnusedVars, NoDuplicateAttributes,
+    NoLoneTemplate, NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoUnusedVars,
+    NoVHtml,
 };
 use vize_l0::config::{AttributeOrderGroup, TemplateRuleOptions};
 
@@ -68,6 +69,17 @@ pub(super) fn apply(mut linter: Linter, options: &TemplateRuleOptions) -> Linter
                 ..NoUnusedComponents::default()
             },
         );
+    }
+    if let Some(value) = &options.no_unused_vars {
+        match value
+            .ignore_pattern
+            .as_deref()
+            .filter(|pattern| !pattern.is_empty())
+            .and_then(ConfiguredNoUnusedVars::new)
+        {
+            Some(rule) => replace(&mut linter, rule),
+            None => replace(&mut linter, NoUnusedVars::default()),
+        }
     }
     if let Some(value) = &options.no_v_html {
         let rule = match value.ignore_pattern.as_deref() {

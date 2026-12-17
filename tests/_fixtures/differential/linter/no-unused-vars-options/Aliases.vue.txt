@@ -1,0 +1,15 @@
+<script setup lang="ts">
+defineProps<{ items: { id: number; name: string }[] }>()
+</script>
+
+<template>
+  <ul>
+    <li v-for="(item, index) in items" :key="item.id">{{ item.name }}</li>
+    <li v-for="(_item, _index) in items" :key="_index">row</li>
+    <li v-for="(item, ignoredKey, ignoredIndex) in items" :key="item.id">{{ item.name }}</li>
+    <li v-for="unusedRow in items">row</li>
+    <li v-for="_unused in items">row</li>
+  </ul>
+  <List v-slot="{ entry, ignoredEntry }">{{ entry }}</List>
+  <List v-slot="{ _slotProp }">plain</List>
+</template>

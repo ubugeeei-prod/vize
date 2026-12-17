@@ -117,6 +117,7 @@ export default defineConfig({}).withVue({
 | `vue/no-static-inline-styles` | `{ allowBinding?: boolean }` | 既定は `false`。`true` では静的な `style` 属性だけを報告し、`:style` 内の静的な値は報告しません。 |
 | `vue/no-unused-components` | `{ ignoreWhenBindingPresent?: boolean }` | 既定は `true` で、動的な `is` のバインディングがあるファイルでは報告しません。`false` では登録を検査します。 |
 | `vue/no-v-html` | `{ ignorePattern?: string }` | 既定値はありません。式が Rust の正規表現に一致する `v-html` は報告しません。[テンプレートのオプション](./options-template.md#vue-no-v-html)を参照してください。 |
+| `vue/no-unused-vars` | `{ ignorePattern?: string }` | eslint-plugin-vue と同じく既定値はなく、`_` で始まる別名も報告します。名前が Rust の正規表現に一致する未使用の `v-for` やスロットの別名は報告しません。[テンプレートのオプション](./options-template.md#vue-no-unused-vars)を参照してください。 |
 | `musea/prefer-design-tokens` | `{ tokens?: Array<{ path: string; value: string; tier?: string }> }` | トークンのデータを指定し、ルールを有効にするか、空でないトークンのリストで暗黙に選択した場合だけ報告します。`tier` の既定は `primitive` です。 |
 | `type/strict-boolean-expressions` | `{ allowString?: boolean; allowNumber?: boolean; allowNullableObject?: boolean; allowNullableBoolean?: boolean; allowNullableString?: boolean; allowNullableNumber?: boolean; allowNullableEnum?: boolean; allowAny?: boolean }` | `allowString`、`allowNumber`、`allowNullableObject` の既定は `true`、その他は `false` です。ルールを明示的に有効にする必要があります。 |
 | `type/no-confusing-void-expression` | `{ ignoreArrowShorthand?: boolean; ignoreVoidOperator?: boolean; ignoreVoidReturningFunctions?: boolean }` | typescript-eslint と同じく、3 つとも既定は `false` です。`ignoreArrowShorthand` で `() => voidCall()` を許可します。 |

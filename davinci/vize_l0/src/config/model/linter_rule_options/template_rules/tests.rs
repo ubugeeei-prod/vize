@@ -2,7 +2,7 @@ use super::super::ConfigLintRuleOptions;
 use super::{
     AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
     NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
-    NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
 
 fn parse(source: &str) -> ConfigLintRuleOptions {
@@ -26,6 +26,7 @@ fn upstream_option_names_parse_into_typed_fields() {
             "vue/no-lone-template": { "ignoreAccessible": true },
             "vue/no-static-inline-styles": { "allowBinding": true },
             "vue/no-unused-components": { "ignoreWhenBindingPresent": false },
+            "vue/no-unused-vars": { "ignorePattern": "^_" },
             "vue/no-v-html": { "ignorePattern": "^html" }
         }"#,
     );
@@ -60,6 +61,9 @@ fn upstream_option_names_parse_into_typed_fields() {
             }),
             no_unused_components: Some(NoUnusedComponentsOptions {
                 ignore_when_binding_present: Some(false),
+            }),
+            no_unused_vars: Some(NoUnusedVarsOptions {
+                ignore_pattern: Some("^_".into()),
             }),
             no_v_html: Some(NoVHtmlOptions {
                 ignore_pattern: Some("^html".into()),
@@ -159,6 +163,7 @@ fn unknown_fields_and_wrong_types_are_rejected() {
         r#"{"vue/no-unused-components":{"ignoreWhenBindingPresent":"no"}}"#,
         r#"{"vue/no-v-html":{"ignorePattern":["^html"]}}"#,
         r#"{"vue/no-v-html":"^html"}"#,
+        r#"{"vue/no-unused-vars":{"ignorePattern":["^_"]}}"#,
         r#"{"vue/attribute-order":{"order":["EVENTS","EVENTS"]}}"#,
         r#"{"vue/attribute-order":{"order":[["OTHER_ATTR","ATTR_STATIC"]]}}"#,
         r#"{"vue/attribute-order":{"order":["events"]}}"#,

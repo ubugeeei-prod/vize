@@ -113,6 +113,7 @@ export default defineConfig({}).withVue({
 | `vue/no-static-inline-styles` | `{ allowBinding?: boolean }` | Defaults to `false`. `true` reports only the static `style` attribute, not static values in `:style`. |
 | `vue/no-unused-components` | `{ ignoreWhenBindingPresent?: boolean }` | Defaults to `true`: a dynamic `is` binding suppresses the file's reports. `false` still checks the registrations. |
 | `vue/no-v-html` | `{ ignorePattern?: string }` | No default. A `v-html` whose expression matches the Rust regex is not reported. See [template options](./options-template.md#vue-no-v-html). |
+| `vue/no-unused-vars` | `{ ignorePattern?: string }` | No default, as in eslint-plugin-vue, so underscore-prefixed aliases are reported too. An unused `v-for` or slot alias whose name matches the Rust regex is not reported. See [template options](./options-template.md#vue-no-unused-vars). |
 | `musea/prefer-design-tokens` | `{ tokens?: Array<{ path: string; value: string; tier?: string }> }` | Off unless token data is configured and the rule is enabled or implicitly selected by a non-empty token list. `tier` defaults to `primitive`. |
 | `type/strict-boolean-expressions` | `{ allowString?: boolean; allowNumber?: boolean; allowNullableObject?: boolean; allowNullableBoolean?: boolean; allowNullableString?: boolean; allowNullableNumber?: boolean; allowNullableEnum?: boolean; allowAny?: boolean }` | `allowString`, `allowNumber`, and `allowNullableObject` default to `true`; the other options default to `false`. Explicit rule enablement is required. |
 | `type/no-confusing-void-expression` | `{ ignoreArrowShorthand?: boolean; ignoreVoidOperator?: boolean; ignoreVoidReturningFunctions?: boolean }` | All three default to `false`, as in typescript-eslint. `ignoreArrowShorthand` allows `() => voidCall()`. |
@@ -139,8 +140,7 @@ export default defineConfig({}).withVue({
 
 - [Type Rule Options](./options-type.md): strict boolean conditions and nullable allowances.
 - [Script Rule Options](./options-script.md): restricted globals, restricted members, and custom event casing.
-- [Vue Rule Options](./options-vue.md): component casing, prop mutation depth, SFC block order,
-  self-closing tags, event names, and attribute casing.
+- [Vue Rule Options](./options-vue.md): component casing, prop mutation depth, SFC block order, self-closing tags, event names, and attribute casing.
 - [Musea Rule Options](./options-musea.md): design-token inventory configuration.
 
 ## `html/no-empty-palpable-content`

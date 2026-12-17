@@ -66,6 +66,15 @@ pub struct NoVHtmlOptions {
     pub ignore_pattern: Option<String>,
 }
 
+/// `vue/no-unused-vars`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub struct NoUnusedVarsOptions {
+    /// Accept an unused alias whose name matches this regular expression.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ignore_pattern: Option<String>,
+}
+
 /// Flattened options for the configurable eslint-plugin-vue template rules.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -106,6 +115,9 @@ pub struct TemplateRuleOptions {
         skip_serializing_if = "Option::is_none"
     )]
     pub no_unused_components: Option<NoUnusedComponentsOptions>,
+    /// `vue/no-unused-vars`.
+    #[serde(rename = "vue/no-unused-vars", skip_serializing_if = "Option::is_none")]
+    pub no_unused_vars: Option<NoUnusedVarsOptions>,
     /// `vue/no-v-html`.
     #[serde(rename = "vue/no-v-html", skip_serializing_if = "Option::is_none")]
     pub no_v_html: Option<NoVHtmlOptions>,
@@ -120,6 +132,7 @@ impl TemplateRuleOptions {
             && self.no_lone_template.is_none()
             && self.no_static_inline_styles.is_none()
             && self.no_unused_components.is_none()
+            && self.no_unused_vars.is_none()
             && self.no_v_html.is_none()
     }
 
@@ -142,6 +155,9 @@ impl TemplateRuleOptions {
         }
         if overlay.no_unused_components.is_some() {
             self.no_unused_components = overlay.no_unused_components;
+        }
+        if overlay.no_unused_vars.is_some() {
+            self.no_unused_vars = overlay.no_unused_vars.clone();
         }
         if overlay.no_v_html.is_some() {
             self.no_v_html = overlay.no_v_html.clone();

@@ -1,0 +1,428 @@
+{
+  "schema": 1,
+  "provider": {
+    "eslint-plugin-vue": "10.12.0",
+    "eslint": "10.14.0",
+    "vue-eslint-parser": "10.4.2"
+  },
+  "ruleSourceSha256": {
+    "vue/no-unused-vars": "66e6abd48359bbe31492b3cb0d7970807c6cdefbcff21aadbd09cddc6b104350"
+  },
+  "rows": [
+    {
+      "id": "no-unused-vars/default",
+      "findings": [
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'index' is defined but never used.",
+          "line": 7,
+          "column": 23,
+          "endLine": 7,
+          "endColumn": 28,
+          "start": 133,
+          "end": 138,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredKey' is defined but never used.",
+          "line": 9,
+          "column": 23,
+          "endLine": 9,
+          "endColumn": 33,
+          "start": 272,
+          "end": 282,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredIndex' is defined but never used.",
+          "line": 9,
+          "column": 35,
+          "endLine": 9,
+          "endColumn": 47,
+          "start": 284,
+          "end": 296,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'unusedRow' is defined but never used.",
+          "line": 10,
+          "column": 16,
+          "endLine": 10,
+          "endColumn": 25,
+          "start": 359,
+          "end": 368,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_unused' is defined but never used.",
+          "line": 11,
+          "column": 16,
+          "endLine": 11,
+          "endColumn": 23,
+          "start": 403,
+          "end": 410,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredEntry' is defined but never used.",
+          "line": 13,
+          "column": 26,
+          "endLine": 13,
+          "endColumn": 38,
+          "start": 463,
+          "end": 475,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_slotProp' is defined but never used.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 28,
+          "start": 516,
+          "end": 525,
+          "fixable": false
+        }
+      ]
+    },
+    {
+      "id": "no-unused-vars/empty",
+      "findings": [
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'index' is defined but never used.",
+          "line": 7,
+          "column": 23,
+          "endLine": 7,
+          "endColumn": 28,
+          "start": 133,
+          "end": 138,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredKey' is defined but never used.",
+          "line": 9,
+          "column": 23,
+          "endLine": 9,
+          "endColumn": 33,
+          "start": 272,
+          "end": 282,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredIndex' is defined but never used.",
+          "line": 9,
+          "column": 35,
+          "endLine": 9,
+          "endColumn": 47,
+          "start": 284,
+          "end": 296,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'unusedRow' is defined but never used.",
+          "line": 10,
+          "column": 16,
+          "endLine": 10,
+          "endColumn": 25,
+          "start": 359,
+          "end": 368,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_unused' is defined but never used.",
+          "line": 11,
+          "column": 16,
+          "endLine": 11,
+          "endColumn": 23,
+          "start": 403,
+          "end": 410,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredEntry' is defined but never used.",
+          "line": 13,
+          "column": 26,
+          "endLine": 13,
+          "endColumn": 38,
+          "start": 463,
+          "end": 475,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_slotProp' is defined but never used.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 28,
+          "start": 516,
+          "end": 525,
+          "fixable": false
+        }
+      ]
+    },
+    {
+      "id": "no-unused-vars/underscore",
+      "findings": [
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'index' is defined but never used.",
+          "line": 7,
+          "column": 23,
+          "endLine": 7,
+          "endColumn": 28,
+          "start": 133,
+          "end": 138,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredKey' is defined but never used.",
+          "line": 9,
+          "column": 23,
+          "endLine": 9,
+          "endColumn": 33,
+          "start": 272,
+          "end": 282,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredIndex' is defined but never used.",
+          "line": 9,
+          "column": 35,
+          "endLine": 9,
+          "endColumn": 47,
+          "start": 284,
+          "end": 296,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'unusedRow' is defined but never used.",
+          "line": 10,
+          "column": 16,
+          "endLine": 10,
+          "endColumn": 25,
+          "start": 359,
+          "end": 368,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredEntry' is defined but never used.",
+          "line": 13,
+          "column": 26,
+          "endLine": 13,
+          "endColumn": 38,
+          "start": 463,
+          "end": 475,
+          "fixable": false
+        }
+      ]
+    },
+    {
+      "id": "no-unused-vars/ignored-prefix",
+      "findings": [
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'index' is defined but never used.",
+          "line": 7,
+          "column": 23,
+          "endLine": 7,
+          "endColumn": 28,
+          "start": 133,
+          "end": 138,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'unusedRow' is defined but never used.",
+          "line": 10,
+          "column": 16,
+          "endLine": 10,
+          "endColumn": 25,
+          "start": 359,
+          "end": 368,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_unused' is defined but never used.",
+          "line": 11,
+          "column": 16,
+          "endLine": 11,
+          "endColumn": 23,
+          "start": 403,
+          "end": 410,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_slotProp' is defined but never used.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 28,
+          "start": 516,
+          "end": 525,
+          "fixable": false
+        }
+      ]
+    },
+    {
+      "id": "no-unused-vars/anchored-suffix",
+      "findings": [
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'index' is defined but never used.",
+          "line": 7,
+          "column": 23,
+          "endLine": 7,
+          "endColumn": 28,
+          "start": 133,
+          "end": 138,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredIndex' is defined but never used.",
+          "line": 9,
+          "column": 35,
+          "endLine": 9,
+          "endColumn": 47,
+          "start": 284,
+          "end": 296,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_unused' is defined but never used.",
+          "line": 11,
+          "column": 16,
+          "endLine": 11,
+          "endColumn": 23,
+          "start": 403,
+          "end": 410,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredEntry' is defined but never used.",
+          "line": 13,
+          "column": 26,
+          "endLine": 13,
+          "endColumn": 38,
+          "start": 463,
+          "end": 475,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_slotProp' is defined but never used.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 28,
+          "start": 516,
+          "end": 525,
+          "fixable": false
+        }
+      ]
+    },
+    {
+      "id": "no-unused-vars/empty-pattern",
+      "findings": [
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'index' is defined but never used.",
+          "line": 7,
+          "column": 23,
+          "endLine": 7,
+          "endColumn": 28,
+          "start": 133,
+          "end": 138,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredKey' is defined but never used.",
+          "line": 9,
+          "column": 23,
+          "endLine": 9,
+          "endColumn": 33,
+          "start": 272,
+          "end": 282,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredIndex' is defined but never used.",
+          "line": 9,
+          "column": 35,
+          "endLine": 9,
+          "endColumn": 47,
+          "start": 284,
+          "end": 296,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'unusedRow' is defined but never used.",
+          "line": 10,
+          "column": 16,
+          "endLine": 10,
+          "endColumn": 25,
+          "start": 359,
+          "end": 368,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_unused' is defined but never used.",
+          "line": 11,
+          "column": 16,
+          "endLine": 11,
+          "endColumn": 23,
+          "start": 403,
+          "end": 410,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'ignoredEntry' is defined but never used.",
+          "line": 13,
+          "column": 26,
+          "endLine": 13,
+          "endColumn": 38,
+          "start": 463,
+          "end": 475,
+          "fixable": false
+        },
+        {
+          "ruleId": "vue/no-unused-vars",
+          "message": "'_slotProp' is defined but never used.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 28,
+          "start": 516,
+          "end": 525,
+          "fixable": false
+        }
+      ]
+    }
+  ]
+}

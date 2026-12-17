@@ -1,10 +1,12 @@
 //! Narrow authored-source recovery for malformed or generator-shaped v-for.
 
-use super::{META, NoUnusedVars, authored_element_is_empty, authored_identifier_reference_present};
+use super::{
+    IgnoredAliases, META, authored_element_is_empty, authored_identifier_reference_present,
+};
 use crate::context::LintContext;
 use vize_l0::cstr;
 
-pub(super) fn report_unparenthesized_v_for(ctx: &mut LintContext<'_>, rule: &NoUnusedVars) {
+pub(super) fn report_unparenthesized_v_for(ctx: &mut LintContext<'_>, rule: &impl IgnoredAliases) {
     let source = ctx.source;
     let bytes = source.as_bytes();
     let mut search_from = 0;
@@ -92,7 +94,7 @@ fn authored_element_end(source: &str, open: usize, after: usize) -> usize {
         .unwrap_or(after)
 }
 
-pub(super) fn report_empty_v_for(ctx: &mut LintContext<'_>, rule: &NoUnusedVars) {
+pub(super) fn report_empty_v_for(ctx: &mut LintContext<'_>, rule: &impl IgnoredAliases) {
     let source = ctx.source;
     let bytes = source.as_bytes();
     let mut search_from = 0;
@@ -186,7 +188,7 @@ pub(super) fn report_empty_v_for(ctx: &mut LintContext<'_>, rule: &NoUnusedVars)
 )]
 fn report_aliases(
     ctx: &mut LintContext<'_>,
-    rule: &NoUnusedVars,
+    rule: &impl IgnoredAliases,
     aliases: &str,
     value_start: usize,
     value_end: usize,
@@ -197,15 +199,7 @@ fn report_aliases(
     let source = ctx.source;
     let mut alias_search = value_start;
     for (index, alias) in aliases.split(',').map(str::trim).enumerate() {
-        if alias.is_empty()
-            || (require_identifiers
-                && !alias
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$')))
-            || rule.should_ignore(alias)
-            || authored_identifier_reference_present(opening_before, alias)
-            || authored_identifier_reference_present(opening_after, alias)
-        {
+        if alias.is_empty() {
             continue;
         }
         let Some(relative_start) = source
@@ -216,6 +210,16 @@ fn report_aliases(
         };
         let start = alias_search + relative_start;
         alias_search = start + alias.len();
+        if (require_identifiers
+            && !alias
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$')))
+            || rule.should_ignore(alias)
+            || authored_identifier_reference_present(opening_before, alias)
+            || authored_identifier_reference_present(opening_after, alias)
+        {
+            continue;
+        }
         if ctx
             .diagnostics
             .iter()
