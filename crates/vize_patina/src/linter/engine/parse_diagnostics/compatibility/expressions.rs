@@ -22,10 +22,6 @@ enum Owner {
     Name,
 }
 
-// Only reached for an expression that already failed to parse; keep it out
-// of the expression walk that calls it.
-#[cold]
-#[inline(never)]
 pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
     let Some(text) = tree.source.get(span.start as usize..span.end as usize) else {
         return false;
@@ -33,7 +29,15 @@ pub(super) fn is_accepted_by_vue(tree: &SurfaceTree<'_>, span: Span) -> bool {
     if text.trim().is_empty() {
         return in_empty_interpolation(tree.source, &tree.children, span);
     }
-    // Every other accepted form is identifier-shaped once trimmed, so other
+    accepts_identifier(tree, span, text)
+}
+
+/// Whether Vue reads the rejected non-empty `text` at `span` as a simple
+/// identifier. Kept out of line: valid templates never reach it.
+#[cold]
+#[inline(never)]
+fn accepts_identifier(tree: &SurfaceTree<'_>, span: Span, text: &str) -> bool {
+    // Every accepted form is identifier-shaped once trimmed, so other
     // rejected expressions skip locating their owner.
     if !is_simple_identifier(text.trim_matches(is_vue_whitespace)) {
         return false;
