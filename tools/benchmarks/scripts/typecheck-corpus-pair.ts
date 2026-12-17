@@ -58,6 +58,7 @@ import {
   requireGnuTime,
 } from "./typecheck-corpus-pair-host.ts";
 import { batchVsMapper, renderBatchDiff } from "./typecheck-corpus-pair-batch.ts";
+import { type PinnedCounts, pinnedCounts, pinnedSweep } from "./typecheck-corpus-pair-pinned.ts";
 import {
   assertProbeDiagnosticIdentity,
   dispatchAllowsOutputChange,
@@ -269,7 +270,7 @@ function main(): void {
     const [base, head, vue] = VARIANTS.map(side);
     return projectionReport(corpus.id, { base: base!, head: head!, vue: vue! });
   });
-  persistProjection(out, projections);
+  const projectionBudgetViolations = persistProjection(out, projections);
   const shapes = corpora.map((corpus) => {
     const dir = (role: string) => join(out, "generated", `${corpus.id}-tsc-vize-${role}`);
     return renderReplyShape(corpus.id, familyShapes(dir("base")), familyShapes(dir("head")));
@@ -335,23 +336,34 @@ function main(): void {
   const startup = startupRuns(bins, PAIR_HOSTS, runs, work);
   cold.stop();
 
-  // Untimed: one checker splits no files, so its counts move only with the text's meaning.
+  // Untimed counts: one checker, then several checkers whose file placement a seed pins.
+  const vizeVariants = VARIANTS.filter((variant) => variant.mapper === "vize");
+  const untimed = (lane: Lane, checkers: number, suffix: string, env?: Record<string, string>) => {
+    const tsconfig = mapperTsconfigName(mapperOf(lane.variant));
+    const args = hostArgs(lane.host, cwd(lane), tsconfig, ["--checkers", String(checkers)]);
+    const time = join(work, "time", `${laneKey(lane)}.${suffix}.time`);
+    return hostRun([bin(lane.host), ...args], cwd(lane), tsconfig, time, env);
+  };
+  const pinned: PinnedCounts[] = [];
+  // One checker splits no files, so its counts move only with the text's meaning.
   const singleChecker = corpora.flatMap((corpus) =>
-    VARIANTS.filter((variant) => variant.mapper === "vize").map((variant): SingleCheckerResult => {
+    vizeVariants.map((variant): SingleCheckerResult => {
       const lane = { corpus, host: tsc, variant };
       const key = laneKey(lane);
-      const tsconfig = mapperTsconfigName(mapperOf(variant));
-      const run = hostRun(
-        [bin(tsc), ...hostArgs(tsc, cwd(lane), tsconfig, ["--checkers", "1"])],
-        cwd(lane),
-        tsconfig,
-        join(work, "time", `${key}.single.time`),
-      );
+      const run = untimed(lane, 1, "single");
       const result = singleCheckerResult(corpus.id, tsc.id, variant.id, run);
       console.log(`${key}: one checker, ${result.types} types, ${result.instantiations} inst`);
+      const ids = { corpus: corpus.id, host: tsc.id, variant: variant.id };
+      pinned.push(pinnedCounts({ ...ids, seed: null, checkers: 1 }, run.stats));
       return result;
     }),
   );
+  const tsrsDefault = PAIR_HOSTS.find((host) => host.id === "tsrs-default")!;
+  const sweep = pinnedSweep(tsrsDefault.id, corpora, vizeVariants, (corpus, variant, pin) => {
+    const lane = { corpus, host: tsrsDefault, variant };
+    return untimed(lane, pin.checkers, `pinned-${pin.seed}`, pin.env).stats;
+  });
+  pinned.push(...sweep);
 
   // One untimed vue-tsc run per corpus on the tsconfig both mapper configs extend.
   const references: ReferenceResult[] = corpora.map((corpus) => {
@@ -414,6 +426,8 @@ function main(): void {
     },
     references,
     singleChecker,
+    pinned,
+    projectionBudgetViolations,
     lanes: lanes.map((lane) => {
       const key = laneKey(lane);
       const runsOf = timed.get(key) ?? [];

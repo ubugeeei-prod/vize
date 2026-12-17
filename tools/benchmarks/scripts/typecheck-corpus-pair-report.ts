@@ -12,6 +12,7 @@ import {
   median,
   statValue,
 } from "./typecheck-corpus-pair-parse.ts";
+import { type PinnedCounts, pinnedCountLines } from "./typecheck-corpus-pair-pinned.ts";
 
 export type LaneRun = {
   wallMs: number;
@@ -82,6 +83,8 @@ export type PairResults = {
   lanes: LaneResult[];
   references: ReferenceResult[];
   singleChecker?: SingleCheckerResult[];
+  pinned?: PinnedCounts[];
+  projectionBudgetViolations?: string[];
 };
 
 export type LaneSummary = {
@@ -352,6 +355,13 @@ export function renderPairSummary(results: PairResults, summary: PairSummary): s
     lines.push("");
   }
   lines.push(...singleCheckerLines(results, summary));
+  lines.push(...pinnedCountLines(results.pinned ?? []));
+  const over = results.projectionBudgetViolations ?? [];
+  if (over.length > 0)
+    lines.push(
+      `Projection budget (reported, not enforced): ${over.length} SFC(s) exceed both Vue and Vize base: ${over.join(", ")}.`,
+      "",
+    );
   lines.push("### Diagnostic identity (Vize base vs head)", "");
   for (const entry of summary.identity) lines.push(...identityLines(entry));
   if (results.references.length > 0) {
