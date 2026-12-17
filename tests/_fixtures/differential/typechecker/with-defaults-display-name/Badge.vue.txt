@@ -1,0 +1,17 @@
+<script setup lang="ts">
+interface Props {
+  label: string;
+  size?: "sm" | "md";
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  size: "md",
+});
+
+const sized: { size: number } = props;
+void sized;
+</script>
+
+<template>
+  <span :class="size">{{ props.labl }}</span>
+</template>
