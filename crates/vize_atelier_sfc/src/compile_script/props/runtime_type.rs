@@ -339,6 +339,12 @@ fn resolve_reference_js_type(
         .split_once('<')
         .map_or(trimmed, |(base, _)| base.trim());
 
+    // A `typeof` alias only marks a callable import for base resolution.
+    // Its `{}` body must not turn a callable prop into `Object`.
+    if base_name.starts_with("typeof ") {
+        return None;
+    }
+
     // Look up in type aliases first
     if let Some(body) = type_aliases.get(base_name) {
         let resolved_type = ts_type_to_js_type(body.trim());

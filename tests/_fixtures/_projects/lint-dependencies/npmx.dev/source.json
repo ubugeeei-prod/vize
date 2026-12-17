@@ -1,7 +1,7 @@
 {
   "revision": "c9e8be91e61eeeae956e2068722caa09e293cc68",
   "originalFrozenClosure": false,
-  "reason": "The integrity-pinned pkg.pr.new 904b935 preview is unavailable (HTTP404); the original manifest and lock remain lint source inputs. Only a separate installer graph migrates the dependency to official stable0.2.0.",
+  "reason": "The Lunaria 904b935 and Storybook Nuxt 1021 previews return HTTP 404. Only the installer uses published packages. Lint still reads the complete original checkout.",
   "inputs": {
     "package.json": "30c3261d4621cfa6280326f87b89dc4ee0a9327799d4352bf9d4f5d31c575bd2",
     "pnpm-lock.yaml": "49462888719521ac8664116b766856f6d2b8fc9fdff83e504d7710d8c2952cac",
@@ -37,33 +37,22 @@
     }
   },
   "effectiveInputs": {
-    "package.json": "7fc768cb42dbb71533421bab14b433bffe6e4570458a9048a97992d5c3378bf8",
-    "pnpm-lock.yaml": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5"
+    "package.json": "9054486387bee2b623a33f082bc8d892ec94cfdc35d6b9544959707ee807ce71",
+    "pnpm-lock.yaml": "99567f2a1b0c89da2879269da4c139efb3e49ffb91755ef83307825efbf74cea"
   },
   "lockReview": {
-    "replacement": "@lunariajs/core@0.2.0",
-    "effectiveLockSha256": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5",
-    "allOtherOriginalImportersPackageAndSnapshotEntriesIdentical": true,
-    "newPackageNodes": [
-      "@lunariajs/core@0.2.0",
-      "encoding@0.1.13",
-      "gettext-parser@9.1.1",
-      "iconv-lite@0.6.3",
-      "neotraverse@1.0.1",
-      "picomatch@4.0.7",
-      "yaml@2.9.1",
-      "zod@4.6.5"
-    ],
-    "newDependencySnapshotNodes": [
-      "@lunariajs/core@0.2.0(supports-color@10.2.2)",
-      "encoding@0.1.13",
-      "gettext-parser@9.1.1",
-      "iconv-lite@0.6.3",
-      "neotraverse@1.0.1",
-      "picomatch@4.0.7",
-      "yaml@2.9.1",
-      "zod@4.6.5"
-    ],
-    "originalCoreReplaced": "https://pkg.pr.new/lunariajs/lunaria/@lunariajs/core@904b935"
+    "manager": "pnpm@11.20.0",
+    "effectiveLockSha256": "99567f2a1b0c89da2879269da4c139efb3e49ffb91755ef83307825efbf74cea",
+    "changedManifestEntries": [
+      "@lunariajs/core",
+      "@storybook-vue/nuxt",
+      "storybook"
+    ]
+  },
+  "storybookMigration": {
+    "original": "https://pkg.pr.new/@storybook-vue/nuxt@1021",
+    "replacement": "@storybook-vue/nuxt@10.0.4",
+    "requiredPeer": "storybook@^10.6.0",
+    "peer": "storybook@10.6.10"
   }
 }

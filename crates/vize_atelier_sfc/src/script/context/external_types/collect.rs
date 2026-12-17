@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use vize_carton::String;
+use vize_carton::{String, cstr};
 
 use super::super::batch_epoch::{NO_EPOCH, current_batch_epoch};
 use super::bindings::{self, Bound, ImportBinding};
@@ -223,6 +223,7 @@ impl ScriptCompileContext {
             let (files, _) = walk.finish();
             for (index, module) in entries {
                 for binding in bound_by(index) {
+                    self.bind_callable_query(&graph, module, binding);
                     let declared = bindings::resolve(&graph, module, &binding.imported, project)
                         .and_then(|export| Some((export.interface, export.declaration(&graph)?)));
                     if let Some((interface, (_, body))) = declared {
@@ -245,15 +246,16 @@ impl ScriptCompileContext {
         };
         let mut walked = Walked::default();
         for (index, specifier, requested) in requests {
-            let Some(closure) = graph
-                .entry(base_file, specifier, project)
-                .and_then(|module| graph.closure(module, &requested, project))
-            else {
+            let Some(module) = graph.entry(base_file, specifier, project) else {
+                continue;
+            };
+            let Some(closure) = graph.closure(module, &requested, project) else {
                 continue;
             };
             let declarations = closure.declarations(graph);
             walked.imports.extend(declarations.imports.iter().cloned());
             for binding in bound_by(index) {
+                self.bind_callable_query(graph, module, binding);
                 if let Some(export) = declarations.export(&binding.imported) {
                     walked.bound.push(Bound {
                         local: binding.local.clone(),
@@ -276,6 +278,24 @@ impl ScriptCompileContext {
             }
         }
         walked
+    }
+
+    // Bind only the direct export named by this import. A function type
+    // contributes no named properties, even if its return type has some.
+    // Keep the value query separate from a type with the same local name.
+    fn bind_callable_query(
+        &mut self,
+        graph: &ModuleGraph,
+        module: ModuleId,
+        binding: &ImportBinding,
+    ) {
+        if graph
+            .summary(module)
+            .is_some_and(|summary| summary.callable_exports.contains(&binding.imported))
+        {
+            self.type_aliases
+                .insert(cstr!("typeof {}", binding.local), String::from("{}"));
+        }
     }
 
     pub(super) fn merge_file_summary(&mut self, summary: &FileTypeSummary) {
