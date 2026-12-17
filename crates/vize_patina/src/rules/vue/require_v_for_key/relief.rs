@@ -24,6 +24,14 @@ pub(super) fn relief_check(ctx: &mut LintContext<'_>, element: &ElementNode<'_>)
         return;
     }
     if matches!(element.tag, "template" | "slot") {
+        // A `<template v-for v-slot>` declares dynamic slots, not a list.
+        if element
+            .props
+            .iter()
+            .any(|prop| matches!(prop, PropNode::Directive(directive) if directive.name == "slot"))
+        {
+            return;
+        }
         for child in &element.children {
             if let TemplateChildNode::Element(child) = child
                 && !child.props.iter().any(|prop| {

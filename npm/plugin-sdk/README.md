@@ -17,61 +17,8 @@ described in its section, and the final trace example uses the workspace-only
 > Its manifest, plan and capability schemas may change between releases. API v1
 > below is frozen and unaffected.
 
-`@vizejs/plugin-sdk/v2` defines one plugin for every Vize product. A factory
-call runs `setup` once and records contributions; it never receives source files.
-
-```ts
-import { defineVizePlugin } from "@vizejs/plugin-sdk/v2";
-
-export const designSystem = defineVizePlugin<{ strict: boolean }>({
-  apiVersion: 2,
-  stability: "experimental",
-  name: "@acme/design-system",
-  version: "0.1.0",
-  cacheInputs: [],
-  setup(api, options) {
-    api.lint.rule({
-      id: "no-raw-color",
-      meta: { messages: { raw: "Use a design token." }, defaultLevel: "warn" },
-      visit: ["ui.bind"],
-      run(context) {
-        for (const node of context.nodes) {
-          if (options.strict && node.name === "color") context.report({ node, messageId: "raw" });
-        }
-      },
-    });
-  },
-});
-```
-
-The entry carries lowered, plain-data manifest and its callbacks. The Vize host,
-not this package, validates the manifest and resolves `vue.plugins` into one
-canonical immutable plan: capabilities and their schema versions, the stable
-`before`/`after` order, exclusive ownership claims, backend, supported outputs
-and runtimes, permissions and cache inputs. Unknown required capabilities,
-unsupported schemas, cycles, owner conflicts, missing callbacks, non-canonical
-options (only JSON with safe integers), unavailable backends and stale plans all
-fail closed with a `[plugin/<code>]` error. Only the `js` backend exists during
-incubation; `native` and `wasm` refuse instead of falling back.
-
-`api.sfc.block` and `api.vue.directive` are declared, not yet usable: every
-product refuses a plan that contains one until every product consuming it
-implements it. Lint and the language server already check directive modifiers,
-and `vize build` compiles their defaults into VDOM, SSR and Vapor output. v1
-`definePlugin` rule plugins may also appear in `vue.plugins`; the host records
-them through an adapter and executes the original plugin unchanged.
-
-### Reading template interpolations
-
-A single mustache such as `{{ t('hello') }}` gives a `ui.interpolation` record
-whose `value` is just `t('hello')`. Multiple mustaches or surrounding text
-produce one record for the run. Its `value` includes braces and normalizes
-mustache spacing. For example, `Hello {{name}}` becomes `Hello {{ name }}`.
-The static text has no separate `ui.text` record.
-
-A report covers the whole original run, including the braces even for a single
-mustache. A fix replaces that same span. Avoid using `value` to calculate
-source offsets or to reconstruct the surrounding text for a fix.
+`@vizejs/plugin-sdk/v2` defines one plugin for every Vize product: typed,
+declarative lint rules, composition and plans. See [docs/v2.md](docs/v2.md).
 
 ## Typed visitor capability descriptors
 
@@ -157,7 +104,7 @@ console.log(fixed);
 A report names a visited L2 node. Rust assigns its authored UTF-8 byte range;
 a fix replaces that whole range. To target one static attribute, use
 `ctx.report(node, "Remove variant.", { attribute: "variant", fix: "" })`.
-The v2 equivalent is `context.report({ node, attribute: "variant", messageId: "remove", fix: "" })`.
+The v2 equivalent is `ctx.report({ node, attribute: "variant", messageId: "remove", fix: "" })`.
 The named attribute must belong to that node; Rust assigns its complete authored range.
 `applyFixes` preserves other source,
 deduplicates identical suggestions and refuses conflicting edits atomically.

@@ -1,0 +1,6 @@
+import type { PropType } from "vue"
+
+export const props = {
+  span: { type: [String, Number], default: 24 },
+  xs: [Object, Number, String] as PropType<string | number | undefined>,
+}

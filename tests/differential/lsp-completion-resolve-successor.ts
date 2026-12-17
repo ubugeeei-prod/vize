@@ -1,6 +1,7 @@
 // Closed successor: preserve every original field, then construct only the
 // added resolve data from an independently issued native request/response.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
@@ -40,6 +41,21 @@ function decode(base64: string, expectedHash: string): JsonRpcMessage[] {
   return decodeFrames(bytes).messages;
 }
 
+// `vize lsp` execs the `vize-lsp` server beside the binary under test, so the
+// native producer's parent is either that binary or its companion server.
+function sourceServerSha256s(build: BuildIdentity): string[] {
+  assert(build.binarySha256);
+  const hashes = [build.binarySha256];
+  if (!build.binaryPath) return hashes;
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  const server = path.join(
+    path.dirname(path.resolve(root, build.binaryPath)),
+    process.platform === "win32" ? "vize-lsp.exe" : "vize-lsp",
+  );
+  if (fs.existsSync(server)) hashes.push(sha256(fs.readFileSync(server)));
+  return hashes;
+}
+
 export function withCompletionResolveDataSuccessor(
   fixture: LspFixture,
   expected: JsonRpcMessage,
@@ -77,9 +93,18 @@ export function withCompletionResolveDataSuccessor(
   assert.equal(document.version, 1);
   const issued: { uri: string; item: Record<string, unknown> }[] = [];
   let requests = 0;
+  const parentSha256s = sourceServerSha256s(context.build);
   for (const process of witness.processes) {
-    assert.equal(process.launch.parentPid, witness.sourceCliPid);
-    assert.equal(process.launch.parentSha256, context.build.binarySha256);
+    // Unix `vize lsp` execs `vize-lsp` in place; Windows starts it as a child.
+    const sourcePid: number =
+      process.launch.parentSha256 === context.build.binarySha256
+        ? process.launch.parentPid
+        : (process.launch.launcherPid ?? process.launch.parentPid);
+    assert.equal(sourcePid, witness.sourceCliPid);
+    assert(
+      parentSha256s.includes(process.launch.parentSha256),
+      "native producer must be launched by the source-built language server",
+    );
     assert.equal(process.launch.sha256, context.producer.sha256);
     assert.equal(process.launch.real, context.producer.executable);
     if (!process.launch.args.includes("--lsp")) continue;

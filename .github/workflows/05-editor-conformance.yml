@@ -66,6 +66,7 @@ jobs:
           name: vize-server
           path: |
             target/ci/vize
+            target/ci/vize-lsp
             target/ci/server.json
             target/ci/vize.sha256
             target/ci/vize-producer.txt

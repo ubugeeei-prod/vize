@@ -49,6 +49,16 @@ local function assert_fails(label, fn, pattern)
   assert(not ok and err:match(pattern), label .. "\nerror: " .. tostring(err))
 end
 
+-- An installed `vize-lsp` is started directly; the rest of this spec runs
+-- without one, where `vize lsp` is the default.
+vim.fn.exepath = function(name)
+  return name == "vize-lsp" and "/opt/vize/bin/vize-lsp" or ""
+end
+assert_eq(config.normalize().cmd, { "vize-lsp" }, "an installed vize-lsp starts directly")
+vim.fn.exepath = function()
+  return ""
+end
+
 local defaults = config.normalize()
 assert_eq(defaults.cmd, { "vize", "lsp" }, "default cmd")
 assert_eq(defaults.filetypes, { "vue", "art-vue" }, "default filetypes")

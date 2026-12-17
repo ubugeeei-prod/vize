@@ -6,6 +6,7 @@ if [[ "$RELEASE_TARGET" == *-unknown-linux-gnu ]]; then
   cargo zigbuild --locked --release -p vize --target "$floor_target"
   node tools/ci/commands/github/verify-glibc-symbols.ts "target/$RELEASE_TARGET/release/vize"
   node tools/ci/commands/github/verify-glibc-symbols.ts "target/$RELEASE_TARGET/release/vize-tools"
+  node tools/ci/commands/github/verify-glibc-symbols.ts "target/$RELEASE_TARGET/release/vize-lsp"
 else
   cargo build --locked --release -p vize --target "$RELEASE_TARGET"
 fi

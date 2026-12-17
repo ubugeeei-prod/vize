@@ -12,8 +12,8 @@ The default configuration lets the server load project settings:
 
 ```toml
 [language-server.vize]
-command = "vize"
-args = ["lsp"]
+command = "vize-lsp"
+args = []
 
 ```
 
@@ -29,4 +29,4 @@ enable it only for projects you trust.
 
 CI validates this file with the pinned official Helix binary (`hx --health vue` and
 `hx --health art-vue`), then runs the advertised language-server features against one real
-`vize lsp` binary.
+`vize-lsp` binary.

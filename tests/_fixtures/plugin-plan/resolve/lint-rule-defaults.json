@@ -42,7 +42,7 @@
   ],
   "runtime": "node",
   "expect": {
-    "digest": "a09b74a0d220e7fc56c0b18d19893c41a71e2817b8a6b9806af0c97cf2f247a5",
+    "digest": "9db06251e1283d3136c90c59107fec5834211ce912ddc6e93757fa53e4d2e261",
     "plan": {
       "claims": [
         {
@@ -72,6 +72,7 @@
                 "messages": {
                   "found": "Found {name}."
                 },
+                "options": {},
                 "visit": [
                   "ui.element"
                 ]

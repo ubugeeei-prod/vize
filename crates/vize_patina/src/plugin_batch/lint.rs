@@ -16,6 +16,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod host;
 mod rules;
+mod targets;
 
 use serde_json::Value;
 use vize_carton::config::plugin_plan::{PlannedCapability, PlannedPlugin, VerifiedPluginPlan};
@@ -23,7 +24,7 @@ use vize_l0::analysis::AnalysisManager;
 use vize_l0::config::{DirectiveContract, LintRuleSeverity};
 use vize_l0::{FxHashMap, FxHashSet, String, cstr};
 
-use super::batch::{BuiltBatch, PluginSpec, build_batch};
+use super::batch::{BuiltBatch, PluginSpec, build_batch, build_v2_batch};
 use super::directives::{DIRECTIVE_CONTRACT_RULE, directive_contract_diagnostics};
 use super::document::PluginDocument;
 use super::facts::REGISTRY;
@@ -161,7 +162,7 @@ impl PluginLintJobs {
             .collect()
     }
 
-    /// Rule IDs whose fixes `--fix` may apply (`meta.fixable === "safe"`).
+    /// Rule IDs whose fixes `--fix` may apply (`fixable: "safe"`).
     pub fn safe_fix_ids(&self) -> FxHashSet<&'static str> {
         self.jobs
             .iter()
@@ -187,7 +188,12 @@ impl PluginLintJobs {
                     visit: job.visit.as_deref(),
                     demands: &job.demands,
                 };
-                build_batch(&document, &spec, &mut facts)
+                let build = if job.capability == "lint.rule" {
+                    build_v2_batch
+                } else {
+                    build_batch
+                };
+                build(&document, &spec, &mut facts)
                     .map_err(|error| cstr!("[plugin/plan-invalid] {}: {error}", job.plugin))
             })
             .collect::<Result<Vec<_>, String>>()?;

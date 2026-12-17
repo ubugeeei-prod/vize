@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import Chart from './Chart.vue'
+
+defineProps<{ names: string[] }>()
+</script>
+
+<template>
+  <Chart>
+    <template v-for="name in names" #[name]="point">
+      <span>{{ point }}</span>
+    </template>
+  </Chart>
+</template>

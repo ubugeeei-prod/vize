@@ -10,6 +10,11 @@
 //! blocks: JavaScript components do not need the typing helper, and
 //! `<script setup>` has no runtime default export.
 //!
+//! When the SFC also has `<script setup>`, the setup block owns the component:
+//! the compiler spreads the ordinary block's default export into the
+//! `defineComponent()` call it generates, so a companion that only adds
+//! options such as `export default { inheritAttrs: false }` is not reported.
+//!
 //! `defineNuxtComponent()` is accepted as Nuxt's typed equivalent. TypeScript
 //! parentheses and assertions around either helper call are also accepted.
 //!
@@ -88,7 +93,11 @@ impl ScriptRule for RequireDefineComponent {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        if !sfc.is_sfc || sfc.is_script_setup || !sfc.typescript {
+        // Only an SFC's sole script block owns the component: beside
+        // `<script setup>` this block only contributes extra options.
+        // Standalone modules are never a sole SFC block, so this also
+        // excludes them.
+        if !sfc.sole_script_block || sfc.is_script_setup || !sfc.typescript {
             return;
         }
 

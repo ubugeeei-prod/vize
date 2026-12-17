@@ -64,8 +64,21 @@ function! vize#profile(name) abort
   return deepcopy(s:profiles[a:name])
 endfunction
 
+" The language server alone, `vize-lsp`, is installed beside `vize`; starting
+" it directly leaves no `vize lsp` process in between. Installs without it (and
+" Windows npm shims, which are not executables) keep `vize lsp`.
+function! s:default_cmd() abort
+  let l:server = exepath('vize-lsp')
+  if !empty(l:server) && (!has('win32') || l:server =~? '\.exe$')
+    return ['vize-lsp']
+  endif
+  return ['vize', 'lsp']
+endfunction
+
 function! vize#default_config() abort
-  return deepcopy(s:default_config)
+  let l:config = deepcopy(s:default_config)
+  let l:config.cmd = s:default_cmd()
+  return l:config
 endfunction
 
 function! vize#normalize(...) abort

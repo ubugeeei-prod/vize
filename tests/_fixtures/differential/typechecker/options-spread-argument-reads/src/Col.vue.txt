@@ -1,0 +1,18 @@
+<template>
+  <div :class="join(Number(span) >= 0, ...sizes('xs', xs))" />
+  <div :class="join(...sizes(1, xs))" />
+</template>
+
+<script lang="ts">
+import { defineComponent } from "vue"
+import { props } from "./props"
+
+export default defineComponent({
+  props,
+  setup() {
+    const sizes = (mode: string, size: string | number | undefined) => [mode, String(size)]
+    const join = (...parts: unknown[]) => parts.join(" ")
+    return { sizes, join }
+  },
+})
+</script>

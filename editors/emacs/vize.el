@@ -14,7 +14,19 @@
   :group 'tools
   :prefix "vize-")
 
-(defcustom vize-eglot-command '("vize" "lsp")
+(defun vize--default-command ()
+  "Start `vize-lsp' when it is installed, else `vize lsp'.
+The language server alone is installed beside `vize'; starting it directly
+leaves no `vize lsp' process in between.  Windows npm shims are not
+executables, so there only `vize-lsp.exe' counts."
+  (let ((server (executable-find "vize-lsp")))
+    (if (and server
+             (or (not (eq system-type 'windows-nt))
+                 (string-suffix-p ".exe" server t)))
+        (list "vize-lsp")
+      (list "vize" "lsp"))))
+
+(defcustom vize-eglot-command (vize--default-command)
   "Command used to start the Vize language server."
   :type '(repeat string)
   :group 'vize)

@@ -10,6 +10,12 @@
 //! and an unkeyed `<template v-for>` or `<slot v-for>` forwards the check to
 //! each child element, so each unkeyed native child is reported.
 //!
+//! A `<template v-for>` that also carries `v-slot` (`<template v-for="n in
+//! names" #[n]>`) declares one dynamic slot per item instead of repeating
+//! nodes: Vue compiles it to `createSlots()` entries, each slot renders its
+//! own children, and there is no sibling list for a key to reconcile. Its
+//! children are not reported.
+//!
 //! ## Examples
 //!
 //! ### Invalid
@@ -72,7 +78,7 @@ impl RequireVForKey {
         }
         let exact = ctx.is_template();
         if is_transparent(element, exact) {
-            if !has_markup_key(element, exact) {
+            if !has_markup_key(element, exact) && !declares_slot(element) {
                 Self::check_children(ctx, element, exact);
             }
             return;
@@ -128,6 +134,13 @@ impl RequireVForKey {
 fn is_transparent(element: &MarkupElement<'_>, exact: bool) -> bool {
     matches!(element.tag(), "template" | "slot")
         || (!exact && (element.is_tag("template") || element.is_tag("slot")))
+}
+
+/// Whether the element is a slot template (`v-slot` / `#name`).
+fn declares_slot(element: &MarkupElement<'_>) -> bool {
+    let mut found = false;
+    element.walk_authored_directive_ranges("slot", &mut |_| found = true);
+    found
 }
 
 fn has_markup_bound_key(element: &MarkupElement<'_>, exact: bool) -> bool {

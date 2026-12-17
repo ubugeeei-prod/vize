@@ -18,10 +18,20 @@ const HISTORICAL_REGISTRY: &str = include_str!(
 const BEFORE_INITIALIZER_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/vite-runtime.before-initializers.mjs.txt"
 );
+/// The plugin capability schemas before `lint.rule` options. Every historical
+/// runtime above and below was assembled with these exact bytes.
+const BEFORE_RULE_OPTIONS_CAPABILITIES: &str = include_str!(
+    "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/plugin-capabilities.before-rule-options.js.txt"
+);
 /// The product runtime before the `vue/next-tick-style` option.
 const BEFORE_NEXT_TICK_STYLE_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/next-tick-style-resolution/vite-runtime.before-next-tick-style.mjs.txt"
 );
+
+/// A historical runtime assembled with the plugin modules it was frozen with.
+fn historical(runtime: &str, registry: &str) -> Result<vize_l0::String, &'static str> {
+    super::assemble_with(runtime, false, registry, BEFORE_RULE_OPTIONS_CAPABILITIES)
+}
 
 fn digest(bytes: &[u8]) -> vize_l0::String {
     let mut hex = vize_l0::String::with_capacity(64);
@@ -43,7 +53,7 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "753482f94c42dec67a4cc59b1e8e66722341856941d5bb2d4bd4dcc557b1d2dd"
+        "827d49eac615fbf9f031ebc5bd0f69377cdf7b89c20e91f0f20a18e7db447849"
     );
 }
 
@@ -55,7 +65,7 @@ fn historical_product_runtime_keeps_its_frozen_source_and_assembly() {
     );
     assert_eq!(
         digest(
-            super::assemble_with_registry(HISTORICAL_RUNTIME, false, HISTORICAL_REGISTRY)
+            historical(HISTORICAL_RUNTIME, HISTORICAL_REGISTRY)
                 .unwrap()
                 .as_bytes()
         ),
@@ -310,11 +320,7 @@ fn pre_target_static_attribute_runtime_keeps_its_whole_historical_postimage() {
         "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
     );
     assert_eq!(
-        digest(
-            super::assemble_with_registry(runtime, false, HISTORICAL_REGISTRY)
-                .unwrap()
-                .as_bytes()
-        ),
+        digest(historical(runtime, HISTORICAL_REGISTRY).unwrap().as_bytes()),
         "7f83d00bf32f06195f11f380e48d84f37e83471963709ab349f5e1b2d4f37485"
     );
 }
@@ -331,7 +337,7 @@ fn pre_initializer_runtime_keeps_its_whole_target_option_postimage() {
     );
     assert_eq!(
         digest(
-            super::assemble_with_registry(BEFORE_INITIALIZER_RUNTIME, false, HISTORICAL_REGISTRY)
+            historical(BEFORE_INITIALIZER_RUNTIME, HISTORICAL_REGISTRY)
                 .unwrap()
                 .as_bytes()
         ),
@@ -347,7 +353,7 @@ fn pre_next_tick_style_runtime_keeps_its_whole_postimage() {
     );
     assert_eq!(
         digest(
-            super::assemble(BEFORE_NEXT_TICK_STYLE_RUNTIME, false)
+            historical(BEFORE_NEXT_TICK_STYLE_RUNTIME, super::REGISTRY)
                 .unwrap()
                 .as_bytes()
         ),
@@ -365,7 +371,7 @@ fn before_restricted_classes_runtime_keeps_its_complete_source_and_native_assemb
         "80980491a12163a07a84b8a0b3c83a8c351f991bff79e0a44db1b44634f5082f"
     );
     assert_eq!(
-        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        digest(historical(BEFORE, super::REGISTRY).unwrap().as_bytes()),
         "135fc51066e35e81f312034f55f4fc41cbd8187515b50741612e04e1ff618b43"
     );
 }
@@ -380,7 +386,7 @@ fn before_boolean_default_policy_runtime_keeps_its_complete_source_and_native_as
         "e491f44805b5600bb3e2dd191739f2c685929474a04883ad0b24c293fb3f1117"
     );
     assert_eq!(
-        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        digest(historical(BEFORE, super::REGISTRY).unwrap().as_bytes()),
         "c5fb61cb9dce1d225ffec730f69b4e101bdffc03ec569e0f012ec1dfb3890cff"
     );
 }
@@ -395,7 +401,7 @@ fn before_attribute_order_runtime_keeps_its_complete_source_and_native_assembly(
         "a1c94102e725a551fe99c23e3722ac061c89beb8ebee6095710380e10160f802"
     );
     assert_eq!(
-        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        digest(historical(BEFORE, super::REGISTRY).unwrap().as_bytes()),
         "015577f22b7f010f445f0bee74188cb55e7a93144205ec578cba01ed3d10f52d"
     );
 }

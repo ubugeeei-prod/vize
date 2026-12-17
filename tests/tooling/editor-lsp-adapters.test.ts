@@ -35,6 +35,7 @@ test("editor adapters consistently route Vue documents to the Vize LSP", () => {
 
   const nvimConfig = fs.readFileSync(path.join(root, "editors/nvim/lua/vize/config.lua"), "utf-8");
   assert.match(nvimConfig, /cmd = \{ "vize", "lsp" \}/);
+  assert.match(nvimConfig, /return \{ "vize-lsp" \}/);
   assert.match(nvimConfig, /filetypes = \{ "vue", "art-vue" \}/);
   assert.match(nvimConfig, /init_options = vim\.empty_dict\(\)/);
   assert.match(nvimConfig, /lint = exclusive_profile\(true\)/);
@@ -46,6 +47,7 @@ test("editor adapters consistently route Vue documents to the Vize LSP", () => {
 
   const vimConfig = fs.readFileSync(path.join(root, "editors/vim/autoload/vize.vim"), "utf-8");
   assert.match(vimConfig, /'cmd': \['vize', 'lsp'\]/);
+  assert.match(vimConfig, /return \['vize-lsp'\]/);
   assert.match(vimConfig, /'allowlist': \['vue', 'art-vue'\]/);
   assert.match(vimConfig, /'initialization_options': \{\}/);
   assert.match(vimConfig, /'lint': s:exclusive_profile\(v:true\)/);
@@ -56,14 +58,15 @@ test("editor adapters consistently route Vue documents to the Vize LSP", () => {
   assert.match(vimConfig, /'typecheck': v:true/);
 
   const helixConfig = fs.readFileSync(path.join(root, "editors/helix/languages.toml"), "utf-8");
-  assert.match(helixConfig, /\[language-server\.vize\][\s\S]*command = "vize"/);
-  assert.match(helixConfig, /\[language-server\.vize\][\s\S]*args = \["lsp"\]/);
+  assert.match(helixConfig, /\[language-server\.vize\][\s\S]*command = "vize-lsp"/);
+  assert.match(helixConfig, /\[language-server\.vize\][\s\S]*args = \[\]/);
   assert.doesNotMatch(helixConfig, /\[language-server\.vize\.config\]/);
   assert.match(helixConfig, /name = "vue"[\s\S]*language-servers = \["vize"\]/);
   assert.match(helixConfig, /name = "art-vue"[\s\S]*language-id = "art-vue"/);
 
   const emacsConfig = fs.readFileSync(path.join(root, "editors/emacs/vize.el"), "utf-8");
-  assert.match(emacsConfig, /defcustom vize-eglot-command '\("vize" "lsp"\)/);
+  assert.match(emacsConfig, /defcustom vize-eglot-command \(vize--default-command\)/);
+  assert.match(emacsConfig, /\(list "vize-lsp"\)[\s\S]*\(list "vize" "lsp"\)/);
   assert.match(emacsConfig, /defcustom vize-eglot-profile nil/);
   assert.match(emacsConfig, /vue-mode vue-ts-mode web-mode vize-vue-mode vize-art-vue-mode/);
   assert.match(emacsConfig, /\(lint \. ,\(vize--exclusive-profile t\)\)/);
@@ -77,7 +80,8 @@ test("editor adapters consistently route Vue documents to the Vize LSP", () => {
 
   const zedSource = fs.readFileSync(path.join(root, "editors/zed/src/lib.rs"), "utf-8");
   assert.match(zedSource, /const SERVER_BINARY: &'static str = "vize"/);
-  assert.match(zedSource, /unwrap_or_else\(\|\| vec!\["lsp"\.to_string\(\)\]\)/);
+  assert.match(zedSource, /unwrap_or_else\(\|\| default_arguments\(&command\)\)/);
+  assert.match(zedSource, /vec!\["lsp"\.to_string\(\)\]/);
   assert.match(zedSource, /settings\.initialization_options/);
   assert.doesNotMatch(zedSource, /read_text_file/);
   const zedProfile = fs.readFileSync(
