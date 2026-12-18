@@ -38,16 +38,36 @@ fn typed_slot_component_ref_is_accepted_as_a_vue_public_instance() {
     .unwrap();
     let output = check_project(&tsgo, project, "tsconfig.json");
     assert!(!output.status.success(), "{}", output_text(&output));
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    // Keep location, diagnostic code, and leading text exact. TypeScript
+    // pretty-prints the mapped slot object and abbreviates it by version.
+    let diagnostics: Vec<_> = stdout
+        .lines()
+        .filter(|line| !line.starts_with(' '))
+        .map(|line| {
+            line.split_once(" does not exist on type")
+                .map_or(line, |(head, _)| head)
+        })
+        .collect();
     assert_eq!(
-        std::str::from_utf8(&output.stdout)
-            .unwrap()
-            .lines()
-            .collect::<Vec<_>>(),
+        diagnostics,
         [
-            "App.vue(9,34): error TS2322: Type 'string' is not assignable to type 'number'.",
+            "App.vue(9,34): error TS2769: No overload matches this call.",
             "App.vue(11,8): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'Readonly<ShallowRef<ComponentPublicInstance | null>>'.",
+            "App.vue(13,24): error TS2339: Property 'missing'",
+            "App.vue(17,35): error TS2769: No overload matches this call.",
+            "App.vue(18,43): error TS2769: No overload matches this call.",
+            "App.vue(20,44): error TS2769: No overload matches this call.",
         ],
         "{}",
         output_text(&output)
     );
+    for message in [
+        "Type 'string' is not assignable to type 'number'.",
+        "'third' does not exist in type",
+        "'label' does not exist in type",
+        r#"Argument of type '"second"' is not assignable to parameter of type '"first"'."#,
+    ] {
+        assert!(stdout.contains(message), "{stdout}");
+    }
 }

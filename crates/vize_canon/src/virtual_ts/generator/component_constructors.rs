@@ -154,14 +154,26 @@ pub(super) fn emit_component_constructors<'a>(
     } else {
         append!(
             *fields,
-            "  $emit: $PublicEmit<{emits}>;\n  $slots: $PublicSlots<{slots}>"
+            "  $emit: $PublicEmit<{emits}>;\n  $slots: $PublicSlots<"
         );
         if aliases.has_authored_slots {
-            // Vue exposes normalized slots on an instance. Retain the authored
-            // payloads while keeping the instance assignable to Vue's public type.
-            fields.push_str(" & import('vue').ComponentPublicInstance['$slots']");
+            // Normalize only the returns of authored public slots. Keep the
+            // original callable and brand the compatibility signature so it
+            // cannot widen generic/overloaded calls. Mapping only authored
+            // keys avoids Vue's open string index signature.
+            let non_nullable = crate::virtual_ts::generated_names::lib("NonNullable");
+            let return_type = crate::virtual_ts::generated_names::lib("ReturnType");
+            let runtime_slot = vize_carton::cstr!(
+                "{non_nullable}<import('vue').ComponentPublicInstance['$slots'][string]>"
+            );
+            append!(
+                *fields,
+                "{{ [K in keyof {slots}]: {non_nullable}<{slots}[K]> extends {runtime_slot} ? {slots}[K] : {non_nullable}<{slots}[K]> extends (...args: infer P) => unknown ? ((...args: P & {{ readonly __vizeSlotCompatibility: never }}) => {return_type}<{runtime_slot}>) & {non_nullable}<{slots}[K]> : {slots}[K] }}"
+            );
+        } else {
+            append!(*fields, "{slots}");
         }
-        fields.push_str(";\n");
+        fields.push_str(">;\n");
     }
     fields.push('}');
     if !legacy_component {

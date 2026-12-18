@@ -25,6 +25,7 @@ mod generated_display;
 mod lazy_constructor_return;
 mod package_routes;
 mod public_instance_props;
+mod public_slot_diagnostics;
 mod required_listener_events;
 pub(crate) use capture::WorkspaceCapturePolicy;
 use package_routes::install_package_routes;
@@ -478,6 +479,8 @@ pub(crate) fn check_pack_with_capture_policy(
             lazy_constructor_return::expected(&root, name, &fixture_pack, &case, compared_expected);
         let compared_expected =
             authored_display::expected(&root, name, &fixture_pack, &case, compared_expected);
+        let compared_expected =
+            public_slot_diagnostics::expected(&root, name, &fixture_pack, &case, compared_expected);
         generated_display::check(&root, &fixtures, name, &case, &actual);
         assert_eq!(
             compared_actual, compared_expected,

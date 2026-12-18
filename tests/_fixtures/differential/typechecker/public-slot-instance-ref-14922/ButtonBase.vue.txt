@@ -1,4 +1,12 @@
 <script setup lang="ts">
-defineSlots<{ default?: (props: { value: number }) => unknown }>()
+defineSlots<{
+  default?: (props: { value: number }) => unknown
+  generic: <T extends { count: number }>(props: { value: T }, cb: (item: T) => unknown) => unknown
+  correlated: <T extends "first" | "second">(value: T, expected: NoInfer<T>) => unknown
+  overload: {
+    (props: { first: 1 }): unknown
+    (props: { second: 2 }): unknown
+  }
+}>()
 </script>
 <template><button>Open</button></template>

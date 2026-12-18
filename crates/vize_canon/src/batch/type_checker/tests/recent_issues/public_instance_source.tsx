@@ -37,6 +37,8 @@ instance.$emit("update:modelValue", 1);
 instance.$emit("update:title", "next");
 instance.$emit("update:enabled", undefined);
 instance.$slots.default?.({ value: "ok" });
+// @ts-expect-error undeclared public slots stay rejected
+instance.$slots.missing;
 instance.close(true);
 type PublicEmit = PublicInstance["$emit"];
 type PublicEmitParameters = Parameters<PublicEmit>;
