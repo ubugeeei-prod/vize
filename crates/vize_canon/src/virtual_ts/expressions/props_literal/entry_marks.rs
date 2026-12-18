@@ -2,7 +2,7 @@
 //! assignment. The literal and the content-mapper per-prop emitter read the
 //! same rows, so a value is owned by exactly one of them.
 
-use super::super::component_prop_bindings::overridden_by_later_static;
+use super::super::component_prop_bindings::overridden_component_binding;
 use super::super::component_props::is_checkable_prop;
 use crate::virtual_ts::helpers::{component_aria_prop_keys, component_prop_key};
 use vize_carton::FxHashSet;
@@ -10,20 +10,26 @@ use vize_croquis::croquis::ComponentUsage;
 
 /// One row per prop of `usage`: `None` when the literal writes no named
 /// entry, `Some(true)` for an `@ts-ignore`d entry whose value the per-prop
-/// assignment owns (an ARIA pair, or a key a later `v-bind` spread
-/// overwrites, once per key), `Some(false)` for an ordinary entry. The merge
-/// flags only change `class` and `style` rows.
+/// assignment owns (an ARIA pair, a bound class replacing a static class,
+/// or a key a later `v-bind` spread overwrites, once per key), and
+/// `Some(false)` for an ordinary entry. The merge flags only change
+/// `class` and `style` rows.
 pub(crate) fn named_entry_marks(
     usage: &ComponentUsage,
     (merge_class, merge_style): (bool, bool),
 ) -> Vec<Option<bool>> {
     let mut keys = FxHashSet::default();
+    let mut replaced_static_class = false;
     let (mut class_written, mut style_written) = (false, false);
     usage
         .props
         .iter()
         .map(|prop| {
-            if !is_checkable_prop(prop) || overridden_by_later_static(usage, prop) {
+            if !is_checkable_prop(prop) {
+                return None;
+            }
+            if overridden_component_binding(usage, prop) {
+                replaced_static_class |= !prop.is_dynamic && prop.name.as_str() == "class";
                 return None;
             }
             let merged = match prop.name.as_str() {
@@ -49,7 +55,11 @@ pub(crate) fn named_entry_marks(
                 .spread_props
                 .iter()
                 .any(|spread| spread.start >= prop.start);
-            Some(aria.is_some() || (before_spread && !repeated))
+            // Contextual typing of a class object can retain literal types
+            // here while the mapped per-prop check widens them. Report once.
+            let bound_class =
+                replaced_static_class && prop.is_dynamic && prop.name.as_str() == "class";
+            Some(aria.is_some() || bound_class || (before_spread && !repeated))
         })
         .collect()
 }

@@ -24,7 +24,7 @@ pub(super) fn collect_generated_named_bindings<'a>(
         .filter(|prop| {
             is_checkable_prop(prop)
                 && prop.name.as_str() == name
-                && !overridden_by_later_static(usage, prop)
+                && !overridden_component_binding(usage, prop)
         })
         .filter_map(|prop| {
             generated_prop_value(prop, template_binding_access).map(|value| (prop, value))
@@ -32,26 +32,24 @@ pub(super) fn collect_generated_named_bindings<'a>(
         .collect()
 }
 
-/// Whether a later static attribute of the same name replaces this dynamic
-/// `class`/`style` binding as the value the child's props are checked with.
-///
-/// Native elements follow the same rule (`overridden_by_later_attribute` in
-/// `native_props.rs`): vue-tsc writes an element's attributes into one object
-/// literal in authored order, so `<Comp :class="x" class="row">` checks the
-/// static `"row"` and never compares `x` with the child's `class` prop, while
-/// `<Comp class="row" :class="x">` does. Vue merges both forms through
-/// `normalizeClass`/`normalizeStyle`, which take any value, so the child never
-/// receives `x` itself. The expression is still checked on its own.
-pub(crate) fn overridden_by_later_static(usage: &ComponentUsage, prop: &PassedProp) -> bool {
-    prop.is_dynamic
-        && !prop.name_is_dynamic
-        && matches!(prop.name.as_str(), "class" | "style")
-        && usage.props.iter().any(|later| {
-            later.start > prop.start
-                && !later.is_dynamic
-                && !later.name_is_dynamic
-                && later.name == prop.name
-        })
+/// vue-tsc checks the last authored class when a component has both
+/// `class` and `:class`. Vue normalizes the merged classes at runtime, so
+/// checking an intermediate array against a string prop is spurious (#14922).
+/// A later static style also takes precedence over a bound style (#13236).
+pub(crate) fn overridden_component_binding(usage: &ComponentUsage, prop: &PassedProp) -> bool {
+    if prop.name_is_dynamic || !matches!(prop.name.as_str(), "class" | "style") {
+        return false;
+    }
+    usage.props.iter().any(|later| {
+        later.start > prop.start
+            && !later.name_is_dynamic
+            && later.name == prop.name
+            && if prop.is_dynamic {
+                !later.is_dynamic
+            } else {
+                prop.name.as_str() == "class" && later.is_dynamic && later.value.is_some()
+            }
+    })
 }
 
 pub(super) fn merged_class_binding_value(

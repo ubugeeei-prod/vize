@@ -69396,6 +69396,40 @@
       }
     },
     {
+      "id": "typechecker/regression/component-class-precedence-14922",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-class-precedence-14922/App.vue.txt",
+          "sha256": "5ab6190f5e3471438f1826c6acfacbbf36caf8fb418909ef458081258614807b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-class-precedence-14922/AppLogo.vue.txt",
+          "sha256": "8d9345382090bd653ba90bec878b5e91762bed966ff5fa2ea6d34f21a43e7517",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "listener_attribute_parity::bound_class_overrides_static_class_without_array_diagnostics"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-export-navigation-features",
       "state": "active",
       "targets": [
