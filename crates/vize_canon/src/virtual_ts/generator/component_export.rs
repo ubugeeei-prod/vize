@@ -142,7 +142,11 @@ pub(super) fn emit_default_export_declaration(
     (ts, summary): (&mut crate::virtual_ts::TextBuf, &Croquis),
     emits_info: &EmitsInfo,
     generic_component_params: Option<GenericComponentContract<'_>>,
-    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),
+    (authored_default, has_normal_script_default, forwards_import): (
+        AuthoredDefaultKind,
+        bool,
+        bool,
+    ),
     static_raw_props_ref: Option<&str>,
     static_slots: bool,
     (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (
@@ -284,6 +288,14 @@ pub(super) fn emit_default_export_declaration(
         // check type keeps it as a substitution type, and `keyof` over the
         // component then stays deferred in every consumer (#13113).
         AuthoredDefaultKind::Component => {
+            // A plain script forwarding a callable component has no props of its own.
+            // Adding a constructor here causes consumers such as Vue Test Utils to
+            // infer its empty instance props instead of the original generic props.
+            if forwards_import {
+                ts.push_str(
+                    "$AuthoredComponent extends (...args: any[]) => any ? $AuthoredComponent : ",
+                );
+            }
             ts.push_str("$AuthoredComponent extends infer A extends object ? ");
         }
         AuthoredDefaultKind::Options => ts.push_str("$AuthoredComponent extends object ? "),
