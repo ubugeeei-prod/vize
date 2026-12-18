@@ -27,6 +27,7 @@ inputs {
 runs {
   using = "composite"
   steps = new Listing {
+    ci.use("./.github/actions/cache-vp-bootstrap")
     ci.workspaceVp()
     ci.rust("1.100.0")
     new Dynamic {
