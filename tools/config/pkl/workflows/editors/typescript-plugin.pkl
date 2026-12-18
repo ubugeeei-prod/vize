@@ -38,7 +38,7 @@ concurrency {
 }
 jobs {
   `packed-consumer` {
-    `runs-on` = ci.linuxLight
+    `runs-on` = ci.linux
     `timeout-minutes` = 25
     env {
 

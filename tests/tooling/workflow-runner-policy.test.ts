@@ -83,10 +83,7 @@ const rightsizedJobs: Readonly<Record<string, Readonly<Record<string, string>>>>
   "08-vitest.yml": { consumers: lightRunner },
   "10-musea-browser.yml": { "musea-browser": lightRunner },
   "deploy-docs.yml": { deploy: lightRunner },
-  "language-project-fixtures.yml": { "language-project-fixtures": lightRunner },
   "rust-pr-target-seed.yml": { "seed-vp-bootstrap": lightRunner },
-  "typescript-plugin.yml": { "packed-consumer": lightRunner },
-  "typescript-provider-vsix.yml": { package: lightRunner, "installed-extension": lightRunner },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
