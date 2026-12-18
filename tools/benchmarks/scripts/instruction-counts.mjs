@@ -2,8 +2,9 @@
 import { measurementToolchain } from "./measurement-toolchain.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { reportOverBudgetHotspots } from "./instruction-hotspots.ts";
 import {
@@ -52,6 +53,51 @@ function command(executable, args, options = {}) {
   return child.stdout.trim();
 }
 
+// Callgrind counts only its own guest's instructions, so independent guests
+// can share the runner without changing any count.
+function callgrind(executable, prefix) {
+  return new Promise((resolve) => {
+    const child = spawn(
+      "valgrind",
+      [
+        "--tool=callgrind",
+        "--instr-atstart=no",
+        "--cache-sim=no",
+        "--branch-sim=no",
+        `--callgrind-out-file=${prefix}`,
+        "--error-exitcode=97",
+        executable,
+      ],
+      { cwd: root, env: GUEST_ENVIRONMENT },
+    );
+    const stdout = [];
+    const stderr = [];
+    child.stdout.on("data", (chunk) => stdout.push(chunk));
+    child.stderr.on("data", (chunk) => stderr.push(chunk));
+    child.on("error", (error) => resolve({ status: null, stdout: "", stderr: String(error) }));
+    child.on("close", (status) =>
+      resolve({
+        status,
+        stdout: Buffer.concat(stdout).toString("utf8"),
+        stderr: Buffer.concat(stderr).toString("utf8"),
+      }),
+    );
+  });
+}
+
+async function mapConcurrent(items, limit, task) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await task(items[index]);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 function flag(args, name, fallback) {
   const index = args.indexOf(name);
   if (index < 0) return fallback;
@@ -66,7 +112,7 @@ function writeJson(file, value) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function collect(out, registry, formatter, sfc) {
+async function collect(out, registry, formatter, sfc) {
   const selectedSuites = sfc
     ? [["vize_atelier_sfc", "sfc_parse_instructions"]]
     : formatter
@@ -192,30 +238,26 @@ function collect(out, registry, formatter, sfc) {
     fs.symlinkSync(suite.executable, executable);
     return { ...suite, executable };
   });
+  // Every execution of the three runs is its own fresh guest with its own dump
+  // prefix, so they run one per core and are reconciled below in run order.
+  const executions = [];
   for (let run = 1; run <= 3; run += 1) {
-    const rows = {};
     const runDir = path.join(out, `run-${run}`);
     fs.mkdirSync(runDir);
     for (const suite of probes) {
       const prefix = path.join(runDir, `${suite.pkg}-${suite.bench}.callgrind`);
-      const measured = spawnSync(
-        "valgrind",
-        [
-          "--tool=callgrind",
-          "--instr-atstart=no",
-          "--cache-sim=no",
-          "--branch-sim=no",
-          `--callgrind-out-file=${prefix}`,
-          "--error-exitcode=97",
-          suite.executable,
-        ],
-        {
-          cwd: root,
-          encoding: "utf8",
-          maxBuffer: 64 * 1024 * 1024,
-          env: GUEST_ENVIRONMENT,
-        },
-      );
+      executions.push({ run, suite, prefix });
+    }
+  }
+  const results = await mapConcurrent(executions, os.availableParallelism(), ({ suite, prefix }) =>
+    callgrind(suite.executable, prefix),
+  );
+  for (let run = 1; run <= 3; run += 1) {
+    const rows = {};
+    const runDir = path.join(out, `run-${run}`);
+    for (const [index, { run: owner, suite, prefix }] of executions.entries()) {
+      if (owner !== run) continue;
+      const measured = results[index];
       fs.writeFileSync(`${prefix}.stderr`, measured.stderr ?? "");
       fs.writeFileSync(`${prefix}.stdout`, measured.stdout ?? "");
       assert.equal(
@@ -334,7 +376,7 @@ try {
     ),
   );
   if (modes[0] === "--collect") {
-    collect(flag(args, "--out", output), registry, formatter, sfc);
+    await collect(flag(args, "--out", output), registry, formatter, sfc);
   } else if (modes[0] === "--verify-budgets") {
     const budgets = loadBudgets(flag(args, "--budgets", budgetFile), registry);
     verifyRepositoryInstructionBudgets(budgets, root);
