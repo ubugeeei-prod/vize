@@ -1,0 +1,31 @@
+{
+  "schema": "vize.publicSlotInstanceSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+  "before": {
+    "bytes": 13870,
+    "sha256": "e497667ad81bdd2cdb5e68ed7af7bf750e8c01e6be3197f15884ba35f97d0da3"
+  },
+  "after": {
+    "bytes": 14422,
+    "sha256": "b14d2c9c3751516ce99f1bb174a626738b1e960c9647748b08185f24ee30ff5a"
+  },
+  "hunks": [
+    {
+      "before": "    pub(super) slots_is_generic: bool,\n",
+      "after": "    pub(super) slots_is_generic: bool,\n    pub(super) has_authored_slots: bool,\n"
+    },
+    {
+      "before": "        append!(\n            *fields,\n            \"  $emit: $PublicEmit<{emits}>;\\n  $slots: $PublicSlots<{slots}>;\\n\"\n        );\n",
+      "after": "        append!(\n            *fields,\n            \"  $emit: $PublicEmit<{emits}>;\\n  $slots: $PublicSlots<{slots}>\"\n        );\n        if aliases.has_authored_slots {\n            // Vue exposes normalized slots on an instance. Retain the authored\n            // payloads while keeping the instance assignable to Vue's public type.\n            fields.push_str(\" & import('vue').ComponentPublicInstance['$slots']\");\n        }\n        fields.push_str(\";\\n\");\n"
+    },
+    {
+      "before": "}\n",
+      "after": "}\n\npub(super) fn has_authored_slots(summary: &vize_croquis::Croquis) -> bool {\n    summary\n        .macros\n        .define_slots()\n        .is_some_and(|slot| slot.type_args.is_some())\n}\n"
+    }
+  ]
+}

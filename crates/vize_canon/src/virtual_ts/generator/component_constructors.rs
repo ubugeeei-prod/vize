@@ -27,6 +27,7 @@ pub(super) struct ComponentInstanceAliases<'a> {
     pub(super) generic_parameters:
         Option<&'a crate::virtual_ts::generic_parameters::GenericParameters>,
     pub(super) slots_is_generic: bool,
+    pub(super) has_authored_slots: bool,
     pub(super) emits_is_generic: bool,
     pub(super) exposed_is_generic: bool,
     pub(super) has_emits_for_props: bool,
@@ -153,8 +154,14 @@ pub(super) fn emit_component_constructors<'a>(
     } else {
         append!(
             *fields,
-            "  $emit: $PublicEmit<{emits}>;\n  $slots: $PublicSlots<{slots}>;\n"
+            "  $emit: $PublicEmit<{emits}>;\n  $slots: $PublicSlots<{slots}>"
         );
+        if aliases.has_authored_slots {
+            // Vue exposes normalized slots on an instance. Retain the authored
+            // payloads while keeping the instance assignable to Vue's public type.
+            fields.push_str(" & import('vue').ComponentPublicInstance['$slots']");
+        }
+        fields.push_str(";\n");
     }
     fields.push('}');
     if !legacy_component {
@@ -316,4 +323,11 @@ pub(super) fn emit_component_constructors<'a>(
         props_type: setup_props_plan.component_props_type_ref(),
         ref_resolver_type: None,
     })
+}
+
+pub(super) fn has_authored_slots(summary: &vize_croquis::Croquis) -> bool {
+    summary
+        .macros
+        .define_slots()
+        .is_some_and(|slot| slot.type_args.is_some())
 }

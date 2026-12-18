@@ -662,12 +662,11 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
     setup_props_plan.push_setup_return_fields(&mut setup_return_fields);
     authored_default =
         generation_options.authored_default(declared_default_alias, has_script_setup);
-    let preserve_authored_value = authored_default != super::types::AuthoredDefaultKind::None;
     setup_helpers::emit_return_artifacts(
         &mut ts,
         summary,
         &mut setup_return_fields,
-        preserve_authored_value,
+        authored_default != super::types::AuthoredDefaultKind::None,
     );
     setup_props_plan.emit_options_api_artifact(&mut ts, options_api_props.as_ref());
     ambient.emit_return(&mut ts, &setup_return_fields, &mut mappings);
@@ -729,6 +728,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             generic_params: generic_component_params.as_ref(),
             generic_parameters,
             slots_is_generic,
+            has_authored_slots: component_constructors::has_authored_slots(summary),
             emits_is_generic: emits_info.has_generic_emits(),
             exposed_is_generic,
             has_emits_for_props: emits_info.has_emits_for_props,
