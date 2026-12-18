@@ -190,7 +190,7 @@ crates/vize_canon/src/virtual_ts/generator/anchors/contextual_names.rs	blob:e7e4
 crates/vize_canon/src/virtual_ts/generator/binding_output.rs	sha256:ccb683178c93c39bdecfa9b19fa14cfa9314118a598051edd1cc45e6dd895ff3	enforced	tests/_fixtures/tooling/component-metadata-13430.json
 crates/vize_canon/src/virtual_ts/generator/component_constructors.rs	sha256:e497667ad81bdd2cdb5e68ed7af7bf750e8c01e6be3197f15884ba35f97d0da3	enforced	tests/_fixtures/tooling/component-display-names-source.json
 crates/vize_canon/src/virtual_ts/generator/component_constructors/emission.rs	sha256:a1af302ef9618d480ca56966d845ede4fdf5af5d0b569616f887ef4ca14e4d0a	enforced	tools/support/compat/content-mapper/component-constructor-transition.ts
-crates/vize_canon/src/virtual_ts/generator/component_export.rs	sha256:5553c2a8b7d84b2808fcdfde7ff54b2fdb813e8e5b1af3e1850f3711c2a66533	enforced	tests/_fixtures/tooling/keyed-slot-resolver-source-14770.json
+crates/vize_canon/src/virtual_ts/generator/component_export.rs	sha256:8679930bcb114c60bd27b589932eecf99edeba0621fd938c886f22fb0908a740	enforced	tests/_fixtures/tooling/generic-forwarded-default-source-14943.json
 crates/vize_canon/src/virtual_ts/generator/component_export/named.rs	sha256:6b62eaaa1cbb1805bf343b603dec30d4bf9a19b3de8361699fa3f173c197e01d	enforced	tests/_fixtures/tooling/component-display-names-source.json
 crates/vize_canon/src/virtual_ts/generator/component_public_types.rs	sha256:de5ddba4315b4348bf04963c270b9ace41d06b78de246c37813ce311c56fa8ad	enforced	tests/_fixtures/tooling/script-consumed-slots-13578.json
 crates/vize_canon/src/virtual_ts/generator/emits.rs	sha256:e4e3bc5de064a5b32167e47893d3c60b3e24087aa36a9eee5ae87344b24ecb79	enforced	tests/_fixtures/tooling/emits-binding-name.json

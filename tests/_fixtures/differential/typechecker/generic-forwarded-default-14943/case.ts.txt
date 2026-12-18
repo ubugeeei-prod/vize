@@ -1,0 +1,6 @@
+import RadioExport from "./RadioExport.vue";
+type Props<T> = T extends abstract new (...args: any[]) => { $props: infer P }
+  ? P : T extends (props: infer P) => unknown ? P : never;
+const valid: Props<typeof RadioExport<string>> = { value: "a", modelValue: "b" };
+const wrong: Props<typeof RadioExport<string>> = { value: "a", modelValue: 4 };
+void [valid, wrong];

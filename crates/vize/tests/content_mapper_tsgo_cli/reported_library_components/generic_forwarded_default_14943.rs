@@ -32,25 +32,19 @@ fn direct_import_forwarded_by_plain_sfc_retains_generic_model_props() {
     .unwrap();
     fs::write(
         project.join("external.ts"),
-        r#"export declare const Radio: <T>(props: { value: T; modelValue?: T }) => import("vue").VNode;"#,
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/generic-forwarded-default-14943/external.ts.txt")),
     )
     .unwrap();
     fs::write(
         project.join("RadioExport.vue"),
-        "<script lang=\"ts\">\nimport { Radio } from './external';\nexport default Radio;\n</script>\n",
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/generic-forwarded-default-14943/RadioExport.vue.txt")),
     )
     .unwrap();
     // Consumers such as Vue Test Utils prefer a constructor's $props when
     // given a value that is both callable and constructable.
     fs::write(
         project.join("case.ts"),
-        r#"import RadioExport from "./RadioExport.vue";
-type Props<T> = T extends abstract new (...args: any[]) => { $props: infer P }
-  ? P : T extends (props: infer P) => unknown ? P : never;
-const valid: Props<typeof RadioExport<string>> = { value: "a", modelValue: "b" };
-const wrong: Props<typeof RadioExport<string>> = { value: "a", modelValue: 4 };
-void [valid, wrong];
-"#,
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/generic-forwarded-default-14943/case.ts.txt")),
     )
     .unwrap();
     let output = check_project(&tsgo, project, "tsconfig.json");

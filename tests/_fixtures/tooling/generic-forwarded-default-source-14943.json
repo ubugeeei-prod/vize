@@ -1,0 +1,22 @@
+{
+  "schema": "vize.genericForwardedDefaultSource.v1",
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+  "before": {
+    "bytes": 20441,
+    "sha256": "5553c2a8b7d84b2808fcdfde7ff54b2fdb813e8e5b1af3e1850f3711c2a66533"
+  },
+  "after": {
+    "bytes": 20944,
+    "sha256": "8679930bcb114c60bd27b589932eecf99edeba0621fd938c886f22fb0908a740"
+  },
+  "hunks": [
+    {
+      "before": "    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),\n",
+      "after": "    (authored_default, has_normal_script_default, forwards_import): (\n        AuthoredDefaultKind,\n        bool,\n        bool,\n    ),\n"
+    },
+    {
+      "before": "        AuthoredDefaultKind::Component => {\n            ts.push_str(\"$AuthoredComponent extends infer A extends object ? \");\n",
+      "after": "        AuthoredDefaultKind::Component => {\n            // A plain script forwarding a callable component has no props of its own.\n            // Adding a constructor here causes consumers such as Vue Test Utils to\n            // infer its empty instance props instead of the original generic props.\n            if forwards_import {\n                ts.push_str(\n                    \"$AuthoredComponent extends (...args: any[]) => any ? $AuthoredComponent : \",\n                );\n            }\n            ts.push_str(\"$AuthoredComponent extends infer A extends object ? \");\n"
+    }
+  ]
+}
