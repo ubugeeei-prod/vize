@@ -152,8 +152,9 @@ impl<'a> ComponentPropSource<'a> {
         self.inert
     }
 
-    /// A merged `class`/`style` entry repeats each dynamic value that its own
-    /// per-prop assignment already checks; that assignment owns diagnostics.
+    /// A merged `class`/`style` entry, or a bound class left to its per-prop
+    /// check, repeats a dynamic value that its own per-prop assignment already
+    /// checks; that assignment owns diagnostics.
     pub(super) fn record_merged_prop_echo(
         self,
         usage: &ComponentUsage,

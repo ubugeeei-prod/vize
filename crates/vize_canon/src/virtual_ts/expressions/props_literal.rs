@@ -158,6 +158,10 @@ pub(crate) fn append_props_literal(
         };
         if !rows.merged && (!rows.ignored_primary || source_context.is_inference_only()) {
             source_context.record_prop_projection_with_receivers(usage, prop, rows.name, rows.value, (ts, false));
+        } else if !rows.merged && prop.is_dynamic && prop.name.as_str() == "class" {
+            // The `@ts-ignore` covers only the entry's first line. The bound
+            // class's per-prop check owns every line of its value.
+            source_context.record_merged_prop_echo(usage, prop, rows.value);
         }
         for (binding, value) in rows.merged_values {
             source_context.record_merged_prop_echo(usage, binding, value);
