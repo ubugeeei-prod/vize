@@ -1,0 +1,10 @@
+<script setup lang="ts">
+async function load(): Promise<number> {
+  return 1
+}
+load()
+</script>
+
+<template>
+  <div />
+</template>

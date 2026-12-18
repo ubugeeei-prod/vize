@@ -76,12 +76,12 @@ test("the registered beta.5 generation keeps the same cleanup; unregistered or m
   assert.equal(authority(unregistered), null);
 });
 test("the workspace manifest and lock retain the authenticated SDK cleanup generation", () => {
-  const current = fixture("2.0.0-beta.5");
+  const current = fixture("2.0.0-beta.8");
   for (const name of ["Cargo.toml", "Cargo.lock"])
     current.files.set(name, fs.readFileSync(new URL(`../../${name}`, import.meta.url)));
   const proof = verify(current),
     cleanup = object(object(proof.owners[0]!.sourceSupplement).sourceCleanup);
-  assert.equal(object(cleanup.sourceCompilerAuthority).version, "2.0.0-beta.5");
+  assert.equal(object(cleanup.sourceCompilerAuthority).version, "2.0.0-beta.8");
   assert.equal(object(cleanup.sourceCompilerAuthority).nativeQualification, false);
 });
 test("the actual asynchronous capability error/release order remains whole and unnormalized", () => {

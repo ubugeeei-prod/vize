@@ -1,14 +1,19 @@
 //! Select checker-owned syntax nodes instead of touching punctuation tokens.
-//! Wire layouts: TypeScript 7.0.2 protocol 5 and tsrs 0.20.1 protocol 9.
+//! Wire layouts: TypeScript 7.0 protocol 5 and tsrs 7.1 beta/RC protocol 9.
 //! Each handle belongs to the same source snapshot queried by the caller.
+use std::borrow::Cow;
+
 use corsa::api::NodeHandle;
 use vize_l0::cstr;
 
 mod properties;
+#[cfg(test)]
+mod tsrs_handles;
 
 pub(in crate::linter) use properties::{Syntax, kind as syntax_kind};
 
 const NODE: usize = 28;
+const HEADER_V9: usize = 64;
 
 /// Read only the validated root kind; this grants no child-layout capability.
 pub(in crate::linter) fn source_file_kind(data: &[u8]) -> corsa::Result<u32> {
@@ -47,7 +52,7 @@ impl<'a> Tree<'a> {
     fn read(data: &'a [u8]) -> corsa::Result<Self> {
         let header = match word(data, 0)? >> 24 {
             5 => 44,
-            9 => 64,
+            9 => HEADER_V9,
             _ => return Err(invalid("unsupported protocol version")),
         };
         if data.len() < header {
@@ -60,7 +65,7 @@ impl<'a> Tree<'a> {
         let nodes = word(data, 40)? as usize;
         // Protocol 9 can append opaque binder data after its node records.
         // Those bytes are not syntax nodes and must never produce handles.
-        let binder = if header == 64 {
+        let binder = if header == HEADER_V9 {
             word(data, 60)? as usize
         } else {
             0
@@ -114,6 +119,25 @@ impl<'a> Tree<'a> {
         self.data
             .get(self.text + start..self.text + end)
             .ok_or_else(|| invalid("invalid string bounds"))
+    }
+
+    /// The beta and RC both store a source file ID in protocol 9. Only
+    /// the RC (SourceFile 307, formerly 308) keys nodes by that ID. Keep
+    /// the path for declaration lookups. Corsa shortens keyed requests.
+    fn handle_file(&self, root: usize) -> corsa::Result<Cow<'a, str>> {
+        let path = std::str::from_utf8(self.string(word(self.data, root + 8)?)?)
+            .map_err(|_| invalid("invalid source path"))?;
+        if path.is_empty() {
+            return Err(invalid("empty source path"));
+        }
+        if self.strings == HEADER_V9 && self.field(1, 0)? == syntax_kind::SOURCE_FILE {
+            let id = u64::from(word(self.data, 44)?) | (u64::from(word(self.data, 48)?) << 32);
+            if id == 0 {
+                return Err(invalid("missing source file ID"));
+            }
+            return Ok(Cow::Owned(cstr!("#{id}.{path}").into()));
+        }
+        Ok(Cow::Borrowed(path))
     }
 
     fn field(&self, index: usize, field: usize) -> corsa::Result<u32> {
@@ -181,11 +205,7 @@ pub(in crate::linter) fn locations_each(
     if tree.string(word(data, root)?)? != source.as_bytes() {
         return Err(invalid("source snapshot differs"));
     }
-    let path = std::str::from_utf8(tree.string(word(data, root + 8)?)?)
-        .map_err(|_| invalid("invalid source path"))?;
-    if path.is_empty() {
-        return Err(invalid("empty source path"));
-    }
+    let file = tree.handle_file(root)?;
     let length = u32::try_from(source.encode_utf16().count())
         .map_err(|_| invalid("source length overflow"))?;
     let count = (tree.node_end - tree.nodes) / NODE;
@@ -235,7 +255,7 @@ pub(in crate::linter) fn locations_each(
                         index = outermost_same_span(&tree, index, count)?;
                     }
                     let kind = tree.field(index, 0)?;
-                    return Ok(NodeHandle::from(cstr!("{index}.{kind}.{path}").as_str()));
+                    return Ok(NodeHandle::from(cstr!("{index}.{kind}.{file}").as_str()));
                 }
                 index = tree.field(index, 16)? as usize;
                 if index == 0 || index >= count {
