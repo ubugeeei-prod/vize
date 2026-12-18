@@ -15,6 +15,6 @@ export function resolveNuxtChecker(
   if (!supported.test(target)) {
     throw new Error(`No Nuxt checker is pinned for ${target}; set CORSA_BIN explicitly.`);
   }
-  const manifest = testRequire.resolve(`@typescript/typescript-${target}/package.json`);
+  const manifest = testRequire.resolve(`nuxt-checker-${target}/package.json`);
   return path.join(path.dirname(manifest), "lib", platform === "win32" ? "tsc.exe" : "tsc");
 }

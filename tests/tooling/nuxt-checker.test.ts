@@ -14,11 +14,21 @@ test("an explicit Nuxt checker path remains optional and takes precedence", () =
 test("the Nuxt lane pins one native checker version across supported platforms", () => {
   const read = (file: string) => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
   const pins = read("../package.json").optionalDependencies;
+  const targets = [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-arm64",
+    "linux-x64",
+    "win32-arm64",
+    "win32-x64",
+  ];
   assert.deepEqual(
-    Object.keys(pins).sort(),
-    ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-arm64", "win32-x64"].map(
-      (target) => `@typescript/typescript-${target}`,
+    pins,
+    Object.fromEntries(
+      targets.map((target) => [
+        `nuxt-checker-${target}`,
+        `npm:@typescript/typescript-${target}@7.1.2`,
+      ]),
     ),
   );
-  assert.deepEqual([...new Set(Object.values(pins))], ["7.1.2"]);
 });
