@@ -108,5 +108,13 @@
     "vue-virtual-scroller": "3.0.5",
     "yaml": "2.9.1",
     "zigpty": "catalog:repo-tooling"
+  },
+  "optionalDependencies": {
+    "@typescript/typescript-darwin-arm64": "7.1.2",
+    "@typescript/typescript-darwin-x64": "7.1.2",
+    "@typescript/typescript-linux-arm64": "7.1.2",
+    "@typescript/typescript-linux-x64": "7.1.2",
+    "@typescript/typescript-win32-arm64": "7.1.2",
+    "@typescript/typescript-win32-x64": "7.1.2"
   }
 }
