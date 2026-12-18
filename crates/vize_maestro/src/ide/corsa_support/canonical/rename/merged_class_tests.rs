@@ -45,11 +45,11 @@ fn complete_original_classy_merged_value_maps_to_its_actual_fourth_binding() {
             .open(uri.clone(), source.clone(), 1, "vue".into());
         let document = host_document(&uri, &source);
         let code = &document.virtual_result.code;
-        let literal = "\"class\": [\"clear-button\", { 'with-gap': hasSuffix }]";
+        let literal = "\"class\": { 'with-gap': hasSuffix }";
         assert_eq!(
             code.match_indices(literal).count(),
             1,
-            "complete unchanged mapped class array"
+            "the bound class replaces the static class"
         );
         let native_start = code.find(literal).unwrap() + literal.find("hasSuffix").unwrap();
         let authored_start = source.find("'with-gap': hasSuffix").unwrap() + "'with-gap': ".len();
@@ -134,10 +134,10 @@ fn each_repeated_merged_binding_keeps_its_own_lf_crlf_and_astral_source_range() 
         let uri = Url::parse("file:///workspace/Parent.vue").unwrap();
         let document = host_document(&uri, &source);
         let code = &document.virtual_result.code;
-        let literal = "\"class\": [\"base\", { 'one': value }, { 'two': value }]";
+        let literal = "\"class\": [{ 'one': value }, { 'two': value }]";
         let start = code
             .find(literal)
-            .expect("whole unchanged three-value array");
+            .expect("whole unchanged two-binding array");
         for prefix in ["'one': value", "'two': value"] {
             let native = start + literal.find(prefix).unwrap() + prefix.len() - "value".len();
             let authored = source.find(prefix).unwrap() + prefix.len() - "value".len();
@@ -171,8 +171,7 @@ fn identical_rewritten_merged_values_do_not_steal_each_others_authored_key() {
         let uri = Url::parse("file:///workspace/Parent.vue").unwrap();
         let document = host_document(&uri, &source);
         let code = &document.virtual_result.code;
-        let literal =
-            "\"class\": [\"base\", { 'one': props[\"static\"] }, { 'one': props[\"static\"] }]";
+        let literal = "\"class\": [{ 'one': props[\"static\"] }, { 'one': props[\"static\"] }]";
         let start = code
             .find(literal)
             .expect("whole repeated rewritten class array");
