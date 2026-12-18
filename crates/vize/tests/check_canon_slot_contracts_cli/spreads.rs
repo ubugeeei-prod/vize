@@ -241,3 +241,37 @@ defineSlots<{ row(props: { item: number; format: (value: number) => string }): u
         std::fs::remove_dir_all(project).unwrap();
     }
 }
+
+#[test]
+fn dynamic_slot_spreads_use_only_the_selected_template_literal_signature() {
+    let Some(corsa_path) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let clean = include_str!(
+        "../../../../tests/_fixtures/differential/typechecker/dynamic-slot-spread-14934/src/Table.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../tests/_fixtures/differential/typechecker/dynamic-slot-spread-14934/tsconfig.json.txt"
+    );
+    let file = "src/Table.vue";
+    let project = create_case_with_files(
+        "dynamic-generic-spread",
+        &[(file, clean), ("tsconfig.json", config)],
+    );
+    assert_clean(&project, &corsa_path, "src");
+    let wrong = clean.replace(r#"v-bind="item""#, r#"v-bind="column""#);
+    std::fs::write(project.join(file), wrong).unwrap();
+    let report = run_check_json(&project, &corsa_path, "src");
+    assert!(!report.status.success(), "{:?}", report.json);
+    assert_eq!(report.json["errorCount"], serde_json::json!(1));
+    assert_diagnostic(
+        &report.json,
+        file,
+        16,
+        6,
+        2345,
+        r#"error:16:6 [TS2345] Argument of type '{ value: string; }' is not assignable to parameter of type 'TItem'.
+'{ value: string; }' is assignable to the constraint of type 'TItem', but 'TItem' could be instantiated with a different subtype of constraint 'Record<string, unknown>'. (source: <slot :name="`item-${column.value}`" v-bind="column" />; binding: 'name')"#,
+    );
+    std::fs::remove_dir_all(project).unwrap();
+}

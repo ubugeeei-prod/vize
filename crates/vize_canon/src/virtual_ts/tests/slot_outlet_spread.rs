@@ -8,9 +8,9 @@ const STATIC_PAYLOAD_ALIASES: [&str; 3] = [
     "type $SlotOutletPayload<",
 ];
 const DYNAMIC_PAYLOAD_ALIASES: [&str; 3] = [
-    "type $AnySlotOutletTarget<",
-    "type $AnySlotOutletArgs<",
-    "type $AnySlotOutletPayload<",
+    "type $DynamicSlotOutletTarget<",
+    "type $DynamicSlotOutletArgs<",
+    "type $DynamicSlotOutletPayload<",
 ];
 
 fn generate(script: &str, template: &str) -> vize_carton::String {
@@ -153,9 +153,9 @@ fn authored_payload_alias_names_stay_untouched_without_spreads() {
 type $SlotOutletTarget = { authored: 'static-target' }
 type $SlotOutletArgs = { authored: 'static-args' }
 type $SlotOutletPayload = { authored: 'static-payload' }
-type $AnySlotOutletTarget = { authored: 'dynamic-target' }
-type $AnySlotOutletArgs = { authored: 'dynamic-args' }
-type $AnySlotOutletPayload = { authored: 'dynamic-payload' }
+type $DynamicSlotOutletTarget = { authored: 'dynamic-target' }
+type $DynamicSlotOutletArgs = { authored: 'dynamic-args' }
+type $DynamicSlotOutletPayload = { authored: 'dynamic-payload' }
 const value = 'ok'
 defineSlots<{ default(props: { value: string }): any }>()
 "#;
@@ -181,9 +181,9 @@ defineSlots<{ default(props: { value: string }): any }>()
         "$SlotOutletTarget<__S, __K extends PropertyKey> = Extract<",
         "$SlotOutletArgs<__S, __K extends PropertyKey> = [",
         "$SlotOutletPayload<__S, __K extends PropertyKey> = [",
-        "$AnySlotOutletTarget<__S> = Extract<",
-        "$AnySlotOutletArgs<__S> = [",
-        "$AnySlotOutletPayload<__S> = [",
+        "$DynamicSlotOutletTarget<__S> = Extract<",
+        "$DynamicSlotOutletArgs<__S> = [",
+        "$DynamicSlotOutletPayload<__S> = [",
     ] {
         assert_eq!(
             code.matches(generated).count(),

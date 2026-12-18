@@ -105,14 +105,14 @@ pub(super) fn emit_slot_outlet_helpers(
     if needs_dynamic_spread {
         push_lib_text(
             ts,
-            "  type $AnySlotOutletTarget<__S> = Extract<NonNullable<__S[keyof __S]>, $SlotOutletFn>;\n",
+            "  type $DynamicSlotOutletTarget<__S> = Extract<NonNullable<__S>, $SlotOutletFn>;\n",
         );
         push_lib_text(
             ts,
-            "  type $AnySlotOutletArgs<__S> = [$AnySlotOutletTarget<__S>] extends [never] ? [] : Parameters<$AnySlotOutletTarget<__S>>;\n",
+            "  type $DynamicSlotOutletArgs<__S> = [$DynamicSlotOutletTarget<__S>] extends [never] ? [] : Parameters<$DynamicSlotOutletTarget<__S>>;\n",
         );
         ts.push_str(
-            "  type $AnySlotOutletPayload<__S> = [$AnySlotOutletArgs<__S>] extends [[]] ? unknown : $AnySlotOutletArgs<__S>[0];\n",
+            "  type $DynamicSlotOutletPayload<__S> = [$DynamicSlotOutletArgs<__S>] extends [[]] ? unknown : $DynamicSlotOutletArgs<__S>[0];\n",
         );
     }
     if needs_key {
@@ -238,10 +238,20 @@ fn generate_slot_outlet_checks(
         let name_check_mapping = slot_name_type.and_then(|slots| {
             append_static_slot_name_check(ts, outlet, source_context, slots, &expr_indent)
         });
-        append!(
-            *ts,
-            "{expr_indent}__vizeSlotOutlet((undefined as unknown as {slots_type_ref}"
-        );
+        // Select once in value position so TypeScript preserves the name's
+        // template-literal type, even when the expression uses a v-for local.
+        // Both the call and its spread fallback must use that same target.
+        let dynamic_spread = outlet.name_is_dynamic && !outlet.spread_props.is_empty();
+        if dynamic_spread {
+            append!(
+                *ts,
+                "{expr_indent}const __vize_slot_target_{} = ",
+                outlet.start
+            );
+        } else {
+            append!(*ts, "{expr_indent}__vizeSlotOutlet(");
+        }
+        append!(*ts, "(undefined as unknown as {slots_type_ref}");
         if !outlet.name_is_dynamic {
             // Name validation owns missing keys. Keep existing slot functions
             // exact while avoiding a second numeric-index error at this read.
@@ -256,7 +266,15 @@ fn generate_slot_outlet_checks(
             crate::virtual_ts::helpers::push_ts_string_literal(ts, outlet.name.as_str());
         }
         let name_gen_end = ts.len();
-        ts.push_str("])(");
+        if dynamic_spread {
+            append!(
+                *ts,
+                "];\n{expr_indent}__vizeSlotOutlet(__vize_slot_target_{})(",
+                outlet.start
+            );
+        } else {
+            ts.push_str("])(");
+        }
         if !outlet.name_is_dynamic
             && let Some(src_range) = outlet.name_source_range.clone()
         {
@@ -299,7 +317,10 @@ fn generate_slot_outlet_checks(
 fn outlet_payload_type(outlet: &SlotOutlet, slots_type_ref: &str) -> PayloadType {
     if outlet.name_is_dynamic {
         return PayloadType {
-            text: vize_carton::cstr!("$AnySlotOutletPayload<{slots_type_ref}>"),
+            text: vize_carton::cstr!(
+                "$DynamicSlotOutletPayload<typeof __vize_slot_target_{}>",
+                outlet.start
+            ),
         };
     }
 
