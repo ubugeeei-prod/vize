@@ -1,4 +1,4 @@
-//! A real framed SDK peer rejects the old request, then owns the numeric retry.
+//! Framed peers exercise both SDK-cached handles and the legacy numeric retry.
 
 use super::super::{ApiClient, String, Value, block_on, json, read};
 use super::{HANDLE_REFUSAL, HANDLE_REFUSAL_ALTERNATE};
@@ -32,6 +32,8 @@ fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metad
     for mode in [
         "owned",
         "owned-alternate",
+        "owned-cached",
+        "foreign-cached",
         "foreign",
         "malformed",
         "unrelated",
@@ -53,20 +55,26 @@ fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metad
                 rows[0].diagnostic.code,
                 Some(lsp_types::NumberOrString::Number(2322))
             );
-            assert_eq!(
-                methods,
-                [
-                    "initialize",
-                    "updateSnapshot",
-                    "getSourceFile",
-                    "getDefaultProjectForFile",
-                    "getSourceFile",
-                    "getSyntacticDiagnostics",
-                    "getSemanticDiagnostics",
-                    "getSuggestionDiagnostics",
-                    "release"
-                ]
-            );
+            let mut expected = vec![
+                "initialize",
+                if mode == "owned-cached" {
+                    "createSnapshot"
+                } else {
+                    "updateSnapshot"
+                },
+                "getSourceFile",
+                "getDefaultProjectForFile",
+            ];
+            if mode != "owned-cached" {
+                expected.push("getSourceFile");
+            }
+            expected.extend([
+                "getSyntacticDiagnostics",
+                "getSemanticDiagnostics",
+                "getSuggestionDiagnostics",
+                "release",
+            ]);
+            assert_eq!(methods, expected);
         } else {
             assert!(
                 result.is_err(),
@@ -107,7 +115,23 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
     let mut writer = BufWriter::new(stream);
     let fixture: Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.json"))).unwrap();
     let file = fixture["fileName"].as_str().unwrap();
-    let descriptor = json!({"id":PROJECT,"configFileName":"/workspace/tsconfig.json", "compilerOptions":{},"rootFiles":[file]});
+    let mut descriptor = json!({"id":PROJECT,"configFileName":"/workspace/tsconfig.json", "compilerOptions":{},"rootFiles":[file]});
+    let cached = mode.ends_with("-cached");
+    let snapshot = if cached { json!(1) } else { json!(SNAPSHOT) };
+    if cached {
+        descriptor = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/typechecker/native-cached-project-14936/project.json.txt"
+        )))
+        .unwrap();
+        assert_eq!(
+            fixture["text"],
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/native-cached-project-14936/source.ts.txt"
+            ))
+        );
+    }
     let mut methods = Vec::new();
     loop {
         let message: RawMessage =
@@ -116,16 +140,18 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
         let params = message.params.clone().unwrap_or(Value::Null);
         methods.push(String::from(method));
         let result = match method {
+            "initialize" if cached => json!({"caseSensitivity":1,"currentDirectory":"/workspace"}),
+            "createSnapshot" if cached => json!({"snapshot":snapshot,"projects":[descriptor]}),
             "initialize" => {
                 json!({"useCaseSensitiveFileNames":true,"currentDirectory":"/workspace"})
             }
             "updateSnapshot" => {
-                json!({"snapshot":SNAPSHOT,"projects":[descriptor], "changes":{"changedProjects":{},"removedProjects":[]}})
+                json!({"snapshot":snapshot,"projects":[descriptor], "changes":{"changedProjects":{},"removedProjects":[]}})
             }
             "getSourceFile" if params["project"].is_string() => {
                 assert_eq!(
                     params,
-                    json!({"snapshot":SNAPSHOT,"project":PROJECT,"file":file})
+                    json!({"snapshot":snapshot,"project":PROJECT,"file":file})
                 );
                 let refusal = match mode {
                     "unrelated" => "unrelated compiler failure",
@@ -137,14 +163,16 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
                 continue;
             }
             "getDefaultProjectForFile" => {
-                assert_eq!(params, json!({"snapshot":SNAPSHOT,"file":file}));
+                assert_eq!(params, json!({"snapshot":snapshot,"file":file}));
                 let mut current = descriptor.clone();
                 current["handle"] = if mode == "malformed" {
                     json!("41")
                 } else {
                     json!(41)
                 };
-                if mode == "foreign" {
+                if mode == "foreign-cached" {
+                    current["parsedCommandLine"]["fileNames"] = json!(["/workspace/foreign.ts"]);
+                } else if mode == "foreign" {
                     current["rootFiles"] = json!(["/workspace/foreign.ts"]);
                 }
                 current
@@ -152,14 +180,14 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
             "getSourceFile" => {
                 assert_eq!(
                     params,
-                    json!({"snapshot":SNAPSHOT,"project":41,"file":file})
+                    json!({"snapshot":snapshot,"project":41,"file":file})
                 );
                 json!({"data":fixture["base64"]})
             }
             "getSyntacticDiagnostics" | "getSemanticDiagnostics" | "getSuggestionDiagnostics" => {
                 assert_eq!(
                     params,
-                    json!({"snapshot":SNAPSHOT,"project":41,"files":[file]})
+                    json!({"snapshot":snapshot,"project":41,"files":[file]})
                 );
                 if method == "getSemanticDiagnostics" {
                     json!([{"fileName":file,"pos":0,"end":1,"code":2322,"category":1,"text":"owned semantic"}])
@@ -167,6 +195,7 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
                     json!([])
                 }
             }
+            "release" if cached => json!(true),
             "release" => Value::Null,
             _ => panic!("unexpected lifetime RPC {method}"),
         };
