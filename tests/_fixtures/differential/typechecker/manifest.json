@@ -70838,44 +70838,6 @@
       }
     },
     {
-      "id": "typechecker/regression/generic-forwarded-default-14943",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "inputs": [
-        {
-          "path": "generic-forwarded-default-14943/RadioExport.vue.txt",
-          "sha256": "e2004937edbb1342e16900248081f55fff755ebcc0809c0f347fbdee6e0e4d38",
-          "role": "regression-reproduction"
-        },
-        {
-          "path": "generic-forwarded-default-14943/case.ts.txt",
-          "sha256": "0b10f35ed0968ac1ff58aadbdb69d2d6b1461ba29fabb3e6686393e4896af9e3",
-          "role": "regression-reproduction"
-        },
-        {
-          "path": "generic-forwarded-default-14943/external.ts.txt",
-          "sha256": "ce07bf77bf718cc9d1a34df1cd34f06b17cf575cca0e52880a2dc6c7dd55ecf8",
-          "role": "regression-reproduction"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "ts"
-            ],
-            "selector": "content_mapper_tsgo_cli::reported_library_components::generic_forwarded_default_14943::direct_import_forwarded_by_plain_sfc_retains_generic_model_props; synthetic constructor-priority test for #14943, not native admission."
-          }
-        ]
-      }
-    },
-    {
       "id": "typechecker/regression/generic-alias-dependent-scope-11450",
       "state": "active",
       "targets": [
@@ -71095,6 +71057,44 @@
               "ts"
             ],
             "selector": "batch::type_checker::tests::generic_component_listener_payload::generic_overload_order::overloads_declared_before_a_generic_emit_keep_typed_payloads; physically consumes both inputs for #11435: emit overloads declared before a generic overload keep typed listener payloads, with a valid control and genuine wrong-payload diagnostics on the first, generic and last events. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/generic-forwarded-default-14943",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-forwarded-default-14943/RadioExport.vue.txt",
+          "sha256": "e2004937edbb1342e16900248081f55fff755ebcc0809c0f347fbdee6e0e4d38",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-forwarded-default-14943/case.ts.txt",
+          "sha256": "0b10f35ed0968ac1ff58aadbdb69d2d6b1461ba29fabb3e6686393e4896af9e3",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-forwarded-default-14943/external.ts.txt",
+          "sha256": "ce07bf77bf718cc9d1a34df1cd34f06b17cf575cca0e52880a2dc6c7dd55ecf8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::reported_library_components::generic_forwarded_default_14943::direct_import_forwarded_by_plain_sfc_retains_generic_model_props; synthetic constructor-priority test for #14943, not native admission."
           }
         ]
       }

@@ -409,7 +409,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                     script_source_offset,
                 );
                 let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
-
                 let line_start = src_byte_offset;
                 let line_end = line_start + raw_line.len(); // use raw length for span check
                 let Some(mut setup_line) = setup_lines::setup_line(
@@ -434,7 +433,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                 );
                 let mut output_line = std::borrow::Cow::Borrowed(line);
                 setup_type_exports.strip_projected_modifiers(&mut output_line, line_start as u32);
-
                 // Close the `defineComponent(` wrap after the options object's closing brace.
                 if let Some(close_offset) = pending_default.wrap_close
                     && close_offset > line_start
@@ -444,7 +442,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                     output_line = std::borrow::Cow::Owned(cstr!("{head}){tail}").into());
                     pending_default.wrap_close = None;
                 }
-
                 let irregular_projection = irregular_default.as_ref().and_then(|rewrite| {
                     let offsets = props_const_assertions.take_line_offsets(line_start, line_end);
                     rewrite.project_line(&output_line, line_start, offsets)
@@ -671,7 +668,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
     );
     setup_props_plan.emit_options_api_artifact(&mut ts, options_api_props.as_ref());
     ambient.emit_return(&mut ts, &setup_return_fields, &mut mappings);
-
                 })(__ts);
             }
         }

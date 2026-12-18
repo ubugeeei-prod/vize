@@ -31,7 +31,7 @@ const forwardingRaw = readFileSync(
 );
 assert.equal(
   sha(forwardingRaw),
-  "c1429837c60a7e93e409a79555cf515508da6f3b62c0c84e8ddd081d9b20b264",
+  "82e8d5b8f3798a4c3e86575ba6a8a5ebceaab7acca3992eb7097e396aa9df836",
 );
 const forwarding = JSON.parse(forwardingRaw.toString()) as {
   schema: string;
