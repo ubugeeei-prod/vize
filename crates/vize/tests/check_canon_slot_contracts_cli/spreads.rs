@@ -247,29 +247,17 @@ fn dynamic_slot_spreads_use_only_the_selected_template_literal_signature() {
     let Some(corsa_path) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
         return;
     };
-    let clean = r#"<script setup lang="ts" generic="TItem extends Record<string, unknown>">
-type Column = { value: string }
-
-defineProps<{ items: TItem[]; columns: Column[] }>()
-
-defineSlots<{
-  [slot: `header-${string}`]: ((column: Column) => unknown) | undefined
-  [slot: `item-${string}`]: ((item: TItem) => unknown) | undefined
-}>()
-</script>
-
-<template>
-  <table>
-    <tr v-for="(item, index) in items" :key="index">
-      <td v-for="column in columns" :key="column.value">
-        <slot :name="`item-${column.value}`" v-bind="item" />
-      </td>
-    </tr>
-  </table>
-</template>
-"#;
+    let clean = include_str!(
+        "../../../../tests/_fixtures/differential/typechecker/dynamic-slot-spread-14934/src/Table.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../tests/_fixtures/differential/typechecker/dynamic-slot-spread-14934/tsconfig.json.txt"
+    );
     let file = "src/Table.vue";
-    let project = create_case_with_files("dynamic-generic-spread", &[(file, clean)]);
+    let project = create_case_with_files(
+        "dynamic-generic-spread",
+        &[(file, clean), ("tsconfig.json", config)],
+    );
     assert_clean(&project, &corsa_path, "src");
     let wrong = clean.replace(r#"v-bind="item""#, r#"v-bind="column""#);
     std::fs::write(project.join(file), wrong).unwrap();
@@ -280,9 +268,9 @@ defineSlots<{
         &report.json,
         file,
         16,
-        10,
+        6,
         2345,
-        r#"error:16:10 [TS2345] Argument of type '{ value: string; }' is not assignable to parameter of type 'TItem'.
+        r#"error:16:6 [TS2345] Argument of type '{ value: string; }' is not assignable to parameter of type 'TItem'.
 '{ value: string; }' is assignable to the constraint of type 'TItem', but 'TItem' could be instantiated with a different subtype of constraint 'Record<string, unknown>'. (source: <slot :name="`item-${column.value}`" v-bind="column" />; binding: 'name')"#,
     );
     std::fs::remove_dir_all(project).unwrap();

@@ -1,0 +1,20 @@
+<script setup lang="ts" generic="TItem extends Record<string, unknown>">
+type Column = { value: string }
+
+defineProps<{ items: TItem[]; columns: Column[] }>()
+
+defineSlots<{
+	[slot: `header-${string}`]: ((column: Column) => unknown) | undefined
+	[slot: `item-${string}`]: ((item: TItem) => unknown) | undefined
+}>()
+</script>
+
+<template>
+	<table>
+		<tr v-for="(item, index) in items" :key="index">
+			<td v-for="column in columns" :key="column.value">
+				<slot :name="`item-${column.value}`" v-bind="item" />
+			</td>
+		</tr>
+	</table>
+</template>

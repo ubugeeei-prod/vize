@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "strict": true, "module": "ESNext", "moduleResolution": "Bundler", "jsx": "preserve", "noEmit": true },
+  "include": ["src/**/*.ts", "src/**/*.vue"],
+  "contentMappers": [{ "package": "vize", "extensions": [".vue"] }]
+}

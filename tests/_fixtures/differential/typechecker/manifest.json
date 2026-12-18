@@ -70320,6 +70320,40 @@
       }
     },
     {
+      "id": "typechecker/regression/dynamic-slot-spread-14934",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "dynamic-slot-spread-14934/src/Table.vue.txt",
+          "sha256": "589445050e38489ae0fb715427c7d5ea0d068f1c0e7a0b6e575dbcb0a94f7022",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "dynamic-slot-spread-14934/tsconfig.json.txt",
+          "sha256": "8e4ab3a5863a6ec23e73d8834b0df8cc504698e8fc61ac5765e17cca08d7b8e6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_canon_slot_contracts_cli::spreads::dynamic_slot_spreads_use_only_the_selected_template_literal_signature covers #14934. A generic item spread into an item-* outlet passes with an unrelated header-* signature present. Spreading the column instead reports TS2345 at 16:6, matching vue-tsc 3.4.3."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/editor-mirror-hash-sampling",
       "state": "active",
       "targets": [
