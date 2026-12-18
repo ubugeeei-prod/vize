@@ -3,7 +3,7 @@
 //! same rows, so a value is owned by exactly one of them.
 
 use super::super::component_prop_bindings::overridden_component_binding;
-use super::super::component_props::is_checkable_prop;
+use super::super::component_props::{has_per_prop_value_check, is_checkable_prop};
 use crate::virtual_ts::helpers::{component_aria_prop_keys, component_prop_key};
 use vize_carton::FxHashSet;
 use vize_croquis::croquis::ComponentUsage;
@@ -56,9 +56,12 @@ pub(crate) fn named_entry_marks(
                 .iter()
                 .any(|spread| spread.start >= prop.start);
             // Contextual typing of a class object can retain literal types
-            // here while the mapped per-prop check widens them. Report once.
-            let bound_class =
-                replaced_static_class && prop.is_dynamic && prop.name.as_str() == "class";
+            // here while the mapped per-prop check widens them. Report once,
+            // but only when that per-prop check exists to report it.
+            let bound_class = replaced_static_class
+                && prop.is_dynamic
+                && prop.name.as_str() == "class"
+                && has_per_prop_value_check(prop);
             Some(aria.is_some() || bound_class || (before_spread && !repeated))
         })
         .collect()
