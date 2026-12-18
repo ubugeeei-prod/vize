@@ -11,15 +11,21 @@ export function prepareNuxtPrerequisites(
   command: (args: string[], timeout: number) => void,
 ): void {
   if (name !== "npmx.dev") return;
+  for (const task of npmxPrerequisiteTasks(postinstall)) {
+    command(npmxGeneratorTaskArgs(task), 120_000);
+  }
+}
+
+export function npmxPrerequisiteTasks(postinstall: unknown) {
+  const tasks = ["generate:lexicons", "generate:sprite"] as const;
   assert.equal(typeof postinstall, "string", "npmX must retain its authored postinstall");
-  for (const task of ["generate:lexicons", "generate:sprite"] as const) {
+  for (const task of tasks) {
     assert.ok(
       (postinstall as string).includes(`vp run ${task}`),
       `npmX no longer authors the ${task} prerequisite`,
     );
   }
-  for (const task of ["generate:lexicons", "generate:sprite"] as const)
-    command(npmxGeneratorTaskArgs(task), 120_000);
+  return tasks;
 }
 
 export function retainNuxtPrerequisites(

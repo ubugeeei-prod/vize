@@ -20,3 +20,16 @@ snapshot, readiness, and performance commands. Tests under `tooling/` also run
 in focused GitHub Actions lanes; inspect the relevant workflow when changing
 one of their paths or assumptions. For the Davinci stage model and phase-specific
 oracles, start at the [Davinci guide](../docs/davinci/README.md).
+
+### Compare the prepared npmx check (#14922)
+
+With the pinned npmx Git submodule initialized, Node 24, setup-vp and the normal
+Vize/Corsa test binaries, run `node tests/scripts/npmx-prepared-check.ts` from
+the repository root. This opt-in probe installs the reviewed replacement
+dependency graph and generates Nuxt's app types in a separate copy. The two
+expired package previews are **not** the original dependencies.
+
+The printed folder contains the dependency receipt, exact commands and raw
+diagnostics from vue-tsc's project build and Vize's app Vue pattern. Their
+input scopes differ: compare file, code and range rather than subtracting totals.
+The probe does not refresh the raw App E2E snapshot or assert checker parity.
