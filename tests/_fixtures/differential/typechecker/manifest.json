@@ -72565,6 +72565,38 @@
       }
     },
     {
+      "id": "typechecker/regression/native-cached-project-14936",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "native-cached-project-14936/project.json.txt",
+          "sha256": "f20774d70de0c9624ddb2ad7b99c31e272c69ba5832ad4e068f71af094be7283",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "native-cached-project-14936/source.ts.txt",
+          "sha256": "905319710d0bdb166b6cf8af0f8e2756871a95c02073857314ce9ff8fc65c804",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "project_handle::wire_tests::numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metadata"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/native-element-type-parameter-14147",
       "state": "active",
       "targets": [

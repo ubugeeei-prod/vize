@@ -1,0 +1,11 @@
+{
+  "id": "p./workspace/tsconfig.json",
+  "handle": 41,
+  "configFileName": "/workspace/tsconfig.json",
+  "parsedCommandLine": {
+    "options": {},
+    "fileNames": [
+      "/private/tmp/vize-project-lifetime-14549-vMOKIa/source.ts"
+    ]
+  }
+}

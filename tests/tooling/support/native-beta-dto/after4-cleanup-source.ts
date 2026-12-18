@@ -113,6 +113,20 @@ type CleanupPackage = readonly [string, string, readonly string[]];
 export const sdk5CleanupPackages: readonly CleanupPackage[] = sdk4CleanupPackages.map(
   ([name, , dependencies]) => [name, sdk5Checksums[name]!, dependencies] as const,
 );
+// #14936 requires project lifetime handles. The seven crates retain the
+// same dependency lists. Pin their beta.8 checksums independently of the lock.
+const sdk8Checksums: Record<(typeof sdk4CleanupPackages)[number][0], string> = {
+  corsa: "4b6ea3770c865969475c5827cefc4b5c6c5976d65af5559dee9fde4ae9f51b1e",
+  corsa_client: "f39e96be221a98de0513fbe6753ec49ea35994d15ffb5453e3d696b6b34b28ec",
+  corsa_core: "05d0bb69fb22eb4d63f449f19dfc9d00a3e0733dc72525e340f0eba1df24c1d9",
+  corsa_jsonrpc: "1fc32051bee75cb3ce7e002c8ada99b8cddf01db996535e8ad8e4dafcd8b55ae",
+  corsa_lsp: "e2906619985b05e982ee833c7a72588ff5a35dd1426b76ec637d4a095912466e",
+  corsa_orchestrator: "45f9d93d9cfd47b5e4ed60d723e4ae843224d160890e7be48ad0d7bcc967fd4b",
+  corsa_runtime: "4c137e4f725b5db519c47af0ea08f6b2a37ab6af20cf963b93771c0f85af3d47",
+};
+const sdk8CleanupPackages: readonly CleanupPackage[] = sdk4CleanupPackages.map(
+  ([name, , dependencies]) => [name, sdk8Checksums[name], dependencies] as const,
+);
 /** Each registered SDK generation keeps the same source-authored two-close cleanup. */
 export const cleanupGenerations: ReadonlyMap<string, readonly CleanupPackage[]> = new Map<
   string,
@@ -120,6 +134,7 @@ export const cleanupGenerations: ReadonlyMap<string, readonly CleanupPackage[]> 
 >([
   ["2.0.0-beta.4", sdk4CleanupPackages],
   ["2.0.0-beta.5", sdk5CleanupPackages],
+  ["2.0.0-beta.8", sdk8CleanupPackages],
 ]);
 const names: readonly string[] = sdk4CleanupPackages.map((row) => row[0]);
 const observer = "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";

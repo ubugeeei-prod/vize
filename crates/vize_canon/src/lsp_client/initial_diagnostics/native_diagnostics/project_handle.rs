@@ -2,8 +2,9 @@
 //!
 //! TypeScript 7.1.1-rc's public proto.generated.d.ts requires the numeric
 //! `ProjectResponse.handle` in GetSourceFileParams and compiler-kind requests.
-//! The pinned SDK retains only `id`. Resolve the missing handle only after the
-//! host explicitly refuses that legacy wire shape, within the same snapshot.
+//! Corsa can learn the handle from updateSnapshot and send it for us.
+//! Confirm the project descriptor in the same snapshot before using the
+//! RC diagnostics ABI, including on hosts that first reject a logical ID.
 
 use super::{
     ApiClient, CorsaError, Failure, ManagedSnapshot, ProjectResponse, Value, block_on, cstr, json,
@@ -31,6 +32,15 @@ pub(super) fn read_source(
     let request = |wire: &Value| json!({"snapshot":snapshot.handle,"project":wire,"file":name});
     let result = block_on(client.raw_binary_request("getSourceFile", request(project_wire)));
     match result {
+        // With a cached handle there is no refusal. A valid RC source
+        // packet identifies the protocol, but does not prove ownership.
+        Ok(Some(encoded))
+            if project_wire.is_string()
+                && super::decode_lifetime_project_snapshot_text(&encoded, name).is_ok() =>
+        {
+            *project_wire = resolve_lifetime(client, snapshot, project, name)?;
+            Ok(Some(encoded))
+        }
         Err(CorsaError::Rpc(error))
             if project_wire.is_string()
                 && error.code == -32603
@@ -39,19 +49,28 @@ pub(super) fn read_source(
                     HANDLE_REFUSAL | HANDLE_REFUSAL_ALTERNATE
                 ) =>
         {
-            super::checkpoint()?;
-            let response = block_on(client.raw_json_request(
-                "getDefaultProjectForFile",
-                json!({"snapshot":snapshot.handle,"file":name}),
-            ))
-            .map_err(|error| super::classify("getDefaultProjectForFile", error))?;
-            *project_wire = lifetime_handle(project, response)?;
+            *project_wire = resolve_lifetime(client, snapshot, project, name)?;
             super::checkpoint()?;
             block_on(client.raw_binary_request("getSourceFile", request(project_wire)))
                 .map_err(|error| super::classify("getSourceFile", error))
         }
         result => result.map_err(|error| super::classify("getSourceFile", error)),
     }
+}
+
+fn resolve_lifetime(
+    client: &ApiClient,
+    snapshot: &ManagedSnapshot,
+    project: &ProjectResponse,
+    name: &str,
+) -> Result<Value, Failure> {
+    super::checkpoint()?;
+    let response = block_on(client.raw_json_request(
+        "getDefaultProjectForFile",
+        json!({"snapshot":snapshot.handle,"file":name}),
+    ))
+    .map_err(|error| super::classify("getDefaultProjectForFile", error))?;
+    lifetime_handle(project, response)
 }
 
 fn lifetime_handle(project: &ProjectResponse, response: Value) -> Result<Value, Failure> {

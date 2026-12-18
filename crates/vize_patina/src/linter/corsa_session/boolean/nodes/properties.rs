@@ -3,7 +3,9 @@
 //! of its child properties are present, in visitor order (typescript-go
 //! `internal/api/encoder`). Declarations a symbol names in another file are
 //! read here instead of parsing their text.
-use super::{NODE, Tree, invalid, word};
+use std::borrow::Cow;
+
+use super::{NODE, Tree, invalid};
 use corsa::api::NodeHandle;
 use vize_l0::cstr;
 
@@ -45,7 +47,7 @@ const DATA_TYPE: u32 = 0xc000_0000;
 pub(in crate::linter) struct Syntax<'a> {
     tree: Tree<'a>,
     count: usize,
-    path: &'a str,
+    file: Cow<'a, str>,
 }
 
 impl<'a> Syntax<'a> {
@@ -66,9 +68,8 @@ impl<'a> Syntax<'a> {
         if root.checked_add(12).is_none_or(|end| end > tree.structured) {
             return Err(invalid("truncated source-file metadata"));
         }
-        let path = std::str::from_utf8(tree.string(word(data, root + 8)?)?)
-            .map_err(|_| invalid("invalid source path"))?;
-        Ok(Self { tree, count, path })
+        let file = tree.handle_file(root)?;
+        Ok(Self { tree, count, file })
     }
 
     pub(in crate::linter) fn kind(&self, index: usize) -> Option<u32> {
@@ -114,10 +115,11 @@ impl<'a> Syntax<'a> {
     }
 
     /// The node index a declaration handle names in this file: the compact
-    /// `<index>.<kind>.<path>` form, or a full `<pos>.<end>.<kind>.<path>`.
+    /// `<index>.<kind>.<file>` form (including any file ID), or a full
+    /// `<pos>.<end>.<kind>.<path>` on legacy hosts.
     pub(in crate::linter) fn index_of(&self, handle: &NodeHandle) -> Option<usize> {
         if let Ok(parsed) = handle.parse() {
-            if parsed.path.as_str() != self.path {
+            if parsed.path.as_str() != self.file {
                 return None;
             }
             return (1..self.count).find(|&index| {
@@ -129,13 +131,13 @@ impl<'a> Syntax<'a> {
         let mut parts = handle.as_str().splitn(3, '.');
         let index = parts.next()?.parse::<usize>().ok()?;
         let kind = parts.next()?.parse::<u32>().ok()?;
-        (parts.next()? == self.path && self.kind(index) == Some(kind)).then_some(index)
+        (parts.next()? == self.file && self.kind(index) == Some(kind)).then_some(index)
     }
 
     pub(in crate::linter) fn handle(&self, index: usize) -> Option<NodeHandle> {
         let kind = self.kind(index)?;
         Some(NodeHandle::from(
-            cstr!("{index}.{kind}.{}", self.path).as_str(),
+            cstr!("{index}.{kind}.{}", self.file).as_str(),
         ))
     }
 }

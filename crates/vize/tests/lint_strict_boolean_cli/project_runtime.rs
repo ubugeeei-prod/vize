@@ -110,3 +110,59 @@ fn project_tsrs_discovery_preserves_nullable_boolean_findings() {
         source
     );
 }
+
+#[test]
+fn tsrs_path_preserves_floating_promise_diagnostics() {
+    let source = include_str!(
+        "../../../../tests/_fixtures/differential/linter/native-tsrs-handles-14936/App.vue.txt"
+    );
+    let Some(project) = project(source, json!({})) else {
+        return;
+    };
+    let config_path = project.path().join("vite.config.mjs");
+    let runtime = &read_native_config(&config_path)["typeChecker"]["corsaPath"];
+    let config = json!({
+        "typeChecker": { "tsrsPath": runtime },
+        "linter": {
+            "typeAware": true,
+            "rules": { "type/no-floating-promises": "error" }
+        }
+    });
+    fs::write(
+        &config_path,
+        vite_config::source(serde_json::to_vec(&config).unwrap()),
+    )
+    .unwrap();
+
+    let (status, report) = lint(project.path());
+    assert_eq!(status, Some(1), "{report}");
+    let messages = report[0]["messages"].as_array().unwrap();
+    assert_eq!(messages.len(), 1, "{report}");
+    let message = &messages[0];
+    assert_eq!(message["ruleId"], "type/no-floating-promises", "{report}");
+    assert_eq!(
+        json!([
+            message["line"],
+            message["column"],
+            message["endLine"],
+            message["endColumn"]
+        ]),
+        json!([5, 1, 5, 7])
+    );
+
+    fs::write(
+        project.path().join("App.vue"),
+        source.replace("\nload()", "\nvoid load()"),
+    )
+    .unwrap();
+    let (status, report) = lint(project.path());
+    assert_eq!(status, Some(0), "{report}");
+    assert!(
+        report
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|file| file["messages"] == json!([])),
+        "{report}"
+    );
+}
