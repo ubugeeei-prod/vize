@@ -69411,6 +69411,16 @@
           "path": "component-class-precedence-14922/AppLogo.vue.txt",
           "sha256": "8d9345382090bd653ba90bec878b5e91762bed966ff5fa2ea6d34f21a43e7517",
           "role": "regression-reproduction"
+        },
+        {
+          "path": "component-class-precedence-14922/Generic.vue.txt",
+          "sha256": "9c2c6d963685e52962078c082c04260affac9a0aa40e07f7116a1f6f9fa00071",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-class-precedence-14922/Probe.vue.txt",
+          "sha256": "b3ce26ea003f445c8c2340a53d3fbf6f8ff166c351b73e118234552e9458eb97",
+          "role": "regression-reproduction"
         }
       ],
       "dialectCoverage": {
