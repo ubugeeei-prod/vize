@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import AppLogo from './AppLogo.vue'
+const dark = true
+</script>
+<template>
+  😀<AppLogo class="base" :class="dark ? 'black' : 'white'" />
+</template>
