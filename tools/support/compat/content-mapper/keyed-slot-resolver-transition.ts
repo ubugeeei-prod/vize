@@ -29,7 +29,10 @@ const forwardingRaw = readFileSync(
     import.meta.url,
   ),
 );
-assert.equal(sha(forwardingRaw), "c1429837c60a7e93e409a79555cf515508da6f3b62c0c84e8ddd081d9b20b264");
+assert.equal(
+  sha(forwardingRaw),
+  "c1429837c60a7e93e409a79555cf515508da6f3b62c0c84e8ddd081d9b20b264",
+);
 const forwarding = JSON.parse(forwardingRaw.toString()) as {
   schema: string;
   path: string;
