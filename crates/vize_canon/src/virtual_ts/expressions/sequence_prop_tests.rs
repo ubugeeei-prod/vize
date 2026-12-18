@@ -87,7 +87,7 @@ fn already_parenthesized_sequence_prop_values_are_not_double_wrapped() {
 }
 
 #[test]
-fn sequence_values_stay_single_in_merged_class_and_spread_entries() {
+fn sequence_values_stay_single_in_bound_class_and_spread_entries() {
     let script = r#"import Child from "./Child.vue"
 const classes = { active: true }
 const props = { id: "child" }
@@ -103,10 +103,8 @@ const props = { id: "child" }
 
     let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
     assert!(
-        output
-            .code
-            .contains(r#""class": ["base", (void 0, classes)]"#),
-        "a sequence class binding must remain one merged array element:\n{}",
+        output.code.contains(r#""class": (void 0, classes)"#),
+        "a sequence class binding must remain one grouped expression:\n{}",
         output.code
     );
     assert!(

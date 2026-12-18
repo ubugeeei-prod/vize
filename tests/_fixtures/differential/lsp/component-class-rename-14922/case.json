@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "lsp/regression/component-class-rename-14922",
+  "provenance": {
+    "fixCommit": "a1af87d3de1ec2082c89759a564695f156b51a7e",
+    "issue": 14922,
+    "witnessPath": "crates/vize_maestro/src/ide/corsa_support/canonical/rename/merged_class_tests.rs",
+    "inputOrigin": "Reduced static and bound component class pair from npmx Brand/Customize.vue with a UTF-16 offset control.",
+    "contractOrigin": "Complete stdio responses from vize 0.918.0 before the change to class checking."
+  },
+  "input": {
+    "source": "App.vue.txt",
+    "runtimePath": "App.vue",
+    "sha256": "0fd8db11d6658158ec5717ebed1d9a57dead24e8c221b19d4bf9fa37d94ca872"
+  },
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "entry": "App.vue",
+  "documentVersion": 1,
+  "method": "textDocument/rename",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "ede9e7b8ac491859196bd32d67957a12c6bea5d6db249babda0d5cc0a1b0576b"
+  },
+  "scope": "Rename the script binding and its use inside the bound class after an astral character. Preserve the static class."
+}

@@ -7,7 +7,7 @@ mod define_model_modifiers;
 mod dynamic_component_props;
 
 #[test]
-fn generic_props_call_merges_static_and_dynamic_class_bindings() {
+fn generic_props_call_uses_the_later_bound_class() {
     let script = r#"import TeacherCard from "./TeacherCard.vue"
 const teacher = { name: "Ada" }
 const isLoading = false
@@ -30,8 +30,8 @@ const isLoading = false
     assert!(
         output
             .code
-            .contains("\"class\": [\"ma-1\", { 'loading-place-holder': isLoading }]"),
-        "expected merged class binding in generic props call:\n{}",
+            .contains("\"class\": { 'loading-place-holder': isLoading }"),
+        "expected the bound class in generic props call:\n{}",
         output.code
     );
     assert_eq!(
@@ -222,7 +222,7 @@ const isLoading = false
     assert!(
         output
             .code
-            .contains("const __vize_prop_check_0_class: __Child_0_prop_class = \"static-card\";"),
+            .contains("const __vize_prop_check_0_class: unknown = \"static-card\";"),
         "the static class value keeps the base check name:\n{}",
         output.code
     );
@@ -239,7 +239,7 @@ const isLoading = false
             .matches("const __vize_prop_check_0_class")
             .count(),
         2,
-        "both authored values stay checked:\n{}",
+        "both authored values retain their own mappings:\n{}",
         output.code
     );
 }

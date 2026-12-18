@@ -1942,6 +1942,47 @@
       }
     },
     {
+      "id": "lsp/regression/component-class-rename-14922",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "component-class-rename-14922",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "0fd8db11d6658158ec5717ebed1d9a57dead24e8c221b19d4bf9fa37d94ca872"
+          }
+        ]
+      },
+      "case": {
+        "path": "component-class-rename-14922/case.json",
+        "sha256": "4d043ee4064eeb106ad9013ade4714532f927b93e480bd98db628834d42db230"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-display-names-hover",
       "state": "active",
       "targets": [

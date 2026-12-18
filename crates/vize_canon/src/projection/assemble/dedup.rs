@@ -49,15 +49,36 @@ pub(super) fn dedup<P>(diagnostics: Vec<AssembledDiagnostic<P>>) -> Vec<Assemble
 }
 
 /// The message with its leading `Type '<literal>'` widened to the literal's
-/// primitive, or `None` when the message does not start with a literal type.
+/// primitive, including a single boolean property in a class object.
 pub fn widen_leading_literal_type(message: &str) -> Option<String> {
     const PREFIX: &str = "Type '";
     const NEEDLE: &str = "' is not assignable to ";
     let rest = message.strip_prefix(PREFIX)?;
     let (literal, after) = rest.split_once(NEEDLE)?;
-    let widened = widened_primitive_name(literal)?;
     let mut normalized = String::from(PREFIX);
-    normalized.push_str(widened);
+    if let Some(widened) = widened_primitive_name(literal) {
+        normalized.push_str(widened);
+    } else {
+        // An object binding such as :class="{ active: flag }" can also
+        // retain a literal in one check and widen it in the other. Only
+        // compare a single plain property. The full target and remaining
+        // message still have to match at the same authored position.
+        let member = literal.strip_prefix("{ ")?.strip_suffix("; }")?;
+        let (name, value) = member.split_once(": ")?;
+        if name.is_empty()
+            || !name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
+        {
+            return None;
+        }
+        if !matches!(value, "true" | "false") {
+            return None;
+        }
+        normalized.push_str("{ ");
+        normalized.push_str(name);
+        normalized.push_str(": boolean; }");
+    }
     normalized.push_str(NEEDLE);
     normalized.push_str(after);
     Some(normalized)
@@ -77,5 +98,27 @@ fn widened_primitive_name(rendered: &str) -> Option<&'static str> {
         }
         _ if rendered.parse::<f64>().is_ok() => Some("number"),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::widen_leading_literal_type;
+
+    #[test]
+    fn a_single_boolean_member_keeps_its_name_and_entire_target() {
+        let message = "Type '{ active: false; }' is not assignable to type 'string'.";
+        assert_eq!(
+            widen_leading_literal_type(message).as_deref(),
+            Some("Type '{ active: boolean; }' is not assignable to type 'string'.")
+        );
+        for other in [
+            "active: true; other: false",
+            "active: boolean",
+            "active: 1",
+            "nested: { active: true; }",
+        ] {
+            assert!(widen_leading_literal_type(&message.replace("active: false", other)).is_none());
+        }
     }
 }

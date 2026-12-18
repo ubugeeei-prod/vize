@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import Generic from './Generic.vue'
+const red = "red" as const
+</script>
+<template>
+  <Generic :choice="red" :class="'bad'" />
+  <Generic :choice="red" class="base" :class="'bad'" />
+  <Generic :choice="red" class="base" :class="123" />
+  <Generic :choice="red" class="base" :class="'red'" />
+</template>

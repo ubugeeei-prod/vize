@@ -1,0 +1,63 @@
+[
+  {
+    "method": "textDocument/prepareRename",
+    "params": {
+      "position": {
+        "line": 2,
+        "character": 7
+      }
+    },
+    "result": {
+      "end": {
+        "character": 10,
+        "line": 2
+      },
+      "start": {
+        "character": 6,
+        "line": 2
+      }
+    }
+  },
+  {
+    "method": "textDocument/rename",
+    "params": {
+      "position": {
+        "line": 2,
+        "character": 7
+      },
+      "newName": "darkMode"
+    },
+    "result": {
+      "changes": {
+        "${workspace}/App.vue": [
+          {
+            "newText": "darkMode",
+            "range": {
+              "end": {
+                "character": 10,
+                "line": 2
+              },
+              "start": {
+                "character": 6,
+                "line": 2
+              }
+            }
+          },
+          {
+            "newText": "darkMode",
+            "range": {
+              "end": {
+                "character": 38,
+                "line": 5
+              },
+              "start": {
+                "character": 34,
+                "line": 5
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

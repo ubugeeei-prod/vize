@@ -1,0 +1,4 @@
+<script setup lang="ts" generic="T extends string">
+defineProps<{choice: T; class?: NoInfer<T>}>()
+</script>
+<template><div/></template>

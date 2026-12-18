@@ -8,7 +8,8 @@
 
 use super::super::types::{VizeMapping, VizeSubSpan};
 use super::component_prop_bindings::{
-    collect_generated_class_bindings, collect_generated_named_bindings, overridden_by_later_static,
+    collect_generated_class_bindings, collect_generated_named_bindings,
+    overridden_component_binding,
 };
 use super::component_props::{ComponentPropSource, is_checkable_prop};
 use super::prop_sources::append_prop_value;
@@ -111,7 +112,7 @@ pub(crate) fn append_props_literal(
     let mut spreads = usage.spread_props.iter().peekable();
     let marks = named_entry_marks(usage, (merge_class_bindings, merge_style_bindings));
     for (prop, marked) in usage.props.iter().zip(marks) {
-        if !is_checkable_prop(prop) || overridden_by_later_static(usage, prop) {
+        if !is_checkable_prop(prop) || overridden_component_binding(usage, prop) {
             continue;
         }
         while let Some(spread) = spreads.next_if(|pending| pending.start < prop.start) {
@@ -157,6 +158,10 @@ pub(crate) fn append_props_literal(
         };
         if !rows.merged && (!rows.ignored_primary || source_context.is_inference_only()) {
             source_context.record_prop_projection_with_receivers(usage, prop, rows.name, rows.value, (ts, false));
+        } else if !rows.merged && prop.is_dynamic && prop.name.as_str() == "class" {
+            // The `@ts-ignore` covers only the entry's first line. The bound
+            // class's per-prop check owns every line of its value.
+            source_context.record_merged_prop_echo(usage, prop, rows.value);
         }
         for (binding, value) in rows.merged_values {
             source_context.record_merged_prop_echo(usage, binding, value);

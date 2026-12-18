@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import AppLogo from './AppLogo.vue'
+const dark = true
+const maybe = Math.random() > .5 ? 'yes' : 'no'
+</script>
+<template>
+  <AppLogo class="base" :class="dark ? 'black' : 'white'" />
+  <AppLogo class="base" :class="maybe" />
+  <AppLogo class="base" :class="42" />
+  <AppLogo class="base" :class="{ active: dark }" />
+  <AppLogo :class="42" class="base" />
+  <AppLogo class="base" :class="missing" />
+  <AppLogo :class="42" />
+</template>
