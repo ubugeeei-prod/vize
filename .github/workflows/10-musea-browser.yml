@@ -144,7 +144,7 @@ jobs:
     name: Musea real Chromium contracts
     needs: plan
     if: ${{ needs.plan.outputs.browser == 'true' }}
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 5
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/10-musea-browser/scripts"

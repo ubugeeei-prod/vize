@@ -34,6 +34,10 @@ macos = "blacksmith-12vcpu-macos-15"
 linuxSmall = "blacksmith-4vcpu-ubuntu-2404"
 // Source checks keep their complete commands on the available mid-size pool.
 linuxValidation = "blacksmith-16vcpu-ubuntu-2404"
+// Packaging, consumer and browser contract jobs whose Blacksmith history
+// shows at most ~6 busy cores and low memory. 8 vCPUs leave them headroom
+// without holding a 32-vCPU slot at the pool's concurrency cap.
+linuxLight = "blacksmith-8vcpu-ubuntu-2404"
 
 function use(action: String): Dynamic = new { uses = action }
 

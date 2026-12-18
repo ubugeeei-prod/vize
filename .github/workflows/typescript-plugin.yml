@@ -33,7 +33,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   packed-consumer:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 25
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true

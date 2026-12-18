@@ -68,6 +68,26 @@ const validationPoolJobs: Readonly<Record<string, readonly string[]>> = {
   "pr-performance-observation.yml": ["observe"],
 };
 const validationRunner = "blacksmith-16vcpu-ubuntu-2404";
+// Jobs sized down from the 32-vCPU class on their Blacksmith CPU and memory
+// history: each used well under half its cores with low peak memory.
+const lightRunner = "blacksmith-8vcpu-ubuntu-2404";
+const rightsizedJobs: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "05-vscode-vsix.yml": { validate: lightRunner },
+  "08-nuxt-styles.yml": { "nuxt-style-build": lightRunner },
+  "08-rspack.yml": { browser: validationRunner },
+  "08-vite-plus.yml": {
+    consumers: lightRunner,
+    "lint-consumers": lightRunner,
+    "task-cache": lightRunner,
+  },
+  "08-vitest.yml": { consumers: lightRunner },
+  "10-musea-browser.yml": { "musea-browser": lightRunner },
+  "deploy-docs.yml": { deploy: lightRunner },
+  "language-project-fixtures.yml": { "language-project-fixtures": lightRunner },
+  "rust-pr-target-seed.yml": { "seed-vp-bootstrap": lightRunner },
+  "typescript-plugin.yml": { "packed-consumer": lightRunner },
+  "typescript-provider-vsix.yml": { package: lightRunner, "installed-extension": lightRunner },
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === "object" && !Array.isArray(value);
@@ -213,7 +233,7 @@ function workflowRunnerLabels(
     if (plannedRunnerCondition(file, id, value["runs-on"])) return [plannedBusyRunner];
     const declared = Array.isArray(value["runs-on"]) ? value["runs-on"] : [value["runs-on"]];
     const strategy = isRecord(value.strategy) ? value.strategy : {};
-    return declared.flatMap((runner) => {
+    const labels = declared.flatMap((runner) => {
       if (typeof runner !== "string") return [];
       const matrixKeys = [...runner.matchAll(/matrix\.(?:[A-Za-z0-9_-]+\.)*([A-Za-z0-9_-]+)/g)].map(
         (match) => match[1]!,
@@ -228,6 +248,10 @@ function workflowRunnerLabels(
       assert.ok(resolved.length > 0, `cannot resolve runner matrix expression: ${runner}`);
       return resolved;
     });
+    const rightsized = rightsizedJobs[file]?.[id];
+    if (!rightsized) return labels;
+    assert.ok(labels.includes(rightsized), `${file}: ${id} must run on ${rightsized}`);
+    return labels.filter((runner) => runner !== rightsized);
   });
 }
 

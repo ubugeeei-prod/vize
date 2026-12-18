@@ -21,7 +21,7 @@ jobs {
   deploy {
     name = "Deploy completed docs build"
     `if` = "${{ github.event.workflow_run.conclusion == 'success' }}"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     concurrency {
       group = "pages-main"
       // Preserve newer pending deploys when an older build finishes late.

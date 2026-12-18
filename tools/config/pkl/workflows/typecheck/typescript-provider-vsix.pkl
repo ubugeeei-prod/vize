@@ -151,7 +151,7 @@ jobs {
   package {
     name = "Package the current Linux and Windows platform VSIXs"
     needs = "native"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 20
     steps = new Listing {
       ...ci.stageWorkflowScripts("typescript-provider-vsix")
@@ -206,7 +206,7 @@ jobs {
         include = new Listing {
           new Dynamic {
             os = "Linux"
-            runner = ci.linux
+            runner = ci.linuxLight
             platform = "linux-x64"
           }
           new Dynamic {
