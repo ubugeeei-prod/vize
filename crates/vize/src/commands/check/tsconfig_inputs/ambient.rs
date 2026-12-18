@@ -29,11 +29,13 @@ mod content_mapper;
 mod installed_references;
 mod nuxt_reference_overrides;
 mod realpaths;
+mod relative_type_directives;
 mod top_level;
 
 pub(crate) use augmentation_imports::AugmentationImports;
 pub(crate) use installed_references::installed_reference_declarations;
 pub(crate) use nuxt_reference_overrides::nuxt_reference_overrides;
+pub(crate) use relative_type_directives::collect_installed_type_references;
 
 pub(crate) use content_mapper::{
     collect_content_mapper_ambient_declarations, collect_selected_nuxt_import_manifests,
@@ -74,6 +76,7 @@ pub(crate) fn collect_ambient_declaration_files(
         explicit_type_declarations,
         contents,
         None,
+        relative_type_directives::Resolution::new(tsconfig_path, cache),
     )
 }
 
@@ -100,6 +103,7 @@ pub(crate) fn collect_hidden_ambient_declaration_files(
         explicit_type_declarations,
         contents,
         Some(&visible),
+        relative_type_directives::Resolution::new(tsconfig_path, cache),
     )
     .into_iter()
     .filter(|path| !visible.contains(path))
@@ -112,6 +116,7 @@ fn collect_ambient_declaration_files_from(
     explicit_type_declarations: Vec<PathBuf>,
     mut contents: DeclarationContents,
     visible_files: Option<&FxHashSet<PathBuf>>,
+    mut relative_types: relative_type_directives::Resolution<'_>,
 ) -> Vec<PathBuf> {
     let configured_file_count = files.len();
     let explicit_type_declarations = explicit_type_declarations
@@ -181,6 +186,16 @@ fn collect_ambient_declaration_files_from(
                 files.push(referenced);
             }
         }
+        let mut imports_original_declaration = false;
+        for referenced in relative_types.resolve(&path, &content, Some(&project_root)) {
+            if relative_type_directives::import_specifier(&referenced).is_some() {
+                // Keep the owner so its mirror can import the declaration at
+                // the installed origin, not from an isolated declaration copy.
+                imports_original_declaration = true;
+            } else if seen.insert(referenced.clone()) {
+                files.push(referenced);
+            }
+        }
         for referenced in reference_type_declaration_files(&path, &content, &mut contents) {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
@@ -189,7 +204,8 @@ fn collect_ambient_declaration_files_from(
 
         if !is_nuxt_import_manifest_path(&path)
             && !declares_shadowing_ambient_module(&content)
-            && (explicit_type_declarations.contains(&path)
+            && (imports_original_declaration
+                || explicit_type_declarations.contains(&path)
                 || (!is_reference_manifest && contributes_ambient_declarations(&content)))
         {
             // Another generated global augmentation can compete with the
@@ -400,9 +416,9 @@ fn reference_type_declaration_files(
         return Vec::new();
     };
     reference_type_packages(content)
-        .into_iter()
+        .iter()
         .flat_map(|reference| {
-            resolve_type_reference_declaration_files_reading(base_dir, reference.as_str(), contents)
+            resolve_type_reference_declaration_files_reading(base_dir, reference, contents)
         })
         .collect()
 }

@@ -6,6 +6,7 @@ use crate::support::corsa_requirement;
 mod augmented_native_listener;
 mod global_html_element_contract;
 mod mixed_parameterless_slots;
+mod relative_installed_type_reference;
 
 use std::{
     path::{Path, PathBuf},
