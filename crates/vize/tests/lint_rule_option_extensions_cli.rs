@@ -418,8 +418,13 @@ fn deprecated_element_checks_param_and_exempts_dynamic_components_14949() {
     let (code, reports) = observed(rule, &binding_fixture_options(rule), template);
     assert_eq!(code, Some(1));
     assert_eq!(reports.len(), 1, "{reports:?}");
-    assert_eq!(reports[0].0, 6);
-    assert!(reports[0].2.contains("param"));
+    assert_eq!(
+        (reports[0].0, reports[0].2.as_str()),
+        (
+            6,
+            "[vize:html/deprecated-element] <param> is a deprecated HTML element"
+        )
+    );
     assert_eq!(observed(rule, "{}", template).1.len(), 3);
     assert_eq!(refused(rule, "{ ignores: 'param' }").0, Some(2));
 }
