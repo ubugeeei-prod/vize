@@ -1,0 +1,1 @@
+export declare const Radio: <T>(props: { value: T; modelValue?: T }) => import("vue").VNode;

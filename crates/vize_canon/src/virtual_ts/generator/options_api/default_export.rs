@@ -1,6 +1,6 @@
 //! Default-export span classification for Options API virtual TypeScript.
 
-use oxc_ast::ast::{ExportDefaultDeclarationKind, Program, Statement};
+use oxc_ast::ast::{ExportDefaultDeclarationKind, ImportDeclarationSpecifier, Program, Statement};
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{FxHashSet, String};
 use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
@@ -107,6 +107,8 @@ pub(in crate::virtual_ts::generator) struct DefaultExportTargets {
     /// former line-scanning fallback, so it is only populated when neither
     /// `object` nor `class` applies.
     pub expr: Option<(usize, usize, usize)>,
+    /// The default expression is a directly imported runtime binding.
+    pub forwards_import: bool,
 }
 
 /// The rewrite tests use the same parse and classification as the generator.
@@ -149,6 +151,29 @@ fn default_export_targets(_script: &str, program: &Program<'_>) -> DefaultExport
             // formatting (`export default{` with no space, multi-line calls),
             // which the previous line scanner mishandled.
             other => {
+                if let ExportDefaultDeclarationKind::Identifier(id) = other {
+                    targets.forwards_import =
+                        program.body.iter().any(|statement| {
+                            let Statement::ImportDeclaration(import) = statement else {
+                                return false;
+                            };
+                            !import.import_kind.is_type()
+                                && import.specifiers.iter().flatten().any(|specifier| {
+                                    match specifier {
+                                        ImportDeclarationSpecifier::ImportSpecifier(specifier) => {
+                                            !specifier.import_kind.is_type()
+                                                && specifier.local.name == id.name
+                                        }
+                                        ImportDeclarationSpecifier::ImportDefaultSpecifier(
+                                            specifier,
+                                        ) => specifier.local.name == id.name,
+                                        ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => {
+                                            false
+                                        }
+                                    }
+                                })
+                        });
+                }
                 let declaration_span = other.span();
                 targets.expr = Some((
                     export.span.start as usize,
@@ -167,6 +192,27 @@ fn default_export_targets(_script: &str, program: &Program<'_>) -> DefaultExport
 mod tests {
     use super::analyze_options_api_script;
     use vize_carton::{FxHashSet, String};
+
+    #[test]
+    fn classifies_only_direct_value_imports_as_forwarded_defaults() {
+        for (script, forwards_import) in [
+            ("import { Radio as C } from 'ui'; export default C;", true),
+            ("import C from './C.vue'; export default C;", true),
+            ("import { type C } from 'ui'; export default C;", false),
+            ("import type C from 'ui'; export default C;", false),
+            ("import * as C from 'ui'; export default C;", false),
+            ("import C from 'ui'; export default { extends: C };", false),
+            ("const C = {}; export default C;", false),
+        ] {
+            assert_eq!(
+                analyze_options_api_script(None, script, true, false)
+                    .default_export
+                    .forwards_import,
+                forwards_import,
+                "{script}"
+            );
+        }
+    }
 
     #[test]
     fn shared_options_facts_preserve_export_and_repeated_mixin_precedence() {

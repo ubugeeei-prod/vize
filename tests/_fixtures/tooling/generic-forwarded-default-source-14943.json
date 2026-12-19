@@ -1,0 +1,26 @@
+{
+  "schema": "vize.genericForwardedDefaultSource.v1",
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+  "before": {
+    "bytes": 20441,
+    "sha256": "5553c2a8b7d84b2808fcdfde7ff54b2fdb813e8e5b1af3e1850f3711c2a66533"
+  },
+  "after": {
+    "bytes": 20120,
+    "sha256": "0c7ecda6cd31adc1ce285d6b8f300c1bddc6a15f78358bf6aa32bd707de3ae1e"
+  },
+  "hunks": [
+    {
+      "before": "}\n\n/// The string index signature Vue's own component options carry, emitted ahead\n/// of [`VUE_COMPONENT_OPTIONS_MEMBERS`] for non-generic components.\n///\n/// `ComponentOptionsBase` \u2014 and therefore every `DefineComponent` \u2014 extends\n/// `LegacyOptions`, which declares:\n///\n/// ```ts\n/// interface LegacyOptions<...> {\n///   compatConfig?: CompatConfig;\n///   [key: string]: any;\n///   ...\n/// }\n/// ```\n///\n/// That is what makes `typeof SomeComponent` accept arbitrary members under\n/// `vue-tsc`. Without it, the classic `ref<typeof Child | null>(null)` template\n/// ref reports `TS2339` on every member of the child's expose surface (#4150).\n/// Declared members still win over the index signature, so the `never` markers\n/// keep excluding Fragment/Teleport/Suspense, and the *instance* type is\n/// untouched: `InstanceType<typeof Child>` keeps reporting a genuinely absent\n/// member exactly as `vue-tsc` does.\nconst COMPONENT_OPTIONS_INDEX_SIGNATURE: &str = \"  [key: string]: any;\\n\";\n\n",
+      "after": "}\n\n/// Vue legacy options allow arbitrary static members without widening instance keys (#4150).\nconst COMPONENT_OPTIONS_INDEX_SIGNATURE: &str = \"  [key: string]: any;\\n\";\n\n"
+    },
+    {
+      "before": "    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n",
+      "after": "    emits_info: &EmitsInfo,\n    generic_component_params: Option<GenericComponentContract<'_>>,\n    (authored_default, has_normal_script_default, forwards_import): (\n        AuthoredDefaultKind,\n        bool,\n        bool,\n    ),\n    static_raw_props_ref: Option<&str>,\n    static_slots: bool,\n"
+    },
+    {
+      "before": "        // component then stays deferred in every consumer (#13113).\n        AuthoredDefaultKind::Component => {\n            ts.push_str(\"$AuthoredComponent extends infer A extends object ? \");\n        }\n",
+      "after": "        // component then stays deferred in every consumer (#13113).\n        AuthoredDefaultKind::Component => {\n            // A plain script forwarding a callable component has no props of its own.\n            // Adding a constructor here causes consumers such as Vue Test Utils to\n            // infer its empty instance props instead of the original generic props.\n            if forwards_import {\n                ts.push_str(\n                    \"$AuthoredComponent extends (...args: any[]) => any ? $AuthoredComponent : \",\n                );\n            }\n            ts.push_str(\"$AuthoredComponent extends infer A extends object ? \");\n        }\n"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+<script lang="ts">
+import { Radio } from './external';
+export default Radio;
+</script>

@@ -19,27 +19,7 @@ pub(super) struct GenericComponentContract<'a> {
     pub(super) ref_resolver_type: Option<&'static str>,
 }
 
-/// The string index signature Vue's own component options carry, emitted ahead
-/// of [`VUE_COMPONENT_OPTIONS_MEMBERS`] for non-generic components.
-///
-/// `ComponentOptionsBase` — and therefore every `DefineComponent` — extends
-/// `LegacyOptions`, which declares:
-///
-/// ```ts
-/// interface LegacyOptions<...> {
-///   compatConfig?: CompatConfig;
-///   [key: string]: any;
-///   ...
-/// }
-/// ```
-///
-/// That is what makes `typeof SomeComponent` accept arbitrary members under
-/// `vue-tsc`. Without it, the classic `ref<typeof Child | null>(null)` template
-/// ref reports `TS2339` on every member of the child's expose surface (#4150).
-/// Declared members still win over the index signature, so the `never` markers
-/// keep excluding Fragment/Teleport/Suspense, and the *instance* type is
-/// untouched: `InstanceType<typeof Child>` keeps reporting a genuinely absent
-/// member exactly as `vue-tsc` does.
+/// Vue legacy options allow arbitrary static members without widening instance keys (#4150).
 const COMPONENT_OPTIONS_INDEX_SIGNATURE: &str = "  [key: string]: any;\n";
 
 /// Structural shape of the Vue component options object the SFC's default
@@ -142,7 +122,11 @@ pub(super) fn emit_default_export_declaration(
     (ts, summary): (&mut crate::virtual_ts::TextBuf, &Croquis),
     emits_info: &EmitsInfo,
     generic_component_params: Option<GenericComponentContract<'_>>,
-    (authored_default, has_normal_script_default): (AuthoredDefaultKind, bool),
+    (authored_default, has_normal_script_default, forwards_import): (
+        AuthoredDefaultKind,
+        bool,
+        bool,
+    ),
     static_raw_props_ref: Option<&str>,
     static_slots: bool,
     (fallthrough_props_ref, native_fallthrough_root, checks, hoist_shared_preamble): (
@@ -284,6 +268,14 @@ pub(super) fn emit_default_export_declaration(
         // check type keeps it as a substitution type, and `keyof` over the
         // component then stays deferred in every consumer (#13113).
         AuthoredDefaultKind::Component => {
+            // A plain script forwarding a callable component has no props of its own.
+            // Adding a constructor here causes consumers such as Vue Test Utils to
+            // infer its empty instance props instead of the original generic props.
+            if forwards_import {
+                ts.push_str(
+                    "$AuthoredComponent extends (...args: any[]) => any ? $AuthoredComponent : ",
+                );
+            }
             ts.push_str("$AuthoredComponent extends infer A extends object ? ");
         }
         AuthoredDefaultKind::Options => ts.push_str("$AuthoredComponent extends object ? "),

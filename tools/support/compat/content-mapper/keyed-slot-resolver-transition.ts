@@ -23,7 +23,40 @@ const record = JSON.parse(raw.toString()) as {
 assert.equal(record.schema, "vize.keyedSlotResolverSource.v1");
 assert.deepEqual(record.credit, { compiled: false, native: false, performance: false });
 
+const forwardingRaw = readFileSync(
+  new URL(
+    "../../../../tests/_fixtures/tooling/generic-forwarded-default-source-14943.json",
+    import.meta.url,
+  ),
+);
+assert.equal(
+  sha(forwardingRaw),
+  "82e8d5b8f3798a4c3e86575ba6a8a5ebceaab7acca3992eb7097e396aa9df836",
+);
+const forwarding = JSON.parse(forwardingRaw.toString()) as {
+  schema: string;
+  path: string;
+  before: Identity;
+  after: Identity;
+  hunks: { before: string; after: string }[];
+};
+assert.equal(forwarding.schema, "vize.genericForwardedDefaultSource.v1");
+
+function beforeGenericForwarding(path: string, current: string): string {
+  if (path !== forwarding.path || sha(current) !== forwarding.after.sha256) return current;
+  assert.equal(Buffer.byteLength(current), forwarding.after.bytes);
+  for (const hunk of forwarding.hunks) {
+    assert.notEqual(hunk.after, "");
+    assert.equal(current.split(hunk.after).length, 2);
+    current = current.replace(hunk.after, () => hunk.before);
+  }
+  assert.equal(Buffer.byteLength(current), forwarding.before.bytes);
+  assert.equal(sha(current), forwarding.before.sha256);
+  return current;
+}
+
 export function beforeKeyedSlotResolver(path: string, current: string): string {
+  current = beforeGenericForwarding(path, current);
   if (path !== record.path || sha(current) !== record.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), record.after.bytes);
   for (const hunk of record.hunks) {
