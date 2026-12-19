@@ -47,7 +47,6 @@ fn dom_host_loops_outside_the_emitted_shapes_are_refused() {
         // An `@empty` region on a loop that is itself a branch.
         "@if (items) {\n\t\t@for (const item of items; key item) {\n\t\t\t<li>{item}</li>\n\t\t} @empty {\n\t\t\t<li>none</li>\n\t\t}\n\t}",
         "@for await (const item of items; key item) {\n\t\t<li>{item}</li>\n\t}",
-        "@for (const item of items; key item) {\n\t\t<li key={item}>{item}</li>\n\t}",
         "@for (const item of items) {\n\t\t@if (item) {\n\t\t\t<b>{item}</b>\n\t\t}\n\t}",
     ] {
         let source =

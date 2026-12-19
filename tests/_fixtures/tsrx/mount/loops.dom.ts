@@ -110,3 +110,25 @@ export const Labels = /* @__PURE__ */ _defineComponent(function Labels(__props) 
   }), 128 /* KEYED_FRAGMENT */))
 };
 }, { props: ["items"] });
+
+export const HeadKey = /* @__PURE__ */ _defineComponent(function HeadKey(__props) {
+	return (_ctx, _cache) => {
+  return (_createElementVNode(_Fragment, null, _renderList(__props.rows, (row) => {
+    return (_createElementVNode("li", { key: row.id }, [
+      row.text
+    ]))
+  }), 128 /* KEYED_FRAGMENT */))
+};
+}, { props: ["rows"] });
+
+export const HeadKeyComponent = /* @__PURE__ */ _defineComponent(function HeadKeyComponent(__props) {
+	return (_ctx, _cache) => {
+  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.rows, (row) => {
+    return (_openBlock(), _createBlock(Pair, {
+      key: row.id,
+      id: row.id,
+      text: row.text
+    }, null, 8 /* PROPS */, ["id", "text"]))
+  }), 128 /* KEYED_FRAGMENT */))
+};
+}, { props: ["rows"] });

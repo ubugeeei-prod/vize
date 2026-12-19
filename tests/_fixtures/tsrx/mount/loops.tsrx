@@ -57,3 +57,15 @@ export function Labels({ items }: { items: string[] }) @{
 		</>
 	}
 }
+
+export function HeadKey({ rows }: { rows: { id: number; text: string }[] }) @{
+	@for (const row of rows; key row.id) {
+		<li key={row.text}>{row.text}</li>
+	}
+}
+
+export function HeadKeyComponent({ rows }: { rows: { id: number; text: string }[] }) @{
+	@for (const row of rows; key row.id) {
+		<Pair key={row.text} id={row.id} text={row.text} />
+	}
+}
