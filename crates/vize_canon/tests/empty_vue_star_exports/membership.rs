@@ -20,6 +20,7 @@ mod jsx_union_spread_generated;
 mod lazy_constructor_return_generated;
 mod provider_roster;
 mod public_instance_props_generated;
+mod public_slot_instance_generated;
 mod setup_verbatim_generated;
 mod static_slot_name_generated;
 
@@ -263,6 +264,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     lazy_constructor_return_generated::apply(&mut manifest, &mut members);
     static_slot_name_generated::apply(&mut manifest, &mut members);
     component_display_names_generated::apply(&mut manifest, &mut members);
+    public_slot_instance_generated::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 

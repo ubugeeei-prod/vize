@@ -73427,6 +73427,40 @@
       }
     },
     {
+      "id": "typechecker/regression/public-slot-instance-ref-14922",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "public-slot-instance-ref-14922/App.vue.txt",
+          "sha256": "1b04b5807a1dda84295a319aca0e2aee44844eb1cf95437caf42f44bb07f017e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-slot-instance-ref-14922/ButtonBase.vue.txt",
+          "sha256": "766bcb2eaffd585e0fd3ab957f4d2ecba6247fc91d0cedc5cec61028401b087d",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "html-template",
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::reported_library_components::public_slot_instance_ref_14922::typed_slot_component_ref_is_accepted_as_a_vue_public_instance; reduced VueUse assignability for #14922, not native admission."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/qualification-20261105",
       "state": "active",
       "targets": [
