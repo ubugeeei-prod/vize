@@ -1,5 +1,5 @@
 //! Select checker-owned syntax nodes instead of touching punctuation tokens.
-//! Wire layouts: TypeScript 7.0 protocol 5 and tsrs 7.1 beta/RC protocol 9.
+//! Wire layouts: TypeScript 7.0 (5), tsrs 7.1 beta/RC (9) and TypeScript 7.1 (10).
 //! Each handle belongs to the same source snapshot queried by the caller.
 use std::borrow::Cow;
 
@@ -13,7 +13,7 @@ mod tsrs_handles;
 pub(in crate::linter) use properties::{Syntax, kind as syntax_kind};
 
 const NODE: usize = 28;
-const HEADER_V9: usize = 64;
+const HEADER_WITH_FILE_ID: usize = 64;
 
 /// Read only the validated root kind; this grants no child-layout capability.
 pub(in crate::linter) fn source_file_kind(data: &[u8]) -> corsa::Result<u32> {
@@ -50,9 +50,12 @@ struct Tree<'a> {
 
 impl<'a> Tree<'a> {
     fn read(data: &'a [u8]) -> corsa::Result<Self> {
-        let header = match word(data, 0)? >> 24 {
+        let version = word(data, 0)? >> 24;
+        let header = match version {
             5 => 44,
-            9 => HEADER_V9,
+            // 7.1.2 retains the section offsets, 64-bit file ID, binder
+            // boundary and 28-byte node records of the 7.1 RC.
+            9 | 10 => HEADER_WITH_FILE_ID,
             _ => return Err(invalid("unsupported protocol version")),
         };
         if data.len() < header {
@@ -63,9 +66,9 @@ impl<'a> Tree<'a> {
         let extended = word(data, 32)? as usize;
         let structured = word(data, 36)? as usize;
         let nodes = word(data, 40)? as usize;
-        // Protocol 9 can append opaque binder data after its node records.
+        // Protocols 9 and 10 can append opaque binder data after its node records.
         // Those bytes are not syntax nodes and must never produce handles.
-        let binder = if header == HEADER_V9 {
+        let binder = if header == HEADER_WITH_FILE_ID {
             word(data, 60)? as usize
         } else {
             0
@@ -83,6 +86,10 @@ impl<'a> Tree<'a> {
             || node_end - nodes < NODE * 2
         {
             return Err(invalid("invalid section bounds"));
+        }
+        // Only the protocol-9 beta accepts unkeyed paths in this layout.
+        if version == 10 && word(data, nodes + NODE)? != syntax_kind::SOURCE_FILE {
+            return Err(invalid("unknown protocol 10 source kind"));
         }
         Ok(Self {
             data,
@@ -122,7 +129,7 @@ impl<'a> Tree<'a> {
     }
 
     /// The beta and RC both store a source file ID in protocol 9. Only
-    /// the RC (SourceFile 307, formerly 308) keys nodes by that ID. Keep
+    /// the RC and stable 7.1 (SourceFile 307) key nodes by that ID. Keep
     /// the path for declaration lookups. Corsa shortens keyed requests.
     fn handle_file(&self, root: usize) -> corsa::Result<Cow<'a, str>> {
         let path = std::str::from_utf8(self.string(word(self.data, root + 8)?)?)
@@ -130,7 +137,7 @@ impl<'a> Tree<'a> {
         if path.is_empty() {
             return Err(invalid("empty source path"));
         }
-        if self.strings == HEADER_V9 && self.field(1, 0)? == syntax_kind::SOURCE_FILE {
+        if self.strings == HEADER_WITH_FILE_ID && self.field(1, 0)? == syntax_kind::SOURCE_FILE {
             let id = u64::from(word(self.data, 44)?) | (u64::from(word(self.data, 48)?) << 32);
             if id == 0 {
                 return Err(invalid("missing source file ID"));

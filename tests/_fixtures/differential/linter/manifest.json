@@ -22951,6 +22951,11 @@
             "path": "app-beta9.bin",
             "role": "actual-native-protocol9-packet",
             "sha256": "1955fe38bde89d7a43b4755fd31a5b85c0f05e68e2523ce35d9bdbff31c6dbd4"
+          },
+          {
+            "path": "app-ts712.bin",
+            "role": "actual-native-protocol10-packet",
+            "sha256": "e850761cde0e53e45cc5dc39f7e5dd49b8f8ebb712bcb0f29fc1d3a69df29d6b"
           }
         ]
       },
