@@ -1,4 +1,4 @@
-import { defineComponent as _defineComponent, createElementVNode as _createElementVNode, normalizeClass as _normalizeClass } from "vue";
+import { defineComponent as _defineComponent, createElementVNode as _createElementVNode, normalizeClass as _normalizeClass, createTextVNode as _createTextVNode } from "vue";
 export const Field = /* @__PURE__ */ _defineComponent(function Field(__props) {
 	const id = `field-${__props.name}`;
 
@@ -28,3 +28,16 @@ export const Field = /* @__PURE__ */ _defineComponent(function Field(__props) {
   ], 10 /* CLASS, PROPS */, ["data-name"]))
 };
 }, { props: ["name", "value", "disabled", "tone"] });
+
+export const Caption = /* @__PURE__ */ _defineComponent(function Caption(__props) {
+	return (_ctx, _cache) => {
+  return (_createElementVNode("div", {
+    title: "Tom & Jerry",
+    "data-value": "\"hi\" <x> &lt; ! 😀",
+    "data-lines": "one\n    two"
+  }, [
+    _createTextVNode("Fish & chips <3 ! 😀 &lt; © "),
+    __props.label
+  ]))
+};
+}, { props: ["label"] });

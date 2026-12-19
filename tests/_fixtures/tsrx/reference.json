@@ -211,7 +211,7 @@
     },
     {
       "file": "tests/_fixtures/tsrx/mount/attributes.tsrx",
-      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Field = defineVaporComponent(function Field(\n\t{ name, value, disabled, tone }: { name: string; value: string; disabled: boolean; tone: string }\n) {\n\tconst id = `field-${name}`;\n\n\treturn <div class={tone} data-name={name}><label for={id}>{name}</label><input required data-enabled data-empty=\"\" id={id} type=\"text\" value={value} disabled={disabled} /><output aria-live=\"polite\" title={value.length > 3 ? 'long' : undefined}>{value}</output></div>;\n});",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Field = defineVaporComponent(function Field(\n\t{ name, value, disabled, tone }: { name: string; value: string; disabled: boolean; tone: string }\n) {\n\tconst id = `field-${name}`;\n\n\treturn <div class={tone} data-name={name}><label for={id}>{name}</label><input required data-enabled data-empty=\"\" id={id} type=\"text\" value={value} disabled={disabled} /><output aria-live=\"polite\" title={value.length > 3 ? 'long' : undefined}>{value}</output></div>;\n});\n\nexport const Caption = defineVaporComponent(function Caption({ label }: { label: string }) {\n\treturn <div title=\"Tom &amp; Jerry\" data-value=\"&quot;hi&quot; &lt;x&gt; &amp;lt; &#33; &#x1F600;\" data-lines='one\n    two'>\n\t\tFish &amp; chips &lt;3 &#33; &#x1F600; &amp;lt; &copy; {label}</div>;\n});",
       "error": null
     },
     {

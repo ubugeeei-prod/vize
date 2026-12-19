@@ -12,3 +12,10 @@ export function Field({ name, value, disabled, tone }: {
 		<output aria-live="polite" title={value.length > 3 ? 'long' : undefined}>{value}</output>
 	</div>
 }
+
+export function Caption({ label }: { label: string }) @{
+	<div title="Tom &amp; Jerry" data-value="&quot;hi&quot; &lt;x&gt; &amp;lt; &#33; &#x1F600;" data-lines='one
+    two'>
+		Fish &amp; chips &lt;3 &#33; &#x1F600; &amp;lt; &copy; {label}
+	</div>
+}
