@@ -8,15 +8,29 @@ use vize_l1::markup::{ElementView, TagAnalysisKind};
 
 use crate::tag_policy::DEPRECATED_ELEMENTS;
 
-use super::{DEPRECATED_ELEMENT_RULE, NativeLintFinding, NativeLintRefusal, header_rules};
+use super::{DEPRECATED_ELEMENT_RULE, NativeLintFinding, NativeLintRefusal, header, header_rules};
 
 pub(super) fn check(
     element: &ElementView<'_, '_>,
     messages: &impl MessageLookup,
 ) -> Result<Option<NativeLintFinding>, NativeLintRefusal> {
-    let (kind, opening) = header_rules::inspect(element, |_| {})?;
+    let mut dynamic_component = false;
+    let (kind, opening) = header_rules::inspect(element, |binding| {
+        dynamic_component |= matches!(
+            binding,
+            header::Binding::Static { name: "is", .. }
+                | header::Binding::Bind { name: "is", .. }
+                | header::Binding::Other {
+                    full_directive_name: Some("is"),
+                    ..
+                }
+        );
+    })?;
     let tag = element.surface().tag();
-    if kind == TagAnalysisKind::Component || !DEPRECATED_ELEMENTS.contains(&tag) {
+    if dynamic_component
+        || kind == TagAnalysisKind::Component
+        || !DEPRECATED_ELEMENTS.contains(&tag)
+    {
         return Ok(None);
     }
     let template = messages.lookup("html/deprecated-element.message");

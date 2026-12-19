@@ -429,6 +429,20 @@ export interface LintRuleOptions {
             message?: string;
           }
       )[];
+  "html/deprecated-element"?: {
+    ignores?: string[];
+  };
+  "vue/no-restricted-v-bind"?:
+    | string
+    | (
+        | (string | null)
+        | {
+            argument: string | null;
+            modifiers?: ("prop" | "camel" | "sync" | "attr")[];
+            element?: string;
+            message?: string;
+          }
+      )[];
   "vue/no-restricted-v-on"?:
     | string
     | (

@@ -2,7 +2,9 @@
 
 use super::super::config::Linter;
 use crate::rules::a11y::HeadingHasContent;
+use crate::rules::html::DeprecatedElement;
 use crate::rules::opinionated::vue::{NoUnusedScriptVars, PreferConst, VOnHandlerStyle};
+use crate::rules::vue::NoRestrictedVBind;
 use crate::rules::vue::configured::{
     MaxProps, MaxTemplateDepth, NoRestrictedBlock, NoRestrictedCallAfterAwait, NoRestrictedClass,
     NoRestrictedComponentNames, NoRestrictedComponentOptions, NoRestrictedCustomEvent,
@@ -77,6 +79,16 @@ pub(super) fn apply(mut linter: Linter, options: &ConfiguredVueRuleOptions) -> L
         linter
             .registry
             .replace(Box::new(NoRestrictedStaticAttribute::from_options(value)));
+    }
+    if let Some(value) = &options.deprecated_element {
+        linter
+            .registry
+            .replace(Box::new(DeprecatedElement::from_options(value)));
+    }
+    if let Some(value) = &options.no_restricted_v_bind {
+        linter
+            .registry
+            .replace(Box::new(NoRestrictedVBind::from_options(value)));
     }
     if let Some(value) = &options.no_restricted_v_on {
         linter

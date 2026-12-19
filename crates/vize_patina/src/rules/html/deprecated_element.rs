@@ -26,7 +26,9 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ElementType};
+use crate::rules::name_patterns::NameMatcher;
+use vize_l0::config::DeprecatedElementOptions;
+use vize_relief::ElementNode;
 
 use super::helpers::DEPRECATED_ELEMENTS;
 
@@ -40,14 +42,37 @@ static META: RuleMeta = RuleMeta {
 
 #[derive(Default)]
 /// Implements the `html/deprecated-element` lint rule.
-pub struct DeprecatedElement;
+pub struct DeprecatedElement {
+    ignores: NameMatcher,
+}
 
-/// Markup-IR entry point for `html/deprecated-element`.
-///
-/// HTML conformance is purely tag-driven, so the same lookup runs over a Vue
-/// template `<center>` and a JSX `<center />`. Components are exempt on both
-/// backends ([`MarkupElement::is_component`]), and `DEPRECATED_ELEMENTS` is an
-/// HTML-name set so the JSX lowercase-intrinsic convention lines up.
+#[expect(
+    non_upper_case_globals,
+    reason = "preserve the public unit-like rule value"
+)]
+/// The unconfigured rule.
+pub const DeprecatedElement: DeprecatedElement = DeprecatedElement {
+    ignores: NameMatcher::empty(),
+};
+
+impl DeprecatedElement {
+    pub(crate) fn from_options(options: &DeprecatedElementOptions) -> Self {
+        Self {
+            ignores: NameMatcher::new(&options.ignores),
+        }
+    }
+
+    fn reports(&self, element: &MarkupElement<'_>) -> bool {
+        let tag = element.tag();
+        DEPRECATED_ELEMENTS.contains(&tag)
+            && !element.is_component()
+            && !self.ignores.matches(tag)
+            && !element.has_static_attribute("is")
+            && !element.has_bound_attribute("is")
+            && !element.has_directive("is")
+    }
+}
+
 impl MarkupRule for DeprecatedElement {
     fn name(&self) -> &'static str {
         META.name
@@ -58,12 +83,8 @@ impl MarkupRule for DeprecatedElement {
     }
 
     fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
-        if element.is_component() {
-            return;
-        }
-
-        let tag = element.tag();
-        if DEPRECATED_ELEMENTS.contains(&tag) {
+        if self.reports(element) {
+            let tag = element.tag();
             let message = ctx
                 .lint()
                 .t_fmt("html/deprecated-element.message", &[("tag", tag)]);
@@ -83,12 +104,8 @@ impl Rule for DeprecatedElement {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        if element.tag_type == ElementType::Component {
-            return;
-        }
-
-        let tag = element.tag;
-        if DEPRECATED_ELEMENTS.contains(&tag) {
+        if self.reports(&MarkupElement::new(element)) {
+            let tag = element.tag;
             let message = ctx.t_fmt("html/deprecated-element.message", &[("tag", tag)]);
             let help = ctx.t("html/deprecated-element.help");
             ctx.warn_with_help(message, &element.loc, help);
