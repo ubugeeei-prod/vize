@@ -27585,6 +27585,48 @@
       }
     },
     {
+      "id": "linter/restricted-bind-deprecated-element-14948",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "restricted-bind-deprecated-element-14948",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "a36af7a3505e13deb09dd55b22e6e4d384f752ae191f853cc898d0e7edc52c07"
+          },
+          {
+            "path": "options.json",
+            "role": "rule-options",
+            "sha256": "86db33b31e7f4075315424f4eaf6182bba51c0816772c6d34182841352db0819"
+          },
+          {
+            "path": "vite-runtime.before-bind.mjs.txt",
+            "role": "original-runtime-producer",
+            "sha256": "cde41c8df8265822f1d83dcb0b0003ce09a2213dc8c95d47a858dae7480fa988"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/restricted-component-tags-14654",
       "state": "active",
       "targets": [

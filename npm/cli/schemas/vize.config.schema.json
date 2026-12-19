@@ -1177,6 +1177,75 @@
             }
           ]
         },
+        "html/deprecated-element": {
+          "type": "object",
+          "properties": {
+            "ignores": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "vue/no-restricted-v-bind": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "argument": {
+                        "oneOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "modifiers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["prop", "camel", "sync", "attr"]
+                        },
+                        "uniqueItems": true
+                      },
+                      "element": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": ["argument"]
+                  }
+                ]
+              }
+            }
+          ]
+        },
         "vue/no-restricted-v-on": {
           "oneOf": [
             {
