@@ -92,6 +92,7 @@ fn component_casing_builtins_unknown_and_qualified_lookalikes_stay_clean() {
 #[test]
 fn opaque_controls_and_values_do_not_grant_runtime_component_or_expression_meaning() {
     for control in [
+        "data-is='Foo' :title='view'",
         ":title.prop.camel='child(' .id='x'",
         "@click.stop='value' v-show='unknown(' v-cloak",
         "data-label='名&amp;前' title=unquoted",
@@ -109,11 +110,32 @@ fn opaque_controls_and_values_do_not_grant_runtime_component_or_expression_meani
 
 #[test]
 fn static_and_bound_is_exempt_deprecated_elements() {
-    for control in ["is='Foo'", ":is='view'", "is='Foo' :is='view'"] {
+    for control in [
+        "is='Foo'",
+        ":is='view'",
+        "is='Foo' :is='view'",
+        "v-bind:is='view'",
+        "v-is='view'",
+    ] {
         let source = cstr!("<template><center {control}>本文</center></template>");
         for locale in LOCALES {
             assert_eq!(parity(&source, locale), expected(vec![]), "{control}");
         }
+    }
+}
+
+#[test]
+fn void_param_preserves_the_opening_range_in_each_locale() {
+    let source = "<template><object><param name='autoplay' /></object></template>";
+    for locale in LOCALES {
+        assert_eq!(
+            parity(source, locale),
+            expected(vec![warning(
+                locale,
+                span(source, "<param name='autoplay' />"),
+                "param"
+            )])
+        );
     }
 }
 

@@ -3,9 +3,7 @@
 /// Example:
 /// amends "node_modules/vize/pkl/vize.pkl"
 ///
-/// compiler {
-///   sourceMap = true
-/// }
+/// compiler { sourceMap = true }
 module vize.Config
 import "LintRuleOptionTypes.pkl"
 import "SortImportsConfig.pkl"
