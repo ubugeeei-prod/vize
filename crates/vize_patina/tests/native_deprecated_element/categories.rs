@@ -1,5 +1,8 @@
-use super::support::{LOCALES, expected, parity, span, warning};
-use vize_l0::cstr;
+use super::support::{
+    LOCALES, NeverLookup, complete, expected, parity, registered, selected, span, warning,
+};
+use vize_l0::{Allocator, cstr};
+use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
 
 #[test]
 fn all_original_product_spellings_keep_complete_registered_output() {
@@ -115,12 +118,29 @@ fn static_and_bound_is_exempt_deprecated_elements() {
         ":is='view'",
         "is='Foo' :is='view'",
         "v-bind:is='view'",
-        "v-is='view'",
     ] {
         let source = cstr!("<template><center {control}>本文</center></template>");
         for locale in LOCALES {
             assert_eq!(parity(&source, locale), expected(vec![]), "{control}");
         }
+    }
+}
+
+#[test]
+fn v_is_refuses_natively_while_the_registered_rule_exempts_it() {
+    let source = "<template><center v-is='view'>本文</center></template>";
+    let arena = Allocator::default();
+    let owner = selected(&arena, source);
+    let lint = NativeSyntaxLint::new(&owner).unwrap();
+    let element = owner.children().next().unwrap().into_element().unwrap();
+    assert_eq!(
+        lint.deprecated_element(&element, &NeverLookup).err(),
+        Some(NativeLintRefusal::UnsupportedDirective {
+            span: span(source, "v-is")
+        })
+    );
+    for locale in LOCALES {
+        assert_eq!(complete(&registered(source, locale)), expected(vec![]));
     }
 }
 
