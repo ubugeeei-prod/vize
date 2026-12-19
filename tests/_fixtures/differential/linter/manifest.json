@@ -27567,6 +27567,11 @@
             "path": "options.json",
             "role": "rule-options",
             "sha256": "86db33b31e7f4075315424f4eaf6182bba51c0816772c6d34182841352db0819"
+          },
+          {
+            "path": "vite-runtime.before-bind.mjs.txt",
+            "role": "original-runtime-producer",
+            "sha256": "cde41c8df8265822f1d83dcb0b0003ce09a2213dc8c95d47a858dae7480fa988"
           }
         ]
       },

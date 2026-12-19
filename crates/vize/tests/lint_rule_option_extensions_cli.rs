@@ -380,23 +380,23 @@ fn no_restricted_v_on_reads_the_upstream_object_entry() {
     }
 }
 
+const BIND_AND_DEPRECATED: &str = include_str!(
+    "../../../tests/_fixtures/differential/linter/restricted-bind-deprecated-element-14948/Case.vue.txt"
+);
+
+fn binding_fixture_options(rule: &str) -> String {
+    let options: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/linter/restricted-bind-deprecated-element-14948/options.json"
+    )).unwrap();
+    cstr!("{}", options[rule])
+}
+
 #[test]
 fn restricted_bind_matches_authored_names_modifiers_and_spreads_14948() {
     let rule = "vue/no-restricted-v-bind";
-    let template = r#"<template>
-  <div :title="msg" />
-  <MyComp :title="msg" />
-  <div v-bind:dataId.prop.camel="id" :dataKey.camel="key" />
-  <div v-bind="attrs" :[key]="msg" :v-test="x" />
-</template>"#;
-    let options = r#"[
-        { argument: "title", element: "/^[a-z]/", message: "Use CTooltip" },
-        { argument: "/^data/", modifiers: ["camel", "prop"], message: "Use props" },
-        { argument: null, message: "Avoid spread" },
-        { argument: "title", element: "div", message: "Later match" }
-    ]"#;
+    let template = BIND_AND_DEPRECATED;
     assert_eq!(
-        observed(rule, options, template),
+        observed(rule, &binding_fixture_options(rule), template),
         (
             Some(1),
             vec![
@@ -414,15 +414,11 @@ fn restricted_bind_matches_authored_names_modifiers_and_spreads_14948() {
 #[test]
 fn deprecated_element_checks_param_and_exempts_dynamic_components_14949() {
     let rule = "html/deprecated-element";
-    let template = r#"<template>
-  <object><param name="autoplay" value="true" /></object>
-  <center is="Box" /><font :is="tag" /><big v-bind:is="tag" /><tt v-is="tag" />
-  <marquee /><blink />
-</template>"#;
-    let (code, reports) = observed(rule, r#"{ ignores: ["blink", "/^mar/"] }"#, template);
+    let template = BIND_AND_DEPRECATED;
+    let (code, reports) = observed(rule, &binding_fixture_options(rule), template);
     assert_eq!(code, Some(1));
     assert_eq!(reports.len(), 1, "{reports:?}");
-    assert_eq!(reports[0].0, 2);
+    assert_eq!(reports[0].0, 6);
     assert!(reports[0].2.contains("param"));
     assert_eq!(observed(rule, "{}", template).1.len(), 3);
     assert_eq!(refused(rule, "{ ignores: 'param' }").0, Some(2));
