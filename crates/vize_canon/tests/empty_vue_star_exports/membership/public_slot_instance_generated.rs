@@ -10,7 +10,7 @@ pub(super) fn apply(manifest: &mut Value, members: &mut [Value]) {
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "d5d588b855521d34656c7dd36978448dc442d4b5bf28f7761b8922716b9846b7"
+        "581ecaeee99d17d29a4cef8e4b33a476871c52569b360e601924ebf2e076b5e0"
     );
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["version"], 1);

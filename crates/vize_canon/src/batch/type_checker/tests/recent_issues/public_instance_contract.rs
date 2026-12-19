@@ -353,7 +353,7 @@ fn public_instance_contract_survives_source_and_declaration_consumers() {
     assert!(
         public_dts.contains("$props: Props & import(\"./__vize_helpers.js\").__EmitProps<Emits>;")
             && public_dts.contains("$emit: $PublicEmit<Emits>;")
-            && public_dts.contains("$slots: $PublicSlots<{\n        [K in keyof Slots]:")
+            && public_dts.contains("$slots: $PublicSlots<Slots extends infer S ? {\n        [K in keyof S]:")
             && public_dts.contains("} & Readonly<Props> & $ComponentPublicBase &"),
         "emitted public instance must own props/emits and adapt the Vue base:\n{public_dts}"
     );
