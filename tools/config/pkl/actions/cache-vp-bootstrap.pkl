@@ -28,9 +28,10 @@ runs {
         SAVE_REQUESTED = "${{ inputs.save }}"
       }
     }
-    // setup-vp forces VP_HOME=~/.vite-plus. These are the directories its
-    // installer skips when the exact Node LTS and pinned pnpm are already there.
-    // Fallbacks retain the current schema and pinned Node/pnpm pair.
+    // setup-vp 1.10 forces VP_HOME=~/.vite-plus and 1.21 uses it when set.
+    // These are the directories its installer skips when the exact Node LTS
+    // and pinned pnpm are already there. Fallbacks retain the current schema
+    // and pinned Node/pnpm pair.
     new Dynamic {
       name = "Save the Vite+ bootstrap runtime from a trusted default branch"
       `if` = "${{ steps.key.outputs.key != '' && steps.key.outputs.save == 'true' }}"
@@ -57,6 +58,23 @@ runs {
         """
         key = "${{ steps.key.outputs.key }}"
         `restore-keys` = "${{ steps.key.outputs.restore }}"
+      }
+    }
+    new Dynamic {
+      name = "Keep setup-vp on the restored Vite+ home"
+      `if` = "${{ runner.os == 'Linux' && steps.key.outputs.key != '' }}"
+      shell = "bash"
+      run = ci.actionScript("keep-the-restored-vite-plus-home.sh")
+    }
+    // Only the trusted seed-vp-dependencies job saves this record. An exact key
+    // restores nothing after a lockfile or policy change, and pnpm verifies again.
+    new Dynamic {
+      name = "Restore pnpm's lockfile verification"
+      `if` = "${{ runner.os == 'Linux' }}"
+      uses = "actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae"  // v5
+      with {
+        path = ci.lockfileVerificationPath
+        key = ci.lockfileVerificationKey
       }
     }
   }
