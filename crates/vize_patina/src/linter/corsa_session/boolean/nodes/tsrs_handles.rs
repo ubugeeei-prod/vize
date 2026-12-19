@@ -53,7 +53,7 @@ fn declarations_must_match_the_entire_source_file_id() {
 #[test]
 fn protocol_ten_keys_calls_and_symbol_declarations_14946() {
     const STABLE: &[u8] = include_bytes!(
-        "../../../../../../../tests/_fixtures/differential/linter/native-tsrs-handles-14936/app-ts712.bin"
+        "../../../../../../../tests/_fixtures/differential/linter/native-tsrs-handles-14946/app-ts712.bin"
     );
     let syntax = Syntax::read(STABLE).unwrap();
     let handle = call(STABLE).unwrap();

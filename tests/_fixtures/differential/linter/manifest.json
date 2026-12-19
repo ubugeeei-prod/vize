@@ -22951,6 +22951,38 @@
             "path": "app-beta9.bin",
             "role": "actual-native-protocol9-packet",
             "sha256": "1955fe38bde89d7a43b4755fd31a5b85c0f05e68e2523ce35d9bdbff31c6dbd4"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "linter/native-tsrs-handles-14946",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "native-tsrs-handles-14946",
+        "files": [
+          {
+            "path": "app.ts.txt",
+            "role": "authored-protocol-source",
+            "sha256": "25daad5d07776d57b314ca49c147ecffb4e3e533fe820845101497aac537e34c"
           },
           {
             "path": "app-ts712.bin",
@@ -22966,8 +22998,6 @@
           {
             "kind": "source-inspection",
             "dialects": [
-              "vue3-sfc",
-              "html-template",
               "ts"
             ],
             "selector": "linter manifest pinned authored sources"
