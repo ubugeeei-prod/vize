@@ -164,6 +164,19 @@ function installPlannedDependencies(context, projectRoot, manager, shape) {
   });
 }
 
+// vp otherwise selects a moving pnpm version. pnpm 12.30.1 resolves
+// unpublished optional packages even for other platforms. Use the same
+// resolver as the pnpm cells, before vp creates the initial lockfile.
+export function freshProjectFiles(files, manager) {
+  const authored = { ...files, ...manager.projectFiles };
+  if (manager.id === "vp") {
+    const manifest = JSON.parse(authored["package.json"]);
+    manifest.packageManager = PACKAGE_MANAGERS.pnpm.corepackSpec;
+    authored["package.json"] = `${JSON.stringify(manifest, null, 2)}\n`;
+  }
+  return authored;
+}
+
 function runFreshProjectCell(context, cell) {
   const manager = PACKAGE_MANAGERS[cell.packageManager];
   const shape = PROJECT_SHAPES[cell.shape];
@@ -171,7 +184,7 @@ function runFreshProjectCell(context, cell) {
     context.freshRoot,
     cell.projectDirectory ?? `${shape.id}-${manager.id}`,
   );
-  const authored = { ...shape.files(context.peers), ...manager.projectFiles };
+  const authored = freshProjectFiles(shape.files(context.peers), manager);
   const postBootstrapFiles = shape.postBootstrapFiles ?? {};
   const tracked = [
     ...Object.keys(authored),
