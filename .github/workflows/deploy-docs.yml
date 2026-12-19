@@ -22,7 +22,7 @@ jobs:
   deploy:
     name: Deploy completed docs build
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     concurrency:
       group: pages-main
       # Preserve newer pending deploys when an older build finishes late.

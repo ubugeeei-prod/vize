@@ -172,7 +172,7 @@ jobs {
     name = "Musea real Chromium contracts"
     needs = "plan"
     `if` = "${{ needs.plan.outputs.browser == 'true' }}"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 5
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/10-musea-browser/scripts"

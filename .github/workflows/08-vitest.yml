@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   consumers:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 15
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/08-vitest/scripts"

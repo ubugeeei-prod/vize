@@ -269,7 +269,7 @@ jobs {
       contents = "read"
       actions = "write"
     }
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 30
     steps = new Listing {
       ci.use(ci.checkout)
