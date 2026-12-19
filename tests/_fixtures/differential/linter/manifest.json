@@ -22971,6 +22971,41 @@
       }
     },
     {
+      "id": "linter/native-tsrs-handles-14946",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "native-tsrs-handles-14946",
+        "files": [
+          {
+            "path": "app.ts.txt",
+            "role": "authored-protocol-source",
+            "sha256": "25daad5d07776d57b314ca49c147ecffb4e3e533fe820845101497aac537e34c"
+          },
+          {
+            "path": "app-ts712.bin",
+            "role": "actual-native-protocol10-packet",
+            "sha256": "e850761cde0e53e45cc5dc39f7e5dd49b8f8ebb712bcb0f29fc1d3a69df29d6b"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/native-valid-v-on-6848",
       "state": "active",
       "targets": [

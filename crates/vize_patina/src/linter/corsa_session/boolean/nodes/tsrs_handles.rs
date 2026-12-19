@@ -47,3 +47,36 @@ fn declarations_must_match_the_entire_source_file_id() {
     assert!(call(&changed).is_err());
     assert!(Syntax::read(&changed).is_err());
 }
+
+/// TypeScript 7.1.2, target ESNext, same authored source as the RC.
+/// getSymbolsAtLocations on both 6.#146 and 18.#146 resolves to declaration 3.
+#[test]
+fn protocol_ten_keys_calls_and_symbol_declarations_14946() {
+    const STABLE: &[u8] = include_bytes!(
+        "../../../../../../../tests/_fixtures/differential/linter/native-tsrs-handles-14946/app-ts712.bin"
+    );
+    let syntax = Syntax::read(STABLE).unwrap();
+    let handle = call(STABLE).unwrap();
+    assert_eq!(
+        handle.as_str(),
+        "17.214.#146./private/tmp/vize-14946/src/app.ts"
+    );
+    assert_eq!(syntax.index_of(&handle), Some(17));
+    let declaration = NodeHandle::from("3.263.#146./private/tmp/vize-14946/src/app.ts");
+    assert_eq!(syntax.index_of(&declaration), Some(3));
+    assert_eq!(syntax.handle(3), Some(declaration));
+    let stale = NodeHandle::from("3.263.#147./private/tmp/vize-14946/src/app.ts");
+    assert_eq!(syntax.index_of(&stale), None);
+    let nodes = super::word(STABLE, 40).unwrap() as usize;
+    for (offset, value) in [
+        (0, 11_u32 << 24),
+        (44, 0),
+        (60, 1),
+        (nodes + super::NODE, 308),
+    ] {
+        let mut changed = STABLE.to_vec();
+        changed[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+        assert!(call(&changed).is_err());
+        assert!(Syntax::read(&changed).is_err());
+    }
+}
