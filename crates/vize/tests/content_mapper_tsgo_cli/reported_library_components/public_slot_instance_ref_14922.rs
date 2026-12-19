@@ -62,12 +62,19 @@ fn typed_slot_component_ref_is_accepted_as_a_vue_public_instance() {
         "{}",
         output_text(&output)
     );
-    for message in [
-        "Type 'string' is not assignable to type 'number'.",
-        "'third' does not exist in type",
-        "'label' does not exist in type",
-        r#"Argument of type '"second"' is not assignable to parameter of type '"first"'."#,
-    ] {
-        assert!(stdout.contains(message), "{stdout}");
-    }
+    let causes: Vec<_> = stdout
+        .lines()
+        .filter(|line| line.starts_with("    "))
+        .map(str::trim)
+        .collect();
+    assert_eq!(
+        causes,
+        [
+            "Type 'string' is not assignable to type 'number'.",
+            "Object literal may only specify known properties, and 'third' does not exist in type '{ second: 2; }'.",
+            "Object literal may only specify known properties, and 'label' does not exist in type '{ count: number; }'.",
+            r#"Argument of type '"second"' is not assignable to parameter of type '"first"'."#,
+        ],
+        "{stdout}"
+    );
 }
