@@ -92,7 +92,6 @@ fn component_casing_builtins_unknown_and_qualified_lookalikes_stay_clean() {
 #[test]
 fn opaque_controls_and_values_do_not_grant_runtime_component_or_expression_meaning() {
     for control in [
-        "is='Foo' :is='view'",
         ":title.prop.camel='child(' .id='x'",
         "@click.stop='value' v-show='unknown(' v-cloak",
         "data-label='名&amp;前' title=unquoted",
@@ -104,6 +103,16 @@ fn opaque_controls_and_values_do_not_grant_runtime_component_or_expression_meani
                 parity(&source, locale),
                 expected(vec![warning(locale, span(&source, &opening), "center")])
             );
+        }
+    }
+}
+
+#[test]
+fn static_and_bound_is_exempt_deprecated_elements() {
+    for control in ["is='Foo'", ":is='view'", "is='Foo' :is='view'"] {
+        let source = cstr!("<template><center {control}>本文</center></template>");
+        for locale in LOCALES {
+            assert_eq!(parity(&source, locale), expected(vec![]), "{control}");
         }
     }
 }
