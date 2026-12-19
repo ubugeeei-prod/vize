@@ -89,3 +89,30 @@ export default {
         .lint_sfc(source, "App.vue");
     assert_eq!(result.diagnostics.len(), 0, "{:#?}", result.diagnostics);
 }
+
+#[test]
+fn binding_and_deprecated_element_options_alone_do_not_enable_their_rules() {
+    let options: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({
+        "html/deprecated-element": { "ignores": [] },
+        "vue/no-restricted-v-bind": ["title"]
+    }))
+    .unwrap();
+    let result = Linter::with_preset(LintPreset::Incremental)
+        .with_config_rule_options(&options)
+        .lint_sfc(
+            "<template><center :title=\"title\" /></template>",
+            "App.vue",
+        );
+    let rules = result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| diagnostic.rule_name)
+        .filter(|rule| {
+            matches!(
+                *rule,
+                "html/deprecated-element" | "vue/no-restricted-v-bind"
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(rules, Vec::<&str>::new(), "{:#?}", result.diagnostics);
+}

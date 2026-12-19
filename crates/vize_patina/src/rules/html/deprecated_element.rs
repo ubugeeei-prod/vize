@@ -68,8 +68,17 @@ impl DeprecatedElement {
             && !element.is_component()
             && !self.ignores.matches(tag)
             && !element.has_static_attribute("is")
-            && !element.has_bound_attribute("is")
+            && !Self::has_static_is_binding(element)
             && !element.has_directive("is")
+    }
+
+    /// `:is` names a dynamic component. A dynamic argument such as `:[is]` does not.
+    fn has_static_is_binding(element: &MarkupElement<'_>) -> bool {
+        let mut found = false;
+        element.walk_directives(&mut |directive| {
+            found |= directive.name_eq("bind") && directive.is_static_arg_exact("is");
+        });
+        found
     }
 }
 
@@ -145,6 +154,19 @@ mod tests {
         let linter = create_linter();
         let result = linter.lint_template(r#"<center>text</center>"#, "test.vue");
         assert_eq!(result.warning_count, 1);
+    }
+
+    #[test]
+    fn test_static_is_binding_exempts_but_dynamic_argument_does_not() {
+        let linter = create_linter();
+        for (source, warnings) in [
+            (r#"<center :is="view">text</center>"#, 0),
+            (r#"<center v-bind:is="view">text</center>"#, 0),
+            (r#"<center :[is]="value">text</center>"#, 1),
+        ] {
+            let result = linter.lint_template(source, "test.vue");
+            assert_eq!(result.warning_count, warnings, "{source}");
+        }
     }
 
     #[test]

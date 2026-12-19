@@ -43,12 +43,34 @@ pub struct RestrictedVBindSpec {
     /// Explicit null selects argumentless v-bind. A missing key is invalid.
     #[serde(deserialize_with = "Deserialize::deserialize")]
     pub argument: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "deserialize_modifiers"
+    )]
     pub modifiers: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub element: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
+}
+
+/// The `v-bind` modifiers the config schema accepts.
+const MODIFIERS: [&str; 4] = ["prop", "camel", "sync", "attr"];
+
+fn deserialize_modifiers<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<String>, D::Error> {
+    let modifiers = Vec::<String>::deserialize(deserializer)?;
+    if let Some(modifier) = modifiers
+        .iter()
+        .find(|modifier| !MODIFIERS.contains(&modifier.as_str()))
+    {
+        return Err(D::Error::custom(format_args!(
+            "unsupported vue/no-restricted-v-bind modifier `{modifier}`"
+        )));
+    }
+    Ok(modifiers)
 }
 
 impl RestrictedVBind {
@@ -68,5 +90,27 @@ impl RestrictedVBind {
                 })
                 .collect(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{RestrictedVBind, RestrictedVBindSpec};
+
+    #[test]
+    fn unsupported_modifiers_are_rejected() {
+        let spec = |modifiers| serde_json::json!({ "argument": "title", "modifiers": modifiers });
+        let supported = spec(serde_json::json!(["prop", "camel", "sync", "attr"]));
+        assert!(serde_json::from_value::<RestrictedVBind>(serde_json::json!([supported])).is_ok());
+        let misspelled = spec(serde_json::json!(["prop", "prpo"]));
+        assert_eq!(
+            serde_json::from_value::<RestrictedVBindSpec>(misspelled.clone())
+                .unwrap_err()
+                .to_string(),
+            "unsupported vue/no-restricted-v-bind modifier `prpo`"
+        );
+        assert!(
+            serde_json::from_value::<RestrictedVBind>(serde_json::json!([misspelled])).is_err()
+        );
     }
 }

@@ -80,12 +80,16 @@ pub(super) fn apply(mut linter: Linter, options: &ConfiguredVueRuleOptions) -> L
             .registry
             .replace(Box::new(NoRestrictedStaticAttribute::from_options(value)));
     }
-    if let Some(value) = &options.deprecated_element {
+    if let Some(value) = &options.deprecated_element
+        && linter.registry.has_rule("html/deprecated-element")
+    {
         linter
             .registry
             .replace(Box::new(DeprecatedElement::from_options(value)));
     }
-    if let Some(value) = &options.no_restricted_v_bind {
+    if let Some(value) = &options.no_restricted_v_bind
+        && linter.registry.has_rule("vue/no-restricted-v-bind")
+    {
         linter
             .registry
             .replace(Box::new(NoRestrictedVBind::from_options(value)));
