@@ -73413,6 +73413,7 @@
           {
             "kind": "source-inspection",
             "dialects": [
+              "html-template",
               "vue3-sfc",
               "ts"
             ],

@@ -78,3 +78,68 @@ fn typed_slot_component_ref_is_accepted_as_a_vue_public_instance() {
         "{stdout}"
     );
 }
+
+#[test]
+fn public_slots_preserve_union_branches_and_declared_undefined() {
+    let Some(tsgo) = std::env::var_os(TSGO_ENV).map(PathBuf::from) else {
+        eprintln!("skipping Content Mapper conformance: {TSGO_ENV} is not set");
+        return;
+    };
+    let project = tempfile::tempdir().unwrap();
+    let project = project.path();
+    install_mapper_manifest(project);
+    install_vue_package(project);
+    fs::write(project.join("Child.vue"), r#"<script setup lang="ts">
+type Default = (props: { value: number }) => unknown
+type Slots =
+ | { default: Default, left: (value: number) => unknown, maybe: Default | undefined, optional?: Default }
+ | { default: Default, right: (value: string) => unknown, maybe: Default | undefined, optional?: Default }
+defineSlots<Slots>()
+</script>
+<template><div/></template>
+"#).unwrap();
+    fs::write(
+        project.join("App.vue"),
+        r#"<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import Child from './Child.vue'
+const child = useTemplateRef('child')
+if (child.value) {
+  const slots = child.value.$slots
+  if ('left' in slots) {
+    slots.left(1)
+    // @ts-expect-error left only accepts a number
+    slots.left('bad')
+  }
+  // @ts-expect-error explicit undefined needs a guard
+  slots.maybe({value: 1})
+  slots.maybe?.({value: 1})
+  slots.maybe = undefined
+  slots.optional?.({value: 1})
+  // @ts-expect-error optional presence does not permit writing undefined
+  slots.optional = undefined
+  // @ts-expect-error no arbitrary slot names
+  void slots.missing
+}
+</script>
+<template><Child ref="child" /></template>
+"#,
+    )
+    .unwrap();
+    fs::write(
+        project.join("tsconfig.json"),
+        serde_json::to_vec(&json!({
+            "compilerOptions": {
+                "strict": true, "exactOptionalPropertyTypes": true, "noEmit": true,
+                "skipLibCheck": true, "target": "ES2022", "module": "ESNext",
+                "moduleResolution": "bundler", "types": [], "lib": ["ES2022", "DOM"]
+            },
+            "contentMappers": [{ "package": "vize", "extensions": [".vue"] }],
+            "include": ["App.vue"]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let output = check_project(&tsgo, project, "tsconfig.json");
+    assert!(output.status.success(), "{}", output_text(&output));
+}

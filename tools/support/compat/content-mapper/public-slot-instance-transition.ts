@@ -10,7 +10,7 @@ const raw = readFileSync(
   ),
 );
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
-assert.equal(sha(raw), "19fb0f913fbdd9890afcd4f374eee014e6baef41427c95f2d9d92bbce2ae9547");
+assert.equal(sha(raw), "1cc86cc904421518ed14499656d6d7805cf03dcc1d4afcd00aa5c3f08e40358a");
 type Identity = { bytes: number; sha256: string };
 const record = JSON.parse(raw.toString()) as {
   schema: string;
