@@ -192,10 +192,14 @@ fn original_outside_alias_sfc_keeps_models_callable_and_native_attributes_checke
     let Some(corsa) = corsa_requirement::required_or_skip::<std::path::PathBuf>(None) else {
         return;
     };
-    let version = Command::new(&corsa).arg("--version").output().unwrap();
-    assert_eq!(version.status.code(), Some(0));
-    assert_eq!(version.stdout, b"Version 7.0.2\n");
-    assert_eq!(version.stderr, Vec::<u8>::new());
+    // Historical captures stay bound to 7.0.2; uncaptured runs follow the
+    // selected checker's native diagnostic exit.
+    if std::env::var_os("VIZE_VUE_HELPER_CAPTURE").is_some() {
+        let version = Command::new(&corsa).arg("--version").output().unwrap();
+        assert_eq!(version.status.code(), Some(0));
+        assert_eq!(version.stdout, b"Version 7.0.2\n");
+        assert_eq!(version.stderr, Vec::<u8>::new());
+    }
     for root_vue in [false, true] {
         let directory = tempfile::tempdir().unwrap();
         let root = directory.path().canonicalize().unwrap();

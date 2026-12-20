@@ -18,6 +18,8 @@ test -x "$VIZE_TEST_CONTENT_MAPPER_TSGO"
     unavailable_native_semantic_transport_cannot_report_empty_clean \
     --exact --nocapture --color never 2>&1 | tee "$capture/transport.log"
   grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$capture/transport.log"
+  # The declaration consumer links the playground's locked Vue package.
+  node tools/support/github/vp-install.ts --filter './playground'
   cargo test --locked --profile ci -p vize --test integration -- \
     check_plain_script_named_exports_cli::inline_declarations::inline_exports_emit_usable_declarations_for_a_separate_consumer \
     check_unknown_template_options_cli::original_unknown_template_options_have_complete_true_false_and_absent_vectors \
