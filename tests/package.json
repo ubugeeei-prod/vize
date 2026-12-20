@@ -110,7 +110,12 @@
     "zigpty": "catalog:repo-tooling"
   },
   "optionalDependencies": {
+    "historical-checker-darwin-arm64": "npm:@typescript/typescript-darwin-arm64@7.0.2",
+    "historical-checker-darwin-x64": "npm:@typescript/typescript-darwin-x64@7.0.2",
+    "historical-checker-linux-arm64": "npm:@typescript/typescript-linux-arm64@7.0.2",
     "historical-checker-linux-x64": "npm:@typescript/typescript-linux-x64@7.0.2",
+    "historical-checker-win32-arm64": "npm:@typescript/typescript-win32-arm64@7.0.2",
+    "historical-checker-win32-x64": "npm:@typescript/typescript-win32-x64@7.0.2",
     "nuxt-checker-darwin-arm64": "npm:@typescript/typescript-darwin-arm64@7.1.2",
     "nuxt-checker-darwin-x64": "npm:@typescript/typescript-darwin-x64@7.1.2",
     "nuxt-checker-linux-arm64": "npm:@typescript/typescript-linux-arm64@7.1.2",

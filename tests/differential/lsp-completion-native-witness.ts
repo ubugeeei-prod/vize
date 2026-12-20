@@ -7,8 +7,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { sha256 } from "./sha256.ts";
 import { stageCompletionNativePrograms } from "./lsp-completion-native-program.ts";
-import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
-import { stableTypeScriptRuntimePath } from "../tooling/support/typecheck-dependency.ts";
+import {
+  hasExplicitRuntime,
+  sourceLspRuntimeEnvironment,
+} from "../tooling/support/lsp/runtime-environment.ts";
 import type { BuildIdentity, LspFixture, NativeCompletionWitness } from "./lsp-types.ts";
 
 export const COMPLETION_RESOLVE_IDS = [
@@ -22,10 +24,23 @@ export type CompletionNativeProducer = {
   version: string;
 };
 
-export function completionNativeProducer(root: string): CompletionNativeProducer {
-  const executable = sourceLspRuntimeEnvironment(root).CORSA_PATH;
+export function completionNativeProducer(
+  root: string,
+  environment: NodeJS.ProcessEnv = process.env,
+): CompletionNativeProducer {
+  // The two closed records bind the original producer even when the source
+  // server and unrelated LSP cases use a newer workspace checker.
+  const selected = path.join(
+    root,
+    "tests/node_modules",
+    `historical-checker-${process.platform}-${process.arch}`,
+    "lib",
+    process.platform === "win32" ? "tsc.exe" : "tsc",
+  );
+  const executable = hasExplicitRuntime(environment)
+    ? environment.CORSA_PATH
+    : fs.realpathSync(selected);
   assert(executable, "explicit original native producer required");
-  const selected = stableTypeScriptRuntimePath(root);
   assert.equal(
     fs.realpathSync(executable),
     fs.realpathSync(selected),
