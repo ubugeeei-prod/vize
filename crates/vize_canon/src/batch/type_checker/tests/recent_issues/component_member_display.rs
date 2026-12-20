@@ -91,15 +91,20 @@ fn guarded_component_members_keep_their_own_prop_contract() {
         .diagnostics
         .iter()
         .map(|d| {
-            assert!(d.file.ends_with("App.vue"), "{d:?}");
-            (d.line + 1, d.column + 1, d.code)
+            (
+                d.file.strip_prefix(&root).unwrap().to_path_buf(),
+                d.line + 1,
+                d.column + 1,
+                d.code,
+            )
         })
         .collect::<Vec<_>>();
     std::fs::remove_dir_all(&root).unwrap();
     observed.sort();
+    let app = std::path::PathBuf::from("src/App.vue");
     assert_eq!(
         observed,
-        [(12, 51, Some(2322)), (13, 14, Some(2339))],
+        [(app.clone(), 12, 51, Some(2322)), (app, 13, 14, Some(2339))],
         "{:?}",
         result.diagnostics
     );
