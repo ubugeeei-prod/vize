@@ -1,0 +1,6 @@
+<script>
+module.exports = {
+  beforeDestroy() {},
+  destroyed() {},
+}
+</script>

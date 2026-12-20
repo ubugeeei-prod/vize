@@ -594,6 +594,42 @@
       }
     },
     {
+      "id": "linter/commonjs-lifecycle-13037",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "commonjs-lifecycle-13037",
+        "files": [
+          {
+            "path": "Legacy.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "1cd83601bea4b796033d24f02e61fc26196f70e12f18331b5a5cda78e74f0a53"
+          },
+          {
+            "path": "Modern.vue.txt",
+            "role": "negative-control",
+            "sha256": "be47b05304997d3f2ef60b92d7cb789bf4317f958e2b287cc07e5b39d8c3b9da"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "js"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/complexity-coordinates-10465",
       "state": "active",
       "targets": [
