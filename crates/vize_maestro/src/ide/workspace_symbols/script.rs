@@ -6,23 +6,45 @@ use oxc_span::{SourceType, Span};
 use tower_lsp::lsp_types::{Location, Position, Range, SymbolInformation, SymbolKind, Url};
 use vize_l0::Allocator;
 
+// Only rule out a module when no identifier can match. JavaScript identifier
+// escapes can spell a missing byte. Non-ASCII letters can lowercase to ASCII
+// (e.g. K), but cannot produce an identifier's ASCII punctuation or digits.
+fn may_contain_identifier(source: &str, query: &str) -> bool {
+    let Some(&first) = query.as_bytes().first() else {
+        return true;
+    };
+    if query.len() > 32
+        || !query.is_ascii()
+        || (first.is_ascii_alphabetic() && !source.is_ascii())
+        || memchr::memmem::find(source.as_bytes(), br"\u").is_some()
+    {
+        return true;
+    }
+    let bytes = source.as_bytes();
+    let matches = |start: usize| {
+        bytes
+            .get(start..(start + query.len()).min(bytes.len()))
+            .is_none_or(|candidate| {
+                !candidate.is_ascii() || candidate.eq_ignore_ascii_case(query.as_bytes())
+            })
+    };
+    if first.is_ascii_alphabetic() {
+        memchr::memchr2_iter(
+            first.to_ascii_lowercase(),
+            first.to_ascii_uppercase(),
+            bytes,
+        )
+        .any(matches)
+    } else {
+        memchr::memchr_iter(first, bytes).any(matches)
+    }
+}
+
 pub(super) fn collect(uri: &Url, source: &str, query: &str, symbols: &mut Vec<SymbolInformation>) {
     let Ok(source_type) = SourceType::from_path(uri.path()) else {
         return;
     };
-    // ASCII identifiers without escapes are literal source slices. An absent
-    // case-insensitive query cannot match an emitted authored declaration.
-    // Bound the extra scan; other inputs keep the existing parser.
-    if !query.is_empty()
-        && query.len() <= 32
-        && query.is_ascii()
-        && source.is_ascii()
-        && !source.as_bytes().contains(&b'\\')
-        && !source
-            .as_bytes()
-            .windows(query.len())
-            .any(|candidate| candidate.eq_ignore_ascii_case(query.as_bytes()))
-    {
+    if !may_contain_identifier(source, query) {
         return;
     }
     let allocator = Allocator::default();
