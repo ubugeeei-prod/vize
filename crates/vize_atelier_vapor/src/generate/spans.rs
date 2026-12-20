@@ -141,16 +141,6 @@ impl GenerateContext<'_> {
     pub(crate) fn if_head(&self, if_node: &crate::ir::IfIRNode<'_>) -> EmitDocument {
         let mut head = self.spanned_at("_createIf(", self.unit_of(&if_node.condition));
         head.push_str("() => ");
-        self.push_if_condition(&mut head, if_node);
-        head.push_str(", () => {");
-        head
-    }
-
-    pub(crate) fn push_if_condition(
-        &self,
-        head: &mut EmitDocument,
-        if_node: &crate::ir::IfIRNode<'_>,
-    ) {
         if if_node.condition.is_static {
             head.push_str(&["\"", if_node.condition.content, "\""].concat());
         } else {
@@ -158,6 +148,8 @@ impl GenerateContext<'_> {
             head.push_spanned(&self.spanned_expression_node(&if_node.condition));
             head.push_str(")");
         }
+        head.push_str(", () => {");
+        head
     }
 
     /// `}, () => {` opening the `v-else` branch of `if_node` at its authored

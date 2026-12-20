@@ -23,8 +23,6 @@ pub(crate) struct GenerateContext<'a> {
     indent_level: u32,
     pub(crate) element_template_map: &'a FxHashMap<usize, usize>,
     temp_count: usize,
-    /// Reserve disjoint runtime keys for indexed conditional chains.
-    pub(crate) next_if_key: usize,
     /// Used helpers for import generation
     pub(crate) used_helpers: FxHashSet<&'static str>,
     /// Events that need delegation (event names)
@@ -105,7 +103,6 @@ impl<'a> GenerateContext<'a> {
             indent_level: 0,
             element_template_map,
             temp_count: 0,
-            next_if_key: 0,
             used_helpers: FxHashSet::default(),
             delegate_events: NameSet::default(),
             delegated_listeners: SmallVec::new(),

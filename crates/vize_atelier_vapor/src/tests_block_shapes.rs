@@ -164,3 +164,30 @@ fn indexed_if_flattens_chains_and_restores_the_callback_protocol() {
         assert_eq!(compile(chain, retained).matches("_createIf(").count(), 2);
     }
 }
+
+#[test]
+fn reported_chain_selects_each_branch_with_one_effect() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/vapor-indexed-if-14953/Layout.vue.txt"
+    );
+    let template = source
+        .split_once("<template>")
+        .expect("template")
+        .1
+        .split_once("</template>")
+        .expect("template close")
+        .0
+        .trim();
+    for retained in [false, true] {
+        let code = crate::with_indexed_if(true, || compile(template, retained));
+        assert_eq!(code.matches("_createIf(").count(), 1, "{code}");
+        assert!(
+            code.contains("? 0 : ") && code.contains("? 1 : 2, _branch =>"),
+            "{code}"
+        );
+        assert!(
+            code.contains("if (_branch === 2)") && code.contains("}, 10"),
+            "{code}"
+        );
+    }
+}

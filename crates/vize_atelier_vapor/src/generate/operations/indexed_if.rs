@@ -37,7 +37,13 @@ pub(super) fn generate(
         head.push_spanned(&ctx.spanned_at("_createIf(() => ", ctx.unit_of(&first.condition)));
         let mut node = first;
         loop {
-            ctx.push_if_condition(&mut head, node);
+            if node.condition.is_static {
+                head.push_str(&["\"", node.condition.content, "\""].concat());
+            } else {
+                head.push_str("(");
+                head.push_spanned(&ctx.spanned_expression_node(&node.condition));
+                head.push_str(")");
+            }
             head.push_str(" ? ");
             head.push_str(&blocks.len().to_compact_string());
             head.push_str(" : ");
@@ -57,8 +63,7 @@ pub(super) fn generate(
             }
         }
         if !first.once {
-            flags |= (ctx.next_if_key + 1) << 3;
-            ctx.next_if_key += blocks.len();
+            flags |= (crate::if_protocol::reserve_keys(blocks.len()) + 1) << 3;
         }
         while ctx.source.contains(param.as_str()) {
             param.push('_');
@@ -76,18 +81,20 @@ pub(super) fn generate(
     let row = ctx.loop_row_ifs.contains(&first.id);
     let mut multi_root = SmallVec::<[u32; 1]>::new();
     let mut no_scope = SmallVec::<[u32; 1]>::new();
-    let words = blocks.len().div_ceil(32);
-    multi_root.resize(words, 0);
-    no_scope.resize(words, 0);
+
     ctx.indent();
     for (i, (block, source)) in blocks.iter().enumerate() {
-        if row || shape(ctx, block, templates) == MULTI_ROOT {
-            multi_root[i / 32] |= 1 << (i % 32);
-        }
+        push_bit(
+            &mut multi_root,
+            i,
+            row || shape(ctx, block, templates) == MULTI_ROOT,
+        );
         // Only elide a branch scope when all it does is clone static templates.
-        if block.operation.is_empty() && block.effect.is_empty() {
-            no_scope[i / 32] |= 1 << (i % 32);
-        }
+        push_bit(
+            &mut no_scope,
+            i,
+            block.operation.is_empty() && block.effect.is_empty(),
+        );
         if chain {
             let start = ctx.spanned_at(
                 &["if (", &param, " === ", &i.to_compact_string(), ") {"].concat(),
@@ -120,6 +127,15 @@ pub(super) fn generate(
         push_mask(ctx, &multi_root);
     }
     ctx.push(")\n");
+}
+
+fn push_bit(words: &mut SmallVec<[u32; 1]>, index: usize, set: bool) {
+    if index.is_multiple_of(32) {
+        words.push(0);
+    }
+    if let Some(last) = words.last_mut() {
+        *last |= u32::from(set) << (index % 32);
+    }
 }
 
 /// The runtime accepts a scalar for up to 32 branches and an array thereafter.
