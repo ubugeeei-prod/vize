@@ -4,7 +4,6 @@ import { resolve as resolveWorkflowInput } from "node:path";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 const { names, executions, reject } = (await import(
@@ -230,8 +229,9 @@ try {
   assert.equal(fileHash(mapper), mapperReceipt.sha256);
   assert.equal(mapperReceipt.upstream, process.env.CONTENT_MAPPER_TYPESCRIPT_SHA);
   receipt.providers.mapper = mapperReceipt;
-  const require = createRequire(path.join(root, "npm/cli/package.json"));
-  const manifestPath = require.resolve("@typescript/typescript-linux-x64/package.json");
+  const manifestPath = realpathSync(
+    path.join(root, "tests/node_modules/historical-checker-linux-x64/package.json"),
+  );
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   assert.equal(manifest.name, "@typescript/typescript-linux-x64");
   assert.equal(manifest.version, "7.0.2");
