@@ -98,7 +98,7 @@ test("report keeps present, exercised, and runtime evidence separate", () => {
       linter: 148,
       typechecker: 148,
       "production-build": 4,
-      "authored-lsp": 89,
+      "authored-lsp": 91,
       "vue-tsc-parity": 12,
       ssr: 3,
       hydration: 4,
