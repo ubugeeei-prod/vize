@@ -43382,6 +43382,34 @@
       }
     },
     {
+      "id": "typechecker/regression/derived-editor-phases-14946",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "derived-editor-phases-14946/Entry.vue.txt",
+          "sha256": "601d1c8541deb060eec74183295f9beae55a9fb570bf2cd7c3b8b0ac064afac8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "editor_unparsed_script_tests::an_incomplete_initializer_retains_the_native_expression_error checks the TypeScript 7.1.2 editor phase for the exact TS1109 range on an incomplete setup declaration (#14946)."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/relative-sibling-storage-10934/typed-sibling-error",
       "state": "active",
       "targets": [

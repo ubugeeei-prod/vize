@@ -249,3 +249,23 @@ fn a_type_error_found_before_the_statement_was_typed_stays() {
         ]
     );
 }
+
+#[test]
+fn an_incomplete_initializer_retains_the_native_expression_error() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/derived-editor-phases-14946/Entry.vue.txt"
+    ));
+    let Some(diagnostics) = published(source) else {
+        return;
+    };
+    assert_eq!(
+        summary(&diagnostics),
+        [(
+            sources::TYPE_CHECKER,
+            Some(&NumberOrString::Number(1109)),
+            "Expression expected.",
+            range_of(source, ";"),
+        )]
+    );
+}
