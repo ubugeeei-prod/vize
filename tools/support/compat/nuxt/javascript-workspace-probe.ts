@@ -23,7 +23,7 @@ assert.equal(path.dirname(provider), sdk);
 assert.equal(path.dirname(sdk), packageRoot);
 const manifest = asRecord(readJson(path.join(packageRoot, "package.json")), "provider manifest");
 assert.equal(manifest.name, "@typescript/typescript-linux-x64");
-assert.equal(manifest.version, "7.0.2");
+assert.equal(manifest.version, "7.1.2");
 const members = files(packageRoot);
 assert.equal(members["lib/tsc"]?.sha256, sha(fs.readFileSync(provider)));
 const probe = spawnSync(provider, ["--version"], { encoding: "utf8", timeout: 30_000 });
@@ -46,7 +46,7 @@ save(context.artifacts, "native-provider.json", {
 assert.equal(probe.error, undefined);
 assert.equal(probe.signal, null);
 assert.equal(probe.status, 0);
-assert.match(probe.stdout, /7\.0\.2/);
+assert.equal(probe.stdout, "Version 7.1.2\n");
 process.env.CORSA_PATH = provider;
 const failures: { stage: string; error: string }[] = [];
 const remember = (stage: string, error: unknown) =>

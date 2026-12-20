@@ -19,7 +19,7 @@ const runtimeManifest = path.join(
   "package.json",
 );
 const tscEntry = path.join(root, "tests/node_modules/typescript/bin/tsc");
-const fixedVersion = "7.0.2";
+const fixedVersion = "7.1.2";
 const repeats = 100;
 
 test("the pinned TypeScript runtime is the stable TypeScript 7 package", () => {
