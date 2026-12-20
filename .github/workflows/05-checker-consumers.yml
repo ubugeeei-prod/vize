@@ -38,9 +38,9 @@ jobs:
         with:
           node-version-file: package.json
           package-manager-cache: false
-      - name: Check typed reports, project repair and UI sources
+      - name: Check typed reports, project repair, editor overlays and UI sources
         env:
-          VIZE_CONSUMER_VERSION: ${{ inputs.version || '0.920.0' }}
+          VIZE_CONSUMER_VERSION: ${{ inputs.version || '0.921.0' }}
         run: node tools/ci/workflows/05-checker-consumers/scripts/compare.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()

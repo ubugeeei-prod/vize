@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
+import { checkEditor } from "./editor.ts";
 
 const version = process.env.VIZE_CONSUMER_VERSION;
 assert.ok(version && /^\d+\.\d+\.\d+$/u.test(version));
@@ -102,6 +103,9 @@ assert.match(
   invoke("absent", check, path.join(root, "absent"), 1).stderr,
   /Configured Corsa executable does not exist/u,
 );
+await checkEditor(cli, file, path.join(root, "absent"), false, (packet) =>
+  save("absent-editor", packet),
+);
 if (process.platform === "linux") {
   for (const name of ["src", "scripts", "tsconfig.json"])
     cpSync(path.join("npm/ui", name), path.join(root, name), { recursive: true });
@@ -123,6 +127,7 @@ for (const [role, expected] of Object.entries(packages)) {
     sha256: digest(runtime),
     stdlib: digest(path.join(pkg, "lib", "lib.es5.d.ts")),
   });
+  await checkEditor(cli, file, runtime, true, (packet) => save(role + "-editor", packet));
   const lint = invoke(
     role + "-lint",
     [
