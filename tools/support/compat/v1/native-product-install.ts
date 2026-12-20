@@ -12,8 +12,9 @@ import {
   type V1ExactCandidateReceipt,
 } from "./exact-candidate.ts";
 import { glyphExamples, verifyGlyph } from "./glyph-five-case.ts";
+import { PATINA_RULES } from "./patina-rule-registry.ts";
 import type { PatinaCapture } from "./patina-five-case-worker.ts";
-import { expectedPatinaRows, patinaExamples } from "./patina-five-case.ts";
+import { expectedPatinaRows, patinaFixture } from "./patina-five-case.ts";
 import type { GlyphCapture } from "./glyph-five-case-worker.ts";
 import { buildV1SupportMatrix } from "./support-matrix.ts";
 
@@ -80,7 +81,7 @@ export function nativeProductInstalls(
     const images = packages(root, temporary, binary);
     const fixtures = {
       formatter: digest(glyphExamples()),
-      "native-linter": digest(patinaExamples()),
+      "native-linter": digest(patinaFixture()),
     };
     const receipts: V1ExactCandidateReceipt[] = [];
     for (const { id, lockfile } of buildV1SupportMatrix().environments.packageManagers) {
@@ -128,6 +129,7 @@ export function nativeProductInstalls(
         "patina-five-case-worker.ts",
         "patina/patina.json",
       );
+      assert.deepEqual(patina.registry, PATINA_RULES);
       assert.deepEqual(patina.rows, expectedPatinaRows());
       assert.equal(patina.binary, capture.binary);
       const dependencies = {

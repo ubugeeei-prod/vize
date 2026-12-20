@@ -11,7 +11,7 @@ import {
   validateV1FiveCaseReceiptBundles,
   type V1FiveCaseReceiptBundle,
 } from "./five-case-receipts.ts";
-import { patinaExamples } from "./patina-five-case.ts";
+import { patinaFixture } from "./patina-five-case.ts";
 import { glyphExamples } from "./glyph-five-case.ts";
 import type { buildV1SupportMatrix } from "./support-matrix.ts";
 
@@ -46,7 +46,7 @@ function hostReceipts(
   const selectors = new Map(
     matrix.caseSelectors.filter((s) => s.product === product).map((s) => [s.id, s]),
   );
-  const fixture = digest(product === "formatter" ? glyphExamples() : patinaExamples());
+  const fixture = digest(product === "formatter" ? glyphExamples() : patinaFixture());
   const result: V1ExactCandidateReceiptBundle = {
     schema: V1_EXACT_CANDIDATE_BUNDLE_SCHEMA,
     receipts: [],

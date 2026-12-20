@@ -1,3 +1,7 @@
+import {
+  PATINA_RULES,
+  capturePatinaRegistry,
+} from "../../tools/support/compat/v1/patina-rule-registry.ts";
 import { patinaHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import assert from "node:assert/strict";
@@ -34,6 +38,7 @@ function attempt(): PatinaCapture {
     binary,
     sha256: context.binarySha256,
     token: context.buildToken,
+    registry: structuredClone([...PATINA_RULES]),
     rows: expectedPatinaRows(),
   };
 }
@@ -58,6 +63,23 @@ void test("Patina proves five cases for both Vue 2.7 and Vue 3 in each syntax wi
 void test("Patina rejects stale or identically corrupted captures in both processes", () => {
   assert.throws(() => patinaBundles(context, binary, [attempt()]));
   const mutations: Array<(a: PatinaCapture) => void> = [
+    (a) => {
+      a.registry.pop();
+    },
+    (a) => {
+      a.registry[1] = a.registry[0]!;
+    },
+    (a) => {
+      a.registry.reverse();
+    },
+    (a) => {
+      const [name, category, plain, fixable] = a.registry[0]!;
+      a.registry[0] = [name, category, !plain, fixable];
+    },
+    (a) => {
+      const [name, category, plain, fixable] = a.registry[0]!;
+      a.registry[0] = [name, category, plain, !fixable];
+    },
     (a) => {
       a.token = null;
     },
@@ -116,4 +138,36 @@ void test("Patina requires all eleven kinds for Vue 2.7 and Vue 3 on one observe
   assert.ok(rows.every((r) => r.qualificationSet === null));
   assert.throws(() => patinaHostReceipts(matrix, context, bundles.slice(1)));
   assert.throws(() => patinaHostReceipts(matrix, { ...context, runAttempt: 2 }, bundles));
+});
+
+void test("matching lint reports cannot admit a missing native rule registry", () => {
+  const stale = attempt();
+  Reflect.deleteProperty(stale, "registry");
+  assert.throws(() => patinaBundles(context, binary, [stale, structuredClone(stale)]));
+});
+
+void test("the full Patina inventory partitions declared script and fix support independently", () => {
+  const native = PATINA_RULES.map(([name, category, plainScripts, fixable]) => ({
+    name,
+    category,
+    plainScripts,
+    fixable,
+  }));
+  assert.deepEqual(capturePatinaRegistry(native), PATINA_RULES);
+  assert.throws(() => capturePatinaRegistry(native.slice(1)));
+  assert.throws(() => capturePatinaRegistry([native[1], ...native.slice(1)]));
+  assert.throws(() =>
+    capturePatinaRegistry([{ ...native[0], plainScripts: 0 }, ...native.slice(1)]),
+  );
+  const matrix = buildV1SupportMatrix();
+  assert.equal(matrix.patinaRules.ruleCount, 384);
+  assert.deepEqual(matrix.patinaRules.declarations, [
+    { plainScripts: false, fixable: false, count: 264 },
+    { plainScripts: false, fixable: true, count: 24 },
+    { plainScripts: true, fixable: false, count: 90 },
+    { plainScripts: true, fixable: true, count: 6 },
+  ]);
+  assert.ok(
+    matrix.knownGaps.some((gap) => gap.id === "linter-rule-partition" && gap.state === "blocking"),
+  );
 });

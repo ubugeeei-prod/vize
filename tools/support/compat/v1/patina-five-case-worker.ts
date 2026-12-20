@@ -9,6 +9,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { capturePatinaRegistry } from "./patina-rule-registry.ts";
 import { nativeConsumer } from "./native-consumer.ts";
 import path from "node:path";
 import { isEntrypoint } from "../../command-runtime.ts";
@@ -24,6 +25,7 @@ export interface PatinaCapture {
   binary: string;
   sha256: string;
   token: string | null;
+  registry: ReturnType<typeof capturePatinaRegistry>;
   rows: PatinaRows;
 }
 
@@ -85,6 +87,7 @@ function main() {
     binary,
     sha256: createHash("sha256").update(readFileSync(binary)).digest("hex"),
     token: native.getNativeBuildToken(),
+    registry: capturePatinaRegistry(native.getPatinaRules()),
     rows,
   };
   writeFileSync("patina.json", JSON.stringify(capture, null, 2), { flag: "wx" });
