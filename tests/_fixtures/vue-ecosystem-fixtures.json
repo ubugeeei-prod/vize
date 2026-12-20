@@ -2,7 +2,7 @@
   "schemaVersion": 8,
   "requiredToolCoverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
   "lspAuthoredOracleGate": {
-    "minimumProjectCount": 75,
+    "minimumProjectCount": 84,
     "trackingIssue": 3952
   },
   "projects": [
@@ -3033,7 +3033,81 @@
       },
       "note": "The gated corpus installs the pinned frontend package and compares its authored Vue inputs with vue-tsc on frontend/tsconfig.app.json, with no unexplained diagnostic differences allowed.",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "frontend/src/views/Share.vue",
+          "symbol": "humanSize",
+          "usageAnchor": "{{ humanSize }}",
+          "declarationAnchor": "const humanSize = computed(() => {",
+          "hoverContains": ["const humanSize:"],
+          "renameTo": "__vizeRenamedHumanSize"
+        },
+        "componentBoundary": {
+          "importerFile": "frontend/src/components/files/CsvViewer.vue",
+          "componentFile": "frontend/src/components/DropdownModal.vue",
+          "tagName": "DropdownModal",
+          "tagAnchor": "<DropdownModal\n          ",
+          "completionItemCount": 41,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "position", "rank": 37 },
+            { "label": "close-on-click", "rank": 38 },
+            { "label": "model-value", "rank": 39 },
+            { "label": "@update:modelValue", "rank": 40 }
+          ],
+          "dependencyEdit": {
+            "anchor": "  defineProps<{\n",
+            "replacement": "  defineProps<{\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "frontend/src/components/$OracleDropdownModal.vue",
+          "renamedFile": "frontend/src/components/$OracleRenamedDropdownModal.vue",
+          "originalImportSpecifier": "../DropdownModal.vue",
+          "copiedImportSpecifier": "../$OracleDropdownModal.vue",
+          "renamedImportSpecifier": "../$OracleRenamedDropdownModal.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeDropdownModalMarker__"
+        }
+      }
     },
     {
       "id": "docsify",
@@ -3253,7 +3327,85 @@
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "jsconfig.json",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "src/components/ui/UiFileInput.vue",
+          "symbol": "statusText",
+          "usageAnchor": "{{ statusText }}",
+          "declarationAnchor": "const statusText = computed(() => {",
+          "hoverContains": ["const statusText:"],
+          "renameTo": "__vizeRenamedStatusText"
+        },
+        "componentBoundary": {
+          "importerFile": "src/components/block/BlockBasic.vue",
+          "componentFile": "src/components/block/BlockBase.vue",
+          "tagName": "block-base",
+          "tagAnchor": "<block-base\n    ",
+          "completionItemCount": 45,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "content-class", "rank": 37 },
+            { "label": "block-data", "rank": 38 },
+            { "label": "data", "rank": 39 },
+            { "label": "block-id", "rank": 40 },
+            { "label": "@delete", "rank": 41 },
+            { "label": "@edit", "rank": 42 },
+            { "label": "@settings", "rank": 43 },
+            { "label": "@update", "rank": 44 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps({\n",
+            "replacement": "const props = defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "src/components/block/$OracleBlockBase.vue",
+          "renamedFile": "src/components/block/$OracleRenamedBlockBase.vue",
+          "originalImportSpecifier": "./BlockBase.vue",
+          "copiedImportSpecifier": "./$OracleBlockBase.vue",
+          "renamedImportSpecifier": "./$OracleRenamedBlockBase.vue",
+          "markerInsertionAnchor": "<script setup>\n",
+          "markerSymbol": "__vizeBlockBaseMarker__"
+        }
+      }
     },
     {
       "id": "vue-pure-admin",
@@ -4399,7 +4551,84 @@
       },
       "note": "use-recipe-tools.ts imports '~/types/vuetify', which the pinned source does not contain: plain tsc and vue-tsc report the same TS2307, an authored error that qualifies as findings. vue-tsc 3.3.14 stops on this project with a TypeScript Debug Failure in its unreachable-code check, so the matrix has no vue-tsc baseline for it.",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "frontend/app/pages/group/data.vue",
+          "symbol": "buttonText",
+          "usageAnchor": ":btn-text=\"buttonText\"",
+          "declarationAnchor": "const buttonText = computed(() => {",
+          "hoverContains": ["const buttonText:"],
+          "renameTo": "__vizeRenamedButtonText"
+        },
+        "componentBoundary": {
+          "importerFile": "frontend/app/components/Domain/Recipe/RecipeCard.vue",
+          "componentFile": "frontend/app/components/Domain/Recipe/RecipeChips.vue",
+          "tagName": "RecipeChips",
+          "tagAnchor": "<RecipeChips\n              ",
+          "completionItemCount": 44,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "role", "rank": 31 },
+            { "label": "tabindex", "rank": 32 },
+            { "label": "aria-label", "rank": 33 },
+            { "label": "ref", "rank": 34 },
+            { "label": "key", "rank": 35 },
+            { "label": "truncate", "rank": 36 },
+            { "label": "items", "rank": 37 },
+            { "label": "title", "rank": 38 },
+            { "label": "url-prefix", "rank": 39 },
+            { "label": "limit", "rank": 40 },
+            { "label": "small", "rank": 41 },
+            { "label": "max-width", "rank": 42 },
+            { "label": "@item-selected", "rank": 43 }
+          ],
+          "dependencyEdit": {
+            "anchor": "interface Props {\n",
+            "replacement": "interface Props {\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "frontend/app/components/Domain/Recipe/$OracleRecipeChips.vue",
+          "renamedFile": "frontend/app/components/Domain/Recipe/$OracleRenamedRecipeChips.vue",
+          "originalImportSpecifier": "./RecipeChips.vue",
+          "copiedImportSpecifier": "./$OracleRecipeChips.vue",
+          "renamedImportSpecifier": "./$OracleRenamedRecipeChips.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeRecipeChipsMarker__"
+        }
+      }
     },
     {
       "id": "mall-admin-web",
@@ -4766,7 +4995,79 @@
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "tsconfig.json",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
-      "diff": "curator-compare"
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "demo/examples/PolarChart.vue",
+          "symbol": "chartStyle",
+          "usageAnchor": ":style=\"chartStyle\"",
+          "declarationAnchor": "const chartStyle = computed(() => {",
+          "hoverContains": ["const chartStyle:"],
+          "renameTo": "__vizeRenamedChartStyle"
+        },
+        "componentBoundary": {
+          "importerFile": "demo/examples/GlChart.vue",
+          "componentFile": "demo/examples/Example.vue",
+          "tagName": "VExample",
+          "tagAnchor": "<VExample ",
+          "completionItemCount": 39,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "class", "rank": 28 },
+            { "label": "style", "rank": 29 },
+            { "label": "role", "rank": 30 },
+            { "label": "tabindex", "rank": 31 },
+            { "label": "aria-label", "rank": 32 },
+            { "label": "ref", "rank": 33 },
+            { "label": "key", "rank": 34 },
+            { "label": "id", "rank": 35 },
+            { "label": "title", "rank": 36 },
+            { "label": "desc", "rank": 37 },
+            { "label": "split", "rank": 38 }
+          ],
+          "dependencyEdit": {
+            "anchor": "interface ExampleProps {\n",
+            "replacement": "interface ExampleProps {\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "demo/examples/$OracleExample.vue",
+          "renamedFile": "demo/examples/$OracleRenamedExample.vue",
+          "originalImportSpecifier": "./Example.vue",
+          "copiedImportSpecifier": "./$OracleExample.vue",
+          "renamedImportSpecifier": "./$OracleRenamedExample.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeExampleMarker__"
+        }
+      }
     },
     {
       "id": "gridea",
@@ -5102,7 +5403,81 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "resources/js/Components/NavLink.vue",
+          "symbol": "classes",
+          "usageAnchor": ":class=\"classes\"",
+          "declarationAnchor": "const classes = computed(() => {",
+          "hoverContains": ["const classes:"],
+          "renameTo": "__vizeRenamedClasses"
+        },
+        "componentBoundary": {
+          "importerFile": "resources/js/packages/ui/src/DialogModal.vue",
+          "componentFile": "resources/js/packages/ui/src/Modal.vue",
+          "tagName": "Modal",
+          "tagAnchor": "<Modal ",
+          "completionItemCount": 41,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "show", "rank": 37 },
+            { "label": "max-width", "rank": 38 },
+            { "label": "closeable", "rank": 39 },
+            { "label": "@close", "rank": 40 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps({\n",
+            "replacement": "const props = defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "resources/js/packages/ui/src/$OracleModal.vue",
+          "renamedFile": "resources/js/packages/ui/src/$OracleRenamedModal.vue",
+          "originalImportSpecifier": "./Modal.vue",
+          "copiedImportSpecifier": "./$OracleModal.vue",
+          "renamedImportSpecifier": "./$OracleRenamedModal.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeModalMarker__"
+        }
+      }
     },
     {
       "id": "crater",
@@ -5207,7 +5582,78 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "curator-compare"
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "playgrounds/vue3/resources/js/Pages/Poll.vue",
+          "symbol": "companyPollCount",
+          "usageAnchor": "{{ companyPollCount }}",
+          "declarationAnchor": "const companyPollCount = ref(0)",
+          "hoverContains": ["const companyPollCount:"],
+          "renameTo": "__vizeRenamedCompanyPollCount"
+        },
+        "componentBoundary": {
+          "importerFile": "packages/vue3/test-app/Pages/UsePage/Page1.vue",
+          "componentFile": "packages/vue3/test-app/Pages/UsePage/Child.vue",
+          "tagName": "Child",
+          "tagAnchor": "<Child ",
+          "completionItemCount": 38,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "parent-page", "rank": 37 }
+          ],
+          "dependencyEdit": {
+            "anchor": "interface Props {\n",
+            "replacement": "interface Props {\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "packages/vue3/test-app/Pages/UsePage/$OracleChild.vue",
+          "renamedFile": "packages/vue3/test-app/Pages/UsePage/$OracleRenamedChild.vue",
+          "originalImportSpecifier": "./Child.vue",
+          "copiedImportSpecifier": "./$OracleChild.vue",
+          "renamedImportSpecifier": "./$OracleRenamedChild.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeChildMarker__"
+        }
+      }
     },
     {
       "id": "gui-for-singbox",
@@ -7135,7 +7581,78 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "curator-compare"
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "packages/ui/src/components/va-alert/VaAlert.vue",
+          "symbol": "hasIcon",
+          "usageAnchor": "v-if=\"hasIcon\"",
+          "declarationAnchor": "const hasIcon = computed(() => props.icon || slots.icon)",
+          "hoverContains": ["const hasIcon:"],
+          "renameTo": "__vizeRenamedHasIcon"
+        },
+        "componentBoundary": {
+          "importerFile": "packages/compiler/playground/src/pages/TestPage.vue",
+          "componentFile": "packages/compiler/playground/src/pages/TestButton.vue",
+          "tagName": "TestButton",
+          "tagAnchor": "<TestButton ",
+          "completionItemCount": 38,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "test-button", "rank": 37 }
+          ],
+          "dependencyEdit": {
+            "anchor": "  const props = defineProps({\n",
+            "replacement": "  const props = defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "packages/compiler/playground/src/pages/$OracleTestButton.vue",
+          "renamedFile": "packages/compiler/playground/src/pages/$OracleRenamedTestButton.vue",
+          "originalImportSpecifier": "./TestButton.vue",
+          "copiedImportSpecifier": "./$OracleTestButton.vue",
+          "renamedImportSpecifier": "./$OracleRenamedTestButton.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeTestButtonMarker__"
+        }
+      }
     },
     {
       "id": "piclist",
@@ -7379,7 +7896,79 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "frontend/src/pages/Deal.vue",
+          "symbol": "canDelete",
+          "usageAnchor": "v-if=\"canDelete\"",
+          "declarationAnchor": "const canDelete = computed(() => permissions.data?.permissions?.delete || false)",
+          "hoverContains": ["const canDelete:"],
+          "renameTo": "__vizeRenamedCanDelete"
+        },
+        "componentBoundary": {
+          "importerFile": "frontend/src/components/Settings/EmailConfig.vue",
+          "componentFile": "frontend/src/components/Settings/EmailEdit.vue",
+          "tagName": "EmailEdit",
+          "tagAnchor": "<EmailEdit ",
+          "completionItemCount": 39,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "account-data", "rank": 37 },
+            { "label": "@update:step", "rank": 38 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps({\n",
+            "replacement": "const props = defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "frontend/src/components/Settings/$OracleEmailEdit.vue",
+          "renamedFile": "frontend/src/components/Settings/$OracleRenamedEmailEdit.vue",
+          "originalImportSpecifier": "./EmailEdit.vue",
+          "copiedImportSpecifier": "./$OracleEmailEdit.vue",
+          "renamedImportSpecifier": "./$OracleRenamedEmailEdit.vue",
+          "markerInsertionAnchor": "<script setup>\n",
+          "markerSymbol": "__vizeEmailEditMarker__"
+        }
+      }
     },
     {
       "id": "v-viewer",
@@ -7899,7 +8488,80 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "frontend/src/pages/PageBuilder.vue",
+          "symbol": "usageMessage",
+          "usageAnchor": "{{ usageMessage }}",
+          "declarationAnchor": "const usageMessage = computed(() => getPageUsageMessage(usageCount.value));",
+          "hoverContains": ["const usageMessage:"],
+          "renameTo": "__vizeRenamedUsageMessage"
+        },
+        "componentBoundary": {
+          "importerFile": "frontend/src/components/ArrayInput.vue",
+          "componentFile": "frontend/src/components/ArrayEditor.vue",
+          "tagName": "ArrayEditor",
+          "tagAnchor": "<ArrayEditor ",
+          "completionItemCount": 40,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "arr", "rank": 37 },
+            { "label": "description", "rank": 38 },
+            { "label": "@update:arr", "rank": 39 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps<{\n",
+            "replacement": "const props = defineProps<{\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "frontend/src/components/$OracleArrayEditor.vue",
+          "renamedFile": "frontend/src/components/$OracleRenamedArrayEditor.vue",
+          "originalImportSpecifier": "./ArrayEditor.vue",
+          "copiedImportSpecifier": "./$OracleArrayEditor.vue",
+          "renamedImportSpecifier": "./$OracleRenamedArrayEditor.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeArrayEditorMarker__"
+        }
+      }
     },
     {
       "id": "vue-uploader",
