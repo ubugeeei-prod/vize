@@ -35,6 +35,7 @@ import {
   undeclaredSlotFromImportedContract,
 } from "./imported_macro_contract.ts";
 import { baselineParserIntentionalReason } from "./parser_intentional.ts";
+import { vueTemplateBaselineReason } from "./vue_template_intentional.ts";
 import { ruleSemanticsBaselineReason } from "./rule_semantics_intentional.ts";
 import {
   runtimeContractBaselineReason,
@@ -252,6 +253,8 @@ export function baselineIntentionalReason(
     if (runtime !== null) return runtime;
     const parser = baselineParserIntentionalReason(finding, source);
     if (parser !== null) return parser;
+    const vueTemplate = vueTemplateBaselineReason(finding, source);
+    if (vueTemplate !== null) return vueTemplate;
     const semantics = ruleSemanticsBaselineReason(finding, source);
     if (semantics !== null) return semantics;
     const componentRegistration = componentRegistrationBaselineIntentionalReason(finding, source);

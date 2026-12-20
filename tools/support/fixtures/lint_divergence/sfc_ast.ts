@@ -27,8 +27,12 @@ export interface TemplateNode {
   children?: TemplateNode[];
   name?: string;
   value?: { content: string } | null;
-  arg?: { content?: string } | null;
-  loc: { start: { offset: number } };
+  arg?: { content?: string; isStatic?: boolean } | null;
+  exp?: {
+    content?: string;
+    loc: { source: string; start: { offset: number }; end: { offset: number } };
+  } | null;
+  loc: { start: { offset: number }; end: { offset: number } };
 }
 interface Compiler {
   parse(source: string): {
