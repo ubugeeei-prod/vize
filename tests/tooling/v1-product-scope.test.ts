@@ -93,6 +93,6 @@ void test("real-project binding covers every registered project once across all 
   assert.equal(matrix.realProjects.typecheckTargetCount, 164);
   assert.equal(
     matrix.realProjects.registrySha256,
-    "7dc05dd745cb0d017bd5e179f5b341612ef3f3cffc4ddc3e0b7409dfdb6d787a",
+    "0bbea7ddb84d7023b068cdc9bfd03d4bed5a2fc0d408c7fba8e502dfa52c35cc",
   );
 });

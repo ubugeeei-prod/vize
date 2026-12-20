@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
 
 import type { FixtureProject, LspAuthoredOracle } from "./support/real-project-lsp-report.ts";
 import { appendAiriAuthoredEventSuccessor } from "./support/airi-authored-event-authority.ts";
@@ -127,6 +128,20 @@ test("authored LSP feature oracles are explicit and ratcheted", () => {
       assert.equal(fs.existsSync(path.resolve(fixtureDir, lifecycle.renamedFile)), false);
     }
   }
+});
+
+test("LX Music inserts a JavaScript prop declaration into its plain setup block", () => {
+  const registry = JSON.parse(fs.readFileSync(registryPath, "utf8")) as Registry;
+  const project = registry.projects.find(({ id }) => id === "lx-music-desktop");
+  const boundary = project?.lspAuthoredOracle?.componentBoundary;
+  assert.ok(boundary);
+  const { anchor, replacement } = boundary.dependencyEdit;
+  assert.equal(anchor, "<script setup>\n");
+  assert.ok(replacement.startsWith(anchor));
+  const declaration = replacement.slice(anchor.length);
+  assert.equal(declaration, "defineProps({ vizeOracleProbe: Boolean })\n");
+  // Compile without executing. The editor also offers completions during syntax recovery.
+  assert.doesNotThrow(() => new Script(declaration, { filename: boundary.componentFile }));
 });
 
 test("event completion goldens remain bound to the six pinned component declarations", () => {
