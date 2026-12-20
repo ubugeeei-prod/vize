@@ -50,6 +50,8 @@ pub struct LintResultNapi {
 #[cfg_attr(feature = "napi", napi(object))]
 #[derive(Default)]
 pub struct PatinaLintOptionsNapi {
+    /// Vue dialect for rule compatibility, e.g. "2.7" or "3". Defaults to Vue 3.
+    pub vue_version: Option<String>,
     /// Filename used for diagnostics
     pub filename: Option<String>,
     /// Locale code: "en", "ja", or "zh"

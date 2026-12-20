@@ -7,9 +7,10 @@
 //! including its safe fixes for methods, properties, static computed keys,
 //! and shorthand properties.
 
+use super::component_options::for_each_component_definition;
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
-use oxc_ast::ast::{ObjectProperty, ObjectPropertyKind, Program, PropertyKey};
+use oxc_ast::ast::{ObjectExpression, ObjectProperty, ObjectPropertyKind, Program, PropertyKey};
 use oxc_span::GetSpan;
 use vize_croquis::script_parser::collect_options_object;
 use vize_l0::{CompactString, cstr};
@@ -64,23 +65,38 @@ impl ScriptRule for NoDeprecatedDestroyedLifecycle {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        let Some(options) = collect_options_object(program) else {
-            return;
-        };
-
-        // Match upstream's two independent `findProperty` calls: at most the
-        // first occurrence of each deprecated hook is reported.
-        for hook in &HOOKS {
-            let Some(property) = options.properties.iter().find_map(|candidate| {
-                let ObjectPropertyKind::ObjectProperty(property) = candidate else {
-                    return None;
-                };
-                property_has_static_name(property, hook.old_name).then_some(property.as_ref())
-            }) else {
-                continue;
-            };
-            report(property, hook, source, offset, result);
+        // Preserve Vue.extend and member-wrapped default exports recognized
+        // by Croquis, then visit definitions such as CommonJS defineComponent.
+        let default = collect_options_object(program);
+        if let Some(options) = default {
+            check_options(options, source, offset, result);
         }
+        for_each_component_definition(program, |options| {
+            if default.is_none_or(|object| object.span != options.span) {
+                check_options(options, source, offset, result);
+            }
+        });
+    }
+}
+
+fn check_options(
+    options: &ObjectExpression<'_>,
+    source: &str,
+    offset: usize,
+    result: &mut ScriptLintResult,
+) {
+    // Match upstream's two independent `findProperty` calls: at most the
+    // first occurrence of each deprecated hook is reported.
+    for hook in &HOOKS {
+        let Some(property) = options.properties.iter().find_map(|candidate| {
+            let ObjectPropertyKind::ObjectProperty(property) = candidate else {
+                return None;
+            };
+            property_has_static_name(property, hook.old_name).then_some(property.as_ref())
+        }) else {
+            continue;
+        };
+        report(property, hook, source, offset, result);
     }
 }
 
@@ -309,6 +325,25 @@ mod tests {
         ] {
             assert_eq!(lint(source).error_count, 1, "{source}");
         }
+    }
+
+    #[test]
+    fn commonjs_and_named_definitions_keep_exact_fixes_without_duplicate_exports() {
+        assert_valid_and_idempotent(
+            "const { defineComponent } = require('vue'); module.exports = defineComponent({ destroyed() {} })",
+            "const { defineComponent } = require('vue'); module.exports = defineComponent({ unmounted() {} })",
+        );
+        let source = "const A = defineComponent({ destroyed() {} }); export default A; export const B = defineComponent({ destroyed() {} })";
+        assert_eq!(lint(source).error_count, 2);
+        assert_eq!(
+            lint("export default Vue.extend({ destroyed() {} })").error_count,
+            1
+        );
+        assert!(
+            lint("module.exports = { destroyed() {} }")
+                .diagnostics
+                .is_empty()
+        );
     }
 
     #[test]
