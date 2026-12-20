@@ -120,20 +120,25 @@ const uiLocked = true
     // custom `data-*` map that same fix admits.
     assert_eq!(
         snapshot,
-        vec![
-            (
-                String::from("src/Parent.vue"),
-                Some(2322),
-                cstr!("10:30:error Type 'string' is not assignable to type 'boolean | undefined'."),
-            ),
-            unknown_disable(11, 18, native_button),
-            unknown_disable(
-                12,
-                33,
-                "{ readonly label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { disabled?: unknown; type?: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }",
-            ),
-            unknown_disable(9, 30, native_button),
-        ],
+        super::super::component_intersections::expected(
+            vec![
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2322),
+                    cstr!(
+                        "10:30:error Type 'string' is not assignable to type 'boolean | undefined'."
+                    ),
+                ),
+                unknown_disable(11, 18, native_button),
+                unknown_disable(
+                    12,
+                    33,
+                    "{ readonly label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { disabled?: unknown; type?: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }",
+                ),
+                unknown_disable(9, 30, native_button),
+            ],
+            4
+        ),
         "an attribute no element declares is unknown with or without a fallthrough target"
     );
 }
@@ -184,20 +189,23 @@ const uiLocked = true
 
     assert_eq!(
         snapshot,
-        vec![
-            (
-                String::from("src/Parent.vue"),
-                Some(2322),
-                cstr!("11:34:error Type 'number' is not assignable to type 'string'."),
-            ),
-            (
-                String::from("src/Parent.vue"),
-                Some(2353),
-                cstr!(
-                    "9:46:error Object literal may only specify known properties, and '\"disable\"' does not exist in type '{{ value: {{ id: number; }}; label: string; }} & VNodeProps & AllowedComponentProps & ComponentCustomProps & {{ disabled?: unknown; type?: unknown; }} & {{ ...; }} & {{ ...; }}'."
+        super::super::component_intersections::expected(
+            vec![
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2322),
+                    cstr!("11:34:error Type 'number' is not assignable to type 'string'."),
                 ),
-            ),
-        ],
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2353),
+                    cstr!(
+                        "9:46:error Object literal may only specify known properties, and '\"disable\"' does not exist in type '{{ value: {{ id: number; }}; label: string; }} & VNodeProps & AllowedComponentProps & ComponentCustomProps & {{ disabled?: unknown; type?: unknown; }} & {{ ...; }} & {{ ...; }}'."
+                    ),
+                ),
+            ],
+            2
+        ),
         "generic native-root fallthrough keeps declared prop checks and closes unknown attrs"
     );
 }

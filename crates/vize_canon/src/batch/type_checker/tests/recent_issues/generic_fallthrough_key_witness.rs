@@ -52,7 +52,10 @@ fn undeclared_attribute_message_keeps_the_type_text_of_its_witness() {
     let _ = std::fs::remove_dir_all(&root);
     assert_eq!(
         diagnostics.unwrap(),
-        vec![("src/Probe.vue".into(), Some(2353), EXPECTED.into(),)],
+        super::component_intersections::expected(
+            vec![("src/Probe.vue".into(), Some(2353), EXPECTED.into(),)],
+            2
+        ),
     );
 }
 

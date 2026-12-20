@@ -93,11 +93,11 @@ fn generic_child_without_attrs_target_follows_check_unknown_props() {
   "vueCompilerOptions": { "strictTemplates": true },"#,
             &[("src/Probe.vue", PROBE)],
         ),
-        vec![(
+        super::component_intersections::expected(vec![(
             "src/Probe.vue".into(),
             Some(2353),
             r#"6:16:error Object literal may only specify known properties, and '"p0"' does not exist in type '{ bar: "a"; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; "accent-height"?: unknown; accentHeight?: unknown; ... 678 more ...; zoomAndPan?: unknown; } & { ...; }'."#
                 .into(),
-        )],
+        )], 1),
     );
 }
