@@ -1,4 +1,4 @@
-//! #14816: one project class policy covers Vue and standalone helper files.
+//! One project class policy covers Vue and standalone helper files.
 use super::{lint, report};
 use serde_json::{Value, json};
 use std::{fs, path::Path};

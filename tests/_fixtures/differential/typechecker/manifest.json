@@ -63809,7 +63809,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::callback_ref_lazy_globals_14779::recursive_globals_remain_lazy_for_separate_and_shared_vue_installs; original input and typed ref/invalid emit controls across physical Vue package layouts. Input-only registration, no public release qualification claim."
+            "selector": "content_mapper_tsgo_cli::callback_ref_lazy_globals::recursive_globals_remain_lazy_for_separate_and_shared_vue_installs; original input and typed ref/invalid emit controls across physical Vue package layouts. Input-only registration, no public release qualification claim."
           }
         ]
       }
@@ -71094,7 +71094,7 @@
               "vue3-sfc",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::reported_library_components::generic_forwarded_default_14943::direct_import_forwarded_by_plain_sfc_retains_generic_model_props; synthetic constructor-priority test for #14943, not native admission."
+            "selector": "content_mapper_tsgo_cli::reported_library_components::generic_forwarded_default::direct_import_forwarded_by_plain_sfc_retains_generic_model_props; synthetic constructor-priority test for #14943, not native admission."
           }
         ]
       }
@@ -71673,7 +71673,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::imported_ref_slots_14815::imported_ref_slots_keep_typed_payloads_and_conservative_name_checks; original #14815 plus eleven mapper/CLI packets. Vue3.5.47/vue-tsc3.4.0/TS6.0.3 reference retained separately where it misses genuine errors; conservative zero-arity/union checks preserved from #14795. No public new-version or native promotion credit."
+            "selector": "content_mapper_tsgo_cli::imported_ref_slots::imported_ref_slots_keep_typed_payloads_and_conservative_name_checks; original #14815 plus eleven mapper/CLI packets. Vue3.5.47/vue-tsc3.4.0/TS6.0.3 reference retained separately where it misses genuine errors; conservative zero-arity/union checks preserved from #14795. No public new-version or native promotion credit."
           }
         ]
       }
@@ -73512,7 +73512,7 @@
               "vue3-sfc",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::reported_library_components::public_slot_instance_ref_14922::typed_slot_component_ref_is_accepted_as_a_vue_public_instance; reduced VueUse assignability for #14922, not native admission."
+            "selector": "content_mapper_tsgo_cli::reported_library_components::public_slot_instance_ref::typed_slot_component_ref_is_accepted_as_a_vue_public_instance; reduced VueUse assignability for #14922, not native admission."
           }
         ]
       }
@@ -74682,7 +74682,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::runtime_null_use_14812::runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs; original #14812 plus ten actual mapper/CLI cases; complete expected diagnostics from public Vue3.5.47/vue-tsc3.4.0/TypeScript6.0.3, including required/optional/bare null, typed constructors, explicit PropType, undefined repair and readonly assignment. No public new-version or native promotion credit."
+            "selector": "content_mapper_tsgo_cli::runtime_null_use::runtime_null_prop_uses_match_vue_with_typed_errors_and_repairs; original #14812 plus ten actual mapper/CLI cases; complete expected diagnostics from public Vue3.5.47/vue-tsc3.4.0/TypeScript6.0.3, including required/optional/bare null, typed constructors, explicit PropType, undefined repair and readonly assignment. No public new-version or native promotion credit."
           }
         ]
       }
@@ -75232,7 +75232,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "content_mapper_tsgo_cli::tanstack_cell_context_slots_14824::tanstack_cell_context_slots_keep_typed_payloads_and_real_errors; twelve cases / 24 actual mapper and CLI packets. Exact table-core 8.21.3; independently pinned primary negatives and existing conservative computed/union guards. No native or v1 qualification credit."
+            "selector": "content_mapper_tsgo_cli::tanstack_cell_context_slots::tanstack_cell_context_slots_keep_typed_payloads_and_real_errors; twelve cases / 24 actual mapper and CLI packets. Exact table-core 8.21.3; independently pinned primary negatives and existing conservative computed/union guards. No native or v1 qualification credit."
           }
         ]
       }

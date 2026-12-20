@@ -1,4 +1,4 @@
-//! #13112: a runtime prop typed by a user class is that class in the template,
+//! A runtime prop typed by a user class is that class in the template,
 //! under the content mapper and `vize check` alike.
 
 use std::{fs, path::PathBuf, process::Command};
