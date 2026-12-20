@@ -330,6 +330,17 @@ pub(in crate::virtual_ts::scope) fn emit_scoped_usage_declarations(
     }
 }
 
+/// A dotted tag can name a member of just one arm of a union. Only a
+/// guard mentioning its root can narrow that lookup.
+pub(super) fn component_member_guard(usage: &ComponentUsage) -> Option<&str> {
+    let guard = usage.vif_guard.as_ref()?.as_str();
+    let root = crate::virtual_ts::component_reference::dotted_component_root(usage.name.as_str())?;
+    vize_croquis::drawer::extract_identifiers_oxc(guard)
+        .iter()
+        .any(|name| name.as_str() == root)
+        .then_some(guard)
+}
+
 fn generate_usage_declarations(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
@@ -359,6 +370,20 @@ fn generate_usage_declarations(
             )
         }),
     );
+    // A type query on the original path would read the unguarded union.
+    // Capture the value in the same branch as the authored tag instead.
+    let component_ref = if let Some(guard) = component_member_guard(usage) {
+        let alias = vize_carton::cstr!("__vize_guarded_component_{idx}");
+        append!(*ts, "  const {alias} = (() => {{\n");
+        super::vif_guard::append_ignored_vif_guard_open(ts, "    ", guard, "Component inference");
+        append!(
+            *ts,
+            "      return {component_ref};\n    }}\n    return undefined as never;\n  }})();\n"
+        );
+        alias
+    } else {
+        component_ref
+    };
     let component_type_name = to_safe_identifier_fragment(usage.name.as_str());
 
     let src_start = (ctx.template_offset + usage.start) as usize;

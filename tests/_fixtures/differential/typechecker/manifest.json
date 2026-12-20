@@ -71420,6 +71420,35 @@
       }
     },
     {
+      "id": "typechecker/regression/guarded-member-14920",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "guarded-member-14920/App.vue.txt",
+          "sha256": "7ee156ca879fd0cd70d1989259c933d1873c79ad675f04b25737bd9a23511ea7",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "html-template",
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_member_display::guarded_component_members_keep_their_own_prop_contract compares guarded reads, a wrong prop and an unguarded member for #14920."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/imported-mark-raw-callback",
       "state": "active",
       "targets": [
