@@ -8,7 +8,8 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 
 import { repoRoot } from "../_helpers/realworld-patch.ts";
-import { resolveTsgoBinary } from "../_helpers/realworld-typecheck.ts";
+import { resolveNuxtChecker } from "../_helpers/nuxt-checker.ts";
+import { historicalChecker } from "./support/historical-checker.ts";
 import { prepareExperimentalRouterProject } from "./support/router-experimental-provider.ts";
 
 type ReferenceCompiler = {
@@ -38,7 +39,7 @@ type Packet = {
 };
 
 await test(
-  "literal reference pragma targets resolve through both actual compilers",
+  "literal reference pragma targets resolve through the reference compiler and both native SDKs",
   {
     skip:
       process.platform === "win32"
@@ -52,7 +53,13 @@ await test(
     const require = createRequire(path.join(project, "package.json"));
     const ts = require("typescript") as ReferenceCompiler;
     assert.equal(ts.version, "5.9.3");
-    const native = resolveTsgoBinary();
+    const native = historicalChecker(repoRoot).executable;
+    const candidate = fs.realpathSync(resolveNuxtChecker(""));
+    const compilers = [
+      ["reference", process.execPath, [path.join(project, "node_modules/typescript/bin/tsc")], 2],
+      ["native", native, [], 1],
+      ["candidate", candidate, [], 2],
+    ] as const;
     const packets: Packet[] = [];
     const run = (label: string, command: string, args: string[], cwd: string) => {
       const start = performance.now();
@@ -106,10 +113,15 @@ await test(
       },
     ];
     try {
-      const version = run("native-version", native, ["--version"], project);
-      assert.equal(version.status, 0);
-      assert.equal(version.stderr, "");
-      assert.equal(version.stdout, "Version 7.0.2\n");
+      for (const [label, command, expected] of [
+        ["native-version", native, "7.0.2"],
+        ["candidate-version", candidate, "7.1.2"],
+      ] as const) {
+        const version = run(label, command, ["--version"], project);
+        assert.equal(version.status, 0);
+        assert.equal(version.stderr, "");
+        assert.equal(version.stdout, `Version ${expected}\n`);
+      }
       for (const variant of variants) {
         const root = path.join(project, variant.directory);
         fs.mkdirSync(root);
@@ -170,21 +182,14 @@ await test(
           const source = `${header}const value: ${annotation} = referenceToken;\n`;
           fs.writeFileSync(path.join(root, "control.ts"), source);
           fs.writeFileSync(path.join(output, `${variant.name}-${phase}.ts.txt`), source);
-          for (const [name, command, prefix] of [
-            [
-              "reference",
-              process.execPath,
-              [path.join(project, "node_modules/typescript/bin/tsc")],
-            ],
-            ["native", native, []],
-          ] as const) {
+          for (const [name, command, prefix, errorExit] of compilers) {
             const packet = run(
               `${variant.name}/${phase}/${name}`,
               command,
               [...prefix, "--project", "tsconfig.json", "--pretty", "false"],
               root,
             );
-            assert.equal(packet.status, phase === "invalid" ? (name === "reference" ? 2 : 1) : 0);
+            assert.equal(packet.status, phase === "invalid" ? errorExit : 0);
             assert.equal(packet.stderr, "");
             assert.equal(
               packet.stdout,
@@ -204,21 +209,14 @@ await test(
           const source = `/// <reference path="${encoded}" />\nconst value: number = referenceToken;\n`;
           fs.writeFileSync(path.join(root, "control.ts"), source);
           fs.writeFileSync(path.join(output, `${variant.name}-legacy-entity.ts.txt`), source);
-          for (const [name, command, prefix] of [
-            [
-              "reference",
-              process.execPath,
-              [path.join(project, "node_modules/typescript/bin/tsc")],
-            ],
-            ["native", native, []],
-          ] as const) {
+          for (const [name, command, prefix, errorExit] of compilers) {
             const packet = run(
               `${variant.name}/legacy-entity/${name}`,
               command,
               [...prefix, "--project", "tsconfig.json", "--pretty", "false"],
               root,
             );
-            assert.equal(packet.status, name === "reference" ? 2 : 1);
+            assert.equal(packet.status, errorExit);
             assert.equal(packet.stderr, "");
             assert.equal(
               packet.stdout,
