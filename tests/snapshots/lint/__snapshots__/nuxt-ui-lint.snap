@@ -239,9 +239,31 @@
         "endLine": 154,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'locale'",
+        "line": 167,
+        "column": 7,
+        "endLine": 167,
+        "endColumn": 39,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'placeholder'",
+        "line": 213,
+        "column": 7,
+        "endLine": 218,
+        "endColumn": 2,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
       }
     ],
-    "errorCount": 0,
+    "errorCount": 2,
     "warningCount": 1
   },
   {
@@ -549,10 +571,21 @@
         "endLine": 37,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 54,
+        "column": 30,
+        "endLine": 54,
+        "endColumn": 34,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/ColorPicker.vue",
@@ -762,9 +795,20 @@
         "endLine": 88,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'groups'",
+        "line": 135,
+        "column": 7,
+        "endLine": 170,
+        "endColumn": 3,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
       }
     ],
-    "errorCount": 0,
+    "errorCount": 1,
     "warningCount": 1
   },
   {
@@ -910,10 +954,21 @@
         "endLine": 158,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 188,
+        "column": 31,
+        "endLine": 188,
+        "endColumn": 35,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/DropdownMenuContent.vue",
@@ -1306,10 +1361,32 @@
         "endLine": 75,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'disabled'",
+        "line": 96,
+        "column": 7,
+        "endLine": 96,
+        "endColumn": 70,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'step' shadows a variable in an outer scope",
+        "line": 150,
+        "column": 16,
+        "endLine": 150,
+        "endColumn": 20,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
-    "errorCount": 0,
-    "warningCount": 1
+    "errorCount": 1,
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/InputTags.vue",
@@ -1791,10 +1868,21 @@
         "endLine": 116,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'page' shadows a variable in an outer scope",
+        "line": 151,
+        "column": 29,
+        "endLine": 151,
+        "endColumn": 33,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/PinInput.vue",
@@ -1827,10 +1915,21 @@
         "endLine": 78,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 124,
+        "column": 29,
+        "endLine": 124,
+        "endColumn": 33,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/PricingPlan.vue",
@@ -2271,10 +2370,21 @@
         "endLine": 99,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 140,
+        "column": 51,
+        "endLine": 140,
+        "endColumn": 55,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/Toaster.vue",
@@ -2331,6 +2441,17 @@
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
       },
       {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 90,
+        "column": 26,
+        "endLine": 90,
+        "endColumn": 30,
+        "help": "Rename the variable to avoid shadowing"
+      },
+      {
         "ruleId": "script/no-duplicate-attr-inheritance",
         "ruleDocsPath": "docs/content/rules/reference/script-no-duplicate-attr-inheritance.md",
         "severity": 1,
@@ -2343,7 +2464,7 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 2
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/Tree.vue",
@@ -2358,9 +2479,20 @@
         "endLine": 159,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'defaultExpanded'",
+        "line": 249,
+        "column": 7,
+        "endLine": 249,
+        "endColumn": 123,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
       }
     ],
-    "errorCount": 0,
+    "errorCount": 1,
     "warningCount": 1
   },
   {
@@ -2484,9 +2616,20 @@
         "endLine": 114,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'disabled'",
+        "line": 143,
+        "column": 7,
+        "endLine": 143,
+        "endColumn": 110,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
       }
     ],
-    "errorCount": 0,
+    "errorCount": 1,
     "warningCount": 1
   },
   {
@@ -2502,9 +2645,20 @@
         "endLine": 152,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'groups'",
+        "line": 309,
+        "column": 7,
+        "endLine": 329,
+        "endColumn": 3,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
       }
     ],
-    "errorCount": 0,
+    "errorCount": 1,
     "warningCount": 1
   },
   {
@@ -2556,10 +2710,32 @@
         "endLine": 90,
         "endColumn": 13,
         "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 280,
+        "column": 36,
+        "endLine": 280,
+        "endColumn": 40,
+        "help": "Rename the variable to avoid shadowing"
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 305,
+        "column": 30,
+        "endLine": 305,
+        "endColumn": 34,
+        "help": "Rename the variable to avoid shadowing"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/locale/LocaleSelect.vue",

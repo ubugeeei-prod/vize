@@ -1,6 +1,8 @@
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { nuxtUiApp, VIZE_BIN, requireVizeBin } from "../../_helpers/apps.ts";
@@ -19,6 +21,14 @@ interface LintFileResult {
 describe(`${app.name} lint (linter)`, () => {
   before(() => {
     requireVizeBin();
+    // Missing Reka declarations silently drop inherited prop names from lint.
+    const fromSource = createRequire(
+      path.join(app.lint!.cwd, "src/runtime/components/Calendar.vue"),
+    );
+    const manifest = fromSource.resolve("reka-ui/package.json");
+    const { name, types } = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    assert.equal(name, "reka-ui");
+    assert.ok(fs.statSync(path.resolve(path.dirname(manifest), types)).isFile());
   });
 
   it("vize lint does not crash and snapshot matches", () => {
