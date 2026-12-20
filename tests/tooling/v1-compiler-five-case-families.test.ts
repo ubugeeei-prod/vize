@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { compilerFiveCaseBundles } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
-import type { CompilerPacket } from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
+import {
+  bunCompilerOracle,
+  type CompilerPacket,
+} from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
 import { compilerFiveCaseConfiguration } from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
 import { compilerHostReceipts } from "../../tools/support/compat/v1/compiler-host.ts";
@@ -336,4 +339,50 @@ void test("host selectors require the observed native image and runtime on both 
       assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler architectures/u);
     }
   }
+});
+
+void test("Bun requires the pinned engine and complete authored diagnostics on both attempts", () => {
+  const families = configurations
+    .filter((c) => !c.vapor)
+    .map(({ sourceKind, backend }) => {
+      const fixture = fixtures[sourceKind];
+      const identity = {
+        ...context,
+        backend,
+        sourceKind,
+        runtimeBun: "1.3.14",
+        fixtureSha256: fixture.fixtureSha256,
+      };
+      const attempts = [attempt(sourceKind), attempt(sourceKind)];
+      const produce = () =>
+        compilerFiveCaseBundles(root, matrix, identity, fixture.oracle, attempts);
+      assert.throws(produce);
+      for (const value of attempts) {
+        Object.assign(value.packet!, bunCompilerOracle(root, sourceKind, fixture.oracle));
+        Object.assign(value.packet!.environment, { node: "v24.3.0", bun: "1.3.14" });
+      }
+      const bundles = produce();
+      assert.throws(
+        () => bundle(attempts, sourceKind),
+        "Bun's compatibility version cannot earn Node credit",
+      );
+      const second = attempts[1]!.packet!;
+      second.environment.bun = "1.3.13";
+      assert.throws(produce);
+      second.environment.bun = "1.3.14";
+      const error = second.observations.find((row) => row.reference.errors.length)!.reference
+        .errors[0] as { line: number; loc: { start: { column: number } } };
+      error.line++;
+      assert.throws(produce);
+      error.line--;
+      error.loc.start.column++;
+      assert.throws(produce);
+      return { context: identity, bundles };
+    });
+  const host = compilerHostReceipts(matrix, families);
+  assert.equal(host.receipts.length, 20);
+  for (const receipt of host.receipts)
+    assert.equal(receipt.row, "native-compiler/3.x/vdom/bun-1.3.14/x86_64-unknown-linux-gnu");
+  families[0]!.context.runtimeBun = "1.3.13";
+  assert.throws(() => compilerHostReceipts(matrix, families));
 });

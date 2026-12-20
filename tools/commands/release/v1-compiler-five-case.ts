@@ -60,8 +60,12 @@ function main(): void {
   const arch = process.env.COMPILER_ARCH;
   assert.ok(arch === "x64" || arch === "arm64");
   assert.equal(process.arch, arch);
-  const replay = process.argv.includes("--host-node22");
-  assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
+  const node22 = process.argv.includes("--host-node22");
+  const bun = process.argv.includes("--host-bun");
+  assert.ok(!(node22 && bun));
+  const replay = node22 || bun;
+  const host = bun ? "bun" : node22 ? "node22" : "node24";
+  assert.match(process.version, node22 ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
     process.env.COMPILER_SOURCE_KIND ?? "",
     process.env.COMPILER_BACKEND ?? "vdom",
@@ -77,10 +81,10 @@ function main(): void {
     assert.deepEqual(
       readFileSync(path.join(primary, "raw/source-build.json")),
       readFileSync(path.join(root, "npm/native/.artifacts/native/build-token-receipt.json")),
-      "reuse the identical Node 24 build receipt for the Node 22 consumer",
+      "reuse the identical Node 24 build receipt for the replay consumer",
     );
   }
-  const output = replay ? path.join(primary, "raw/node22") : primary;
+  const output = replay ? path.join(primary, "raw", host) : primary;
   const initial = observe(root, configuration, output);
   if (!configuration.vapor && configuration.sourceKind === "sfc-js") {
     // The other matrix jobs build independent images. Replay their languages
@@ -108,7 +112,7 @@ function main(): void {
     }
     const receipts = compilerHostReceipts(buildV1SupportMatrix(), families);
     writeFileSync(
-      path.join(output, `vdom-host-${platform}-${arch}-node${replay ? "22" : "24"}.json`),
+      path.join(output, `vdom-host-${platform}-${arch}-${host}.json`),
       JSON.stringify(receipts) + "\n",
       {
         flag: "wx",
@@ -179,6 +183,11 @@ function observe(
   );
   writeFileSync(path.join(raw, "source-build-products.diff"), productDiff);
   assertGeneratedNativeProducts(changedProducts);
+  const bun = process.argv.includes("--host-bun");
+  const executable = bun ? process.env.VIZE_BUN_HOST_EXECUTABLE : process.execPath;
+  assert.ok(executable && path.isAbsolute(executable));
+  if (bun)
+    assert.equal(execFileSync(executable, ["--version"], { encoding: "utf8" }).trim(), "1.3.14");
   const attempts: CompilerAttempt[] = [];
   const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {
@@ -191,7 +200,7 @@ function observe(
       configuration.sourceKind,
       configuration.backend,
     ];
-    const result = spawnSync(process.execPath, argv, {
+    const result = spawnSync(executable, argv, {
       cwd: root,
       encoding: "buffer",
       timeout: 180_000,
@@ -206,7 +215,7 @@ function observe(
     };
     writeFileSync(
       path.join(raw, `${lane}-process.json`),
-      `${JSON.stringify({ argv, ...attempt }, null, 2)}\n`,
+      `${JSON.stringify({ executable, argv, ...attempt }, null, 2)}\n`,
     );
     const packetFile = path.join(directory, "packet.json");
     attempts.push({
@@ -229,7 +238,7 @@ function observe(
     dependencySha256,
     binarySha256: receipt.binary.sha256,
     buildToken: receipt.identity.token,
-    runtimeNode: process.version,
+    ...(bun ? { runtimeBun: "1.3.14" } : { runtimeNode: process.version }),
   };
   // Both raw process attempts and all observations precede the verdict.
   writeFileSync(
