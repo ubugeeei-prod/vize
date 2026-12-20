@@ -29901,6 +29901,36 @@
       }
     },
     {
+      "id": "linter/typescript-snapshot-profile-14946",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "typescript-snapshot-profile-14946",
+        "files": [
+          {
+            "path": "entry.ts.txt",
+            "sha256": "bff55b42c528a9054722bf9c6b91d12e083fb8a744379d5e96f47ab3f8fdd1f3",
+            "role": "regression-reproduction"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/typescript-variadic-tuple-14946",
       "state": "active",
       "targets": [
