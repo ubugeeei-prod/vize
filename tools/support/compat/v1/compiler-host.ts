@@ -20,10 +20,15 @@ export function compilerHostReceipts(
   const first = families[0]?.context;
   assert.ok(first, "missing compiler observations");
   const version = families[0]?.bundles.flatMap((bundle) => bundle.receipts)[0]?.runtime.version;
-  assert.ok(version === "22" || version === "24", "unsupported compiler runtime");
+  assert.ok(
+    first.runtimeBun
+      ? version === "1.3.14" && first.runtimeBun === version
+      : version === "22" || version === "24",
+    "unsupported compiler runtime",
+  );
   const platform = compilerPlatform(first);
   const { target, architecture } = platform;
-  const runtime = { name: "node", version, target };
+  const runtime = { name: first.runtimeBun ? "bun" : "node", version, target };
   const rows = matrix.requiredRows.filter(
     (row) =>
       row.product === "native-compiler" &&
@@ -63,7 +68,9 @@ export function compilerHostReceipts(
     assert.equal(context.architecture ?? "x64", architecture, "mixed compiler architectures");
     assert.equal(context.platform ?? "linux", platform.os, "mixed compiler platforms");
     assert.equal(context.runtimeNode, first.runtimeNode, "mixed Node versions");
-    if (context.runtimeNode) assert.ok(context.runtimeNode.startsWith("v" + version + "."));
+    assert.equal(context.runtimeBun, first.runtimeBun, "mixed Bun versions");
+    if (context.runtimeNode && !context.runtimeBun)
+      assert.ok(context.runtimeNode.startsWith("v" + version + "."));
     assert.equal(context.candidate, first.candidate);
     assert.equal(context.buildToken, first.buildToken, "mixed compiler build tokens");
     assert.equal(context.binarySha256, first.binarySha256, "mixed compiler images");

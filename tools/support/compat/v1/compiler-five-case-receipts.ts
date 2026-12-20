@@ -41,6 +41,7 @@ export interface CompilerReceiptContext extends V1QualificationIdentity {
   binarySha256: string;
   buildToken: string;
   runtimeNode?: string;
+  runtimeBun?: string;
   architecture?: "x64" | "arm64";
   platform?: "linux" | "darwin" | "win32";
 }
@@ -172,6 +173,12 @@ export function compilerFiveCaseBundles(
     );
     assert.equal(attempt.packet.environment.platform, platform.os);
     assert.equal(attempt.packet.environment.architecture, architecture);
+    assert.equal(attempt.packet.environment.bun, context.runtimeBun);
+    if (context.runtimeBun !== undefined) {
+      assert.equal(configuration.backend, "vdom");
+      assert.equal(context.runtimeBun, "1.3.14");
+      assert.equal(attempt.packet.environment.node, "v24.3.0");
+    }
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
     assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
@@ -179,8 +186,8 @@ export function compilerFiveCaseBundles(
     else assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
   }
   const runtime: V1FiveCaseRuntimeIdentity = {
-    name: "node",
-    version: attempts[0]!.packet!.environment.node.slice(1).split(".")[0]!,
+    name: context.runtimeBun ? "bun" : "node",
+    version: context.runtimeBun ?? attempts[0]!.packet!.environment.node.slice(1).split(".")[0]!,
     ...platform,
     vue: configuration.vue,
   };
