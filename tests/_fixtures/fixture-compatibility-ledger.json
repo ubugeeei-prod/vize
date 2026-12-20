@@ -3358,7 +3358,11 @@
           "tests/_fixtures/_git/vue-pure-admin",
           "tests/_fixtures/_git/vuestic-admin",
           "tests/_fixtures/_git/vuetorrent",
-          "tests/_fixtures/_git/arco-design-pro-vue"
+          "tests/_fixtures/_git/arco-design-pro-vue",
+          "tests/_fixtures/_git/tiny-rdm",
+          "tests/_fixtures/_git/vue3-antd-admin",
+          "tests/_fixtures/_git/npmx.dev",
+          "tests/_fixtures/_git/openvue"
         ]
       },
       "evidence": {
