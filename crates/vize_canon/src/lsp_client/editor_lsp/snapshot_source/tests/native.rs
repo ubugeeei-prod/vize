@@ -330,32 +330,6 @@ fn stdlib_and_overlay(expected_version: &str) {
         api.dialect() == Some(corsa::api::ApiDialect::DerivedSnapshots),
         derived
     );
-    // Keep the independent API lineage below as a disk control. Both attached
-    // leases must see the unsaved editor text even after the first is released.
-    for attempt in 0..2 {
-        use crate::lsp_client::editor_lsp::attached_snapshot::SnapshotLease;
-        use corsa::runtime::block_on;
-        let mut current = SnapshotLease::attached(api).unwrap();
-        let [project] = current.projects() else {
-            panic!("one configured project required")
-        };
-        assert_eq!(Path::new(&project.config_file_name), config);
-        let encoded = block_on(api.get_source_file(
-            current.handle().clone(),
-            project.id.clone(),
-            source.to_str().unwrap(),
-        ))
-        .unwrap()
-        .unwrap();
-        std::fs::write(
-            capture.join(format!("attached-{attempt}.bin")),
-            encoded.as_bytes(),
-        )
-        .unwrap();
-        let text = super::super::decode_snapshot_text(&encoded, source.to_str().unwrap()).unwrap();
-        assert_eq!(text, overlay);
-        current.release().unwrap();
-    }
     let api_text = if derived {
         disk_source.as_slice()
     } else {
@@ -462,6 +436,45 @@ fn stdlib_and_overlay(expected_version: &str) {
         Err(SourceTextRefusal::ReleasedSnapshot)
     ));
     drop(owner);
+    editor.shutdown().unwrap();
+    let mut editor = EditorLspSession::spawn_with_config(
+        executable.to_str().unwrap(),
+        root.path(),
+        root.path(),
+        Some(&config),
+    )
+    .unwrap();
+    let uri = path_to_file_uri(&source);
+    editor.mirror(&uri, overlay).unwrap();
+    editor.ready_workspace_request().unwrap();
+    let api = &editor.configured_api.as_ref().unwrap().client;
+    // Use a separate server for the independent control. Attached editor
+    // project handles cannot be used in a derived snapshot's project graph.
+    // Both attached leases must retain the overlay across a release.
+    for attempt in 0..2 {
+        use crate::lsp_client::editor_lsp::attached_snapshot::SnapshotLease;
+        use corsa::runtime::block_on;
+        let mut current = SnapshotLease::attached(api).unwrap();
+        let [project] = current.projects() else {
+            panic!("one configured project required")
+        };
+        assert_eq!(Path::new(&project.config_file_name), config);
+        let encoded = block_on(api.get_source_file(
+            current.handle().clone(),
+            project.id.clone(),
+            source.to_str().unwrap(),
+        ))
+        .unwrap()
+        .unwrap();
+        std::fs::write(
+            capture.join(format!("attached-{attempt}.bin")),
+            encoded.as_bytes(),
+        )
+        .unwrap();
+        let text = super::super::decode_snapshot_text(&encoded, source.to_str().unwrap()).unwrap();
+        assert_eq!(text, overlay);
+        current.release().unwrap();
+    }
     editor.shutdown().unwrap();
     assert_eq!(rows.len(), 3);
     assert_eq!(refusals, [true; 9]);

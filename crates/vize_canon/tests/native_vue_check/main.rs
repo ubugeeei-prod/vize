@@ -211,7 +211,10 @@ fn attached_editor_owns_the_unsaved_projection_on_both_sides_of_the_pull() {
             Path::new(&snapshot.project().config_file_name),
             checked.diagnostic_configuration_path()
         );
-        assert!(snapshot.projects().contains(snapshot.project()));
+        assert_eq!(
+            snapshot.projects(),
+            std::slice::from_ref(snapshot.project())
+        );
     }
     let member = source.find("missing").unwrap() as u32;
     assert_eq!(
