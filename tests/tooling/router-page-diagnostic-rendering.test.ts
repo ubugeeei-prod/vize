@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -168,5 +169,61 @@ await test("only the original source, path, provider and complete route map auth
         ]),
       );
     });
+  }
+});
+
+await test("the 7.1.2 route fallback binds each full TS2339 render to its exact inputs", () => {
+  const read = (name: string) =>
+    readFileSync(
+      new URL(`../fixtures/typechecker/page-route-types/${name}.vue`, import.meta.url),
+      "utf8",
+    );
+  const fallback = read("fallback");
+  const normal = read("normal-script");
+  const unmapped = "packages/playground-file-based/src/components/Unmapped.vue";
+  const native =
+    "Property 'userId' does not exist on type 'Record<never, never> | { org: any; pkgName: string; pkgVersion: any; } | { org: string | null; pkgName: string; pkgVersion: string; } | { org: any; pkgName: string; pkgVersion: any; } | ... 35 more ... | ...'. Property 'userId' does not exist on type 'Record<never, never>'.";
+  const reference =
+    "Property 'userId' does not exist on type 'Record<never, never> | { org: any; pkgName: string; pkgVersion: any; } | { org: string | null; pkgName: string; pkgVersion: string; } | { org: any; pkgName: string; pkgVersion: any; } | ... 35 more ... | { ...; }'. Property 'userId' does not exist on type 'Record<never, never>'.";
+  for (const [sourcePath, source] of [
+    [PAGE, fallback],
+    [PAGE, normal],
+    [unmapped, fallback],
+  ] as const) {
+    const inputs: DiagnosticRenderContext = {
+      ...context,
+      sourcePath,
+      source,
+      renderCase: "all-route-user-id-712",
+    };
+    const location = { file: sourcePath, line: 5, column: 19, code: 2339 };
+    const actual = [{ ...location, message: native }];
+    const expected = [{ ...location, message: reference }];
+    assert.strictEqual(comparePageDiagnostics(actual, expected, inputs), actual);
+    for (const change of [
+      { source: source + " " },
+      { sourcePath: "Other.vue" },
+      { providerArchiveSha256: "" },
+      { generatedRoutesSha256: "" },
+      { renderCase: undefined },
+    ]) {
+      assert.throws(() => comparePageDiagnostics(actual, expected, { ...inputs, ...change }));
+    }
+    for (const change of [
+      { message: native.slice(0, -1) },
+      { line: 4 },
+      { column: 20 },
+      { code: 2322 },
+      { file: "Other.vue" },
+    ]) {
+      assert.throws(() => comparePageDiagnostics([{ ...actual[0], ...change }], expected, inputs));
+      assert.throws(() => comparePageDiagnostics(actual, [{ ...expected[0], ...change }], inputs));
+    }
+    assert.throws(() => comparePageDiagnostics(expected, expected, inputs));
+    assert.throws(() => comparePageDiagnostics(actual, actual, inputs));
+    assert.throws(() => comparePageDiagnostics([...actual, ...actual], expected, inputs));
+    assert.throws(() => comparePageDiagnostics(actual, [], inputs));
+    if (sourcePath === unmapped)
+      assert.throws(() => comparePageDiagnostics(actual, expected, { ...inputs, source: normal }));
   }
 });
