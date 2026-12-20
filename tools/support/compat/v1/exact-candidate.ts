@@ -28,6 +28,8 @@ export interface V1ExactCandidateReceipt {
   outcome: V1ReceiptOutcome;
   row: string | null;
   qualificationSet: string | null;
+  /** Product-scoped installations cannot qualify other consumers. */
+  qualificationProduct?: string;
   environment: string | null;
   source: string;
   run: number;
@@ -160,6 +162,18 @@ export function validateV1ExactCandidateReceiptBundle(
   const receiptIds = new Set<string>();
   for (const receipt of bundle.receipts) {
     assertReceipt(receipt);
+    if (receipt.qualificationProduct !== undefined) {
+      assert.equal(receipt.classification, "qualification-set");
+      assert.equal(receipt.qualificationSet, "fresh-package-managers");
+      assert.ok(
+        matrix.combinations.some(
+          (c) =>
+            c.product === receipt.qualificationProduct &&
+            c.requiredQualificationSets.includes("fresh-package-managers"),
+        ),
+        "unknown package qualification product",
+      );
+    }
     assert.equal(receipt.run, runIdentity.run, `${receipt.id}: candidate run`);
     assert.equal(
       receipt.runAttempt,
@@ -261,6 +275,7 @@ function receiptDigest(receipt: V1ExactCandidateReceipt): string {
     outcome: receipt.outcome,
     row: receipt.row,
     qualificationSet: receipt.qualificationSet,
+    qualificationProduct: receipt.qualificationProduct,
     environment: receipt.environment,
     source: receipt.source,
     run: receipt.run,
@@ -310,7 +325,9 @@ function admitRow(
   );
   const qualification = receipts.filter(
     (receipt) =>
-      receipt.classification === "qualification-set" && receipt.source === candidateSource,
+      receipt.classification === "qualification-set" &&
+      receipt.source === candidateSource &&
+      (receipt.qualificationProduct === undefined || receipt.qualificationProduct === row.product),
   );
   const missingQualification = requiredQualificationSets(matrix, row).flatMap((set) =>
     expectedQualificationEnvironments(matrix, set)
