@@ -10,6 +10,20 @@ test -f "$VIZE_TEST_TANSTACK_TABLE_CORE/package.json"
 sha256sum --check tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
 test "$("$VIZE_TEST_CONTENT_MAPPER_TSGO" --version)" = "Version 7.1.2"
 sha256sum "$VIZE_TEST_CONTENT_MAPPER_TSGO" > "$capture/compiler.sha256"
+(
+  export CORSA_PATH="$VIZE_TEST_CONTENT_MAPPER_TSGO"
+  export VIZE_TEST_REQUIRE_TSGO=1
+  cargo test --locked --profile ci -p vize_canon --lib -- \
+    batch::type_checker::tests::recent_issues::authored_prop_types::checked_props_print_in_authored_terms \
+    --exact --nocapture --color never 2>&1 | tee "$capture/authored.log"
+  grep -Fq 'authored props compared both complete diagnostic vectors' "$capture/authored.log"
+  cargo test --locked --profile ci -p vize --test integration -- \
+    content_mapper_tsgo_cli::authored_prop_types:: \
+    --nocapture --color never --test-threads=1 2>&1 | tee "$capture/authored-cli.log"
+  grep -Fq 'authored props checked 12 open and 13 strict rows' "$capture/authored-cli.log"
+  grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/authored-cli.log"
+  if grep -Fq 'skipping' "$capture/authored-cli.log"; then exit 1; fi
+)
 cp "$RUNNER_TEMP/tanstack-slot-14824/package-lock.json" "$capture/"
 cargo test --locked --profile ci -p vize --test integration -- \
   content_mapper_tsgo_editor_accuracy:: \
