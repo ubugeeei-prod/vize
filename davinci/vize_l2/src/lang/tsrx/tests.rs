@@ -404,9 +404,6 @@ fn ambiguous_character_references_remain_refused() {
         "&amp; &bad;",
     ] {
         let source = vize_l0::cstr!("const view = <p>{value}</p>;");
-        assert_eq!(
-            issues(&source),
-            [(TsrxIssueKind::Entity, String::from(value))]
-        );
+        assert_eq!(issues(&source), [(TsrxIssueKind::Entity, value.into())]);
     }
 }

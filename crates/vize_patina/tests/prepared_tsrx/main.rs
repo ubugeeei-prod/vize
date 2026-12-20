@@ -62,7 +62,8 @@ fn all_readers_observe_the_same_host_expressions_and_original_product_refusals()
         "export const x = 1;",
         "export function Card({x}: {x: string}) @{ <img  src={x}/> }",
         "export function List({xs}: {xs: string[]}) @{ <ul>{xs.map(x => <li>{x}</li>)}</ul> }",
-        "export function Map() @{ <div>&amp;</div> }",
+        "export function Entity() @{ <div>&amp;</div> }",
+        "export function Refused() @{ <div>&unknown;</div> }",
         "export function Bad() @{ <a></b> }",
         "export const outside = <b/>;",
     ];

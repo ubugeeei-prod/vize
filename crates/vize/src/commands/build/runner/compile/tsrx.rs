@@ -181,6 +181,7 @@ mod tests {
             emitted,
             [
                 "components.tsrx",
+                "elements.tsrx",
                 "mount/and.tsrx",
                 "mount/attributes.tsrx",
                 "mount/branches.tsrx",
