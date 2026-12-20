@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+
 import { readDisplayNameSnapshotSuccessor } from "./check-snapshot-display-names.ts";
 
 const digests = {

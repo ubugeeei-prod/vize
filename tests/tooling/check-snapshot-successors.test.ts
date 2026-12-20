@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { deserialize } from "node:v8";
+
 import { readDisplayNameSnapshotSuccessor } from "../_helpers/check-snapshot-display-names.ts";
 import { readPublicSlotSnapshotSuccessor } from "../_helpers/check-snapshot-public-slots.ts";
-import { deserialize } from "node:v8";
 import {
   loadSnapshotBook,
   readSnapshotBook,
