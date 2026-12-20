@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import { c, a } from "./lib";
+import { b } from "./lib";
+const value = a;
+</script>
+
+<template>
+  <p>{{ value }} {{ c }}</p>
+</template>

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "lsp/regression/typescript-source-imports-14946",
+  "provenance": {
+    "fixCommit": "194018953c4720c403402aa718122d0ea0e11c6c",
+    "contractOrigin": "Public Vize 0.921.0 stdio with TypeScript 7.0.2. Preserve the exact authored edits and unqualified action kinds when TypeScript 7.1.2 returns .ts children."
+  },
+  "files": [
+    {
+      "source": "Entry.vue.txt",
+      "runtimePath": "Entry.vue",
+      "sha256": "50603abd2ab268bf1cba10698fefb34ff6f6fc195b99fcf9aaa596eb2998f85c"
+    },
+    {
+      "source": "lib.ts.txt",
+      "runtimePath": "lib.ts",
+      "sha256": "bad56bbfb0f00732ebe0d117426c9fedc0b779529e0ae85021aff57836ee1afe"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "e17c9597476db31ece11107a021d48dc39873d45daababef6760db63c882de8e"
+    }
+  ],
+  "entry": "Entry.vue",
+  "initializationOptions": {
+    "lint": false,
+    "typecheck": true,
+    "editor": true,
+    "codeActions": true,
+    "ecosystem": false
+  },
+  "documentVersion": 1,
+  "workspaceEditDocumentChanges": true,
+  "method": "textDocument/codeAction",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "56de21f673b057eb938cfd9edf0a6a5309147b0cd93a02b19e9c9e9dd1bfa5dd"
+  }
+}
