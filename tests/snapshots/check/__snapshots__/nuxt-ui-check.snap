@@ -1064,9 +1064,7 @@
     },
     {
       "file": "src/runtime/components/Popover.vue",
-      "diagnostics": [
-        "error:129:16 [TS2339] Property 'Anchor' does not exist on type '{ Root: __VLS_WithSlots$180<DefineComponent<HoverCardRootProps, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, { \"update:open\": ...; }, ... 11 more ..., any>, ...>; Trigger: __VLS_WithSlots$179<...>; Portal: __VLS_WithSlots$181<...>; Content: __VLS_WithSlots$182<...>; Arrow: __VLS_WithSlots$183<...>; ...'.\nProperty 'Anchor' does not exist on type '{ Root: __VLS_WithSlots$180<DefineComponent<HoverCardRootProps, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, { \"update:open\": ...; }, ... 11 more ..., any>, ...>; Trigger: __VLS_WithSlots$179<...>; Portal: __VLS_WithSlots$181<...>; Content: __VLS_WithSlots$182<...>; Arrow: __VLS_WithSlots$183<...>; }'. (source: <Component.Anchor v-if=\"'Anchor' in Component && !!slots.anchor\" as-child>)"
-      ]
+      "diagnostics": []
     },
     {
       "file": "src/runtime/components/PricingPlan.vue",
@@ -1605,7 +1603,7 @@
       "diagnostics": []
     }
   ],
-  "errorCount": 7,
+  "errorCount": 6,
   "warningCount": 0,
   "fileCount": 398
 }
