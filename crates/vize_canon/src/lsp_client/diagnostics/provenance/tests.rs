@@ -397,3 +397,26 @@ fn an_unexpected_peer_read_failure_retains_the_complete_prior_rpc_history() {
     assert_eq!(peer.observed, requests);
     assert!(matches!(peer.reason, PeerExitReason::ReadFailed(_)));
 }
+
+#[test]
+fn phase_evidence_requires_the_complete_unchanged_editor_packet() {
+    use crate::lsp_client::PhasedDiagnostic;
+    let first = PhasedDiagnostic::unknown(lsp_types::Diagnostic::default());
+    let mut second = first.clone();
+    second.diagnostic.range.end.character = 1;
+    let mut pull = [first.clone(), second.clone()];
+    let mut evidence = pull.clone();
+    evidence[0].phase = DiagnosticPhase::Syntactic;
+    evidence[1].phase = DiagnosticPhase::Semantic;
+    super::attach_matching_phases(&mut pull, &evidence[..1]);
+    assert!(pull.iter().all(|row| row.phase == DiagnosticPhase::Unknown));
+    let mut different = evidence.clone();
+    different[1].diagnostic.data = Some(json!({"different":true}));
+    super::attach_matching_phases(&mut pull, &different);
+    assert!(pull.iter().all(|row| row.phase == DiagnosticPhase::Unknown));
+    super::attach_matching_phases(&mut pull, &evidence);
+    assert_eq!(pull[0].diagnostic, first.diagnostic);
+    assert_eq!(pull[1].diagnostic, second.diagnostic);
+    assert_eq!(pull[0].phase, DiagnosticPhase::Syntactic);
+    assert_eq!(pull[1].phase, DiagnosticPhase::Semantic);
+}

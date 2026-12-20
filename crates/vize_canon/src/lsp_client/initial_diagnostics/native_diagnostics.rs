@@ -44,6 +44,18 @@ pub(in crate::lsp_client) fn read(
     project: &ProjectResponse,
     document_uri: &str,
 ) -> Result<Option<Vec<PhasedDiagnostic>>, String> {
+    read_for_source(client, snapshot, project, document_uri, None)
+}
+
+/// When attaching phases to an editor pull, the independently derived
+/// snapshot must contain this exact generated document.
+pub(in crate::lsp_client) fn read_for_source(
+    client: &ApiClient,
+    snapshot: &ManagedSnapshot,
+    project: &ProjectResponse,
+    document_uri: &str,
+    expected: Option<&str>,
+) -> Result<Option<Vec<PhasedDiagnostic>>, String> {
     let result = (|| {
         let path = file_uri_to_path(document_uri)
             .filter(|path| path.is_absolute())
@@ -55,8 +67,14 @@ pub(in crate::lsp_client) fn read(
         // A configured API snapshot need not include every editor buffer.
         // Prove this file's source ownership before asking any compiler kind.
         let mut texts = FxHashMap::<String, SnapshotText>::default();
-        let (text, protocol7) =
-            read_snapshot_source(client, snapshot, project, &file, &mut project_wire)?;
+        let (text, protocol7) = read_snapshot_source(
+            client,
+            snapshot,
+            project,
+            &file,
+            &mut project_wire,
+            expected,
+        )?;
         let params = json!({"snapshot":snapshot.handle,"project":project_wire,"file":file});
         texts.insert(file.clone(), text);
         // The qualified protocol-7 host uses `files` even with the session
@@ -103,7 +121,7 @@ pub(in crate::lsp_client) fn read(
             }
             texts.insert(
                 name.into(),
-                read_snapshot_source(client, snapshot, project, name, &mut project_wire)?.0,
+                read_snapshot_source(client, snapshot, project, name, &mut project_wire, None)?.0,
             );
         }
         checkpoint()?;
@@ -132,6 +150,7 @@ fn read_snapshot_source(
     project: &ProjectResponse,
     name: &str,
     project_wire: &mut Value,
+    expected: Option<&str>,
 ) -> Result<(SnapshotText, bool), Failure> {
     if !Path::new(name).is_absolute() || name.contains('\0') {
         return Err(Failure::Failed(cstr!("Invalid native source identity")));
@@ -155,6 +174,9 @@ fn read_snapshot_source(
         }
     };
     let params = json!({"snapshot":snapshot.handle,"project":project_wire,"file":name});
+    if expected.is_some_and(|expected| text != expected) {
+        return Err(Failure::Unsupported);
+    }
     super::trace_source(&params, name, text);
     let protocol7 = encoded.as_bytes().get(..4) == Some(&(7_u32 << 24).to_le_bytes());
     SnapshotText::new(text)
