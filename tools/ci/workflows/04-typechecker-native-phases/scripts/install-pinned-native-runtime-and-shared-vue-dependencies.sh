@@ -11,4 +11,5 @@ if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
     test -f "$NATIVE_PHASE_SOURCE_ROOT/$package_json"
   done
 fi
-bash tools/support/compat/github/native-syntax-semantics.sh; bash tools/support/compat/github/native-javascript-sfc-membership.sh; bash tools/support/compat/github/native-empty-vue-star-exports.sh
+bash tools/support/compat/github/native-syntax-semantics.sh; bash tools/support/compat/github/native-javascript-sfc-membership.sh
+CORSA_PATH="$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc" bash tools/support/compat/github/native-empty-vue-star-exports.sh

@@ -2256,6 +2256,9 @@ importers:
         specifier: catalog:repo-tooling
         version: 0.2.1
     optionalDependencies:
+      historical-checker-linux-x64:
+        specifier: npm:@typescript/typescript-linux-x64@7.0.2
+        version: '@typescript/typescript-linux-x64@7.0.2'
       nuxt-checker-darwin-arm64:
         specifier: npm:@typescript/typescript-darwin-arm64@7.1.2
         version: '@typescript/typescript-darwin-arm64@7.1.2'

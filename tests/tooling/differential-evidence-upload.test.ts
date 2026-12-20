@@ -196,6 +196,7 @@ test("native compiler-kind read qualification preserves the complete original sn
   const step = byName("Test complete native snapshot text and owner refusals");
   assert.ok(step);
   assert.deepEqual(step.env, {
+    CORSA_PATH: "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc",
     VIZE_TEST_REQUIRE_TSGO: "1",
     VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR: "${{ runner.temp }}/native-snapshot-source",
   });
@@ -241,7 +242,11 @@ test("memberless preparation is enrolled after real Vue installation and require
     (step) =>
       step.name === "Test real compiler-kind diagnostics against complete native pull packets",
   );
-  assert.deepEqual(law.env, real?.env);
+  // Only the historical compiler-kind step pins the 7.0.2 provider; memberless
+  // preparation keeps the shared runtime.
+  const shared = { ...real?.env };
+  delete shared.CORSA_PATH;
+  assert.deepEqual(law.env, shared);
   assert.ok(
     law.run?.includes(
       'cargo test --locked --profile ci -p vize_canon --lib lsp_client::editor_lsp::configured_project::shared_transport::tests::native::replay::actual_memberless_vue_preparation_reattaches_same_editor_owner -- --ignored --exact --nocapture --color never >"$capture/test.stdout" 2>"$capture/test.stderr"',

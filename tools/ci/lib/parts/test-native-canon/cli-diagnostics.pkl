@@ -61,6 +61,7 @@ steps = new Listing {
     name = "Test complete malformed project membership with the actual CLI"
     shell = "bash"
     env {
+      CORSA_PATH = "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc"
       VIZE_TEST_REQUIRE_TSGO = "1"
       VIZE_NATIVE_SYNTAX_CAPTURE_DIR = "${{ runner.temp }}/native-syntax-semantics"
     }
