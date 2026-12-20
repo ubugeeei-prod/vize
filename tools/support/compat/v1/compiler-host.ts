@@ -19,7 +19,9 @@ export function compilerHostReceipts(
 ): V1ExactCandidateReceiptBundle {
   const first = families[0]?.context;
   assert.ok(first, "missing compiler observations");
-  const runtime = { name: "node", version: "24", target: "x86_64-unknown-linux-gnu" };
+  const version = families[0]?.bundles.flatMap((bundle) => bundle.receipts)[0]?.runtime.version;
+  assert.ok(version === "22" || version === "24", "unsupported compiler runtime");
+  const runtime = { name: "node", version, target: "x86_64-unknown-linux-gnu" };
   const rows = matrix.requiredRows.filter(
     (row) =>
       row.product === "native-compiler" &&
@@ -56,6 +58,8 @@ export function compilerHostReceipts(
   };
   for (const { context, bundles } of families) {
     assert.equal(context.backend, "vdom");
+    assert.equal(context.runtimeNode, first.runtimeNode, "mixed Node versions");
+    if (context.runtimeNode) assert.ok(context.runtimeNode.startsWith("v" + version + "."));
     assert.equal(context.candidate, first.candidate);
     assert.equal(context.buildToken, first.buildToken, "mixed compiler build tokens");
     assert.equal(context.binarySha256, first.binarySha256, "mixed compiler images");

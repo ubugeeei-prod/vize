@@ -56,14 +56,25 @@ function main(): void {
   );
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
-  assert.match(process.version, /^v24\./u);
+  const replay = process.argv.includes("--host-node22");
+  assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
     process.env.COMPILER_SOURCE_KIND ?? "",
     process.env.COMPILER_BACKEND ?? "vdom",
   );
   assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
-  const output = path.join(root, ".qualification/v1-compiler-five-case");
+  const primary = path.join(root, ".qualification/v1-compiler-five-case");
+  if (replay) {
+    assert.equal(configuration.backend, "vdom");
+    assert.equal(configuration.sourceKind, "sfc-js");
+    assert.deepEqual(
+      readFileSync(path.join(primary, "raw/source-build.json")),
+      readFileSync(path.join(root, "npm/native/.artifacts/native/build-token-receipt.json")),
+      "reuse the identical Node 24 build receipt for the Node 22 consumer",
+    );
+  }
+  const output = replay ? path.join(primary, "raw/node22") : primary;
   const initial = observe(root, configuration, output);
   if (!configuration.vapor && configuration.sourceKind === "sfc-js") {
     // The other matrix jobs build independent images. Replay their languages
@@ -87,9 +98,13 @@ function main(): void {
       families.push(observe(root, next, path.join(output, "raw", "host", kind)));
     }
     const receipts = compilerHostReceipts(buildV1SupportMatrix(), families);
-    writeFileSync(path.join(output, "vdom-host.json"), JSON.stringify(receipts) + "\n", {
-      flag: "wx",
-    });
+    writeFileSync(
+      path.join(output, replay ? "vdom-host-node22.json" : "vdom-host.json"),
+      JSON.stringify(receipts) + "\n",
+      {
+        flag: "wx",
+      },
+    );
   }
 }
 
@@ -123,7 +138,8 @@ function observe(
   assert.equal(receipt.source, source);
   assert.equal(receipt.runId, String(identity.run));
   assert.equal(receipt.runAttempt, String(identity.runAttempt));
-  assert.equal(receipt.node, process.version);
+  assert.match(receipt.node, /^v24\./u);
+  if (process.versions.node.startsWith("24.")) assert.equal(receipt.node, process.version);
   assert.equal(receipt.platform, process.platform);
   assert.equal(receipt.arch, process.arch);
   assert.equal(receipt.identity.kind, "native");
@@ -200,6 +216,7 @@ function observe(
     dependencySha256,
     binarySha256: receipt.binary.sha256,
     buildToken: receipt.identity.token,
+    runtimeNode: process.version,
   };
   // Both raw process attempts and all observations precede the verdict.
   writeFileSync(

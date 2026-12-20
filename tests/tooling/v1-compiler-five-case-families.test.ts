@@ -249,3 +249,32 @@ void test("one VDOM host requires all authored selectors on one image, job and r
     assert.throws(() => compilerHostReceipts(matrix, altered));
   }
 });
+
+void test("Node 22 requires a separate complete VDOM replay with one observed runtime", () => {
+  const families = configurations
+    .filter((cfg) => !cfg.vapor)
+    .map(({ sourceKind, backend }) => {
+      const attempts = [attempt(sourceKind), attempt(sourceKind)];
+      for (const value of attempts) value.packet!.environment.node = "v22.22.0";
+      return {
+        context: {
+          ...context,
+          sourceKind,
+          backend,
+          runtimeNode: "v22.22.0",
+          fixtureSha256: fixtures[sourceKind].fixtureSha256,
+        },
+        bundles: bundle(attempts, sourceKind),
+      };
+    });
+  const host = compilerHostReceipts(matrix, families);
+  assert.equal(host.receipts.length, 20);
+  for (const receipt of host.receipts) {
+    assert.equal(receipt.row, "native-compiler/3.x/vdom/node-22/x86_64-unknown-linux-gnu");
+  }
+  const foreign = structuredClone(families);
+  foreign[0]!.context.runtimeNode = "v24.14.0";
+  assert.throws(() => compilerHostReceipts(matrix, foreign));
+  families[0]!.bundles = bundle();
+  assert.throws(() => compilerHostReceipts(matrix, families));
+});

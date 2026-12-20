@@ -179,6 +179,28 @@ jobs {
         }
       }
       new Dynamic {
+        name = "Use Node 22 for the same VDOM image"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        uses = ci.setupNode
+        with { `node-version` = "22"; `package-manager-cache` = false }
+      }
+      new Dynamic {
+        name = "Replay every VDOM language under Node 22"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        run = "node tools/commands/release/v1-compiler-five-case.ts --host-node22"
+      }
+      new Dynamic {
+        name = "Publish verified Node 22 VDOM host receipts"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-x64-node22-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/raw/node22/vdom-host-node22.json"
+          `if-no-files-found` = "error"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+      new Dynamic {
         name = "Preserve both original process attempts and the actual source image"
         `if` = "${{ !cancelled() }}"
         uses = ci.uploadArtifact
