@@ -63,6 +63,23 @@ export async function exerciseAuthoredLspOracle(
     binding.symbol,
     `${binding.file} declaration`,
   );
+  const localRanges = [
+    usageRange,
+    declarationRange,
+    ...(binding.additionalUsageAnchors ?? []).map((anchor) =>
+      anchoredSymbolRange(
+        bindingDocument.source,
+        anchor,
+        binding.symbol,
+        `${binding.file} additional usage`,
+      ),
+    ),
+  ];
+  assert.equal(
+    new Set(localRanges.map((range) => JSON.stringify(range.start))).size,
+    localRanges.length,
+    "each authored binding anchor must identify a distinct occurrence",
+  );
   const tagRange = anchoredSymbolRange(
     importerDocument.source,
     boundary.tagAnchor,
@@ -134,18 +151,18 @@ export async function exerciseAuthoredLspOracle(
       `references must resolve the authored ${binding.symbol} binding`,
     );
     assert.deepEqual(definition, [{ range: declarationRange, uri: bindingDocument.uri }]);
-    // A declared prop contract adds its authored component consumers; every
-    // other binding keeps exactly the local template use and declaration.
+    // Local uses are pinned in the fixture, independently of the server response.
     const authoredReferences = sortLocations(
-      authoredPropReferenceLocations(workspaceDir, oracle, [
-        { range: usageRange, uri: bindingDocument.uri },
-        { range: declarationRange, uri: bindingDocument.uri },
-      ]),
+      authoredPropReferenceLocations(
+        workspaceDir,
+        oracle,
+        localRanges.map((range) => ({ range, uri: bindingDocument.uri })),
+      ),
     );
     assert.deepEqual(
       sortLocations(references),
       authoredReferences,
-      "references must cover exactly the authored template use and declaration",
+      "references must cover exactly the authored uses and declaration",
     );
 
     const prepareRenameRequest = await timedRequest<LspRange | null>(
@@ -170,11 +187,8 @@ export async function exerciseAuthoredLspOracle(
     assert.ok(renameEdits, `rename must edit the authored ${binding.symbol} binding`);
     assert.deepEqual(
       sortTextEdits(renameEdits),
-      sortTextEdits([
-        { newText: binding.renameTo, range: usageRange },
-        { newText: binding.renameTo, range: declarationRange },
-      ]),
-      "rename must edit exactly the authored template use and declaration",
+      sortTextEdits(localRanges.map((range) => ({ newText: binding.renameTo, range }))),
+      "rename must edit exactly the authored uses and declaration",
     );
     // Rename must edit the same authored set that references report, so a
     // declared prop also updates its component consumers in other documents.

@@ -172,3 +172,29 @@ fn absent_queries_preserve_prior_packets_and_invalid_source_stays_empty() {
         assert_eq!(packet(source, ""), serde_json::json!([]), "{source}");
     }
 }
+
+#[test]
+fn selective_scans_keep_case_escapes_and_non_ascii_candidates() {
+    let source = r#"// 雪
+export const __Other = 1;
+export const __MiXeD = 2;
+export const __Key = 3;
+export const \u005f_Hidden = 4;
+"#;
+    for text in [source, source.split("export const \\u").next().unwrap()] {
+        let all = packet(text, "");
+        assert_eq!(
+            all.as_array().unwrap().len(),
+            if text == source { 4 } else { 3 }
+        );
+        for query in ["__mixed", "__key", "__hidden", "_", "mixed", "absent"] {
+            let expected = all
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|row| row["name"].as_str().unwrap().to_lowercase().contains(query))
+                .collect::<Vec<_>>();
+            assert_eq!(packet(text, query), serde_json::json!(expected), "{query}");
+        }
+    }
+}

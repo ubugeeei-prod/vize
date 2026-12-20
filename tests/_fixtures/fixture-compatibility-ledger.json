@@ -3385,7 +3385,12 @@
           "tests/_fixtures/_git/laravel-breeze",
           "tests/_fixtures/_git/antares",
           "tests/_fixtures/_git/vue-core-vapor",
-          "tests/_fixtures/_git/gui-for-singbox"
+          "tests/_fixtures/_git/gui-for-singbox",
+          "tests/_fixtures/_git/nativescript-vue",
+          "tests/_fixtures/_git/vue-jsx-vapor",
+          "tests/_fixtures/_git/lx-music-desktop",
+          "tests/_fixtures/_git/frpc-desktop",
+          "tests/_fixtures/_git/n8n"
         ]
       },
       "evidence": {

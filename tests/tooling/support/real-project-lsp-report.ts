@@ -53,6 +53,7 @@ export type LspAuthoredOracle = {
     sharesComponentImporter?: boolean;
     symbol: string;
     usageAnchor: string;
+    additionalUsageAnchors?: string[];
   };
 };
 

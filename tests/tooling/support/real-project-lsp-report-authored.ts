@@ -14,6 +14,12 @@ export function authoredAnchorEvidence(oracle: LspAuthoredOracle) {
       kind: "template-binding-usage",
       symbol: oracle.templateBinding.symbol,
     },
+    ...(oracle.templateBinding.additionalUsageAnchors ?? []).map((anchor) => ({
+      anchor,
+      file: oracle.templateBinding.file,
+      kind: "additional-binding-usage",
+      symbol: oracle.templateBinding.symbol,
+    })),
     {
       anchor: oracle.templateBinding.declarationAnchor,
       file: oracle.templateBinding.file,
