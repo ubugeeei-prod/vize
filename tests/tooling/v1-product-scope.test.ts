@@ -64,3 +64,30 @@ void test("the v1 corpus retains all registry pins, secondary checker targets an
     corpus.projects.flatMap((p) => p.typecheckTargets).length,
   );
 });
+
+void test("real-project binding covers every registered project once across all enforced shards", () => {
+  const corpus = matrix.contentMapper.runtimeAndCorpus.find(
+    (entry) => entry.id === "real-projects",
+  );
+  assert.ok(corpus);
+  assert.equal(corpus.qualification, "bound");
+  assert.equal(corpus.receipts.length, 22);
+  assert.equal(new Set(corpus.receipts.map((receipt) => receipt.digest)).size, 22);
+  const ids = corpus.receipts.flatMap((receipt, index) => {
+    assert.equal(receipt.artifact, "real-project-matrix-" + index);
+    assert.ok(receipt.steps.includes("Enforce typechecker baseline divergence"));
+    assert.ok(receipt.steps.includes("Enforce all real-project surface verdicts"));
+    const projects = /^real projects \((.+)\)$/u.exec(receipt.job);
+    assert.ok(projects);
+    return projects[1]!.split(", ");
+  });
+  assert.deepEqual(
+    ids.toSorted(),
+    matrix.realProjects.projects.map((project) => project.id).toSorted(),
+  );
+  assert.equal(matrix.realProjects.typecheckTargetCount, 164);
+  assert.equal(
+    matrix.realProjects.registrySha256,
+    "4ba47fcdc31a514b526066f0623d5a78d5c2cb4d8f2527c70b8d96b4907ca364",
+  );
+});

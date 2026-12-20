@@ -155,8 +155,8 @@ void test("the Content Mapper v1 obligation inventory is complete, owned and fai
   assert.equal(qualification.counts.lifecycle, 1);
   assert.equal(qualification.counts.performance, 1);
   assert.equal(qualification.counts.runtimeAndCorpus, 2);
-  assert.equal(qualification.counts.unbound, 2);
-  assert.equal(qualification.counts.bound, 42);
+  assert.equal(qualification.counts.unbound, 1);
+  assert.equal(qualification.counts.bound, 43);
   assert.equal(qualification.counts.complete, 0);
 
   const obligations = [
@@ -169,7 +169,7 @@ void test("the Content Mapper v1 obligation inventory is complete, owned and fai
   ];
   assert.deepEqual(
     obligations.filter((item) => item.qualification === "unbound").map((item) => item.id),
-    ["cold-warm-edit", "real-projects"],
+    ["cold-warm-edit"],
   );
   const ids = new Set<string>();
   for (const obligation of obligations) {
