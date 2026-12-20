@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { realProjectBinding } from "./content-mapper-projects.ts";
 
 /**
  * Green CI evidence bound to Content Mapper v1 obligations.
@@ -497,6 +498,7 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
       ),
     ],
   },
+  realProjectBinding,
 ];
 
 const SOURCE_SHA = /^[0-9a-f]{40}$/u;
