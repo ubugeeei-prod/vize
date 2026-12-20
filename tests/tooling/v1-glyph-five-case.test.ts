@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { glyphHostReceipts } from "../../tools/support/compat/v1/glyph-host.ts";
+import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import {
   glyphExamples,
   observeGlyph,
@@ -106,4 +108,42 @@ void test("Glyph rejects an unobserved attempt, foreign image or runtime and reo
   const rows = attempt().rows;
   rows[0]!.results = [];
   assert.throws(() => verifyGlyph(rows));
+});
+
+void test("Glyph binds every Vue line and selector to the observed host without granting package manager credit", () => {
+  const matrix = buildV1SupportMatrix();
+  for (const platform of ["linux", "darwin", "win32"] as const)
+    for (const architecture of ["x64", "arm64"] as const)
+      for (const runtime of ["v22.23.2", "v24.21.0", "bun"]) {
+        const bun = runtime === "bun";
+        const host = {
+          ...context,
+          backend: "vdom" as const,
+          platform,
+          architecture,
+          runtimeNode: bun ? undefined : runtime,
+          runtimeBun: bun ? "1.3.14" : undefined,
+        };
+        const run = {
+          ...attempt(),
+          node: bun ? "v24.3.0" : runtime,
+          ...(bun ? { bun: "1.3.14" } : {}),
+          os: platform,
+          architecture,
+          glibc: platform === "linux" ? "2.39" : null,
+        };
+        const bundles = glyphBundles(host, binary, [run, structuredClone(run)]);
+        const rows = glyphHostReceipts(matrix, host, bundles);
+        assert.equal(rows.length, 20);
+        assert.equal(new Set(rows.map((r) => r.row)).size, 2);
+        assert.equal(rows.filter((r) => r.classification === "automated-negative").length, 4);
+        assert.ok(
+          rows.every(
+            (r) => r.qualificationSet === null && r.runtime.name === (bun ? "bun" : "node"),
+          ),
+        );
+        assert.throws(() => glyphHostReceipts(matrix, { ...host, runAttempt: 2 }, bundles));
+        assert.throws(() => glyphHostReceipts(matrix, host, bundles.slice(1)));
+        assert.throws(() => glyphBundles(host, binary, [run, { ...run, bun: "1.3.13" }]));
+      }
 });
