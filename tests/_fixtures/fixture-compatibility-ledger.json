@@ -3384,7 +3384,8 @@
           "tests/_fixtures/_git/nutui",
           "tests/_fixtures/_git/laravel-breeze",
           "tests/_fixtures/_git/antares",
-          "tests/_fixtures/_git/vue-core-vapor"
+          "tests/_fixtures/_git/vue-core-vapor",
+          "tests/_fixtures/_git/gui-for-singbox"
         ]
       },
       "evidence": {
