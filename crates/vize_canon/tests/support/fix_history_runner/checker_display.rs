@@ -14,6 +14,10 @@ fn elisions(pack: &str, case: &str) -> &'static [Elision] {
             "check-unknown-props-config-4918",
             "inherited-check-unknown-props-reports-unknown-extras",
         )
+        | (
+            "check-unknown-props-config-4918",
+            "strict-templates-keeps-native-root-fallthrough-open",
+        )
         | ("generic-component-global-attrs", "closed-generic-unknown-attrs-rejected")
         | ("tsx-sfc-component-props-5962", "tsx-union-component-wrong-alpha-type") => {
             &[(" & { ...; }", " & ...", 2)]
@@ -37,10 +41,12 @@ fn elisions(pack: &str, case: &str) -> &'static [Elision] {
             "options-method-missing-member-below-long-template",
         )
         | ("options-unknown-template-instance-3903", "options-unknown-name-on-instance")
+        | ("options-unknown-template-instance-3903", "script-declared-namespace-unknown-name")
         | ("options-setup-spread-bindings-2005", "setup-spread-binding-misspelled") => {
             &[("..., {}>", "..., ...>", 1)]
         }
-        ("options-template-literal-bindings-3086", "setup-spread-template-literals") => {
+        ("options-template-literal-bindings-3086", "setup-spread-template-literals")
+        | ("options-template-literal-bindings-3086", "setup-spread-literal-member-error") => {
             &[("..., {}>", "..., ...>", 3)]
         }
         ("ast-prop-interface-fields-1394", "comment-decoy-field-is-not-a-prop") => &[(
@@ -75,7 +81,8 @@ fn elisions(pack: &str, case: &str) -> &'static [Elision] {
             "...",
             1,
         )],
-        ("required-props-edges", "complete-attribute-boundaries") => {
+        ("required-props-edges", "complete-attribute-boundaries")
+        | ("whole-props-checker-bounds-3634", "attribute-only-required-props-edges") => {
             &[("((_value: string) => any)", "...", 10)]
         }
         _ => &[],
