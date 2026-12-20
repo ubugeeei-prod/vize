@@ -40,6 +40,7 @@ export interface CompilerReceiptContext extends V1QualificationIdentity {
   dependencySha256: string;
   binarySha256: string;
   buildToken: string;
+  runtimeNode?: string;
 }
 
 function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
@@ -147,7 +148,9 @@ export function compilerFiveCaseBundles(
     );
     assert.equal(attempt.packet.environment.platform, "linux");
     assert.equal(attempt.packet.environment.architecture, "x64");
-    assert.match(attempt.packet.environment.node, /^v24\./u);
+    const observed = attempt.packet.environment.node;
+    if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
+    assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
     assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
   }
   const runtime: V1FiveCaseRuntimeIdentity = {
