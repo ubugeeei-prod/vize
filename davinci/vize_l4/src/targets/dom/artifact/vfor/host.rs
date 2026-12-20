@@ -9,8 +9,8 @@
 //! it: `(items).length !== 0 ? <loop> : <empty>`, a keyed branch pair like
 //! `v-if`/`v-else`. A multi-node empty branch renders a keyed fragment.
 //!
-//! Refused (`HostForLoop`): `for await`, an assignment left side, a key on
-//! both the head and the item, a destructured item without a key or an index
+//! Refused (`HostForLoop`): `for await`, an assignment left side,
+//! a destructured item without a key or an index
 //! (its value has no name), items a loop key cannot reach (slot outlets,
 //! `v-memo` items, `<template>` wrappers), an empty `@empty` region, or a
 //! loop with `@empty` that is itself a branch.
@@ -141,8 +141,8 @@ fn next_branch_key<L: DomLinks>(cx: &mut EmitCx<'_, L>) -> String {
     key.to_compact_string()
 }
 
-/// The item's key: the head's `key` (which the item must not repeat), the
-/// item's own, the `index` binding, or the item value's binding.
+/// The reference uses the head's `getKey` and strips the item's own `key`
+/// when both are present. Otherwise fall back to the item, index or value.
 pub(super) fn item_key<L: DomLinks>(
     cx: &EmitCx<'_, L>,
     host: &HostFor<'_>,
@@ -151,7 +151,7 @@ pub(super) fn item_key<L: DomLinks>(
 ) -> Result<Option<String>, EmitError> {
     let refuse = || EmitError::unsupported_at(Reason::HostForLoop, span);
     match (own, &host.key) {
-        (None, Some(ExprRef::Js(js))) => {
+        (_, Some(ExprRef::Js(js))) => {
             if cx.prefixing() {
                 return cx.prefixed_js(js, Site::Expression).map(Some);
             }

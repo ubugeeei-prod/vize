@@ -2,7 +2,8 @@
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::String;
-use vize_l2::op::{Attribute, BindingOp, Op};
+use vize_l2::expr::ExprRef;
+use vize_l2::op::{Attribute, BindingOp, HostFor, Op};
 
 use super::super::js::{escape_js_string, js_expr_source};
 use super::super::prefix::Site;
@@ -79,12 +80,18 @@ fn dynamic_item_key_js<L: DomLinks>(
 #[inline(never)]
 pub(super) fn note_item_key<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
+    host: Option<&HostFor<'_>>,
     bindings: &[BindingOp<'_>],
     key: Option<&str>,
 ) {
     let Some(key) = key else {
         return;
     };
+    if let Some(ExprRef::Js(js)) = host.and_then(|host| host.key.as_ref()) {
+        let span = cx.node_span(js.source, js.span);
+        cx.buf.note(key, span);
+        return;
+    }
     for binding in bindings {
         if let BindingOp::Bind(bind) = binding
             && crate::targets::dom::artifact::props_bind::is_key_bind_name(bind)

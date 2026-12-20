@@ -92,6 +92,32 @@
       ]
     },
     {
+      "id": "loops/head-key",
+      "file": "tests/_fixtures/tsrx/mount/loops.tsrx",
+      "component": "HeadKey",
+      "props": { "rows": [{ "id": 1, "text": "a" }, { "id": 2, "text": "b" }, { "id": 3, "text": "c" }] },
+      "steps": [
+        { "props": { "rows": [{ "id": 3, "text": "c" }, { "id": 1, "text": "a" }, { "id": 2, "text": "b" }] } },
+        { "props": { "rows": [{ "id": 3, "text": "c" }, { "id": 4, "text": "d" }, { "id": 2, "text": "B" }] } },
+        { "props": { "rows": [{ "id": 2, "text": "B" }] } },
+        { "props": { "rows": [] } },
+        { "props": { "rows": [{ "id": 5, "text": "e" }, { "id": 2, "text": "b" }] } }
+      ]
+    },
+    {
+      "id": "loops/head-key-component",
+      "file": "tests/_fixtures/tsrx/mount/loops.tsrx",
+      "component": "HeadKeyComponent",
+      "props": { "rows": [{ "id": 1, "text": "a" }, { "id": 2, "text": "b" }, { "id": 3, "text": "c" }] },
+      "steps": [
+        { "props": { "rows": [{ "id": 3, "text": "c" }, { "id": 1, "text": "a" }, { "id": 2, "text": "b" }] } },
+        { "props": { "rows": [{ "id": 3, "text": "c" }, { "id": 4, "text": "d" }, { "id": 2, "text": "B" }] } },
+        { "props": { "rows": [{ "id": 2, "text": "B" }] } },
+        { "props": { "rows": [] } },
+        { "props": { "rows": [{ "id": 5, "text": "e" }, { "id": 2, "text": "b" }] } }
+      ]
+    },
+    {
       "id": "loops/pairs",
       "file": "tests/_fixtures/tsrx/mount/loops.tsrx",
       "component": "Pairs",

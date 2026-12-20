@@ -315,7 +315,12 @@ fn emit_plain_item<L: DomLinks>(
                 None => key,
             };
             if L::RECORDING {
-                keys::note_item_key(cx, &element.bindings, key.as_deref());
+                keys::note_item_key(
+                    cx,
+                    for_op.host.as_deref(),
+                    &element.bindings,
+                    key.as_deref(),
+                );
             }
             super::emit_for_item_call(cx, element, id, stable, key.as_deref())
         }
@@ -326,7 +331,12 @@ fn emit_plain_item<L: DomLinks>(
                 None => key,
             };
             if L::RECORDING {
-                keys::note_item_key(cx, &component.bindings, key.as_deref());
+                keys::note_item_key(
+                    cx,
+                    for_op.host.as_deref(),
+                    &component.bindings,
+                    key.as_deref(),
+                );
             }
             super::component::emit_for_item(cx, component, id, key.as_deref())
         }
