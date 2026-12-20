@@ -31,7 +31,7 @@ surfaces and are not routine CI-refactor targets.
 | 02    | [Release and public acceptance](#02-release-and-public-acceptance)                     | 14        |
 | 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 26        |
 | 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 6         |
-| 05    | [Language services and editors](#05-language-services-and-editors)                     | 9         |
+| 05    | [Language services and editors](#05-language-services-and-editors)                     | 10        |
 | 06    | [SFC, JSX, and compiler correctness](#06-sfc-jsx-and-compiler-correctness)             | 6         |
 | 07    | [Davinci, Canon, and Level](#07-davinci-canon-and-level)                               | 20        |
 | 08    | [Builders and framework integrations](#08-builders-and-framework-integrations)         | 14        |
@@ -146,15 +146,16 @@ LSP behavior, editor packages, VSIX hosts, overlays, navigation, and hover check
 
 | ID    | Workflow                          | File                                                                 |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
-| 05.01 | Editor conformance                | [`05-editor-conformance.yml`](./05-editor-conformance.yml)           |
-| 05.02 | Current-source LSP baseline       | [`05-lsp-baseline.yml`](./05-lsp-baseline.yml)                       |
-| 05.03 | LSP vs Vue language tools         | [`05-lsp-vs-volar.yml`](./05-lsp-vs-volar.yml)                       |
-| 05.04 | Native beta diagnostic DTO        | [`05-native-diagnostic-dto.yml`](./05-native-diagnostic-dto.yml)     |
-| 05.05 | Native project handles            | [`05-native-project-handles.yml`](./05-native-project-handles.yml)   |
-| 05.06 | Volar Plugin                      | [`05-volar-plugin.yml`](./05-volar-plugin.yml)                       |
-| 05.07 | VS Code VSIX validation           | [`05-vscode-vsix.yml`](./05-vscode-vsix.yml)                         |
-| 05.08 | VS Code workspace server          | [`05-vscode-workspace-server.yml`](./05-vscode-workspace-server.yml) |
-| 05.09 | TypeScript plugin packed consumer | [`typescript-plugin.yml`](./typescript-plugin.yml)                   |
+| 05.01 | Public checker consumers          | [`05-checker-consumers.yml`](./05-checker-consumers.yml)             |
+| 05.02 | Editor conformance                | [`05-editor-conformance.yml`](./05-editor-conformance.yml)           |
+| 05.03 | Current-source LSP baseline       | [`05-lsp-baseline.yml`](./05-lsp-baseline.yml)                       |
+| 05.04 | LSP vs Vue language tools         | [`05-lsp-vs-volar.yml`](./05-lsp-vs-volar.yml)                       |
+| 05.05 | Native beta diagnostic DTO        | [`05-native-diagnostic-dto.yml`](./05-native-diagnostic-dto.yml)     |
+| 05.06 | Native project handles            | [`05-native-project-handles.yml`](./05-native-project-handles.yml)   |
+| 05.07 | Volar Plugin                      | [`05-volar-plugin.yml`](./05-volar-plugin.yml)                       |
+| 05.08 | VS Code VSIX validation           | [`05-vscode-vsix.yml`](./05-vscode-vsix.yml)                         |
+| 05.09 | VS Code workspace server          | [`05-vscode-workspace-server.yml`](./05-vscode-workspace-server.yml) |
+| 05.10 | TypeScript plugin packed consumer | [`typescript-plugin.yml`](./typescript-plugin.yml)                   |
 
 ## 06 SFC, JSX, and compiler correctness
 

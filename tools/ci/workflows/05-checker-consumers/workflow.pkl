@@ -1,0 +1,68 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Public checker consumers"
+on {
+  pull_request {
+    paths = new Listing {
+      ".github/workflows/05-checker-consumers.yml"
+      "tools/ci/workflows/05-checker-consumers/**"
+    }
+  }
+  workflow_dispatch {
+    inputs {
+      version {
+        type = "string"
+        description = "Published Vize version to compare with both SDKs"
+        required = true
+      }
+    }
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "checker-consumers-${{ github.event.pull_request.number || github.ref }}"
+  `cancel-in-progress` = true
+}
+jobs {
+  compare {
+    name = "TypeScript 7.0.2 and 7.1.2 (${{ matrix.runner }})"
+    `runs-on` = "${{ matrix.runner }}"
+    `timeout-minutes` = 20
+    strategy {
+      `fail-fast` = false
+      matrix {
+        include = new Listing {
+          new Dynamic { runner = ci.linux }
+          new Dynamic { runner = ci.windows }
+          new Dynamic { runner = ci.macos }
+        }
+      }
+    }
+    steps = new Listing {
+      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version-file` = "package.json"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
+        name = "Check typed reports, project repair and UI sources"
+        env {
+          VIZE_CONSUMER_VERSION = "${{ inputs.version || '0.920.0' }}"
+        }
+        run = "node tools/ci/workflows/05-checker-consumers/scripts/compare.ts"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "checker-consumers-${{ runner.os }}-${{ runner.arch }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/checker-consumers/evidence"
+          `if-no-files-found` = "error"
+        }
+      }
+    }
+  }
+}
