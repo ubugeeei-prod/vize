@@ -339,6 +339,7 @@ fn component_known_attributes_follow_the_fallthrough_root() {
             .position(|case| *case == name)
             .expect("known case")
     };
+    super::component_intersections::adjust(expected.iter_mut().map(|(_, row)| &mut row.2), 22);
     for rows in [&mut actual, &mut expected] {
         rows.sort_by(|left, right| (order(left.0), &left.1).cmp(&(order(right.0), &right.1)));
     }
@@ -388,13 +389,16 @@ fn unextracted_options_api_props_keep_the_component_contract_open() {
                 ("src/Usage.vue", OPTIONS_USAGE),
             ],
         ),
-        vec![(
-            "src/Usage.vue".into(),
-            Some(2353),
-            vize_carton::cstr!(
-                "8:8:error Object literal may only specify known properties, and '\"baz\"' does not exist in type '{UNKNOWN_ATTRIBUTE_TYPE}'."
-            ),
-        )],
+        super::component_intersections::expected(
+            vec![(
+                "src/Usage.vue".into(),
+                Some(2353),
+                vize_carton::cstr!(
+                    "8:8:error Object literal may only specify known properties, and '\"baz\"' does not exist in type '{UNKNOWN_ATTRIBUTE_TYPE}'."
+                ),
+            )],
+            1
+        ),
     );
 }
 
@@ -447,7 +451,10 @@ fn reported_projects_type_attributes_from_the_fallthrough_root() {
         );
         let snapshot = snapshot_project_diagnostics(&root);
         let _ = std::fs::remove_dir_all(&root);
-        let expected: Vec<Diagnostic> = expected;
+        let expected = super::component_intersections::expected(
+            expected,
+            usize::from(name == "unknown-attribute"),
+        );
         assert_eq!(snapshot.unwrap(), expected, "{name}");
     }
 }

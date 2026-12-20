@@ -116,6 +116,21 @@ commands {
   if grep -Fq 'skipping' "$capture/consumers.log"; then exit 1; fi
   for runtime in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
     version="$("$runtime" --version)"
+    log="$capture/prop-intersections-$version.log"
+    VIZE_TEST_TSGO_PATH="$runtime" CORSA_PATH="$runtime" VIZE_TEST_REQUIRE_TSGO=1 \
+      cargo test --locked --profile ci -p vize_canon --lib -- \
+        recent_issues::component_input_props_display:: \
+        recent_issues::component_prop_regressions::fallthrough_unknown_attrs:: \
+        recent_issues::component_prop_regressions::generic_emit_guard:: \
+        recent_issues::content_mapper_musea_art:: \
+        recent_issues::fallthrough_known_attributes:: \
+        recent_issues::generic_constructor_missing_props:: \
+        recent_issues::generic_fallthrough_key_witness:: \
+        recent_issues::generic_inherit_attrs_open_tail:: \
+        recent_issues::required_default_props:: \
+        --nocapture --color never --test-threads=1 2>&1 | tee "$log"
+    grep -Fq 'test result: ok. 16 passed; 0 failed; 0 ignored;' "$log"
+    if grep -Fq 'skipping' "$log"; then exit 1; fi
     log="$capture/variadic-$version.log"
     CORSA_PATH="$runtime" TSGO_PATH="$runtime" cargo test --locked --profile ci -p vize_patina --lib -- \
       linter::native_type_aware::tests::typescript_parity::upstream_872_conformance_b::listed_conformance_cases_match_the_immutable_upstream_oracle \

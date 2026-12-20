@@ -59,6 +59,7 @@ fn generic_constructor_missing_props_read_the_bound_instance() {
         })
         .collect();
     // snapshot_project_diagnostics orders complete tuples by file, code and message.
+    super::component_intersections::adjust(expected.iter_mut().map(|row| &mut row.2), 2);
     expected.sort();
     assert_eq!(diagnostics, expected);
 }
