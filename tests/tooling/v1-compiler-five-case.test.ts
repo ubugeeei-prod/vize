@@ -335,6 +335,7 @@ void test("the real source producer uploads bundles before same-run partial admi
       ["darwin", "arm64", "blacksmith-12vcpu-macos-15"],
       ["darwin", "x64", "macos-15-intel"],
       ["win32", "x64", "blacksmith-32vcpu-windows-2025"],
+      ["win32", "arm64", "windows-11-arm"],
     ].map(([platform, arch, runner]) => ({
       platform,
       arch,

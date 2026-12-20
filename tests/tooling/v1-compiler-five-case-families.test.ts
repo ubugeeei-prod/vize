@@ -287,6 +287,7 @@ void test("host selectors require the observed native image and runtime on both 
     ["darwin", "arm64", "aarch64-apple-darwin"],
     ["darwin", "x64", "x86_64-apple-darwin"],
     ["win32", "x64", "x86_64-pc-windows-msvc"],
+    ["win32", "arm64", "aarch64-pc-windows-msvc"],
   ] as const) {
     for (const runtimeNode of ["v22.22.0", "v24.14.0"]) {
       const families = configurations

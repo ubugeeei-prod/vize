@@ -127,6 +127,14 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            runner = "windows-11-arm"
+            platform = "win32"
+            arch = "arm64"
+            `source-kind` = "sfc-js"
+            backend = "vdom"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case"
+          }
+          new Dynamic {
             runner = ci.linux
             platform = "linux"
             arch = "x64"
@@ -190,7 +198,7 @@ jobs {
         name = "Set up the Windows native toolchain"
         uses = "ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756"  // v1
         `if` = "runner.os == 'Windows'"
-        with { arch = "amd64" }
+        with { arch = "${{ matrix.arch == 'arm64' && 'arm64' || 'amd64' }}" }
       }
       ci.rust("1.100.0")
       new Dynamic {
