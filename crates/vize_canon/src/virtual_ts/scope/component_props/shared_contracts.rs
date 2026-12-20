@@ -18,12 +18,13 @@ pub(super) fn shared_component_contracts(
     let mut groups: FxHashMap<(String, String, bool), SharedComponentContract> =
         FxHashMap::default();
     for &(idx, usage) in usages {
-        if constructor_instance::root_slot_scope(
-            &ctx.summary.scopes,
-            usage,
-            ctx.hoist_shared_preamble,
-        )
-        .is_some()
+        if super::component_member_guard(usage).is_some()
+            || constructor_instance::root_slot_scope(
+                &ctx.summary.scopes,
+                usage,
+                ctx.hoist_shared_preamble,
+            )
+            .is_some()
         {
             continue;
         }
@@ -56,12 +57,13 @@ pub(super) fn shared_component_contracts(
 
     let mut contracts = FxHashMap::default();
     for &(idx, usage) in usages {
-        if constructor_instance::root_slot_scope(
-            &ctx.summary.scopes,
-            usage,
-            ctx.hoist_shared_preamble,
-        )
-        .is_some()
+        if super::component_member_guard(usage).is_some()
+            || constructor_instance::root_slot_scope(
+                &ctx.summary.scopes,
+                usage,
+                ctx.hoist_shared_preamble,
+            )
+            .is_some()
         {
             continue;
         }

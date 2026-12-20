@@ -91,11 +91,7 @@ fn check(root: &Path, corsa: &Path, expected: &[&str]) -> Value {
 }
 
 fn native_emit_oracle(root: &Path, corsa: &Path, declaration: &str, calls: &str, expected: &str) {
-    let version = Command::new(corsa).arg("--version").output().unwrap();
-    assert_eq!(
-        String::from_utf8(version.stdout).unwrap().trim(),
-        "Version 7.0.2"
-    );
+    corsa_requirement::assert_macro_checker(corsa, "VIZE_TEMPLATE_EMIT_CAPTURE");
     write(
         root,
         "oracle.ts",

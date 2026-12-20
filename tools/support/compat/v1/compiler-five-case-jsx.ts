@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { createRequire, registerHooks } from "node:module";
+import { createRequire } from "node:module";
+import { pinCompilerImport } from "./compiler-import-hook.ts";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -190,13 +191,11 @@ export async function compilerJsxConsumer(
   };
   assert.ok(Reflect.set(native, "compileJsx", capture));
   assert.ok(Reflect.set(native, "compileSfc", captureSfc));
-  const hook = registerHooks({
-    resolve(specifier, context, next) {
-      return specifier === "@vizejs/native"
-        ? { url: pathToFileURL(path.join(nativeDirectory, "index.js")).href, shortCircuit: true }
-        : next(specifier, context);
-    },
-  });
+  const hook = pinCompilerImport(
+    "@vizejs/native",
+    path.join(nativeDirectory, "index.js"),
+    path.join(root, "npm/builder/vite/src"),
+  );
   const product = (await import(
     pathToFileURL(path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts")).href
   )) as SfcJsxConsumer;
@@ -303,7 +302,7 @@ export async function compilerJsxConsumer(
     lowerNative,
     lowerReference,
     close() {
-      hook.deregister();
+      hook?.deregister();
       assert.ok(Reflect.set(native, "compileJsx", original));
       assert.ok(Reflect.set(native, "compileSfc", originalSfc));
     },

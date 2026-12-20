@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import { realProjectMatrix } from "../../tools/support/compat/github/real-project-matrix-plan.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import { productChannel } from "../../tools/support/release/product-channels.ts";
 
@@ -62,5 +63,36 @@ void test("the v1 corpus retains all registry pins, secondary checker targets an
   assert.equal(
     corpus.typecheckTargetCount,
     corpus.projects.flatMap((p) => p.typecheckTargets).length,
+  );
+});
+
+void test("real-project binding covers every registered project once across all enforced shards", () => {
+  const corpus = matrix.contentMapper.runtimeAndCorpus.find(
+    (entry) => entry.id === "real-projects",
+  );
+  assert.ok(corpus);
+  assert.equal(corpus.qualification, "bound");
+  assert.equal(corpus.receipts.length, 22);
+  assert.equal(new Set(corpus.receipts.map((receipt) => receipt.digest)).size, 22);
+  const shards = realProjectMatrix(
+    JSON.parse(readFileSync(path.join(root, matrix.realProjects.registry), "utf8")),
+  );
+  const ids = corpus.receipts.flatMap((receipt, index) => {
+    assert.equal(receipt.artifact, "real-project-matrix-" + index);
+    assert.equal(receipt.job, `real projects (${shards[index]!.name})`);
+    assert.ok(receipt.steps.includes("Enforce typechecker baseline divergence"));
+    assert.ok(receipt.steps.includes("Enforce all real-project surface verdicts"));
+    const projects = /^real projects \((.+)\)$/u.exec(receipt.job);
+    assert.ok(projects);
+    return projects[1]!.split(", ");
+  });
+  assert.deepEqual(
+    ids.toSorted(),
+    matrix.realProjects.projects.map((project) => project.id).toSorted(),
+  );
+  assert.equal(matrix.realProjects.typecheckTargetCount, 164);
+  assert.equal(
+    matrix.realProjects.registrySha256,
+    "6b79d65bb59e333cffafeb5c1e0d828a06d57d72009367acf39db33e96023705",
   );
 });

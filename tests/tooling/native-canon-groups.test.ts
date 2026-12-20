@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { compileFunction } from "node:vm";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
-import { parse } from "yaml";
+import { parse, parseAllDocuments } from "yaml";
 import { nativeCanonStepEnabled as enabled } from "./support/native-canon-step-condition.ts";
 import {
   nativeCanonGroups,
@@ -18,6 +18,7 @@ type Step = {
   if?: string;
   run?: string;
   uses?: string;
+  env?: Record<string, string>;
   with?: Record<string, unknown>;
 };
 const root = new URL("../../", import.meta.url);
@@ -37,6 +38,11 @@ const groupSuffix =
   "${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}";
 const preparation = "Install locked Vue dependency and pinned syntax corpus";
 const guard = "Require a known native Canon contract group";
+// Steps added after the split are outside the original action's contract.
+const added = new Map([
+  ["Test the stable TypeScript 7.1.2 mapper CLI and editor contracts", "beta-editor"],
+  ["Check TypeScript 7.1.2 snapshot identity and diagnostic exits", "snapshots"],
+]);
 
 function body(step: Step, group: string): Omit<Step, "if"> {
   const result = structuredClone(step);
@@ -45,6 +51,41 @@ function body(step: Step, group: string): Omit<Step, "if"> {
     result.with.name = result.with.name.replace(suffix, group === "all" ? "" : "-" + group);
   return result;
 }
+
+// These three historical tests require the original 7.0.2 provider even
+// after a shared runtime upgrade. All other step fields stay byte-for-byte.
+const historical = new Set([
+  "Test complete native snapshot text and owner refusals",
+  "Test real compiler-kind diagnostics against complete native pull packets",
+  "Test complete malformed project membership with the actual CLI",
+]);
+function expectedBody(step: Step, group: string) {
+  const result = body(step, group);
+  if (historical.has(step.name)) {
+    result.env = {
+      ...result.env,
+      CORSA_PATH: "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc",
+    };
+  }
+  return result;
+}
+
+test("historical native roles stay pinned independently of the shared runtime", () => {
+  const manifest = JSON.parse(read("tests/package.json").toString());
+  const lock = parseAllDocuments(read("pnpm-lock.yaml").toString())[1]!;
+  assert.deepEqual(lock.errors, []);
+  const locked = lock.toJS().importers.tests.optionalDependencies;
+  for (const platform of ["darwin", "linux", "win32"]) {
+    for (const arch of ["arm64", "x64"]) {
+      const name = `historical-checker-${platform}-${arch}`;
+      const version = `@typescript/typescript-${platform}-${arch}@7.0.2`;
+      const specifier = `npm:${version}`;
+      assert.equal(manifest.optionalDependencies[name], specifier);
+      assert.deepEqual(locked[name], { specifier, version });
+    }
+  }
+  assert.equal(original.runs.steps.filter((step) => historical.has(step.name)).length, 3);
+});
 
 function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
   const { group: groups = ["all"], exclude = [] } = matrix as typeof matrix & {
@@ -58,6 +99,30 @@ function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
   );
 }
 
+// Reconstruct the original command bytes by reversing exactly five Rust
+// module renames. Every filter must still appear once in the current script.
+function originalMapperSelectors(file: string): Buffer {
+  const bytes = read(file);
+  if (
+    file !==
+    ".github/actions/test-native-canon/scripts/test-guarded-listeners-and-generic-component-casts-with-the-authenticate.sh"
+  )
+    return bytes;
+  let text = bytes.toString("utf8");
+  for (const [name, suffix] of Object.entries({
+    callback_ref_lazy_globals: "14779",
+    runtime_null_use: "14812",
+    imported_ref_slots: "14815",
+    tanstack_cell_context_slots: "14824",
+    relative_sibling_slots: "14835",
+  })) {
+    const current = "content_mapper_tsgo_cli::" + name + "::";
+    assert.equal(text.split(current).length, 2, current);
+    text = text.replace(current, "content_mapper_tsgo_cli::" + name + "_" + suffix + "::");
+  }
+  return Buffer.from(text);
+}
+
 test("the whole original action and every original script retain authenticated bytes", () => {
   assert.equal(source.revision, "ac4b83e088535554ff37c4862c71acb13fe07534");
   assert.equal(source.actionPath, ".github/actions/test-native-canon/action.yml");
@@ -69,7 +134,7 @@ test("the whole original action and every original script retain authenticated b
   );
   assert.equal(source.scripts.length, 33);
   for (const script of source.scripts) {
-    const bytes = read(script.path);
+    const bytes = originalMapperSelectors(script.path);
     assert.equal(bytes.length, script.bytes, script.path);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), script.sha256, script.path);
   }
@@ -86,6 +151,7 @@ test("default all preserves every original step, order and failure/cancellation 
     const steps = candidates.filter(
       (step) =>
         step.name !== guard &&
+        !added.has(step.name) &&
         ["success", "failure", "cancelled"].some((state) =>
           ["success", "failure", "skipped"].some((callback) =>
             enabled(step, "all", state, callback),
@@ -95,7 +161,7 @@ test("default all preserves every original step, order and failure/cancellation 
     assert.equal(steps.length, original.runs.steps.length);
     for (const [index, old] of original.runs.steps.entries()) {
       const next = steps[index]!;
-      assert.deepEqual(body(next, "all"), body(old, "all"), old.name);
+      assert.deepEqual(body(next, "all"), expectedBody(old, "all"), old.name);
       for (const state of ["success", "failure", "cancelled"])
         for (const callback of ["success", "failure", "skipped"])
           assert.equal(enabled(next, "all", state, callback), enabled(old, "all", state, callback));
@@ -109,9 +175,14 @@ test("four isolated groups execute every original validation exactly once", () =
     const selected = action.runs.steps.filter((step) => enabled(step, group));
     for (const step of selected) {
       if (step.name === guard || !step.run) continue;
+      if (added.has(step.name)) {
+        assert.equal(group, added.get(step.name), step.name);
+        counts.set(step.name, (counts.get(step.name) ?? 0) + 1);
+        continue;
+      }
       const old = original.runs.steps.find((candidate) => candidate.name === step.name);
       assert.ok(old, step.name);
-      assert.deepEqual(body(step, group), body(old, group), step.name);
+      assert.deepEqual(body(step, group), expectedBody(old, group), step.name);
       counts.set(step.name, (counts.get(step.name) ?? 0) + 1);
     }
     const prepare = selected.findIndex((step) => step.name === preparation);
@@ -126,6 +197,7 @@ test("four isolated groups execute every original validation exactly once", () =
   }
   for (const step of original.runs.steps.filter((step) => step.run))
     assert.equal(counts.get(step.name), step.name === preparation ? 3 : 1, step.name);
+  for (const name of added.keys()) assert.equal(counts.get(name), 1, name);
 });
 
 test("every group retains complete native observations under distinct artifact names", () => {

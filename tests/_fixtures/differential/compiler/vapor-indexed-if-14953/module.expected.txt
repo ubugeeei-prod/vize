@@ -1,0 +1,33 @@
+import { ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+  if ($setup.isClaimed && $setup.count > 0) {
+    _push(`<p class="claimed">claimed</p>`)
+  } else if ($setup.count > 0) {
+    _push(`<button class="claim">Claim</button>`)
+  } else {
+    _push(`<span class="none">none</span>`)
+  }
+  _push(`</div>`)
+}
+import { ref } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  __vapor: true,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const count = ref(1);
+const isClaimed = ref(false);
+
+const __returned__ = { isClaimed, ref, count }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

@@ -1,0 +1,130 @@
+[
+  {
+    "params": {
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 2,
+          "character": 0
+        }
+      },
+      "context": {
+        "only": [
+          "source.organizeImports"
+        ],
+        "diagnostics": []
+      }
+    },
+    "result": [
+      {
+        "edit": {
+          "documentChanges": [
+            {
+              "edits": [
+                {
+                  "newText": "import { a, c } from \"./lib\";\n",
+                  "range": {
+                    "end": {
+                      "character": 0,
+                      "line": 2
+                    },
+                    "start": {
+                      "character": 0,
+                      "line": 1
+                    }
+                  }
+                },
+                {
+                  "newText": "",
+                  "range": {
+                    "end": {
+                      "character": 0,
+                      "line": 3
+                    },
+                    "start": {
+                      "character": 0,
+                      "line": 2
+                    }
+                  }
+                }
+              ],
+              "textDocument": {
+                "uri": "${workspace}/Entry.vue",
+                "version": 1
+              }
+            }
+          ]
+        },
+        "kind": "source.organizeImports",
+        "title": "Organize Imports"
+      }
+    ]
+  },
+  {
+    "params": {
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 2,
+          "character": 0
+        }
+      },
+      "context": {
+        "only": [
+          "source.sortImports"
+        ],
+        "diagnostics": []
+      }
+    },
+    "result": [
+      {
+        "edit": {
+          "documentChanges": [
+            {
+              "edits": [
+                {
+                  "newText": "import { a, b, c } from \"./lib\";\n",
+                  "range": {
+                    "end": {
+                      "character": 0,
+                      "line": 2
+                    },
+                    "start": {
+                      "character": 0,
+                      "line": 1
+                    }
+                  }
+                },
+                {
+                  "newText": "",
+                  "range": {
+                    "end": {
+                      "character": 0,
+                      "line": 3
+                    },
+                    "start": {
+                      "character": 0,
+                      "line": 2
+                    }
+                  }
+                }
+              ],
+              "textDocument": {
+                "uri": "${workspace}/Entry.vue",
+                "version": 1
+              }
+            }
+          ]
+        },
+        "kind": "source.sortImports",
+        "title": "Sort Imports"
+      }
+    ]
+  }
+]

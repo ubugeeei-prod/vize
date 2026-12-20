@@ -1,4 +1,4 @@
-//! Relative interface payloads keep identity across sibling mapped slots (#14835).
+//! Relative interface payloads keep identity across sibling mapped slots.
 
 use std::{collections::BTreeMap, fs, path::PathBuf, process::Command};
 

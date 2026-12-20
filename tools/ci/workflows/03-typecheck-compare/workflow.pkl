@@ -21,7 +21,7 @@ on {
       mode {
         description = "What to compare"
         type = "choice"
-        options = List("generated", "corpus", "corpus-os-cold", "content-mapper", "content-mapper-replay", "public-processes")
+        options = List("generated", "corpus", "corpus-os-cold", "content-mapper", "content-mapper-edits", "content-mapper-replay", "public-processes")
         ["default"] = "generated"
       }
       base {

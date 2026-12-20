@@ -198,6 +198,8 @@ struct EmitCx<'facts, L = NoLinks> {
     /// Emission is inside a `v-for` render-list item that was lowered from
     /// a `v-if` branch, where descendant hoists stay inline like the shipped lane.
     conditional_v_for_item: bool,
+    /// The current host loop has an explicit head key that outranks item spreads.
+    host_loop_head_key: bool,
     /// The next array child is the single component child of a lowered
     /// `<template v-for>` item; its root props inherit the old item-root hoist.
     template_for_item_single_root: bool,

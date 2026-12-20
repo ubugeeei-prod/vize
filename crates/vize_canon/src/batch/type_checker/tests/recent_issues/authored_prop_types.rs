@@ -26,9 +26,15 @@ const SOURCES: [(&str, &str); 7] = [
 /// authored props interface, under the open and the closed attribute tail.
 #[test]
 fn checked_props_print_in_authored_terms() {
-    if resolve_test_tsgo_binary().is_none() {
+    let Some(runtime) = resolve_test_tsgo_binary() else {
         return;
-    }
+    };
+    let version = std::process::Command::new(runtime)
+        .arg("--version")
+        .output()
+        .unwrap();
+    assert!(version.status.success());
+    let compact = std::str::from_utf8(&version.stdout).unwrap().trim() == "Version 7.1.2";
     let cases: serde_json::Value = serde_json::from_str(fixture!("cases.json")).unwrap();
     for case in cases["cases"].as_array().unwrap() {
         let tsconfig = match case["id"].as_str().unwrap() {
@@ -61,8 +67,28 @@ fn checked_props_print_in_authored_terms() {
                 )
             })
             .collect();
+        // Keep the stored 7.0.2 rows intact. Only 7.1.2 shortens anonymous
+        // intersection members in this fixture, including the strict tail.
+        if compact {
+            let count: usize = expected
+                .iter()
+                .map(|(_, _, row)| row.matches(" & { ...; }").count())
+                .sum();
+            assert_eq!(
+                count,
+                if case["id"] == "strict-templates" {
+                    9
+                } else {
+                    1
+                }
+            );
+            for (_, _, row) in &mut expected {
+                *row = row.replace(" & { ...; }", " & ...").into();
+            }
+        }
         // snapshot_project_diagnostics orders complete tuples by file, code and message.
         expected.sort();
         assert_eq!(diagnostics, expected, "{}", case["id"]);
     }
+    eprintln!("authored props compared both complete diagnostic vectors");
 }

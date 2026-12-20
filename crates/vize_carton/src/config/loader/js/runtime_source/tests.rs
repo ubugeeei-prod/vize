@@ -60,11 +60,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "cde41c8df8265822f1d83dcb0b0003ce09a2213dc8c95d47a858dae7480fa988"
+        "df4450d2f4d3383061051406915d0726bdbe7fe71cd0cec17016654125fa67d9"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "d7e377e0a379338f91926e2497d0a99bd49d2bfd99ef2f1e9ad43616b8b9b250"
+        "1031b4835ac8cf1e734221acb73ed958947f335f0f823057a62c3bf63093a59c"
     );
 }
 
@@ -475,5 +475,20 @@ fn before_no_unused_vars_runtime_keeps_its_complete_source_and_native_assembly()
             .as_bytes()
         ),
         "827d49eac615fbf9f031ebc5bd0f69377cdf7b89c20e91f0f20a18e7db447849"
+    );
+}
+
+#[test]
+fn runtime_before_restricted_bind_and_deprecated_elements_keeps_its_native_assembly() {
+    const BEFORE: &str = include_str!(
+        "../../../../../../../tests/_fixtures/differential/linter/restricted-bind-deprecated-element-14948/vite-runtime.before-bind.mjs.txt"
+    );
+    assert_eq!(
+        digest(BEFORE.as_bytes()),
+        "cde41c8df8265822f1d83dcb0b0003ce09a2213dc8c95d47a858dae7480fa988"
+    );
+    assert_eq!(
+        digest(super::assemble(BEFORE, false).unwrap().as_bytes()),
+        "d7e377e0a379338f91926e2497d0a99bd49d2bfd99ef2f1e9ad43616b8b9b250"
     );
 }

@@ -8,7 +8,7 @@ use vize_carton::FxHashMap;
 use super::super::context::GenerateContext;
 
 const SINGLE_ROOT: u32 = 1;
-const MULTI_ROOT: u32 = 2;
+pub(super) const MULTI_ROOT: u32 = 2;
 const ELSE_IF: u32 = 3;
 
 /// The operation that creates the block's sole returned node, if any.
@@ -39,7 +39,7 @@ fn returns_text(
 }
 
 /// One root node, or a fragment of several (or none, or text).
-fn shape(
+pub(super) fn shape(
     ctx: &GenerateContext<'_>,
     block: &BlockIRNode<'_>,
     templates: &FxHashMap<usize, usize>,

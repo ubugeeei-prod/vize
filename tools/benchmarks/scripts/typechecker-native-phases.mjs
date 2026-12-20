@@ -82,8 +82,9 @@ export function main(argv = process.argv.slice(2)) {
       realpathSync(
         join(
           ROOT,
-          "node_modules/@typescript",
-          `typescript-${process.platform}-${process.arch}`,
+          process.platform === "linux" && process.arch === "x64"
+            ? "tests/node_modules/historical-checker-linux-x64"
+            : `node_modules/@typescript/typescript-${process.platform}-${process.arch}`,
           "lib",
           process.platform === "win32" ? "tsc.exe" : "tsc",
         ),

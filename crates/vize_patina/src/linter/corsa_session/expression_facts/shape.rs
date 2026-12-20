@@ -298,15 +298,7 @@ impl<'a> Shapes<'a> {
             .is_array_type(snapshot.clone(), project.clone(), ty.id.clone())
             .await
             .unwrap_or(false);
-        // Tuple references carry their element flags; `isTupleType` is not
-        // served by every runtime.
-        let is_tuple = !is_array
-            && (!ty.element_flags.is_empty()
-                || ty.fixed_length.is_some()
-                || client
-                    .is_tuple_type(snapshot.clone(), project.clone(), ty.id.clone())
-                    .await
-                    .unwrap_or(false));
+        let is_tuple = !is_array && super::details::is_tuple_type(self.session, ty).await;
         if is_array || is_tuple {
             let arguments = client
                 .get_type_arguments(snapshot.clone(), project.clone(), ty.id.clone())

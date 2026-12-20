@@ -27626,10 +27626,39 @@
           "crates/vize/tests/check_vue2_vuetify_props_cli.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::vue27_dialect::a_vue27_project_is_checked_against_its_vue_types",
+                "content_mapper_tsgo_cli::reported_model_events_11390_11391::original_model_event_maps_preserve_boundaries_and_payload_errors",
+                "content_mapper_tsgo_cli::quoted_generic_parameters::quoted_generic_parameters_keep_complete_cli_and_official_host_packets_through_repairs"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "script-setup",
@@ -27953,10 +27982,40 @@
           "crates/vize/tests/content_mapper_tsgo_directives.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_directives::template_directives_suppress_and_report_through_standard_tsgo",
+                "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair",
+                "content_mapper_tsgo_directives::owner_lsp::parent_expect_editor_repairs_preserve_whole_reports",
+                "content_mapper_tsgo_cli::directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "css-modules",
@@ -29039,10 +29098,41 @@
           "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::unicode_prop_bindings::standard_mapper_unicode_props_keep_complete_valid_invalid_repair_packets",
+                "content_mapper_tsgo_cli::unicode_prop_bindings::native_projection_preserves_all_authored_unicode_mapping_boundaries",
+                "content_mapper_tsgo_cli::incomplete_tags::standard_tsgo_pins_unfinished_template_diagnostics_and_restored_script_errors",
+                "content_mapper_tsgo_cli::quoted_generic_parameters::quoted_generic_parameters_keep_complete_cli_and_official_host_packets_through_repairs",
+                "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "related-information",
@@ -29053,10 +29143,37 @@
           "tests/tooling/content-mapper-admission-hosts.test.ts"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::project_contracts::related_information::related_information_names_authored_files_and_ranges"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "suppression-ownership",
@@ -29067,10 +29184,40 @@
           "crates/vize/src/commands/content_mapper/dispatch/wire.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_directives::template_directives_suppress_and_report_through_standard_tsgo",
+                "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair",
+                "content_mapper_tsgo_directives::owner_lsp::parent_expect_editor_repairs_preserve_whole_reports",
+                "content_mapper_tsgo_cli::directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "generated-file-filtering",
@@ -29196,10 +29343,32 @@
         "packetIdentity": "required",
         "baseHeadComparison": "required",
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "c3ed5cfeac553d5aa23e9f6746f32b89649b1b6c",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/03-typecheck-compare.yml",
+            "runId": 50606941272,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/03-typecheck-compare.yml",
+            "runId": 50606941272,
+            "runAttempt": 1,
+            "job": "mapper-linux",
+            "artifact": "pair-linux",
+            "digest": "sha256:c1b1b49ec69f874fcf79d3c56cd27a1927b77e0a4283207c243a1a83e8ee0f85",
+            "steps": [
+              "Run actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "Measure",
+              "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+            ],
+            "cases": [],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       }
     ],
     "runtimeAndCorpus": [
@@ -29265,10 +29434,413 @@
           ".github/workflows/real-project-matrix-differential.yml"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "b4d6872f0736a85d400774d923870922605b7b17",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (vue-vben-admin, pinia, scalar, vue-native-core, varlet, splitpanes, vue-cal-v4)",
+            "artifact": "real-project-matrix-0",
+            "digest": "sha256:300a04125f2757e617653ea61a04b978fdc9d44a40a7cad2ecd041842633166c",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (hoppscotch, vue-tui, soybean-admin, muse-ui, vue-select, tailwind-config-viewer, airi)",
+            "artifact": "real-project-matrix-1",
+            "digest": "sha256:073b2115336f08bf1aa10a6623225664853c71b92fa1dfbee429cef2a6f88adb",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (element-plus, vue-termui, zy-player, inertia, vue-cropper, frappe-builder, vuefes-japan-speakers)",
+            "artifact": "real-project-matrix-2",
+            "digest": "sha256:63133247a434d0db167102accb12ecee5ca19bd29e666ed8bc4083b64727a69b",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (ant-design-vue, vue-element-admin, bootstrap-vue, gui-for-singbox, vue-draggable-next, vue-uploader, mobile-web-best-practice)",
+            "artifact": "real-project-matrix-3",
+            "digest": "sha256:f406cb2f85a027cae3d4e89dccf2cee002286b6ed6f884701c944a7d41cbce75",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (reka-ui, element, habitica, vue-fabric-editor, vue-js-modal, vant-demo, wave-ui)",
+            "artifact": "real-project-matrix-4",
+            "digest": "sha256:b3f40f006ad20a779528e2dfc153869e18951fc9674f8a24b0e3ac0c5164561b",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (primevue, lx-music-desktop, tiny-rdm, vue-grid-layout, vue-bits, vue-dropzone, dho-web-client)",
+            "artifact": "real-project-matrix-5",
+            "digest": "sha256:5089337a9ca8113147573c9c4c4c85b39300d1b3d925199e53ba1cbb340b2ecb",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (primevue-volt, uni-app, mealie, splayer, vue-netcore, multiple-select, vue3-admin-design)",
+            "artifact": "real-project-matrix-6",
+            "digest": "sha256:aa515bff5ea87875b283bc5f24fe52b8554b07a8fe411cbf075040b86c25c591",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (primevue-showcase, vue2-elm, mall-admin-web, vuelidate, vue-draggable-plus, alexandrie, vue3-antd-admin)",
+            "artifact": "real-project-matrix-7",
+            "digest": "sha256:b3f8874369f9616644acdddbf26300dd3f3f9c8e7c3a39348af325d457916053",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (vuetify, filebrowser, douyin, vuetorrent, tdesign, vue-fullpage-js, vue-core-vapor)",
+            "artifact": "real-project-matrix-8",
+            "digest": "sha256:005672ca9cc0578e9b2a81ddbffec6f01bdf296e883a2b7a78b63fe53259d203",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (naive-ui, docsify, vuestic-admin, vue-multiselect, epic-spinners, arco-design-pro-vue, vue-jsx-vapor)",
+            "artifact": "real-project-matrix-9",
+            "digest": "sha256:39174f4e3a46a9199ea439224126cb7c24cdefc1a0a80ddd6b6f506c728781bd",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (voicevox, dashy, vue-storefront, frpc-desktop, portal-vue, vue-datepicker, wakapi)",
+            "artifact": "real-project-matrix-10",
+            "digest": "sha256:b440c883e74466d8be1b496558701f1208d95d76d8bf602c38eca634a7c01296",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (elk, vue-devtools-v6, vue-virtual-scroller, v-charts, vuestic-ui, layoutit-grid, petite-vue)",
+            "artifact": "real-project-matrix-11",
+            "digest": "sha256:46527c20fbba01d83fd35175ea3e8a419ac3bc79936938acba0c1d9bca82e49a",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (misskey, vant, vue-echarts, music-website, piclist, jellyfin-vue, frontend-phpcon-do-website)",
+            "artifact": "real-project-matrix-12",
+            "digest": "sha256:154aab3d38b3d0669ed5f15d1a2f214d6fa6547ff9ced9a83e5cd559fc7dc198",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (directus, vuepress, gridea, vue-flow, vue-draggable-resizable, lew-ui, npmx)",
+            "artifact": "real-project-matrix-13",
+            "digest": "sha256:b8a08c6e3efbe13ca57cab429f9ba3b368b1e24c2bef9c2e80d9a623cd786894",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (motion-vue, automa, dbx, mavon-editor, pinry, vue-sonner, nuxt-ui)",
+            "artifact": "real-project-matrix-14",
+            "digest": "sha256:c7fc42c1049a243805132129cda501655bfd737bc5bd0af5ee1e60c5f2951ba3",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (shadcn-vue, vue-pure-admin, vue-material, nutui, vonic, element-plus-x, openvue)",
+            "artifact": "real-project-matrix-15",
+            "digest": "sha256:5b0198def1a549d73481f3225e03c2974372156d9688978941d055884706b6e6",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (inspira-ui, vue-manage-system, datav, nativescript-vue, laravel-breeze, vue-vine, vuefes-2025)",
+            "artifact": "real-project-matrix-16",
+            "digest": "sha256:963c2e7bf55ec488802c1463a72af0bae5f47b134a8dee5b014bf44b1241f39b",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (vue-charts, vitepress, buefy, sigma-file-manager, frappe-crm, vue-calendar, n8n)",
+            "artifact": "real-project-matrix-17",
+            "digest": "sha256:9ec81abf45dcd738fb3c1dfa61e64f558670e13ed682cb2207018f4c360904f2",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (vaul-vue, vux, cube-ui, gogocode, v-viewer, prevue)",
+            "artifact": "real-project-matrix-18",
+            "digest": "sha256:dfe542da3957925d2500701bfba0d9e7a7b33406e338fe89c18f6a2c9b4bcadf",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (vee-validate, koel, youtube-dl-gui, vue-chartjs, antares, bym-vue-echarts)",
+            "artifact": "real-project-matrix-19",
+            "digest": "sha256:8b29d58fe2bc12a81d695fdd44710fb03c2b7ca6bf9fdb27aa38f3e2afebf03f",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (create-vue, better-scroll, solidtime, vuesax, heyui, vue-apexcharts)",
+            "artifact": "real-project-matrix-20",
+            "digest": "sha256:4e4e236160a190e22aa71b906777f634a20c386e2f3aa077a254b41df04b7a59",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/real-project-matrix.yml",
+            "runId": 50587789211,
+            "runAttempt": 1,
+            "job": "real projects (vue-router, mint-ui, crater, cssgridgenerator, vue-data-ui, vue-lottie)",
+            "artifact": "real-project-matrix-21",
+            "digest": "sha256:66e5ea52a03c422b89d2fd8a5df6b0700ef4ace146f74a77659520633e64962e",
+            "steps": [
+              "Build Vize CLI",
+              "Install pinned typecheck baseline dependencies",
+              "Exercise real projects with every core tool",
+              "Enforce typechecker baseline divergence",
+              "Enforce all real-project surface verdicts",
+              "Upload shard report"
+            ],
+            "cases": [],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       }
     ],
     "boundaryExamples": [
@@ -29298,14 +29870,14 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 7,
-      "bound": 37,
+      "unbound": 0,
+      "bound": 44,
       "complete": 0
     }
   },
   "realProjects": {
     "registry": "tests/_fixtures/vue-ecosystem-fixtures.json",
-    "registrySha256": "4ba47fcdc31a514b526066f0623d5a78d5c2cb4d8f2527c70b8d96b4907ca364",
+    "registrySha256": "6b79d65bb59e333cffafeb5c1e0d828a06d57d72009367acf39db33e96023705",
     "requiredTools": [
       "compiler",
       "formatter",

@@ -1,0 +1,11 @@
+{
+  "vue/no-restricted-v-bind": [
+    { "argument": "title", "element": "/^[a-z]/", "message": "Use CTooltip" },
+    { "argument": "/^data/", "modifiers": ["camel", "prop"], "message": "Use props" },
+    { "argument": null, "message": "Avoid spread" },
+    { "argument": "title", "element": "div", "message": "Later match" }
+  ],
+  "html/deprecated-element": {
+    "ignores": ["blink", "/^mar/"]
+  }
+}

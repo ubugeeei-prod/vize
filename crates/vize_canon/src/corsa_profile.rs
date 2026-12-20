@@ -87,6 +87,7 @@ fn method_label(method: &str) -> &'static str {
         "initialize",
         "describeCapabilities",
         "parseConfigFile",
+        "createSnapshot",
         "updateSnapshot",
         "release",
         "releaseSnapshot",

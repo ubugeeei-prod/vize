@@ -196,6 +196,7 @@ test("Content Mapper conformance pins and runs the exact upstream project path",
   );
   assert.match(stressRun, /assert\.equal\(manifest\.version, "7\.0\.2"\)/);
   assert.match(stressRun, /assert\.equal\(manifest\.name, "@typescript\/typescript-linux-x64"\)/);
+  assert.ok(stressRun.includes("tests/node_modules/historical-checker-linux-x64/package.json"));
   assert.ok(stressRun.includes(ORIGINAL_NATIVE_SHA));
   assert.match(stressRun, /Version 7\.0\.2\\n/);
   assert.match(

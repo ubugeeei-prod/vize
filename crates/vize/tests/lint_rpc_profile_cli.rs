@@ -18,11 +18,16 @@ fn real_lint_rpc_phases_preserve_complete_diagnostics() {
     fs::create_dir_all(project.path().join("src")).unwrap();
     fs::write(project.path().join("package.json"), "{}").unwrap();
     fs::write(project.path().join("tsconfig.json"), r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","noEmit":true},"include":["src"]}"#).unwrap();
-    fs::write(
-        project.path().join("src/entry.ts"),
-        "export async function save(): Promise<void> {}\nsave();\n",
-    )
-    .unwrap();
+    let entry = include_str!(
+        "../../../tests/_fixtures/differential/linter/typescript-snapshot-profile-14946/entry.ts.txt"
+    );
+    assert_eq!(
+        entry,
+        include_str!(
+            "../../../tests/_fixtures/differential/typechecker/typescript-snapshot-profile-14946/entry.ts.txt"
+        )
+    );
+    fs::write(project.path().join("src/entry.ts"), entry).unwrap();
     let run = |profile| {
         let mut command = Command::new(env!("CARGO_BIN_EXE_vize"));
         command
@@ -79,7 +84,10 @@ fn real_lint_rpc_phases_preserve_complete_diagnostics() {
         .iter()
         .filter(|row| {
             row["attribution"]["stage"] == "patina"
-                && row["attribution"]["pass"] == "updateSnapshot"
+                && matches!(
+                    row["attribution"]["pass"].as_str(),
+                    Some("createSnapshot" | "updateSnapshot")
+                )
         })
         .map(|row| {
             (
@@ -89,14 +97,28 @@ fn real_lint_rpc_phases_preserve_complete_diagnostics() {
             )
         })
         .collect();
-    phases.sort_by_key(|(key, _, _)| *key);
-    let attribution = json!({"stage":"patina","pass":"updateSnapshot","block":"jsonrpc"});
-    assert_eq!(
-        phases,
-        vec![
-            ("corsa.request.deserialize_response", 2, attribution.clone()),
-            ("corsa.request.serialize_params", 2, attribution.clone()),
-            ("corsa.request.transport", 2, attribution),
-        ]
-    );
+    let version = Command::new(&runtime).arg("--version").output().unwrap();
+    assert!(version.status.success() && version.stderr.is_empty());
+    let calls = if std::str::from_utf8(&version.stdout).unwrap().trim() == "Version 7.1.2" {
+        vec![("createSnapshot", 1), ("updateSnapshot", 1)]
+    } else {
+        vec![("updateSnapshot", 2)]
+    };
+    let mut expected = Vec::new();
+    for (method, count) in calls {
+        for key in [
+            "corsa.request.deserialize_response",
+            "corsa.request.serialize_params",
+            "corsa.request.transport",
+        ] {
+            expected.push((
+                key,
+                count,
+                json!({"stage":"patina","pass":method,"block":"jsonrpc"}),
+            ));
+        }
+    }
+    phases.sort_by_key(|(key, _, attribution)| (*key, attribution["pass"] == "updateSnapshot"));
+    expected.sort_by_key(|(key, _, attribution)| (*key, attribution["pass"] == "updateSnapshot"));
+    assert_eq!(phases, expected);
 }

@@ -257,3 +257,22 @@ fn inserted_lines_take_the_authored_indent_and_line_ending() {
     let literal = "\n  a = `\nraw`;";
     assert_eq!(relayout(literal, "  ", ("", false)), literal);
 }
+
+#[test]
+fn native_source_actions_only_map_the_advertised_typescript_kinds() {
+    for base in NATIVE_SOURCE_KINDS {
+        let expected = CodeActionKind::from(base.to_string());
+        assert_eq!(public_source_kind(&expected).as_ref(), Some(&expected));
+        let qualified = CodeActionKind::from(vize_l0::cstr!("{base}.ts").to_string());
+        assert_eq!(public_source_kind(&qualified), Some(expected));
+    }
+    for other in [
+        "quickfix.ts",
+        "source.other.ts",
+        "source.fixAll.ts.ts",
+        "source.fixAll.eslint",
+        "source.sortImports.ts.extra",
+    ] {
+        assert!(public_source_kind(&CodeActionKind::from(other.to_string())).is_none());
+    }
+}

@@ -61,11 +61,12 @@ pub use casing::{
 };
 pub use configured_vue::{
     CallAfterAwaitOptions, CallAfterAwaitSpec, ConfiguredVueRuleOptions,
-    ConsistentTypeImportsOptions, MaxPropsOptions, MaxTemplateDepthOptions, RestrictedHtmlElement,
-    RestrictedHtmlElementSpec, RestrictedHtmlElements, RestrictedNames, RestrictedStaticAttribute,
+    ConsistentTypeImportsOptions, DeprecatedElementOptions, MaxPropsOptions,
+    MaxTemplateDepthOptions, RestrictedHtmlElement, RestrictedHtmlElementSpec,
+    RestrictedHtmlElements, RestrictedNames, RestrictedStaticAttribute,
     RestrictedStaticAttributeSpec, RestrictedStaticAttributes, RestrictedStaticValue,
-    RestrictedVOn, RestrictedVOnEntry, RestrictedVOnSpec, TypeImportFixStyle, TypeImportPreference,
-    UnsupportedFeaturesOptions,
+    RestrictedVBind, RestrictedVBindEntry, RestrictedVBindSpec, RestrictedVOn, RestrictedVOnEntry,
+    RestrictedVOnSpec, TypeImportFixStyle, TypeImportPreference, UnsupportedFeaturesOptions,
 };
 pub use define_macros_order::DefineMacrosOrderOptions;
 pub use eslint_vue_compatibility::{

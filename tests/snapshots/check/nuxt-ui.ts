@@ -1,9 +1,10 @@
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { nuxtUiApp, CORSA_BIN, VIZE_BIN, requireVizeAndCorsaBins } from "../../_helpers/apps.ts";
+import { nuxtUiApp, VIZE_BIN, requireVizeBin } from "../../_helpers/apps.ts";
+import { resolveNuxtChecker } from "../../_helpers/nuxt-checker.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 import { stringifyDiagnosticSnapshot } from "../../_helpers/vize-check.ts";
 import { normalizeTargetParameterLabels } from "../_helpers/diagnostics.ts";
@@ -16,7 +17,7 @@ const app = nuxtUiApp;
 
 describe(`${app.name} check (type checker)`, () => {
   before(() => {
-    requireVizeAndCorsaBins();
+    requireVizeBin();
     prepareNuxtCheckFixture({
       name: app.name,
       sourceDir: app.check!.cwd,
@@ -27,13 +28,22 @@ describe(`${app.name} check (type checker)`, () => {
 
   it("vize check does not crash and snapshot matches", () => {
     const checkConfig = app.check!;
-    const patterns = checkConfig.patterns.map((p) => `'${p}'`).join(" ");
-    const cmd = `${VIZE_BIN} check ${patterns} --format json --quiet --corsa-path '${CORSA_BIN}'`;
+    const checker = resolveNuxtChecker();
+    const args = [
+      "check",
+      ...checkConfig.patterns,
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      checker,
+    ];
+    const cmd = [VIZE_BIN, ...args].map((arg) => JSON.stringify(arg)).join(" ");
     console.log(`Running: ${cmd}`);
 
     let stdout: string;
     try {
-      stdout = execSync(cmd, {
+      stdout = execFileSync(VIZE_BIN, args, {
         cwd: checkConfig.cwd,
         timeout: 300_000,
         maxBuffer: 100 * 1024 * 1024,
@@ -53,16 +63,7 @@ describe(`${app.name} check (type checker)`, () => {
       parsed: rawParsed,
       cwd: checkConfig.cwd,
       command: cmd,
-      argv: [
-        VIZE_BIN,
-        "check",
-        ...checkConfig.patterns,
-        "--format",
-        "json",
-        "--quiet",
-        "--corsa-path",
-        CORSA_BIN,
-      ],
+      argv: [VIZE_BIN, ...args],
     });
     const parsed = normalizeTargetParameterLabels(rawParsed);
     console.log(`fileCount=${parsed.fileCount}, errorCount=${parsed.errorCount}`);

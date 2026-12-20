@@ -1,127 +1,386 @@
 [
   {
     "file": "src/runtime/components/Accordion.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Alert.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/App.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/AuthForm.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Avatar.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/AvatarGroup.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Badge.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Banner.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/BlogPost.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/BlogPosts.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Breadcrumb.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Button.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
-  },
-  {
-    "file": "src/runtime/components/Calendar.vue",
     "messages": [
       {
-        "ruleId": "a11y/interactive-supports-focus",
-        "ruleDocsPath": "docs/content/rules/reference/a11y-interactive-supports-focus.md",
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
         "severity": 1,
-        "message": "[vize:a11y/interactive-supports-focus] Element with role=\"gridcell\" must be focusable (add tabindex=\"0\")",
-        "line": 385,
-        "column": 13,
-        "endLine": 390,
-        "endColumn": 14,
-        "help": "Why: Interactive roles imply the element can be activated by keyboard users.\nFix:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>\nBetter: Use native interactive elements:\n  <button @click=\"handle\">Click me</button>"
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 90,
+        "column": 7,
+        "endLine": 90,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
       }
     ],
     "errorCount": 0,
     "warningCount": 1
   },
   {
-    "file": "src/runtime/components/Card.vue",
-    "messages": [],
+    "file": "src/runtime/components/Alert.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 87,
+        "column": 7,
+        "endLine": 87,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/App.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 32,
+        "column": 7,
+        "endLine": 32,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/AuthForm.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 136,
+        "column": 7,
+        "endLine": 136,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/Avatar.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 58,
+        "column": 7,
+        "endLine": 58,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/AvatarGroup.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 45,
+        "column": 7,
+        "endLine": 45,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/Badge.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 54,
+        "column": 7,
+        "endLine": 54,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/Banner.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 84,
+        "column": 7,
+        "endLine": 84,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/BlogPost.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 79,
+        "column": 7,
+        "endLine": 79,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/BlogPosts.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 49,
+        "column": 7,
+        "endLine": 49,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/Breadcrumb.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 81,
+        "column": 7,
+        "endLine": 81,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/Button.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 63,
+        "column": 7,
+        "endLine": 63,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'active' shadows a variable in an outer scope",
+        "line": 140,
+        "column": 15,
+        "endLine": 140,
+        "endColumn": 21,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 2
+  },
+  {
+    "file": "src/runtime/components/Calendar.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 154,
+        "column": 7,
+        "endLine": 154,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'locale'",
+        "line": 167,
+        "column": 7,
+        "endLine": 167,
+        "endColumn": 39,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'placeholder'",
+        "line": 213,
+        "column": 7,
+        "endLine": 218,
+        "endColumn": 2,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 2,
+    "warningCount": 1
+  },
+  {
+    "file": "src/runtime/components/Card.vue",
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 41,
+        "column": 7,
+        "endLine": 41,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
+    "errorCount": 0,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Carousel.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 131,
+        "column": 7,
+        "endLine": 131,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChangelogVersion.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 77,
+        "column": 7,
+        "endLine": 77,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChangelogVersions.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 62,
+        "column": 7,
+        "endLine": 62,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatMessage.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 79,
+        "column": 7,
+        "endLine": 79,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatMessages.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 99,
+        "column": 7,
+        "endLine": 99,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/valid-next-tick",
+        "ruleDocsPath": "docs/content/rules/reference/script-valid-next-tick.md",
+        "severity": 1,
+        "message": "[vize:script/valid-next-tick] Either await the Promise or pass a callback function to `nextTick()`, not both.",
+        "line": 310,
+        "column": 44,
+        "endLine": 310,
+        "endColumn": 52,
+        "help": "nextTick() returns a promise that resolves after the DOM updates. await it, chain .then(...), or pass a single callback (nextTick(() => {}))."
+      },
       {
         "ruleId": "a11y/aria-role",
         "ruleDocsPath": "docs/content/rules/reference/a11y-aria-role.md",
@@ -135,71 +394,213 @@
       }
     ],
     "errorCount": 1,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/ChatPalette.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 32,
+        "column": 7,
+        "endLine": 32,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatPrompt.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 70,
+        "column": 7,
+        "endLine": 70,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatPromptSubmit.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 101,
+        "column": 7,
+        "endLine": 101,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatReasoning.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 77,
+        "column": 7,
+        "endLine": 77,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatShimmer.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 40,
+        "column": 7,
+        "endLine": 40,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ChatTool.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 92,
+        "column": 7,
+        "endLine": 92,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Checkbox.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 78,
+        "column": 7,
+        "endLine": 78,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/CheckboxGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 93,
+        "column": 7,
+        "endLine": 93,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Chip.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 58,
+        "column": 7,
+        "endLine": 58,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Collapsible.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 37,
+        "column": 7,
+        "endLine": 37,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 54,
+        "column": 30,
+        "endLine": 54,
+        "endColumn": 34,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/ColorPicker.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 83,
+        "column": 7,
+        "endLine": 83,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "ssr/no-browser-globals-in-ssr",
         "ruleDocsPath": "docs/content/rules/reference/ssr-no-browser-globals-in-ssr.md",
@@ -224,77 +625,253 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 2
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/CommandPalette.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 257,
+        "column": 7,
+        "endLine": 257,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Container.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ContextMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 126,
+        "column": 7,
+        "endLine": 126,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ContextMenuContent.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 58,
+        "column": 7,
+        "endLine": 58,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 33,
+        "column": 7,
+        "endLine": 33,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardNavbar.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 66,
+        "column": 7,
+        "endLine": 66,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardPanel.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 35,
+        "column": 7,
+        "endLine": 35,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'id'",
+        "line": 46,
+        "column": 7,
+        "endLine": 46,
+        "endColumn": 73,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardResizeHandle.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardSearch.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 88,
+        "column": 7,
+        "endLine": 88,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'groups'",
+        "line": 135,
+        "column": 7,
+        "endLine": 170,
+        "endColumn": 3,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardSearchButton.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 73,
+        "column": 7,
+        "endLine": 73,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardSidebar.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 76,
+        "column": 7,
+        "endLine": 76,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'id'",
+        "line": 107,
+        "column": 7,
+        "endLine": 107,
+        "endColumn": 75,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardSidebarCollapse.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 39,
+        "column": 7,
+        "endLine": 39,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "script/no-duplicate-attr-inheritance",
         "ruleDocsPath": "docs/content/rules/reference/script-no-duplicate-attr-inheritance.md",
@@ -308,223 +885,699 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/DashboardSidebarToggle.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 41,
+        "column": 7,
+        "endLine": 41,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DashboardToolbar.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 33,
+        "column": 7,
+        "endLine": 33,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Drawer.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 98,
+        "column": 7,
+        "endLine": 98,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/DropdownMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 158,
+        "column": 7,
+        "endLine": 158,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 188,
+        "column": 31,
+        "endLine": 188,
+        "endColumn": 35,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/DropdownMenuContent.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 81,
+        "column": 7,
+        "endLine": 81,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Editor.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 111,
+        "column": 7,
+        "endLine": 111,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/EditorDragHandle.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 65,
+        "column": 7,
+        "endLine": 65,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/EditorEmojiMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 38,
+        "column": 7,
+        "endLine": 38,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/EditorMentionMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 45,
+        "column": 7,
+        "endLine": 45,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/EditorSuggestionMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 63,
+        "column": 7,
+        "endLine": 63,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/EditorToolbar.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 119,
+        "column": 7,
+        "endLine": 119,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Empty.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 70,
+        "column": 7,
+        "endLine": 70,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Error.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 59,
+        "column": 7,
+        "endLine": 59,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/FieldGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 41,
+        "column": 7,
+        "endLine": 41,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/FileUpload.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 157,
+        "column": 7,
+        "endLine": 157,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Footer.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 36,
+        "column": 7,
+        "endLine": 36,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/FooterColumns.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 62,
+        "column": 7,
+        "endLine": 62,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Form.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 91,
+        "column": 7,
+        "endLine": 91,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/FormField.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 64,
+        "column": 7,
+        "endLine": 64,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Header.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 85,
+        "column": 7,
+        "endLine": 85,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Icon.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Input.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 84,
+        "column": 7,
+        "endLine": 84,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/InputDate.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 89,
+        "column": 7,
+        "endLine": 89,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/InputMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 264,
+        "column": 7,
+        "endLine": 264,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/InputNumber.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 103,
+        "column": 7,
+        "endLine": 103,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/InputRating.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 75,
+        "column": 7,
+        "endLine": 75,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'disabled'",
+        "line": 96,
+        "column": 7,
+        "endLine": 96,
+        "endColumn": 70,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'step' shadows a variable in an outer scope",
+        "line": 150,
+        "column": 16,
+        "endLine": 150,
+        "endColumn": 20,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/InputTags.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 87,
+        "column": 7,
+        "endLine": 87,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/InputTime.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 99,
+        "column": 7,
+        "endLine": 99,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Kbd.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 46,
+        "column": 7,
+        "endLine": 46,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Link.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 132,
+        "column": 7,
+        "endLine": 132,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'href' shadows a variable in an outer scope",
+        "line": 261,
+        "column": 45,
+        "endLine": 261,
+        "endColumn": 49,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/LinkBase.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 21,
+        "column": 7,
+        "endLine": 21,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Listbox.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 183,
+        "column": 7,
+        "endLine": 183,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Main.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Marquee.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 56,
+        "column": 7,
+        "endLine": 56,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Modal.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 100,
+        "column": 7,
+        "endLine": 100,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/NavigationMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 255,
+        "column": 7,
+        "endLine": 255,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/OverlayProvider.vue",
@@ -534,127 +1587,400 @@
   },
   {
     "file": "src/runtime/components/Page.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 33,
+        "column": 7,
+        "endLine": 33,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageAnchors.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 53,
+        "column": 7,
+        "endLine": 53,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageAside.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 33,
+        "column": 7,
+        "endLine": 33,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageBody.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageCTA.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 64,
+        "column": 7,
+        "endLine": 64,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageCard.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 86,
+        "column": 7,
+        "endLine": 86,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageColumns.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageFeature.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 57,
+        "column": 7,
+        "endLine": 57,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageGrid.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageHeader.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 45,
+        "column": 7,
+        "endLine": 45,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageHero.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 62,
+        "column": 7,
+        "endLine": 62,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageLinks.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 55,
+        "column": 7,
+        "endLine": 55,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageList.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 32,
+        "column": 7,
+        "endLine": 32,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageLogos.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 48,
+        "column": 7,
+        "endLine": 48,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PageSection.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 80,
+        "column": 7,
+        "endLine": 80,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Pagination.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 116,
+        "column": 7,
+        "endLine": 116,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'page' shadows a variable in an outer scope",
+        "line": 151,
+        "column": 29,
+        "endLine": 151,
+        "endColumn": 33,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/PinInput.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 74,
+        "column": 7,
+        "endLine": 74,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Popover.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 78,
+        "column": 7,
+        "endLine": 78,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 124,
+        "column": 29,
+        "endLine": 124,
+        "endColumn": 33,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/PricingPlan.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 127,
+        "column": 7,
+        "endLine": 127,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PricingPlans.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 60,
+        "column": 7,
+        "endLine": 60,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/PricingTable.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 117,
+        "column": 7,
+        "endLine": 117,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "html/no-empty-palpable-content",
         "ruleDocsPath": "docs/content/rules/reference/html-no-empty-palpable-content.md",
@@ -679,93 +2005,237 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 2
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/Progress.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 65,
+        "column": 7,
+        "endLine": 65,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/RadioGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 104,
+        "column": 7,
+        "endLine": 104,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/ScrollArea.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 106,
+        "column": 7,
+        "endLine": 106,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Select.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 173,
+        "column": 7,
+        "endLine": 173,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/SelectMenu.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 257,
+        "column": 7,
+        "endLine": 257,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Separator.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 71,
+        "column": 7,
+        "endLine": 71,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Sidebar.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 117,
+        "column": 7,
+        "endLine": 117,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Skeleton.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 26,
+        "column": 7,
+        "endLine": 26,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Slideover.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 100,
+        "column": 7,
+        "endLine": 100,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Slider.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 57,
+        "column": 7,
+        "endLine": 57,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Stepper.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 91,
+        "column": 7,
+        "endLine": 91,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Switch.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 75,
+        "column": 7,
+        "endLine": 75,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Table.vue",
     "messages": [
       {
-        "ruleId": "a11y/click-events-have-key-events",
-        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
         "severity": 1,
-        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
-        "line": 547,
-        "column": 5,
-        "endLine": 566,
-        "endColumn": 6,
-        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 248,
+        "column": 7,
+        "endLine": 248,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
       },
       {
         "ruleId": "html/no-empty-palpable-content",
@@ -795,25 +2265,72 @@
   },
   {
     "file": "src/runtime/components/Tabs.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 112,
+        "column": 7,
+        "endLine": 112,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Textarea.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 84,
+        "column": 7,
+        "endLine": 84,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Theme.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 27,
+        "column": 7,
+        "endLine": 27,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/Timeline.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 82,
+        "column": 7,
+        "endLine": 82,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "a11y/click-events-have-key-events",
         "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
@@ -838,23 +2355,102 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 2
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/Toast.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 99,
+        "column": 7,
+        "endLine": 99,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 140,
+        "column": 51,
+        "endLine": 140,
+        "endColumn": 55,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/Toaster.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 62,
+        "column": 7,
+        "endLine": 62,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "a11y/mouse-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-mouse-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/mouse-events-have-key-events] @mouseenter/@mouseover must be paired with @focus for keyboard accessibility",
+        "line": 153,
+        "column": 7,
+        "endLine": 166,
+        "endColumn": 9,
+        "help": "Why: Keyboard and touch users cannot trigger mouse events.\nFix:\n  <div\n  @mouseenter=\"show\"\n  @mouseleave=\"hide\"\n  @focus=\"show\"\n  @blur=\"hide\"\n  tabindex=\"0\"\n  >\n  Hover or focus me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/mouse-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-mouse-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/mouse-events-have-key-events] @mouseleave/@mouseout must be paired with @blur for keyboard accessibility",
+        "line": 153,
+        "column": 7,
+        "endLine": 166,
+        "endColumn": 9,
+        "help": "Why: Keyboard and touch users cannot trigger mouse events.\nFix:\n  <div\n  @mouseenter=\"show\"\n  @mouseleave=\"hide\"\n  @focus=\"show\"\n  @blur=\"hide\"\n  tabindex=\"0\"\n  >\n  Hover or focus me\n  </div>"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/Tooltip.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 66,
+        "column": 7,
+        "endLine": 66,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 90,
+        "column": 26,
+        "endLine": 90,
+        "endColumn": 30,
+        "help": "Rename the variable to avoid shadowing"
+      },
       {
         "ruleId": "script/no-duplicate-attr-inheritance",
         "ruleDocsPath": "docs/content/rules/reference/script-no-duplicate-attr-inheritance.md",
@@ -868,233 +2464,743 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/Tree.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 159,
+        "column": 7,
+        "endLine": 159,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'defaultExpanded'",
+        "line": 249,
+        "column": 7,
+        "endLine": 249,
+        "endColumn": 123,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/User.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 59,
+        "column": 7,
+        "endLine": 59,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/color-mode/ColorModeAvatar.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 18,
+        "column": 7,
+        "endLine": 18,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/color-mode/ColorModeButton.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 30,
+        "column": 7,
+        "endLine": 30,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/color-mode/ColorModeImage.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 19,
+        "column": 7,
+        "endLine": 19,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/color-mode/ColorModeSelect.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/color-mode/ColorModeSwitch.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/content/ContentNavigation.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 114,
+        "column": 7,
+        "endLine": 114,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'disabled'",
+        "line": 143,
+        "column": 7,
+        "endLine": 143,
+        "endColumn": 110,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/content/ContentSearch.vue",
-    "messages": [],
-    "errorCount": 0,
-    "warningCount": 0
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 152,
+        "column": 7,
+        "endLine": 152,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "script/no-dupe-keys",
+        "ruleDocsPath": "docs/content/rules/reference/script-no-dupe-keys.md",
+        "severity": 2,
+        "message": "[vize:script/no-dupe-keys] Duplicated key 'groups'",
+        "line": 309,
+        "column": 7,
+        "endLine": 329,
+        "endColumn": 3,
+        "help": "A prop and a setup binding share the component instance namespace; rename the binding or derive it from the prop."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/content/ContentSearchButton.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 73,
+        "column": 7,
+        "endLine": 73,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/content/ContentSurround.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 68,
+        "column": 7,
+        "endLine": 68,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/content/ContentToc.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 90,
+        "column": 7,
+        "endLine": 90,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 280,
+        "column": 36,
+        "endLine": 280,
+        "endColumn": 40,
+        "help": "Rename the variable to avoid shadowing"
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "ruleDocsPath": "docs/content/rules/reference/vue-no-template-shadow.md",
+        "severity": 1,
+        "message": "[vize:vue/no-template-shadow] Variable 'open' shadows a variable in an outer scope",
+        "line": 305,
+        "column": 30,
+        "endLine": 305,
+        "endColumn": 34,
+        "help": "Rename the variable to avoid shadowing"
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 3
   },
   {
     "file": "src/runtime/components/locale/LocaleSelect.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/A.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 28,
+        "column": 7,
+        "endLine": 28,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Accordion.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 29,
+        "column": 7,
+        "endLine": 29,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/AccordionItem.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 27,
+        "column": 7,
+        "endLine": 27,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Badge.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 26,
+        "column": 7,
+        "endLine": 26,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Blockquote.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Callout.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 38,
+        "column": 7,
+        "endLine": 38,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Card.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 41,
+        "column": 7,
+        "endLine": 41,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/CardGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Code.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 30,
+        "column": 7,
+        "endLine": 30,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/CodeCollapse.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 48,
+        "column": 7,
+        "endLine": 48,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/CodeGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 36,
+        "column": 7,
+        "endLine": 36,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/CodeIcon.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 21,
+        "column": 7,
+        "endLine": 21,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/CodePreview.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 26,
+        "column": 7,
+        "endLine": 26,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/CodeTree.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 63,
+        "column": 7,
+        "endLine": 63,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Collapsible.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 51,
+        "column": 7,
+        "endLine": 51,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Em.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Field.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 47,
+        "column": 7,
+        "endLine": 47,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/FieldGroup.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/H1.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 31,
+        "column": 7,
+        "endLine": 31,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/H2.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 33,
+        "column": 7,
+        "endLine": 33,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/H3.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 33,
+        "column": 7,
+        "endLine": 33,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/H4.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 32,
+        "column": 7,
+        "endLine": 32,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Hr.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 20,
+        "column": 7,
+        "endLine": 20,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Icon.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 22,
+        "column": 7,
+        "endLine": 22,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Img.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 36,
+        "column": 7,
+        "endLine": 36,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "ssr/no-browser-globals-in-ssr",
         "ruleDocsPath": "docs/content/rules/reference/ssr-no-browser-globals-in-ssr.md",
@@ -1141,35 +3247,94 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 4
+    "warningCount": 5
   },
   {
     "file": "src/runtime/components/prose/Kbd.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 27,
+        "column": 7,
+        "endLine": 27,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Li.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Ol.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/P.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Pre.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 45,
+        "column": 7,
+        "endLine": 45,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "script/no-duplicate-attr-inheritance",
         "ruleDocsPath": "docs/content/rules/reference/script-no-duplicate-attr-inheritance.md",
@@ -1183,17 +3348,40 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/prose/Prompt.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 43,
+        "column": 7,
+        "endLine": 43,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Script.vue",
     "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 2,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 5,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
       {
         "ruleId": "vue/no-unused-properties",
         "ruleDocsPath": "docs/content/rules/reference/vue-no-unused-properties.md",
@@ -1207,73 +3395,205 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "src/runtime/components/prose/Steps.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 30,
+        "column": 7,
+        "endLine": 30,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Strong.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Table.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Tabs.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 41,
+        "column": 7,
+        "endLine": 41,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/TabsItem.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 27,
+        "column": 7,
+        "endLine": 27,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Tbody.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Td.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 26,
+        "column": 7,
+        "endLine": 26,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Th.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 26,
+        "column": 7,
+        "endLine": 26,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Thead.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Tr.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/Ul.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 13,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/components/prose/callout/Caution.vue",
@@ -1301,44 +3621,128 @@
   },
   {
     "file": "src/runtime/vue/components/Icon.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 13,
+        "column": 7,
+        "endLine": 13,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/vue/components/color-mode/ColorModeSelect.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/vue/components/color-mode/ColorModeSwitch.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/vue/overrides/inertia/Link.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 85,
+        "column": 7,
+        "endLine": 85,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/vue/overrides/inertia/LinkBase.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 23,
+        "column": 7,
+        "endLine": 23,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/vue/overrides/none/Link.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 85,
+        "column": 7,
+        "endLine": 85,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "src/runtime/vue/overrides/vue-router/Link.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 80,
+        "column": 7,
+        "endLine": 80,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   }
 ]

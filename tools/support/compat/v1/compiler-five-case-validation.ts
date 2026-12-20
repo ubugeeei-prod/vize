@@ -217,6 +217,30 @@ export function assertCompilerObservations(
   }
 }
 
+// JavaScriptCore attaches these engine coordinates in addition to Vue's
+// authored loc. Pin them on the expected side and retain the full raw errors.
+export function bunCompilerOracle(root: string, kind: VdomSourceKind, oracle: CompilerOracle) {
+  const { fixture, jsx } = compilerFiveCaseConfiguration(kind);
+  const expected = structuredClone(oracle);
+  const sourceURL = path.join(
+    root,
+    fixture,
+    "runtime/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js",
+  );
+  for (const row of expected.observations) {
+    for (const error of row.reference.errors) {
+      assert.ok(error && typeof error === "object" && "loc" in error);
+      Object.assign(
+        error,
+        jsx
+          ? { line: 0, column: 0 }
+          : { sourceURL, originalLine: 1200, originalColumn: 99, line: 1378, column: 21 },
+      );
+    }
+  }
+  return expected;
+}
+
 export function assertCompilerOracle(
   root: string,
   packet: CompilerPacket,
@@ -229,7 +253,7 @@ export function assertCompilerOracle(
   assertCompilerObservations(root, packet, sourceKind, backend);
   assert.deepEqual(
     { schema: packet.schema, versions: packet.versions, observations: packet.observations },
-    oracle,
+    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle) : oracle,
     "complete compiler packet changed",
   );
 }

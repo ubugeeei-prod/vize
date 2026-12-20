@@ -2,6 +2,7 @@ import "../../../lib/Actions.pkl" as ci
 local buildSteps = import("mapper-build.pkl").steps
 
 needs = "mapper-build-linux"
+`if` = "inputs.mode == 'content-mapper'"
 // WSL2 needs nested virtualization; Blacksmith Windows runners lack it.
 `runs-on` = "windows-2025"
 `timeout-minutes` = 150

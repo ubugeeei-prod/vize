@@ -43,7 +43,7 @@ fn content_mapper_musea_art_project_preserves_bound_component_diagnostics() {
 
     assert_eq!(
         snapshot,
-        vec![
+        super::component_intersections::expected(vec![
             (
                 "src/MyCard.art.vue".into(),
                 Some(2322),
@@ -61,6 +61,6 @@ fn content_mapper_musea_art_project_preserves_bound_component_diagnostics() {
                 )
                 .into(),
             ),
-        ]
+        ], 2)
     );
 }

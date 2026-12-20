@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { sha256 } from "../differential/sha256.ts";
 import {
   expectedBuildIdentity,
   validateBuildReceipt,
@@ -149,4 +150,24 @@ void test("source-built LSP reproduces every pinned fix-history response", async
     [],
     failures.map((failure) => `${failure.id}: ${failure.error ?? ""}`).join("\n"),
   );
+});
+
+void test("public slot diagnostics agree with the full hosted LSP packets after #14947", () => {
+  // Source-built Linux replay 50587487520, artifact 17350357872.
+  const { cases } = loadHistoryManifest(root);
+  for (const [suffix, digest] of [
+    [
+      "public-instance-exact-emit-and-constraint-controls",
+      "dfce59982bc7acee483f5aabdad70a53260fa136c162d7124f0dd9ebeafdcd4e",
+    ],
+    [
+      "public-instance-satisfies-component-public-instanc",
+      "4895497d13a3a3e46217137ba52f042fcbd9b6b71a8ccd428c61ddd34383e3dd",
+    ],
+  ]) {
+    const id = "lsp/fix-history/tc-public-instance-contract-alignment-6027-" + suffix;
+    const entry = cases.find(({ data }) => data.id === id);
+    assert(entry);
+    assert.equal(sha256(JSON.stringify(entry.expected)), digest);
+  }
 });

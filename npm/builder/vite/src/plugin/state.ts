@@ -152,6 +152,7 @@ export type CompileOptionsForRequest = {
   customElements?: string[];
   pluginPlan?: string;
   templateSyntax: "standard" | "strict" | "quirks";
+  vaporIndexedIf?: boolean;
   runtimeModuleName?: string;
   runtimeGlobalName?: string;
   vueVersion?: string | number;
@@ -214,6 +215,9 @@ export function getCompileOptionsForRequest(
   }
   if (mergedOptions?.mode !== undefined) {
     options.mode = mergedOptions.mode;
+  }
+  if (mergedOptions?.vaporIndexedIf !== undefined) {
+    options.vaporIndexedIf = mergedOptions.vaporIndexedIf;
   }
   if (mergedOptions?.runtimeModuleName !== undefined) {
     options.runtimeModuleName = mergedOptions.runtimeModuleName;

@@ -15,7 +15,14 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
-import { compilerFiveCaseConfiguration } from "../../support/compat/v1/compiler-five-case-plan.ts";
+import { glyphInstalls } from "../../support/compat/v1/glyph-install.ts";
+import { glyphHostReceipts } from "../../support/compat/v1/glyph-host.ts";
+import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
+import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
+import {
+  VDOM_SOURCE_KINDS,
+  compilerFiveCaseConfiguration,
+} from "../../support/compat/v1/compiler-five-case-plan.ts";
 
 interface BuildReceipt {
   schema: string;
@@ -50,15 +57,94 @@ function main(): void {
     "true",
     "qualification requires the actual Actions source build",
   );
-  assert.equal(process.platform, "linux");
-  assert.equal(process.arch, "x64");
-  assert.match(process.version, /^v24\./u);
+  const platform = process.env.COMPILER_PLATFORM;
+  assert.ok(platform === "linux" || platform === "darwin" || platform === "win32");
+  assert.equal(process.platform, platform);
+  const arch = process.env.COMPILER_ARCH;
+  assert.ok(arch === "x64" || arch === "arm64");
+  assert.equal(process.arch, arch);
+  const node22 = process.argv.includes("--host-node22");
+  const bun = process.argv.includes("--host-bun");
+  assert.ok(!(node22 && bun));
+  const replay = node22 || bun;
+  const host = bun ? "bun" : node22 ? "node22" : "node24";
+  assert.match(process.version, node22 ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
     process.env.COMPILER_SOURCE_KIND ?? "",
     process.env.COMPILER_BACKEND ?? "vdom",
   );
   assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
+  const primary = path.join(root, ".qualification/v1-compiler-five-case");
+  if (platform !== "linux" || arch === "arm64" || replay) {
+    assert.equal(configuration.backend, "vdom");
+    assert.equal(configuration.sourceKind, "sfc-js");
+  }
+  if (replay) {
+    assert.deepEqual(
+      readFileSync(path.join(primary, "raw/source-build.json")),
+      readFileSync(path.join(root, "npm/native/.artifacts/native/build-token-receipt.json")),
+      "reuse the identical Node 24 build receipt for the replay consumer",
+    );
+  }
+  const output = replay ? path.join(primary, "raw", host) : primary;
+  const initial = observe(root, configuration, output);
+  if (!configuration.vapor && configuration.sourceKind === "sfc-js") {
+    // The other matrix jobs build independent images. Replay their languages
+    // here so the host row is backed by one binary and one complete capture.
+    const families = [initial];
+    for (const kind of VDOM_SOURCE_KINDS) {
+      if (kind === configuration.sourceKind) continue;
+      const next = compilerFiveCaseConfiguration(kind, "vdom");
+      execFileSync(
+        platform === "win32" ? process.execPath : "npm",
+        [
+          ...(platform === "win32"
+            ? [path.join(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")]
+            : []),
+          "ci",
+          "--ignore-scripts",
+          "--no-audit",
+          "--no-fund",
+          "--prefix",
+          path.join(root, next.fixture, "runtime"),
+        ],
+        { cwd: root, stdio: "inherit" },
+      );
+      families.push(observe(root, next, path.join(output, "raw", "host", kind)));
+    }
+    const matrix = buildV1SupportMatrix();
+    const receipts = compilerHostReceipts(matrix, families);
+    receipts.receipts.push(...glyphHostReceipts(matrix, initial.context, initial.glyph));
+    if (bun && platform === "linux" && arch === "x64") {
+      const installer = process.env.VIZE_BUN_HOST_EXECUTABLE;
+      assert.ok(installer);
+      receipts.receipts.push(
+        ...glyphInstalls(
+          initial.context,
+          root,
+          initial.binary,
+          path.join(output, "raw"),
+          installer,
+        ),
+      );
+      assert.equal(fileSha256(initial.binary), initial.context.binarySha256);
+    }
+    writeFileSync(
+      path.join(output, `vdom-host-${platform}-${arch}-${host}.json`),
+      JSON.stringify(receipts) + "\n",
+      {
+        flag: "wx",
+      },
+    );
+  }
+}
+
+function observe(
+  root: string,
+  configuration: ReturnType<typeof compilerFiveCaseConfiguration>,
+  output: string,
+) {
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.match(source, /^[0-9a-f]{40}$/u);
   assert.equal(source, process.env.SOURCE_SHA, "exact candidate checkout");
@@ -84,7 +170,8 @@ function main(): void {
   assert.equal(receipt.source, source);
   assert.equal(receipt.runId, String(identity.run));
   assert.equal(receipt.runAttempt, String(identity.runAttempt));
-  assert.equal(receipt.node, process.version);
+  assert.match(receipt.node, /^v24\./u);
+  if (process.versions.node.startsWith("24.")) assert.equal(receipt.node, process.version);
   assert.equal(receipt.platform, process.platform);
   assert.equal(receipt.arch, process.arch);
   assert.equal(receipt.identity.kind, "native");
@@ -105,7 +192,6 @@ function main(): void {
   const dependencySha256 = digestV1FiveCaseValue(
     Object.fromEntries(dependencyFiles.map((file) => [file, fileSha256(path.join(root, file))])),
   );
-  const output = path.join(root, ".qualification/v1-compiler-five-case");
   assert.equal(existsSync(output), false, "refuse stale qualification output");
   const raw = path.join(output, "raw");
   mkdirSync(raw, { recursive: true });
@@ -116,6 +202,11 @@ function main(): void {
   );
   writeFileSync(path.join(raw, "source-build-products.diff"), productDiff);
   assertGeneratedNativeProducts(changedProducts);
+  const bun = process.argv.includes("--host-bun");
+  const executable = bun ? process.env.VIZE_BUN_HOST_EXECUTABLE : process.execPath;
+  assert.ok(executable && path.isAbsolute(executable));
+  if (bun)
+    assert.equal(execFileSync(executable, ["--version"], { encoding: "utf8" }).trim(), "1.3.14");
   const attempts: CompilerAttempt[] = [];
   const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {
@@ -128,7 +219,7 @@ function main(): void {
       configuration.sourceKind,
       configuration.backend,
     ];
-    const result = spawnSync(process.execPath, argv, {
+    const result = spawnSync(executable, argv, {
       cwd: root,
       encoding: "buffer",
       timeout: 180_000,
@@ -143,7 +234,7 @@ function main(): void {
     };
     writeFileSync(
       path.join(raw, `${lane}-process.json`),
-      `${JSON.stringify({ argv, ...attempt }, null, 2)}\n`,
+      `${JSON.stringify({ executable, argv, ...attempt }, null, 2)}\n`,
     );
     const packetFile = path.join(directory, "packet.json");
     attempts.push({
@@ -153,7 +244,11 @@ function main(): void {
         : null,
     });
   }
+  const architecture = process.arch;
+  assert.ok(architecture === "arm64" || architecture === "x64");
   const context = {
+    platform: process.platform as "linux" | "darwin" | "win32",
+    architecture: architecture as "arm64" | "x64",
     ...identity,
     sourceKind: configuration.sourceKind,
     backend: configuration.backend,
@@ -162,6 +257,7 @@ function main(): void {
     dependencySha256,
     binarySha256: receipt.binary.sha256,
     buildToken: receipt.identity.token,
+    ...(bun ? { runtimeBun: "1.3.14" } : { runtimeNode: process.version }),
   };
   // Both raw process attempts and all observations precede the verdict.
   writeFileSync(
@@ -195,9 +291,15 @@ function main(): void {
       path.join(directory, `${configuration.receiptPrefix}-${bundle.shardIndex}.json`),
       `${JSON.stringify(bundle, null, 2)}\n`,
     );
+  const glyph =
+    configuration.backend === "vdom" && configuration.sourceKind === "sfc-js"
+      ? produceGlyph(context, binary, raw, directory, executable)
+      : [];
+  assert.equal(fileSha256(binary), receipt.binary.sha256);
   console.log(
-    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
+    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations`,
   );
+  return { context, bundles, glyph, binary };
 }
 
 if (isEntrypoint(import.meta.url)) main();

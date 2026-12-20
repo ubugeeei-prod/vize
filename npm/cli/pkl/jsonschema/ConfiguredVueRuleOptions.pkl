@@ -36,6 +36,57 @@ restrictedHtmlElementsDef: JsonSchema = new JsonSchema {
   }
 }
 
+deprecatedElementDef: JsonSchema = new JsonSchema {
+  type = "object"
+  properties {
+    ["ignores"] = new JsonSchema {
+      type = "array"
+      items = new JsonSchema { type = "string" }
+      uniqueItems = true
+    }
+  }
+  additionalProperties = false
+}
+
+local bindArgument: JsonSchema = new JsonSchema {
+  oneOf = new Listing {
+    new JsonSchema { type = "string" }
+    new JsonSchema { type = "null" }
+  }
+}
+
+restrictedVBindDef: JsonSchema = new JsonSchema {
+  oneOf = new Listing {
+    new JsonSchema { type = "string" }
+    new JsonSchema {
+      type = "array"
+      items = new JsonSchema {
+        oneOf = new Listing {
+          bindArgument
+          new JsonSchema {
+            type = "object"
+            properties {
+              ["argument"] = bindArgument
+              ["modifiers"] = new JsonSchema {
+                type = "array"
+                uniqueItems = true
+                items = new JsonSchema {
+                  type = "string"
+                  enum = new Listing { "prop"; "camel"; "sync"; "attr" }
+                }
+              }
+              ["element"] = new JsonSchema { type = "string" }
+              ["message"] = new JsonSchema { type = "string"; minLength = 1 }
+            }
+            required = new Listing { "argument" }
+            additionalProperties = false
+          }
+        }
+      }
+    }
+  }
+}
+
 restrictedVOnDef: JsonSchema = new JsonSchema {
   oneOf = new Listing {
     new JsonSchema { type = "string" }

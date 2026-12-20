@@ -2773,6 +2773,47 @@
       }
     },
     {
+      "id": "lsp/regression/derived-editor-phases-14946",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "derived-editor-phases-14946",
+        "files": [
+          {
+            "path": "Entry.vue.txt",
+            "sha256": "601d1c8541deb060eec74183295f9beae55a9fb570bf2cd7c3b8b0ac064afac8"
+          }
+        ]
+      },
+      "case": {
+        "path": "derived-editor-phases-14946/case.json",
+        "sha256": "88fbfe0abdef5d1f0256219e8446990a85eb9b98bb4ea156bf0660eeae3a2fc0"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": true,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/document-link-directory-containment",
       "state": "active",
       "targets": [
@@ -6975,6 +7016,57 @@
         "editor": true,
         "lint": true,
         "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/typescript-source-imports-14946",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "typescript-source-imports-14946",
+        "files": [
+          {
+            "path": "Entry.vue.txt",
+            "sha256": "50603abd2ab268bf1cba10698fefb34ff6f6fc195b99fcf9aaa596eb2998f85c"
+          },
+          {
+            "path": "lib.ts.txt",
+            "sha256": "bad56bbfb0f00732ebe0d117426c9fedc0b779529e0ae85021aff57836ee1afe"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "e17c9597476db31ece11107a021d48dc39873d45daababef6760db63c882de8e"
+          }
+        ]
+      },
+      "case": {
+        "path": "typescript-source-imports-14946/case.json",
+        "sha256": "4010cc8748932d8c0abe197b4b573cc11e03a385fe7705120082361b240ec9c9"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": true,
+        "editor": true,
+        "codeActions": true,
+        "ecosystem": false
       },
       "dialectCoverage": {
         "state": "source-inspected",

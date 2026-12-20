@@ -39,6 +39,7 @@ import {
   type ContentMapperV1LogEvidence,
   type ContentMapperV1Receipt,
 } from "../../support/compat/v1/content-mapper-bindings.ts";
+import { verifyMapperPerformance } from "../../support/compat/v1/content-mapper-performance.ts";
 import { stepLogEvidence } from "../../support/compat/v1/job-log-evidence.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
 
@@ -73,6 +74,8 @@ function api<T>(route: string): T {
 }
 
 interface Run {
+  display_title: string;
+  event: string;
   head_sha: string;
   path: string;
   run_attempt: number;
@@ -90,7 +93,7 @@ interface Artifact {
   expires_at: string | null;
 }
 
-function passedCases(runId: number, artifact: string): Map<string, string> {
+function passedCases(runId: number, artifact: string, performance: boolean): Map<string, string> {
   const directory = mkdtempSync(path.join(tmpdir(), "vize-binding-"));
   try {
     // A partial download from a failed attempt must not mix into the next one.
@@ -109,6 +112,10 @@ function passedCases(runId: number, artifact: string): Map<string, string> {
       ]);
     });
     assert.equal(result.status, 0, `${artifact}: ${result.stderr.toString().trim()}`);
+    if (performance) {
+      const read = (name: string) => JSON.parse(readFileSync(path.join(directory, name), "utf8"));
+      verifyMapperPerformance(read("pair-linux-ext4.json"), read("edit-phases.json"));
+    }
     const outcomes = new Map<string, string>();
     for (const file of readdirSync(directory).filter((name) => name.endsWith(".json"))) {
       const report = JSON.parse(readFileSync(path.join(directory, file), "utf8")) as {
@@ -168,7 +175,11 @@ const receiptLabel = (receipt: ContentMapperV1Receipt) =>
   `${receipt.workflow}#${receipt.runId}/${receipt.runAttempt} ${receipt.artifact}`;
 
 /** Verifies one receipt and returns its artifact's expiry date. */
-function verifyReceipt(candidateSource: string, receipt: ContentMapperV1Receipt): string {
+function verifyReceipt(
+  candidateSource: string,
+  receipt: ContentMapperV1Receipt,
+  performance: boolean,
+): string {
   const label = receiptLabel(receipt);
   const run = JSON.parse(gh("api", `repos/${repo}/actions/runs/${receipt.runId}`)) as Run;
   assert.equal(run.head_sha, candidateSource, `${label}: run is not at the bound commit`);
@@ -194,8 +205,22 @@ function verifyReceipt(candidateSource: string, receipt: ContentMapperV1Receipt)
   assert.equal(artifact.digest, receipt.digest, `${label}: artifact digest changed`);
 
   if (receipt.log !== null) verifyLog(label, receipt, receipt.log);
-  if (receipt.cases.length > 0) {
-    const outcomes = passedCases(receipt.runId, receipt.artifact);
+  if (performance) {
+    assert.equal(receipt.workflow, ".github/workflows/03-typecheck-compare.yml");
+    assert.equal(receipt.job, "mapper-linux");
+    assert.equal(receipt.artifact, "pair-linux");
+    assert.equal(run.event, "workflow_dispatch");
+    assert.equal(run.run_attempt, receipt.runAttempt);
+    assert.equal(run.conclusion, "success");
+    assert.equal(
+      run.display_title,
+      "Type-check content-mapper-edits " +
+        candidateSource +
+        " vs b5a7df3af85cfa2c602fb0c1a78b7ac556b54173",
+    );
+  }
+  if (performance || receipt.cases.length > 0) {
+    const outcomes = passedCases(receipt.runId, receipt.artifact, performance);
     for (const name of receipt.cases)
       assert.equal(outcomes.get(name), "passed", `${label}: case ${name} did not pass`);
   }
@@ -234,7 +259,11 @@ for (const binding of CONTENT_MAPPER_V1_BINDINGS) {
   for (const receipt of binding.receipts) {
     let expiresAt: string | null = null;
     try {
-      expiresAt = verifyReceipt(binding.candidateSource, receipt);
+      expiresAt = verifyReceipt(
+        binding.candidateSource,
+        receipt,
+        binding.obligations.includes("cold-warm-edit"),
+      );
       cited.push({ label: receiptLabel(receipt), expiresAt });
     } catch (error) {
       failures.push(message(error));

@@ -379,3 +379,79 @@ fn no_restricted_v_on_reads_the_upstream_object_entry() {
         );
     }
 }
+
+const BIND_AND_DEPRECATED: &str = include_str!(
+    "../../../tests/_fixtures/differential/linter/restricted-bind-deprecated-element-14948/Case.vue.txt"
+);
+
+fn binding_fixture_options(rule: &str) -> String {
+    let options: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/linter/restricted-bind-deprecated-element-14948/options.json"
+    )).unwrap();
+    cstr!("{}", options[rule])
+}
+
+#[test]
+fn restricted_bind_matches_authored_names_modifiers_and_spreads() {
+    let rule = "vue/no-restricted-v-bind";
+    let template = BIND_AND_DEPRECATED;
+    assert_eq!(
+        observed(rule, &binding_fixture_options(rule), template),
+        (
+            Some(1),
+            vec![
+                report(2, 8, "[vize:vue/no-restricted-v-bind] Use CTooltip"),
+                report(4, 8, "[vize:vue/no-restricted-v-bind] Use props"),
+                report(5, 8, "[vize:vue/no-restricted-v-bind] Avoid spread"),
+            ]
+        )
+    );
+    assert_eq!(
+        observed(rule, "[null]", template).1,
+        vec![report(
+            5,
+            8,
+            "[vize:vue/no-restricted-v-bind] Using `v-bind` is not allowed."
+        )]
+    );
+    assert_eq!(
+        observed(rule, "[]", template).1,
+        vec![report(
+            5,
+            36,
+            "[vize:vue/no-restricted-v-bind] Using `:v-*` is not allowed"
+        )]
+    );
+    assert_eq!(refused(rule, "[{ element: 'div' }]").0, Some(2));
+}
+
+#[test]
+fn deprecated_element_checks_param_and_exempts_dynamic_components() {
+    let rule = "html/deprecated-element";
+    let template = BIND_AND_DEPRECATED;
+    let (code, reports) = observed(rule, &binding_fixture_options(rule), template);
+    assert_eq!(code, Some(1));
+    let param = report(
+        6,
+        11,
+        "[vize:html/deprecated-element] <param> is a deprecated HTML element",
+    );
+    assert_eq!(reports, vec![param.clone()]);
+    assert_eq!(
+        observed(rule, "{}", template).1,
+        vec![
+            param,
+            report(
+                8,
+                3,
+                "[vize:html/deprecated-element] <marquee> is a deprecated HTML element"
+            ),
+            report(
+                8,
+                14,
+                "[vize:html/deprecated-element] <blink> is a deprecated HTML element"
+            ),
+        ]
+    );
+    assert_eq!(refused(rule, "{ ignores: 'param' }").0, Some(2));
+}

@@ -61,7 +61,24 @@ const VALUE_ROWS: &str = concat!(
     "src/Parent.vue(19,28): error TS2322: Type 'string' is not assignable to type 'number'.\n",
 );
 
-fn mapper_output(strict_templates: bool) -> Option<Vec<u8>> {
+// Stable 7.1.2 elides each anonymous intersection member as `...`.
+// Only adjust the expected rows. The previous checker snapshots remain exact.
+fn compact_members(runtime: &Path) -> bool {
+    let version = Command::new(runtime).arg("--version").output().unwrap();
+    assert!(version.status.success());
+    std::str::from_utf8(&version.stdout).unwrap().trim() == "Version 7.1.2"
+}
+
+fn assert_mapper_rows(stdout: &[u8], expected: &str, compact: bool, members: usize) {
+    let mut rows = [VALUE_ROWS, expected].concat();
+    if compact {
+        assert_eq!(rows.matches(" & { ...; }").count(), members);
+        rows = rows.replace(" & { ...; }", " & ...");
+    }
+    assert_eq!(std::str::from_utf8(stdout).unwrap(), rows);
+}
+
+fn mapper_output(strict_templates: bool) -> Option<(Vec<u8>, bool)> {
     let Some(tsgo) = std::env::var_os(TSGO_ENV).map(PathBuf::from) else {
         eprintln!("skipping exact Content Mapper conformance: {TSGO_ENV} is not set");
         return None;
@@ -84,12 +101,12 @@ fn mapper_output(strict_templates: bool) -> Option<Vec<u8>> {
     let output = check_project(&tsgo, project.path(), "tsconfig.json");
     assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
     assert_eq!(output.stderr, b"", "{}", output_text(&output));
-    Some(output.stdout)
+    Some((output.stdout, compact_members(&tsgo)))
 }
 
 #[test]
 fn content_mapper_prints_checked_props_in_authored_terms() {
-    let Some(stdout) = mapper_output(false) else {
+    let Some((stdout, compact)) = mapper_output(false) else {
         return;
     };
     // vue-tsc 3.3.14 prints the same parameter types for `Child`,
@@ -112,22 +129,18 @@ fn content_mapper_prints_checked_props_in_authored_terms() {
         "src/Parent.vue(22,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n",
         "  Property 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.\n",
     );
-    assert_eq!(
-        std::str::from_utf8(&stdout).unwrap(),
-        [VALUE_ROWS, expected].concat()
-    );
+    assert_mapper_rows(&stdout, expected, compact, 1);
 }
 
 #[test]
 fn content_mapper_prints_strict_checked_props_in_authored_terms() {
-    let Some(stdout) = mapper_output(true) else {
+    let Some((stdout, compact)) = mapper_output(true) else {
         return;
     };
     // The closed tail adds the native attribute surface after Vue's public
     // attrs. Where the props are long, TypeScript elides the tail, never the
     // props, and the excess-property row names the same checked type. The
-    // rows are the exact upstream checker's; the 7.1 beta elides `{ ...; }`
-    // members to `...`.
+    // rows are the exact upstream checker's.
     let expected = concat!(
         "src/Parent.vue(20,4): error TS2345: Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{ value: \"a\"; }' but required in type '{ value: \"a\"; count: number; }'.\n",
@@ -144,15 +157,11 @@ fn content_mapper_prints_strict_checked_props_in_authored_terms() {
         "src/Parent.vue(22,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.\n",
     );
-    assert_eq!(
-        std::str::from_utf8(&stdout).unwrap(),
-        [VALUE_ROWS, expected].concat()
-    );
+    assert_mapper_rows(&stdout, expected, compact, 9);
 }
 
 /// `vize check --format json` rows without their `(source: …)` context.
-fn check_rows(strict_templates: bool) -> Option<Vec<vize_l0::String>> {
-    let corsa_path = corsa_requirement::required_or_skip(resolve_test_corsa_path())?;
+fn check_rows(corsa_path: &Path, strict_templates: bool) -> Vec<vize_l0::String> {
     let project = unique_case_dir(if strict_templates {
         "authored-prop-types-strict"
     } else {
@@ -164,7 +173,7 @@ fn check_rows(strict_templates: bool) -> Option<Vec<vize_l0::String>> {
     write_sources(&project, tsconfig(strict_templates));
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(&project)
-        .env("CORSA_PATH", &corsa_path)
+        .env("CORSA_PATH", corsa_path)
         .args(["check", "--format", "json"])
         .output()
         .unwrap();
@@ -175,20 +184,18 @@ fn check_rows(strict_templates: bool) -> Option<Vec<vize_l0::String>> {
         )
     });
     let _ = fs::remove_dir_all(&project);
-    Some(
-        json["files"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .flat_map(|file| file["diagnostics"].as_array().unwrap().iter())
-            .map(|diagnostic| {
-                let text = diagnostic.as_str().unwrap();
-                text.split_once(" (source:")
-                    .map_or(text, |(row, _)| row)
-                    .into()
-            })
-            .collect(),
-    )
+    json["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|file| file["diagnostics"].as_array().unwrap().iter())
+        .map(|diagnostic| {
+            let text = diagnostic.as_str().unwrap();
+            text.split_once(" (source:")
+                .map_or(text, |(row, _)| row)
+                .into()
+        })
+        .collect()
 }
 
 /// Rows both attribute tails report: per-prop values and, named by
@@ -210,16 +217,24 @@ const CHECK_ROWS: [&str; 12] = [
 
 #[test]
 fn check_names_missing_props_and_prints_checked_props_in_authored_terms() {
-    let Some(rows) = check_rows(false) else {
+    let selected = std::env::var_os("CORSA_PATH")
+        .map(PathBuf::from)
+        .or_else(resolve_test_corsa_path);
+    let Some(runtime) = corsa_requirement::required_or_skip(selected) else {
         return;
     };
-    assert_eq!(rows, CHECK_ROWS);
-    let Some(rows) = check_rows(true) else {
-        return;
-    };
+    assert_eq!(check_rows(&runtime, false), CHECK_ROWS);
+    let rows = check_rows(&runtime, true);
     let mut strict = CHECK_ROWS.to_vec();
     // The closed tail adds the excess-property row, which names the checked
     // props in the same authored terms.
-    strict.push("error:23:21 [TS2353] Object literal may only specify known properties, and '\"bogus\"' does not exist in type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.");
+    let excess = "error:23:21 [TS2353] Object literal may only specify known properties, and '\"bogus\"' does not exist in type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.";
+    let compact = excess.replace(" & { ...; }", " & ...");
+    strict.push(if compact_members(&runtime) {
+        compact.as_str()
+    } else {
+        excess
+    });
     assert_eq!(rows, strict);
+    eprintln!("authored props checked 12 open and 13 strict rows");
 }

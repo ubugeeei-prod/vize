@@ -309,10 +309,6 @@ void test("real multi-file ESLint runs keep file-local participation and edits s
 });
 
 void test("explicit type-aware selection uses the actual runtime and exposes missing providers", () => {
-  const value =
-    '<script setup lang="ts">async function load(): Promise<number> { return 1; }\nload();</script>\n';
-  const rules = { "vize/type/no-floating-promises": "error" };
-  const selected = config(rules);
   const runtime = path.join(
     path.dirname(
       require.resolve(`@typescript/typescript-${process.platform}-${process.arch}/package.json`),
@@ -320,6 +316,26 @@ void test("explicit type-aware selection uses the actual runtime and exposes mis
     "lib",
     process.platform === "win32" ? "tsc.exe" : "tsc",
   );
+  verifyTypedDiagnostics(runtime);
+});
+
+void test("TypeScript 7.1.2 preserves Vue diagnostics and runtime recovery", () => {
+  const target = `${process.platform}-${process.arch}`;
+  const fromTests = createRequire(new URL("../../../../tests/package.json", import.meta.url));
+  const manifest = fromTests.resolve(`nuxt-checker-${target}/package.json`);
+  const provider = JSON.parse(fs.readFileSync(manifest, "utf8"));
+  assert.equal(provider.name, `@typescript/typescript-${target}`);
+  assert.equal(provider.version, "7.1.2");
+  verifyTypedDiagnostics(
+    path.join(path.dirname(manifest), "lib", process.platform === "win32" ? "tsc.exe" : "tsc"),
+  );
+});
+
+function verifyTypedDiagnostics(runtime) {
+  const value =
+    '<script setup lang="ts">async function load(): Promise<number> { return 1; }\nload();</script>\n';
+  const rules = { "vize/type/no-floating-promises": "error" };
+  const selected = config(rules);
   selected[0].settings.vize.corsaPath = runtime;
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-eslint-types-"));
   const typedLinter = new Linter({ cwd: directory });
@@ -400,7 +416,7 @@ void test("explicit type-aware selection uses the actual runtime and exposes mis
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
-});
+}
 
 void test("real native call counts stay one per pass as enabled rules grow", () => {
   const available = Object.keys(ruleConfigs.all);

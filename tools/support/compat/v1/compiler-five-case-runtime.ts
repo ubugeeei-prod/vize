@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { createRequire, registerHooks } from "node:module";
-import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { pinCompilerImport } from "./compiler-import-hook.ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -79,6 +80,7 @@ export function compilerDiagnostic(error: unknown, stacks?: string[]): unknown {
 
 export async function compilerRuntime(
   directory: string,
+  modules: string,
   stacks: string[] = [],
   backend: CompilerBackend = "vdom",
 ) {
@@ -126,18 +128,18 @@ export async function compilerRuntime(
     path.dirname(require.resolve("vue/package.json")),
     vapor ? "dist/vue.runtime-with-vapor.esm-browser.js" : "dist/vue.runtime.esm-browser.js",
   );
-  const hook = registerHooks({
-    resolve(specifier, context, next) {
-      return specifier === "vue"
-        ? { url: pathToFileURL(runtimeFile).href, shortCircuit: true }
-        : next(specifier, context);
-    },
-  });
+  const hook = pinCompilerImport("vue", runtimeFile, modules);
   const vue = (await import(pathToFileURL(runtimeFile).href)) as VueRuntime;
   const createApp = vapor ? vue.createVaporApp : vue.createApp;
   assert.equal(typeof createApp, "function", "the actual requested renderer must be exported");
 
   async function mount(code: string, output: string): Promise<RuntimePacket> {
+    if (process.versions.bun) {
+      // Bun caches directory entries on first import. Give every generated
+      // module a fresh directory so later writes are visible to the loader.
+      mkdirSync(output + ".d");
+      output = path.join(output + ".d", path.basename(output));
+    }
     writeFileSync(output, code);
     const warnings: string[][] = [];
     const packet: RuntimePacket = {
@@ -240,7 +242,7 @@ export async function compilerRuntime(
       happyDom: version("happy-dom"),
       ...(vapor ? { compilerVapor: version("@vue/compiler-vapor") } : {}),
     },
-    close: () => hook.deregister(),
+    close: () => hook?.deregister(),
   };
 }
 

@@ -203,7 +203,10 @@ fn emit_for_scoped<L: DomLinks>(
     cx.buf.indent();
     cx.buf.newline();
     if let Some(memo) = item_memo {
-        emit_memo_body(cx, for_op, id, bind_len, stable, memo)?;
+        let prev_host_key = core::mem::replace(&mut cx.host_loop_head_key, false);
+        let body = emit_memo_body(cx, for_op, id, bind_len, stable, memo);
+        cx.host_loop_head_key = prev_host_key;
+        body?;
         cx.buf.deindent();
         cx.buf.newline();
         cx.buf.push("}, _cache, ");
@@ -218,6 +221,9 @@ fn emit_for_scoped<L: DomLinks>(
         return Ok(());
     }
     cx.buf.push("return ");
+    let prev_host_key = cx.host_loop_head_key;
+    cx.host_loop_head_key =
+        !from_template && for_op.host.as_ref().is_some_and(|host| host.key.is_some());
     let prev_in_v_for = cx.in_v_for;
     let prev_conditional_v_for_item = cx.conditional_v_for_item;
     let from_template_if_branch = cx.template_if_for_branch_root;
@@ -237,6 +243,7 @@ fn emit_for_scoped<L: DomLinks>(
     } else {
         emit_plain_item(cx, for_op, bind_len, stable)
     };
+    cx.host_loop_head_key = prev_host_key;
     cx.conditional_v_for_item = prev_conditional_v_for_item;
     cx.in_v_for = prev_in_v_for;
     cx.pop_scope(scope_mark);
@@ -308,7 +315,12 @@ fn emit_plain_item<L: DomLinks>(
                 None => key,
             };
             if L::RECORDING {
-                keys::note_item_key(cx, &element.bindings, key.as_deref());
+                keys::note_item_key(
+                    cx,
+                    for_op.host.as_deref(),
+                    &element.bindings,
+                    key.as_deref(),
+                );
             }
             super::emit_for_item_call(cx, element, id, stable, key.as_deref())
         }
@@ -319,7 +331,12 @@ fn emit_plain_item<L: DomLinks>(
                 None => key,
             };
             if L::RECORDING {
-                keys::note_item_key(cx, &component.bindings, key.as_deref());
+                keys::note_item_key(
+                    cx,
+                    for_op.host.as_deref(),
+                    &component.bindings,
+                    key.as_deref(),
+                );
             }
             super::component::emit_for_item(cx, component, id, key.as_deref())
         }

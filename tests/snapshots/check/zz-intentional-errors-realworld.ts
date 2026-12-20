@@ -11,7 +11,6 @@ import {
   frontendPhpconApp,
   hoppscotchApp,
   misskeyApp,
-  npmxApp,
   nuxtUiApp,
   rekaUiApp,
   requireVizeAndCorsaBins,
@@ -66,6 +65,7 @@ const naiveUiInjectedTsconfig = {
 `,
 };
 
+// npmx runs its injection inside npmx.ts, on the prepared Nuxt workspace.
 const realWorldApps = [
   directusApp,
   elementPlusApp,
@@ -74,7 +74,6 @@ const realWorldApps = [
   hoppscotchApp,
   misskeySourceCheckApp,
   naiveUiApp,
-  npmxApp,
   nuxtUiApp,
   openVueApp,
   primeVueApp,

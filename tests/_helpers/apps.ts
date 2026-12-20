@@ -1000,7 +1000,6 @@ export const npmxApp: AppConfig = {
   check: {
     cwd: path.join(GIT_DIR, "npmx.dev"),
     patterns: ["app/**/*.vue"],
-    noConfig: true,
   },
   lint: {
     cwd: path.join(GIT_DIR, "npmx.dev"),

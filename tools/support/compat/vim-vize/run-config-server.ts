@@ -1,3 +1,8 @@
+import {
+  assertUnsavedComponent,
+  prepareComponentTarget,
+  unsavedComponent,
+} from "../editor-e2e/unsaved-component.ts";
 import { shellLauncher } from "../../process-launcher.ts";
 // Actual Vim + pinned vim-lsp config integration; every request reaches vize lsp.
 import assert from "node:assert/strict";
@@ -35,6 +40,7 @@ const transcript = path.join(output, "transcript.jsonl");
 assert.ok(!fs.existsSync(transcript), "configuration acceptance needs a fresh transcript");
 const workspace = path.join(output, "workspace");
 fs.mkdirSync(workspace);
+prepareComponentTarget(path.join(workspace, "src/modern"));
 const pidFile = path.join(output, "native.pid");
 const wrapper = path.join(output, "native-server.sh");
 fs.writeFileSync(wrapper, shellLauncher("record-pid", { COMMAND: binary, PID_FILE: pidFile }), {
@@ -62,6 +68,7 @@ const result = spawnSync(
       ...process.env,
       VIZE_E2E_PLUGIN_ROOT: path.join(repositoryRoot, "editors/vim"),
       VIZE_E2E_WORKSPACE: workspace,
+      VIZE_UNSAVED_COMPONENT: unsavedComponent,
       VIZE_E2E_SERVER: wrapper,
       VIZE_E2E_NODE: process.execPath,
       VIZE_E2E_TAP: path.join(repositoryRoot, "tests/editor-conformance/lsp-tap.mjs"),
@@ -73,6 +80,8 @@ const result = spawnSync(
 fs.writeFileSync(path.join(output, "stdout.log"), result.stdout ?? "");
 fs.writeFileSync(path.join(output, "stderr.log"), result.stderr ?? "");
 const nativePid = fs.existsSync(pidFile) ? Number(fs.readFileSync(pidFile, "utf8").trim()) : null;
+if (result.status === 0)
+  assertUnsavedComponent(transcript, path.join(workspace, "src/modern/App.vue"));
 const receipt = {
   passed:
     result.status === 0 &&
@@ -96,6 +105,7 @@ const receipt = {
   },
   transcript: { path: transcript, sha256: fs.existsSync(transcript) ? digest(transcript) : null },
   cases: [
+    "unsaved-component-navigation-and-rename",
     "canonical-vite-features",
     "same-directory-tsconfig-references",
     "saved-helper-last-valid-recovery",

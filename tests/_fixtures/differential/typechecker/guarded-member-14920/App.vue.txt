@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import { computed, defineComponent } from 'vue'
+const props = defineProps<{ hover: boolean }>()
+const Anchor = defineComponent({ props: { size: { type: Number, required: true } } })
+const Root = defineComponent({})
+const Hover = { Root, Hover: Root }
+const Click = { Root, Anchor }
+const Component = computed(() => props.hover ? Hover : Click)
+</script>
+<template>
+  <Component.Anchor v-if="'Anchor' in Component && !props.hover" :size="2"></Component.Anchor>
+  <Component.Anchor v-if="'Anchor' in Component" :size="'bad'" />
+  <Component.Anchor :size="2" />
+</template>

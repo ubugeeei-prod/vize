@@ -1,3 +1,8 @@
+import {
+  assertUnsavedComponent,
+  prepareComponentTarget,
+  unsavedComponent,
+} from "../editor-e2e/unsaved-component.ts";
 import { shellLauncher } from "../../process-launcher.ts";
 // Drive the packaged Emacs integration through real Eglot, with every native
 // packet retained by the shared transparent tap. No simulated LSP connection.
@@ -147,6 +152,7 @@ async function main() {
     fs.cpSync(fs.realpathSync(initializedWorkspace), workspace, { recursive: true });
   }
   prepareWorkspace(workspace);
+  prepareComponentTarget(workspace);
   const bin = path.join(session, "bin");
   fs.mkdirSync(bin);
   const nativePidFile = path.join(output, "native.pid");
@@ -198,6 +204,7 @@ async function main() {
         PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
         VIZE_EMACS_REPOSITORY: repository,
         VIZE_EMACS_WORKSPACE: workspace,
+        VIZE_UNSAVED_COMPONENT: unsavedComponent,
         VIZE_EMACS_CASES: casesFile,
         VIZE_CONFORMANCE_TRANSCRIPT: transcript,
       },
@@ -395,6 +402,7 @@ async function main() {
       packets.some((entry) => entry.event === "spawn"),
       "A real server must start behind the tap",
     );
+    assertUnsavedComponent(transcript, path.join(workspace, "Modern.vue"));
     passed = true;
     console.log(`Emacs Eglot native configuration passed; complete evidence: ${output}`);
   } finally {
