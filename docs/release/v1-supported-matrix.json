@@ -29343,10 +29343,32 @@
         "packetIdentity": "required",
         "baseHeadComparison": "required",
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "c3ed5cfeac553d5aa23e9f6746f32b89649b1b6c",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/03-typecheck-compare.yml",
+            "runId": 50606941272,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/03-typecheck-compare.yml",
+            "runId": 50606941272,
+            "runAttempt": 1,
+            "job": "mapper-linux",
+            "artifact": "pair-linux",
+            "digest": "sha256:c1b1b49ec69f874fcf79d3c56cd27a1927b77e0a4283207c243a1a83e8ee0f85",
+            "steps": [
+              "Run actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "Measure",
+              "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+            ],
+            "cases": [],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       }
     ],
     "runtimeAndCorpus": [
@@ -29848,8 +29870,8 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 1,
-      "bound": 43,
+      "unbound": 0,
+      "bound": 44,
       "complete": 0
     }
   },
