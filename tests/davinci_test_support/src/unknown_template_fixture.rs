@@ -203,7 +203,8 @@ fn messages_from(corsa: &Path, source: &str, capture: &str) -> Result<Vec<String
     let output = command.output()?;
     retain(&root, capture, corsa, &command, &output)?;
     require(
-        output.status.code() == Some(1) && output.stderr.is_empty(),
+        output.status.code() == Some(crate::native_exit::diagnostic_exit(corsa)?)
+            && output.stderr.is_empty(),
         "native oracle status differs",
     )?;
     let stdout = std::str::from_utf8(&output.stdout)?;

@@ -5,7 +5,11 @@ use super::*;
 
 #[test]
 fn inline_exports_emit_usable_declarations_for_a_separate_consumer() {
-    let Some(corsa) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+    let Some(corsa) = corsa_requirement::required_or_skip(
+        std::env::var("CORSA_PATH")
+            .ok()
+            .or_else(resolve_test_corsa_path),
+    ) else {
         return;
     };
     for newline in ["\n", "\r\n"] {
@@ -88,7 +92,11 @@ export function suppressed(): number { return 'bad' }
         )
         .unwrap();
         let broken = check_consumer(&consumer, &corsa);
-        assert_eq!(broken.status.code(), Some(1));
+        let expected =
+            davinci_test_support::native_exit::diagnostic_exit(std::path::Path::new(&corsa))
+                .unwrap();
+        assert_eq!(broken.status.code(), Some(expected));
+        assert!(broken.stderr.is_empty());
         let diagnostic = String::from_utf8_lossy(&broken.stdout);
         assert_eq!(
             diagnostic.matches("error TS2322:").count(),
