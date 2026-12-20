@@ -209,43 +209,7 @@ fn declined_plain_and_unadmitted_roots_and_legacy_keep_complete_output() {
         assert!(expression_node.js_ast.take().is_some());
         let declined = emit(&root);
         assert_eq!(fresh.code, declined.code, "{template}");
-        // Only the fresh AST proves the authored expression owns the binding,
-        // so only it drops the generated read anchored on the literal tag.
-        let tag = 100 + template.find("component").expect("authored tag");
-        let tag_anchor = |row: &&crate::virtual_ts::VizeMapping| {
-            row.src_range == (tag..tag + "component".len())
-                && fresh.code.get(row.gen_range.clone()) == Some(expression)
-        };
-        assert!(!fresh.mapping.spans().iter().any(|row| tag_anchor(&row)));
-        let declined_without_anchor: Vec<_> = declined
-            .mapping
-            .spans()
-            .iter()
-            .filter(|row| !tag_anchor(row))
-            .cloned()
-            .collect();
-        if (legacy_vue2, expression) == (false, "selected") {
-            assert_eq!(
-                declined_without_anchor.len() + 1,
-                declined.mapping.spans().len(),
-                "{template}",
-            );
-        }
-        assert_eq!(
-            fresh.mapping.spans(),
-            declined_without_anchor.as_slice(),
-            "{template}"
-        );
-        assert_eq!(
-            fresh.mapping.semantic_links(),
-            declined.mapping.semantic_links(),
-            "{template}"
-        );
-        assert_eq!(
-            fresh.mapping.prop_default_key_links(),
-            declined.mapping.prop_default_key_links(),
-            "{template}"
-        );
+        assert_eq!(fresh.mapping, declined.mapping, "{template}");
         assert!(!fresh.code.contains("typeof registry.Choice extends "));
         if expression == "selected" {
             assert!(fresh.code.contains("typeof Selected extends "));
@@ -320,13 +284,21 @@ fn named_navigation_preserves_authored_expression_diagnostic_authority() {
                             .contains(vize_carton::cstr!("  void {safe};").as_str())
                     );
                 }
-                // The authored expression owns the binding, so the generated
-                // read must not anchor on the literal wrapper tag.
-                assert!(
-                    output.mapping.spans().iter().all(|row| {
-                        row.gen_range != (reference_start..reference_start + expression.len())
-                    }),
-                    "navigation must not map the literal component tag",
+                let navigation_row = output
+                    .mapping
+                    .spans()
+                    .iter()
+                    .find(|row| {
+                        row.gen_range == (reference_start..reference_start + expression.len())
+                    })
+                    .expect("navigation keeps the existing tag source anchor");
+                let tag = 100 + template.find("component").expect("authored tag");
+                assert_eq!(navigation_row.src_range, tag..tag + "component".len());
+                assert_eq!(
+                    template.get(
+                        navigation_row.src_range.start - 100..navigation_row.src_range.end - 100
+                    ),
+                    Some("component"),
                 );
             } else {
                 assert!(!output.code.contains(guard));

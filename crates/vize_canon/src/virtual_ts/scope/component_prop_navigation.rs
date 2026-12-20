@@ -59,22 +59,11 @@ pub(super) fn emit_usage_references(
     let tag_gen_end = ts.len();
     ts.push_str(";\n");
     let tag_gen_range = tag_gen_start..tag_gen_end;
-    // In <component :is="view">, the authored expression already owns the
-    // binding. A generated read must never rename either literal wrapper tag.
-    let dynamic = !ctx.omit_navigation_references
-        && ctx.template_source.is_some_and(|source| {
-            source
-                .get(usage.start as usize..)
-                .is_some_and(|tail| tail.starts_with("<component"))
-        })
-        && super::dynamic_component::is_owned_named_dynamic_component(ctx.template_ast, usage);
-    if !dynamic
-        && let Some(src_range) = crate::virtual_ts::component_tag::source_range(
-            ctx.template_source,
-            ctx.template_offset,
-            usage,
-        )
-    {
+    if let Some(src_range) = crate::virtual_ts::component_tag::source_range(
+        ctx.template_source,
+        ctx.template_offset,
+        usage,
+    ) {
         mappings.push(VizeMapping {
             gen_range: tag_gen_range.clone(),
             src_range,
@@ -83,7 +72,6 @@ pub(super) fn emit_usage_references(
     }
 
     if !ctx.omit_navigation_references
-        && !dynamic
         && !inference_only
         && let Some(src_range) = crate::virtual_ts::component_tag::closing_source_range(
             ctx.template_source,
