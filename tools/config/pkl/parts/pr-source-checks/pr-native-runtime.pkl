@@ -79,7 +79,7 @@ steps = new Listing {
   new Dynamic {
     name = "Install native runtime oracle dependencies"
     `if` = "${{ matrix.lane != 'none' }}"
-    run = "node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'"
+    run = "node tools/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './npm/native...' --filter './npm/ui...' --filter './tests...'"
   }
   new Dynamic {
     name = "Prepare native runtime test case capture"

@@ -327,7 +327,7 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install native runtime oracle dependencies
         if: ${{ matrix.lane != 'none' }}
-        run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
+        run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
       - name: Prepare native runtime test case capture
         if: ${{ matrix.lane != 'none' }}
         env:
