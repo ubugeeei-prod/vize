@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import demo_ListView from "./Child.vue"
+</script>
+<template>
+  <demo_ListView />
+</template>

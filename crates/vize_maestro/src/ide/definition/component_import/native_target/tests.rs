@@ -339,3 +339,47 @@ fn a_multiline_setup_import_still_selects_its_native_package_branch() {
         bridge.shutdown().await.unwrap();
     });
 }
+
+#[test]
+fn native_lowercase_setup_tag_uses_the_import_without_shadowing_platform_tags() {
+    crate::runtime::block_on(async {
+        let Some(runtime) = crate::test_support::tsgo() else {
+            return;
+        };
+        for (local, component) in [
+            ("demo_ListView", true),
+            ("demoListView", true),
+            ("demo", true),
+            ("button", false),
+            ("div", false),
+        ] {
+            let workspace = Workspace::new(false);
+            let source = Workspace::source("Level11").replace("Child", local);
+            let state = ServerState::new();
+            workspace.open(&state, &source, 1);
+            let bridge = workspace.bridge(runtime.clone()).await;
+            let offset = source.rfind(local).unwrap() + 1;
+            let ctx = IdeContext::new(&state, &workspace.uri, offset).unwrap();
+            let found =
+                DefinitionService::definition_with_corsa(&ctx, Some(Arc::clone(&bridge))).await;
+            let expected = if component {
+                json!({"uri": Url::from_file_path(workspace.target("Level11")).unwrap(),
+                   "range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}})
+            } else {
+                // The standard library position varies with the checker. Compare
+                // the complete answer with a non-colliding import on this host.
+                let control = source.replacen(local, "UnusedChild", 1);
+                workspace.open(&state, &control, 2);
+                let offset = control.rfind(local).unwrap() + 1;
+                let plain = IdeContext::new(&state, &workspace.uri, offset).unwrap();
+                let answer =
+                    DefinitionService::definition_with_corsa(&plain, Some(Arc::clone(&bridge)))
+                        .await
+                        .expect("platform definition");
+                serde_json::to_value(answer).unwrap()
+            };
+            bridge.shutdown().await.unwrap();
+            assert_eq!(serde_json::to_value(found).unwrap(), expected, "{local}");
+        }
+    });
+}

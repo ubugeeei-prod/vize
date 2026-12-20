@@ -50,16 +50,24 @@ pub(crate) fn component_surface_completions(ctx: &IdeContext) -> Vec<CompletionI
             .collect();
     }
 
-    if !is_component_tag(&tag_ctx.tag_name)
-        && !crate::ide::definition::component_import::is_registered_component(
-            ctx,
-            &tag_ctx.tag_name,
-        )
+    let metadata = if is_component_tag(&tag_ctx.tag_name)
+        || crate::ide::definition::component_import::is_registered_component(ctx, &tag_ctx.tag_name)
     {
-        return Vec::new();
-    }
-
-    let Some(metadata) = component_metadata(ctx, &tag_ctx.tag_name) else {
+        component_metadata(ctx, &tag_ctx.tag_name)
+    } else {
+        #[cfg(feature = "native")]
+        {
+            crate::ide::definition::component_import::setup_component_file_at_tag(
+                ctx,
+                &tag_ctx.tag_name,
+                tag_ctx.tag_start,
+            )
+            .and_then(|path| cached_component_metadata(ctx, &path))
+        }
+        #[cfg(not(feature = "native"))]
+        None
+    };
+    let Some(metadata) = metadata else {
         return Vec::new();
     };
     let mut items = Vec::new();

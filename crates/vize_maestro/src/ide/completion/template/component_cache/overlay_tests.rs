@@ -108,3 +108,44 @@ fn external_type_overlay_refreshes_props_and_close_restores_disk() {
     let (_, refreshed_sources) = state.component_type_sources().unwrap();
     assert!(!Arc::ptr_eq(&saved_sources, &refreshed_sources));
 }
+
+#[cfg(feature = "native")]
+#[test]
+fn lowercase_setup_prop_observes_unsaved_child_only_for_a_value_import() {
+    let dir = tempfile::tempdir().unwrap();
+    let child = dir.path().join("Child.vue");
+    std::fs::write(&child, "<template><div /></template>").unwrap();
+    let state = ServerState::new();
+    let host = Url::from_file_path(dir.path().join("Host.vue")).unwrap();
+    let uri = Url::from_file_path(&child).unwrap();
+    let probe = |name: &str, import: &str, scope: &str| {
+        let source = format!(
+            r#"<script setup lang="ts">
+import {import}{name} from "./Child.vue"
+</script>
+<template><section {scope}><{name} /></section></template>"#
+        );
+        let offset = source.rfind(" />").unwrap() + 1;
+        let ctx = IdeContext::completion_with_content(&state, &host, offset, source);
+        super::super::component_meta::component_surface_completions(&ctx)
+            .iter()
+            .any(|item| item.label == "dense")
+    };
+    assert!(!probe("demo_ListView", "", ""));
+    state.documents.open(
+        uri.clone(),
+        "<script setup lang='ts'>defineProps<{ dense?: boolean }>()</script>".to_string(),
+        1,
+        "vue".to_string(),
+    );
+    assert!(probe("demo_ListView", "", ""));
+    assert!(!probe("demo_ListView", "type ", ""));
+    assert!(!probe(
+        "demo_ListView",
+        "",
+        r#"v-for="demo_ListView in items""#
+    ));
+    assert!(!probe("button", "", ""));
+    state.documents.close(&uri);
+    assert!(!probe("demo_ListView", "", ""));
+}

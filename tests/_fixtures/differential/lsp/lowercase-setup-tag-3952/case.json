@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "lsp/regression/lowercase-setup-tag-3952",
+  "provenance": {
+    "fixCommit": "7385a0c2d7be51e7964a2afb65dc8cb103bd8ad3",
+    "issue": 3952,
+    "witnessPath": "crates/vize_maestro/src/ide/definition/component_import/native_target/tests.rs",
+    "witnessTest": "native_lowercase_setup_tag_uses_the_import_without_shadowing_platform_tags",
+    "inputOrigin": "Reduced from NativeScript Vue demo/src/components/GH1017.vue at 7cba9651cfff27d9819cafe76f67e09bfd19fdbe.",
+    "contractOrigin": "Vue resolves demo_ListView to the default setup import. Definition must reach the component source."
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "5a1949130ff2ca0a8f4d33349054ecfa6eb32f92292b37d64e121e16bfee10f9"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "Child.vue",
+      "sha256": "6671a26a643c3ed152c20d406a8e316f298c9cdab817e30c9d3cc8c92604de6b"
+    }
+  ],
+  "entry": "Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "method": "textDocument/definition",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "3a3b9538db2ee6dbcea095ef514e179ac612e52f63b509b42d351d2483a68091"
+  },
+  "scope": "A component tag using the exact imported lowercase local binding."
+}

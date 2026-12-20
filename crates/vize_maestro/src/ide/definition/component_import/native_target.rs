@@ -9,6 +9,23 @@ use crate::ide::IdeContext;
 
 mod import_binding;
 
+/// At a completion gap the cursor is outside the tag name and any parsed
+/// attribute. Authenticate the opening token against the same source snapshot.
+pub(crate) fn setup_component_file_at_tag(
+    ctx: &IdeContext<'_>,
+    name: &str,
+    tag_start: usize,
+) -> Option<PathBuf> {
+    if vize_l0::is_platform_tag(name) {
+        return None;
+    }
+    let tag = IdeContext::with_content(ctx.state, ctx.uri, tag_start + 1, ctx.content.clone());
+    let offset = import_binding::default_import_offset(&tag, name)?;
+    let specifier = super::super::module_specifier::specifier_at_offset(&tag.content, offset)?;
+    let path = super::helpers::resolve_import_path_in(ctx, specifier)?;
+    super::is_vue_path(&path).then_some(path)
+}
+
 /// The synchronous path intentionally refuses conditional/legacy ambiguity.
 /// Authenticate the original setup value import at this use, ask the same
 /// native module-definition query as its specifier, then accept only a selected
