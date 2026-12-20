@@ -15,6 +15,7 @@
   },
   {
     "name": "named-dynamic",
+    "expressionOwned": true,
     "script": "const LongComponentName = {} as any;",
     "template": "<component :is=\"LongComponentName\" />",
     "templateOffset": 100,
@@ -29,6 +30,7 @@
   },
   {
     "name": "member-dynamic",
+    "expressionOwned": true,
     "script": "const registry = { Card: {} as any };",
     "template": "<component :is=\"registry.Card\" />",
     "templateOffset": 100,

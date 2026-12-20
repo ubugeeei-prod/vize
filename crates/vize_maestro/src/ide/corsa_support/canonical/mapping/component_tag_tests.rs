@@ -17,6 +17,10 @@ struct Case {
     query: Option<Query>,
     #[serde(default)]
     opaque: bool,
+    /// A named `:is` expression owns the binding, so the tag keeps only its
+    /// props and slot anchors and never a navigation read.
+    #[serde(default)]
+    expression_owned: bool,
 }
 
 #[derive(Deserialize)]
@@ -55,9 +59,10 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
             assert!(!result.code.contains("__vize_dynamic_is_0"));
             continue;
         }
+        let min_rows = if case.expression_owned { 2 } else { 3 };
         assert!(
-            tag_rows.len() >= 3,
-            "{} retains navigation, props and slot tag anchors: {tag_rows:?}",
+            tag_rows.len() >= min_rows,
+            "{} retains its props and slot tag anchors: {tag_rows:?}",
             case.name
         );
         for row in tag_rows {
