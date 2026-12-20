@@ -12,7 +12,7 @@ import type { buildV1SupportMatrix } from "./support-matrix.ts";
 
 type Family = { context: CompilerReceiptContext; bundles: V1FiveCaseReceiptBundle[] };
 
-/** One source image, all VDOM selectors, in one producer job and attempt. */
+/** One source image, all selectors for one renderer, in one producer job and attempt. */
 export function compilerHostReceipts(
   matrix: ReturnType<typeof buildV1SupportMatrix>,
   families: readonly Family[],
@@ -26,14 +26,17 @@ export function compilerHostReceipts(
       : version === "22" || version === "24",
     "unsupported compiler runtime",
   );
+  const backend = first.backend;
+  assert.ok(backend === "vdom" || backend === "vapor", "missing host renderer");
+  if (backend === "vapor") assert.equal(first.runtimeBun, undefined, "Vapor host requires Node");
   const platform = compilerPlatform(first);
   const { target, architecture } = platform;
   const runtime = { name: first.runtimeBun ? "bun" : "node", version, target };
   const rows = matrix.requiredRows.filter(
     (row) =>
       row.product === "native-compiler" &&
-      row.backend === "vdom" &&
-      row.vue === "3.x" &&
+      row.backend === backend &&
+      row.vue === (backend === "vapor" ? "3.6+-vapor" : "3.x") &&
       row.host === runtime.target &&
       row.runtime === runtime.name &&
       row.runtimeVersion === runtime.version,
@@ -64,7 +67,7 @@ export function compilerHostReceipts(
     receipts: [],
   };
   for (const { context, bundles } of families) {
-    assert.equal(context.backend, "vdom");
+    assert.equal(context.backend, backend, "mixed compiler renderers");
     assert.equal(context.architecture ?? "x64", architecture, "mixed compiler architectures");
     assert.equal(context.platform ?? "linux", platform.os, "mixed compiler platforms");
     assert.equal(compilerPlatform(context).libc, platform.libc, "mixed compiler libc");

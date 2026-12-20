@@ -167,7 +167,7 @@ export function compilerFiveCaseBundles(
   const configuration = compilerFiveCaseConfiguration(context.sourceKind, context.backend);
   const platform = compilerPlatform(context);
   const { architecture } = platform;
-  assert.ok(architecture === "x64" || (!configuration.vapor && architecture === "arm64"));
+  assert.ok(architecture === "x64" || architecture === "arm64");
   assert.equal(attempts.length, 2, "two independent actual processes");
   for (const attempt of attempts) {
     assert.equal(attempt.status, 0, "capture process status");
@@ -192,7 +192,7 @@ export function compilerFiveCaseBundles(
     }
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
-    assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
+    assert.match(observed, /^v(?:22|24)\./u);
     verifyNativeLibc(platform, attempt.packet.environment);
   }
   const runtime: V1FiveCaseRuntimeIdentity = {

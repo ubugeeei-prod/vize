@@ -477,3 +477,49 @@ void test("script-only Vapor JSX requires the actual marker, lowering, refusals 
     }
   }
 });
+
+void test("each Vapor Node host must cover all four languages on its own image", () => {
+  for (const runtimeNode of ["v22.23.2", "v24.21.0"]) {
+    const families = configurations
+      .filter((c) => c.vapor)
+      .map(({ sourceKind, backend }) => {
+        const selected = vaporFixtures[sourceKind];
+        const attempts = [attempt(sourceKind, backend), attempt(sourceKind, backend)];
+        for (const a of attempts) a.packet!.environment.node = runtimeNode;
+        const owner = {
+          ...context,
+          sourceKind,
+          backend,
+          runtimeNode,
+          fixtureSha256: selected.fixtureSha256,
+        };
+        return {
+          context: owner,
+          bundles: compilerFiveCaseBundles(root, matrix, owner, selected.oracle, attempts),
+        };
+      });
+    const host = compilerHostReceipts(matrix, families);
+    assert.equal(host.receipts.length, 20);
+    const result = admitV1Qualification(
+      matrix,
+      identity,
+      families.flatMap((f) => f.bundles),
+      [host],
+    );
+    const complete = result.requiredRows.filter((r) => r.qualification === "complete");
+    assert.equal(complete.length, 1);
+    assert.equal(
+      complete[0]!.id,
+      `native-compiler/3.6+-vapor/vapor/node-${runtimeNode.slice(1, 3)}/x86_64-unknown-linux-gnu`,
+    );
+    assert.equal(complete[0]!.positive.length, 12);
+    assert.equal(complete[0]!.negative.length, 8);
+    assert.throws(() => compilerHostReceipts(matrix, families.slice(0, 3)));
+    const mixed = structuredClone(families);
+    mixed[2]!.context.backend = "vdom";
+    assert.throws(() => compilerHostReceipts(matrix, mixed), /mixed compiler renderers/u);
+    const replaced = structuredClone(families);
+    replaced[3]!.context.binarySha256 = "f".repeat(64);
+    assert.throws(() => compilerHostReceipts(matrix, replaced), /mixed compiler images/u);
+  }
+});
