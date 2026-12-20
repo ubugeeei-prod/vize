@@ -308,6 +308,16 @@ jobs {
     steps = new Listing {
       ci.use(ci.checkout)
       ci.use("./.github/actions/cache-vp-bootstrap")
+      // The frozen install below writes the record that cache-vp-bootstrap
+      // restores for pull requests with the same lockfile and policy.
+      new Dynamic {
+        name = "Save pnpm's lockfile verification"
+        uses = ci.cache
+        with {
+          path = ci.lockfileVerificationPath
+          key = ci.lockfileVerificationKey
+        }
+      }
       new Dynamic {
         uses = ci.setupVp121
         with {

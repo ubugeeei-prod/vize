@@ -24,6 +24,11 @@ vpVersion = "1.8.0"
 setupWild: ActionPin = "wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203"
 setupBun: ActionPin = "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6"
 cache: ActionPin = "actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae"
+/// pnpm's record of the lockfiles that passed its supply-chain policies. pnpm
+/// matches a record by lockfile hash and policy, so a restored record skips
+/// the registry checks for an unchanged lockfile and policy.
+lockfileVerificationPath = "~/.cache/pnpm/lockfile-verified.jsonl"
+lockfileVerificationKey = "pnpm-lockfile-verified-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}"
 linux = "blacksmith-32vcpu-ubuntu-2404"
 linux2204 = "blacksmith-32vcpu-ubuntu-2204"
 windows = "blacksmith-32vcpu-windows-2025"

@@ -1,7 +1,7 @@
 import { readAutomationPrograms, workflowProgram } from "./support/automation-source.ts";
 import { pinnedVpVersion } from "./support/github-workflows.ts";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
@@ -14,6 +14,10 @@ import { plannedRunner, plannedRunnerJobs } from "./support/planned-runner.ts";
 
 const root = new URL("../../", import.meta.url);
 const workflow = (path) => parse(readAutomationPrograms(new URL(path, root)));
+const bootstrapCaches = (action) =>
+  action.runs.steps.filter(
+    (step) => step.uses?.startsWith("actions/cache") && step.with.path.includes("~/.vite-plus/"),
+  );
 
 void test("bootstrap caches rotate daily with compatible pinned-runtime fallback", () => {
   const version = "24.14.0";
@@ -64,7 +68,7 @@ void test("both cache branches restore only the matching runtime schema and pins
     bootstrapCacheKey("Linux", "X64", "24.15.0", "pnpm@12.1.0"),
     bootstrapCacheKey("Linux", "X64", "24.14.0", "pnpm@12.2.0"),
   ];
-  const caches = action.runs.steps.filter((step) => step.uses?.startsWith("actions/cache"));
+  const caches = bootstrapCaches(action);
   assert.equal(caches.length, 2);
   for (const step of caches) {
     const prefixes = step.with["restore-keys"]
@@ -84,9 +88,7 @@ void test("both cache branches restore only the matching runtime schema and pins
 
 void test("pull-request setup-vp restores the bootstrap runtime and does not install it twice", () => {
   const action = workflow(".github/actions/cache-vp-bootstrap/action.yml");
-  const paths = action.runs.steps
-    .filter((step) => step.uses?.startsWith("actions/cache"))
-    .map((step) => step.with.path);
+  const paths = bootstrapCaches(action).map((step) => step.with.path);
   assert.deepEqual(paths, [
     "~/.vite-plus/js_runtime\n~/.vite-plus/package_manager\n",
     "~/.vite-plus/js_runtime\n~/.vite-plus/package_manager\n",
@@ -124,6 +126,57 @@ void test("pull-request setup-vp restores the bootstrap runtime and does not ins
       (step) => step.uses === "./.github/actions/cache-vp-bootstrap",
     ).with,
     seedJob.steps.at(-2).with,
+  );
+});
+
+void test("setup-vp 1.21 installs into the restored Vite+ home on Linux", () => {
+  const action = workflow(".github/actions/cache-vp-bootstrap/action.yml");
+  const home = action.runs.steps.find(
+    (step) => step.name === "Keep setup-vp on the restored Vite+ home",
+  );
+  assert.equal(home.if, "${{ runner.os == 'Linux' && steps.key.outputs.key != '' }}");
+  const script = readFileSync(
+    new URL(".github/actions/cache-vp-bootstrap/scripts/keep-the-restored-vite-plus-home.sh", root),
+    "utf8",
+  );
+  assert.match(script, /if \[\[ -z "\$\{VP_HOME:-\}" \]\]; then/);
+  assert.match(script, /'VP_HOME=%s\\n' "\$HOME\/\.vite-plus" >> "\$GITHUB_ENV"/);
+  for (const path of bootstrapCaches(action)[0].with.path.trim().split("\n"))
+    assert.ok(path.startsWith("~/.vite-plus/"), path);
+
+  const tooling = workflow(".github/actions/test-affected-tooling/action.yml").runs.steps;
+  const setup = tooling.findIndex((step) => step.uses?.startsWith("voidzero-dev/setup-vp@"));
+  assert.deepEqual(tooling[setup - 1], { uses: "./.github/actions/cache-vp-bootstrap" });
+});
+
+void test("pull requests restore the lockfile verification only the trusted producer saves", () => {
+  const record = {
+    path: "~/.cache/pnpm/lockfile-verified.jsonl",
+    key: "pnpm-lockfile-verified-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}",
+  };
+  const action = workflow(".github/actions/cache-vp-bootstrap/action.yml");
+  const restores = action.runs.steps.filter((step) => step.with?.path === record.path);
+  assert.equal(restores.length, 1);
+  assert.equal(restores[0].uses.startsWith("actions/cache/restore@"), true);
+  assert.equal(restores[0].if, "${{ runner.os == 'Linux' }}");
+  assert.deepEqual(restores[0].with, record, "an exact key: no fallback to another lockfile");
+
+  const seed = workflow(".github/workflows/rust-pr-target-seed.yml");
+  const saves = Object.entries(seed.jobs).flatMap(([name, job]) =>
+    (job.steps ?? []).flatMap((step, index) =>
+      step.with?.path === record.path ? [[name, index, step]] : [],
+    ),
+  );
+  assert.equal(saves.length, 1);
+  const [name, index, save] = saves[0];
+  assert.equal(name, "seed-vp-dependencies");
+  assert.equal(save.uses, "actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae");
+  assert.deepEqual(save.with, record);
+  const steps = seed.jobs[name].steps;
+  assert.equal(steps[index - 1].uses, "./.github/actions/cache-vp-bootstrap");
+  assert.ok(
+    steps.slice(index + 1).some((step) => step.run?.includes("vp install --frozen-lockfile")),
+    "the record is written by the frozen install after the save step is armed",
   );
 });
 
