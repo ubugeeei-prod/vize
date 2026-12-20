@@ -39,6 +39,7 @@ const preparation = "Install locked Vue dependency and pinned syntax corpus";
 const guard = "Require a known native Canon contract group";
 // Steps added after the split are outside the original action's contract.
 const added = new Map([
+  ["Test the stable TypeScript 7.1.2 mapper CLI and editor contracts", "beta-editor"],
   ["Check TypeScript 7.1.2 snapshot identity and diagnostic exits", "snapshots"],
 ]);
 

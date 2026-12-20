@@ -69,6 +69,16 @@ steps = new Listing {
     run = #". "$GITHUB_ACTION_PATH/scripts/test-typescript-7-1-lsp-editor-answers-over-the-content-mapper.sh""#
   }
   new Dynamic {
+    name = "Test the stable TypeScript 7.1.2 mapper CLI and editor contracts"
+    `if` = "${{ !cancelled() }}"
+    shell = "bash"
+    env {
+      VIZE_TEST_CONTENT_MAPPER_TSGO = "${{ github.workspace }}/tests/node_modules/nuxt-checker-linux-x64/lib/tsc"
+      VIZE_TEST_TANSTACK_TABLE_CORE = "${{ runner.temp }}/tanstack-slot-14824/node_modules/@tanstack/table-core"
+    }
+    run = #". "$GITHUB_ACTION_PATH/scripts/test-stable-mapper-consumers.sh""#
+  }
+  new Dynamic {
     name = "Preserve actual native inputs and responses"
     `if` = "${{ always() }}"
     uses = ci.uploadArtifact
