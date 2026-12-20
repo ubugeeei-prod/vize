@@ -347,3 +347,54 @@ function fixtureOracle(): LspAuthoredOracle {
 function range(line: number, start: number, end: number) {
   return { start: { line, character: start }, end: { line, character: end } };
 }
+
+test("each additional binding use requires one distinct reference and rename edit", async () => {
+  const workspace = createFixtureWorkspace("vize-extra-usage-");
+  try {
+    const file = path.join(workspace, "Binding.vue");
+    fs.writeFileSync(
+      file,
+      fs.readFileSync(file, "utf8").replace("</template>", '<p :id="title" /></template>'),
+    );
+    const oracle = fixtureOracle();
+    oracle.templateBinding.additionalUsageAnchors = ["{{ title }}"];
+    await assert.rejects(
+      exerciseAuthoredLspOracle(new FakeAuthoredLspSession(workspace), workspace, oracle),
+      /distinct occurrence/,
+    );
+    oracle.templateBinding.additionalUsageAnchors = [':id="title"'];
+    const extra = range(3, 29, 34);
+    const uri = pathToFileURL(file).href;
+    class MultiUseSession extends FakeAuthoredLspSession {
+      includeRename = false;
+      override async request(method: string, params: unknown): Promise<unknown> {
+        const result = await super.request(method, params);
+        if (method === "textDocument/references") {
+          assert.ok(Array.isArray(result));
+          result.push({ uri, range: extra });
+        }
+        if (method === "textDocument/rename" && this.includeRename) {
+          const edit = result as { changes: Record<string, unknown[]> };
+          edit.changes[uri]!.push({ range: extra, newText: oracle.templateBinding.renameTo });
+        }
+        return result;
+      }
+    }
+    await assert.rejects(
+      exerciseAuthoredLspOracle(new FakeAuthoredLspSession(workspace), workspace, oracle),
+      /references must cover exactly/,
+    );
+    await assert.rejects(
+      exerciseAuthoredLspOracle(new MultiUseSession(workspace), workspace, oracle),
+      /rename must edit exactly/,
+    );
+    const session = new MultiUseSession(workspace);
+    session.includeRename = true;
+    const result = await exerciseAuthoredLspOracle(session, workspace, oracle);
+    assert.equal(result.references.count, 3);
+    assert.equal(result.rename.count, 3);
+    assert.equal(result.authoredAnchors.count, 7);
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
