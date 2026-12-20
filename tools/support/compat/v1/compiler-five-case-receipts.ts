@@ -42,6 +42,21 @@ export interface CompilerReceiptContext extends V1QualificationIdentity {
   buildToken: string;
   runtimeNode?: string;
   architecture?: "x64" | "arm64";
+  platform?: "linux" | "darwin";
+}
+
+export function compilerPlatform(context: CompilerReceiptContext) {
+  const architecture = context.architecture ?? "x64";
+  const os = context.platform ?? "linux";
+  if (os === "darwin") {
+    assert.equal(architecture, "arm64");
+    assert.equal(context.backend, "vdom");
+    return { os, architecture, libc: "none", target: "aarch64-apple-darwin" };
+  }
+  assert.equal(os, "linux");
+  const target =
+    architecture === "arm64" ? "aarch64-unknown-linux-gnu" : "x86_64-unknown-linux-gnu";
+  return { os, architecture, libc: "glibc", target };
 }
 
 function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
@@ -133,7 +148,8 @@ export function compilerFiveCaseBundles(
   attempts: readonly CompilerAttempt[],
 ) {
   const configuration = compilerFiveCaseConfiguration(context.sourceKind, context.backend);
-  const architecture = context.architecture ?? "x64";
+  const platform = compilerPlatform(context);
+  const { architecture } = platform;
   assert.ok(architecture === "x64" || (!configuration.vapor && architecture === "arm64"));
   assert.equal(attempts.length, 2, "two independent actual processes");
   for (const attempt of attempts) {
@@ -149,20 +165,18 @@ export function compilerFiveCaseBundles(
       context.buildToken,
       "actual loaded image token",
     );
-    assert.equal(attempt.packet.environment.platform, "linux");
+    assert.equal(attempt.packet.environment.platform, platform.os);
     assert.equal(attempt.packet.environment.architecture, architecture);
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
     assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
-    assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
+    if (platform.os === "darwin") assert.equal(attempt.packet.environment.glibc, null);
+    else assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
   }
   const runtime: V1FiveCaseRuntimeIdentity = {
     name: "node",
     version: attempts[0]!.packet!.environment.node.slice(1).split(".")[0]!,
-    target: architecture === "arm64" ? "aarch64-unknown-linux-gnu" : "x86_64-unknown-linux-gnu",
-    os: "linux",
-    architecture,
-    libc: "glibc",
+    ...platform,
     vue: configuration.vue,
   };
   const plan = buildV1FiveCaseShardPlan(matrix, "release", 8);

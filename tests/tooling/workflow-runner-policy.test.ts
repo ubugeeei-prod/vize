@@ -198,12 +198,16 @@ function workflowRunnerLabels(
       return [];
     }
     if (file === "v1-supported-matrix.yml" && id === "compiler-vdom-five-case") {
-      // One VDOM producer runs on native Linux ARM64; every other row stays x64.
+      // Only the VDOM sfc-js producer adds native Linux and macOS ARM64 runs.
       assert.equal(
         value["runs-on"],
-        "${{ matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}",
+        "${{ matrix.platform == 'darwin' && 'blacksmith-12vcpu-macos-15' || matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}",
       );
       assert.ok(isRecord(value.strategy));
+      assert.deepEqual([...new Set(valuesForMatrixKey(value.strategy.matrix, "platform"))].sort(), [
+        "darwin",
+        "linux",
+      ]);
       assert.deepEqual([...new Set(valuesForMatrixKey(value.strategy.matrix, "arch"))].sort(), [
         "arm64",
         "x64",

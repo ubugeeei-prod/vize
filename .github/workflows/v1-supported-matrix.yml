@@ -76,44 +76,57 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   compiler-vdom-five-case:
-    name: Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.arch }})
+    name: Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.platform }}-${{ matrix.arch }})
     needs: inventory-contract
-    runs-on: ${{ matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ matrix.platform == 'darwin' && 'blacksmith-12vcpu-macos-15' || matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - arch: x64
+          - platform: linux
+            arch: x64
             source-kind: sfc-js
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case
-          - arch: arm64
+          - platform: linux
+            arch: arm64
             source-kind: sfc-js
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case
-          - arch: x64
+          - platform: darwin
+            arch: arm64
+            source-kind: sfc-js
+            backend: vdom
+            fixture: tests/fixtures/qualification/v1-vdom-five-case
+          - platform: linux
+            arch: x64
             source-kind: sfc-ts
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-ts
-          - arch: x64
+          - platform: linux
+            arch: x64
             source-kind: sfc-jsx
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-jsx
-          - arch: x64
+          - platform: linux
+            arch: x64
             source-kind: sfc-tsx
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-tsx
-          - arch: x64
+          - platform: linux
+            arch: x64
             source-kind: sfc-js
             backend: vapor
             fixture: tests/fixtures/qualification/v1-vapor-five-case
-          - arch: x64
+          - platform: linux
+            arch: x64
             source-kind: sfc-ts
             backend: vapor
             fixture: tests/fixtures/qualification/v1-vapor-five-case-ts
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      COMPILER_PLATFORM: ${{ matrix.platform }}
       COMPILER_ARCH: ${{ matrix.arch }}
       COMPILER_SOURCE_KIND: ${{ matrix.source-kind }}
       COMPILER_BACKEND: ${{ matrix.backend }}
@@ -150,10 +163,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
-      - uses: ./.github/actions/setup-wild-http-recovery
+      - if: runner.os == 'Linux'
+        uses: ./.github/actions/setup-wild-http-recovery
         with:
           wild-version: 0.9.0
-      - uses: ./.github/actions/setup-rust-sticky-cache
+      - if: runner.os == 'Linux'
+        uses: ./.github/actions/setup-rust-sticky-cache
         with:
           key: native-smoke-linux-${{ matrix.arch }}-gnu
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
@@ -183,8 +198,8 @@ jobs:
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-node24-${{ github.run_attempt }}
-          path: .qualification/v1-compiler-five-case/vdom-host-${{ matrix.arch }}-node24.json
+          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-node24-${{ github.run_attempt }}
+          path: .qualification/v1-compiler-five-case/vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node24.json
           if-no-files-found: error
           retention-days: 90
       - name: Use Node 22 for the same VDOM image
@@ -200,15 +215,15 @@ jobs:
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-node22-${{ github.run_attempt }}
-          path: .qualification/v1-compiler-five-case/raw/node22/vdom-host-${{ matrix.arch }}-node22.json
+          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-node22-${{ github.run_attempt }}
+          path: .qualification/v1-compiler-five-case/raw/node22/vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node22.json
           if-no-files-found: error
           retention-days: 90
       - name: Preserve both original process attempts and the actual source image
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}
+          name: v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.platform }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}
           path: |-
             .qualification/v1-compiler-five-case/raw
             npm/native/*.node

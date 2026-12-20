@@ -54,10 +54,13 @@ function main(): void {
     "true",
     "qualification requires the actual Actions source build",
   );
-  assert.equal(process.platform, "linux");
+  const platform = process.env.COMPILER_PLATFORM;
+  assert.ok(platform === "linux" || platform === "darwin");
+  assert.equal(process.platform, platform);
   const arch = process.env.COMPILER_ARCH;
   assert.ok(arch === "x64" || arch === "arm64");
   assert.equal(process.arch, arch);
+  if (platform === "darwin") assert.equal(arch, "arm64");
   const replay = process.argv.includes("--host-node22");
   assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
@@ -103,7 +106,7 @@ function main(): void {
     }
     const receipts = compilerHostReceipts(buildV1SupportMatrix(), families);
     writeFileSync(
-      path.join(output, `vdom-host-${arch}-node${replay ? "22" : "24"}.json`),
+      path.join(output, `vdom-host-${platform}-${arch}-node${replay ? "22" : "24"}.json`),
       JSON.stringify(receipts) + "\n",
       {
         flag: "wx",
@@ -214,6 +217,7 @@ function observe(
   const architecture = process.arch;
   assert.ok(architecture === "arm64" || architecture === "x64");
   const context = {
+    platform: process.platform as "linux" | "darwin",
     architecture: architecture as "arm64" | "x64",
     ...identity,
     sourceKind: configuration.sourceKind,

@@ -7,7 +7,7 @@ import {
 } from "./exact-candidate.ts";
 import { admitV1FiveCaseReceipts, type V1FiveCaseReceiptBundle } from "./five-case-receipts.ts";
 import { expectedCompilerFailure } from "./compiler-five-case-plan.ts";
-import type { CompilerReceiptContext } from "./compiler-five-case-receipts.ts";
+import { compilerPlatform, type CompilerReceiptContext } from "./compiler-five-case-receipts.ts";
 import type { buildV1SupportMatrix } from "./support-matrix.ts";
 
 type Family = { context: CompilerReceiptContext; bundles: V1FiveCaseReceiptBundle[] };
@@ -21,9 +21,8 @@ export function compilerHostReceipts(
   assert.ok(first, "missing compiler observations");
   const version = families[0]?.bundles.flatMap((bundle) => bundle.receipts)[0]?.runtime.version;
   assert.ok(version === "22" || version === "24", "unsupported compiler runtime");
-  const architecture = first.architecture ?? "x64";
-  const target =
-    architecture === "arm64" ? "aarch64-unknown-linux-gnu" : "x86_64-unknown-linux-gnu";
+  const platform = compilerPlatform(first);
+  const { target, architecture } = platform;
   const runtime = { name: "node", version, target };
   const rows = matrix.requiredRows.filter(
     (row) =>
@@ -62,6 +61,7 @@ export function compilerHostReceipts(
   for (const { context, bundles } of families) {
     assert.equal(context.backend, "vdom");
     assert.equal(context.architecture ?? "x64", architecture, "mixed compiler architectures");
+    assert.equal(context.platform ?? "linux", platform.os, "mixed compiler platforms");
     assert.equal(context.runtimeNode, first.runtimeNode, "mixed Node versions");
     if (context.runtimeNode) assert.ok(context.runtimeNode.startsWith("v" + version + "."));
     assert.equal(context.candidate, first.candidate);
@@ -86,9 +86,7 @@ export function compilerHostReceipts(
       assert.deepEqual(receipt.sourcePacket, receipt.candidatePacket);
       assert.deepEqual(receipt.runtime, {
         ...runtime,
-        os: "linux",
-        architecture,
-        libc: "glibc",
+        ...platform,
         vue: row.vue,
       });
       result.receipts.push({

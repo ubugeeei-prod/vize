@@ -78,51 +78,65 @@ jobs {
   }
 
   `compiler-vdom-five-case` {
-    name = "Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.arch }})"
+    name = "Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.platform }}-${{ matrix.arch }})"
     needs = "inventory-contract"
-    `runs-on` = "${{ matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || '\(ci.linux)' }}"
+    `runs-on` = "${{ matrix.platform == 'darwin' && '\(ci.macos)' || matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || '\(ci.linux)' }}"
     `timeout-minutes` = 45
     strategy {
       `fail-fast` = false
       matrix {
         include = new Listing {
           new Dynamic {
+            platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-js"
             backend = "vdom"
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            platform = "linux"
             arch = "arm64"
             `source-kind` = "sfc-js"
             backend = "vdom"
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            platform = "darwin"
+            arch = "arm64"
+            `source-kind` = "sfc-js"
+            backend = "vdom"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case"
+          }
+          new Dynamic {
+            platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-ts"
             backend = "vdom"
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-ts"
           }
           new Dynamic {
+            platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-jsx"
             backend = "vdom"
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-jsx"
           }
           new Dynamic {
+            platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-tsx"
             backend = "vdom"
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-tsx"
           }
           new Dynamic {
+            platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-js"
             backend = "vapor"
             fixture = "tests/fixtures/qualification/v1-vapor-five-case"
           }
           new Dynamic {
+            platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-ts"
             backend = "vapor"
@@ -133,6 +147,7 @@ jobs {
     }
     env {
       SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+      COMPILER_PLATFORM = "${{ matrix.platform }}"
       COMPILER_ARCH = "${{ matrix.arch }}"
       COMPILER_SOURCE_KIND = "${{ matrix.source-kind }}"
       COMPILER_BACKEND = "${{ matrix.backend }}"
@@ -149,10 +164,12 @@ jobs {
       }
       ci.rust("1.100.0")
       new Dynamic {
+        `if` = "runner.os == 'Linux'"
         uses = "./.github/actions/setup-wild-http-recovery"
         with { `wild-version` = "0.9.0" }
       }
       new Dynamic {
+        `if` = "runner.os == 'Linux'"
         uses = "./.github/actions/setup-rust-sticky-cache"
         with {
           key = "native-smoke-linux-${{ matrix.arch }}-gnu"
@@ -186,8 +203,8 @@ jobs {
         `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         uses = ci.uploadArtifact
         with {
-          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-node24-${{ github.run_attempt }}"
-          path = ".qualification/v1-compiler-five-case/vdom-host-${{ matrix.arch }}-node24.json"
+          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-node24-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node24.json"
           `if-no-files-found` = "error"
           `retention-days` = ci.receiptRetentionDays
         }
@@ -208,8 +225,8 @@ jobs {
         `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         uses = ci.uploadArtifact
         with {
-          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-node22-${{ github.run_attempt }}"
-          path = ".qualification/v1-compiler-five-case/raw/node22/vdom-host-${{ matrix.arch }}-node22.json"
+          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-node22-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/raw/node22/vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node22.json"
           `if-no-files-found` = "error"
           `retention-days` = ci.receiptRetentionDays
         }
@@ -219,7 +236,7 @@ jobs {
         `if` = "${{ !cancelled() }}"
         uses = ci.uploadArtifact
         with {
-          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}"
+          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.platform }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}"
           path = """
             .qualification/v1-compiler-five-case/raw
             npm/native/*.node
