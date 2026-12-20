@@ -40,6 +40,7 @@ const dynamicPrefixes = new Set([
   "fresco-dimensions-",
   "fuzz-",
   "native-smoke-",
+  "native-smoke-linux-",
   "fresh-install-smoke-",
   "real-project-matrix-",
   "release-cli-",

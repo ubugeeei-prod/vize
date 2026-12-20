@@ -76,34 +76,45 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   compiler-vdom-five-case:
-    name: Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts
+    name: Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.arch }})
     needs: inventory-contract
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ${{ matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - source-kind: sfc-js
+          - arch: x64
+            source-kind: sfc-js
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case
-          - source-kind: sfc-ts
+          - arch: arm64
+            source-kind: sfc-js
+            backend: vdom
+            fixture: tests/fixtures/qualification/v1-vdom-five-case
+          - arch: x64
+            source-kind: sfc-ts
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-ts
-          - source-kind: sfc-jsx
+          - arch: x64
+            source-kind: sfc-jsx
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-jsx
-          - source-kind: sfc-tsx
+          - arch: x64
+            source-kind: sfc-tsx
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-tsx
-          - source-kind: sfc-js
+          - arch: x64
+            source-kind: sfc-js
             backend: vapor
             fixture: tests/fixtures/qualification/v1-vapor-five-case
-          - source-kind: sfc-ts
+          - arch: x64
+            source-kind: sfc-ts
             backend: vapor
             fixture: tests/fixtures/qualification/v1-vapor-five-case-ts
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      COMPILER_ARCH: ${{ matrix.arch }}
       COMPILER_SOURCE_KIND: ${{ matrix.source-kind }}
       COMPILER_BACKEND: ${{ matrix.backend }}
       COMPILER_FIXTURE: ${{ matrix.fixture }}
@@ -144,7 +155,7 @@ jobs:
           wild-version: 0.9.0
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          key: native-smoke-linux-x64-gnu
+          key: native-smoke-linux-${{ matrix.arch }}-gnu
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - uses: ./.github/actions/setup-rust-script
       - name: Require clean source inputs
@@ -161,6 +172,7 @@ jobs:
       - name: Observe both actual processes before five-case admission
         run: node tools/commands/release/v1-compiler-five-case.ts
       - name: Publish only verified five-case bundles
+        if: ${{ matrix.arch == 'x64' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}
@@ -171,8 +183,8 @@ jobs:
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-x64-node24-${{ github.run_attempt }}
-          path: .qualification/v1-compiler-five-case/vdom-host.json
+          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-node24-${{ github.run_attempt }}
+          path: .qualification/v1-compiler-five-case/vdom-host-${{ matrix.arch }}-node24.json
           if-no-files-found: error
           retention-days: 90
       - name: Use Node 22 for the same VDOM image
@@ -188,15 +200,15 @@ jobs:
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-x64-node22-${{ github.run_attempt }}
-          path: .qualification/v1-compiler-five-case/raw/node22/vdom-host-node22.json
+          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-node22-${{ github.run_attempt }}
+          path: .qualification/v1-compiler-five-case/raw/node22/vdom-host-${{ matrix.arch }}-node22.json
           if-no-files-found: error
           retention-days: 90
       - name: Preserve both original process attempts and the actual source image
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: v1-five-case-raw-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}
+          name: v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}
           path: |-
             .qualification/v1-compiler-five-case/raw
             npm/native/*.node

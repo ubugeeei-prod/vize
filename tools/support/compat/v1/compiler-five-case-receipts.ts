@@ -41,6 +41,7 @@ export interface CompilerReceiptContext extends V1QualificationIdentity {
   binarySha256: string;
   buildToken: string;
   runtimeNode?: string;
+  architecture?: "x64" | "arm64";
 }
 
 function packetIdentity(attempt: CompilerAttempt, kind: V1Case) {
@@ -132,6 +133,8 @@ export function compilerFiveCaseBundles(
   attempts: readonly CompilerAttempt[],
 ) {
   const configuration = compilerFiveCaseConfiguration(context.sourceKind, context.backend);
+  const architecture = context.architecture ?? "x64";
+  assert.ok(architecture === "x64" || (!configuration.vapor && architecture === "arm64"));
   assert.equal(attempts.length, 2, "two independent actual processes");
   for (const attempt of attempts) {
     assert.equal(attempt.status, 0, "capture process status");
@@ -147,7 +150,7 @@ export function compilerFiveCaseBundles(
       "actual loaded image token",
     );
     assert.equal(attempt.packet.environment.platform, "linux");
-    assert.equal(attempt.packet.environment.architecture, "x64");
+    assert.equal(attempt.packet.environment.architecture, architecture);
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
     assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
@@ -156,9 +159,9 @@ export function compilerFiveCaseBundles(
   const runtime: V1FiveCaseRuntimeIdentity = {
     name: "node",
     version: attempts[0]!.packet!.environment.node.slice(1).split(".")[0]!,
-    target: "x86_64-unknown-linux-gnu",
+    target: architecture === "arm64" ? "aarch64-unknown-linux-gnu" : "x86_64-unknown-linux-gnu",
     os: "linux",
-    architecture: "x64",
+    architecture,
     libc: "glibc",
     vue: configuration.vue,
   };
