@@ -1,0 +1,6 @@
+<script setup lang="ts">
+const layoutComponent = computed(() => null)
+</script>
+<template>
+  <component :is="layoutComponent" />
+</template>

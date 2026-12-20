@@ -1,0 +1,7 @@
+<script setup lang="ts">
+const layoutComponent = () => null
+</script>
+<template>
+  <component :is="layoutComponent" />
+  <component v-bind:is="layoutComponent">雪</component>
+</template>

@@ -12,9 +12,16 @@ cargo test --locked --profile ci -p vize_canon --lib typescript_712_ -- --ignore
 grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/tests.log"
 test -s "$capture/whole-snapshot-source.json"
 test -s "$capture/compiler-kinds/provider.json"
+# The genuine ref and JSDoc cases import the locked Vue types from docs.
+node tools/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
 for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
   runtime="$(realpath "$checker")"
   version="$("$runtime" --version)"
+  log="$capture/editor-project-$version.log"
+  CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --test native_vue_check -- \
+    --nocapture --color never --test-threads=1 2>&1 | tee "$log"
+  grep -Fq 'test result: ok. 12 passed; 0 failed; 0 ignored;' "$log"
+  if grep -Fq 'skipping' "$log"; then exit 1; fi
   log="$capture/fix-history-$version.log"
   CORSA_PATH="$runtime" VIZE_TEST_TSGO_PATH="$runtime" \
     cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics -- \

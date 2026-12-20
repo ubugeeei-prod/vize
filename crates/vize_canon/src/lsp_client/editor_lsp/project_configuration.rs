@@ -1,6 +1,6 @@
 //! Native checks attest normalized options through the diagnosing process's API.
 
-use super::EditorLspSession;
+use super::{EditorLspSession, attached_snapshot::SnapshotLease};
 use crate::corsa_bridge::DiagnosingSnapshot;
 use corsa::{
     api::{ApiClient, UpdateSnapshotParams},
@@ -74,7 +74,7 @@ impl DiagnosingApi {
         config: &Path,
         admitted_options: &Value,
     ) -> Result<DiagnosingSnapshot, ConfigurationError> {
-        self.observe_with_params(uri, config, admitted_options, Default::default())
+        self.observe_with_params(uri, config, admitted_options, None)
     }
 
     pub(super) fn observe_with_params(
@@ -82,19 +82,27 @@ impl DiagnosingApi {
         uri: &str,
         config: &Path,
         admitted_options: &Value,
-        params: UpdateSnapshotParams,
+        params: Option<UpdateSnapshotParams>,
     ) -> Result<DiagnosingSnapshot, ConfigurationError> {
         let communication = |error| {
             ConfigurationError::Communication(cstr!("cannot observe diagnosing options: {error}"))
         };
-        let snapshot = block_on(self.client.update_snapshot(params)).map_err(communication)?;
+        let mut snapshot = if let Some(params) = params {
+            // Authored program refreshes explicitly invalidate files. The editor
+            // endpoint cannot accept file notifications, so preserve that request.
+            SnapshotLease::Managed(
+                block_on(self.client.update_snapshot(params)).map_err(communication)?,
+            )
+        } else {
+            SnapshotLease::attached(&self.client).map_err(communication)?
+        };
         let result = (|| {
-            let project =
-                block_on(snapshot.get_default_project_for_file(
-                    super::super::session::uri_document_identifier(uri),
-                ))
-                .map_err(communication)?
-                .ok_or(ConfigurationError::Unconfigured)?;
+            let project = block_on(self.client.get_default_project_for_file(
+                snapshot.handle().clone(),
+                super::super::session::uri_document_identifier(uri),
+            ))
+            .map_err(communication)?
+            .ok_or(ConfigurationError::Unconfigured)?;
             if Path::new(&project.config_file_name) != config {
                 return Err(ConfigurationError::Unconfigured);
             }
@@ -104,13 +112,13 @@ impl DiagnosingApi {
                 return Err(ConfigurationError::Changed);
             }
             Ok(DiagnosingSnapshot {
-                handle: snapshot.handle.clone(),
-                projects: snapshot.projects.clone(),
-                changes: snapshot.changes.clone(),
+                handle: snapshot.handle().clone(),
+                projects: snapshot.projects().to_vec(),
+                changes: snapshot.changes().clone(),
                 project,
             })
         })();
-        let cleanup = block_on(snapshot.release()).map_err(communication);
+        let cleanup = snapshot.release().map_err(communication);
         match (result, cleanup) {
             (Ok(observed), Ok(())) => Ok(observed),
             (Err(error), _) | (_, Err(error)) => Err(error),

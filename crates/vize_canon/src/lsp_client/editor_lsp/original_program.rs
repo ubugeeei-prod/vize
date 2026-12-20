@@ -204,7 +204,7 @@ impl OriginalDiagnosingSession {
             .configured_api
             .as_ref()
             .ok_or_else(|| backend(cstr!("authored diagnosing attachment is missing")))?
-            .observe_with_params(uri, config, &effective.options, params)
+            .observe_with_params(uri, config, &effective.options, Some(params))
             .map_err(custody_error)?;
         self.project_opened = true;
         let report = self.editor.diagnostics(uri).map_err(backend)?;
@@ -222,7 +222,7 @@ impl OriginalDiagnosingSession {
             .as_ref()
             .ok_or_else(|| backend(cstr!("authored diagnosing attachment is missing")))?;
         let after = api
-            .observe(uri, config, &effective.options)
+            .observe_with_params(uri, config, &effective.options, Some(Default::default()))
             .map_err(custody_error)?;
         let receipt = DiagnosingConfiguration {
             session: api.session.clone(),
