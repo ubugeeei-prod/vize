@@ -240,31 +240,35 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
             let compile_result = type_projects
                 .for_descriptor(&descriptor, std::path::Path::new(&file.path))
                 .and_then(|type_project| {
-                    whitespace.apply(|| {
-                        mode.compile(CompileCall {
-                            descriptor: &descriptor,
-                            options: compile_opts,
-                            template_syntax,
-                            custom_elements: custom_elements.clone(),
-                            // A requested map is the compiler's structured SFC module map.
-                            codegen_options: sfc_codegen_options(
-                                include_source_map,
-                                opts.runtime_module_name.as_deref(),
-                                opts.runtime_global_name.as_deref(),
-                            ),
-                            script_output,
-                            experimentals: experimentals.sfc_options(),
-                            nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
-                            project: type_project.as_deref(),
-                        })
-                        .map(|(result, paths)| {
-                            (
-                                type_project.track(result),
-                                type_project_to_napi(&type_project),
-                                paths,
-                            )
-                        })
-                    })
+                    super::codegen_options::with_sfc_options(
+                        whitespace,
+                        opts.vapor_indexed_if,
+                        || {
+                            mode.compile(CompileCall {
+                                descriptor: &descriptor,
+                                options: compile_opts,
+                                template_syntax,
+                                custom_elements: custom_elements.clone(),
+                                // A requested map is the compiler's structured SFC module map.
+                                codegen_options: sfc_codegen_options(
+                                    include_source_map,
+                                    opts.runtime_module_name.as_deref(),
+                                    opts.runtime_global_name.as_deref(),
+                                ),
+                                script_output,
+                                experimentals: experimentals.sfc_options(),
+                                nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
+                                project: type_project.as_deref(),
+                            })
+                            .map(|(result, paths)| {
+                                (
+                                    type_project.track(result),
+                                    type_project_to_napi(&type_project),
+                                    paths,
+                                )
+                            })
+                        },
+                    )
                 });
 
             match compile_result {

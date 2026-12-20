@@ -11,6 +11,8 @@
 pub mod compile;
 pub mod generate;
 pub mod generators;
+mod if_protocol;
+pub use if_protocol::with_indexed_if;
 pub mod ir;
 #[doc(hidden)]
 pub mod l3;

@@ -131,6 +131,8 @@ export interface BatchCompileOptionsNapi {
   mode?: string;
   ssr?: boolean;
   vapor?: boolean;
+  /** Use the indexed Vapor createIf protocol from Vue 3.6.0-rc.20. */
+  vaporIndexedIf?: boolean;
   /** Extract Nuxt page metadata only when its integration opts in. */
   nuxtPageMeta?: boolean;
   customRenderer?: boolean;
@@ -1587,6 +1589,8 @@ export interface SfcCompileOptionsNapi {
   sourceMap?: boolean;
   ssr?: boolean;
   vapor?: boolean;
+  /** Use the indexed Vapor createIf protocol from Vue 3.6.0-rc.20. */
+  vaporIndexedIf?: boolean;
   /** Extract Nuxt page metadata only when its integration opts in. */
   nuxtPageMeta?: boolean;
   customRenderer?: boolean;

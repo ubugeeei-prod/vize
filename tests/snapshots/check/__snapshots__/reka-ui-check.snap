@@ -234,7 +234,9 @@
     },
     {
       "file": "packages/core/src/Calendar/story/CalendarMultiple.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:11:45 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Calendar/story/CalendarPopover.story.vue",
@@ -1096,11 +1098,7 @@
     },
     {
       "file": "packages/core/src/DismissableLayer/story/DismissableLayerBasic.story.vue",
-      "diagnostics": [
-        "error:66:14 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)",
-        "error:71:14 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)",
-        "error:76:14 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)"
-      ]
+      "diagnostics": []
     },
     {
       "file": "packages/core/src/DismissableLayer/story/DismissableLayerDialog.story.vue",
@@ -1112,15 +1110,13 @@
     },
     {
       "file": "packages/core/src/DismissableLayer/story/_DismissableBox.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:28:10 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: (ev) => {)"
+      ]
     },
     {
       "file": "packages/core/src/DismissableLayer/story/_DismissableLayer.vue",
-      "diagnostics": [
-        "error:37:26 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: @escape-key-down=\"(ev) => {)",
-        "error:41:31 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: @pointer-down-outside=\"(ev) => {)",
-        "error:46:24 [TS7006] Parameter 'ev' implicitly has an 'any' type. (source: @focus-outside=\"(ev) => {)"
-      ]
+      "diagnostics": []
     },
     {
       "file": "packages/core/src/DismissableLayer/story/_DummyDialog.vue",
@@ -1344,7 +1340,9 @@
     },
     {
       "file": "packages/core/src/Editable/story/EditableChromatic.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:12:44 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', width: '50%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Editable/story/EditableDefault.story.vue",
@@ -1480,7 +1478,9 @@
     },
     {
       "file": "packages/core/src/Listbox/story/ListboxChromatic.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:17:30 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', iframe: false, width: '50%' }\")"
+      ]
     },
     {
       "file": "packages/core/src/Listbox/story/ListboxDemo.story.vue",
@@ -1488,11 +1488,15 @@
     },
     {
       "file": "packages/core/src/Listbox/story/ListboxFilter.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:13:30 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', iframe: false, width: '50%' }\")"
+      ]
     },
     {
       "file": "packages/core/src/Listbox/story/ListboxVirtual.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:16:30 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', iframe: false, width: '50%' }\")"
+      ]
     },
     {
       "file": "packages/core/src/Listbox/story/_Listbox.vue",
@@ -2308,7 +2312,9 @@
     },
     {
       "file": "packages/core/src/RangeCalendar/story/RangeCalendarMultiple.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:11:45 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/RangeCalendar/story/RangeCalendarPopover.story.vue",
@@ -2504,9 +2510,7 @@
     },
     {
       "file": "packages/core/src/Select/SelectContentImpl.vue",
-      "diagnostics": [
-        "error:317:12 [TS2322] Type 'Direction' is not assignable to type 'never'.\nType '\"ltr\"' is not assignable to type 'never'. (source: :dir=\"rootContext.dir.value\"; binding: 'dir')"
-      ]
+      "diagnostics": []
     },
     {
       "file": "packages/core/src/Select/SelectGroup.vue",
@@ -2702,19 +2706,27 @@
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterAction.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:18:32 [TS2353] Object literal may only specify known properties, and 'width' does not exist in type '{ type: \"single\"; iframe?: boolean | undefined; }'. (source: :layout=\"{ type: 'single', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterChromatic.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:8:45 [TS2353] Object literal may only specify known properties, and 'iframe' does not exist in type '{ type: \"grid\"; width?: string | number | undefined; }'. (source: :layout=\"{ type: 'grid', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterCollapsible.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:8:32 [TS2353] Object literal may only specify known properties, and 'width' does not exist in type '{ type: \"single\"; iframe?: boolean | undefined; }'. (source: :layout=\"{ type: 'single', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterConditional.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:12:32 [TS2353] Object literal may only specify known properties, and 'width' does not exist in type '{ type: \"single\"; iframe?: boolean | undefined; }'. (source: :layout=\"{ type: 'single', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterDemo.story.vue",
@@ -2722,15 +2734,21 @@
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterDirection.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:12:32 [TS2353] Object literal may only specify known properties, and 'width' does not exist in type '{ type: \"single\"; iframe?: boolean | undefined; }'. (source: :layout=\"{ type: 'single', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterOverflow.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:8:32 [TS2353] Object literal may only specify known properties, and 'width' does not exist in type '{ type: \"single\"; iframe?: boolean | undefined; }'. (source: :layout=\"{ type: 'single', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterPersistence.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:8:32 [TS2353] Object literal may only specify known properties, and 'width' does not exist in type '{ type: \"single\"; iframe?: boolean | undefined; }'. (source: :layout=\"{ type: 'single', width: '100%', iframe: false }\")"
+      ]
     },
     {
       "file": "packages/core/src/Splitter/story/SplitterPixelSizing.story.vue",
@@ -2970,7 +2988,9 @@
     },
     {
       "file": "packages/core/src/TagsInput/story/TagsInputCombobox.story.vue",
-      "diagnostics": []
+      "diagnostics": [
+        "error:41:16 [TS2322] Type 'AcceptableInputValue' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'. (source: :key=\"item\"; binding: 'key')"
+      ]
     },
     {
       "file": "packages/core/src/TagsInput/story/TagsInputObject.story.vue",
@@ -3729,7 +3749,7 @@
       "diagnostics": []
     }
   ],
-  "errorCount": 11,
+  "errorCount": 19,
   "warningCount": 0,
   "fileCount": 928
 }

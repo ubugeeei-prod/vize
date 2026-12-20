@@ -1,0 +1,14 @@
+<script setup vapor lang="ts">
+import { ref } from "vue";
+
+const count = ref(1);
+const isClaimed = ref(false);
+</script>
+
+<template>
+  <div>
+    <p v-if="isClaimed && count > 0" class="claimed">claimed</p>
+    <button v-else-if="count > 0" class="claim">Claim</button>
+    <span v-else class="none">none</span>
+  </div>
+</template>
