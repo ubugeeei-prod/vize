@@ -195,6 +195,33 @@ land before the transcript tap has read the notification."
         (accept-process-output nil 0.05))))
   (apply shutdown conn args))
 
+(defun vize-real--unsaved-component (buffer)
+  "Use Eglot to query an unsaved component. The tap checks every range."
+  (with-current-buffer buffer
+    (let ((disk (with-temp-buffer
+                  (insert-file-contents (buffer-file-name buffer))
+                  (buffer-string)))
+          (server (eglot-current-server))
+          (document (eglot--TextDocumentIdentifier)))
+      (erase-buffer)
+      (insert-file-contents (getenv "VIZE_UNSAVED_COMPONENT"))
+      (eglot--signal-textDocument/didChange)
+      (jsonrpc-request server :textDocument/definition
+                       `(:textDocument ,document :position (:line 5 :character 6))
+                       :timeout 15)
+      (jsonrpc-request server :textDocument/references
+                       `(:textDocument ,document :position (:line 1 :character 9)
+                         :context (:includeDeclaration t))
+                       :timeout 15)
+      (jsonrpc-request server :textDocument/rename
+                       `(:textDocument ,document :position (:line 1 :character 9)
+                         :newName "NewName")
+                       :timeout 15)
+      (should (buffer-modified-p))
+      (should (equal disk (with-temp-buffer
+                            (insert-file-contents (buffer-file-name buffer))
+                            (buffer-string)))))))
+
 (ert-deftest vize-eglot-real-vite-and-reference-ownership ()
   (let ((eglot-sync-connect t)
         (eglot-connect-timeout 60)
@@ -234,7 +261,8 @@ land before the transcript tap has read the notification."
             (vize-real--case "reference-invalid-retains-target-3" legacy modern t nil
                               (vize-real--change-config "tsconfig.legacy.json" "{\"vueCompilerOptions\":"))
             (vize-real--case "reference-valid-target-recovery" legacy modern nil nil
-                              (vize-real--change-config "tsconfig.legacy.json" legacy-source))))
+                              (vize-real--change-config "tsconfig.legacy.json" legacy-source)))
+          (vize-real--unsaved-component modern))
       (when server
         (advice-add 'jsonrpc-shutdown :around #'vize-real--await-exit)
         (unwind-protect (ignore-errors (eglot-shutdown server nil 10))
