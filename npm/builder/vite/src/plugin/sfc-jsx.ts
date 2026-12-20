@@ -84,12 +84,23 @@ export function lowerSfcJsx(
   filePath: string,
   script: SfcJsxScript,
   emitted: { code: string; map: SourceMapV3 | null },
-  { ssr, logWarnings = true }: { ssr: boolean; logWarnings?: boolean },
+  {
+    ssr,
+    logWarnings = true,
+    compiledCode,
+  }: { ssr: boolean; logWarnings?: boolean; compiledCode: string },
 ): { code: string; map: SourceMapV3 | null } {
   const setAside: [string, string][][] = [];
+  // A script-only Vapor component gets a generated marker and default
+  // export, followed by any HMR code. Keep that suffix outside the JSX
+  // pass so only authored references participate in component escape checks.
+  const marker = "\n_sfc_main.__vapor = true\nexport default _sfc_main";
+  const start = !ssr && compiledCode.endsWith(marker) ? emitted.code.indexOf(compiledCode) : -1;
+  const end = start < 0 ? emitted.code.length : start + compiledCode.length - marker.length;
+  const suffix = emitted.code.slice(end);
   // Each helper import becomes a placeholder on its own line, so the lines the
   // SFC map describes stay where they are.
-  const masked = emitted.code.replace(HELPER_IMPORT, (line, list: string) => {
+  const masked = emitted.code.slice(0, end).replace(HELPER_IMPORT, (line, list: string) => {
     const specifiers = helperSpecifiers(list);
     if (!specifiers) return line;
     setAside.push(specifiers);
@@ -148,7 +159,7 @@ export function lowerSfcJsx(
   }
   const loweredMap = parseSourceMap(lowered.map);
   return {
-    code,
+    code: code + suffix,
     map: emitted.map && loweredMap ? composeSourceMaps(loweredMap, emitted.map) : null,
   };
 }

@@ -306,7 +306,11 @@ export async function transformSfcModule(
   const assembled = generateOutputWithMap(compiled, outputOptions);
   const jsxScript = findSfcJsxScript(code);
   const emitted = jsxScript
-    ? lowerSfcJsx(state, realPath, jsxScript, assembled, { ssr: isSsr, logWarnings })
+    ? lowerSfcJsx(state, realPath, jsxScript, assembled, {
+        ssr: isSsr,
+        logWarnings,
+        compiledCode: compiled.code,
+      })
     : assembled;
   // Each rewrite below substitutes inside a single line, but they go through
   // `MappedModule` anyway so the map cannot silently drift if one ever does not.

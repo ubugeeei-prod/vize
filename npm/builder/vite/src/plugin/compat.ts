@@ -211,7 +211,10 @@ export function createPostTransformPlugin(state: VizePluginState): Plugin {
           const jsxScript = findSfcJsxScript(source);
           if (jsxScript) {
             const emitted = { code: transformed, map: null };
-            transformed = lowerSfcJsx(state, id, jsxScript, emitted, { ssr: isSsr }).code;
+            transformed = lowerSfcJsx(state, id, jsxScript, emitted, {
+              ssr: isSsr,
+              compiledCode: compiled.code,
+            }).code;
           }
           const defines = transformOptions?.ssr ? state.serverViteDefine : state.clientViteDefine;
           if (Object.keys(defines).length > 0) {

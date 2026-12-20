@@ -41,7 +41,7 @@ interface SfcJsxConsumer {
     file: string,
     script: { lang: "jsx" | "tsx"; line: number },
     emitted: { code: string; map: SourceMapV3 | null },
-    options: { ssr: boolean },
+    options: { ssr: boolean; compiledCode: string },
   ): { code: string; map: SourceMapV3 | null };
 }
 interface CompiledSfc extends Record<string, unknown> {
@@ -261,7 +261,7 @@ export async function compilerJsxConsumer(
         filename,
         { lang: sourceKind === "sfc-tsx" ? "tsx" : "jsx", line: 1 },
         assembled,
-        { ssr: false },
+        { ssr: false, compiledCode: compiled.code },
       );
     } catch (error) {
       packet.nativeFailure = compilerDiagnostic(error, stacks);
