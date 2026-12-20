@@ -27626,10 +27626,39 @@
           "crates/vize/tests/check_vue2_vuetify_props_cli.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::vue27_dialect::a_vue27_project_is_checked_against_its_vue_types",
+                "content_mapper_tsgo_cli::reported_model_events_11390_11391::original_model_event_maps_preserve_boundaries_and_payload_errors",
+                "content_mapper_tsgo_cli::quoted_generic_parameters::quoted_generic_parameters_keep_complete_cli_and_official_host_packets_through_repairs"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "script-setup",
@@ -27953,10 +27982,40 @@
           "crates/vize/tests/content_mapper_tsgo_directives.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_directives::template_directives_suppress_and_report_through_standard_tsgo",
+                "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair",
+                "content_mapper_tsgo_directives::owner_lsp::parent_expect_editor_repairs_preserve_whole_reports",
+                "content_mapper_tsgo_cli::directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "css-modules",
@@ -29039,10 +29098,41 @@
           "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::unicode_prop_bindings::standard_mapper_unicode_props_keep_complete_valid_invalid_repair_packets",
+                "content_mapper_tsgo_cli::unicode_prop_bindings::native_projection_preserves_all_authored_unicode_mapping_boundaries",
+                "content_mapper_tsgo_cli::incomplete_tags::standard_tsgo_pins_unfinished_template_diagnostics_and_restored_script_errors",
+                "content_mapper_tsgo_cli::quoted_generic_parameters::quoted_generic_parameters_keep_complete_cli_and_official_host_packets_through_repairs",
+                "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "related-information",
@@ -29053,10 +29143,37 @@
           "tests/tooling/content-mapper-admission-hosts.test.ts"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::project_contracts::related_information::related_information_names_authored_files_and_ranges"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "suppression-ownership",
@@ -29067,10 +29184,40 @@
           "crates/vize/src/commands/content_mapper/dispatch/wire.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 50474586745,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-50474586745-1",
+            "digest": "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_VUE": "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_directives::template_directives_suppress_and_report_through_standard_tsgo",
+                "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair",
+                "content_mapper_tsgo_directives::owner_lsp::parent_expect_editor_repairs_preserve_whole_reports",
+                "content_mapper_tsgo_cli::directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "generated-file-filtering",
@@ -29298,8 +29445,8 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 7,
-      "bound": 37,
+      "unbound": 2,
+      "bound": 42,
       "complete": 0
     }
   },
