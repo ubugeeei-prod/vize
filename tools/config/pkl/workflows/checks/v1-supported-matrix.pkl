@@ -388,7 +388,7 @@ jobs {
         uses = ci.uploadArtifact
         with {
           name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-musl-node24-${{ github.run_attempt }}"
-          path = ".qualification/v1-compiler-five-case/vdom-host-linux-${{ matrix.arch }}-node24.json"
+          path = ".qualification/v1-compiler-five-case/vdom-host-linux-${{ matrix.arch }}-musl-node24.json"
           `if-no-files-found` = "error"
           `retention-days` = ci.receiptRetentionDays
         }

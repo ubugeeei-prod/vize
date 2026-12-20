@@ -403,6 +403,22 @@ void test("the real source producer uploads bundles before same-run partial admi
     alpine.strategy.matrix.include.map((row: { target: string }) => row.target),
     ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"],
   );
+  // Admission downloads every host artifact with merge-multiple, so the
+  // uploaded receipt filenames must never collide across jobs.
+  const hostFiles = [producer, alpine].flatMap((job) =>
+    job.steps
+      .filter((step: { with?: Record<string, string> }) =>
+        step.with?.name?.startsWith("v1-host-receipts-"),
+      )
+      .map((step: { with: Record<string, string> }) => path.posix.basename(step.with.path)),
+  );
+  assert.deepEqual(hostFiles, [
+    "vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node24.json",
+    "vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-bun.json",
+    "vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node22.json",
+    "vdom-host-linux-${{ matrix.arch }}-musl-node24.json",
+  ]);
+  assert.equal(new Set(hostFiles).size, hostFiles.length);
   assert.deepEqual(workflow.jobs.admission.needs, [
     "inventory-contract",
     "compiler-vdom-five-case",
