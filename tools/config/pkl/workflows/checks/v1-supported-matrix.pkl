@@ -168,6 +168,17 @@ jobs {
         }
       }
       new Dynamic {
+        name = "Publish verified Node 24 VDOM host receipts"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-x64-node24-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/vdom-host.json"
+          `if-no-files-found` = "error"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+      new Dynamic {
         name = "Preserve both original process attempts and the actual source image"
         `if` = "${{ !cancelled() }}"
         uses = ci.uploadArtifact
