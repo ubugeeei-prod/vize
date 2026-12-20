@@ -55,7 +55,7 @@ async function session(
   const fileName = join(project, "src/App.vue");
   const dependency = join(project, "src/probe-props.ts");
   const source = join(project, "src");
-  const files = readdirSync(source, { recursive: true })
+  const files = readdirSync(source, { encoding: "utf8", recursive: true })
     .filter((name) => name.endsWith(".vue"))
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   assert.equal(files.length, sfcs, "incomplete generated project");
