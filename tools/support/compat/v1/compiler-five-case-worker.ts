@@ -120,7 +120,7 @@ export async function captureCompilerFiveCases(
         const source = read();
         const filesystem = {
           symlink: lstatSync(input).isSymbolicLink(),
-          resolved: path.relative(inputRoot, realpathSync(input)),
+          resolved: path.relative(inputRoot, realpathSync(input)).split(path.sep).join("/"),
         };
         assert.equal(filesystem.symlink, topology === "symlink");
         assert.equal(source.includes("\r\n"), topology === "crlf");

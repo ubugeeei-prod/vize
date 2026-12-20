@@ -281,9 +281,13 @@ void test("Node 22 requires a separate complete VDOM replay with one observed ru
   assert.throws(() => compilerHostReceipts(matrix, families));
 });
 
-void test("ARM64 host selectors require the observed ARM64 image and runtime on both attempts", () => {
-  for (const platform of ["linux", "darwin"] as const) {
-    const target = platform === "linux" ? "aarch64-unknown-linux-gnu" : "aarch64-apple-darwin";
+void test("host selectors require the observed native image and runtime on both attempts", () => {
+  for (const [platform, architecture, target] of [
+    ["linux", "arm64", "aarch64-unknown-linux-gnu"],
+    ["darwin", "arm64", "aarch64-apple-darwin"],
+    ["darwin", "x64", "x86_64-apple-darwin"],
+    ["win32", "x64", "x86_64-pc-windows-msvc"],
+  ] as const) {
     for (const runtimeNode of ["v22.22.0", "v24.14.0"]) {
       const families = configurations
         .filter((cfg) => !cfg.vapor)
@@ -296,17 +300,17 @@ void test("ARM64 host selectors require the observed ARM64 image and runtime on 
             backend,
             runtimeNode,
             platform,
-            architecture: "arm64" as const,
+            architecture,
             fixtureSha256: fixture.fixtureSha256,
           };
           const produce = () =>
             compilerFiveCaseBundles(root, matrix, identity, fixture.oracle, attempts);
           for (const value of attempts) value.packet!.environment.node = runtimeNode;
           assert.throws(produce);
-          for (const value of attempts) value.packet!.environment.architecture = "arm64";
-          if (platform === "darwin") {
+          for (const value of attempts) value.packet!.environment.architecture = architecture;
+          if (platform !== "linux") {
             assert.throws(produce);
-            for (const value of attempts) value.packet!.environment.platform = "darwin";
+            for (const value of attempts) value.packet!.environment.platform = platform;
             assert.throws(produce);
             attempts[0]!.packet!.environment.glibc = null;
             assert.throws(produce);
@@ -324,7 +328,10 @@ void test("ARM64 host selectors require the observed ARM64 image and runtime on 
       }
       Object.assign(families[1]!.context, { platform: platform === "darwin" ? "linux" : "darwin" });
       assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler platforms/u);
-      Object.assign(families[1]!.context, { platform, architecture: "x64" });
+      Object.assign(families[1]!.context, {
+        platform,
+        architecture: architecture === "x64" ? "arm64" : "x64",
+      });
       assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler architectures/u);
     }
   }

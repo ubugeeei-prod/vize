@@ -55,12 +55,12 @@ function main(): void {
     "qualification requires the actual Actions source build",
   );
   const platform = process.env.COMPILER_PLATFORM;
-  assert.ok(platform === "linux" || platform === "darwin");
+  assert.ok(platform === "linux" || platform === "darwin" || platform === "win32");
   assert.equal(process.platform, platform);
   const arch = process.env.COMPILER_ARCH;
   assert.ok(arch === "x64" || arch === "arm64");
   assert.equal(process.arch, arch);
-  if (platform === "darwin") assert.equal(arch, "arm64");
+  if (platform === "win32") assert.equal(arch, "x64");
   const replay = process.argv.includes("--host-node22");
   assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
@@ -70,7 +70,7 @@ function main(): void {
   assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
   const primary = path.join(root, ".qualification/v1-compiler-five-case");
-  if (arch === "arm64" || replay) {
+  if (platform !== "linux" || arch === "arm64" || replay) {
     assert.equal(configuration.backend, "vdom");
     assert.equal(configuration.sourceKind, "sfc-js");
   }
@@ -91,8 +91,11 @@ function main(): void {
       if (kind === configuration.sourceKind) continue;
       const next = compilerFiveCaseConfiguration(kind, "vdom");
       execFileSync(
-        "npm",
+        platform === "win32" ? process.execPath : "npm",
         [
+          ...(platform === "win32"
+            ? [path.join(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")]
+            : []),
           "ci",
           "--ignore-scripts",
           "--no-audit",
@@ -217,7 +220,7 @@ function observe(
   const architecture = process.arch;
   assert.ok(architecture === "arm64" || architecture === "x64");
   const context = {
-    platform: process.platform as "linux" | "darwin",
+    platform: process.platform as "linux" | "darwin" | "win32",
     architecture: architecture as "arm64" | "x64",
     ...identity,
     sourceKind: configuration.sourceKind,

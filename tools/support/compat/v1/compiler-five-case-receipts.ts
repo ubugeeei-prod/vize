@@ -42,16 +42,21 @@ export interface CompilerReceiptContext extends V1QualificationIdentity {
   buildToken: string;
   runtimeNode?: string;
   architecture?: "x64" | "arm64";
-  platform?: "linux" | "darwin";
+  platform?: "linux" | "darwin" | "win32";
 }
 
 export function compilerPlatform(context: CompilerReceiptContext) {
   const architecture = context.architecture ?? "x64";
   const os = context.platform ?? "linux";
   if (os === "darwin") {
-    assert.equal(architecture, "arm64");
     assert.equal(context.backend, "vdom");
-    return { os, architecture, libc: "none", target: "aarch64-apple-darwin" };
+    const target = architecture === "arm64" ? "aarch64-apple-darwin" : "x86_64-apple-darwin";
+    return { os, architecture, libc: "none", target };
+  }
+  if (os === "win32") {
+    assert.equal(context.backend, "vdom");
+    assert.equal(architecture, "x64");
+    return { os, architecture, libc: "msvc", target: "x86_64-pc-windows-msvc" };
   }
   assert.equal(os, "linux");
   const target =
@@ -170,7 +175,7 @@ export function compilerFiveCaseBundles(
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
     assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
-    if (platform.os === "darwin") assert.equal(attempt.packet.environment.glibc, null);
+    if (platform.os !== "linux") assert.equal(attempt.packet.environment.glibc, null);
     else assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
   }
   const runtime: V1FiveCaseRuntimeIdentity = {

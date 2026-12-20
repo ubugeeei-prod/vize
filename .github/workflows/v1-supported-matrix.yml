@@ -78,48 +78,68 @@ jobs:
   compiler-vdom-five-case:
     name: Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.platform }}-${{ matrix.arch }})
     needs: inventory-contract
-    runs-on: ${{ matrix.platform == 'darwin' && 'blacksmith-12vcpu-macos-15' || matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: linux
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
             arch: x64
             source-kind: sfc-js
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case
-          - platform: linux
+          - runner: blacksmith-32vcpu-ubuntu-2404-arm
+            platform: linux
             arch: arm64
             source-kind: sfc-js
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case
-          - platform: darwin
+          - runner: blacksmith-12vcpu-macos-15
+            platform: darwin
             arch: arm64
             source-kind: sfc-js
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case
-          - platform: linux
+          - runner: macos-15-intel
+            platform: darwin
+            arch: x64
+            source-kind: sfc-js
+            backend: vdom
+            fixture: tests/fixtures/qualification/v1-vdom-five-case
+          - runner: blacksmith-32vcpu-windows-2025
+            platform: win32
+            arch: x64
+            source-kind: sfc-js
+            backend: vdom
+            fixture: tests/fixtures/qualification/v1-vdom-five-case
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
             arch: x64
             source-kind: sfc-ts
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-ts
-          - platform: linux
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
             arch: x64
             source-kind: sfc-jsx
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-jsx
-          - platform: linux
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
             arch: x64
             source-kind: sfc-tsx
             backend: vdom
             fixture: tests/fixtures/qualification/v1-vdom-five-case-tsx
-          - platform: linux
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
             arch: x64
             source-kind: sfc-js
             backend: vapor
             fixture: tests/fixtures/qualification/v1-vapor-five-case
-          - platform: linux
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
             arch: x64
             source-kind: sfc-ts
             backend: vapor
@@ -160,6 +180,11 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      - name: Set up the Windows native toolchain
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        if: runner.os == 'Windows'
+        with:
+          arch: amd64
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
@@ -183,11 +208,12 @@ jobs:
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/capture-compiler-source-image-authority.sh"
       - name: Install the pinned independent runtime
+        shell: bash
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime"
       - name: Observe both actual processes before five-case admission
         run: node tools/commands/release/v1-compiler-five-case.ts
       - name: Publish only verified five-case bundles
-        if: ${{ matrix.arch == 'x64' }}
+        if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}

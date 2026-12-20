@@ -80,13 +80,14 @@ jobs {
   `compiler-vdom-five-case` {
     name = "Produce actual ${{ matrix.backend }} ${{ matrix.source-kind }} five-case receipts (${{ matrix.platform }}-${{ matrix.arch }})"
     needs = "inventory-contract"
-    `runs-on` = "${{ matrix.platform == 'darwin' && '\(ci.macos)' || matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || '\(ci.linux)' }}"
+    `runs-on` = "${{ matrix.runner }}"
     `timeout-minutes` = 45
     strategy {
       `fail-fast` = false
       matrix {
         include = new Listing {
           new Dynamic {
+            runner = ci.linux
             platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-js"
@@ -94,6 +95,7 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            runner = "blacksmith-32vcpu-ubuntu-2404-arm"
             platform = "linux"
             arch = "arm64"
             `source-kind` = "sfc-js"
@@ -101,6 +103,7 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            runner = ci.macos
             platform = "darwin"
             arch = "arm64"
             `source-kind` = "sfc-js"
@@ -108,6 +111,23 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            runner = "macos-15-intel"
+            platform = "darwin"
+            arch = "x64"
+            `source-kind` = "sfc-js"
+            backend = "vdom"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case"
+          }
+          new Dynamic {
+            runner = ci.windows
+            platform = "win32"
+            arch = "x64"
+            `source-kind` = "sfc-js"
+            backend = "vdom"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case"
+          }
+          new Dynamic {
+            runner = ci.linux
             platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-ts"
@@ -115,6 +135,7 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-ts"
           }
           new Dynamic {
+            runner = ci.linux
             platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-jsx"
@@ -122,6 +143,7 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-jsx"
           }
           new Dynamic {
+            runner = ci.linux
             platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-tsx"
@@ -129,6 +151,7 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case-tsx"
           }
           new Dynamic {
+            runner = ci.linux
             platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-js"
@@ -136,6 +159,7 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vapor-five-case"
           }
           new Dynamic {
+            runner = ci.linux
             platform = "linux"
             arch = "x64"
             `source-kind` = "sfc-ts"
@@ -162,6 +186,12 @@ jobs {
         uses = ci.setupNode
         with { `node-version` = "24"; `package-manager-cache` = false }
       }
+      new Dynamic {
+        name = "Set up the Windows native toolchain"
+        uses = "ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756"  // v1
+        `if` = "runner.os == 'Windows'"
+        with { arch = "amd64" }
+      }
       ci.rust("1.100.0")
       new Dynamic {
         `if` = "runner.os == 'Linux'"
@@ -185,11 +215,15 @@ jobs {
         shell = "bash"
         run = ci.workflowScript("capture-compiler-source-image-authority.sh")
       }
-      ci.command("Install the pinned independent runtime", #"npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime""#)
+      new Dynamic {
+        name = "Install the pinned independent runtime"
+        shell = "bash"
+        run = #"npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime""#
+      }
       ci.command("Observe both actual processes before five-case admission", "node tools/commands/release/v1-compiler-five-case.ts")
       new Dynamic {
         name = "Publish only verified five-case bundles"
-        `if` = "${{ matrix.arch == 'x64' }}"
+        `if` = "${{ matrix.platform == 'linux' && matrix.arch == 'x64' }}"
         uses = ci.uploadArtifact
         with {
           name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}"
