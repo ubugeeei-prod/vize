@@ -21,7 +21,10 @@ export function compilerHostReceipts(
   assert.ok(first, "missing compiler observations");
   const version = families[0]?.bundles.flatMap((bundle) => bundle.receipts)[0]?.runtime.version;
   assert.ok(version === "22" || version === "24", "unsupported compiler runtime");
-  const runtime = { name: "node", version, target: "x86_64-unknown-linux-gnu" };
+  const architecture = first.architecture ?? "x64";
+  const target =
+    architecture === "arm64" ? "aarch64-unknown-linux-gnu" : "x86_64-unknown-linux-gnu";
+  const runtime = { name: "node", version, target };
   const rows = matrix.requiredRows.filter(
     (row) =>
       row.product === "native-compiler" &&
@@ -58,6 +61,7 @@ export function compilerHostReceipts(
   };
   for (const { context, bundles } of families) {
     assert.equal(context.backend, "vdom");
+    assert.equal(context.architecture ?? "x64", architecture, "mixed compiler architectures");
     assert.equal(context.runtimeNode, first.runtimeNode, "mixed Node versions");
     if (context.runtimeNode) assert.ok(context.runtimeNode.startsWith("v" + version + "."));
     assert.equal(context.candidate, first.candidate);
@@ -83,7 +87,7 @@ export function compilerHostReceipts(
       assert.deepEqual(receipt.runtime, {
         ...runtime,
         os: "linux",
-        architecture: "x64",
+        architecture,
         libc: "glibc",
         vue: row.vue,
       });

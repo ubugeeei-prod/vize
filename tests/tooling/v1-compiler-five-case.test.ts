@@ -313,13 +313,27 @@ void test("the real source producer uploads bundles before same-run partial admi
   assert.equal(producer.needs, "inventory-contract");
   assert.equal(producer.strategy["fail-fast"], false);
   assert.deepEqual(
-    producer.strategy.matrix.include,
+    producer.strategy.matrix.include.filter((row: { arch: string }) => row.arch === "x64"),
     configurations.map((cfg) => ({
+      arch: "x64",
       backend: cfg.backend,
       "source-kind": cfg.sourceKind,
       fixture: cfg.fixture,
     })),
   );
+  assert.equal(producer.strategy.matrix.include.length, configurations.length + 1);
+  assert.deepEqual(
+    producer.strategy.matrix.include.filter((row: { arch: string }) => row.arch === "arm64"),
+    [
+      {
+        arch: "arm64",
+        backend: "vdom",
+        "source-kind": "sfc-js",
+        fixture: configurations[0]!.fixture,
+      },
+    ],
+  );
+  assert.equal(producer.env.COMPILER_ARCH, "${{ matrix.arch }}");
   assert.equal(producer.env.COMPILER_BACKEND, "${{ matrix.backend }}");
   assert.equal(producer.env.COMPILER_SOURCE_KIND, "${{ matrix.source-kind }}");
   assert.equal(producer.env.COMPILER_FIXTURE, "${{ matrix.fixture }}");
@@ -344,6 +358,7 @@ void test("the real source producer uploads bundles before same-run partial admi
     bundles.with.name,
     "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}",
   );
+  assert.equal(bundles.if, "${{ matrix.arch == 'x64' }}");
   assert.equal(bundles.with.path, ".qualification/v1-compiler-five-case/bundles/*.json");
   const raw = producer.steps.find(
     (step: { name?: string }) =>

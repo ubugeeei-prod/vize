@@ -55,7 +55,9 @@ function main(): void {
     "qualification requires the actual Actions source build",
   );
   assert.equal(process.platform, "linux");
-  assert.equal(process.arch, "x64");
+  const arch = process.env.COMPILER_ARCH;
+  assert.ok(arch === "x64" || arch === "arm64");
+  assert.equal(process.arch, arch);
   const replay = process.argv.includes("--host-node22");
   assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
@@ -65,9 +67,11 @@ function main(): void {
   assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
   const primary = path.join(root, ".qualification/v1-compiler-five-case");
-  if (replay) {
+  if (arch === "arm64" || replay) {
     assert.equal(configuration.backend, "vdom");
     assert.equal(configuration.sourceKind, "sfc-js");
+  }
+  if (replay) {
     assert.deepEqual(
       readFileSync(path.join(primary, "raw/source-build.json")),
       readFileSync(path.join(root, "npm/native/.artifacts/native/build-token-receipt.json")),
@@ -99,7 +103,7 @@ function main(): void {
     }
     const receipts = compilerHostReceipts(buildV1SupportMatrix(), families);
     writeFileSync(
-      path.join(output, replay ? "vdom-host-node22.json" : "vdom-host.json"),
+      path.join(output, `vdom-host-${arch}-node${replay ? "22" : "24"}.json`),
       JSON.stringify(receipts) + "\n",
       {
         flag: "wx",
@@ -207,7 +211,10 @@ function observe(
         : null,
     });
   }
+  const architecture = process.arch;
+  assert.ok(architecture === "arm64" || architecture === "x64");
   const context = {
+    architecture: architecture as "arm64" | "x64",
     ...identity,
     sourceKind: configuration.sourceKind,
     backend: configuration.backend,

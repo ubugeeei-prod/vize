@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { compilerFiveCaseBundles } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
 import type { CompilerPacket } from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
 import { compilerFiveCaseConfiguration } from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
@@ -15,6 +16,7 @@ import {
   fixtures,
   identity,
   matrix,
+  root,
   vaporFixtures,
 } from "./support/v1-compiler-five-case.ts";
 
@@ -277,4 +279,39 @@ void test("Node 22 requires a separate complete VDOM replay with one observed ru
   assert.throws(() => compilerHostReceipts(matrix, foreign));
   families[0]!.bundles = bundle();
   assert.throws(() => compilerHostReceipts(matrix, families));
+});
+
+void test("ARM64 host selectors require the observed ARM64 image and runtime on both attempts", () => {
+  for (const runtimeNode of ["v22.22.0", "v24.14.0"]) {
+    const families = configurations
+      .filter((cfg) => !cfg.vapor)
+      .map(({ sourceKind, backend }) => {
+        const attempts = [attempt(sourceKind), attempt(sourceKind)];
+        const fixture = fixtures[sourceKind];
+        const identity = {
+          ...context,
+          sourceKind,
+          backend,
+          runtimeNode,
+          architecture: "arm64" as const,
+          fixtureSha256: fixture.fixtureSha256,
+        };
+        const produce = () =>
+          compilerFiveCaseBundles(root, matrix, identity, fixture.oracle, attempts);
+        for (const value of attempts) value.packet!.environment.node = runtimeNode;
+        assert.throws(produce);
+        for (const value of attempts) value.packet!.environment.architecture = "arm64";
+        return { context: identity, bundles: produce() };
+      });
+    const host = compilerHostReceipts(matrix, families);
+    assert.equal(host.receipts.length, 20);
+    for (const receipt of host.receipts) {
+      assert.equal(
+        receipt.row,
+        `native-compiler/3.x/vdom/node-${runtimeNode.slice(1, 3)}/aarch64-unknown-linux-gnu`,
+      );
+    }
+    Object.assign(families[1]!.context, { architecture: "x64" });
+    assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler architectures/u);
+  }
 });
