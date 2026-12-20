@@ -75,3 +75,25 @@ fn workspace_root() -> Option<PathBuf> {
         .and_then(Path::parent)
         .map(Path::to_path_buf)
 }
+
+/// Historical captures belong to the original 7.0.2 runner. Live oracle
+/// comparisons run on either explicitly qualified compiler.
+pub(crate) fn assert_macro_checker(corsa: &Path, capture: &str) {
+    let output = std::process::Command::new(corsa)
+        .arg("--version")
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    assert!(output.stderr.is_empty(), "{output:?}");
+    let version = std::str::from_utf8(&output.stdout)
+        .unwrap()
+        .trim_end_matches(['\r', '\n']);
+    if std::env::var_os(capture).is_some() {
+        assert_eq!(version, "Version 7.0.2");
+    } else {
+        assert!(
+            matches!(version, "Version 7.0.2" | "Version 7.1.2"),
+            "{version}"
+        );
+    }
+}
