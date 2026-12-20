@@ -1,3 +1,4 @@
+import { historicalChecker } from "./support/historical-checker.ts";
 import { currentRuleDocumentationMessages } from "./support/current-rule-documentation.ts";
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import assert from "node:assert/strict";
@@ -83,15 +84,7 @@ await test("source-built lint preserves complete original P0 findings with nativ
     evidence.build = { receipt, expected: build };
     persist();
     validateBuildReceipt(receipt, build);
-    const extension = process.platform === "win32" ? ".exe" : "";
-    const provider = path.join(
-      root,
-      "node_modules/@typescript",
-      `typescript-${process.platform}-${process.arch}`,
-    );
-    const native = path.join(provider, "lib", `tsc${extension}`);
-    const nativePackage = JSON.parse(fs.readFileSync(path.join(provider, "package.json"), "utf8"));
-    assert.equal(nativePackage.version, "7.0.2");
+    const { executable: native, manifest: nativePackage } = historicalChecker(root);
     const env = { ...process.env, CORSA_BIN: native };
     delete env.VIZE_TEST_DISABLE_TSGO;
     const version = capture(native, ["--version"], directory, env);

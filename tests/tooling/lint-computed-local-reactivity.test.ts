@@ -1,3 +1,4 @@
+import { historicalChecker } from "./support/historical-checker.ts";
 import { currentRuleDocumentationMessages } from "./support/current-rule-documentation.ts";
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import assert from "node:assert/strict";
@@ -109,16 +110,7 @@ await test("source CLI reruns current ref reads and retains real snapshot/deferr
   fs.mkdirSync(path.dirname(output), { recursive: true });
   const save = () => fs.writeFileSync(output, JSON.stringify(evidence, null, 2) + "\n");
   try {
-    const extension = process.platform === "win32" ? ".exe" : "";
-    const provider = path.join(
-      root,
-      "node_modules/@typescript",
-      `typescript-${process.platform}-${process.arch}`,
-    );
-    const native = path.join(provider, "lib", `tsc${extension}`);
-    const nativePackage = JSON.parse(
-      fs.readFileSync(path.join(provider, "package.json"), "utf8"),
-    ) as { version: string };
+    const { executable: native, manifest: nativePackage } = historicalChecker(root);
     const corsa: Corsa = { package: nativePackage, binarySha256: digest(fs.readFileSync(native)) };
     evidence.corsa = corsa;
     save();
