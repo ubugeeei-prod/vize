@@ -1,0 +1,2 @@
+<script setup lang="ts">let value = 1;</script>
+<template>{{ value.missing }}</template>

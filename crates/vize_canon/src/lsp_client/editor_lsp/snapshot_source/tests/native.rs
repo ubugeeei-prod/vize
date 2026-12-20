@@ -281,6 +281,7 @@ fn stdlib_and_overlay(expected_version: &str) {
     let source = root.path().join("source.ts");
     let disk_source = b"export const original: number = 1;\n";
     let overlay = "export const emoji = '😀';\r\nexport const nullable: object | null = null; Object.keys(nullable);\r\n";
+    assert_eq!(include_str!("../../../../../../../tests/_fixtures/differential/typechecker/attached-editor-snapshot-14946/source.overlay.ts.txt").replace('\n', "\r\n"), overlay);
     std::fs::write(&config, config_bytes).unwrap();
     std::fs::write(&source, disk_source).unwrap();
     let foreign = tempfile::tempdir().unwrap();

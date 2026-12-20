@@ -18,7 +18,7 @@ for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-ch
   log="$capture/editor-project-$version.log"
   CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --test native_vue_check -- \
     --nocapture --color never --test-threads=1 2>&1 | tee "$log"
-  grep -Fq 'test result: ok. 11 passed; 0 failed; 0 ignored;' "$log"
+  grep -Fq 'test result: ok. 12 passed; 0 failed; 0 ignored;' "$log"
   if grep -Fq 'skipping' "$log"; then exit 1; fi
   log="$capture/fix-history-$version.log"
   CORSA_PATH="$runtime" VIZE_TEST_TSGO_PATH="$runtime" \

@@ -185,3 +185,49 @@ fn real_native_vue_checker_retains_complete_js_ts_diagnostics_and_original_owner
         block_on(bridge.shutdown()).unwrap();
     }
 }
+
+#[test]
+fn attached_editor_owns_the_unsaved_projection_on_both_sides_of_the_pull() {
+    let source = include_str!(
+        "../../../../tests/_fixtures/differential/typechecker/attached-editor-snapshot-14946/Entry.vue.txt"
+    );
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("Entry.vue");
+    let projection = root.path().join("Entry.vue.ts");
+    std::fs::write(&path, source).unwrap();
+    let bridge = configured(root.path());
+    let arena = Allocator::default();
+    let observed = lower_sfc_native(&arena, source, options());
+    block_on(bridge.spawn()).unwrap();
+    assert!(!projection.exists());
+    let checked = block_on(bridge.check_native_vue(observed.admitted().unwrap(), &path)).unwrap();
+    let custody = checked.diagnosing_configuration();
+    for snapshot in [custody.before(), custody.after()] {
+        assert_eq!(
+            snapshot.project().compiler_options,
+            checked.configuration().options
+        );
+        assert_eq!(
+            Path::new(&snapshot.project().config_file_name),
+            checked.diagnostic_configuration_path()
+        );
+        assert!(snapshot.projects().contains(snapshot.project()));
+    }
+    let member = source.find("missing").unwrap() as u32;
+    assert_eq!(
+        checked.authored_spans(),
+        [Ok(Span::new(member, member + 7))]
+    );
+    let DocumentDiagnosticReportResult::Report(DocumentDiagnosticReport::Full(full)) =
+        checked.report()
+    else {
+        panic!("complete native report required")
+    };
+    assert_eq!(
+        serde_json::to_value(&full.full_document_diagnostic_report.items).unwrap(),
+        serde_json::json!([{"range":{"start":{"line":4,"character":6},"end":{"line":4,"character":13}},"severity":1,"code":2339,"source":"ts","message":"Property 'missing' does not exist on type 'number'."}])
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), source.as_bytes());
+    assert!(!projection.exists());
+    block_on(bridge.shutdown()).unwrap();
+}
