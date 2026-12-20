@@ -331,6 +331,11 @@ export function generateOutputWithMap(
     );
   }
 
+  // Vue devtools and component inspectors use the SFC's source filename.
+  if (filePath && exportsSfcMain && isDev && !isProduction) {
+    emitted.edit(`${emitted.code}\n_sfc_main.__file = ${JSON.stringify(filePath)};`);
+  }
+
   // Add HMR support in development (skip in production)
   if (!isProduction && isDev && exportsDefault) {
     const effectiveHmrUpdateType =

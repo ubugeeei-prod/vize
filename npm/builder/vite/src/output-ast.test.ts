@@ -50,3 +50,29 @@ void test("generateOutput preserves pure annotations on default exports", () => 
   assert.match(output, /const _sfc_main = \/\*#__PURE__\*\/ defineComponent/);
   assert.match(output, /export default _sfc_main;/);
 });
+
+void test("generateOutput exposes the SFC filename only in development", () => {
+  const filePath = '/src/My "component".vue';
+  for (const code of [
+    "export default { name: 'Example' };",
+    "const _sfc_main = {};\nexport default _sfc_main;",
+    "export function render() { return null; }",
+  ]) {
+    const compiled = { code, scopeId: "filename", hasScoped: false };
+    const development = generateOutput(compiled, {
+      isProduction: false,
+      isDev: true,
+      filePath,
+    });
+    assert.ok(development.includes(`_sfc_main.__file = ${JSON.stringify(filePath)};`));
+    assert.ok(development.indexOf("_sfc_main.__file") < development.indexOf("__hmrId"));
+
+    const production = generateOutput(compiled, {
+      isProduction: true,
+      isDev: false,
+      filePath,
+    });
+    assert.doesNotMatch(production, /__file/);
+    assert.ok(!production.includes(filePath));
+  }
+});
