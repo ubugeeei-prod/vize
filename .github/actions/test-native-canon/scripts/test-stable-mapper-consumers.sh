@@ -13,10 +13,10 @@ sha256sum "$VIZE_TEST_CONTENT_MAPPER_TSGO" > "$capture/compiler.sha256"
 cp "$RUNNER_TEMP/tanstack-slot-14824/package-lock.json" "$capture/"
 cargo test --locked --profile ci -p vize --test integration -- \
   content_mapper_tsgo_editor_accuracy:: \
-  content_mapper_tsgo_cli::runtime_null_use_14812:: \
-  content_mapper_tsgo_cli::imported_ref_slots_14815:: \
-  content_mapper_tsgo_cli::tanstack_cell_context_slots_14824:: \
-  content_mapper_tsgo_cli::relative_sibling_slots_14835:: \
+  content_mapper_tsgo_cli::runtime_null_use:: \
+  content_mapper_tsgo_cli::imported_ref_slots:: \
+  content_mapper_tsgo_cli::tanstack_cell_context_slots:: \
+  content_mapper_tsgo_cli::relative_sibling_slots:: \
   --nocapture --color never --test-threads=1 2>&1 | tee "$capture/consumers.log"
 grep -Fq 'runtime-null-use-14812-actual-packets 20' "$capture/consumers.log"
 grep -Fq 'imported-ref-slots-14815-actual-packets 22' "$capture/consumers.log"
