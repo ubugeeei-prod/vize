@@ -167,7 +167,7 @@ void test("the Content Mapper v1 obligation inventory is complete, owned and fai
     ...qualification.performance,
     ...qualification.runtimeAndCorpus,
   ];
-  assert.deepEqual(obligations.filter((item) => item.qualification === "unbound"), []);
+  assert.ok(obligations.every((item) => item.qualification !== "unbound"));
   const ids = new Set<string>();
   for (const obligation of obligations) {
     assert.ok(!ids.has(obligation.id), `duplicate Content Mapper obligation ${obligation.id}`);
