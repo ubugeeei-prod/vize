@@ -198,21 +198,18 @@ function workflowRunnerLabels(
       return [];
     }
     if (file === "v1-supported-matrix.yml" && id === "compiler-vdom-five-case") {
-      // Only the VDOM sfc-js producer adds native Linux and macOS ARM64 runs.
-      assert.equal(
-        value["runs-on"],
-        "${{ matrix.platform == 'darwin' && 'blacksmith-12vcpu-macos-15' || matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}",
-      );
+      // Only the reviewed Linux ARM64 producer needs a label outside the shared list.
+      assert.equal(value["runs-on"], "${{ matrix.runner }}");
       assert.ok(isRecord(value.strategy));
-      assert.deepEqual([...new Set(valuesForMatrixKey(value.strategy.matrix, "platform"))].sort(), [
-        "darwin",
-        "linux",
+      const runners = valuesForMatrixKey(value.strategy.matrix, "runner");
+      assert.deepEqual([...new Set(runners)].sort(), [
+        "blacksmith-12vcpu-macos-15",
+        "blacksmith-32vcpu-ubuntu-2404",
+        "blacksmith-32vcpu-ubuntu-2404-arm",
+        "blacksmith-32vcpu-windows-2025",
+        "macos-15-intel",
       ]);
-      assert.deepEqual([...new Set(valuesForMatrixKey(value.strategy.matrix, "arch"))].sort(), [
-        "arm64",
-        "x64",
-      ]);
-      return ["blacksmith-32vcpu-ubuntu-2404"];
+      return runners.filter((runner) => runner !== "blacksmith-32vcpu-ubuntu-2404-arm");
     }
     if (hostedJobs.includes(id)) {
       assert.equal(value["runs-on"], hostedZeroComputeRunner, id);

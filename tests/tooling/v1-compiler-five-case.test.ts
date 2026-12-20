@@ -312,9 +312,13 @@ void test("the real source producer uploads bundles before same-run partial admi
   const producer = workflow.jobs["compiler-vdom-five-case"];
   assert.equal(producer.needs, "inventory-contract");
   assert.equal(producer.strategy["fail-fast"], false);
+  const primary = producer.strategy.matrix.include.filter(
+    (row: { arch: string; platform: string }) => row.platform === "linux" && row.arch === "x64",
+  );
   assert.deepEqual(
-    producer.strategy.matrix.include.filter((row: { arch: string }) => row.arch === "x64"),
+    primary,
     configurations.map((cfg) => ({
+      runner: "blacksmith-32vcpu-ubuntu-2404",
       platform: "linux",
       arch: "x64",
       backend: cfg.backend,
@@ -322,12 +326,17 @@ void test("the real source producer uploads bundles before same-run partial admi
       fixture: cfg.fixture,
     })),
   );
-  assert.equal(producer.strategy.matrix.include.length, configurations.length + 2);
   assert.deepEqual(
-    producer.strategy.matrix.include.filter((row: { arch: string }) => row.arch === "arm64"),
-    ["linux", "darwin"].map((platform) => ({
+    producer.strategy.matrix.include.filter((row: unknown) => !primary.includes(row)),
+    [
+      ["linux", "arm64", "blacksmith-32vcpu-ubuntu-2404-arm"],
+      ["darwin", "arm64", "blacksmith-12vcpu-macos-15"],
+      ["darwin", "x64", "macos-15-intel"],
+      ["win32", "x64", "blacksmith-32vcpu-windows-2025"],
+    ].map(([platform, arch, runner]) => ({
       platform,
-      arch: "arm64",
+      arch,
+      runner,
       backend: "vdom",
       "source-kind": "sfc-js",
       fixture: configurations[0]!.fixture,
@@ -359,7 +368,7 @@ void test("the real source producer uploads bundles before same-run partial admi
     bundles.with.name,
     "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}",
   );
-  assert.equal(bundles.if, "${{ matrix.arch == 'x64' }}");
+  assert.equal(bundles.if, "${{ matrix.platform == 'linux' && matrix.arch == 'x64' }}");
   assert.equal(bundles.with.path, ".qualification/v1-compiler-five-case/bundles/*.json");
   const raw = producer.steps.find(
     (step: { name?: string }) =>
