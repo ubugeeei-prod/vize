@@ -12,6 +12,7 @@ pub(crate) mod lsp_vue_project;
 pub(crate) mod nuxt_cli;
 pub(crate) mod nuxt_fifo;
 pub(crate) mod nuxt_stress;
+pub(crate) mod project_oracle;
 pub(crate) mod rename_application;
 pub(crate) mod terminal_rule_references;
 pub(crate) mod vite_config;

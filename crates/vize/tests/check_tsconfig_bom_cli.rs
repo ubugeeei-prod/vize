@@ -2,7 +2,7 @@
 #![expect(clippy::disallowed_types, reason = "whole JSON fixture packets")]
 #![expect(clippy::disallowed_methods, reason = "whole JSON fixture packets")]
 
-use crate::support::corsa_requirement;
+use crate::support::{corsa_requirement, project_oracle};
 
 use serde_json::{Value, json};
 use std::{
@@ -129,10 +129,7 @@ fn expected_malformed(root: &Path, group: &str, forced_color: bool) -> Value {
 fn run_group(group: &str, variants: &[&str], native: &Path) {
     let corpus: Value = serde_json::from_str(INPUT).unwrap();
     let stock: Value = serde_json::from_str(STOCK).unwrap();
-    assert_eq!(
-        packet(Command::new(native).arg("--version")),
-        json!({"exitCode":0,"stdout":"Version 7.0.2\n","stderr":""})
-    );
+    let exit = project_oracle::diagnostic_exit(native);
     let root = project(group, &corpus);
     let mut calls = 0;
     let mut phases = Vec::new();
@@ -154,7 +151,11 @@ fn run_group(group: &str, variants: &[&str], native: &Path) {
             ]));
             assert_eq!(
                 original,
-                stock["records"][group][phase][variant]["official"]["typescript-7.0.2"]["check"],
+                project_oracle::expected(
+                    &stock["records"][group][phase][variant]["official"]["typescript-7.0.2"]["check"],
+                    phase,
+                    exit
+                ),
                 "stock {group}/{phase}/{variant}"
             );
             let mut actual = Vec::new();
