@@ -57,7 +57,7 @@ async function session(
   const source = join(project, "src");
   const files = readdirSync(source, { recursive: true })
     .filter((name) => name.endsWith(".vue"))
-    .sort();
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   assert.equal(files.length, sfcs, "incomplete generated project");
   const backup = readFileSync(fileName);
   const samples: Sample[] = [];
