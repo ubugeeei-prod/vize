@@ -1,0 +1,26 @@
+{
+  "schema": "vize.v1-vapor-five-case-fixtures.v1",
+  "backend": "vapor",
+  "sourceKind": "sfc-jsx",
+  "files": {
+    "boundary.vue.txt": "53e1e9491ccd69d043d24bc84329af8c929e6a522ce3e1f8a7253b0ec675b285",
+    "positive.vue.txt": "7721cf0ea162b8623488ec81d45c7d1bbeee3db1158214f13adea3490cc216dd",
+    "runtime/package-lock.json": "7cab1215a348046fb01e348e89eb7b3dfb072167508fdb681c737648d04d3682",
+    "runtime/package.json": "7d08c75acb8f4855c5342a7d3093e2d6aefb271526bd29556bc258ece24736c7"
+  },
+  "oracle": {
+    "path": "oracle.json",
+    "sha256": "447156479fbd4b31eac2ce93ba36f086a63bb83f4ecaa0dd3d975f9f869b85e3"
+  },
+  "baseline": {
+    "version": "0.922.0",
+    "source": "e94b1be2af41ab5ee824872fab7dea3e9ff228d5",
+    "tag": "8a8ac2faf58b01ce21df0157eaa60df53d240dcf",
+    "nativeSha256": "a591cdc4447611be0c6b9901b2708ffe360f9f70caaedce8754bf0738757bdff",
+    "platform": "aarch64-apple-darwin",
+    "node": "24.21.0",
+    "independentObservations": 2,
+    "consumerSource": "65db8952ccc2114e8d117c8809956726e7951c90"
+  },
+  "scope": "Closed Vapor SFC JSX observations using the released native image with the identified Vite consumer and the independent Vue and vue-jsx-vapor compilers. No candidate, host or release credit."
+}

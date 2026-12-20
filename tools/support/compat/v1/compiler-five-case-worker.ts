@@ -98,6 +98,7 @@ export async function captureCompilerFiveCases(
         native,
         path.join(root, configuration.fixture, "runtime"),
         exceptionStacks,
+        configuration.vapor,
       )
     : null;
   const inputRoot = path.join(output, "inputs");

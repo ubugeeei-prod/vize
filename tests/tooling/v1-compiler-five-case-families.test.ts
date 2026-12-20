@@ -23,13 +23,13 @@ import {
   vaporFixtures,
 } from "./support/v1-compiler-five-case.ts";
 
-void test("six renderer/language families join only thirty selectors without host or release credit", () => {
+void test("eight renderer/language families join only forty selectors without host or release credit", () => {
   const bundles = configurations.flatMap(({ sourceKind, backend }) =>
     bundle([attempt(sourceKind, backend), attempt(sourceKind, backend)], sourceKind, backend),
   );
   const result = admitV1Qualification(matrix, identity, bundles, []);
-  assert.equal(result.counts.admittedCaseSelectors, 30);
-  assert.equal(result.counts.missingCaseSelectors, 440);
+  assert.equal(result.counts.admittedCaseSelectors, 40);
+  assert.equal(result.counts.missingCaseSelectors, 430);
   assert.equal(result.counts.completeRequiredRows, 0);
   assert.equal(result.counts.blockingGaps, 7);
   assert.equal(result.releaseReady, false);
@@ -45,14 +45,12 @@ void test("six renderer/language families join only thirty selectors without hos
   );
 });
 
-void test("renderer labels cannot grant another backend credit or unsupported Vapor JSX credit", () => {
+void test("renderer labels cannot grant another backend credit", () => {
   assert.throws(
     () => compilerFiveCaseConfiguration("sfc-js", "other"),
     /unknown compiler backend/u,
   );
-  for (const kind of ["sfc-jsx", "sfc-tsx"])
-    assert.throws(() => compilerFiveCaseConfiguration(kind, "vapor"), /Vapor producer/u);
-  for (const kind of ["sfc-js", "sfc-ts"] as const) {
+  for (const kind of ["sfc-js", "sfc-ts", "sfc-jsx", "sfc-tsx"] as const) {
     assert.throws(
       () => bundle([attempt(kind), attempt(kind)], kind, "vapor"),
       /actual observed renderer/u,
@@ -450,5 +448,32 @@ void test("Alpine Node 24 requires the mapped musl loader in both processes on e
     );
     Object.assign(families[1]!.context, { libc: "glibc" });
     assert.throws(() => compilerHostReceipts(matrix, families));
+  }
+});
+
+void test("script-only Vapor JSX requires the actual marker, lowering, refusals and click", () => {
+  for (const kind of ["sfc-jsx", "sfc-tsx"] as const) {
+    for (const edit of [
+      (p: CompilerPacket) => {
+        p.observations[0]!.jsx!.nativeCalls[0]!.options!.vapor = false;
+      },
+      (p: CompilerPacket) => {
+        p.observations[0]!.jsx!.nativeModule!.code =
+          p.observations[0]!.jsx!.nativeModule!.code.replace("__vapor", "other");
+      },
+      (p: CompilerPacket) => {
+        p.observations[2]!.jsx!.nativeFailure = null;
+      },
+      (p: CompilerPacket) => {
+        p.observations[6]!.reference.errors = [];
+      },
+      (p: CompilerPacket) => {
+        p.observations[8]!.nativeRuntime!.clicked = "stale";
+      },
+    ]) {
+      const changed = attempt(kind, "vapor");
+      edit(changed.packet!);
+      assert.throws(() => bundle([attempt(kind, "vapor"), changed], kind, "vapor"));
+    }
   }
 });

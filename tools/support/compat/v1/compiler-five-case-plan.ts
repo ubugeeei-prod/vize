@@ -20,10 +20,6 @@ export function compilerFiveCaseConfiguration(
   const target = COMPILER_BACKENDS.find((value) => value === backend);
   assert.ok(target, `unknown compiler backend: ${backend}`);
   const vapor = target === "vapor";
-  assert.ok(
-    !vapor || kind === "sfc-js" || kind === "sfc-ts",
-    "Vapor producer covers SFC JS/TS only",
-  );
   const fixture = vapor ? "tests/fixtures/qualification/v1-vapor-five-case" : VDOM_FIXTURE;
   return {
     sourceKind: kind,
@@ -38,7 +34,9 @@ export function compilerFiveCaseConfiguration(
     referenceExtension: kind === "sfc-ts" || kind === "sfc-tsx" ? "mts" : "mjs",
     jsx: kind === "sfc-jsx" || kind === "sfc-tsx",
     baselineVersion: vapor
-      ? "0.887.0"
+      ? kind === "sfc-jsx" || kind === "sfc-tsx"
+        ? "0.922.0"
+        : "0.887.0"
       : kind === "sfc-jsx" || kind === "sfc-tsx"
         ? "0.886.0"
         : "0.885.0",
@@ -84,11 +82,18 @@ export function compilerFiveCaseInputs(
     return topology === "crlf" ? original.replaceAll("\n", "\r\n") : original;
   };
   const positive = read("positive.vue.txt");
-  const negative = editInput(positive, uniqueEdit(positive, "<button ", "<button v-else "));
+  const negative = editInput(
+    positive,
+    configuration.vapor && configuration.jsx
+      ? uniqueEdit(positive, "</span>", "</em>")
+      : uniqueEdit(positive, "<button ", "<button v-else "),
+  );
   const boundary = read("boundary.vue.txt");
-  const malformedEdit = uniqueEdit(positive, "{{ count }}", "{{ count + }}");
+  const expr = configuration.jsx && configuration.vapor ? "<span>{count.value}" : "{{ count }}";
+  const bad = configuration.jsx && configuration.vapor ? "<span>{count.value + }" : "{{ count + }}";
+  const malformedEdit = uniqueEdit(positive, expr, bad);
   const malformed = editInput(positive, malformedEdit);
-  const repairEdit = uniqueEdit(malformed, "{{ count + }}", "{{ count }}");
+  const repairEdit = uniqueEdit(malformed, bad, expr);
   assert.equal(editInput(malformed, repairEdit), positive);
   return { positive, negative, boundary, malformed, malformedEdit, repairEdit };
 }

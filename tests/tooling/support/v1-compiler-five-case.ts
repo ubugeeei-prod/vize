@@ -28,16 +28,16 @@ export const fixtures = {
 export const vaporFixtures = {
   "sfc-js": readCompilerOracle(root, "sfc-js", "vapor"),
   "sfc-ts": readCompilerOracle(root, "sfc-ts", "vapor"),
+  "sfc-jsx": readCompilerOracle(root, "sfc-jsx", "vapor"),
+  "sfc-tsx": readCompilerOracle(root, "sfc-tsx", "vapor"),
 };
 export const configurations = [
   ...VDOM_SOURCE_KINDS.map((kind) => compilerFiveCaseConfiguration(kind)),
-  ...(["sfc-js", "sfc-ts"] as const).map((kind) => compilerFiveCaseConfiguration(kind, "vapor")),
+  ...VDOM_SOURCE_KINDS.map((kind) => compilerFiveCaseConfiguration(kind, "vapor")),
 ];
 export function selectFixture(sourceKind: VdomSourceKind, backend: CompilerBackend) {
   compilerFiveCaseConfiguration(sourceKind, backend);
-  return backend === "vdom"
-    ? fixtures[sourceKind]
-    : vaporFixtures[sourceKind as "sfc-js" | "sfc-ts"];
+  return backend === "vdom" ? fixtures[sourceKind] : vaporFixtures[sourceKind];
 }
 export const matrix = buildV1SupportMatrix();
 export const identity = { candidate: "1".repeat(40), run: 44_000_000_000, runAttempt: 1 };

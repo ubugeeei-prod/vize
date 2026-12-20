@@ -27,7 +27,7 @@ interface BabelApi {
 interface SfcJsxConsumer {
   lowerSfcJsx(
     state: {
-      mergedOptions: { jsxMode: "vdom"; jsxCompat: "native"; vapor: false };
+      mergedOptions: { jsxMode: "vdom" | "vapor"; jsxCompat: "native"; vapor: boolean };
       logger: {
         info(...args: unknown[]): void;
         warn(...args: unknown[]): void;
@@ -120,11 +120,10 @@ export async function compilerJsxConsumer(
   native: typeof import("../../../../npm/native/index.js"),
   runtimeDirectory: string,
   stacks: string[],
+  vapor: boolean,
 ) {
   const require = createRequire(path.join(runtimeDirectory, "package.json"));
-  const babel = require("@babel/core") as BabelApi;
-  const vueJsx = require("@vue/babel-plugin-jsx");
-  const tsSyntax = require("@babel/plugin-syntax-typescript");
+
   const version = (name: string) => {
     let directory = path.dirname(require.resolve(name));
     for (;;) {
@@ -143,12 +142,38 @@ export async function compilerJsxConsumer(
       directory = parent;
     }
   };
-  const versions = {
-    babel: version("@babel/core"),
-    vueJsx: version("@vue/babel-plugin-jsx"),
-    syntaxTypescript: version("@babel/plugin-syntax-typescript"),
-  };
-  assert.deepEqual(versions, { babel: "7.29.0", vueJsx: "2.0.1", syntaxTypescript: "7.28.6" });
+  const transform = vapor
+    ? (
+        require("vue-jsx-vapor/api") as {
+          transformVueJsxVapor(
+            code: string,
+            id: string,
+            options: object,
+            map: boolean,
+          ): { code: string; map: string };
+        }
+      ).transformVueJsxVapor
+    : null;
+  const vaporHook = vapor
+    ? pinCompilerImport(
+        "/vue-jsx-vapor/vapor",
+        path.join(path.dirname(require.resolve("@vue-jsx-vapor/runtime")), "vapor.js"),
+        runtimeDirectory,
+      )
+    : null;
+  const versions = vapor
+    ? { vueJsxVapor: version("vue-jsx-vapor") }
+    : {
+        babel: version("@babel/core"),
+        vueJsx: version("@vue/babel-plugin-jsx"),
+        syntaxTypescript: version("@babel/plugin-syntax-typescript"),
+      };
+  assert.deepEqual(
+    versions,
+    vapor
+      ? { vueJsxVapor: "3.2.26" }
+      : { babel: "7.29.0", vueJsx: "2.0.1", syntaxTypescript: "7.28.6" },
+  );
   const original = native.compileJsx;
   const originalSfc = native.compileSfc;
   let active: JsxNativeCall[] | null = null;
@@ -230,6 +255,7 @@ export async function compilerJsxConsumer(
           templateSourceMap: true,
           inlineTemplate: true,
           isProd: production,
+          ...(vapor ? { vapor: true } : {}),
         },
         source,
       );
@@ -247,7 +273,7 @@ export async function compilerJsxConsumer(
       packet.assembledModule = structuredClone(assembled);
       packet.nativeModule = product.lowerSfcJsx(
         {
-          mergedOptions: { jsxMode: "vdom", jsxCompat: "native", vapor: false },
+          mergedOptions: { jsxMode: vapor ? "vapor" : "vdom", jsxCompat: "native", vapor },
           logger: {
             info: log("info"),
             warn: log("warn"),
@@ -280,6 +306,15 @@ export async function compilerJsxConsumer(
     try {
       const lang = sourceKind === "sfc-tsx" ? "tsx" : "jsx";
       const sourceFilename = `${filename}.${lang}`;
+      if (transform) {
+        const result = transform(code, sourceFilename + "?vapor=true", {}, true);
+        assert.ok(result.code && result.map);
+        packet.referenceModule = { code: result.code, map: JSON.parse(result.map) };
+        return;
+      }
+      const babel = require("@babel/core") as BabelApi;
+      const vueJsx = require("@vue/babel-plugin-jsx");
+      const tsSyntax = require("@babel/plugin-syntax-typescript");
       const plugins: unknown[] = [];
       if (lang === "tsx") plugins.push([tsSyntax.default ?? tsSyntax, { isTSX: true }]);
       plugins.push([vueJsx.default ?? vueJsx, {}]);
@@ -303,6 +338,7 @@ export async function compilerJsxConsumer(
     lowerReference,
     close() {
       hook?.deregister();
+      vaporHook?.deregister();
       assert.ok(Reflect.set(native, "compileJsx", original));
       assert.ok(Reflect.set(native, "compileSfc", originalSfc));
     },

@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 /** Route imports in unmodified compiled modules to the exact fixture dependencies. */
 export function pinCompilerImport(
-  specifier: "vue" | "@vizejs/native",
+  specifier: "vue" | "@vizejs/native" | "/vue-jsx-vapor/vapor",
   file: string,
   directory: string,
 ) {
