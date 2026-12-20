@@ -1,7 +1,13 @@
 //! Read provenance while borrowing the current client world.
 
 use super::{CorsaProjectClient, DiagnosticFetch, PhasedDiagnostic, String, cstr};
-use crate::lsp_client::initial_diagnostics::native_diagnostics;
+use crate::{
+    file_uri::{file_uri_to_path, path_to_typescript_name},
+    lsp_client::{
+        editor_lsp::snapshot_source::decode_lifetime_project_snapshot_text,
+        initial_diagnostics::native_diagnostics,
+    },
+};
 
 impl CorsaProjectClient {
     pub(crate) fn request_diagnostics_full_with_provenance(
@@ -68,13 +74,27 @@ impl CorsaProjectClient {
             return Ok(None);
         };
         let snapshot = session.snapshot_lease();
-        let rows = native_diagnostics::read_for_source(
-            session.client(),
-            &snapshot,
-            session.project(),
-            &document_uri,
-            Some(text.as_str()),
-        )?;
+        // Keep the compiler ABI unchanged. Establish byte ownership with
+        // the typed SDK on exactly the lease used for the compiler kinds.
+        let Some(path) = file_uri_to_path(&document_uri).filter(|path| path.is_absolute()) else {
+            return Ok(None);
+        };
+        let name = path_to_typescript_name(&path);
+        let client = session.client();
+        let project = session.project();
+        let Some(encoded) = corsa::runtime::block_on(client.get_source_file(
+            snapshot.handle.clone(),
+            project.id.clone(),
+            name.as_str(),
+        ))
+        .map_err(|error| cstr!("Cannot verify the editor source: {error}"))?
+        else {
+            return Ok(None);
+        };
+        if decode_lifetime_project_snapshot_text(&encoded, &name) != Ok(text.as_str()) {
+            return Ok(None);
+        }
+        let rows = native_diagnostics::read(client, &snapshot, project, &document_uri)?;
         Ok(rows.map(|rows| self.remap_phased_diagnostics(rows)))
     }
 }
