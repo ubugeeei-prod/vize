@@ -69,6 +69,20 @@ void test("historical native phase campaigns run only on schedule or explicit im
     );
 });
 
+void test("all four historical native captures keep their original checker", () => {
+  const captures = job.steps.filter(
+    (step: { env?: Record<string, string> }) => step.env?.VIZE_TEST_REQUIRE_TSGO === "1",
+  );
+  assert.equal(captures.length, 4);
+  for (const step of captures) {
+    assert.equal(
+      step.env.CORSA_PATH,
+      "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc",
+      step.name,
+    );
+  }
+});
+
 void test("scheduled source identity follows the immutable event and manual source remains explicit", () => {
   const main = "1".repeat(40);
   const historical = "2".repeat(40);

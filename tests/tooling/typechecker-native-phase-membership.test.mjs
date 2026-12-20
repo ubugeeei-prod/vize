@@ -63,6 +63,14 @@ function invertDriver(entry, current) {
   const clauses = [...entry.forwardClauses];
   if (entry.file === phaseDriver) clauses.push(provenanceClause);
   clauses.push(...(workerClauses.get(entry.file) ?? []));
+  // Only the Linux x64 package location moves. Invert the exact change
+  // before comparing the entire driver with the immutable source.
+  if (entry.file === phaseDriver) {
+    clauses.push([
+      '          "node_modules/@typescript",\n          `typescript-${process.platform}-${process.arch}`,\n',
+      '          process.platform === "linux" && process.arch === "x64"\n            ? "tests/node_modules/historical-checker-linux-x64"\n            : `node_modules/@typescript/typescript-${process.platform}-${process.arch}`,\n',
+    ]);
+  }
   for (const [before, after] of clauses.reverse()) {
     assert.equal(current.split(after).length, 2, entry.file);
     current = current.replace(after, before);

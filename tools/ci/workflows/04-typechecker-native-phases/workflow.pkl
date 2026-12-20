@@ -103,6 +103,7 @@ jobs {
         `if` = "github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.historical_projection_receipt)"
         env {
           VIZE_TEST_REQUIRE_TSGO = "1"
+          CORSA_PATH = "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc"
           VIZE_TEMPLATE_EMIT_CAPTURE = "${{ runner.temp }}/template-dollar-emit"
           VIZE_VUE_HELPER_CAPTURE = "${{ runner.temp }}/config-scoped-vue-helpers"
           VIZE_TSCONFIG_TYPES_CAPTURE = "${{ runner.temp }}/tsconfig-types-extends"
@@ -121,6 +122,7 @@ jobs {
         `if` = "github.event_name == 'schedule'"
         env {
           VIZE_TEST_REQUIRE_TSGO = "1"
+          CORSA_PATH = "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc"
           VIZE_TYPECHECK_REGRESSION_CAPTURE = "${{ runner.temp }}/outside-import-types"
         }
         run = ci.workflowScript("qualify-original-outside-import-types-with-the-source-cli-and-official-n.sh")
@@ -139,6 +141,7 @@ jobs {
         `if` = "github.event_name == 'schedule'"
         env {
           VIZE_TEST_REQUIRE_TSGO = "1"
+          CORSA_PATH = "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc"
           VIZE_REFERENCE_PATH_CAPTURE_DIR = "${{ runner.temp }}/reference-path-module"
         }
         run = "bash .github/actions/check-reference-path/run.sh"
@@ -153,6 +156,7 @@ jobs {
         `if` = "github.event_name == 'schedule'"
         env {
           VIZE_TEST_REQUIRE_TSGO = "1"
+          CORSA_PATH = "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc"
           VIZE_DEFAULT_PROP_CAPTURE = "${{ runner.temp }}/undefined-default-props"
         }
         run = ci.workflowScript("qualify-optional-callable-defaults-in-the-source-cli-and-editor.sh")
