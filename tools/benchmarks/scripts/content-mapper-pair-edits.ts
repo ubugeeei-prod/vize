@@ -174,17 +174,16 @@ async function main() {
   const bins = { base, head };
   const binaries = { base: sha(readFileSync(base)), head: sha(readFileSync(head)) };
   const results = [];
-  for (const size of sizes.split(",")) {
-    assert.match(size, /^[1-9]\d*$/);
-    const project = join(root, "vue-" + size);
+  for (const sfcs of sizes.split(",").map(Number)) {
+    assert.ok(Number.isSafeInteger(sfcs) && sfcs > 0, "invalid SFC size");
+    const project = join(root, "vue-" + sfcs);
     const sessions: Session[] = [];
     for (let i = 0; i < runs; i++) {
       for (const order of balancedOrders(["base", "head"] as const, i)) {
-        for (const build of order)
-          sessions.push(await session(project, build, bins[build], Number(size)));
+        for (const build of order) sessions.push(await session(project, build, bins[build], sfcs));
       }
     }
-    results.push({ sfcs: Number(size), summary: summarizeEdits(sessions, runs), sessions });
+    results.push({ sfcs, summary: summarizeEdits(sessions, runs), sessions });
   }
   writeFileSync(
     join(out, "edit-phases.json"),

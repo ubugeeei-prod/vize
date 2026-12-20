@@ -199,19 +199,24 @@ test("mapper edit samples require real edits, exact no-ops and complete repairs"
 test("mapper edit reports reject packet drift and incomplete sessions before timing", async () => {
   const { summarizeEdits } =
     await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
-  const samples = (
-    ["cold", "warm", "no-op", "leaf-edit", "dependency-edit", "repair"] as const
-  ).flatMap((phase, i) =>
-    Array.from({ length: i < 2 ? 1 : i === 5 ? 40 : 20 }, () => ({ phase, ms: i + 1 })),
-  );
+  const makeSamples = (offset: number) =>
+    (["cold", "warm", "no-op", "leaf-edit", "dependency-edit", "repair"] as const).flatMap(
+      (phase, i) =>
+        Array.from({ length: i < 2 ? 1 : i === 5 ? 40 : 20 }, (_, j) => ({
+          phase,
+          ms: offset + j + 1,
+        })),
+    );
+  const samples = makeSamples(0);
   const sessions = ["base", "head", "head", "base"].map((build) => ({
     build,
     sha256: "a".repeat(64),
-    samples,
+    samples: build === "base" ? samples : makeSamples(1000),
   }));
   const summary = summarizeEdits(sessions, 1);
   assert.equal(summary.length, 12);
-  assert.deepEqual(summary[4], { build: "base", phase: "dependency-edit", n: 40, p50: 5, p95: 5 });
+  assert.deepEqual(summary[5], { build: "base", phase: "repair", n: 80, p50: 21, p95: 39 });
+  assert.deepEqual(summary[11], { build: "head", phase: "repair", n: 80, p50: 1021, p95: 1039 });
   assert.throws(() => summarizeEdits(sessions.slice(1), 1));
   assert.throws(
     () =>
