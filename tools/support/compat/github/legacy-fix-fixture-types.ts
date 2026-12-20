@@ -71,6 +71,5 @@ export interface Manifest {
   vaporTemplateCallCases?: unknown;
   snapshotSourceCases?: unknown;
   derivedSnapshotCases?: unknown;
-  attachedSnapshotCases?: unknown;
   projectLifetimeCases?: unknown;
 }

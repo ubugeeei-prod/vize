@@ -46,16 +46,6 @@ export function newDerivedSnapshotCases(previous: unknown, current: unknown, rea
   );
 }
 
-export function newAttachedSnapshotCases(previous: unknown, current: unknown, read: Read) {
-  return register(
-    previous,
-    current,
-    read,
-    "typechecker/protocol/attached-snapshot-14946",
-    "c6505b9004ebadca714076273ed181519f2a49da46fc3a2c1a531105df12be2c",
-  );
-}
-
 function register(previous: unknown, current: unknown, read: Read, id: string, digest: string) {
   const empty = { ids: [] as string[], sources: new Set<string>() };
   if (previous !== undefined) {

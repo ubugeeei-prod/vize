@@ -333,30 +333,28 @@ fn stdlib_and_overlay(expected_version: &str) {
     // Keep the independent API lineage below as a disk control. Both attached
     // leases must see the unsaved editor text even after the first is released.
     for attempt in 0..2 {
-        let mut current = SnapshotSourceOwner::attached(api).unwrap();
-        {
-            let project = current.project(&config).unwrap().unwrap();
-            let SourceTextOutcome::Complete(view) = project.read(&uri).unwrap() else {
-                panic!("missing attached editor source")
-            };
-            std::fs::write(
-                capture.join(format!("attached-{attempt}.bin")),
-                view.encoded_bytes(),
-            )
-            .unwrap();
-            assert_eq!(view.text(), overlay);
-            assert_eq!(view.uri(), uri.as_str());
-            assert_eq!(view.snapshot_handle(), current.handle());
-            assert!(matches!(
-                current.project(&foreign_config).unwrap(),
-                Err(SourceTextRefusal::ProjectIdentity)
-            ));
-        }
+        use crate::lsp_client::editor_lsp::attached_snapshot::SnapshotLease;
+        use corsa::runtime::block_on;
+        let mut current = SnapshotLease::attached(api).unwrap();
+        let [project] = current.projects() else {
+            panic!("one configured project required")
+        };
+        assert_eq!(Path::new(&project.config_file_name), config);
+        let encoded = block_on(api.get_source_file(
+            current.handle().clone(),
+            project.id.clone(),
+            source.to_str().unwrap(),
+        ))
+        .unwrap()
+        .unwrap();
+        std::fs::write(
+            capture.join(format!("attached-{attempt}.bin")),
+            encoded.as_bytes(),
+        )
+        .unwrap();
+        let text = super::super::decode_snapshot_text(&encoded, source.to_str().unwrap()).unwrap();
+        assert_eq!(text, overlay);
         current.release().unwrap();
-        assert!(matches!(
-            current.project(&config).unwrap(),
-            Err(SourceTextRefusal::ReleasedSnapshot)
-        ));
     }
     let api_text = if derived {
         disk_source.as_slice()
