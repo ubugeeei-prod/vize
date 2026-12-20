@@ -10708,7 +10708,7 @@
           "componentFile": "apps/volt/volt/Badge.vue",
           "tagName": "Badge",
           "tagAnchor": "<Badge ",
-          "completionItemCount": 37,
+          "completionItemCount": 44,
           "completionItems": [
             { "label": "v-if", "rank": 0 },
             { "label": "v-else-if", "rank": 1 },
@@ -10746,7 +10746,14 @@
             { "label": "tabindex", "rank": 33 },
             { "label": "aria-label", "rank": 34 },
             { "label": "ref", "rank": 35 },
-            { "label": "key", "rank": 36 }
+            { "label": "key", "rank": 36 },
+            { "label": "value", "rank": 37 },
+            { "label": "severity", "rank": 38 },
+            { "label": "size", "rank": 39 },
+            { "label": "dt", "rank": 40 },
+            { "label": "pt", "rank": 41 },
+            { "label": "pt-options", "rank": 42 },
+            { "label": "unstyled", "rank": 43 }
           ],
           "dependencyEdit": {
             "anchor": "interface Props extends /* @vue-ignore */ BadgeProps {}\n",
