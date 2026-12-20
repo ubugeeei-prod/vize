@@ -167,6 +167,14 @@ jobs:
           path: .qualification/v1-compiler-five-case/bundles/*.json
           if-no-files-found: error
           retention-days: 90
+      - name: Publish verified Node 24 VDOM host receipts
+        if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-x64-node24-${{ github.run_attempt }}
+          path: .qualification/v1-compiler-five-case/vdom-host.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Preserve both original process attempts and the actual source image
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

@@ -6,10 +6,12 @@ import { test } from "node:test";
 import type { CompilerPacket } from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
 import { compilerFiveCaseConfiguration } from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
+import { compilerHostReceipts } from "../../tools/support/compat/v1/compiler-host.ts";
 import {
   attempt,
   bundle,
   configurations,
+  context,
   fixtures,
   identity,
   matrix,
@@ -195,5 +197,55 @@ void test("JSX and TSX keep raw SFC, native JSX and independent consumer modules
       mutate(changed.packet!);
       assert.throws(() => bundle([attempt(kind), changed], kind));
     }
+  }
+});
+
+void test("one VDOM host requires all authored selectors on one image, job and run attempt", () => {
+  const families = configurations
+    .filter((c) => c.backend === "vdom")
+    .map(({ sourceKind, backend }) => ({
+      context: {
+        ...context,
+        sourceKind,
+        backend,
+        fixtureSha256: fixtures[sourceKind].fixtureSha256,
+      },
+      bundles: bundle([attempt(sourceKind), attempt(sourceKind)], sourceKind),
+    }));
+  const host = compilerHostReceipts(matrix, families);
+  const result = admitV1Qualification(
+    matrix,
+    identity,
+    families.flatMap((f) => f.bundles),
+    [host],
+  );
+  assert.equal(result.counts.completeRequiredRows, 1);
+  assert.equal(result.releaseReady, false);
+  const complete = result.requiredRows.filter((r) => r.qualification === "complete");
+  assert.deepEqual(
+    complete.map((r) => r.id),
+    ["native-compiler/3.x/vdom/node-24/x86_64-unknown-linux-gnu"],
+  );
+  assert.equal(complete[0]!.positive.length, 12);
+  assert.equal(complete[0]!.negative.length, 8);
+  assert.throws(
+    () => compilerHostReceipts(matrix, families.slice(0, 3)),
+    /incomplete compiler coverage/u,
+  );
+  assert.throws(() => compilerHostReceipts(matrix, [...families, families[0]!]));
+  for (const change of [
+    { binarySha256: "a".repeat(64) },
+    { buildToken: "a".repeat(32) },
+    { candidate: "2".repeat(40) },
+    { run: 1 },
+    { runAttempt: 2 },
+    { job: "other" },
+    { fixtureSha256: "a".repeat(64) },
+    { dependencySha256: "a".repeat(64) },
+    { backend: "vapor" as const },
+  ]) {
+    const altered = structuredClone(families);
+    Object.assign(altered[1]!.context, change);
+    assert.throws(() => compilerHostReceipts(matrix, altered));
   }
 });

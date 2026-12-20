@@ -15,7 +15,11 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
-import { compilerFiveCaseConfiguration } from "../../support/compat/v1/compiler-five-case-plan.ts";
+import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
+import {
+  VDOM_SOURCE_KINDS,
+  compilerFiveCaseConfiguration,
+} from "../../support/compat/v1/compiler-five-case-plan.ts";
 
 interface BuildReceipt {
   schema: string;
@@ -59,6 +63,41 @@ function main(): void {
   );
   assert.equal(process.env.COMPILER_FIXTURE, configuration.fixture, "closed fixture directory");
   const root = path.resolve(import.meta.dirname, "../../..");
+  const output = path.join(root, ".qualification/v1-compiler-five-case");
+  const initial = observe(root, configuration, output);
+  if (!configuration.vapor && configuration.sourceKind === "sfc-js") {
+    // The other matrix jobs build independent images. Replay their languages
+    // here so the host row is backed by one binary and one complete capture.
+    const families = [initial];
+    for (const kind of VDOM_SOURCE_KINDS) {
+      if (kind === configuration.sourceKind) continue;
+      const next = compilerFiveCaseConfiguration(kind, "vdom");
+      execFileSync(
+        "npm",
+        [
+          "ci",
+          "--ignore-scripts",
+          "--no-audit",
+          "--no-fund",
+          "--prefix",
+          path.join(root, next.fixture, "runtime"),
+        ],
+        { cwd: root, stdio: "inherit" },
+      );
+      families.push(observe(root, next, path.join(output, "raw", "host", kind)));
+    }
+    const receipts = compilerHostReceipts(buildV1SupportMatrix(), families);
+    writeFileSync(path.join(output, "vdom-host.json"), JSON.stringify(receipts) + "\n", {
+      flag: "wx",
+    });
+  }
+}
+
+function observe(
+  root: string,
+  configuration: ReturnType<typeof compilerFiveCaseConfiguration>,
+  output: string,
+) {
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.match(source, /^[0-9a-f]{40}$/u);
   assert.equal(source, process.env.SOURCE_SHA, "exact candidate checkout");
@@ -105,7 +144,6 @@ function main(): void {
   const dependencySha256 = digestV1FiveCaseValue(
     Object.fromEntries(dependencyFiles.map((file) => [file, fileSha256(path.join(root, file))])),
   );
-  const output = path.join(root, ".qualification/v1-compiler-five-case");
   assert.equal(existsSync(output), false, "refuse stale qualification output");
   const raw = path.join(output, "raw");
   mkdirSync(raw, { recursive: true });
@@ -198,6 +236,7 @@ function main(): void {
   console.log(
     `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
   );
+  return { context, bundles };
 }
 
 if (isEntrypoint(import.meta.url)) main();
