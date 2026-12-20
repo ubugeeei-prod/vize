@@ -4,10 +4,11 @@
 //! the AST or structured metadata. The caller must acknowledge its overlays
 //! before creating the snapshot; this provider neither spawns nor reads disk.
 
+use super::attached_snapshot::SnapshotLease;
 use crate::file_uri::path_to_file_uri;
 use corsa::{
     CorsaError,
-    api::{ApiClient, EncodedPayload, ManagedSnapshot, ProjectResponse, SnapshotHandle},
+    api::{ApiClient, EncodedPayload, ProjectResponse, SnapshotHandle},
     runtime::block_on,
 };
 use serde_json::json;
@@ -55,7 +56,7 @@ pub enum SourceTextRefusal {
 /// Snapshot and API ownership are minted together; foreign handles are not inputs.
 pub struct SnapshotSourceOwner<'client> {
     client: &'client ApiClient,
-    snapshot: ManagedSnapshot,
+    snapshot: SnapshotLease<'client>,
     released: bool,
 }
 
@@ -138,14 +139,22 @@ impl<'client> SnapshotSourceOwner<'client> {
     pub fn create(client: &'client ApiClient) -> Result<Self, CorsaError> {
         Ok(Self {
             client,
-            snapshot: block_on(client.update_snapshot(Default::default()))?,
+            snapshot: SnapshotLease::Managed(block_on(client.update_snapshot(Default::default()))?),
+            released: false,
+        })
+    }
+
+    pub(super) fn attached(client: &'client ApiClient) -> Result<Self, CorsaError> {
+        Ok(Self {
+            client,
+            snapshot: SnapshotLease::attached(client)?,
             released: false,
         })
     }
 
     /// Read-only custody metadata; requests below use the private owned handle.
     pub fn handle(&self) -> &SnapshotHandle {
-        &self.snapshot.handle
+        self.snapshot.handle()
     }
 
     /// Admit exactly one configured project, with byte-exact config identity.
@@ -156,7 +165,7 @@ impl<'client> SnapshotSourceOwner<'client> {
         if self.released {
             return Ok(Err(SourceTextRefusal::ReleasedSnapshot));
         }
-        let [descriptor] = self.snapshot.projects.as_slice() else {
+        let [descriptor] = self.snapshot.projects() else {
             return Ok(Err(SourceTextRefusal::ProjectIdentity));
         };
         if config.to_str() != Some(descriptor.config_file_name.as_str()) {
@@ -164,7 +173,7 @@ impl<'client> SnapshotSourceOwner<'client> {
         }
         let value = block_on(self.client.raw_json_request(
             "getSourceFileNames",
-            json!({"snapshot":self.snapshot.handle,"project":descriptor.id}),
+            json!({"snapshot":self.handle(),"project":descriptor.id}),
         ))?;
         let Ok(names) = serde_json::from_value::<Vec<String>>(value) else {
             return Ok(Err(SourceTextRefusal::SourceNames));
@@ -184,7 +193,7 @@ impl<'client> SnapshotSourceOwner<'client> {
     /// this view; the caller retains the actual error and decides owner recovery.
     pub fn release(&mut self) -> Result<(), CorsaError> {
         self.released = true;
-        block_on(self.snapshot.release())
+        self.snapshot.release()
     }
 }
 
@@ -212,7 +221,7 @@ impl SnapshotSourceProject<'_> {
             });
         };
         let Some(encoded) = block_on(self.owner.client.get_source_file(
-            self.owner.snapshot.handle.clone(),
+            self.owner.handle().clone(),
             self.descriptor.id.clone(),
             name.as_str(),
         ))?
