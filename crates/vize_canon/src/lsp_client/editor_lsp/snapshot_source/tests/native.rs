@@ -62,8 +62,10 @@ fn compiler_kind_packets(expected_version: &str) {
     let script = "/*😀\u{2028}\u{2029}*/ export const value: string = 1;\r\n";
     let source = root.join("source.ts");
     let host = root.join("View.vue");
-    let authored =
-        "<script lang=\"ts\">\n/*😀\u{2028}\u{2029}*/ export const value: string = 1;\n</script>";
+    let authored = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/protocol10-snapshot-14946/View.vue.txt"
+    ));
     let generated = generate_vue_document_virtual_ts(
         &host,
         authored,
