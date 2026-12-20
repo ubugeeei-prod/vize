@@ -203,7 +203,10 @@ fn emit_for_scoped<L: DomLinks>(
     cx.buf.indent();
     cx.buf.newline();
     if let Some(memo) = item_memo {
-        emit_memo_body(cx, for_op, id, bind_len, stable, memo)?;
+        let prev_host_key = core::mem::replace(&mut cx.host_loop_head_key, false);
+        let body = emit_memo_body(cx, for_op, id, bind_len, stable, memo);
+        cx.host_loop_head_key = prev_host_key;
+        body?;
         cx.buf.deindent();
         cx.buf.newline();
         cx.buf.push("}, _cache, ");
