@@ -42,7 +42,7 @@ export function newDerivedSnapshotCases(previous: unknown, current: unknown, rea
     current,
     read,
     "typechecker/protocol/derived-snapshot-14946",
-    "16f4605815cb37d1da645036b08ac99e4515ee2fbca64980734f035e4f0578b5",
+    "b7a00f69559d2839b97247ae729387fc73ea39147f65e50042f1fea05cca177f",
   );
 }
 

@@ -158,3 +158,6 @@ fn read_root<'a>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod protocol10_tests;

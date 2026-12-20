@@ -88124,7 +88124,7 @@
         {
           "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9.rs",
           "before": "c713ba232e4b97b71d6e3b107fe18d9445ae46c2635007795300f8cd00d70985",
-          "after": "449afd13519ecec038103fd5245570ea9b73666a8d4fb1a96f2dc0f9bf2c7870"
+          "after": "76633718b468fae1d47f58787b68aba812921e7e54eb15deb9da72e87d049cd8"
         },
         {
           "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
@@ -88132,9 +88132,9 @@
           "after": "76397f8f97132449b357b9dee0ca929b73fabfa9a9cddc1377e813a3d1dff62a"
         },
         {
-          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
-          "before": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda",
-          "after": "d54d51f80444e6ea86b8d39d75305a572044071339265cd9f4538b76c4d91ed8"
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/protocol10_tests.rs",
+          "before": null,
+          "after": "21a29be3dfc5d1a959dda61941b26cff72421ef5a3bd3285b162c3f6bda4cdad"
         },
         {
           "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native.rs",
@@ -88153,14 +88153,14 @@
         },
         {
           "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256",
-          "sha256": "2f1f038fb310fb335e0e2ecd6a7fc6816ef58f000de03dc9ab7350d22c9ebd9a"
+          "sha256": "44b2f47477f5eea69941e9020230f062c410f807c779ec4b5f132fe4cb37132d"
         }
       ],
       "tests": [
         {
-          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
-          "sha256": "d54d51f80444e6ea86b8d39d75305a572044071339265cd9f4538b76c4d91ed8",
-          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol9::tests::protocol10_retains_the_second_module_indicator_and_shifted_fields",
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/protocol10_tests.rs",
+          "sha256": "21a29be3dfc5d1a959dda61941b26cff72421ef5a3bd3285b162c3f6bda4cdad",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol9::protocol10_tests::protocol10_retains_the_second_module_indicator_and_shifted_fields",
           "input": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.bin"
         },
         {
@@ -88177,6 +88177,10 @@
         }
       ],
       "unchanged": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
+          "sha256": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda"
+        },
         {
           "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7.rs",
           "sha256": "5519592d7f2de90ffd103c04c5e95bd450b3e5b7f3e2e40c34b04416afefb83a"
