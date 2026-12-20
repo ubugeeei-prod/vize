@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { realProjectBinding } from "./content-mapper-projects.ts";
 
 /**
  * Green CI evidence bound to Content Mapper v1 obligations.
@@ -89,6 +90,24 @@ const LISTENER_CONFORMANCE = {
   digest: "sha256:118db03b6ab48a9cab6d27567f4775cf28500ac1f3c83836ab6df9defb00b544",
 } as const;
 
+/** One upstream-host run with the Vue 2.7 dialect and directive ownership
+ * regressions. Bind its Vue 3 cases to the same installed Vue as the run. */
+const DIAGNOSTIC_CANDIDATE = "110ef0d224cb012638ded5eeca474a655143ecab";
+const DIAGNOSTIC_CONFORMANCE = {
+  workflow: ".github/workflows/04-content-mapper-conformance.yml",
+  runId: 50474586745,
+  runAttempt: 1,
+  job: "exact-tsgo-project",
+  artifact: "content-mapper-owner-50474586745-1",
+  digest: "sha256:81184f2b022b4ebe3b6cc939587f834ff5bed8ea32c842549edecee1c6191fd7",
+} as const;
+
+function diagnosticHost(...cases: string[]): ContentMapperV1Receipt {
+  return hostRun(DIAGNOSTIC_CONFORMANCE, cases, {
+    VIZE_TEST_CONTENT_MAPPER_VUE: "/home/runner/_work/vize/vize/npm/cli/node_modules/vue",
+  });
+}
+
 /** Cases run through the exact pinned tsgo Content Mapper host. */
 function host(...cases: string[]): ContentMapperV1Receipt {
   return hostRun(CONFORMANCE, cases);
@@ -100,8 +119,9 @@ function listenerHost(...cases: string[]): ContentMapperV1Receipt {
 }
 
 function hostRun(
-  run: typeof CONFORMANCE | typeof LISTENER_CONFORMANCE,
+  run: Omit<ContentMapperV1Receipt, "steps" | "cases" | "log">,
   cases: string[],
+  environment: Readonly<Record<string, string>> = {},
 ): ContentMapperV1Receipt {
   return {
     ...run,
@@ -109,7 +129,7 @@ function hostRun(
     cases: [],
     log: {
       command: "run-standard-project-and-declaration-conformance.sh",
-      environment: { [HOST_VARIABLE]: "/home/runner/_work/_temp/tsgo" },
+      environment: { ...environment, [HOST_VARIABLE]: "/home/runner/_work/_temp/tsgo" },
       cases,
     },
   };
@@ -393,6 +413,55 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     ],
   },
   {
+    // The pinned 2.7.16 types exercise setup and options components with both
+    // line endings. The Vue 3 project checks model events and generic repairs.
+    obligations: ["vue-lines"],
+    candidateSource: DIAGNOSTIC_CANDIDATE,
+    receipts: [
+      diagnosticHost(
+        `${CLI}vue27_dialect::a_vue27_project_is_checked_against_its_vue_types`,
+        `${CLI}reported_model_events_11390_11391::original_model_event_maps_preserve_boundaries_and_payload_errors`,
+        `${CLI}quoted_generic_parameters::quoted_generic_parameters_keep_complete_cli_and_official_host_packets_through_repairs`,
+      ),
+    ],
+  },
+  {
+    // Parent ignore leaves a child error visible, skip hides the subtree,
+    // and expect follows its own diagnostic across CLI and editor repairs.
+    obligations: ["diagnostic-directives", "suppression-ownership"],
+    candidateSource: DIAGNOSTIC_CANDIDATE,
+    receipts: [
+      diagnosticHost(
+        "content_mapper_tsgo_directives::template_directives_suppress_and_report_through_standard_tsgo",
+        "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair",
+        "content_mapper_tsgo_directives::owner_lsp::parent_expect_editor_repairs_preserve_whole_reports",
+        `${CLI}directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding`,
+      ),
+    ],
+  },
+  {
+    obligations: ["authored-packets-and-spans"],
+    candidateSource: DIAGNOSTIC_CANDIDATE,
+    receipts: [
+      diagnosticHost(
+        `${CLI}unicode_prop_bindings::standard_mapper_unicode_props_keep_complete_valid_invalid_repair_packets`,
+        `${CLI}unicode_prop_bindings::native_projection_preserves_all_authored_unicode_mapping_boundaries`,
+        `${CLI}incomplete_tags::standard_tsgo_pins_unfinished_template_diagnostics_and_restored_script_errors`,
+        `${CLI}quoted_generic_parameters::quoted_generic_parameters_keep_complete_cli_and_official_host_packets_through_repairs`,
+        "content_mapper_tsgo_directives::owners::parent_expect_keeps_child_visible_after_each_parent_repair",
+      ),
+    ],
+  },
+  {
+    obligations: ["related-information"],
+    candidateSource: DIAGNOSTIC_CANDIDATE,
+    receipts: [
+      diagnosticHost(
+        `${CLI}project_contracts::related_information::related_information_names_authored_files_and_ranges`,
+      ),
+    ],
+  },
+  {
     // A script that does not parse is reported at its authored positions and
     // nowhere in generated code; a compile error and type errors are reported
     // together; unmapped scaffolding is the only thing a directive table hides.
@@ -429,6 +498,7 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
       ),
     ],
   },
+  realProjectBinding,
 ];
 
 const SOURCE_SHA = /^[0-9a-f]{40}$/u;

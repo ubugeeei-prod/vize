@@ -72,6 +72,20 @@ class RestrictedHtmlElementSpec {
 
 typealias RestrictedHtmlElements = String | Listing<String | RestrictedHtmlElementSpec>
 
+class DeprecatedElementOptions {
+  ignores: Listing<String>? = null
+}
+
+/// An explicit null argument matches only argumentless v-bind.
+class RestrictedVBindSpec {
+  argument: String?
+  modifiers: Listing<"prop" | "camel" | "sync" | "attr">? = null
+  element: String? = null
+  message: String? = null
+}
+
+typealias RestrictedVBind = String | Listing<(String | RestrictedVBindSpec)?>
+
 /// `vue/no-restricted-v-on`: an event with the modifiers a listener must
 /// all carry, the element it is restricted on, and its own message.
 class RestrictedVOnSpec {

@@ -313,13 +313,28 @@ void test("the real source producer uploads bundles before same-run partial admi
   assert.equal(producer.needs, "inventory-contract");
   assert.equal(producer.strategy["fail-fast"], false);
   assert.deepEqual(
-    producer.strategy.matrix.include,
+    producer.strategy.matrix.include.filter((row: { arch: string }) => row.arch === "x64"),
     configurations.map((cfg) => ({
+      platform: "linux",
+      arch: "x64",
       backend: cfg.backend,
       "source-kind": cfg.sourceKind,
       fixture: cfg.fixture,
     })),
   );
+  assert.equal(producer.strategy.matrix.include.length, configurations.length + 2);
+  assert.deepEqual(
+    producer.strategy.matrix.include.filter((row: { arch: string }) => row.arch === "arm64"),
+    ["linux", "darwin"].map((platform) => ({
+      platform,
+      arch: "arm64",
+      backend: "vdom",
+      "source-kind": "sfc-js",
+      fixture: configurations[0]!.fixture,
+    })),
+  );
+  assert.equal(producer.env.COMPILER_PLATFORM, "${{ matrix.platform }}");
+  assert.equal(producer.env.COMPILER_ARCH, "${{ matrix.arch }}");
   assert.equal(producer.env.COMPILER_BACKEND, "${{ matrix.backend }}");
   assert.equal(producer.env.COMPILER_SOURCE_KIND, "${{ matrix.source-kind }}");
   assert.equal(producer.env.COMPILER_FIXTURE, "${{ matrix.fixture }}");
@@ -344,11 +359,25 @@ void test("the real source producer uploads bundles before same-run partial admi
     bundles.with.name,
     "v1-five-case-bundle-${{ env.SOURCE_SHA }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}",
   );
+  assert.equal(bundles.if, "${{ matrix.arch == 'x64' }}");
   assert.equal(bundles.with.path, ".qualification/v1-compiler-five-case/bundles/*.json");
   const raw = producer.steps.find(
     (step: { name?: string }) =>
       step.name === "Preserve both original process attempts and the actual source image",
   );
+  for (const major of ["22", "24"]) {
+    const host = producer.steps.find(
+      (step: { name?: string }) =>
+        step.name === "Publish verified Node " + major + " VDOM host receipts",
+    );
+    assert.ok(host.with.name.includes("${{ matrix.platform }}-${{ matrix.arch }}-node" + major));
+    assert.ok(
+      host.with.path.endsWith(
+        "vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node" + major + ".json",
+      ),
+    );
+  }
+  assert.ok(raw.with.name.includes("${{ matrix.platform }}-${{ matrix.arch }}"));
   assert.equal(raw.if, "${{ !cancelled() }}");
   assert.match(raw.with.path, /npm\/native\/\*\.node/u);
   assert.deepEqual(workflow.jobs.admission.needs, [

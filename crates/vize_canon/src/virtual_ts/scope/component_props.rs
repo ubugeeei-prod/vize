@@ -5,6 +5,7 @@ mod bindings;
 mod closure_scopes;
 mod duplicate_listeners;
 mod dynamic_reference;
+mod guarded_member;
 mod legacy_scalars;
 mod shared_contracts;
 pub(super) use bindings::{
@@ -15,6 +16,7 @@ pub(super) use closure_scopes::generate_closure_component_props_recursive;
 pub(super) use closure_scopes::recurse_child_closure_scopes;
 use duplicate_listeners::append_duplicate_listener_checks;
 pub(super) use dynamic_reference::{named_dynamic_navigation_reference, named_dynamic_reference};
+pub(super) use guarded_member::component_member_guard;
 use shared_contracts::{SharedComponentContract, prop_alias_share, shared_component_contracts};
 use vize_carton::{FxHashMap, FxHashSet, String, append, profile};
 use vize_croquis::{ScopeData, ScopeKind, analysis::ComponentUsage};
@@ -359,6 +361,7 @@ fn generate_usage_declarations(
             )
         }),
     );
+    let component_ref = guarded_member::capture(ts, usage, idx, component_ref);
     let component_type_name = to_safe_identifier_fragment(usage.name.as_str());
 
     let src_start = (ctx.template_offset + usage.start) as usize;

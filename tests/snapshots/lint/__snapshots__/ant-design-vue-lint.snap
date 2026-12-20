@@ -99,10 +99,10 @@
     "file": "components/anchor/demo/customizeHighlight.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customizeHighlight' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customizeHighlight' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -129,10 +129,10 @@
     "file": "components/anchor/demo/onChange.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'onChange' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'onChange' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -147,10 +147,10 @@
     "file": "components/anchor/demo/onClick.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'onClick' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'onClick' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -171,10 +171,10 @@
     "file": "components/anchor/demo/targetOffset.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'targetOffset' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'targetOffset' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -201,10 +201,10 @@
     "file": "components/app/demo/myPage.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'myPage' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'myPage' should be PascalCase or kebab-case",
         "line": 1,
         "column": 11,
         "endLine": 1,
@@ -550,10 +550,10 @@
     "file": "components/breadcrumb/demo/withIcon.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'withIcon' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'withIcon' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -923,10 +923,10 @@
     "file": "components/carousel/demo/customArrows.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customArrows' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customArrows' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -941,10 +941,10 @@
     "file": "components/carousel/demo/customPaging.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customPaging' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customPaging' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -1042,10 +1042,32 @@
         "endLine": 29,
         "endColumn": 78,
         "help": "Fix:\n  <!-- Use a valid URL -->\n  <a href=\"/about\">About</a>\n  \n  <!-- For click handlers, use <button> -->\n  <button @click=\"handleClick\">Action</button>\n  \n  <!-- For dynamic URLs -->\n  <a :href=\"url\">Link</a>"
+      },
+      {
+        "ruleId": "a11y/click-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
+        "line": 29,
+        "column": 11,
+        "endLine": 29,
+        "endColumn": 78,
+        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/no-static-element-interactions",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-no-static-element-interactions.md",
+        "severity": 1,
+        "message": "[vize:a11y/no-static-element-interactions] <a> is a static element and should not have interactive event handlers",
+        "line": 29,
+        "column": 11,
+        "endLine": 29,
+        "endColumn": 78,
+        "help": "Why: Non-interactive elements (div, span, etc.) should not have click/keyboard handlers without a role.\nFix options:\n1. Use a native interactive element:\n  <button @click=\"handle\">Click me</button>\n2. Add role and tabindex:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 3
   },
   {
     "file": "components/cascader/demo/custom-trigger.vue",
@@ -1157,10 +1179,10 @@
     "file": "components/cascader/demo/tagRender.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'tagRender' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'tagRender' should be PascalCase or kebab-case",
         "line": 11,
         "column": 11,
         "endLine": 11,
@@ -1960,9 +1982,21 @@
   },
   {
     "file": "components/drawer/demo/descriptionItem/index.vue",
-    "messages": [],
+    "messages": [
+      {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 17,
+        "column": 1,
+        "endLine": 17,
+        "endColumn": 21,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      }
+    ],
     "errorCount": 0,
-    "warningCount": 0
+    "warningCount": 1
   },
   {
     "file": "components/drawer/demo/extra.vue",
@@ -2021,6 +2055,28 @@
         "help": "Fix:\n  <!-- Use a valid URL -->\n  <a href=\"/about\">About</a>\n  \n  <!-- For click handlers, use <button> -->\n  <button @click=\"handleClick\">Action</button>\n  \n  <!-- For dynamic URLs -->\n  <a :href=\"url\">Link</a>"
       },
       {
+        "ruleId": "a11y/click-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
+        "line": 33,
+        "column": 28,
+        "endLine": 33,
+        "endColumn": 51,
+        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/no-static-element-interactions",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-no-static-element-interactions.md",
+        "severity": 1,
+        "message": "[vize:a11y/no-static-element-interactions] <a> is a static element and should not have interactive event handlers",
+        "line": 33,
+        "column": 28,
+        "endLine": 33,
+        "endColumn": 51,
+        "help": "Why: Non-interactive elements (div, span, etc.) should not have click/keyboard handlers without a role.\nFix options:\n1. Use a native interactive element:\n  <button @click=\"handle\">Click me</button>\n2. Add role and tabindex:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>"
+      },
+      {
         "ruleId": "a11y/anchor-is-valid",
         "ruleDocsPath": "docs/content/rules/reference/a11y-anchor-is-valid.md",
         "severity": 1,
@@ -2033,7 +2089,7 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 2
+    "warningCount": 4
   },
   {
     "file": "components/dropdown/demo/arrow-center.vue",
@@ -2565,10 +2621,32 @@
         "endLine": 48,
         "endColumn": 64,
         "help": "Fix:\n  <!-- Use a valid URL -->\n  <a href=\"/about\">About</a>\n  \n  <!-- For click handlers, use <button> -->\n  <button @click=\"handleClick\">Action</button>\n  \n  <!-- For dynamic URLs -->\n  <a :href=\"url\">Link</a>"
+      },
+      {
+        "ruleId": "a11y/click-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
+        "line": 48,
+        "column": 11,
+        "endLine": 48,
+        "endColumn": 64,
+        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/no-static-element-interactions",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-no-static-element-interactions.md",
+        "severity": 1,
+        "message": "[vize:a11y/no-static-element-interactions] <a> is a static element and should not have interactive event handlers",
+        "line": 48,
+        "column": 11,
+        "endLine": 48,
+        "endColumn": 64,
+        "help": "Why: Non-interactive elements (div, span, etc.) should not have click/keyboard handlers without a role.\nFix options:\n1. Use a native interactive element:\n  <button @click=\"handle\">Click me</button>\n2. Add role and tabindex:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 3
   },
   {
     "file": "components/form/demo/basic.vue",
@@ -2794,6 +2872,17 @@
     "file": "components/form/demo/price-input.vue",
     "messages": [
       {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 25,
+        "column": 7,
+        "endLine": 25,
+        "endColumn": 12,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
         "ruleId": "type/require-typed-emits",
         "ruleDocsPath": "docs/content/rules/reference/type-require-typed-emits.md",
         "severity": 1,
@@ -2806,7 +2895,7 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 2
   },
   {
     "file": "components/form/demo/time-related-controls.vue",
@@ -2830,10 +2919,10 @@
     "file": "components/form/demo/useForm-basic.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'useForm-basic' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'useForm-basic' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -2848,10 +2937,10 @@
     "file": "components/form/demo/useForm-merge.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'useForm-merge' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'useForm-merge' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -2866,10 +2955,10 @@
     "file": "components/form/demo/useForm-nested.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'useForm-nested' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'useForm-nested' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -2884,10 +2973,10 @@
     "file": "components/form/demo/useForm-trigger.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'useForm-trigger' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'useForm-trigger' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -4453,10 +4542,10 @@
     "file": "components/pagination/demo/itemRender.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'itemRender' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'itemRender' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -4656,10 +4745,32 @@
         "endLine": 21,
         "endColumn": 24,
         "help": "Fix:\n  <!-- Use a valid URL -->\n  <a href=\"/about\">About</a>\n  \n  <!-- For click handlers, use <button> -->\n  <button @click=\"handleClick\">Action</button>\n  \n  <!-- For dynamic URLs -->\n  <a :href=\"url\">Link</a>"
+      },
+      {
+        "ruleId": "a11y/click-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
+        "line": 21,
+        "column": 7,
+        "endLine": 21,
+        "endColumn": 24,
+        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/no-static-element-interactions",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-no-static-element-interactions.md",
+        "severity": 1,
+        "message": "[vize:a11y/no-static-element-interactions] <a> is a static element and should not have interactive event handlers",
+        "line": 21,
+        "column": 7,
+        "endLine": 21,
+        "endColumn": 24,
+        "help": "Why: Non-interactive elements (div, span, etc.) should not have click/keyboard handlers without a role.\nFix options:\n1. Use a native interactive element:\n  <button @click=\"handle\">Click me</button>\n2. Add role and tabindex:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>"
       }
     ],
     "errorCount": 0,
-    "warningCount": 1
+    "warningCount": 3
   },
   {
     "file": "components/popover/demo/hover-with-click.vue",
@@ -4696,10 +4807,32 @@
         "endLine": 33,
         "endColumn": 28,
         "help": "Fix:\n  <!-- Use a valid URL -->\n  <a href=\"/about\">About</a>\n  \n  <!-- For click handlers, use <button> -->\n  <button @click=\"handleClick\">Action</button>\n  \n  <!-- For dynamic URLs -->\n  <a :href=\"url\">Link</a>"
+      },
+      {
+        "ruleId": "a11y/click-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
+        "line": 33,
+        "column": 11,
+        "endLine": 33,
+        "endColumn": 28,
+        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/no-static-element-interactions",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-no-static-element-interactions.md",
+        "severity": 1,
+        "message": "[vize:a11y/no-static-element-interactions] <a> is a static element and should not have interactive event handlers",
+        "line": 33,
+        "column": 11,
+        "endLine": 33,
+        "endColumn": 28,
+        "help": "Why: Non-interactive elements (div, span, etc.) should not have click/keyboard handlers without a role.\nFix options:\n1. Use a native interactive element:\n  <button @click=\"handle\">Click me</button>\n2. Add role and tabindex:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>"
       }
     ],
     "errorCount": 0,
-    "warningCount": 3
+    "warningCount": 5
   },
   {
     "file": "components/popover/demo/index.vue",
@@ -4717,10 +4850,10 @@
     "file": "components/popover/demo/triggerType.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'triggerType' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'triggerType' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -4889,10 +5022,10 @@
     "file": "components/qrcode/demo/customColor.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customColor' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customColor' should be PascalCase or kebab-case",
         "line": 17,
         "column": 11,
         "endLine": 17,
@@ -4907,10 +5040,10 @@
     "file": "components/qrcode/demo/customSize.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customSize' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customSize' should be PascalCase or kebab-case",
         "line": 17,
         "column": 11,
         "endLine": 17,
@@ -4925,10 +5058,10 @@
     "file": "components/qrcode/demo/customType.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customType' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customType' should be PascalCase or kebab-case",
         "line": 17,
         "column": 11,
         "endLine": 17,
@@ -4949,10 +5082,10 @@
     "file": "components/qrcode/demo/errorLevel.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'errorLevel' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'errorLevel' should be PascalCase or kebab-case",
         "line": 17,
         "column": 11,
         "endLine": 17,
@@ -5033,10 +5166,10 @@
     "file": "components/radio/demo/radioButton-solid.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'radioButton-solid' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'radioButton-solid' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -5051,10 +5184,10 @@
     "file": "components/radio/demo/radioButton.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'radioButton' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'radioButton' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -5069,10 +5202,10 @@
     "file": "components/radio/demo/radioGroup-more.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'radioGroup-more' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'radioGroup-more' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -5087,10 +5220,10 @@
     "file": "components/radio/demo/radioGroup-options.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'radioGroup-options' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'radioGroup-options' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -5105,10 +5238,10 @@
     "file": "components/radio/demo/radioGroup-with-name.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'radioGroup-with-name' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'radioGroup-with-name' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -5123,10 +5256,10 @@
     "file": "components/radio/demo/radioGroup.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'radioGroup' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'radioGroup' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -5201,10 +5334,10 @@
     "file": "components/result/demo/403.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name '403' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name '403' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -5219,10 +5352,10 @@
     "file": "components/result/demo/404.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name '404' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name '404' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -5237,10 +5370,10 @@
     "file": "components/result/demo/500.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name '500' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name '500' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -5255,10 +5388,10 @@
     "file": "components/result/demo/customIcon.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'customIcon' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'customIcon' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -6425,10 +6558,32 @@
         "endLine": 42,
         "endColumn": 42,
         "help": "Fix:\n  <!-- Use a valid URL -->\n  <a href=\"/about\">About</a>\n  \n  <!-- For click handlers, use <button> -->\n  <button @click=\"handleClick\">Action</button>\n  \n  <!-- For dynamic URLs -->\n  <a :href=\"url\">Link</a>"
+      },
+      {
+        "ruleId": "a11y/click-events-have-key-events",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-click-events-have-key-events.md",
+        "severity": 1,
+        "message": "[vize:a11y/click-events-have-key-events] Non-interactive elements with @click must also have keyboard event handlers",
+        "line": 42,
+        "column": 13,
+        "endLine": 42,
+        "endColumn": 42,
+        "help": "Why: Keyboard users cannot activate click-only handlers.\nBest solution: Use semantic elements:\n  <button @click=\"handleClick\">Click me</button>\nIf you must use a div:\n  <div\n  role=\"button\"\n  tabindex=\"0\"\n  @click=\"handleClick\"\n  @keydown.enter=\"handleClick\"\n  @keydown.space=\"handleClick\"\n  >\n  Click me\n  </div>"
+      },
+      {
+        "ruleId": "a11y/no-static-element-interactions",
+        "ruleDocsPath": "docs/content/rules/reference/a11y-no-static-element-interactions.md",
+        "severity": 1,
+        "message": "[vize:a11y/no-static-element-interactions] <a> is a static element and should not have interactive event handlers",
+        "line": 42,
+        "column": 13,
+        "endLine": 42,
+        "endColumn": 42,
+        "help": "Why: Non-interactive elements (div, span, etc.) should not have click/keyboard handlers without a role.\nFix options:\n1. Use a native interactive element:\n  <button @click=\"handle\">Click me</button>\n2. Add role and tabindex:\n  <div role=\"button\" tabindex=\"0\" @click=\"handle\">\n  Click me\n  </div>"
       }
     ],
     "errorCount": 0,
-    "warningCount": 2
+    "warningCount": 4
   },
   {
     "file": "components/table/demo/ellipsis.vue",
@@ -7156,10 +7311,10 @@
     "file": "components/time-picker/demo/12hours.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name '12hours' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name '12hours' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -7599,10 +7754,10 @@
     "file": "components/tree-select/demo/replaceFields.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'replaceFields' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'replaceFields' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -7846,10 +8001,10 @@
     "file": "components/tree/demo/replaceFields.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'replaceFields' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'replaceFields' should be PascalCase or kebab-case",
         "line": 19,
         "column": 11,
         "endLine": 19,
@@ -8096,10 +8251,10 @@
     "file": "components/upload/demo/defaultFileList.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'defaultFileList' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'defaultFileList' should be PascalCase or kebab-case",
         "line": 18,
         "column": 11,
         "endLine": 18,
@@ -8138,10 +8293,10 @@
     "file": "components/upload/demo/fileList.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'fileList' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'fileList' should be PascalCase or kebab-case",
         "line": 26,
         "column": 11,
         "endLine": 26,
@@ -8293,6 +8448,17 @@
     "file": "site/src/components/Contributors/index.vue",
     "messages": [
       {
+        "ruleId": "script/define-props-destructuring",
+        "ruleDocsPath": "docs/content/rules/reference/script-define-props-destructuring.md",
+        "severity": 1,
+        "message": "[vize:script/define-props-destructuring] Prefer destructuring the return value of defineProps().",
+        "line": 7,
+        "column": 1,
+        "endLine": 9,
+        "endColumn": 3,
+        "help": "Use const { prop = defaultValue } = defineProps<Props>(); Vue 3.5+ preserves reactivity."
+      },
+      {
         "ruleId": "a11y/anchor-has-content",
         "ruleDocsPath": "docs/content/rules/reference/a11y-anchor-has-content.md",
         "severity": 1,
@@ -8327,7 +8493,7 @@
       }
     ],
     "errorCount": 0,
-    "warningCount": 3
+    "warningCount": 4
   },
   {
     "file": "site/src/components/DemoBox.vue",
@@ -8500,10 +8666,10 @@
     "file": "site/src/components/demoContainer.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'demoContainer' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'demoContainer' should be PascalCase or kebab-case",
         "line": 1,
         "column": 11,
         "endLine": 1,
@@ -8593,10 +8759,10 @@
     "file": "site/src/components/rice/right_bottom_rice.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'right_bottom_rice' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'right_bottom_rice' should be PascalCase or kebab-case",
         "line": 1,
         "column": 11,
         "endLine": 1,
@@ -8650,10 +8816,10 @@
     "file": "site/src/components/rice/top_rice.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'top_rice' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'top_rice' should be PascalCase or kebab-case",
         "line": 1,
         "column": 11,
         "endLine": 1,
@@ -8690,10 +8856,10 @@
     "file": "site/src/components/surelyVue.vue",
     "messages": [
       {
-        "ruleId": "vue/component-definition-name-casing",
-        "ruleDocsPath": "docs/content/rules/reference/vue-component-definition-name-casing.md",
+        "ruleId": "vue/component-file-name-casing",
+        "ruleDocsPath": "docs/content/rules/reference/vue-component-file-name-casing.md",
         "severity": 1,
-        "message": "[vize:vue/component-definition-name-casing] Component file name 'surelyVue' should be PascalCase or kebab-case",
+        "message": "[vize:vue/component-file-name-casing] Component file name 'surelyVue' should be PascalCase or kebab-case",
         "line": 1,
         "column": 11,
         "endLine": 1,

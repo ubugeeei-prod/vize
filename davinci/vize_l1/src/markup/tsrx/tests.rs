@@ -488,3 +488,5 @@ fn host_parser_options_reach_embedded_code() {
     assert!(matches!(child.expression, Some(Expression::Identifier(_))));
     assert_eq!(text(source, child.span), "{(x)}");
 }
+
+mod style_expression;

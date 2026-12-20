@@ -1,0 +1,50 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/05-checker-consumers/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Public checker consumers
+on:
+  pull_request:
+    paths:
+      - .github/workflows/05-checker-consumers.yml
+      - tools/ci/workflows/05-checker-consumers/**
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        description: Published Vize version to compare with both SDKs
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: checker-consumers-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    name: TypeScript 7.0.2 and 7.1.2 (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: blacksmith-32vcpu-ubuntu-2404
+          - runner: blacksmith-32vcpu-windows-2025
+          - runner: blacksmith-12vcpu-macos-15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Check typed reports, project repair, editor overlays and UI sources
+        env:
+          VIZE_CONSUMER_VERSION: ${{ inputs.version || '0.921.0' }}
+        run: node tools/ci/workflows/05-checker-consumers/scripts/compare.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: checker-consumers-${{ runner.os }}-${{ runner.arch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/checker-consumers/evidence
+          if-no-files-found: error

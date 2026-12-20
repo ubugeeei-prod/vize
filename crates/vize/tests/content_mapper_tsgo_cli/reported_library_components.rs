@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 mod generic_forwarded_default_14943;
 mod installed_sdk_augmentation;
 mod public_instance_props;
+mod public_slot_instance_ref_14922;
 
 fn install_inputs(source: &Path, destination: &Path) {
     std::fs::create_dir_all(destination).unwrap();

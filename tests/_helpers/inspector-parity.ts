@@ -16,6 +16,7 @@ export interface InspectorDiffBudget {
   removals: number;
   target: "dom" | "ssr";
   vizeErrors: number;
+  sharedErrors?: Array<{ path: string; official: string; vize: string }>;
 }
 
 interface InspectorCompareReport {
@@ -30,6 +31,8 @@ interface InspectorCompareReport {
     vizeErrors: number;
   };
   files: Array<{
+    official: { error: string | null };
+    vize: { error: string | null };
     changed: boolean;
     path: string;
     stats: {
@@ -105,6 +108,21 @@ function assertBudget(
   const label = `${appName}:${budget.target}`;
   assert.equal(report.summary.officialErrors, budget.officialErrors, `${label} official errors`);
   assert.equal(report.summary.vizeErrors, budget.vizeErrors, `${label} vize errors`);
+  if (budget.sharedErrors) {
+    assert.equal(budget.sharedErrors.length, budget.officialErrors);
+    assert.equal(budget.sharedErrors.length, budget.vizeErrors);
+    assert.equal(
+      new Set(budget.sharedErrors.map((expected) => expected.path)).size,
+      budget.sharedErrors.length,
+      `${label} shared error paths must be distinct`,
+    );
+    for (const expected of budget.sharedErrors) {
+      const file = report.files.find((entry) => entry.path === expected.path);
+      assert.ok(file, `${label} missing ${expected.path}`);
+      assert.equal(file.official.error?.split("\n")[0], expected.official, expected.path);
+      assert.equal(file.vize.error, expected.vize, expected.path);
+    }
+  }
   assert.ok(
     report.summary.changedFiles <= budget.changedFiles,
     `${label} changed file budget: ${report.summary.changedFiles} > ${budget.changedFiles}`,

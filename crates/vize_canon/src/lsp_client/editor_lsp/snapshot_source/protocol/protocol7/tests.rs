@@ -76,12 +76,17 @@ fn complete_unicode_crlf_and_ecma_line_breaks_do_not_use_original_text() {
 
 #[test]
 fn unsupported_versions_reserved_bits_and_truncated_sections_refuse() {
-    for version in [0, 7, 6 << 24, 8 << 24, 10 << 24, 7 << 24 | 1] {
+    for version in [0, 7, 6 << 24, 8 << 24, 11 << 24, 7 << 24 | 1] {
         assert_eq!(
             source_text(&mutate(0, version), NAME),
             Err(SourceTextRefusal::Version)
         );
     }
+    // Retagging the old 44-byte header cannot supply protocol 10 sections.
+    assert_eq!(
+        source_text(&mutate(0, 10 << 24), NAME),
+        Err(SourceTextRefusal::Sections)
+    );
     for end in 0..44 {
         assert_eq!(
             source_text(UNICODE.get(..end).unwrap(), NAME),

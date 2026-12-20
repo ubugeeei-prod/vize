@@ -13,6 +13,8 @@ use super::script_unused::{NoUnusedScriptVarsOptions, PreferConstOptions};
 use super::v_on_handler_style::VOnHandlerStyleConfig;
 use crate::String;
 
+mod restricted_bind;
+pub use restricted_bind::{RestrictedVBind, RestrictedVBindEntry, RestrictedVBindSpec};
 mod restricted_entries;
 mod restricted_static;
 pub use restricted_static::{
@@ -122,7 +124,15 @@ pub struct UnsupportedFeaturesOptions {
     pub ignores: Option<Vec<String>>,
 }
 
-/// Flattened options for the thirteen configurable Vue rules.
+/// Deprecated HTML tags the project still permits.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct DeprecatedElementOptions {
+    /// Literal names and regular expressions.
+    pub ignores: Vec<String>,
+}
+
+/// Flattened options for configurable template and script rules.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ConfiguredVueRuleOptions {
@@ -189,6 +199,18 @@ pub struct ConfiguredVueRuleOptions {
         skip_serializing_if = "Option::is_none"
     )]
     pub no_restricted_static_attribute: Option<RestrictedStaticAttributes>,
+    /// `html/deprecated-element`.
+    #[serde(
+        rename = "html/deprecated-element",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub deprecated_element: Option<DeprecatedElementOptions>,
+    /// `vue/no-restricted-v-bind`.
+    #[serde(
+        rename = "vue/no-restricted-v-bind",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub no_restricted_v_bind: Option<RestrictedVBind>,
     /// `vue/no-restricted-v-on`.
     #[serde(
         rename = "vue/no-restricted-v-on",
@@ -244,6 +266,8 @@ impl ConfiguredVueRuleOptions {
             && self.no_restricted_html_elements.is_none()
             && self.no_restricted_props.is_none()
             && self.no_restricted_static_attribute.is_none()
+            && self.deprecated_element.is_none()
+            && self.no_restricted_v_bind.is_none()
             && self.no_restricted_v_on.is_none()
             && self.no_unsupported_features.is_none()
             && self.no_unused_script_vars.is_none()
@@ -287,6 +311,12 @@ impl ConfiguredVueRuleOptions {
         }
         if overlay.no_restricted_static_attribute.is_some() {
             self.no_restricted_static_attribute = overlay.no_restricted_static_attribute.clone();
+        }
+        if overlay.deprecated_element.is_some() {
+            self.deprecated_element = overlay.deprecated_element.clone();
+        }
+        if overlay.no_restricted_v_bind.is_some() {
+            self.no_restricted_v_bind = overlay.no_restricted_v_bind.clone();
         }
         if overlay.no_restricted_v_on.is_some() {
             self.no_restricted_v_on = overlay.no_restricted_v_on.clone();

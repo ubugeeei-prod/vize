@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { CONFIG_FREE_PROJECT_SHAPES } from "../../../tools/support/compat/npm/smoke-release-init-config-free.ts";
+import { freshProjectFiles } from "../../../tools/support/compat/npm/smoke-release-init-fresh.mjs";
 import { PACKAGE_MANAGERS } from "../../../tools/support/compat/npm/smoke-release-init-managers.ts";
 import { expectedInitOutput } from "../../../tools/support/compat/npm/smoke-release-init-project.ts";
 
@@ -49,3 +50,18 @@ for (const [runner, installer] of [
     );
   });
 }
+
+test("vp bootstraps both fresh projects with the packed pnpm resolver", () => {
+  const peers = { vue: "3.5.0", typescript: "7.0.2", vite: "8.0.0", "vite-plus": "1.8.0" };
+  for (const shape of ["vite-plus-vue-ts", "vite-vue-js-checkjs"]) {
+    const files = CONFIG_FREE_PROJECT_SHAPES[shape].files(peers);
+    const manifest = JSON.parse(files["package.json"]);
+    const vp = freshProjectFiles(files, PACKAGE_MANAGERS.vp);
+    assert.deepEqual(JSON.parse(vp["package.json"]), {
+      ...manifest,
+      packageManager: "pnpm@11.21.0",
+    });
+    assert.deepEqual(freshProjectFiles(files, PACKAGE_MANAGERS.pnpm), files);
+    assert.deepEqual(JSON.parse(files["package.json"]), manifest);
+  }
+});

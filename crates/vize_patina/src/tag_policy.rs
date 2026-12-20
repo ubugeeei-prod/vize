@@ -24,6 +24,7 @@ pub const DEPRECATED_ELEMENTS: &[&str] = &[
     "nobr",
     "noembed",
     "noframes",
+    "param",
     "plaintext",
     "rb",
     "rtc",

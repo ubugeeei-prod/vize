@@ -304,7 +304,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         + 1
         // Dynamic slot template children add one loop-driven call and one
         // literal list control call.
-        + 2,
+        + 2
+        // Static and dynamic `is` binding exemptions add one loop-driven call.
+        + 1,
     rule_fixture_skipped: 87
         + 4
         + 3
@@ -397,6 +399,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The attribute-order option helper remains an explicit scanner skip.
         + 1
         // The dynamic slot template loop remains an explicit scanner skip.
+        + 1
+        // The `is` binding exemption loop remains an explicit scanner skip.
         + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49

@@ -238,6 +238,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         once_depth: 0,
         in_v_for: false,
         conditional_v_for_item: false,
+        host_loop_head_key: false,
         template_for_item_single_root: false,
         template_for_item_root_id: None,
         template_if_branch_root: false,

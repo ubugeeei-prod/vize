@@ -1,0 +1,31 @@
+{
+  "schema": "vize.publicSlotInstanceSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+  "before": {
+    "bytes": 13870,
+    "sha256": "e497667ad81bdd2cdb5e68ed7af7bf750e8c01e6be3197f15884ba35f97d0da3"
+  },
+  "after": {
+    "bytes": 15734,
+    "sha256": "c38eeb765851c6918a3905663af24af7e28d67b5f75cfaa66e6417bb04ec6303"
+  },
+  "hunks": [
+    {
+      "before": "    pub(super) slots_is_generic: bool,\n",
+      "after": "    pub(super) slots_is_generic: bool,\n    pub(super) has_authored_slots: bool,\n"
+    },
+    {
+      "before": "        append!(\n            *fields,\n            \"  $emit: $PublicEmit<{emits}>;\\n  $slots: $PublicSlots<{slots}>;\\n\"\n        );\n",
+      "after": "        append!(\n            *fields,\n            \"  $emit: $PublicEmit<{emits}>;\\n  $slots: $PublicSlots<\"\n        );\n        if aliases.has_authored_slots {\n            // Normalize only the returns of authored public slots. Keep the\n            // original callable and brand the compatibility signature so it\n            // cannot widen generic/overloaded calls. Mapping only authored\n            // keys avoids Vue's open string index signature. Infer a type\n            // parameter for the homomorphic map to preserve union branches.\n            // Required exposes each member's declared value (without the\n            // implicit optional-read undefined); the map retains its modifiers.\n            let non_nullable = crate::virtual_ts::generated_names::lib(\"NonNullable\");\n            let return_type = crate::virtual_ts::generated_names::lib(\"ReturnType\");\n            let required = crate::virtual_ts::generated_names::lib(\"Required\");\n            let extract = crate::virtual_ts::generated_names::lib(\"Extract\");\n            let runtime_slot = vize_carton::cstr!(\n                \"{non_nullable}<import('vue').ComponentPublicInstance['$slots'][string]>\"\n            );\n            append!(\n                *fields,\n                \"{slots} extends infer S ? {{ [K in keyof S]: {non_nullable}<{required}<S>[K]> extends {runtime_slot} ? {required}<S>[K] : {non_nullable}<{required}<S>[K]> extends (...args: infer P) => unknown ? (((...args: P & {{ readonly __vizeSlotCompatibility: never }}) => {return_type}<{runtime_slot}>) & {non_nullable}<{required}<S>[K]>) | {extract}<{required}<S>[K], null | undefined> : {required}<S>[K] }} : never\"\n            );\n        } else {\n            append!(*fields, \"{slots}\");\n        }\n        fields.push_str(\">;\\n\");\n"
+    },
+    {
+      "before": "}\n",
+      "after": "}\n\npub(super) fn has_authored_slots(summary: &vize_croquis::Croquis) -> bool {\n    summary\n        .macros\n        .define_slots()\n        .is_some_and(|slot| slot.type_args.is_some())\n}\n"
+    }
+  ]
+}

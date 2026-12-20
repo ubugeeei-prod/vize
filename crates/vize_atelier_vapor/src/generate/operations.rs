@@ -14,6 +14,7 @@ mod block_shape;
 mod events;
 mod for_loop;
 mod if_block;
+mod indexed_if;
 mod insertion;
 pub(super) mod jsx_children;
 mod keep_alive_map;

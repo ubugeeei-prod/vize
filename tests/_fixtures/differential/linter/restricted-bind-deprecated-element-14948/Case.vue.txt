@@ -1,0 +1,9 @@
+<template>
+  <div :title="msg" />
+  <MyComp :title="msg" />
+  <div v-bind:dataId.prop.camel="id" :dataKey.camel="key" />
+  <div v-bind="attrs" :[key]="msg" :v-test="x" />
+  <object><param name="autoplay" value="true" /></object>
+  <center is="Box" /><font :is="tag" /><big v-bind:is="tag" /><tt v-is="tag" />
+  <marquee /><blink />
+</template>

@@ -71420,6 +71420,35 @@
       }
     },
     {
+      "id": "typechecker/regression/guarded-member-14920",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "guarded-member-14920/App.vue.txt",
+          "sha256": "7ee156ca879fd0cd70d1989259c933d1873c79ad675f04b25737bd9a23511ea7",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "html-template",
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_member_display::guarded_component_members_keep_their_own_prop_contract compares guarded reads, a wrong prop and an unguarded member for #14920."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/imported-mark-raw-callback",
       "state": "active",
       "targets": [
@@ -73422,6 +73451,68 @@
               "ts"
             ],
             "selector": "virtual_ts::generator::type_only_imports::prepared_tests::pinned_sfc_uses_exact_facts_and_generates_default_and_hoisted_documents; compile-included full SFC feeds both production document modes; planned batch input only, null adapters, no native diagnostic packet or acceptance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/protocol10-snapshot-14946",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "protocol10-snapshot-14946/View.vue.txt",
+          "sha256": "34898f410534b8ad744b46cce675085764cd7a61fdc331a6c1f3b143aafdfadd",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "lsp_client::editor_lsp::snapshot_source::tests::native::typescript_712_compiler_kind_packets compares generated Vue script and native pull diagnostics on the 7.1.2 host for #14946."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/public-slot-instance-ref-14922",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "public-slot-instance-ref-14922/App.vue.txt",
+          "sha256": "1b04b5807a1dda84295a319aca0e2aee44844eb1cf95437caf42f44bb07f017e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-slot-instance-ref-14922/ButtonBase.vue.txt",
+          "sha256": "766bcb2eaffd585e0fd3ab957f4d2ecba6247fc91d0cedc5cec61028401b087d",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "html-template",
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::reported_library_components::public_slot_instance_ref_14922::typed_slot_component_ref_is_accepted_as_a_vue_public_instance; reduced VueUse assignability for #14922, not native admission."
           }
         ]
       }
@@ -88040,6 +88131,96 @@
         {
           "path": "tests/_fixtures/byte-custody/crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
           "sha256": "603e0c54b1d49f71e0216f8b7e02fd4f641897ff6f6d27cf1e903d0fde7262e4"
+        }
+      ]
+    }
+  ],
+  "derivedSnapshotCases": [
+    {
+      "id": "typechecker/protocol/derived-snapshot-14946",
+      "state": "active",
+      "adapter": "owned-native-snapshot-protocol10-v1",
+      "targets": [
+        "native-compiler-diagnostics"
+      ],
+      "qualificationCredit": false,
+      "sources": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+          "before": "52e1ed0f65d9d29c6c5f3d30858f24a44c6f5ebeb95444810130f61c06ecfa26",
+          "after": "9b683d0f6575ff612545d61408eb27df7d209bf24d00a2d8602c83ce64b38004"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9.rs",
+          "before": "c713ba232e4b97b71d6e3b107fe18d9445ae46c2635007795300f8cd00d70985",
+          "after": "76633718b468fae1d47f58787b68aba812921e7e54eb15deb9da72e87d049cd8"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+          "before": "c751fc01d4d9b6e979e0ee792df5bada72ff6e37e48cfe7c520df476a8660521",
+          "after": "76397f8f97132449b357b9dee0ca929b73fabfa9a9cddc1377e813a3d1dff62a"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/protocol10_tests.rs",
+          "before": null,
+          "after": "21a29be3dfc5d1a959dda61941b26cff72421ef5a3bd3285b162c3f6bda4cdad"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native.rs",
+          "before": "ad841f44270ff7657f68061a1e9b28438d36967c4bf3f4e5d7144ac8fb2ea4ae",
+          "after": "5e7e9782a9a08e5874e867452cc29cc5945122c3d13485e6fb2050028630cb6d"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.bin",
+          "sha256": "bf00ab2d931ebfc9825dde47e8275875ed19d7065715be742efbb5b322a2ad82"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/protocol10-snapshot-14946/View.vue.txt",
+          "sha256": "34898f410534b8ad744b46cce675085764cd7a61fdc331a6c1f3b143aafdfadd"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256",
+          "sha256": "44b2f47477f5eea69941e9020230f062c410f807c779ec4b5f132fe4cb37132d"
+        }
+      ],
+      "tests": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/protocol10_tests.rs",
+          "sha256": "21a29be3dfc5d1a959dda61941b26cff72421ef5a3bd3285b162c3f6bda4cdad",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol9::protocol10_tests::protocol10_retains_the_second_module_indicator_and_shifted_fields",
+          "input": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.bin"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native.rs",
+          "sha256": "5e7e9782a9a08e5874e867452cc29cc5945122c3d13485e6fb2050028630cb6d",
+          "selector": "lsp_client::editor_lsp::snapshot_source::tests::native::typescript_712_compiler_kind_packets",
+          "input": "tests/_fixtures/differential/typechecker/protocol10-snapshot-14946/View.vue.txt"
+        }
+      ],
+      "producers": [
+        {
+          "path": ".github/actions/test-native-canon/scripts/test-typescript-712.sh",
+          "sha256": "2933735e002b88ad8ecda97dd5855cb9907ff6168344fce6d3c56d590154776a"
+        }
+      ],
+      "unchanged": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
+          "sha256": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7.rs",
+          "sha256": "5519592d7f2de90ffd103c04c5e95bd450b3e5b7f3e2e40c34b04416afefb83a"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
+          "sha256": "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
+          "sha256": "de8b6fdc1b3243b22ea42f8df463a6d1d68dfc119a4a94a2a0c9f82a40bc787f"
         }
       ]
     }

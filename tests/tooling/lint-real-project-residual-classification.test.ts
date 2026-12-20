@@ -10,7 +10,10 @@ import {
   redeclaredDerivedPropMemberReason,
 } from "../../tools/support/fixtures/lint_divergence/inherited_prop_members.ts";
 import { baselineParserIntentionalReason } from "../../tools/support/fixtures/lint_divergence/parser_intentional.ts";
-import { patinaIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
+import {
+  baselineIntentionalReason,
+  patinaIntentionalReason,
+} from "../../tools/support/fixtures/lint_divergence/records.ts";
 
 test("a same-named imported prop default is a narrow setup namespace collision", () => {
   const message = "[vize:script/no-dupe-keys] Duplicated key 'filterOption'";
@@ -104,4 +107,61 @@ export default create({ setup() { nextTick(() => {}) } })
     patinaIntentionalReason(finding("vue/next-tick-style", 3), wrapped) ?? "",
     /local component factory/u,
   );
+});
+
+test("Vue context class reads require the exact binding and parser point", () => {
+  const source = '<template><svg :class="class" /></template>';
+  const column = source.indexOf('class"') + 6;
+  const point = {
+    file: "App.vue",
+    ruleId: "vue/no-parsing-error",
+    severity: "error" as const,
+    message: "Parsing error: Unexpected end of expression.",
+    line: 1,
+    endLine: 1,
+    column,
+    endColumn: column,
+  };
+  assert.match(baselineIntentionalReason(point, source) ?? "", /context read/u);
+  for (const value of [" class ", "class.", "class +", "other"]) {
+    const changed = source.replace('"class"', '"' + value + '"');
+    const at = column + value.length - 5;
+    assert.equal(baselineIntentionalReason({ ...point, column: at, endColumn: at }, changed), null);
+  }
+  assert.equal(baselineIntentionalReason({ ...point, message: "Other error" }, source), null);
+  assert.equal(baselineIntentionalReason({ ...point, column: column - 1 }, source), null);
+});
+
+test("only a direct child of a dynamic slot loop can lose the key requirement", () => {
+  const wrap = (attrs: string, child: string) =>
+    '<template><Chart><template v-for="n in names" ' +
+    attrs +
+    ">" +
+    child +
+    "</template></Chart></template>";
+  function classify(source: string, child: string, delta = 0) {
+    const column = source.indexOf(child) + 1;
+    return baselineIntentionalReason(
+      {
+        file: "Chart.vue",
+        ruleId: "vue/require-v-for-key",
+        severity: "error",
+        message: "Elements in iteration expect to have 'v-bind:key' directives.",
+        line: 1,
+        endLine: 1,
+        column,
+        endColumn: column + child.length + delta,
+      },
+      source,
+    );
+  }
+  const direct = wrap('#[n]="props"', "<span/>");
+  assert.match(classify(direct, "<span/>") ?? "", /slot function/u);
+  assert.equal(classify(direct, "<span/>", -1), null);
+  assert.equal(classify(direct.replaceAll("Chart", "div"), "<span/>"), null);
+  for (const attrs of ["", "#fixed", "#[other]"])
+    assert.equal(classify(wrap(attrs, "<span/>"), "<span/>"), null);
+  assert.equal(classify(wrap("#[n]", "<div><span/></div>"), "<span/>"), null);
+  const ownLoop = '<span v-for="x in xs"/>';
+  assert.equal(classify(wrap("#[n]", ownLoop), ownLoop), null);
 });

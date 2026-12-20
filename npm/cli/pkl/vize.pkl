@@ -3,9 +3,7 @@
 /// Example:
 /// amends "node_modules/vize/pkl/vize.pkl"
 ///
-/// compiler {
-///   sourceMap = true
-/// }
+/// compiler { sourceMap = true }
 module vize.Config
 import "LintRuleOptionTypes.pkl"
 import "SortImportsConfig.pkl"
@@ -263,6 +261,8 @@ class LintRuleOptions {
   `vue/no-restricted-html-elements`: LintRuleOptionTypes.RestrictedHtmlElements? = null
   `vue/no-restricted-props`: LintRuleOptionTypes.RestrictedNames? = null
   `vue/no-restricted-static-attribute`: LintRuleOptionTypes.RestrictedStaticAttributes? = null
+  `html/deprecated-element`: LintRuleOptionTypes.DeprecatedElementOptions? = null
+  `vue/no-restricted-v-bind`: LintRuleOptionTypes.RestrictedVBind? = null
   `vue/no-restricted-v-on`: LintRuleOptionTypes.RestrictedVOn? = null
   `vue/no-unsupported-features`: LintRuleOptionTypes.UnsupportedFeaturesOptions? = null
   `type/await-thenable`: LintRuleOptionTypes.AwaitThenableOptions? = null

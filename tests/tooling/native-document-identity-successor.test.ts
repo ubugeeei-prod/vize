@@ -371,6 +371,7 @@ test("the mandatory source gate admits only the complete current corrective tran
   // The later project-lifetime correction is historical on both sides here;
   // only its own real preimage can authorize its newly registered sources.
   before.projectLifetimeCases = manifest.projectLifetimeCases;
+  before.derivedSnapshotCases = manifest.derivedSnapshotCases;
   const sourceRead: Read = (side, path) =>
     side === "base" && path === manifestPath
       ? Buffer.from(JSON.stringify(before))

@@ -26,7 +26,7 @@ await test("the two complete approved before and after records remain pinned to 
   assert.equal(fixture.transitions.length, 2);
   assert.equal(
     createHash("sha256").update(JSON.stringify(fixture.transitions)).digest("hex"),
-    "1eae5e045845a9d25762eb56e7ca666d02ba1415e3d1f35c21258c353dc4b8bf",
+    "2c7edc1f7af8d9885eff8d0d207d9854bbd6941a8e0f12fbd67712fe60631af2",
   );
 });
 
