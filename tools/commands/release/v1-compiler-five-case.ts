@@ -15,7 +15,7 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
-import { glyphInstalls } from "../../support/compat/v1/glyph-install.ts";
+import { nativeProductInstalls } from "../../support/compat/v1/native-product-install.ts";
 import {
   glyphHostReceipts,
   patinaHostReceipts,
@@ -135,7 +135,7 @@ function main(): void {
       const installer = process.env.VIZE_BUN_HOST_EXECUTABLE;
       assert.ok(installer);
       receipts.receipts.push(
-        ...glyphInstalls(
+        ...nativeProductInstalls(
           initial.context,
           root,
           initial.binary,

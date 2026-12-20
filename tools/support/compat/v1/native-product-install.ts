@@ -12,6 +12,8 @@ import {
   type V1ExactCandidateReceipt,
 } from "./exact-candidate.ts";
 import { glyphExamples, verifyGlyph } from "./glyph-five-case.ts";
+import type { PatinaCapture } from "./patina-five-case-worker.ts";
+import { expectedPatinaRows, patinaExamples } from "./patina-five-case.ts";
 import type { GlyphCapture } from "./glyph-five-case-worker.ts";
 import { buildV1SupportMatrix } from "./support-matrix.ts";
 
@@ -31,7 +33,7 @@ function pack(directory: string) {
 }
 
 // Stage just the published JS facade and the matching platform addon. Other
-// platform archives and CLI binaries are not exercised by this formatter check.
+// platform archives and CLI binaries are not exercised by these native checks.
 function packages(root: string, temporary: string, binary: string) {
   const folder = path.join(root, "npm/native");
   const facade = JSON.parse(readFileSync(path.join(folder, "package.json"), "utf8"));
@@ -66,7 +68,7 @@ function packages(root: string, temporary: string, binary: string) {
   return { name, platform, facade: pack(binding) };
 }
 
-export function glyphInstalls(
+export function nativeProductInstalls(
   context: CompilerReceiptContext,
   root: string,
   binary: string,
@@ -76,7 +78,10 @@ export function glyphInstalls(
   const temporary = mkdtempSync(path.join(tmpdir(), "vize-glyph-"));
   try {
     const images = packages(root, temporary, binary);
-    const fixtureSha256 = digest(glyphExamples());
+    const fixtures = {
+      formatter: digest(glyphExamples()),
+      "native-linter": digest(patinaExamples()),
+    };
     const receipts: V1ExactCandidateReceipt[] = [];
     for (const { id, lockfile } of buildV1SupportMatrix().environments.packageManagers) {
       const manager = PACKAGE_MANAGERS[id as PackageManagerId];
@@ -102,18 +107,29 @@ export function glyphInstalls(
       const installed = run(cwd, command, [...args, ...manager.bootstrapArgs], manager.environment);
       copyFileSync(path.join(cwd, lockfile), path.join(output, lockfile));
       const lock = fileSha256(path.join(output, lockfile));
-      const worker = path.join(root, "tools/support/compat/v1/glyph-five-case-worker.ts");
-      const stdout = run(cwd, process.execPath, [worker, "--installed", images.name]);
-      assert.equal(stdout, "");
-      const capture = JSON.parse(
-        readFileSync(path.join(cwd, "glyph.json"), "utf8"),
-      ) as GlyphCapture;
-      assert.equal(capture.sha256, context.binarySha256);
-      assert.equal(capture.token, context.buildToken);
-      assert.equal(capture.node, process.version);
-      assert.equal(capture.os, context.platform);
-      assert.equal(capture.architecture, context.architecture);
+      function captureWorker<T extends GlyphCapture | PatinaCapture>(
+        workerName: string,
+        outputFile: string,
+      ): T {
+        const worker = path.join(root, "tools/support/compat/v1", workerName);
+        const stdout = run(cwd, process.execPath, [worker, "--installed", images.name]);
+        assert.equal(stdout, "");
+        const capture = JSON.parse(readFileSync(path.join(cwd, outputFile), "utf8")) as T;
+        assert.equal(capture.sha256, context.binarySha256);
+        assert.equal(capture.token, context.buildToken);
+        assert.equal(capture.node, process.version);
+        assert.equal(capture.os, context.platform);
+        assert.equal(capture.architecture, context.architecture);
+        return capture;
+      }
+      const capture = captureWorker<GlyphCapture>("glyph-five-case-worker.ts", "glyph.json");
       verifyGlyph(capture.rows);
+      const patina = captureWorker<PatinaCapture>(
+        "patina-five-case-worker.ts",
+        "patina/patina.json",
+      );
+      assert.deepEqual(patina.rows, expectedPatinaRows());
+      assert.equal(patina.binary, capture.binary);
       const dependencies = {
         source: context.dependencySha256,
         facade: fileSha256(images.facade),
@@ -124,31 +140,36 @@ export function glyphInstalls(
       };
       writeFileSync(
         path.join(output, "evidence.json"),
-        JSON.stringify({ dependencies, project, installed, capture }, null, 2),
+        JSON.stringify({ dependencies, project, installed, capture, patina }, null, 2),
       );
-      receipts.push({
-        schema: V1_EXACT_CANDIDATE_RECEIPT_SCHEMA,
-        id: "glyph-install:" + id + ":" + digest(capture.rows),
-        classification: "qualification-set",
-        qualificationSet: "fresh-package-managers",
-        qualificationProduct: "formatter",
-        environment: id,
-        outcome: "passed",
-        row: null,
-        manualReason: null,
-        source: context.candidate,
-        run: context.run,
-        runAttempt: context.runAttempt,
-        job: context.job,
-        fixtureSha256,
-        dependencySha256: digest(dependencies),
-        binarySha256: capture.sha256,
-        runtime: {
-          name: "node",
-          version: process.versions.node.split(".")[0]!,
-          target: compilerPlatform(context).target,
-        },
-      });
+      for (const [product, observation, prefix] of [
+        ["formatter", capture, "glyph"],
+        ["native-linter", patina, "patina"],
+      ] as const) {
+        receipts.push({
+          schema: V1_EXACT_CANDIDATE_RECEIPT_SCHEMA,
+          id: prefix + "-install:" + id + ":" + digest(observation.rows),
+          classification: "qualification-set",
+          qualificationSet: "fresh-package-managers",
+          qualificationProduct: product,
+          environment: id,
+          outcome: "passed",
+          row: null,
+          manualReason: null,
+          source: context.candidate,
+          run: context.run,
+          runAttempt: context.runAttempt,
+          job: context.job,
+          fixtureSha256: fixtures[product],
+          dependencySha256: digest(dependencies),
+          binarySha256: observation.sha256,
+          runtime: {
+            name: "node",
+            version: process.versions.node.split(".")[0]!,
+            target: compilerPlatform(context).target,
+          },
+        });
+      }
     }
     return receipts;
   } finally {
