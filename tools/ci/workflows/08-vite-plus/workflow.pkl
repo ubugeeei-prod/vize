@@ -47,7 +47,7 @@ jobs {
   }
   consumers {
     needs = "cli"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 15
     env {
       VIZE_SOURCE_CLI_RECEIPT_SHA256 = "${{ needs.cli.outputs.receipt-sha256 }}"
@@ -85,7 +85,7 @@ jobs {
   }
   `lint-consumers` {
     needs = "cli"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 15
     env {
       VIZE_SOURCE_CLI_RECEIPT_SHA256 = "${{ needs.cli.outputs.receipt-sha256 }}"
@@ -151,7 +151,7 @@ jobs {
         }
       }
     }
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 12
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-vite-plus/scripts"

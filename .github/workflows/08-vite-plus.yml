@@ -42,7 +42,7 @@ jobs:
     uses: ./.github/workflows/full-source-cli.yml
   consumers:
     needs: cli
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 15
     env:
       VIZE_SOURCE_CLI_RECEIPT_SHA256: ${{ needs.cli.outputs.receipt-sha256 }}
@@ -70,7 +70,7 @@ jobs:
           retention-days: 14
   lint-consumers:
     needs: cli
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 15
     env:
       VIZE_SOURCE_CLI_RECEIPT_SHA256: ${{ needs.cli.outputs.receipt-sha256 }}
@@ -121,7 +121,7 @@ jobs:
           - provider: 1.5.0
             runtime: bun
             installer: bun
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 12
     env:
       VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/08-vite-plus/scripts

@@ -182,7 +182,7 @@ jobs:
   seed-vp-bootstrap:
     name: Seed Vite+ runtime
     permissions: { contents: read, actions: write }
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6

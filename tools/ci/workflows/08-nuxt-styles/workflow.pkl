@@ -57,7 +57,7 @@ jobs {
     name = "Nuxt 4 ${{ matrix.case }}"
     needs = "plan"
     `if` = "${{ needs.plan.outputs.nuxt == 'true' }}"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 15
     strategy {
       `fail-fast` = false
