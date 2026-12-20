@@ -2,7 +2,7 @@
   "schemaVersion": 8,
   "requiredToolCoverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
   "lspAuthoredOracleGate": {
-    "minimumProjectCount": 85,
+    "minimumProjectCount": 90,
     "trackingIssue": 3952
   },
   "projects": [
@@ -5717,7 +5717,79 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "src/views/template/index.vue",
+          "symbol": "year",
+          "usageAnchor": "{{ year }}",
+          "declarationAnchor": "const year = ref(new Date().getFullYear());",
+          "hoverContains": ["const year:"],
+          "renameTo": "__vizeRenamedYear"
+        },
+        "componentBoundary": {
+          "importerFile": "src/components/color-picker/index.vue",
+          "componentFile": "src/components/color-picker/comps/Tabs.vue",
+          "tagName": "Tabs",
+          "tagAnchor": "<Tabs ",
+          "completionItemCount": 39,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@submit", "rank": 20 },
+            { "label": "@keydown", "rank": 21 },
+            { "label": "@keyup", "rank": 22 },
+            { "label": "@focus", "rank": 23 },
+            { "label": "@blur", "rank": 24 },
+            { "label": "@mouseenter", "rank": 25 },
+            { "label": "@mouseleave", "rank": 26 },
+            { "label": "id", "rank": 27 },
+            { "label": "class", "rank": 28 },
+            { "label": "style", "rank": 29 },
+            { "label": "title", "rank": 30 },
+            { "label": "role", "rank": 31 },
+            { "label": "tabindex", "rank": 32 },
+            { "label": "aria-label", "rank": 33 },
+            { "label": "ref", "rank": 34 },
+            { "label": "key", "rank": 35 },
+            { "label": "value", "rank": 36 },
+            { "label": "@change", "rank": 37 },
+            { "label": "@update:value", "rank": 38 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps({\n",
+            "replacement": "const props = defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "src/components/color-picker/comps/$OracleTabs.vue",
+          "renamedFile": "src/components/color-picker/comps/$OracleRenamedTabs.vue",
+          "originalImportSpecifier": "./comps/Tabs.vue",
+          "copiedImportSpecifier": "./comps/$OracleTabs.vue",
+          "renamedImportSpecifier": "./comps/$OracleRenamedTabs.vue",
+          "markerInsertionAnchor": "<script setup>\n",
+          "markerSymbol": "__vizeTabsMarker__"
+        }
+      }
     },
     {
       "id": "vue-grid-layout",
@@ -6433,7 +6505,78 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "curator-compare"
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "src/sites/mobile/App.vue",
+          "symbol": "isShow",
+          "usageAnchor": "v-if=\"isShow\"",
+          "declarationAnchor": "const isShow = computed(() => {",
+          "hoverContains": ["const isShow:"],
+          "renameTo": "__vizeRenamedIsShow"
+        },
+        "componentBoundary": {
+          "importerFile": "packages/nutui-playground/src/App.vue",
+          "componentFile": "packages/nutui-playground/src/Header.vue",
+          "tagName": "Header",
+          "tagAnchor": "<Header ",
+          "completionItemCount": 38,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "store", "rank": 37 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps<{\n",
+            "replacement": "const props = defineProps<{\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "packages/nutui-playground/src/$OracleHeader.vue",
+          "renamedFile": "packages/nutui-playground/src/$OracleRenamedHeader.vue",
+          "originalImportSpecifier": "./Header.vue",
+          "copiedImportSpecifier": "./$OracleHeader.vue",
+          "renamedImportSpecifier": "./$OracleRenamedHeader.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeHeaderMarker__"
+        }
+      }
     },
     {
       "id": "nativescript-vue",
@@ -7941,7 +8084,79 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "curator-compare"
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "stubs/inertia-vue/resources/js/Components/NavLink.vue",
+          "symbol": "classes",
+          "usageAnchor": ":class=\"classes\"",
+          "declarationAnchor": "const classes = computed(() =>",
+          "hoverContains": ["const classes:"],
+          "renameTo": "__vizeRenamedClasses"
+        },
+        "componentBoundary": {
+          "importerFile": "stubs/inertia-vue/resources/js/Pages/Profile/Edit.vue",
+          "componentFile": "stubs/inertia-vue/resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.vue",
+          "tagName": "UpdateProfileInformationForm",
+          "tagAnchor": "<UpdateProfileInformationForm\n                        ",
+          "completionItemCount": 39,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "must-verify-email", "rank": 37 },
+            { "label": "status", "rank": 38 }
+          ],
+          "dependencyEdit": {
+            "anchor": "defineProps({\n",
+            "replacement": "defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "stubs/inertia-vue/resources/js/Pages/Profile/Partials/$OracleUpdateProfileInformationForm.vue",
+          "renamedFile": "stubs/inertia-vue/resources/js/Pages/Profile/Partials/$OracleRenamedUpdateProfileInformationForm.vue",
+          "originalImportSpecifier": "./Partials/UpdateProfileInformationForm.vue",
+          "copiedImportSpecifier": "./Partials/$OracleUpdateProfileInformationForm.vue",
+          "renamedImportSpecifier": "./Partials/$OracleRenamedUpdateProfileInformationForm.vue",
+          "markerInsertionAnchor": "<script setup>\n",
+          "markerSymbol": "__vizeUpdateProfileInformationFormMarker__"
+        }
+      }
     },
     {
       "id": "frappe-crm",
@@ -8102,7 +8317,83 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "src/renderer/components/Workspace.vue",
+          "sharesComponentImporter": true,
+          "symbol": "hasTools",
+          "usageAnchor": "v-if=\"hasTools\"",
+          "declarationAnchor": "const hasTools = computed(() => {",
+          "hoverContains": ["const hasTools:"],
+          "renameTo": "__vizeRenamedHasTools"
+        },
+        "componentBoundary": {
+          "importerFile": "src/renderer/components/Workspace.vue",
+          "componentFile": "src/renderer/components/WorkspaceTabNewMaterializedView.vue",
+          "tagName": "WorkspaceTabNewMaterializedView",
+          "tagAnchor": "<WorkspaceTabNewMaterializedView\n                  ",
+          "completionItemCount": 42,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "tab-uid", "rank": 37 },
+            { "label": "connection", "rank": 38 },
+            { "label": "tab", "rank": 39 },
+            { "label": "is-selected", "rank": 40 },
+            { "label": "schema", "rank": 41 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps({\n",
+            "replacement": "const props = defineProps({\n    vizeOracleProbe: Boolean,\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "src/renderer/components/$OracleWorkspaceTabNewMaterializedView.vue",
+          "renamedFile": "src/renderer/components/$OracleRenamedWorkspaceTabNewMaterializedView.vue",
+          "originalImportSpecifier": "./WorkspaceTabNewMaterializedView.vue",
+          "copiedImportSpecifier": "./$OracleWorkspaceTabNewMaterializedView.vue",
+          "renamedImportSpecifier": "./$OracleRenamedWorkspaceTabNewMaterializedView.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeWorkspaceTabNewMaterializedViewMarker__"
+        }
+      }
     },
     {
       "id": "heyui",
@@ -11074,7 +11365,88 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "curator-compare"
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "packages-private/sfc-playground/src/welcome.vue",
+          "symbol": "msg",
+          "usageAnchor": "{{ msg }}",
+          "declarationAnchor": "const msg = ref('Hello World!')",
+          "hoverContains": ["const msg:"],
+          "renameTo": "__vizeRenamedMsg"
+        },
+        "componentBoundary": {
+          "importerFile": "packages-private/sfc-playground/src/App.vue",
+          "componentFile": "packages-private/sfc-playground/src/Header.vue",
+          "tagName": "Header",
+          "tagAnchor": "<Header\n    ",
+          "completionItemCount": 48,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "store", "rank": 37 },
+            { "label": "prod", "rank": 38 },
+            { "label": "ssr", "rank": 39 },
+            { "label": "auto-save", "rank": 40 },
+            { "label": "theme", "rank": 41 },
+            { "label": "@reload-page", "rank": 42 },
+            { "label": "@toggle-autosave", "rank": 43 },
+            { "label": "@toggle-prod", "rank": 44 },
+            { "label": "@toggle-ssr", "rank": 45 },
+            { "label": "@toggle-theme", "rank": 46 },
+            { "label": "@toggle-vapor", "rank": 47 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps<{\n",
+            "replacement": "const props = defineProps<{\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "packages-private/sfc-playground/src/$OracleHeader.vue",
+          "renamedFile": "packages-private/sfc-playground/src/$OracleRenamedHeader.vue",
+          "originalImportSpecifier": "./Header.vue",
+          "copiedImportSpecifier": "./$OracleHeader.vue",
+          "renamedImportSpecifier": "./$OracleRenamedHeader.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeHeaderMarker__"
+        }
+      }
     },
     {
       "id": "vue-jsx-vapor",

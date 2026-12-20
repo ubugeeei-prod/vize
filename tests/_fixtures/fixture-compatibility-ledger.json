@@ -3379,7 +3379,12 @@
           "tests/_fixtures/_git/vuestic-ui",
           "tests/_fixtures/_git/frappe-crm",
           "tests/_fixtures/_git/frappe-builder",
-          "tests/_fixtures/_git/sigma-file-manager"
+          "tests/_fixtures/_git/sigma-file-manager",
+          "tests/_fixtures/_git/vue-fabric-editor",
+          "tests/_fixtures/_git/nutui",
+          "tests/_fixtures/_git/laravel-breeze",
+          "tests/_fixtures/_git/antares",
+          "tests/_fixtures/_git/vue-core-vapor"
         ]
       },
       "evidence": {
