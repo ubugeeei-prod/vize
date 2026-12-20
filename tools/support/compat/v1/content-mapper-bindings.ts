@@ -499,6 +499,29 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     ],
   },
   realProjectBinding,
+  {
+    // Measurement coverage only. The 0.921.0 pair has mixed p95 deltas.
+    // A budget verdict and exact-candidate qualification are still outstanding.
+    obligations: ["cold-warm-edit"],
+    candidateSource: "c3ed5cfeac553d5aa23e9f6746f32b89649b1b6c",
+    receipts: [
+      {
+        workflow: ".github/workflows/03-typecheck-compare.yml",
+        runId: 50606941272,
+        runAttempt: 1,
+        job: "mapper-linux",
+        artifact: "pair-linux",
+        digest: "sha256:c1b1b49ec69f874fcf79d3c56cd27a1927b77e0a4283207c243a1a83e8ee0f85",
+        steps: [
+          "Run actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+          "Measure",
+          "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        ],
+        cases: [],
+        log: null,
+      },
+    ],
+  },
 ];
 
 const SOURCE_SHA = /^[0-9a-f]{40}$/u;

@@ -135,3 +135,77 @@ void test("the job summary lists bindings, receipts, the nearest expiry and ever
   assert.match(summary, /`gone` \| missing \|/u);
   assert.match(summary, /actions\/runs\/1\/attempts\/1/u);
 });
+
+void test("the performance binding replays summaries and rejects incomplete or mismatched pairs", async () => {
+  const { verifyMapperPerformance } =
+    await import("../../tools/support/compat/v1/content-mapper-performance.ts");
+  const { summarizeEdits } =
+    await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
+  const { summarizeCell, balancedOrders } =
+    await import("../../tools/benchmarks/scripts/content-mapper-pair-report.ts");
+  const builds = ["base", "head"];
+  const scales = [1000, 5000, 20000];
+  const runs = 3;
+  const samples = (
+    ["cold", "warm", "no-op", "leaf-edit", "dependency-edit", "repair"] as const
+  ).flatMap((phase, i) =>
+    Array.from({ length: i < 2 ? 1 : i === 5 ? 40 : 20 }, () => ({ phase, ms: i + 1 })),
+  );
+  const sessions = Array.from({ length: runs }, (_, i) => balancedOrders(builds, i))
+    .flat(2)
+    .map((build) => ({ build, sha256: "a".repeat(64), peakRssKiB: 1024, samples }));
+  const pair = scales.map((sfcs) =>
+    summarizeCell({
+      label: "linux-ext4",
+      sfcs,
+      serialFiles: 300,
+      replicates: runs,
+      builds,
+      bursts: new Map(
+        builds.map((id) => [
+          id,
+          sessions
+            .slice(0, 6)
+            .map(() => ({ outputSha: "one", outputBytes: 1024, wallMs: 1, peakMiB: 1 })),
+        ]),
+      ),
+      serials: new Map(
+        builds.map((id) => [
+          id,
+          sessions
+            .slice(0, 6)
+            .map(() => ({ outputSha: "two", latencies: Array.from({ length: 300 }, () => 1) })),
+        ]),
+      ),
+      allowOutputChange: false,
+    }),
+  );
+  const edits = {
+    runs,
+    binaries: { base: "b".repeat(64), head: "c".repeat(64) },
+    results: scales.map((sfcs) => ({ sfcs, sessions, summary: summarizeEdits(sessions, runs) })),
+  };
+  verifyMapperPerformance(pair, edits);
+  assert.throws(() => verifyMapperPerformance(pair.slice(1), edits), /burst scales/);
+  assert.throws(
+    () => verifyMapperPerformance(pair, { ...edits, results: edits.results.slice(1) }),
+    /edit scales/,
+  );
+  assert.throws(
+    () =>
+      verifyMapperPerformance(
+        pair.map((cell) => ({ ...cell, outputsIdentical: false })),
+        edits,
+      ),
+    /packet drift/,
+  );
+  const missing = structuredClone(edits);
+  missing.results[1]!.sessions[0]!.peakRssKiB = 0;
+  assert.throws(() => verifyMapperPerformance(pair, missing), /peak RSS/);
+  const stale = structuredClone(edits);
+  stale.results[2]!.summary[0]!.p95 += 1;
+  assert.throws(() => verifyMapperPerformance(pair, stale), /summary disagrees/);
+  const drift = structuredClone(edits);
+  drift.results[0]!.sessions[1]!.sha256 = "f".repeat(64);
+  assert.throws(() => verifyMapperPerformance(pair, drift), /bytes differ/);
+});
