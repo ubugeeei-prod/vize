@@ -12,6 +12,7 @@ import {
   runRealProjectLspAudit,
   selectProjects,
 } from "./support/real-project-lsp-audit.ts";
+import { exerciseScriptEdit, scriptInput } from "./support/real-project-lsp-script.ts";
 import { createLspReport } from "./support/real-project-lsp-report.ts";
 import type { AuthoredLspEvidence, LspProjectEvidence } from "./support/real-project-lsp-report.ts";
 
@@ -21,6 +22,13 @@ test("production LSP opens and repairs a probe in every selected real project", 
   assert.ok(result.report.summary.projectCount > 0);
   assert.equal(result.report.summary.failedProjectCount, 0);
   const summary = result.report.summary;
+  assert.equal(summary.actualFileCount, summary.projectCount);
+  for (const project of result.evidence.filter((item) => !item.vueFileCount)) {
+    assert.equal(project.actualFile, scriptInput(project.id));
+    assert.ok(project.scriptEdit);
+    assert.equal(project.authoredFeatures, null);
+    assert.deepEqual(project.scriptEdit.repaired, project.actualFileDiagnostics);
+  }
   assert.equal(
     summary.authoredFeatureProjectCount + summary.missingAuthoredFeatureProjectIds.length,
     summary.projectCount,
@@ -31,6 +39,46 @@ test("production LSP opens and repairs a probe in every selected real project", 
       `${id} is reported as missing authored features but is not an audited project`,
     );
   }
+});
+
+test("script-only projects retain pre-existing findings across an unsaved edit", async () => {
+  assert.throws(() => scriptInput("unknown"), /needs an authored script/u);
+  const source = "const snow = '雪🌸';\r\n";
+  const original = unrelatedDiagnostic();
+  const syntax = {
+    code: 1109,
+    message: "Expression expected.",
+    source: "vize/types",
+    severity: 1,
+    range: { start: { line: 2, character: 20 }, end: { line: 2, character: 21 } },
+  };
+  const result = await exerciseScriptEdit(source, [original], async (text, version) => {
+    if (version === 2) {
+      assert.equal(text, source + "\nconst __vizeProbe = ;\n");
+      return [syntax, original];
+    }
+    assert.equal(version, 3);
+    assert.equal(text, source);
+    return [original];
+  });
+  assert.equal(result.sourceSha256, createHash("sha256").update(source).digest("hex"));
+  assert.equal(result.broken.count, 2);
+  assert.equal(result.repaired.count, 1);
+  for (const broken of [
+    [syntax],
+    [original],
+    [original, syntax, syntax],
+    [original, { ...syntax, code: 2322 }],
+  ]) {
+    await assert.rejects(
+      exerciseScriptEdit(source, [original], async (_, v) => (v === 2 ? broken : [original])),
+      assert.AssertionError,
+    );
+  }
+  await assert.rejects(
+    exerciseScriptEdit(source, [original], async (_, v) => (v === 2 ? [syntax, original] : [])),
+    /script repair/u,
+  );
 });
 
 test("LSP report summarizes authored feature coverage from project evidence", () => {
