@@ -161,4 +161,5 @@ fn listed_conformance_cases_match_the_immutable_upstream_oracle() {
         count,
         mismatches.join("\n")
     );
+    eprintln!("native-conformance-b checked {count} cases");
 }
