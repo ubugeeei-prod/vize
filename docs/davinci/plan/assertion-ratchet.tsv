@@ -320,7 +320,6 @@ crates/vize_maestro/src/ide/completion/template_event_tests.rs	2
 crates/vize_maestro/src/ide/completion/tests.rs	21
 crates/vize_maestro/src/ide/context/tests.rs	1
 crates/vize_maestro/src/ide/corsa_support/art_variant_fallback_tests.rs	2
-crates/vize_maestro/src/ide/corsa_support/canonical/mapping/component_tag_tests.rs	1
 crates/vize_maestro/src/ide/corsa_support/canonical/rename/merged_class_tests.rs	1
 crates/vize_maestro/src/ide/corsa_support/canonical_tests.rs	1
 crates/vize_maestro/src/ide/corsa_support/html_attribute_tests.rs	5
