@@ -1,32 +1,38 @@
-import { describe, it, before } from "node:test";
+import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { npmxApp, VIZE_BIN, requireVizeBin } from "../../_helpers/apps.ts";
 import { assertParsesAsModule } from "../../_helpers/assertions.ts";
 
+import { prepareLintFixtureDependencies } from "../../_helpers/lint-fixture-dependencies.ts";
+import { prepareNpmxAppCheck } from "../../_helpers/npmx-check.ts";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = npmxApp;
+let fixture: ReturnType<typeof prepareLintFixtureDependencies>;
 
 describe(`${app.name} build (compiler)`, () => {
   before(() => {
     requireVizeBin();
+    fixture = prepareLintFixtureDependencies(app, "build");
+    prepareNpmxAppCheck(fixture);
   });
+  after(() => fixture?.verify());
 
   it("vize build compiles without errors", () => {
-    const cwd = app.check!.cwd;
-    const patterns = app.check!.patterns.map((p) => `'${p}'`).join(" ");
+    const { cwd, patterns } = fixture.app.check!;
+    assert.equal(cwd, fixture.root);
     const outDir = path.join(__dirname, "__snapshots__", `${app.name}-build-output`);
     fs.rmSync(outDir, { recursive: true, force: true });
 
-    const noConfig = app.check!.noConfig ? " --no-config" : "";
-    const cmd = `${VIZE_BIN} build ${patterns} -o '${outDir}' --continue-on-error${noConfig}`;
-    console.log(`Running: ${cmd}`);
-
-    const stdout = execSync(cmd, {
+    const args = ["build", ...patterns, "-o", outDir, "--continue-on-error"];
+    console.log("Running", VIZE_BIN, args);
+    const stdout = execFileSync(VIZE_BIN, args, {
       cwd,
+      env: fixture.env,
       timeout: 120_000,
       maxBuffer: 100 * 1024 * 1024,
     }).toString();
@@ -49,8 +55,7 @@ describe(`${app.name} build (compiler)`, () => {
 
     const jsFiles = fs
       .readdirSync(outDir, { recursive: true })
-      .filter((f) => String(f).endsWith(".js"))
-      .slice(0, 10);
+      .filter((f) => String(f).endsWith(".js"));
 
     for (const entry of jsFiles) {
       const file = String(entry);

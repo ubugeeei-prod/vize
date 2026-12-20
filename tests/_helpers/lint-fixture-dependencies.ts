@@ -39,7 +39,7 @@ function prepareMissingUpstreamLock(name: string, root: string, revision: string
 /** Evaluate real configs, without the source rewrites needed for browser fixtures. */
 export function prepareLintFixtureDependencies(
   app: AppConfig,
-  lane: "lint" | "check" = "lint",
+  lane: "lint" | "check" | "build" = "lint",
 ): PreparedLintFixture {
   const name = app.name;
   assert.ok(["naive-ui", "npmx.dev", "voicevox", "misskey"].includes(name));
@@ -75,7 +75,7 @@ export function prepareLintFixtureDependencies(
     GIT_CEILING_DIRECTORIES: path.dirname(root),
     HUSKY: "0",
   };
-  if (lane === "check") {
+  if (lane !== "lint") {
     assert.equal(
       process.versions.node.split(".")[0],
       pkg.engines.node,
@@ -83,7 +83,7 @@ export function prepareLintFixtureDependencies(
     );
   }
   const prefix = ["env", "exec", "--node", process.versions.node];
-  if (lane === "check") prefix.push("--package-manager", `pnpm@${manager[1]}`);
+  if (lane !== "lint") prefix.push("--package-manager", `pnpm@${manager[1]}`);
   prefix.push("pnpm");
   const environmentCli = resolveLintEnvironmentCli();
   const actualManager = execFileSync(environmentCli, [...prefix, "--version"], {
@@ -101,7 +101,7 @@ export function prepareLintFixtureDependencies(
   );
   migration?.attach();
   const verifyWorkspaceLinks =
-    lane === "check" ? attachNpmxWorkspaceDependencies(root, installRoot) : undefined;
+    lane !== "lint" ? attachNpmxWorkspaceDependencies(root, installRoot) : undefined;
   // This exact authored postinstall command provides the eagerly imported
   // Electron path. Browser downloads and application generators are unrelated
   // to reading these original lint inputs and remain in their existing suites.
@@ -198,7 +198,11 @@ export function prepareLintFixtureDependencies(
   fs.mkdirSync(artifactDir, { recursive: true });
   fs.writeFileSync(path.join(artifactDir, `${name}.json`), receipt);
   return {
-    app: { ...app, [lane]: { ...laneConfig, cwd: path.join(root, relativeCwd) } },
+    // Build consumes the check file patterns. Keep the app's preview build command intact.
+    app: {
+      ...app,
+      [lane === "build" ? "check" : lane]: { ...laneConfig, cwd: path.join(root, relativeCwd) },
+    },
     root,
     env,
     verify,
