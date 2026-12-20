@@ -17,10 +17,8 @@ struct Case {
     query: Option<Query>,
     #[serde(default)]
     opaque: bool,
-    /// A named `:is` expression owns the binding, so the tag keeps only its
-    /// props and slot anchors and never a navigation read.
-    #[serde(default)]
-    expression_owned: bool,
+    /// Exact navigation, props and required-slot text in projection order.
+    anchors: Vec<String>,
     /// Authored `</component>` span that an expression-owned wrapper must
     /// leave unmapped.
     closing_tag_range: Option<Range<usize>>,
@@ -59,7 +57,7 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
             .collect::<Vec<_>>();
         if case.opaque {
             assert!(tag_rows.is_empty(), "{} is authored opaque text", case.name);
-            assert!(!result.code.contains("__vize_dynamic_is_0"));
+            assert_eq!(result.code.matches("__vize_dynamic_is_0").count(), 0);
             continue;
         }
         // Props and required slots are diagnostics on the whole tag. Only
@@ -73,36 +71,7 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
                     .expect("generated anchor")
             })
             .collect::<Vec<_>>();
-        assert_eq!(
-            generated.len(),
-            if case.expression_owned { 2 } else { 3 },
-            "{}: {generated:?}",
-            case.name
-        );
-        assert!(
-            generated.contains(&"{"),
-            "{} missing props anchor",
-            case.name
-        );
-        assert!(
-            generated
-                .iter()
-                .any(|text| text.contains("$RequiredSlots<")),
-            "{} missing slot anchor",
-            case.name
-        );
-        if !case.expression_owned {
-            let tag = source.get(case.tag_range.clone()).expect("authored tag");
-            assert!(
-                generated.iter().any(|text| if tag == "component" {
-                    text.starts_with("__vize_dynamic_is_")
-                } else {
-                    *text == tag
-                }),
-                "{} missing navigation anchor",
-                case.name
-            );
-        }
+        assert_eq!(generated, case.anchors, "{}", case.name);
         for row in tag_rows {
             assert_eq!(row.src_range, case.tag_range, "{}: {row:?}", case.name);
         }
