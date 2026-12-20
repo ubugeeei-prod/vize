@@ -17,6 +17,10 @@ struct Case {
     query: Option<Query>,
     #[serde(default)]
     opaque: bool,
+    /// A named `:is` expression owns the binding, so the tag keeps only its
+    /// props and slot anchors and never a navigation read.
+    #[serde(default)]
+    expression_owned: bool,
 }
 
 #[derive(Deserialize)]
@@ -55,11 +59,42 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
             assert!(!result.code.contains("__vize_dynamic_is_0"));
             continue;
         }
-        assert!(
-            tag_rows.len() >= 3,
-            "{} retains navigation, props and slot tag anchors: {tag_rows:?}",
+        // Props and required slots are diagnostics on the whole tag. Only
+        // ordinary tags and synthesized expressions have a tag navigation read.
+        let generated = tag_rows
+            .iter()
+            .map(|row| &result.code[row.gen_range.clone()])
+            .collect::<Vec<_>>();
+        assert_eq!(
+            generated.len(),
+            if case.expression_owned { 2 } else { 3 },
+            "{}: {generated:?}",
             case.name
         );
+        assert!(
+            generated.contains(&"{"),
+            "{} missing props anchor",
+            case.name
+        );
+        assert!(
+            generated
+                .iter()
+                .any(|text| text.contains("$RequiredSlots<")),
+            "{} missing slot anchor",
+            case.name
+        );
+        if !case.expression_owned {
+            let tag = &source[case.tag_range.clone()];
+            assert!(
+                generated.iter().any(|text| if tag == "component" {
+                    text.starts_with("__vize_dynamic_is_")
+                } else {
+                    *text == tag
+                }),
+                "{} missing navigation anchor",
+                case.name
+            );
+        }
         for row in tag_rows {
             assert_eq!(row.src_range, case.tag_range, "{}: {row:?}", case.name);
         }
