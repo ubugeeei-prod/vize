@@ -9,7 +9,7 @@ use vize_l2::expr::JsExpr;
 use vize_l2::op::{Attribute, BindOp};
 
 use super::buf::Buf;
-use super::js::{escape_js_string, js_expr_source};
+use super::js::{escape_decoded_js_string, escape_js_string, js_expr_source};
 use super::props_value::{BindValue, authored_value_padding};
 use super::{EmitCx, EmitError};
 
@@ -222,9 +222,33 @@ fn emit_bound_style_source<L: DomLinks>(
 fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
     cx.buf.push("{");
     let mut depth = 0i32;
+    let mut quote = None;
+    let mut escaped = false;
     let mut start = 0usize;
     let mut emitted = 0usize;
     for (i, ch) in value.char_indices() {
+        // Keep the established Vue path unchanged; TSRX values are decoded
+        // HTML attributes, including any CSS quotes and separators.
+        if cx.boolean_bare_attrs {
+            if escaped {
+                escaped = false;
+                continue;
+            }
+            if ch == '\\' {
+                escaped = true;
+                continue;
+            }
+            if let Some(delimiter) = quote {
+                if ch == delimiter {
+                    quote = None;
+                }
+                continue;
+            }
+            if matches!(ch, '\'' | '"') {
+                quote = Some(ch);
+                continue;
+            }
+        }
         match ch {
             '(' => depth += 1,
             ')' if depth > 0 => depth -= 1,
@@ -252,8 +276,13 @@ fn emit_declaration<L: DomLinks>(cx: &mut EmitCx<'_, L>, declaration: &str, emit
     }
     *emitted += 1;
     cx.buf.push("\"");
-    cx.buf.push(escape_js_string(key.trim()).as_str());
+    let escape = if cx.boolean_bare_attrs {
+        escape_decoded_js_string
+    } else {
+        escape_js_string
+    };
+    cx.buf.push(escape(key.trim()).as_str());
     cx.buf.push("\":\"");
-    cx.buf.push(escape_js_string(value.trim()).as_str());
+    cx.buf.push(escape(value.trim()).as_str());
     cx.buf.push("\"");
 }

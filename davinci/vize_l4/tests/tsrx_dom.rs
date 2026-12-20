@@ -47,6 +47,34 @@ mod cases {
     }
 
     #[test]
+    fn merged_tsrx_style_preserves_css_quotes_and_decodes_entities_once() {
+        let source = r#"export function Probe({extra}: {extra: object}) @{
+            <div style="--label: &quot;a\&quot;&#59;b&quot;; color: red&#59;background: blue; background-image: url('/icons/&amp;copy;.svg')" style={extra} />
+        }"#;
+        let code = compile(
+            source,
+            &CompileOptions {
+                filename: "probe.tsrx",
+                target: Target::Dom,
+                source_map: false,
+                erase_types: false,
+            },
+        )
+        .unwrap()
+        .code;
+        for declaration in [
+            r#""--label":"\"a\\\";b\"""#,
+            r#""color":"red","background":"blue""#,
+            r#""background-image":"url('/icons/&copy;.svg')""#,
+        ] {
+            assert!(
+                code.contains(declaration),
+                "missing {declaration} in {code}"
+            );
+        }
+    }
+
+    #[test]
     fn mounted_parity_modules_emit_their_committed_dom_output() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/_fixtures/tsrx/mount");
         let write = std::env::var_os("VIZE_TSRX_DOM_WRITE").is_some();
