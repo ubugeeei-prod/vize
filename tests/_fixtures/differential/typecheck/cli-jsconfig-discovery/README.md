@@ -10,8 +10,10 @@ TypeScript file is a control for mixed workspace program grouping.
 
 `corpus.json` pins every project carrier and the complete authenticated native
 source files from TypeScript Go commit `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`.
-The ordinary installed SDK must actually be version 7.0.2; those source files
-are reference evidence and are never executed as a substituted provider.
+Each case runs against the locked 7.0.2 and 7.1.2 SDKs. The native TS2322
+control exits 1 on 7.0.2 and 2 on 7.1.2. Both exit 1 for the no-input
+configuration control with `--listFilesOnly`. The pinned source files document
+the original baseline and are never executed as a substituted provider.
 `tsconfigparsing.go` lines 887–897 define filename-dependent JavaScript defaults,
 909–915 retain authored overrides, and 1039–1160 order own defaults and extends.
 `compileroptions.go` lines 282–286 give explicit `allowJs` precedence over
