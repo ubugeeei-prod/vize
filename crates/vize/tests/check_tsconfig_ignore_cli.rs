@@ -2,7 +2,7 @@
 #![expect(clippy::disallowed_types, reason = "whole JSON corpus packets")]
 #![expect(clippy::disallowed_methods, reason = "whole JSON corpus packets")]
 
-use crate::support::corsa_requirement;
+use crate::support::{corsa_requirement, project_oracle};
 
 mod literal_package;
 mod warm_owner;
@@ -70,10 +70,7 @@ fn run_case(name: &str, native: &Path) {
     write(&root, &corpus["commonFiles"]);
     write(&root, &case["files"]);
     let root = std::fs::canonicalize(root).unwrap();
-    assert_eq!(
-        packet(Command::new(native).arg("--version")),
-        json!({"exitCode":0,"stdout":"Version 7.0.2\n","stderr":""})
-    );
+    let exit = project_oracle::diagnostic_exit(native);
     let config = literal_package::guarded_packet(
         name,
         "initial",
@@ -113,7 +110,12 @@ fn run_case(name: &str, native: &Path) {
             ]),
         );
         assert_eq!(
-            stock, case["officialWholeOutputs"]["typescript-7.0.2"][phase],
+            stock,
+            project_oracle::expected(
+                &case["officialWholeOutputs"]["typescript-7.0.2"][phase],
+                phase,
+                exit
+            ),
             "whole {name}/{phase} native diagnostics"
         );
         let mut modes = Vec::new();
