@@ -66,7 +66,12 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
         // ordinary tags and synthesized expressions have a tag navigation read.
         let generated = tag_rows
             .iter()
-            .map(|row| &result.code[row.gen_range.clone()])
+            .map(|row| {
+                result
+                    .code
+                    .get(row.gen_range.clone())
+                    .expect("generated anchor")
+            })
             .collect::<Vec<_>>();
         assert_eq!(
             generated.len(),
@@ -87,7 +92,7 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
             case.name
         );
         if !case.expression_owned {
-            let tag = &source[case.tag_range.clone()];
+            let tag = source.get(case.tag_range.clone()).expect("authored tag");
             assert!(
                 generated.iter().any(|text| if tag == "component" {
                     text.starts_with("__vize_dynamic_is_")
@@ -102,14 +107,24 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
             assert_eq!(row.src_range, case.tag_range, "{}: {row:?}", case.name);
         }
         if let Some(closing) = &case.closing_tag_range {
-            assert_eq!(&source[closing.clone()], "</component>", "{}", case.name);
+            assert_eq!(
+                source.get(closing.clone()),
+                Some("</component>"),
+                "{}",
+                case.name
+            );
             let closing_rows = result
                 .source_mappings
                 .iter()
                 .filter(|row| {
                     row.src_range.start < closing.end && closing.start < row.src_range.end
                 })
-                .map(|row| &result.code[row.gen_range.clone()])
+                .map(|row| {
+                    result
+                        .code
+                        .get(row.gen_range.clone())
+                        .expect("generated anchor")
+                })
                 .collect::<Vec<_>>();
             assert!(
                 closing_rows.is_empty(),
