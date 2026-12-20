@@ -1,0 +1,2 @@
+export const emoji = '😀';
+export const nullable: object | null = null; Object.keys(nullable);
