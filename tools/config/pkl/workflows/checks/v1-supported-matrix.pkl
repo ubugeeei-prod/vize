@@ -377,6 +377,7 @@ jobs {
       ci.command("Require clean source inputs", "git diff --exit-code HEAD --")
       ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
       ci.command("Build the musl image", #"node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile"#)
+      ci.command("Apply the native package entrypoint to the cross-build", "node npm/native/scripts/sync-entrypoint.mjs")
       new Dynamic {
         name = "Verify the loaded image and all VDOM and Glyph selectors on Alpine"
         shell = "bash"

@@ -353,6 +353,8 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Build the musl image
         run: node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile
+      - name: Apply the native package entrypoint to the cross-build
+        run: node npm/native/scripts/sync-entrypoint.mjs
       - name: Verify the loaded image and all VDOM and Glyph selectors on Alpine
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/qualify-musl-host.sh"

@@ -394,6 +394,11 @@ void test("the real source producer uploads bundles before same-run partial admi
   assert.match(raw.with.path, /npm\/native\/\*\.node/u);
   const alpine = workflow.jobs["compiler-musl"];
   assert.equal(alpine.needs, "inventory-contract");
+  const alpineRuns = alpine.steps.map((step: { run?: string }) => step.run ?? "");
+  const compile = alpineRuns.findIndex((run: string) => run.includes("--cross-compile"));
+  const sync = alpineRuns.indexOf("node npm/native/scripts/sync-entrypoint.mjs");
+  const observe = alpineRuns.findIndex((run: string) => run.includes("node:24-alpine@sha256:"));
+  assert.ok(compile >= 0 && compile < sync && sync < observe);
   assert.deepEqual(
     alpine.strategy.matrix.include.map((row: { target: string }) => row.target),
     ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"],
