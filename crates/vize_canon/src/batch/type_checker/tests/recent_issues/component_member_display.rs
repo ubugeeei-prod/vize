@@ -84,6 +84,7 @@ fn guarded_component_members_keep_their_own_prop_contract() {
             ("src/App.vue", source),
         ],
     );
+    let root = vize_carton::path::canonicalize_non_verbatim(&root);
     let mut checker = BatchTypeChecker::new(&root).unwrap();
     checker.scan_project().unwrap();
     let result = checker.check_project().unwrap();

@@ -5,6 +5,7 @@ mod bindings;
 mod closure_scopes;
 mod duplicate_listeners;
 mod dynamic_reference;
+mod guarded_member;
 mod legacy_scalars;
 mod shared_contracts;
 pub(super) use bindings::{
@@ -15,6 +16,7 @@ pub(super) use closure_scopes::generate_closure_component_props_recursive;
 pub(super) use closure_scopes::recurse_child_closure_scopes;
 use duplicate_listeners::append_duplicate_listener_checks;
 pub(super) use dynamic_reference::{named_dynamic_navigation_reference, named_dynamic_reference};
+pub(super) use guarded_member::component_member_guard;
 use shared_contracts::{SharedComponentContract, prop_alias_share, shared_component_contracts};
 use vize_carton::{FxHashMap, FxHashSet, String, append, profile};
 use vize_croquis::{ScopeData, ScopeKind, analysis::ComponentUsage};
@@ -330,17 +332,6 @@ pub(in crate::virtual_ts::scope) fn emit_scoped_usage_declarations(
     }
 }
 
-/// A dotted tag can name a member of just one arm of a union. Only a
-/// guard mentioning its root can narrow that lookup.
-pub(super) fn component_member_guard(usage: &ComponentUsage) -> Option<&str> {
-    let guard = usage.vif_guard.as_ref()?.as_str();
-    let root = crate::virtual_ts::component_reference::dotted_component_root(usage.name.as_str())?;
-    vize_croquis::drawer::extract_identifiers_oxc(guard)
-        .iter()
-        .any(|name| name.as_str() == root)
-        .then_some(guard)
-}
-
 fn generate_usage_declarations(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
@@ -370,20 +361,7 @@ fn generate_usage_declarations(
             )
         }),
     );
-    // A type query on the original path would read the unguarded union.
-    // Capture the value in the same branch as the authored tag instead.
-    let component_ref = if let Some(guard) = component_member_guard(usage) {
-        let alias = vize_carton::cstr!("__vize_guarded_component_{idx}");
-        append!(*ts, "  const {alias} = (() => {{\n");
-        super::vif_guard::append_ignored_vif_guard_open(ts, "    ", guard, "Component inference");
-        append!(
-            *ts,
-            "      return {component_ref};\n    }}\n    return undefined as never;\n  }})();\n"
-        );
-        alias
-    } else {
-        component_ref
-    };
+    let component_ref = guarded_member::capture(ts, usage, idx, component_ref);
     let component_type_name = to_safe_identifier_fragment(usage.name.as_str());
 
     let src_start = (ctx.template_offset + usage.start) as usize;
