@@ -13,13 +13,17 @@ const explicitRuntimeVariables = [
   "TSRS_EXECUTABLE",
 ];
 
+export function hasExplicitRuntime(environment: NodeJS.ProcessEnv): boolean {
+  return explicitRuntimeVariables.some((name) => environment[name]);
+}
+
 /** Carry the checkout's locked test provider explicitly into source LSP fixtures. */
 export function sourceLspRuntimeEnvironment(
   repoRoot: string,
   environment: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
   const result = { ...environment };
-  if (explicitRuntimeVariables.some((name) => environment[name])) return result;
+  if (hasExplicitRuntime(environment)) return result;
 
   const name = `@typescript/typescript-${process.platform}-${process.arch}`;
   const directory = path.join(repoRoot, "node_modules", name);

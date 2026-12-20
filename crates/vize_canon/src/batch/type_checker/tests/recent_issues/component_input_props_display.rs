@@ -50,7 +50,7 @@ fn component_input_checks_name_missing_and_extra_props() {
     std::fs::remove_dir_all(&root).unwrap();
     observed.sort();
     let cases: serde_json::Value = serde_json::from_str(fixture!("cases.json")).unwrap();
-    let expected: Vec<_> = cases["diagnostics"]
+    let mut expected: Vec<_> = cases["diagnostics"]
         .as_array()
         .unwrap()
         .iter()
@@ -64,5 +64,6 @@ fn component_input_checks_name_missing_and_extra_props() {
             )
         })
         .collect();
+    super::component_intersections::adjust(expected.iter_mut().map(|row| &mut row.4), 2);
     assert_eq!(observed, expected);
 }

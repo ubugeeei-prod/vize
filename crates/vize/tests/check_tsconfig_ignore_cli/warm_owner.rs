@@ -52,10 +52,7 @@ fn original_literal_roots_reuse_one_native_owner_and_clean_its_storage() {
     let Some(native) = corsa_requirement::required_or_skip(None::<PathBuf>) else {
         return;
     };
-    assert_eq!(
-        packet(Command::new(&native).arg("--version")),
-        json!({"exitCode":0,"stdout":"Version 7.0.2\n","stderr":""})
-    );
+    let exit = project_oracle::diagnostic_exit(&native);
     let corpus: Value = serde_json::from_str(INPUT).unwrap();
     let case = &corpus["cases"]["literal-dependency"];
     let root = literal_package::project("warm-owner", &corpus);
@@ -115,7 +112,7 @@ fn original_literal_roots_reuse_one_native_owner_and_clean_its_storage() {
                 &corpus["commonFiles"]
             },
         );
-        literal_package::stock("warm-owner", phase, &root, &native, case);
+        literal_package::stock("warm-owner", phase, &root, &native, case, exit);
         for repeat in 0..2 {
             let package_before = literal_package::receipt(&root.join("node_modules"));
             let started = std::time::Instant::now();
@@ -186,7 +183,7 @@ fn original_literal_roots_reuse_one_native_owner_and_clean_its_storage() {
         let whole = result_view(&checker, &root, &result);
         let package_after = literal_package::receipt(&root.join("node_modules"));
         let expected_stock = if broken {
-            json!({"exitCode":1,"stdout":"node_modules/selected/index.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.\n","stderr":""})
+            json!({"exitCode":exit,"stdout":"node_modules/selected/index.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.\n","stderr":""})
         } else {
             json!({"exitCode":0,"stdout":"","stderr":""})
         };

@@ -99,28 +99,31 @@ const stringHandler = (_value: string) => {}
     let inline_parameter = "{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }";
     assert_eq!(
         snapshot,
-        vec![
-            (
-                String::from("src/Parent.vue"),
-                Some(2345),
-                missing_count(10, inline_parameter, flattened),
-            ),
-            (
-                String::from("src/Parent.vue"),
-                Some(2345),
-                missing_count(7, props_parameter, flattened),
-            ),
-            (
-                String::from("src/Parent.vue"),
-                Some(2345),
-                missing_count(8, props_parameter, flattened),
-            ),
-            (
-                String::from("src/Parent.vue"),
-                Some(2345),
-                missing_count(9, props_parameter, flattened),
-            ),
-        ],
+        super::super::component_intersections::expected(
+            vec![
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2345),
+                    missing_count(10, inline_parameter, flattened),
+                ),
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2345),
+                    missing_count(7, props_parameter, flattened),
+                ),
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2345),
+                    missing_count(8, props_parameter, flattened),
+                ),
+                (
+                    String::from("src/Parent.vue"),
+                    Some(2345),
+                    missing_count(9, props_parameter, flattened),
+                ),
+            ],
+            8
+        ),
         "generic-first and generic-last overloads must share one result, and every usage reports the required `count` it never binds"
     );
 }

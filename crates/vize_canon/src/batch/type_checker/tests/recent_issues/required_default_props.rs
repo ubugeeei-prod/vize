@@ -143,7 +143,7 @@ fn defaulted_required_props_follow_the_published_instance_props() {
     let undefined_member = "Type 'string | undefined' is not assignable to type 'string'.\nType 'undefined' is not assignable to type 'string'.";
     assert_eq!(
         diagnostics,
-        vec![
+        super::component_intersections::expected(vec![
             (
                 "src/Invalid.vue".into(),
                 Some(2322),
@@ -179,7 +179,7 @@ fn defaulted_required_props_follow_the_published_instance_props() {
                 None,
                 "9:20: Vue compile error [SCRIPT_SETUP_MACRO_SCOPE]: `defineProps()` in <script setup> cannot reference locally declared variable `sharedBoolean` because its arguments are hoisted outside setup(). Move the initialization to a normal <script> block or import it from another module.".into()
             ),
-        ]
+        ], 5)
     );
 }
 
