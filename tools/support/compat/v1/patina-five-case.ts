@@ -124,14 +124,14 @@ function example(ext: (typeof extensions)[number], layout: (typeof layouts)[numb
   if (!jsx && ext !== "vue" && ext !== "html" && ext !== "htm")
     return plainScript(ext, filename, nl, kind);
   const markup = (attr: string) => {
-    const body = ["<!-- 雪🌸 -->", "<Card " + attr + " />"];
+    const body = ["<!-- 雪🌸 -->", '<Card title="雪🌸" ' + attr + " />"];
     return (ext === "vue" ? ["<template>", ...body, "</template>", ""] : [...body, ""]).join(nl);
   };
   const script = (hook: string) =>
     [
       "/* 雪🌸 */",
       'import { defineComponent } from "vue";',
-      "export default defineComponent({ render() { return <p /> }, " + hook + " });",
+      'export default defineComponent({ render() { return <p title="雪🌸" /> }, ' + hook + " });",
       "",
     ].join(nl);
   const good = jsx ? script("unmounted() {}") : markup('v-if="ok"');
