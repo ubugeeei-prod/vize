@@ -172,6 +172,11 @@ pub(super) fn emit_style_value<L: DomLinks>(
         cx.buf.push("(");
     }
     if let Some((attr, value)) = static_style {
+        // The TSRX lane retains authored attributes; Vue lowering already
+        // decodes its style values. Decode before splitting CSS declarations.
+        let decoded = (cx.boolean_bare_attrs && value.contains('&'))
+            .then(|| super::decode_html_attribute_entities(value));
+        let value = decoded.as_deref().unwrap_or(value);
         let before = attr.span.start <= bind.span.start;
         cx.buf.push("[");
         if before {

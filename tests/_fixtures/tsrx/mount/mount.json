@@ -75,8 +75,8 @@
       "id": "attributes/character-references",
       "file": "tests/_fixtures/tsrx/mount/attributes.tsrx",
       "component": "Caption",
-      "props": { "label": "before" },
-      "steps": [{ "props": { "label": "after &amp; more" } }]
+      "props": { "label": "before", "extra": { "fontWeight": "bold" } },
+      "steps": [{ "props": { "label": "after &amp; more", "extra": { "color": "blue" } } }]
     },
     {
       "id": "attributes/updates",

@@ -1,4 +1,4 @@
-import { defineComponent as _defineComponent, createElementVNode as _createElementVNode, normalizeClass as _normalizeClass, createTextVNode as _createTextVNode } from "vue";
+import { defineComponent as _defineComponent, createElementVNode as _createElementVNode, normalizeClass as _normalizeClass, normalizeStyle as _normalizeStyle, createTextVNode as _createTextVNode } from "vue";
 export const Field = /* @__PURE__ */ _defineComponent(function Field(__props) {
 	const id = `field-${__props.name}`;
 
@@ -32,12 +32,14 @@ export const Field = /* @__PURE__ */ _defineComponent(function Field(__props) {
 export const Caption = /* @__PURE__ */ _defineComponent(function Caption(__props) {
 	return (_ctx, _cache) => {
   return (_createElementVNode("div", {
+    style: _normalizeStyle([{"color":"red"}, __props.extra]),
     title: "Tom & Jerry",
+    "data-named": "∳",
     "data-value": "\"hi\" <x> &lt; ! 😀",
-    "data-lines": "one\n    two"
+    "data-lines": "one\r\n    two"
   }, [
-    _createTextVNode("Fish & chips <3 ! 😀 &lt; © "),
+    _createTextVNode("Fish & chips <3 ! 😀 &lt; © ∳ "),
     __props.label
-  ]))
+  ], 4 /* STYLE */))
 };
-}, { props: ["label"] });
+}, { props: ["label", "extra"] });

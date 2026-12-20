@@ -327,3 +327,6 @@ tests/_fixtures/davinci-routes/** -text
 # Five-case qualification fixtures are hash-pinned; plan-generated CRLF topology stays explicit.
 tests/fixtures/qualification/v1-vdom-five-case*/** -text
 tests/fixtures/qualification/v1-vapor-five-case*/** -text
+
+# This TSRX fixture intentionally contains a literal CRLF inside an attribute.
+tests/_fixtures/tsrx/mount/attributes.tsrx -text whitespace=cr-at-eol
