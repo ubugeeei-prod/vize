@@ -38,13 +38,13 @@ function attempt(): PatinaCapture {
   };
 }
 
-void test("Patina proves five Vue 3 cases in each syntax with real path variants", () => {
+void test("Patina proves five cases for both Vue 2.7 and Vue 3 in each syntax with real path variants", () => {
   const rows = patinaBundles(context, binary, [attempt(), attempt()]).flatMap((b) => b.receipts);
-  assert.equal(new Set(rows.map((r) => r.selectorId)).size, 55);
-  assert.equal(new Set(rows.map((r) => r.combinationId)).size, 11);
+  assert.equal(new Set(rows.map((r) => r.selectorId)).size, 110);
+  assert.equal(new Set(rows.map((r) => r.combinationId)).size, 22);
   for (const r of rows) assert.deepEqual(r.sourcePacket, r.candidatePacket);
   const examples = patinaExamples();
-  assert.equal(examples.length, 165);
+  assert.equal(examples.length, 330);
   const observed = observePatina((text, options) => {
     const match = examples.find((e) => e.options.filename === options.filename && e.text === text);
     if (match) return match.expected;
@@ -69,6 +69,9 @@ void test("Patina rejects stale or identically corrupted captures in both proces
     },
     (a) => {
       a.node = "v22.0.0";
+    },
+    (a) => {
+      a.rows.find((r) => r.options.vueVersion === "2.7")!.options.vueVersion = "3";
     },
     (a) => {
       a.rows.reverse();
@@ -97,16 +100,16 @@ void test("Patina rejects stale or identically corrupted captures in both proces
   }
 });
 
-void test("Patina requires all eleven Vue 3 kinds on one observed host", () => {
+void test("Patina requires all eleven kinds for Vue 2.7 and Vue 3 on one observed host", () => {
   const matrix = buildV1SupportMatrix();
   const bundles = patinaBundles(context, binary, [attempt(), attempt()]);
   const rows = patinaHostReceipts(matrix, context, bundles);
-  assert.equal(rows.length, 55);
-  assert.deepEqual(
-    [...new Set(rows.map((r) => r.row))],
-    ["native-linter/3.x/analysis/node-24/x86_64-unknown-linux-gnu"],
-  );
-  assert.equal(rows.filter((r) => r.classification === "automated-negative").length, 11);
+  assert.equal(rows.length, 110);
+  assert.deepEqual([...new Set(rows.map((r) => r.row))].sort(), [
+    "native-linter/2.7/analysis/node-24/x86_64-unknown-linux-gnu",
+    "native-linter/3.x/analysis/node-24/x86_64-unknown-linux-gnu",
+  ]);
+  assert.equal(rows.filter((r) => r.classification === "automated-negative").length, 22);
   assert.ok(rows.every((r) => r.qualificationSet === null));
   assert.throws(() => patinaHostReceipts(matrix, context, bundles.slice(1)));
   assert.throws(() => patinaHostReceipts(matrix, { ...context, runAttempt: 2 }, bundles));
