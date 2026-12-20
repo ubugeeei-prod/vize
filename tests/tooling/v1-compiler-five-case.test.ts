@@ -312,9 +312,9 @@ void test("the real source producer uploads bundles before same-run partial admi
   const producer = workflow.jobs["compiler-vdom-five-case"];
   assert.equal(producer.needs, "inventory-contract");
   assert.equal(producer.strategy["fail-fast"], false);
-  const primary = producer.strategy.matrix.include.filter(
-    (row: { arch: string; platform: string }) => row.platform === "linux" && row.arch === "x64",
-  );
+  const isPrimary = (row: { arch: string; platform: string }) =>
+    row.platform === "linux" && row.arch === "x64";
+  const primary = producer.strategy.matrix.include.filter(isPrimary);
   assert.deepEqual(
     primary,
     configurations.map((cfg) => ({
@@ -327,7 +327,9 @@ void test("the real source producer uploads bundles before same-run partial admi
     })),
   );
   assert.deepEqual(
-    producer.strategy.matrix.include.filter((row: unknown) => !primary.includes(row)),
+    producer.strategy.matrix.include.filter(
+      (row: { arch: string; platform: string }) => !isPrimary(row),
+    ),
     [
       ["linux", "arm64", "blacksmith-32vcpu-ubuntu-2404-arm"],
       ["darwin", "arm64", "blacksmith-12vcpu-macos-15"],
