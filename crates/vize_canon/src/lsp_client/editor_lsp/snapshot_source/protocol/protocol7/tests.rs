@@ -82,6 +82,11 @@ fn unsupported_versions_reserved_bits_and_truncated_sections_refuse() {
             Err(SourceTextRefusal::Version)
         );
     }
+    // Retagging the old 44-byte header cannot supply protocol 10 sections.
+    assert_eq!(
+        source_text(&mutate(0, 10 << 24), NAME),
+        Err(SourceTextRefusal::Sections)
+    );
     for end in 0..44 {
         assert_eq!(
             source_text(UNICODE.get(..end).unwrap(), NAME),

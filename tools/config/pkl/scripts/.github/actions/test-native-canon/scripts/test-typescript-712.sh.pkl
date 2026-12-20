@@ -9,6 +9,7 @@ commands {
   capture="$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR"
   mkdir -p "$capture"
   test -x "$CORSA_PATH"
+  sha256sum --check tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
   sha256sum "$CORSA_PATH" | tee "$capture/compiler.sha256"
   cargo test --locked --profile ci -p vize_canon --lib typescript_712_ -- --ignored --nocapture --color never --test-threads=1 | tee "$capture/tests.log"
   grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/tests.log"
