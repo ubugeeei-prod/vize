@@ -3378,7 +3378,8 @@
           "tests/_fixtures/_git/inertia",
           "tests/_fixtures/_git/vuestic-ui",
           "tests/_fixtures/_git/frappe-crm",
-          "tests/_fixtures/_git/frappe-builder"
+          "tests/_fixtures/_git/frappe-builder",
+          "tests/_fixtures/_git/sigma-file-manager"
         ]
       },
       "evidence": {

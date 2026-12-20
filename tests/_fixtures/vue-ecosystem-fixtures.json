@@ -2,7 +2,7 @@
   "schemaVersion": 8,
   "requiredToolCoverage": ["compiler", "linter", "typechecker", "formatter", "syntax-highlighter", "lsp"],
   "lspAuthoredOracleGate": {
-    "minimumProjectCount": 84,
+    "minimumProjectCount": 85,
     "trackingIssue": 3952
   },
   "projects": [
@@ -6495,7 +6495,78 @@
         "syntax-highlighter",
         "lsp"
       ],
-      "diff": "e2e-vrt"
+      "diff": "e2e-vrt",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "src/app.vue",
+          "symbol": "layoutComponent",
+          "usageAnchor": ":is=\"layoutComponent\"",
+          "declarationAnchor": "const layoutComponent = computed(() => {",
+          "hoverContains": ["const layoutComponent:"],
+          "renameTo": "__vizeRenamedLayoutComponent"
+        },
+        "componentBoundary": {
+          "importerFile": "src/modules/home/components/drives-section.vue",
+          "componentFile": "src/modules/home/components/drive-card.vue",
+          "tagName": "DriveCard",
+          "tagAnchor": "<DriveCard\n          ",
+          "completionItemCount": 38,
+          "completionItems": [
+            { "label": "v-if", "rank": 0 },
+            { "label": "v-else-if", "rank": 1 },
+            { "label": "v-else", "rank": 2 },
+            { "label": "v-for", "rank": 3 },
+            { "label": "v-on", "rank": 4 },
+            { "label": "v-bind", "rank": 5 },
+            { "label": "v-model", "rank": 6 },
+            { "label": "v-slot", "rank": 7 },
+            { "label": "v-show", "rank": 8 },
+            { "label": "v-pre", "rank": 9 },
+            { "label": "v-once", "rank": 10 },
+            { "label": "v-memo", "rank": 11 },
+            { "label": "v-cloak", "rank": 12 },
+            { "label": "v-text", "rank": 13 },
+            { "label": "v-html", "rank": 14 },
+            { "label": "@", "rank": 15 },
+            { "label": ":", "rank": 16 },
+            { "label": "#", "rank": 17 },
+            { "label": "@click", "rank": 18 },
+            { "label": "@input", "rank": 19 },
+            { "label": "@change", "rank": 20 },
+            { "label": "@submit", "rank": 21 },
+            { "label": "@keydown", "rank": 22 },
+            { "label": "@keyup", "rank": 23 },
+            { "label": "@focus", "rank": 24 },
+            { "label": "@blur", "rank": 25 },
+            { "label": "@mouseenter", "rank": 26 },
+            { "label": "@mouseleave", "rank": 27 },
+            { "label": "id", "rank": 28 },
+            { "label": "class", "rank": 29 },
+            { "label": "style", "rank": 30 },
+            { "label": "title", "rank": 31 },
+            { "label": "role", "rank": 32 },
+            { "label": "tabindex", "rank": 33 },
+            { "label": "aria-label", "rank": 34 },
+            { "label": "ref", "rank": 35 },
+            { "label": "key", "rank": 36 },
+            { "label": "drive", "rank": 37 }
+          ],
+          "dependencyEdit": {
+            "anchor": "const props = defineProps<{\n",
+            "replacement": "const props = defineProps<{\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "src/modules/home/components/$Oracledrive-card.vue",
+          "renamedFile": "src/modules/home/components/$OracleRenameddrive-card.vue",
+          "originalImportSpecifier": "./drive-card.vue",
+          "copiedImportSpecifier": "./$Oracledrive-card.vue",
+          "renamedImportSpecifier": "./$OracleRenameddrive-card.vue",
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizedrivecardMarker__"
+        }
+      }
     },
     {
       "id": "gogocode",
