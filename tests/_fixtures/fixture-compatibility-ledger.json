@@ -3369,7 +3369,16 @@
           "tests/_fixtures/_git/vuefes-2025",
           "tests/_fixtures/_git/vue-manage-system",
           "tests/_fixtures/_git/piclist",
-          "tests/_fixtures/_git/nuxt-ui"
+          "tests/_fixtures/_git/nuxt-ui",
+          "tests/_fixtures/_git/filebrowser",
+          "tests/_fixtures/_git/automa",
+          "tests/_fixtures/_git/mealie",
+          "tests/_fixtures/_git/vue-echarts",
+          "tests/_fixtures/_git/solidtime",
+          "tests/_fixtures/_git/inertia",
+          "tests/_fixtures/_git/vuestic-ui",
+          "tests/_fixtures/_git/frappe-crm",
+          "tests/_fixtures/_git/frappe-builder"
         ]
       },
       "evidence": {
