@@ -286,9 +286,9 @@ test("Nuxt UI Reka refresh rejects lost and relocated diagnostics", () => {
   const verify = () => verifyNuxtUiRekaRefresh("nuxt-ui", previousRaw, JSON.stringify(packets));
   verify();
   calendar.messages[1].line++;
-  assert.throws(verify);
+  assert.throws(verify, assert.AssertionError);
   calendar.messages[1].line--;
   calendar.messages.shift();
   calendar.warningCount--;
-  assert.throws(verify);
+  assert.throws(verify, assert.AssertionError);
 });
