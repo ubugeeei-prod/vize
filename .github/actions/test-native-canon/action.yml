@@ -18,6 +18,7 @@ runs:
     - name: Test complete native snapshot text and owner refusals
       shell: bash
       env:
+        CORSA_PATH: ${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc
         VIZE_TEST_REQUIRE_TSGO: "1"
         VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR: ${{ runner.temp }}/native-snapshot-source
       run: . "$GITHUB_ACTION_PATH/scripts/test-complete-native-snapshot-text-and-owner-refusals.sh"
@@ -25,6 +26,7 @@ runs:
     - name: Test real compiler-kind diagnostics against complete native pull packets
       shell: bash
       env:
+        CORSA_PATH: ${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc
         VIZE_TEST_REQUIRE_TSGO: "1"
         VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR: ${{ runner.temp }}/native-snapshot-source
       run: . "$GITHUB_ACTION_PATH/scripts/test-real-compiler-kind-diagnostics-against-complete-native-pull-packets.sh"
@@ -196,6 +198,7 @@ runs:
     - name: Test complete malformed project membership with the actual CLI
       shell: bash
       env:
+        CORSA_PATH: ${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc
         VIZE_TEST_REQUIRE_TSGO: "1"
         VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/native-syntax-semantics
       run: . "$GITHUB_ACTION_PATH/scripts/test-complete-malformed-project-membership-with-the-actual-cli.sh"

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { compileFunction } from "node:vm";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
-import { parse } from "yaml";
+import { parse, parseAllDocuments } from "yaml";
 import { nativeCanonStepEnabled as enabled } from "./support/native-canon-step-condition.ts";
 import {
   nativeCanonGroups,
@@ -18,6 +18,7 @@ type Step = {
   if?: string;
   run?: string;
   uses?: string;
+  env?: Record<string, string>;
   with?: Record<string, unknown>;
 };
 const root = new URL("../../", import.meta.url);
@@ -49,6 +50,36 @@ function body(step: Step, group: string): Omit<Step, "if"> {
     result.with.name = result.with.name.replace(suffix, group === "all" ? "" : "-" + group);
   return result;
 }
+
+// These three historical tests require the original 7.0.2 provider even
+// after a shared runtime upgrade. All other step fields stay byte-for-byte.
+const historical = new Set([
+  "Test complete native snapshot text and owner refusals",
+  "Test real compiler-kind diagnostics against complete native pull packets",
+  "Test complete malformed project membership with the actual CLI",
+]);
+function expectedBody(step: Step, group: string) {
+  const result = body(step, group);
+  if (historical.has(step.name)) {
+    result.env = {
+      ...result.env,
+      CORSA_PATH: "${{ github.workspace }}/tests/node_modules/historical-checker-linux-x64/lib/tsc",
+    };
+  }
+  return result;
+}
+
+test("historical native roles stay pinned independently of the shared runtime", () => {
+  const name = "historical-checker-linux-x64";
+  const specifier = "npm:@typescript/typescript-linux-x64@7.0.2";
+  const manifest = JSON.parse(read("tests/package.json").toString());
+  assert.equal(manifest.optionalDependencies[name], specifier);
+  const lock = parseAllDocuments(read("pnpm-lock.yaml").toString())[1]!;
+  assert.deepEqual(lock.errors, []);
+  const locked = lock.toJS().importers.tests.optionalDependencies[name];
+  assert.deepEqual(locked, { specifier, version: "@typescript/typescript-linux-x64@7.0.2" });
+  assert.equal(original.runs.steps.filter((step) => historical.has(step.name)).length, 3);
+});
 
 function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
   const { group: groups = ["all"], exclude = [] } = matrix as typeof matrix & {
@@ -100,7 +131,7 @@ test("default all preserves every original step, order and failure/cancellation 
     assert.equal(steps.length, original.runs.steps.length);
     for (const [index, old] of original.runs.steps.entries()) {
       const next = steps[index]!;
-      assert.deepEqual(body(next, "all"), body(old, "all"), old.name);
+      assert.deepEqual(body(next, "all"), expectedBody(old, "all"), old.name);
       for (const state of ["success", "failure", "cancelled"])
         for (const callback of ["success", "failure", "skipped"])
           assert.equal(enabled(next, "all", state, callback), enabled(old, "all", state, callback));
@@ -121,7 +152,7 @@ test("four isolated groups execute every original validation exactly once", () =
       }
       const old = original.runs.steps.find((candidate) => candidate.name === step.name);
       assert.ok(old, step.name);
-      assert.deepEqual(body(step, group), body(old, group), step.name);
+      assert.deepEqual(body(step, group), expectedBody(old, group), step.name);
       counts.set(step.name, (counts.get(step.name) ?? 0) + 1);
     }
     const prepare = selected.findIndex((step) => step.name === preparation);
