@@ -154,8 +154,52 @@ fn map_text_edit(
             range: to_canonical_range(edit.range),
         },
     )?;
+    if is_component_wrapper(ctx, document, &location) {
+        return None;
+    }
     edit.range = location.range;
     Some((location.uri, edit))
+}
+
+// A generated read of a dynamic component points at the wrapper for
+// navigation. The editable name is inside :is, never the built-in tag.
+fn is_component_wrapper(
+    ctx: &IdeContext<'_>,
+    document: &CanonicalVirtualDocument,
+    location: &tower_lsp::lsp_types::Location,
+) -> bool {
+    const WRAPPER: &str = "component";
+    let range = location.range;
+    if range.start.line != range.end.line
+        || range.end.character.checked_sub(range.start.character) != Some(WRAPPER.len() as u32)
+        || !location.uri.path().ends_with(".vue")
+    {
+        return false;
+    }
+    let source: &str = if location.uri == *ctx.uri {
+        &ctx.content
+    } else if let Some(source) = document.authored_source(&location.uri) {
+        source
+    } else {
+        return false;
+    };
+    let Some(start) =
+        crate::ide::position_to_offset(source, range.start.line, range.start.character)
+    else {
+        return false;
+    };
+    let end = start + WRAPPER.len();
+    if source.get(start..end) != Some(WRAPPER)
+        || crate::ide::definition::helpers::find_tag_name_span(source, start)
+            .is_none_or(|(_, _, first, last)| (first, last) != (start, end))
+    {
+        return false;
+    }
+    vize_incremental::parse_descriptor(location.uri.path(), source).is_some_and(|sfc| {
+        sfc.template
+            .as_ref()
+            .is_some_and(|template| template.loc.start <= start && end <= template.loc.end)
+    })
 }
 
 fn push_text_edit(changes: &mut HashMap<Url, Vec<TextEdit>>, uri: Url, edit: TextEdit) {

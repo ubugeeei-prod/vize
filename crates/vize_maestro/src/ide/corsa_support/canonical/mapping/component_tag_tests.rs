@@ -17,6 +17,11 @@ struct Case {
     query: Option<Query>,
     #[serde(default)]
     opaque: bool,
+    /// Exact navigation, props and required-slot text in projection order.
+    anchors: Vec<String>,
+    /// Authored `</component>` span that an expression-owned wrapper must
+    /// leave unmapped.
+    closing_tag_range: Option<Range<usize>>,
 }
 
 #[derive(Deserialize)]
@@ -52,16 +57,49 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
             .collect::<Vec<_>>();
         if case.opaque {
             assert!(tag_rows.is_empty(), "{} is authored opaque text", case.name);
-            assert!(!result.code.contains("__vize_dynamic_is_0"));
+            assert_eq!(result.code.matches("__vize_dynamic_is_0").count(), 0);
             continue;
         }
-        assert!(
-            tag_rows.len() >= 3,
-            "{} retains navigation, props and slot tag anchors: {tag_rows:?}",
-            case.name
-        );
+        // Props and required slots are diagnostics on the whole tag. Only
+        // ordinary tags and synthesized expressions have a tag navigation read.
+        let generated = tag_rows
+            .iter()
+            .map(|row| {
+                result
+                    .code
+                    .get(row.gen_range.clone())
+                    .expect("generated anchor")
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(generated, case.anchors, "{}", case.name);
         for row in tag_rows {
             assert_eq!(row.src_range, case.tag_range, "{}: {row:?}", case.name);
+        }
+        if let Some(closing) = &case.closing_tag_range {
+            assert_eq!(
+                source.get(closing.clone()),
+                Some("</component>"),
+                "{}",
+                case.name
+            );
+            let closing_rows = result
+                .source_mappings
+                .iter()
+                .filter(|row| {
+                    row.src_range.start < closing.end && closing.start < row.src_range.end
+                })
+                .map(|row| {
+                    result
+                        .code
+                        .get(row.gen_range.clone())
+                        .expect("generated anchor")
+                })
+                .collect::<Vec<_>>();
+            assert!(
+                closing_rows.is_empty(),
+                "{} closing wrapper tag must stay unmapped: {closing_rows:?}",
+                case.name
+            );
         }
         if let Some(query) = case.query {
             assert_eq!(

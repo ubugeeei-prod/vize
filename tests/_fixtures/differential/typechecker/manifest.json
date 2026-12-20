@@ -70425,6 +70425,35 @@
       }
     },
     {
+      "id": "typechecker/regression/dynamic-is-rename-3952",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "dynamic-is-rename-3952/App.vue.txt",
+          "sha256": "36e0e8696393396bd594a28598e04e223da49223c44768e183f513079a9581c9",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The native dynamic_is_rename regression checks both forms of the named Vue is binding in generated TypeScript navigation."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/dynamic-slot-spread-14934",
       "state": "active",
       "targets": [

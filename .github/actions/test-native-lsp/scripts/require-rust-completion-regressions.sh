@@ -15,3 +15,5 @@ cargo test --locked --profile ci -p vize_maestro --lib \
   ide::completion::literal_context::tests::native:: -- --color never --test-threads=4 \
   2>&1 | tee "$evidence/literal-responses.log"
 grep -Fxq 'test ide::completion::literal_context::tests::native::the_pinned_component_prop_response_is_complete ... ok' "$evidence/literal-responses.log"
+cargo test --locked --profile ci -p vize_maestro --lib dynamic_is_rename -- --color never 2>&1 | tee "$evidence/dynamic-is-rename.log"
+grep -Fxq 'test ide::rename::corsa_tests::dynamic_is::dynamic_is_rename_preserves_the_builtin_component_tags ... ok' "$evidence/dynamic-is-rename.log"

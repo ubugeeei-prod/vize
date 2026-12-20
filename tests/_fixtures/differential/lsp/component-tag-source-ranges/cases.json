@@ -11,7 +11,12 @@
     "query": {
       "offset": 116,
       "token": "choose"
-    }
+    },
+    "anchors": [
+      "__vize_dynamic_is_15",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
   },
   {
     "name": "named-dynamic",
@@ -25,7 +30,35 @@
     "query": {
       "offset": 116,
       "token": "LongComponentName"
-    }
+    },
+    "anchors": [
+      "LongComponentName",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
+  },
+  {
+    "name": "named-dynamic-closing",
+    "script": "const LongComponentName = {} as any;",
+    "template": "<component :is=\"LongComponentName\"></component>",
+    "templateOffset": 100,
+    "tagRange": {
+      "start": 101,
+      "end": 110
+    },
+    "closingTagRange": {
+      "start": 135,
+      "end": 147
+    },
+    "query": {
+      "offset": 116,
+      "token": "LongComponentName"
+    },
+    "anchors": [
+      "LongComponentName",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
   },
   {
     "name": "member-dynamic",
@@ -39,7 +72,12 @@
     "query": {
       "offset": 116,
       "token": "registry"
-    }
+    },
+    "anchors": [
+      "registry.Card",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
   },
   {
     "name": "static",
@@ -49,7 +87,12 @@
     "tagRange": {
       "start": 101,
       "end": 111
-    }
+    },
+    "anchors": [
+      "StaticCard",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
   },
   {
     "name": "reserved-looking-static",
@@ -60,7 +103,8 @@
     "tagRange": {
       "start": 101,
       "end": 120
-    }
+    },
+    "anchors": []
   },
   {
     "name": "nested-dynamic",
@@ -74,7 +118,12 @@
     "query": {
       "offset": 128,
       "token": "choose"
-    }
+    },
+    "anchors": [
+      "__vize_dynamic_is_27",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
   },
   {
     "name": "utf8-crlf-dynamic",
@@ -88,6 +137,11 @@
     "query": {
       "offset": 122,
       "token": "choose"
-    }
+    },
+    "anchors": [
+      "__vize_dynamic_is_21",
+      "{",
+      "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
+    ]
   }
 ]
