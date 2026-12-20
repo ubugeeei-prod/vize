@@ -5,6 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { collectVueInputPaths } from "../../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
+import { auditEmbeddedScript } from "./real-project-embedded-script.ts";
+import { scriptInput } from "./real-project-script-input.ts";
 import { writeStructuralEvidence, type ProjectEvidence } from "./real-project-syntax-report.ts";
 import { sha256, tokenizeSemanticSource } from "./syntax-semantic-divergence.ts";
 import { createSyntaxAuditDeadline } from "./syntax-audit-deadline.ts";
@@ -53,6 +55,16 @@ export async function runRealProjectSyntaxAudit(environment = process.env, now =
         const files = collectVueInputPaths(fixtureDir, project.vueGlobs);
         assertFixtureFileCount(project, files);
         structural.fileCount = files.length;
+        if (files.length === 0) {
+          const file = scriptInput(project.id);
+          const source = fs.readFileSync(path.join(fixtureDir, file), "utf8");
+          structural.embeddedScript = auditEmbeddedScript(
+            vizeVue.grammar,
+            file,
+            source,
+            checkDeadline,
+          );
+        }
 
         for (const file of files) {
           checkDeadline();
@@ -105,7 +117,8 @@ export async function runRealProjectSyntaxAudit(environment = process.env, now =
     [],
   );
   process.stderr.write(
-    `syntax grammar: ${evidence.length} project(s), ${evidence.reduce((sum, item) => sum + item.fileCount, 0)} file(s)\n`,
+    `syntax grammar: ${evidence.length} project(s), ${evidence.reduce((sum, item) => sum + item.fileCount, 0)} Vue file(s), ` +
+      `${evidence.filter((item) => item.embeddedScript != null).length} embedded script(s)\n`,
   );
   return { evidence, skipped: false as const };
 }

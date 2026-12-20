@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { auditEmbeddedScript } from "./real-project-embedded-script.ts";
 import type { TextMateGrammarEvidence } from "./vue-textmate.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -12,6 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 export type ProjectEvidence = {
   characterCount: number;
   durationMs: number;
+  embeddedScript?: ReturnType<typeof auditEmbeddedScript>;
   failure?: string;
   fileCount: number;
   id: string;
@@ -51,6 +53,7 @@ export function writeStructuralEvidence(
     shard,
     grammars,
     summary: {
+      embeddedScriptCount: projects.filter((project) => project.embeddedScript != null).length,
       failedProjectCount: projects.filter((project) => project.status === "failed").length,
       fileCount: projects.reduce((sum, project) => sum + project.fileCount, 0),
       lineCount: projects.reduce((sum, project) => sum + project.lineCount, 0),
