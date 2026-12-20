@@ -24,3 +24,12 @@ grep -Fq 'tanstack-cell-context-slots-14824-actual-packets 24' "$capture/consume
 grep -Fq 'relative-sibling-slots-14835-actual-packets 20' "$capture/consumers.log"
 grep -Fq 'test result: ok. 7 passed; 0 failed; 0 ignored;' "$capture/consumers.log"
 if grep -Fq 'skipping' "$capture/consumers.log"; then exit 1; fi
+for runtime in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
+  version="$("$runtime" --version)"
+  log="$capture/variadic-$version.log"
+  CORSA_PATH="$runtime" TSGO_PATH="$runtime" cargo test --locked --profile ci -p vize_patina --lib -- \
+    linter::native_type_aware::tests::typescript_parity::upstream_872_conformance_b::listed_conformance_cases_match_the_immutable_upstream_oracle \
+    --exact --nocapture --color never 2>&1 | tee "$log"
+  grep -Fq 'native-conformance-b checked 79 cases' "$log"
+  grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$log"
+done

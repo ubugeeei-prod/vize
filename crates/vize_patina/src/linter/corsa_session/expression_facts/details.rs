@@ -192,14 +192,30 @@ async fn is_array_type(session: &CheckerMemo<'_>, ty: &TypeResponse) -> bool {
         .unwrap_or(false)
 }
 
-async fn is_tuple_type(session: &CheckerMemo<'_>, ty: &TypeResponse) -> bool {
-    session
-        .client()
-        .is_tuple_type(
-            session.snapshot().handle.clone(),
-            session.project_handle(),
-            ty.id.clone(),
-        )
+/// Some native runtimes expose tuple metadata only on the generic target
+/// and do not implement the standalone `isTupleType` query.
+pub(super) async fn is_tuple_type(session: &CheckerMemo<'_>, ty: &TypeResponse) -> bool {
+    const TUPLE: u32 = 1 << 3;
+    let flags = ty.object_flags.unwrap_or_default();
+    if flags & TUPLE != 0 || !ty.element_flags.is_empty() || ty.fixed_length.is_some() {
+        return true;
+    }
+    let client = session.client();
+    let snapshot = session.snapshot().handle.clone();
+    let project = session.project_handle();
+    if let Ok(tuple) = client
+        .is_tuple_type(snapshot.clone(), project.clone(), ty.id.clone())
         .await
-        .unwrap_or(false)
+    {
+        return tuple;
+    }
+    if flags & REFERENCE == 0 || ty.target.is_none() {
+        return false;
+    }
+    client
+        .get_target_of_type_in_project(snapshot, project, ty.id.clone())
+        .await
+        .ok()
+        .flatten()
+        .is_some_and(|target| target.object_flags.unwrap_or_default() & TUPLE != 0)
 }

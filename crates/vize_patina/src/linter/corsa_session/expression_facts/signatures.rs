@@ -87,15 +87,7 @@ async fn rest_type(
         .await
         .ok()??;
     let constrained = session.base_constraint(&declared).await.unwrap_or(declared);
-    // Tuple references carry their element flags; `isTupleType` is not
-    // served by every runtime.
-    let tuple = !constrained.element_flags.is_empty()
-        || constrained.fixed_length.is_some()
-        || client
-            .is_tuple_type(snapshot.clone(), project.clone(), constrained.id.clone())
-            .await
-            .unwrap_or(false);
-    if tuple {
+    if super::details::is_tuple_type(session, &constrained).await {
         return client
             .get_type_arguments(snapshot, project, constrained.id)
             .await

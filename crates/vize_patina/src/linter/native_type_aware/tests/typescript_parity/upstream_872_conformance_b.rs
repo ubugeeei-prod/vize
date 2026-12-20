@@ -114,6 +114,15 @@ fn listed_conformance_cases_match_the_immutable_upstream_oracle() {
             "setup" => format!("<script setup lang=\"ts\">\n{}\n</script>\n", case.code),
             other => panic!("{}: unknown mode {other}", case.id),
         };
+        if case.id == "no-unsafe-argument.invalid[14]" && mode == "setup" {
+            assert_eq!(
+                source,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/linter/typescript-variadic-tuple-14946/Entry.vue.txt"
+                ))
+            );
+        }
         let path = source_dir.join(format!("case-{index:02}.vue"));
         std::fs::write(&path, &source).expect("case source");
         let linter = linters.entry(case.rule.clone()).or_insert_with(|| {
@@ -161,4 +170,5 @@ fn listed_conformance_cases_match_the_immutable_upstream_oracle() {
         count,
         mismatches.join("\n")
     );
+    eprintln!("native-conformance-b checked {count} cases");
 }

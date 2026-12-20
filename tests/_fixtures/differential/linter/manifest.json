@@ -29901,6 +29901,37 @@
       }
     },
     {
+      "id": "linter/typescript-variadic-tuple-14946",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "typescript-variadic-tuple-14946",
+        "files": [
+          {
+            "path": "Entry.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "505124d9890f9e8d2c7e7147edb8870cdad9abb91ff112000775e4add3c7472b"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/unbound-method-composable-12943",
       "state": "active",
       "targets": [
