@@ -68,6 +68,12 @@ pub fn lint_patina_sfc(source: String, options: Option<PatinaLintOptionsNapi>) -
 
     let opts = options.unwrap_or_default();
     let filename = opts.filename.unwrap_or_else(|| "anonymous.vue".to_string());
+    let vue_version = opts
+        .vue_version
+        .as_deref()
+        .map(vize_l0::config::VueVersion::from_config_str)
+        .transpose()
+        .map_err(|error| Error::new(Status::InvalidArg, error.to_string()))?;
     let locale = patina_locale_from_option(opts.locale.as_deref());
     let help_level = patina_help_level_from_option(opts.help_level.as_deref());
     let preset = patina_preset_from_option(opts.preset.as_deref());
@@ -152,6 +158,7 @@ pub fn lint_patina_sfc(source: String, options: Option<PatinaLintOptionsNapi>) -
     let linter = configure_patina_rule_options(
         configure_type_aware_lint(
             create_patina_linter(preset)
+                .with_vue_version(vue_version)
                 .with_locale(locale)
                 .with_help_level(help_level),
             opts.type_aware,

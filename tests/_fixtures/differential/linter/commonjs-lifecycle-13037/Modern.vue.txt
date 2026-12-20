@@ -1,0 +1,6 @@
+<script>
+module.exports = {
+  beforeUnmount() {},
+  unmounted() {},
+}
+</script>

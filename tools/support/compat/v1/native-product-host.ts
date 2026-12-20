@@ -44,9 +44,7 @@ function hostReceipts(
   assert.ok(context.runtimeBun ? version === "1.3.14" : version === "22" || version === "24");
   const runtime = { name: context.runtimeBun ? "bun" : "node", version, target: platform.target };
   const selectors = new Map(
-    matrix.caseSelectors
-      .filter((s) => s.product === product && (product === "formatter" || s.vue === "3.x"))
-      .map((s) => [s.id, s]),
+    matrix.caseSelectors.filter((s) => s.product === product).map((s) => [s.id, s]),
   );
   const fixture = digest(product === "formatter" ? glyphExamples() : patinaExamples());
   const result: V1ExactCandidateReceiptBundle = {
