@@ -73456,33 +73456,6 @@
       }
     },
     {
-      "id": "typechecker/regression/typescript-snapshot-profile-14946",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "inputs": [
-        {
-          "path": "typescript-snapshot-profile-14946/entry.ts.txt",
-          "sha256": "bff55b42c528a9054722bf9c6b91d12e083fb8a744379d5e96f47ab3f8fdd1f3",
-          "role": "regression-reproduction"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "ts"
-            ],
-            "selector": "lint_rpc_profile_cli::real_lint_rpc_phases_preserve_complete_diagnostics verifies the shared checker snapshot phases for this program."
-          }
-        ]
-      }
-    },
-    {
       "id": "typechecker/regression/protocol10-snapshot-14946",
       "state": "active",
       "targets": [
@@ -75486,6 +75459,33 @@
               "ts"
             ],
             "selector": "linked_project_directory_keeps_typed_page_identity and file_identity_is_symlink_insensitive: the reported page and tsconfig opened through a symlinked project directory name the page as the real path does; input-only registration, no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/typescript-snapshot-profile-14946",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "typescript-snapshot-profile-14946/entry.ts.txt",
+          "sha256": "bff55b42c528a9054722bf9c6b91d12e083fb8a744379d5e96f47ab3f8fdd1f3",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "lint_rpc_profile_cli::real_lint_rpc_phases_preserve_complete_diagnostics verifies the shared checker snapshot phases for this program."
           }
         ]
       }
