@@ -64,7 +64,7 @@ for runtime in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_mo
       recent_issues::generic_inherit_attrs_open_tail:: \
       recent_issues::required_default_props:: \
       --nocapture --color never --test-threads=1 2>&1 | tee "$log"
-  grep -Fq 'test result: ok. 13 passed; 0 failed; 0 ignored;' "$log"
+  grep -Fq 'test result: ok. 16 passed; 0 failed; 0 ignored;' "$log"
   if grep -Fq 'skipping' "$log"; then exit 1; fi
   log="$capture/variadic-$version.log"
   CORSA_PATH="$runtime" TSGO_PATH="$runtime" cargo test --locked --profile ci -p vize_patina --lib -- \
