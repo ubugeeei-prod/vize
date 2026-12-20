@@ -2961,7 +2961,7 @@
           ],
           "dependencyEdit": {
             "anchor": "<script setup>\n",
-            "replacement": "<script setup>\ndefineProps<{ vizeOracleProbe?: boolean }>()\n",
+            "replacement": "<script setup>\ndefineProps({ vizeOracleProbe: Boolean })\n",
             "completionLabel": "vize-oracle-probe"
           }
         },
