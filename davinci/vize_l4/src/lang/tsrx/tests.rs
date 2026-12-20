@@ -412,3 +412,31 @@ fn dom_markup_expressions_are_erased_as_typescript() {
         assert_eq!(diagnostic.code, Code::Emit(EmitIssue::Dom));
     }
 }
+
+#[test]
+fn loop_head_key_survives_element_and_component_spreads() {
+    for tag in ["li", "Pair"] {
+        for (attrs, expected) in [
+            ("{...row.props}", "row.props, { key: row.id }"),
+            (
+                "title={row.title} {...row.props} {...row.other}",
+                "{ title: row.title }, row.props, row.other, { key: row.id }",
+            ),
+        ] {
+            let source = format!(
+                "function Pair() @{{\n\t<p />\n}}\nexport function Rows({{ rows }}: {{ rows: any[] }}) @{{\n\t@for (const row of rows; key row.id) {{\n\t\t<{tag} {attrs} />\n\t}}\n}}\n"
+            );
+            let output = compile(&source, &OPTIONS).unwrap();
+            let code = output.code.as_str();
+            let calls = code
+                .split("_mergeProps(")
+                .skip(1)
+                .map(|call| {
+                    let (args, _) = call.split_once(')').unwrap();
+                    args.split_whitespace().collect::<Vec<_>>().join(" ")
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(calls, [expected], "{code}");
+        }
+    }
+}

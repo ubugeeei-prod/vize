@@ -98,6 +98,7 @@ pub(super) fn merge_args<'a>(
     if_key: Option<&'a str>,
     skip_is: bool,
     suppress_key: bool,
+    head_key_last: bool,
 ) -> Result<(StdVec<Arg<'a>>, bool), EmitError> {
     let mut args = StdVec::new();
     let mut current = StdVec::new();
@@ -120,7 +121,15 @@ pub(super) fn merge_args<'a>(
         }
     }
     flush_object(&mut args, &mut current);
-    if if_key.is_some() {
+    if head_key_last && if_key.is_some() {
+        // Vue mergeProps keeps the last key. Keep each spread in source order
+        // and evaluate the host loop key only once, after all item props.
+        args.push(Arg::Object {
+            if_key,
+            pieces: StdVec::new(),
+            suppressed_authored_key,
+        });
+    } else if if_key.is_some() {
         match args.first_mut() {
             Some(Arg::Object {
                 if_key: slot,
