@@ -3362,7 +3362,11 @@
           "tests/_fixtures/_git/tiny-rdm",
           "tests/_fixtures/_git/vue3-antd-admin",
           "tests/_fixtures/_git/npmx.dev",
-          "tests/_fixtures/_git/openvue"
+          "tests/_fixtures/_git/openvue",
+          "tests/_fixtures/_git/soybean-admin",
+          "tests/_fixtures/_git/splayer",
+          "tests/_fixtures/_git/alexandrie",
+          "tests/_fixtures/_git/vuefes-2025"
         ]
       },
       "evidence": {
