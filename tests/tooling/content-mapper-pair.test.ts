@@ -170,3 +170,68 @@ test("the syscall census reads strace lines and collapses generated spellings", 
     "<project>/src/features/fNNNN/Name.vue",
   );
 });
+
+test("mapper edit samples require real edits, exact no-ops and complete repairs", async () => {
+  const { verifyEditCycle } =
+    await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
+  const initial = { text: "first", diagnostics: [], mappings: [[1]] };
+  const cycle = {
+    unchanged: initial,
+    leaf: { ...initial, text: "first.toUpperCase()" },
+    leafRepair: initial,
+    dependency: { ...initial, text: "editedDependency" },
+    dependencyRepair: initial,
+  };
+  verifyEditCycle(initial, cycle);
+  assert.throws(() => verifyEditCycle(initial, { ...cycle, leaf: initial }), /ignored leaf/);
+  assert.throws(
+    () => verifyEditCycle(initial, { ...cycle, dependency: initial }),
+    /stale imported/,
+  );
+  for (const phase of ["unchanged", "leafRepair", "dependencyRepair"]) {
+    assert.throws(
+      () => verifyEditCycle(initial, { ...cycle, [phase]: { ...initial, mappings: [[2]] } }),
+      /changed the packet/,
+    );
+  }
+});
+
+test("mapper edit reports reject packet drift and incomplete sessions before timing", async () => {
+  const { summarizeEdits } =
+    await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
+  const makeSamples = (offset: number) =>
+    (["cold", "warm", "no-op", "leaf-edit", "dependency-edit", "repair"] as const).flatMap(
+      (phase, i) =>
+        Array.from({ length: i < 2 ? 1 : i === 5 ? 40 : 20 }, (_, j) => ({
+          phase,
+          ms: offset + j + 1,
+        })),
+    );
+  const samples = makeSamples(0);
+  const sessions = ["base", "head", "head", "base"].map((build) => ({
+    build,
+    sha256: "a".repeat(64),
+    samples: build === "base" ? samples : makeSamples(1000),
+  }));
+  const summary = summarizeEdits(sessions, 1);
+  assert.equal(summary.length, 12);
+  assert.deepEqual(summary[5], { build: "base", phase: "repair", n: 80, p50: 21, p95: 39 });
+  assert.deepEqual(summary[11], { build: "head", phase: "repair", n: 80, p50: 1021, p95: 1039 });
+  assert.throws(() => summarizeEdits(sessions.slice(1), 1));
+  assert.throws(
+    () =>
+      summarizeEdits(
+        sessions.map((s, i) => (i ? s : { ...s, sha256: "b".repeat(64) })),
+        1,
+      ),
+    /bytes differ/,
+  );
+  assert.throws(
+    () =>
+      summarizeEdits(
+        sessions.map((s, i) => (i ? s : { ...s, samples: samples.slice(1) })),
+        1,
+      ),
+    /cold/,
+  );
+});

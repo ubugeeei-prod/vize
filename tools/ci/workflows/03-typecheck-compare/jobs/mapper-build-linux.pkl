@@ -3,7 +3,7 @@ local buildSteps = import("mapper-build.pkl").steps
 
 // Linux and Windows build separately so the Linux and WSL2 cells start
 // without waiting for the slower Windows build.
-`if` = "github.event_name == 'workflow_dispatch' && inputs.mode == 'content-mapper'"
+`if` = "github.event_name == 'workflow_dispatch' && (inputs.mode == 'content-mapper' || inputs.mode == 'content-mapper-edits')"
 needs = "test"
 `runs-on` = ci.linux
 `timeout-minutes` = 90
