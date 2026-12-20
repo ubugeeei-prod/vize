@@ -223,6 +223,7 @@ fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
     cx.buf.push("{");
     let mut depth = 0i32;
     let mut quote = None;
+    let mut comment_end = 0;
     let mut escaped = false;
     let mut start = 0usize;
     let mut emitted = 0usize;
@@ -242,6 +243,17 @@ fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
                 if ch == delimiter {
                     quote = None;
                 }
+                continue;
+            }
+            if i < comment_end {
+                continue;
+            }
+            if ch == '/'
+                && let Some(comment) = value.get(i..).and_then(|rest| rest.strip_prefix("/*"))
+            {
+                // Skip the comment while scanning; keep the original bytes
+                // when writing the declaration.
+                comment_end = comment.find("*/").map_or(value.len(), |end| i + end + 4);
                 continue;
             }
             if matches!(ch, '\'' | '"') {

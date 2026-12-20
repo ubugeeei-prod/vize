@@ -49,7 +49,7 @@ mod cases {
     #[test]
     fn merged_tsrx_style_preserves_css_quotes_and_decodes_entities_once() {
         let source = r#"export function Probe({extra}: {extra: object}) @{
-            <div style="--label: &quot;a\&quot;&#59;b&quot;; color: red&#59;background: blue; background-image: url('/icons/&amp;copy;.svg')" style={extra} />
+            <div style="--label: &quot;a\&quot;&#59;b&quot;; color: red&#59;background: blue; background-image: url('/icons/&amp;copy;.svg'); --note: /* don't; ( */ red; border-color: lime" style={extra} />
         }"#;
         let code = compile(
             source,
@@ -62,16 +62,22 @@ mod cases {
         )
         .unwrap()
         .code;
-        for declaration in [
-            r#""--label":"\"a\\\";b\"""#,
-            r#""color":"red","background":"blue""#,
-            r#""background-image":"url('/icons/&copy;.svg')""#,
-        ] {
-            assert!(
-                code.contains(declaration),
-                "missing {declaration} in {code}"
-            );
-        }
+        let static_style = code
+            .lines()
+            .find_map(|line| {
+                line.trim()
+                    .strip_prefix("style: _normalizeStyle([")?
+                    .strip_suffix(", __props.extra])")
+            })
+            .expect("merged static and bound style");
+        assert_eq!(
+            static_style,
+            concat!(
+                r#"{"--label":"\"a\\\";b\"","color":"red","background":"blue","#,
+                r#""background-image":"url('/icons/&copy;.svg')","#,
+                r#""--note":"/* don't; ( */ red","border-color":"lime"}"#,
+            )
+        );
     }
 
     #[test]
