@@ -212,6 +212,16 @@ function workflowRunnerLabels(
       ]);
       return runners.filter((runner) => runner !== "blacksmith-32vcpu-ubuntu-2404-arm");
     }
+    if (file === "v1-supported-matrix.yml" && id === "compiler-musl") {
+      // Alpine qualification runs each musl image on a native host of its architecture.
+      assert.equal(value["runs-on"], "${{ matrix.runner }}");
+      assert.ok(isRecord(value.strategy));
+      assert.deepEqual(valuesForMatrixKey(value.strategy.matrix, "runner"), [
+        "blacksmith-32vcpu-ubuntu-2404",
+        "blacksmith-32vcpu-ubuntu-2404-arm",
+      ]);
+      return [];
+    }
     if (hostedJobs.includes(id)) {
       assert.equal(value["runs-on"], hostedZeroComputeRunner, id);
       return [];
