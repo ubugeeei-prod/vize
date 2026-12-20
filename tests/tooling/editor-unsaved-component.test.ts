@@ -42,7 +42,13 @@ test("unsaved component transcripts require paired replies and every authored ta
   });
   const position = { line: 1, character: 9 };
   const zero = { line: 0, character: 0 };
+  const open = (languageId: string) => ({
+    session: 1,
+    dir: "c2s",
+    msg: { method: "textDocument/didOpen", params: { textDocument: { uri, languageId } } },
+  });
   const start = [
+    open("vue"),
     send("didChange", 0, { contentChanges: [{ text }] }),
     send("definition", 1, { position: { line: 5, character: 6 } }),
     receive(1, { uri: target, range: { start: zero, end: zero } }),
@@ -59,6 +65,7 @@ test("unsaved component transcripts require paired replies and every authored ta
     assertUnsavedComponent(transcript, file);
   }
   check([...start, response]);
+  assert.throws(() => check([open("vize-vue"), ...start.slice(1), response]));
   assert.throws(() => check([...start, { ...response, session: 2 }]));
   assert.throws(() => check([...start, response, response]));
   assert.throws(() => check([...start, response, send("didSave", 4, {})]));

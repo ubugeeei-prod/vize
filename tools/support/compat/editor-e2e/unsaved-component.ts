@@ -32,8 +32,12 @@ export function assertUnsavedComponent(transcript: string, file: string) {
   const sent = entries.filter(
     ({ dir, msg }) => dir === "c2s" && msg?.params?.textDocument?.uri === uri,
   );
+  const opened = sent.filter(({ msg }) => msg.method === "textDocument/didOpen");
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].msg.params.textDocument.languageId, "vue");
   const change = sent.findLast(({ msg }) => msg.method === "textDocument/didChange");
   assert.ok(change);
+  assert.equal(change.session, opened[0].session);
   const expected = fs.readFileSync(unsavedComponent, "utf8");
   assert.ok(
     change.msg.params.contentChanges.some((part: { text: string }) => part.text === expected),
