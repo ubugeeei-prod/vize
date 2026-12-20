@@ -124,6 +124,7 @@ export type AuthoredLspExerciseEvidence = AuthoredLspEvidence & {
 };
 
 export type LspProjectEvidence = {
+  scriptEdit?: { sourceSha256: string; broken: DiagnosticEvidence; repaired: DiagnosticEvidence };
   actualFile: string | null;
   actualFileDiagnostics: DiagnosticEvidence | null;
   authoredFeatures: AuthoredLspEvidence | null;
