@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineProps<{ dense?: boolean }>()
+</script>
+<template><div /></template>

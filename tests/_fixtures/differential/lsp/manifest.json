@@ -4745,6 +4745,51 @@
       }
     },
     {
+      "id": "lsp/regression/lowercase-setup-tag-3952",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "lowercase-setup-tag-3952",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "5a1949130ff2ca0a8f4d33349054ecfa6eb32f92292b37d64e121e16bfee10f9"
+          },
+          {
+            "path": "Child.vue.txt",
+            "sha256": "6671a26a643c3ed152c20d406a8e316f298c9cdab817e30c9d3cc8c92604de6b"
+          }
+        ]
+      },
+      "case": {
+        "path": "lowercase-setup-tag-3952/case.json",
+        "sha256": "5a41f23e0f657a9ef3ce9ddba129996f86cdc43aa44396a359a171eda86cc2e1"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/named-sfc-value-hover-11953",
       "state": "active",
       "targets": [
