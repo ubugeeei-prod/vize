@@ -68,6 +68,9 @@ function main(): void {
   assert.ok(!(node22 && bun));
   const replay = node22 || bun;
   const host = bun ? "bun" : node22 ? "node22" : "node24";
+  // Admission merges every host artifact into one directory, so musl and GNU
+  // bundles for the same architecture need distinct filenames.
+  const libcSuffix = process.env.COMPILER_LIBC === "musl" ? "-musl" : "";
   assert.match(process.version, node22 ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
     process.env.COMPILER_SOURCE_KIND ?? "",
@@ -131,7 +134,7 @@ function main(): void {
       assert.equal(fileSha256(initial.binary), initial.context.binarySha256);
     }
     writeFileSync(
-      path.join(output, `vdom-host-${platform}-${arch}-${host}.json`),
+      path.join(output, `vdom-host-${platform}-${arch}${libcSuffix}-${host}.json`),
       JSON.stringify(receipts) + "\n",
       {
         flag: "wx",
@@ -247,6 +250,7 @@ function observe(
   const architecture = process.arch;
   assert.ok(architecture === "arm64" || architecture === "x64");
   const context = {
+    ...(process.env.COMPILER_LIBC === "musl" ? { libc: "musl" as const } : {}),
     platform: process.platform as "linux" | "darwin" | "win32",
     architecture: architecture as "arm64" | "x64",
     ...identity,

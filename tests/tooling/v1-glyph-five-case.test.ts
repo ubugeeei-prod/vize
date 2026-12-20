@@ -147,3 +147,30 @@ void test("Glyph binds every Vue line and selector to the observed host without 
         assert.throws(() => glyphBundles(host, binary, [run, { ...run, bun: "1.3.13" }]));
       }
 });
+
+void test("Glyph requires matching musl evidence and rejects an unsupported Node version", () => {
+  const matrix = buildV1SupportMatrix();
+  for (const [architecture, cpu] of [
+    ["arm64", "aarch64"],
+    ["x64", "x86_64"],
+  ] as const) {
+    const host = { ...context, architecture, backend: "vdom" as const, libc: "musl" as const };
+    const image = "/checkout/npm/native/vize-vitrine.linux-" + architecture + "-musl.node";
+    const capture = {
+      ...attempt(),
+      architecture,
+      binary: image,
+      glibc: null,
+      muslLoader: "/lib/ld-musl-" + cpu + ".so.1",
+    };
+    const make = () => [capture, structuredClone(capture)];
+    const bundles = glyphBundles(host, image, make());
+    const rows = glyphHostReceipts(matrix, host, bundles);
+    assert.equal(rows.length, 20);
+    assert.ok(rows.every((r) => r.row?.endsWith("/node-24/" + cpu + "-unknown-linux-musl")));
+    assert.throws(() => glyphBundles({ ...host, runtimeNode: "v22.22.0" }, image, make()));
+    assert.throws(() =>
+      glyphBundles(host, image, [capture, { ...capture, muslLoader: "/lib/ld-musl-foreign.so.1" }]),
+    );
+  }
+});

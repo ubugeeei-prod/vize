@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { verifyNativeLibc } from "./native-libc.ts";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -65,8 +66,7 @@ export function glyphBundles(
     assert.match(capture.node, /^v(?:22|24)\./u);
     assert.equal(capture.os, platform.os);
     assert.equal(capture.architecture, platform.architecture);
-    if (platform.os === "linux") assert.ok(capture.glibc);
-    else assert.equal(capture.glibc, null);
+    verifyNativeLibc(platform, capture);
     assert.equal(capture.binary, binary);
     assert.equal(capture.sha256, context.binarySha256);
     assert.equal(capture.token, context.buildToken);

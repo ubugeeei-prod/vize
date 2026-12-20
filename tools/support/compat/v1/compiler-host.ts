@@ -67,6 +67,7 @@ export function compilerHostReceipts(
     assert.equal(context.backend, "vdom");
     assert.equal(context.architecture ?? "x64", architecture, "mixed compiler architectures");
     assert.equal(context.platform ?? "linux", platform.os, "mixed compiler platforms");
+    assert.equal(compilerPlatform(context).libc, platform.libc, "mixed compiler libc");
     assert.equal(context.runtimeNode, first.runtimeNode, "mixed Node versions");
     assert.equal(context.runtimeBun, first.runtimeBun, "mixed Bun versions");
     if (context.runtimeNode && !context.runtimeBun)
