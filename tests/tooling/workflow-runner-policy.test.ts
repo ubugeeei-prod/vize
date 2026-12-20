@@ -204,10 +204,10 @@ function workflowRunnerLabels(
         "${{ matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}",
       );
       assert.ok(isRecord(value.strategy));
-      assert.deepEqual(
-        [...new Set(valuesForMatrixKey(value.strategy.matrix, "arch"))].sort(),
-        ["arm64", "x64"],
-      );
+      assert.deepEqual([...new Set(valuesForMatrixKey(value.strategy.matrix, "arch"))].sort(), [
+        "arm64",
+        "x64",
+      ]);
       return ["blacksmith-32vcpu-ubuntu-2404"];
     }
     if (hostedJobs.includes(id)) {
