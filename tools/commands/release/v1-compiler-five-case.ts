@@ -15,6 +15,7 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
+import { glyphInstalls } from "../../support/compat/v1/glyph-install.ts";
 import { glyphHostReceipts } from "../../support/compat/v1/glyph-host.ts";
 import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
 import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
@@ -115,6 +116,20 @@ function main(): void {
     const matrix = buildV1SupportMatrix();
     const receipts = compilerHostReceipts(matrix, families);
     receipts.receipts.push(...glyphHostReceipts(matrix, initial.context, initial.glyph));
+    if (bun && platform === "linux" && arch === "x64") {
+      const installer = process.env.VIZE_BUN_HOST_EXECUTABLE;
+      assert.ok(installer);
+      receipts.receipts.push(
+        ...glyphInstalls(
+          initial.context,
+          root,
+          initial.binary,
+          path.join(output, "raw"),
+          installer,
+        ),
+      );
+      assert.equal(fileSha256(initial.binary), initial.context.binarySha256);
+    }
     writeFileSync(
       path.join(output, `vdom-host-${platform}-${arch}-${host}.json`),
       JSON.stringify(receipts) + "\n",
@@ -284,7 +299,7 @@ function observe(
   console.log(
     `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations`,
   );
-  return { context, bundles, glyph };
+  return { context, bundles, glyph, binary };
 }
 
 if (isEntrypoint(import.meta.url)) main();
