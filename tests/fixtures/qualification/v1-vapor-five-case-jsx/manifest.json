@@ -10,7 +10,7 @@
   },
   "oracle": {
     "path": "oracle.json",
-    "sha256": "447156479fbd4b31eac2ce93ba36f086a63bb83f4ecaa0dd3d975f9f869b85e3"
+    "sha256": "6258f526bcb498b3faba689ed99e1448dce3cbe3a535533595caa21ab9cc4a62"
   },
   "baseline": {
     "version": "0.922.0",

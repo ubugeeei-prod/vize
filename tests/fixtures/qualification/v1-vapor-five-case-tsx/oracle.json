@@ -189,9 +189,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -224,9 +222,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -259,9 +255,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -460,9 +454,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -495,9 +487,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -530,9 +520,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -673,9 +661,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AAC9E,CAAC",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</em>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -695,9 +681,7 @@
             },
             "result": {
               "code": "",
-              "errors": [
-                "Expected corresponding JSX closing tag for 'span'."
-              ],
+              "errors": ["Expected corresponding JSX closing tag for 'span'."],
               "warnings": [],
               "scopedStyles": []
             },
@@ -851,9 +835,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AAC9E,CAAC",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</em>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -873,9 +855,7 @@
             },
             "result": {
               "code": "",
-              "errors": [
-                "Expected corresponding JSX closing tag for 'span'."
-              ],
+              "errors": ["Expected corresponding JSX closing tag for 'span'."],
               "warnings": [],
               "scopedStyles": []
             },
@@ -1087,9 +1067,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,YAAY,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACrF",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -1122,9 +1100,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -1157,9 +1133,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -1358,9 +1332,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,YAAY,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACrF",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -1393,9 +1365,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -1428,9 +1398,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -1574,9 +1542,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,MAAM,EAAE,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AACnF,CAAC",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -1596,9 +1562,7 @@
             },
             "result": {
               "code": "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n",
-              "errors": [
-                "Unexpected token"
-              ],
+              "errors": ["Unexpected token"],
               "warnings": [],
               "scopedStyles": [],
               "map": "{\"file\":\"module.tsx\",\"mappings\":\"AAAA;AACA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC1B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACtB,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC/B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACnC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACpF,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"\\nimport { ref } from \\\"vue\\\";\\nexport default () => {\\n  const count = ref<number>(1);\\n  const bump = () => count.value++;\\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\\n};\\n\"],\"version\":3}"
@@ -1611,9 +1575,7 @@
           "name": "VizeSfcCompileError",
           "message": "[vize] Compilation failed in unicode 雪🌸/Probe.vue:\n  - Unexpected token in <script lang=\"tsx\"> (line 1)",
           "filePath": "unicode 雪🌸/Probe.vue",
-          "diagnostics": [
-            "Unexpected token in <script lang=\"tsx\"> (line 1)"
-          ],
+          "diagnostics": ["Unexpected token in <script lang=\"tsx\"> (line 1)"],
           "id": "unicode 雪🌸/Probe.vue"
         },
         "nativeMessages": [],
@@ -1756,9 +1718,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,MAAM,EAAE,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AACnF,CAAC",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -1778,9 +1738,7 @@
             },
             "result": {
               "code": "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n",
-              "errors": [
-                "Unexpected token"
-              ],
+              "errors": ["Unexpected token"],
               "warnings": [],
               "scopedStyles": [],
               "map": "{\"file\":\"module.tsx\",\"mappings\":\"AAAA;AACA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC1B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACtB,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC/B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACnC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACpF,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"\\nimport { ref } from \\\"vue\\\";\\nexport default () => {\\n  const count = ref<number>(1);\\n  const bump = () => count.value++;\\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\\n};\\n\"],\"version\":3}"
@@ -1793,9 +1751,7 @@
           "name": "VizeSfcCompileError",
           "message": "[vize] Compilation failed in unicode 雪🌸/Probe.vue:\n  - Unexpected token in <script lang=\"tsx\"> (line 1)",
           "filePath": "unicode 雪🌸/Probe.vue",
-          "diagnostics": [
-            "Unexpected token in <script lang=\"tsx\"> (line 1)"
-          ],
+          "diagnostics": ["Unexpected token in <script lang=\"tsx\"> (line 1)"],
           "id": "unicode 雪🌸/Probe.vue"
         },
         "nativeMessages": [],
@@ -1997,9 +1953,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -2032,9 +1986,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -2067,9 +2019,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -2272,9 +2222,7 @@
             "file": "unicode 雪🌸/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -2307,9 +2255,7 @@
           "map": {
             "version": 3,
             "file": "unicode 雪🌸/Probe.vue",
-            "sources": [
-              "unicode 雪🌸/Probe.vue"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -2342,9 +2288,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "unicode 雪🌸/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["unicode 雪🌸/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -2543,9 +2487,7 @@
             "file": "crlf/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -2578,9 +2520,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -2613,9 +2553,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "crlf/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["crlf/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n"
             ],
@@ -2814,9 +2752,7 @@
             "file": "crlf/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -2849,9 +2785,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -2884,9 +2818,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "crlf/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["crlf/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n"
             ],
@@ -3027,9 +2959,7 @@
             "file": "crlf/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AAC9E,CAAC",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</em>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3049,9 +2979,7 @@
             },
             "result": {
               "code": "",
-              "errors": [
-                "Expected corresponding JSX closing tag for 'span'."
-              ],
+              "errors": ["Expected corresponding JSX closing tag for 'span'."],
               "warnings": [],
               "scopedStyles": []
             },
@@ -3205,9 +3133,7 @@
             "file": "crlf/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AAC9E,CAAC",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</em>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3227,9 +3153,7 @@
             },
             "result": {
               "code": "",
-              "errors": [
-                "Expected corresponding JSX closing tag for 'span'."
-              ],
+              "errors": ["Expected corresponding JSX closing tag for 'span'."],
               "warnings": [],
               "scopedStyles": []
             },
@@ -3441,9 +3365,7 @@
             "file": "crlf/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,YAAY,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACrF",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3476,9 +3398,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3511,9 +3431,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "crlf/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["crlf/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n"
             ],
@@ -3712,9 +3630,7 @@
             "file": "crlf/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,YAAY,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACrF",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3747,9 +3663,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3782,9 +3696,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "crlf/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["crlf/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n"
             ],
@@ -3928,9 +3840,7 @@
             "file": "crlf/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,MAAM,EAAE,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AACnF,CAAC",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -3950,9 +3860,7 @@
             },
             "result": {
               "code": "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\r\n};\r\n",
-              "errors": [
-                "Unexpected token"
-              ],
+              "errors": ["Unexpected token"],
               "warnings": [],
               "scopedStyles": [],
               "map": "{\"file\":\"module.tsx\",\"mappings\":\"AAAA,CAAC;AACD,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC3B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACvB,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAChC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACpC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACrF,CAAC,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"\\r\\nimport { ref } from \\\"vue\\\";\\r\\nexport default () => {\\r\\n  const count = ref<number>(1);\\r\\n  const bump = () => count.value++;\\r\\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\\r\\n};\\r\\n\"],\"version\":3}"
@@ -3965,9 +3873,7 @@
           "name": "VizeSfcCompileError",
           "message": "[vize] Compilation failed in crlf/Probe.vue:\n  - Unexpected token in <script lang=\"tsx\"> (line 1)",
           "filePath": "crlf/Probe.vue",
-          "diagnostics": [
-            "Unexpected token in <script lang=\"tsx\"> (line 1)"
-          ],
+          "diagnostics": ["Unexpected token in <script lang=\"tsx\"> (line 1)"],
           "id": "crlf/Probe.vue"
         },
         "nativeMessages": [],
@@ -4110,9 +4016,7 @@
             "file": "crlf/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,MAAM,EAAE,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AACnF,CAAC",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -4132,9 +4036,7 @@
             },
             "result": {
               "code": "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\r\n};\r\n",
-              "errors": [
-                "Unexpected token"
-              ],
+              "errors": ["Unexpected token"],
               "warnings": [],
               "scopedStyles": [],
               "map": "{\"file\":\"module.tsx\",\"mappings\":\"AAAA,CAAC;AACD,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC3B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACvB,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAChC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACpC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACrF,CAAC,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"\\r\\nimport { ref } from \\\"vue\\\";\\r\\nexport default () => {\\r\\n  const count = ref<number>(1);\\r\\n  const bump = () => count.value++;\\r\\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\\r\\n};\\r\\n\"],\"version\":3}"
@@ -4147,9 +4049,7 @@
           "name": "VizeSfcCompileError",
           "message": "[vize] Compilation failed in crlf/Probe.vue:\n  - Unexpected token in <script lang=\"tsx\"> (line 1)",
           "filePath": "crlf/Probe.vue",
-          "diagnostics": [
-            "Unexpected token in <script lang=\"tsx\"> (line 1)"
-          ],
+          "diagnostics": ["Unexpected token in <script lang=\"tsx\"> (line 1)"],
           "id": "crlf/Probe.vue"
         },
         "nativeMessages": [],
@@ -4351,9 +4251,7 @@
             "file": "crlf/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -4386,9 +4284,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -4421,9 +4317,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "crlf/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["crlf/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n"
             ],
@@ -4626,9 +4520,7 @@
             "file": "crlf/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -4661,9 +4553,7 @@
           "map": {
             "version": 3,
             "file": "crlf/Probe.vue",
-            "sources": [
-              "crlf/Probe.vue"
-            ],
+            "sources": ["crlf/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n</script>\r\n"
             ],
@@ -4696,9 +4586,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "crlf/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["crlf/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\r\nimport { ref } from \"vue\";\r\nexport default () => {\r\n  const count = ref<number>(1);\r\n  const bump = () => count.value++;\r\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\r\n};\r\n"
             ],
@@ -4897,9 +4785,7 @@
             "file": "symlink/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -4932,9 +4818,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -4967,9 +4851,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "symlink/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["symlink/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -5168,9 +5050,7 @@
             "file": "symlink/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -5203,9 +5083,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -5238,9 +5116,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "symlink/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["symlink/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -5381,9 +5257,7 @@
             "file": "symlink/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AAC9E,CAAC",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</em>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -5403,9 +5277,7 @@
             },
             "result": {
               "code": "",
-              "errors": [
-                "Expected corresponding JSX closing tag for 'span'."
-              ],
+              "errors": ["Expected corresponding JSX closing tag for 'span'."],
               "warnings": [],
               "scopedStyles": []
             },
@@ -5559,9 +5431,7 @@
             "file": "symlink/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,EAAE,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AAC9E,CAAC",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</em>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -5581,9 +5451,7 @@
             },
             "result": {
               "code": "",
-              "errors": [
-                "Expected corresponding JSX closing tag for 'span'."
-              ],
+              "errors": ["Expected corresponding JSX closing tag for 'span'."],
               "warnings": [],
               "scopedStyles": []
             },
@@ -5795,9 +5663,7 @@
             "file": "symlink/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,YAAY,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACrF",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -5830,9 +5696,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -5865,9 +5729,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "symlink/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["symlink/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -6066,9 +5928,7 @@
             "file": "symlink/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,YAAY,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACrF",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -6101,9 +5961,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -6136,9 +5994,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "symlink/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["symlink/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button title=\"雪🌸\" onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -6282,9 +6138,7 @@
             "file": "symlink/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,MAAM,EAAE,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AACnF,CAAC",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -6304,9 +6158,7 @@
             },
             "result": {
               "code": "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n",
-              "errors": [
-                "Unexpected token"
-              ],
+              "errors": ["Unexpected token"],
               "warnings": [],
               "scopedStyles": [],
               "map": "{\"file\":\"module.tsx\",\"mappings\":\"AAAA;AACA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC1B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACtB,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC/B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACnC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACpF,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"\\nimport { ref } from \\\"vue\\\";\\nexport default () => {\\n  const count = ref<number>(1);\\n  const bump = () => count.value++;\\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\\n};\\n\"],\"version\":3}"
@@ -6319,9 +6171,7 @@
           "name": "VizeSfcCompileError",
           "message": "[vize] Compilation failed in symlink/Probe.vue:\n  - Unexpected token in <script lang=\"tsx\"> (line 1)",
           "filePath": "symlink/Probe.vue",
-          "diagnostics": [
-            "Unexpected token in <script lang=\"tsx\"> (line 1)"
-          ],
+          "diagnostics": ["Unexpected token in <script lang=\"tsx\"> (line 1)"],
           "id": "symlink/Probe.vue"
         },
         "nativeMessages": [],
@@ -6464,9 +6314,7 @@
             "file": "symlink/Probe.vue",
             "mappings": ";AACA,OAAO,EAAE,IAAI,EAAE,KAAK,CAAC,GAAG,CAAC;AACzB,OAAO,QAAQ,CAAC,EAAE,CAAC,EAAE;EACnB,MAAM,MAAM,EAAE,GAAG,CAAC,MAAM,CAAC,CAAC,CAAC,CAAC;EAC5B,MAAM,KAAK,EAAE,CAAC,EAAE,CAAC,EAAE,KAAK,CAAC,KAAK,CAAC,CAAC;EAChC,OAAO,CAAC,OAAO,OAAO,CAAC,CAAC,IAAI,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,MAAM,EAAE,CAAC,CAAC,CAAC,IAAI,CAAC,CAAC,KAAK,CAAC,KAAK,CAAC,CAAC,CAAC,MAAM,CAAC;AACnF,CAAC",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -6486,9 +6334,7 @@
             },
             "result": {
               "code": "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\n};\n",
-              "errors": [
-                "Unexpected token"
-              ],
+              "errors": ["Unexpected token"],
               "warnings": [],
               "scopedStyles": [],
               "map": "{\"file\":\"module.tsx\",\"mappings\":\"AAAA;AACA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC1B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACtB,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AAC/B,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACnC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;AACpF,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"\\nimport { ref } from \\\"vue\\\";\\nexport default () => {\\n  const count = ref<number>(1);\\n  const bump = () => count.value++;\\n  return <button onClick={bump}><span>{count.value + }</span>{count.value}</button>;\\n};\\n\"],\"version\":3}"
@@ -6501,9 +6347,7 @@
           "name": "VizeSfcCompileError",
           "message": "[vize] Compilation failed in symlink/Probe.vue:\n  - Unexpected token in <script lang=\"tsx\"> (line 1)",
           "filePath": "symlink/Probe.vue",
-          "diagnostics": [
-            "Unexpected token in <script lang=\"tsx\"> (line 1)"
-          ],
+          "diagnostics": ["Unexpected token in <script lang=\"tsx\"> (line 1)"],
           "id": "symlink/Probe.vue"
         },
         "nativeMessages": [],
@@ -6705,9 +6549,7 @@
             "file": "symlink/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -6740,9 +6582,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -6775,9 +6615,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "symlink/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["symlink/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
@@ -6980,9 +6818,7 @@
             "file": "symlink/Probe.vue",
             "mappings": "AACA,SAAS,WAAW;AACpB,wBAAqB;EACnB,MAAM,QAAQ,IAAY,CAAC;EAC3B,MAAM,aAAa,MAAM;EACzB,OAAO,CAAC,OAAO,SAAS,MAAM,CAAC,MAAM,MAAM,MAAM,EAAE,MAAM,MAAM,MAAM,EAAE;AACzE",
             "names": [],
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -7015,9 +6851,7 @@
           "map": {
             "version": 3,
             "file": "symlink/Probe.vue",
-            "sources": [
-              "symlink/Probe.vue"
-            ],
+            "sources": ["symlink/Probe.vue"],
             "sourcesContent": [
               "<script lang=\"tsx\">\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n</script>\n"
             ],
@@ -7050,9 +6884,7 @@
           "map": {
             "version": 3,
             "names": [],
-            "sources": [
-              "symlink/Probe.vue.tsx?vapor=true"
-            ],
+            "sources": ["symlink/Probe.vue.tsx?vapor=true"],
             "sourcesContent": [
               "\nimport { ref } from \"vue\";\nexport default () => {\n  const count = ref<number>(1);\n  const bump = () => count.value++;\n  return <button onClick={bump}><span>{count.value}</span>{count.value}</button>;\n};\n"
             ],
