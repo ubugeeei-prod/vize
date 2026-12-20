@@ -9,7 +9,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { createRequire } from "node:module";
+import { nativeConsumer } from "./native-consumer.ts";
 import path from "node:path";
 import { isEntrypoint } from "../../command-runtime.ts";
 import { observePatina, type PatinaRows } from "./patina-five-case.ts";
@@ -28,10 +28,11 @@ export interface PatinaCapture {
 }
 
 function main() {
-  const binary = realpathSync(process.argv[2]!);
-  const native = createRequire(path.resolve("package.json"))(
-    binary,
-  ) as typeof import("../../../../npm/native/index.js");
+  const { native, binary, installed } = nativeConsumer();
+  if (installed) {
+    mkdirSync("patina");
+    process.chdir("patina");
+  }
   mkdirSync("real");
   mkdirSync("unicode 雪🌸");
   mkdirSync("crlf");

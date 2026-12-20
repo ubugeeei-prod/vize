@@ -73,12 +73,9 @@ export function patinaBundles(
   assert.deepEqual(attempts[0], attempts[1]);
   const matrix = buildV1SupportMatrix();
   const selectors = matrix.caseSelectors.filter(
-    (row) =>
-      row.product === "native-linter" &&
-      row.vue === "3.x" &&
-      ["vue", "htm", "html", "jsx", "tsx"].includes(row.sourceKind),
+    (row) => row.product === "native-linter" && row.vue === "3.x",
   );
-  assert.equal(selectors.length, 25);
+  assert.equal(selectors.length, 55);
   const fixtureSha256 = digest(patinaExamples());
   const identity = {
     mode: "release" as const,
@@ -168,7 +165,7 @@ export function producePatina(
     );
   }
   console.log(
-    "Verified 25 Patina selectors across real symlink, CRLF and Unicode paths in two independent processes",
+    "Verified 55 Patina selectors across real symlink, CRLF and Unicode paths in two independent processes",
   );
   return verified;
 }

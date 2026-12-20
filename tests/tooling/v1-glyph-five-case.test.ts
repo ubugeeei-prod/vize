@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { glyphHostReceipts } from "../../tools/support/compat/v1/glyph-host.ts";
+import { glyphHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import {
   glyphExamples,

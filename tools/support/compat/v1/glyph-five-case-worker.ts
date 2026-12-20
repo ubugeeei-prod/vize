@@ -9,7 +9,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { createRequire } from "node:module";
+import { nativeConsumer } from "./native-consumer.ts";
 import path from "node:path";
 import { isEntrypoint } from "../../command-runtime.ts";
 import { glyphExamples, observeGlyph, type GlyphRows } from "./glyph-five-case.ts";
@@ -28,19 +28,7 @@ export interface GlyphCapture {
 }
 
 function main() {
-  const installed = process.argv[2] === "--installed";
-  const consumer = createRequire(path.resolve("package.json"));
-  const entry = installed ? consumer.resolve("@vizejs/native") : process.argv[2]!;
-  const native = consumer(entry) as typeof import("../../../../npm/native/index.js");
-  const binary = realpathSync(installed ? createRequire(entry).resolve(process.argv[3]!) : entry);
-  if (installed) {
-    for (const file of [realpathSync(entry), binary])
-      assert.ok(file.startsWith(realpathSync("node_modules") + path.sep), file);
-    assert.ok(
-      consumer.cache[binary],
-      "the installed platform package must supply the loaded image",
-    );
-  }
+  const { native, binary } = nativeConsumer();
   mkdirSync("real");
   mkdirSync("unicode 雪🌸");
   mkdirSync("crlf");
