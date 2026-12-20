@@ -56,6 +56,7 @@ export function glyphBundles(
   assert.equal(attempts.length, 2);
   const platform = compilerPlatform(context);
   const version = context.runtimeBun ?? context.runtimeNode?.slice(1).split(".")[0];
+  assert.ok(version, "missing observed host runtime");
   assert.ok(context.runtimeBun ? version === "1.3.14" : version === "22" || version === "24");
   assert.match(context.buildToken, /^[0-9a-f]{32}$/u);
   for (const capture of attempts) {

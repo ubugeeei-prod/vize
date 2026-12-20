@@ -22,6 +22,7 @@ export function glyphHostReceipts(
   validateV1FiveCaseReceiptBundles(matrix, bundles);
   const platform = compilerPlatform(context);
   const version = context.runtimeBun ?? context.runtimeNode?.slice(1).split(".")[0];
+  assert.ok(version, "missing observed host runtime");
   assert.ok(context.runtimeBun ? version === "1.3.14" : version === "22" || version === "24");
   const runtime = { name: context.runtimeBun ? "bun" : "node", version, target: platform.target };
   const selectors = new Map(
@@ -49,7 +50,7 @@ export function glyphHostReceipts(
     assert.equal(receipt.outcome, "passed");
     assert.deepEqual(receipt.sourcePacket, receipt.candidatePacket);
     assert.deepEqual(receipt.runtime, { ...runtime, ...platform, vue: selector.vue });
-    const rows = matrix.requiredRows.filter(
+    const rows: typeof matrix.requiredRows = matrix.requiredRows.filter(
       (row) =>
         row.product === "formatter" &&
         row.vue === selector.vue &&
