@@ -20,6 +20,9 @@ pub(super) fn lifetime_project_source_text<'a>(
     bytes: &'a [u8],
     expected_name: &str,
 ) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
+    if bytes.get(..4) == Some(&(10_u32 << 24).to_le_bytes()) {
+        return protocol9::protocol10_source_text(bytes, expected_name);
+    }
     if bytes.get(..4) != Some(&(9_u32 << 24).to_le_bytes()) {
         return Err(SourceTextRefusal::Version);
     }
@@ -31,6 +34,9 @@ pub(super) fn source_text<'a>(
     expected_name: &str,
 ) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
     use SourceTextRefusal as Refuse;
+    if bytes.get(..4) == Some(&(10_u32 << 24).to_le_bytes()) {
+        return protocol9::protocol10_source_text(bytes, expected_name);
+    }
     if bytes.get(..4) == Some(&(7_u32 << 24).to_le_bytes()) {
         return protocol7::source_text(bytes, expected_name);
     }

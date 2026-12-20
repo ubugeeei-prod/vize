@@ -72,7 +72,14 @@ fn compiler_kind_packets(expected_version: &str) {
         false,
     )
     .unwrap();
-    std::fs::write(&source, "export const value: number = 1;\r\n").unwrap();
+    // Derived API snapshots do not inherit editor overlays. Compare compiler
+    // packets on identical inputs and exercise the split in stdlib_and_overlay.
+    let initial = if expected_version == "7.1.2" {
+        script
+    } else {
+        "export const value: number = 1;\r\n"
+    };
+    std::fs::write(&source, initial).unwrap();
     std::fs::write(&host, authored).unwrap();
     let virtual_path = root.join("View.vue.ts");
     std::fs::write(&virtual_path, generated.code.as_bytes()).unwrap();
@@ -296,7 +303,35 @@ fn stdlib_and_overlay(expected_version: &str) {
     let uri = path_to_file_uri(&source);
     editor.mirror(&uri, overlay).unwrap();
     editor.ready_workspace_request().unwrap();
+    let derived = expected_version == "7.1.2";
+    if derived {
+        use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
+        let DocumentDiagnosticReportResult::Report(DocumentDiagnosticReport::Full(report)) =
+            editor.diagnostics(&uri).unwrap()
+        else {
+            panic!("whole editor pull required")
+        };
+        let items = report.full_document_diagnostic_report.items;
+        std::fs::write(
+            capture.join("editor-overlay.json"),
+            serde_json::to_vec_pretty(&items).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].code, Some(lsp_types::NumberOrString::Number(2769)));
+        assert_eq!(items[0].range.start, lsp_types::Position::new(1, 57));
+        assert_eq!(items[0].range.end, lsp_types::Position::new(1, 65));
+    }
     let api = &editor.configured_api.as_ref().unwrap().client;
+    assert_eq!(
+        api.dialect() == Some(corsa::api::ApiDialect::DerivedSnapshots),
+        derived
+    );
+    let api_text = if derived {
+        disk_source.as_slice()
+    } else {
+        overlay.as_bytes()
+    };
     let mut owner = SnapshotSourceOwner::create(api).unwrap();
     let mut rows = Vec::new();
     let mut refusals = Vec::new();
@@ -324,7 +359,7 @@ fn stdlib_and_overlay(expected_version: &str) {
         for (name, path, oracle) in libraries
             .iter()
             .map(|(name, path, bytes)| (*name, path, bytes.as_slice()))
-            .chain(std::iter::once(("source.ts", &source, overlay.as_bytes())))
+            .chain(std::iter::once(("source.ts", &source, api_text)))
         {
             let source_uri = path_to_file_uri(path);
             let outcome = project.read(&source_uri).unwrap();
@@ -382,7 +417,7 @@ fn stdlib_and_overlay(expected_version: &str) {
                 "nativeBinarySha256":binary_sha,
                 "nativePackage":metadata,"nativePackageSha256":hash(&package_bytes),
                 "snapshot":owner.handle(),"project":project.descriptor(),"rows":rows,
-                "sourceFileNames":project.source_names(),
+                "sourceFileNames":project.source_names(),"derivedSnapshot":derived,
                 "foreignConfig":foreign_config,"foreignSource":foreign_source,
                 "refusalControls":["foreign-config","foreign-source","absent-source","unsupported-version","foreign-root"],
                 "refusals":refusals,

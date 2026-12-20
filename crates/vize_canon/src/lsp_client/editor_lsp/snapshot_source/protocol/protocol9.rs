@@ -1,4 +1,4 @@
-//! Text-root view ONLY of TypeScript 7.1.0-beta's protocol 9.
+//! Text-root views for protocols 9 and 10.
 //!
 //! Primary: microsoft/TypeScript@3e9236361fa97a9e6c685f4833ac457ae2d8c50a,
 //! tsc/internal/api/encoder/encoder.go and tsc/internal/ast/kind_generated.go.
@@ -11,7 +11,14 @@ use super::{SourceTextRefusal, index, source_identity_matches, word};
 const HEADER: usize = 64;
 const NODE: usize = 28;
 const SOURCE_FILE_KIND: u32 = 308;
-const SOURCE_FILE_EXTENDED: usize = 76;
+// TypeScript v7.1.2 tsc/internal/api/encoder/encoder.go adds a second
+// module indicator at byte 48, shifting all subsequent SourceFile fields.
+pub(super) fn protocol10_source_text<'a>(
+    bytes: &'a [u8],
+    expected_name: &str,
+) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
+    read_root(bytes, expected_name, 307, 10)
+}
 
 pub(super) fn source_text<'a>(
     bytes: &'a [u8],
@@ -25,11 +32,21 @@ pub(super) fn source_text_with_kind<'a>(
     expected_name: &str,
     source_file_kind: u32,
 ) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
+    read_root(bytes, expected_name, source_file_kind, 9)
+}
+
+fn read_root<'a>(
+    bytes: &'a [u8],
+    expected_name: &str,
+    source_file_kind: u32,
+    version: u32,
+) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
     use SourceTextRefusal as Refuse;
+    let shift = if version == 10 { 4 } else { 0 };
     if bytes.len() < HEADER || u32::try_from(bytes.len()).is_err() {
         return Err(Refuse::Header);
     }
-    if word(bytes, 0)? != 9 << 24 {
+    if word(bytes, 0)? != version << 24 {
         return Err(Refuse::Version);
     }
     if word(bytes, 20)? & !3 != 0 {
@@ -66,7 +83,7 @@ pub(super) fn source_text_with_kind<'a>(
         || word(bytes, root + 12)? != 0
         || word(bytes, root + 16)? != 0
         || word(bytes, root + 20)? != 0x8000_0000
-        || structured - extended < SOURCE_FILE_EXTENDED
+        || structured - extended < 76 + shift
     {
         return Err(Refuse::Root);
     }
@@ -112,7 +129,7 @@ pub(super) fn source_text_with_kind<'a>(
     }
     // Bound every known root reference, without interpreting its opaque payload.
     let structured_len = nodes - structured;
-    for field in [20, 24, 28, 32, 36, 40, 52, 56, 72] {
+    for field in [20, 24, 28, 32, 36, 40, 52 + shift, 56 + shift, 72 + shift] {
         let offset = word(bytes, extended + field)?;
         if offset != u32::MAX
             && usize::try_from(offset)
@@ -123,14 +140,17 @@ pub(super) fn source_text_with_kind<'a>(
         }
     }
     // originalText is always a string; the other three strings are optional.
-    string_bytes(index(bytes, extended + 48)?)?;
-    for field in [60, 64, 68] {
+    string_bytes(index(bytes, extended + 48 + shift)?)?;
+    for field in [60 + shift, 64 + shift, 68 + shift] {
         let pair = word(bytes, extended + field)?;
         if pair != u32::MAX {
             string_bytes(usize::try_from(pair).map_err(|_| Refuse::Strings)?)?;
         }
     }
-    if index(bytes, extended + 44)? >= (node_end - nodes) / NODE {
+    let node_count = (node_end - nodes) / NODE;
+    if index(bytes, extended + 44)? >= node_count
+        || (version == 10 && index(bytes, extended + 48)? >= node_count)
+    {
         return Err(Refuse::Root);
     }
     Ok((text, file_name, path))
