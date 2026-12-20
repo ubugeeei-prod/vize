@@ -1,6 +1,7 @@
 //! Static style-attribute serialization used by dynamic `:style` merges.
 
 use crate::targets::dom::artifact::buf::DomLinks;
+use alloc::vec::Vec;
 use oxc_ast::ast::{
     ArrayExpressionElement, Expression, IdentifierReference, ObjectPropertyKind, PropertyKey,
 };
@@ -221,58 +222,112 @@ fn emit_bound_style_source<L: DomLinks>(
 
 fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
     cx.buf.push("{");
-    let mut depth = 0i32;
-    let mut quote = None;
-    let mut comment_end = 0;
-    let mut escaped = false;
-    let mut start = 0usize;
     let mut emitted = 0usize;
-    for (i, ch) in value.char_indices() {
-        // Keep the established Vue path unchanged; TSRX values are decoded
-        // HTML attributes, including any CSS quotes and separators.
-        if cx.boolean_bare_attrs {
-            if escaped {
-                escaped = false;
-                continue;
-            }
-            if ch == '\\' {
-                escaped = true;
-                continue;
-            }
-            if let Some(delimiter) = quote {
-                if ch == delimiter {
-                    quote = None;
+    if cx.boolean_bare_attrs {
+        for_each_tsrx_declaration(value, |declaration| {
+            emit_declaration(cx, declaration, &mut emitted);
+        });
+    } else {
+        // Preserve the existing Vue declaration splitter.
+        let mut depth = 0i32;
+        let mut start = 0usize;
+        for (i, ch) in value.char_indices() {
+            match ch {
+                '(' => depth += 1,
+                ')' if depth > 0 => depth -= 1,
+                ';' if depth == 0 => {
+                    emit_declaration(cx, value.get(start..i).unwrap_or_default(), &mut emitted);
+                    start = i + 1;
                 }
-                continue;
-            }
-            if i < comment_end {
-                continue;
-            }
-            if ch == '/'
-                && let Some(comment) = value.get(i..).and_then(|rest| rest.strip_prefix("/*"))
-            {
-                // Skip the comment while scanning; keep the original bytes
-                // when writing the declaration.
-                comment_end = comment.find("*/").map_or(value.len(), |end| i + end + 4);
-                continue;
-            }
-            if matches!(ch, '\'' | '"') {
-                quote = Some(ch);
-                continue;
+                _ => {}
             }
         }
+        emit_declaration(cx, value.get(start..).unwrap_or_default(), &mut emitted);
+    }
+    cx.buf.push("}");
+}
+
+// Scan decoded CSS component values without normalizing the authored value.
+// In an unquoted URL, even a literal slash-star is part of the URL token.
+fn for_each_tsrx_declaration(value: &str, mut emit: impl FnMut(&str)) {
+    let mut input = value.char_indices().peekable();
+    let mut closers = Vec::new();
+    let mut start = 0;
+    let mut skip_until = 0;
+    let mut leading = true;
+    let mut quote = None;
+    let mut url = false;
+    let mut previous = None;
+    while let Some((i, ch)) = input.next() {
+        if i < skip_until {
+            continue;
+        }
+        let prev = previous.replace(ch);
+        if ch == '\\' {
+            leading = false;
+            input.next();
+            continue;
+        }
+        if let Some(delimiter) = quote {
+            if ch == delimiter {
+                quote = None;
+            }
+            continue;
+        }
+        if url {
+            if ch == ')' {
+                url = false;
+            }
+            continue;
+        }
+        if let Some(comment) = value.get(i..).and_then(|rest| rest.strip_prefix("/*")) {
+            skip_until = comment.find("*/").map_or(value.len(), |end| i + end + 4);
+            if leading {
+                start = skip_until;
+            }
+            continue;
+        }
+        if leading && matches!(ch, ' ' | '\t' | '\n' | '\r' | '\u{000c}') {
+            continue;
+        }
+        leading = false;
+        if matches!(ch, 'u' | 'U')
+            && !prev.is_some_and(css_name_char)
+            && let Some(rest) = value.get(i..)
+            && rest
+                .get(..4)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case("url("))
+            && !rest
+                .get(4..)
+                .unwrap_or_default()
+                .trim_start_matches([' ', '\t', '\n', '\r', '\u{000c}'])
+                .starts_with(['\'', '"'])
+        {
+            url = true;
+            skip_until = i + 4;
+            continue;
+        }
         match ch {
-            '(' => depth += 1,
-            ')' if depth > 0 => depth -= 1,
-            ';' if depth == 0 => {
-                emit_declaration(cx, value.get(start..i).unwrap_or_default(), &mut emitted);
-                start = i + ch.len_utf8();
+            '\'' | '"' => quote = Some(ch),
+            '(' => closers.push(')'),
+            '[' => closers.push(']'),
+            '{' => closers.push('}'),
+            ')' | ']' | '}' if closers.last() == Some(&ch) => {
+                closers.pop();
+            }
+            ';' if closers.is_empty() => {
+                emit(value.get(start..i).unwrap_or_default());
+                start = i + 1;
+                leading = true;
             }
             _ => {}
         }
     }
-    emit_declaration(cx, value.get(start..).unwrap_or_default(), &mut emitted);
-    cx.buf.push("}");
+    emit(value.get(start..).unwrap_or_default());
+}
+
+fn css_name_char(ch: char) -> bool {
+    ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '\\') || !ch.is_ascii()
 }
 
 fn emit_declaration<L: DomLinks>(cx: &mut EmitCx<'_, L>, declaration: &str, emitted: &mut usize) {

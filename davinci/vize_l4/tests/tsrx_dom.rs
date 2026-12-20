@@ -81,11 +81,45 @@ mod cases {
     }
 
     #[test]
+    fn merged_tsrx_style_preserves_component_values_and_skips_leading_comments() {
+        let source = r#"export function Probe({extra}: {extra: object}) @{
+            <div style="/* first */ /* second */ color: r&#101;d; --brace: {a;[b;c]}; --bracket: [a;b]; background-image: URL( /icons/*/logo.svg); --note: fn(/* ) ' ; */ red); border-color: lime" style={extra} />
+        }"#;
+        let code = compile(
+            source,
+            &CompileOptions {
+                filename: "probe.tsrx",
+                target: Target::Dom,
+                source_map: false,
+                erase_types: false,
+            },
+        )
+        .unwrap()
+        .code;
+        let static_style = code
+            .lines()
+            .find_map(|line| {
+                line.trim()
+                    .strip_prefix("style: _normalizeStyle([")?
+                    .strip_suffix(", __props.extra])")
+            })
+            .expect("merged static and bound style");
+        assert_eq!(
+            static_style,
+            concat!(
+                r#"{"color":"red","--brace":"{a;[b;c]}","--bracket":"[a;b]","#,
+                r#""background-image":"URL( /icons/*/logo.svg)","#,
+                r#""--note":"fn(/* ) ' ; */ red)","border-color":"lime"}"#,
+            )
+        );
+    }
+
+    #[test]
     fn mounted_parity_modules_emit_their_committed_dom_output() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/_fixtures/tsrx/mount");
         let write = std::env::var_os("VIZE_TSRX_DOM_WRITE").is_some();
         for module in MODULES {
-            let source = std::fs::read_to_string(root.join(format!("{module}.tsrx"))).unwrap();
+            let source = std::fs::read_to_string(root.join([module, ".tsrx"].concat())).unwrap();
             let options = CompileOptions {
                 filename: module,
                 target: Target::Dom,
@@ -96,7 +130,7 @@ mod cases {
                 Ok(compiled) => compiled.code,
                 Err(failure) => panic!("{module}: {:?}", failure.diagnostics),
             };
-            let committed = root.join(format!("{module}.dom.ts"));
+            let committed = root.join([module, ".dom.ts"].concat());
             if write {
                 std::fs::write(&committed, code.as_str()).unwrap();
             }
