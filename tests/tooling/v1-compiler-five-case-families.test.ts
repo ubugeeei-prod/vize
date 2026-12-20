@@ -282,36 +282,50 @@ void test("Node 22 requires a separate complete VDOM replay with one observed ru
 });
 
 void test("ARM64 host selectors require the observed ARM64 image and runtime on both attempts", () => {
-  for (const runtimeNode of ["v22.22.0", "v24.14.0"]) {
-    const families = configurations
-      .filter((cfg) => !cfg.vapor)
-      .map(({ sourceKind, backend }) => {
-        const attempts = [attempt(sourceKind), attempt(sourceKind)];
-        const fixture = fixtures[sourceKind];
-        const identity = {
-          ...context,
-          sourceKind,
-          backend,
-          runtimeNode,
-          architecture: "arm64" as const,
-          fixtureSha256: fixture.fixtureSha256,
-        };
-        const produce = () =>
-          compilerFiveCaseBundles(root, matrix, identity, fixture.oracle, attempts);
-        for (const value of attempts) value.packet!.environment.node = runtimeNode;
-        assert.throws(produce);
-        for (const value of attempts) value.packet!.environment.architecture = "arm64";
-        return { context: identity, bundles: produce() };
-      });
-    const host = compilerHostReceipts(matrix, families);
-    assert.equal(host.receipts.length, 20);
-    for (const receipt of host.receipts) {
-      assert.equal(
-        receipt.row,
-        `native-compiler/3.x/vdom/node-${runtimeNode.slice(1, 3)}/aarch64-unknown-linux-gnu`,
-      );
+  for (const platform of ["linux", "darwin"] as const) {
+    const target = platform === "linux" ? "aarch64-unknown-linux-gnu" : "aarch64-apple-darwin";
+    for (const runtimeNode of ["v22.22.0", "v24.14.0"]) {
+      const families = configurations
+        .filter((cfg) => !cfg.vapor)
+        .map(({ sourceKind, backend }) => {
+          const attempts = [attempt(sourceKind), attempt(sourceKind)];
+          const fixture = fixtures[sourceKind];
+          const identity = {
+            ...context,
+            sourceKind,
+            backend,
+            runtimeNode,
+            platform,
+            architecture: "arm64" as const,
+            fixtureSha256: fixture.fixtureSha256,
+          };
+          const produce = () =>
+            compilerFiveCaseBundles(root, matrix, identity, fixture.oracle, attempts);
+          for (const value of attempts) value.packet!.environment.node = runtimeNode;
+          assert.throws(produce);
+          for (const value of attempts) value.packet!.environment.architecture = "arm64";
+          if (platform === "darwin") {
+            assert.throws(produce);
+            for (const value of attempts) value.packet!.environment.platform = "darwin";
+            assert.throws(produce);
+            attempts[0]!.packet!.environment.glibc = null;
+            assert.throws(produce);
+            attempts[1]!.packet!.environment.glibc = null;
+          }
+          return { context: identity, bundles: produce() };
+        });
+      const host = compilerHostReceipts(matrix, families);
+      assert.equal(host.receipts.length, 20);
+      for (const receipt of host.receipts) {
+        assert.equal(
+          receipt.row,
+          `native-compiler/3.x/vdom/node-${runtimeNode.slice(1, 3)}/${target}`,
+        );
+      }
+      Object.assign(families[1]!.context, { platform: platform === "darwin" ? "linux" : "darwin" });
+      assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler platforms/u);
+      Object.assign(families[1]!.context, { platform, architecture: "x64" });
+      assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler architectures/u);
     }
-    Object.assign(families[1]!.context, { architecture: "x64" });
-    assert.throws(() => compilerHostReceipts(matrix, families), /mixed compiler architectures/u);
   }
 });
