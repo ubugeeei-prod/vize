@@ -116,7 +116,7 @@ export function suppressed(): number { return 'bad' }
         );
         std::fs::write(consumer.join("src/index.ts"), nominal).unwrap();
         let native = check_consumer(&consumer, &corsa);
-        assert_eq!(native.status.code(), Some(1));
+        assert_eq!(native.status.code(), Some(expected));
         let diagnostic = String::from_utf8_lossy(&native.stdout);
         assert_eq!(
             diagnostic.matches("error TS2322:").count(),
@@ -147,7 +147,7 @@ export function suppressed(): number { return 'bad' }
             format!("{source}\nconst wrongResult: string = identity(42);\noverloaded(true);\n");
         std::fs::write(consumer.join("src/index.ts"), invalid_calls).unwrap();
         let native = check_consumer(&consumer, &corsa);
-        assert_eq!(native.status.code(), Some(1));
+        assert_eq!(native.status.code(), Some(expected));
         let diagnostic = String::from_utf8_lossy(&native.stdout);
         assert_eq!(
             diagnostic.matches("error TS2322:").count(),
