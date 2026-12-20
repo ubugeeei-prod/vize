@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "lsp/regression/derived-editor-phases-14946",
+  "provenance": {
+    "fixCommit": "c0bdf3b7956c48c9f1920e443547d311eaff5b66",
+    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+    "witnessTest": "an_incomplete_initializer_retains_the_native_expression_error",
+    "inputOrigin": "Unfinished TypeScript initializer observed during the shared 7.1.2 editor comparison for #14946.",
+    "contractOrigin": "Matched folding responses from the public v0.922.0 stdio server on TypeScript 7.0.2 and 7.1.2."
+  },
+  "files": [
+    {
+      "source": "Entry.vue.txt",
+      "runtimePath": "Entry.vue",
+      "sha256": "601d1c8541deb060eec74183295f9beae55a9fb570bf2cd7c3b8b0ac064afac8"
+    }
+  ],
+  "entry": "Entry.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": true,
+    "typecheck": false
+  },
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "0b88519dd662703bc8eccafd5452f7c5f6ed81fe895444f954d2918c92a51e6a"
+  },
+  "scope": "Folding after opening the incomplete setup initializer provides the stdio request barrier. The native editor test checks TS1109 at the semicolon with type checking enabled."
+}

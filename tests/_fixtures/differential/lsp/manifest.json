@@ -2773,6 +2773,47 @@
       }
     },
     {
+      "id": "lsp/regression/derived-editor-phases-14946",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "derived-editor-phases-14946",
+        "files": [
+          {
+            "path": "Entry.vue.txt",
+            "sha256": "601d1c8541deb060eec74183295f9beae55a9fb570bf2cd7c3b8b0ac064afac8"
+          }
+        ]
+      },
+      "case": {
+        "path": "derived-editor-phases-14946/case.json",
+        "sha256": "88fbfe0abdef5d1f0256219e8446990a85eb9b98bb4ea156bf0660eeae3a2fc0"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": true,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/document-link-directory-containment",
       "state": "active",
       "targets": [
