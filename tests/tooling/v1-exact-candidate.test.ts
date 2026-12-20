@@ -228,3 +228,23 @@ void test("the receipt digest binds canonical receipt payloads", () => {
   const second = admitV1ExactCandidate(matrix, candidate, admissions(secondBundle), runIdentity);
   assert.notEqual(first.admission.receiptDigest, second.admission.receiptDigest);
 });
+
+void test("installing the formatter with each manager does not qualify other products", () => {
+  const bundle = completeBundle();
+  for (const receipt of bundle.receipts) {
+    if (receipt.qualificationSet === "fresh-package-managers")
+      receipt.qualificationProduct = "formatter";
+  }
+  const result = admitV1ExactCandidate(matrix, candidate, admissions(bundle), runIdentity);
+  const formatter = result.requiredRows.filter((r) => r.product === "formatter");
+  assert.ok(formatter.length > 0);
+  assert.ok(formatter.every((r) => r.receiptState === "complete"));
+  const vite = result.requiredRows.filter((r) => r.product === "vite");
+  assert.ok(vite.length > 0);
+  assert.ok(
+    vite.every((r) => r.qualification === "gap" && r.gap?.includes("fresh-package-managers/npm")),
+  );
+  const npm = bundle.receipts.find((r) => r.id === "manager:npm")!;
+  npm.qualificationProduct = "unknown";
+  assert.throws(() => admissions(bundle), /unknown package qualification product/u);
+});

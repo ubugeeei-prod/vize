@@ -392,7 +392,7 @@ fn binding_fixture_options(rule: &str) -> String {
 }
 
 #[test]
-fn restricted_bind_matches_authored_names_modifiers_and_spreads_14948() {
+fn restricted_bind_matches_authored_names_modifiers_and_spreads() {
     let rule = "vue/no-restricted-v-bind";
     let template = BIND_AND_DEPRECATED;
     assert_eq!(
@@ -426,7 +426,7 @@ fn restricted_bind_matches_authored_names_modifiers_and_spreads_14948() {
 }
 
 #[test]
-fn deprecated_element_checks_param_and_exempts_dynamic_components_14949() {
+fn deprecated_element_checks_param_and_exempts_dynamic_components() {
     let rule = "html/deprecated-element";
     let template = BIND_AND_DEPRECATED;
     let (code, reports) = observed(rule, &binding_fixture_options(rule), template);

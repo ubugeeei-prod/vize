@@ -15,6 +15,9 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
+import { glyphInstalls } from "../../support/compat/v1/glyph-install.ts";
+import { glyphHostReceipts } from "../../support/compat/v1/glyph-host.ts";
+import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
 import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
 import {
   VDOM_SOURCE_KINDS,
@@ -60,9 +63,12 @@ function main(): void {
   const arch = process.env.COMPILER_ARCH;
   assert.ok(arch === "x64" || arch === "arm64");
   assert.equal(process.arch, arch);
-  if (platform === "win32") assert.equal(arch, "x64");
-  const replay = process.argv.includes("--host-node22");
-  assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
+  const node22 = process.argv.includes("--host-node22");
+  const bun = process.argv.includes("--host-bun");
+  assert.ok(!(node22 && bun));
+  const replay = node22 || bun;
+  const host = bun ? "bun" : node22 ? "node22" : "node24";
+  assert.match(process.version, node22 ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
     process.env.COMPILER_SOURCE_KIND ?? "",
     process.env.COMPILER_BACKEND ?? "vdom",
@@ -78,10 +84,10 @@ function main(): void {
     assert.deepEqual(
       readFileSync(path.join(primary, "raw/source-build.json")),
       readFileSync(path.join(root, "npm/native/.artifacts/native/build-token-receipt.json")),
-      "reuse the identical Node 24 build receipt for the Node 22 consumer",
+      "reuse the identical Node 24 build receipt for the replay consumer",
     );
   }
-  const output = replay ? path.join(primary, "raw/node22") : primary;
+  const output = replay ? path.join(primary, "raw", host) : primary;
   const initial = observe(root, configuration, output);
   if (!configuration.vapor && configuration.sourceKind === "sfc-js") {
     // The other matrix jobs build independent images. Replay their languages
@@ -107,9 +113,25 @@ function main(): void {
       );
       families.push(observe(root, next, path.join(output, "raw", "host", kind)));
     }
-    const receipts = compilerHostReceipts(buildV1SupportMatrix(), families);
+    const matrix = buildV1SupportMatrix();
+    const receipts = compilerHostReceipts(matrix, families);
+    receipts.receipts.push(...glyphHostReceipts(matrix, initial.context, initial.glyph));
+    if (bun && platform === "linux" && arch === "x64") {
+      const installer = process.env.VIZE_BUN_HOST_EXECUTABLE;
+      assert.ok(installer);
+      receipts.receipts.push(
+        ...glyphInstalls(
+          initial.context,
+          root,
+          initial.binary,
+          path.join(output, "raw"),
+          installer,
+        ),
+      );
+      assert.equal(fileSha256(initial.binary), initial.context.binarySha256);
+    }
     writeFileSync(
-      path.join(output, `vdom-host-${platform}-${arch}-node${replay ? "22" : "24"}.json`),
+      path.join(output, `vdom-host-${platform}-${arch}-${host}.json`),
       JSON.stringify(receipts) + "\n",
       {
         flag: "wx",
@@ -180,6 +202,11 @@ function observe(
   );
   writeFileSync(path.join(raw, "source-build-products.diff"), productDiff);
   assertGeneratedNativeProducts(changedProducts);
+  const bun = process.argv.includes("--host-bun");
+  const executable = bun ? process.env.VIZE_BUN_HOST_EXECUTABLE : process.execPath;
+  assert.ok(executable && path.isAbsolute(executable));
+  if (bun)
+    assert.equal(execFileSync(executable, ["--version"], { encoding: "utf8" }).trim(), "1.3.14");
   const attempts: CompilerAttempt[] = [];
   const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {
@@ -192,7 +219,7 @@ function observe(
       configuration.sourceKind,
       configuration.backend,
     ];
-    const result = spawnSync(process.execPath, argv, {
+    const result = spawnSync(executable, argv, {
       cwd: root,
       encoding: "buffer",
       timeout: 180_000,
@@ -207,7 +234,7 @@ function observe(
     };
     writeFileSync(
       path.join(raw, `${lane}-process.json`),
-      `${JSON.stringify({ argv, ...attempt }, null, 2)}\n`,
+      `${JSON.stringify({ executable, argv, ...attempt }, null, 2)}\n`,
     );
     const packetFile = path.join(directory, "packet.json");
     attempts.push({
@@ -230,7 +257,7 @@ function observe(
     dependencySha256,
     binarySha256: receipt.binary.sha256,
     buildToken: receipt.identity.token,
-    runtimeNode: process.version,
+    ...(bun ? { runtimeBun: "1.3.14" } : { runtimeNode: process.version }),
   };
   // Both raw process attempts and all observations precede the verdict.
   writeFileSync(
@@ -264,10 +291,15 @@ function observe(
       path.join(directory, `${configuration.receiptPrefix}-${bundle.shardIndex}.json`),
       `${JSON.stringify(bundle, null, 2)}\n`,
     );
+  const glyph =
+    configuration.backend === "vdom" && configuration.sourceKind === "sfc-js"
+      ? produceGlyph(context, binary, raw, directory, executable)
+      : [];
+  assert.equal(fileSha256(binary), receipt.binary.sha256);
   console.log(
-    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
+    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations`,
   );
-  return { context, bundles };
+  return { context, bundles, glyph, binary };
 }
 
 if (isEntrypoint(import.meta.url)) main();

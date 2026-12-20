@@ -70,16 +70,7 @@ async fn element_type(
     ty: &TypeResponse,
     index: usize,
 ) -> Option<TypeResponse> {
-    let is_tuple = session
-        .client()
-        .is_tuple_type(
-            session.snapshot().handle.clone(),
-            session.project_handle(),
-            ty.id.clone(),
-        )
-        .await
-        .unwrap_or(false);
-    if !is_tuple {
+    if !super::details::is_tuple_type(session, ty).await {
         return None;
     }
     session

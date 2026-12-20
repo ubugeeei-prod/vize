@@ -79,6 +79,7 @@ export async function captureCompilerFiveCases(
   const report = process.report.getReport() as { header: { glibcVersionRuntime?: string } };
   const environment = {
     node: process.version,
+    ...(process.versions.bun ? { bun: process.versions.bun } : {}),
     platform: process.platform,
     architecture: process.arch,
     glibc: report.header.glibcVersionRuntime ?? null,
@@ -86,6 +87,7 @@ export async function captureCompilerFiveCases(
   const exceptionStacks: string[] = [];
   const runtime = await compilerRuntime(
     path.join(root, configuration.fixture, "runtime"),
+    path.join(output, "modules"),
     exceptionStacks,
     backend,
   );

@@ -127,6 +127,14 @@ jobs {
             fixture = "tests/fixtures/qualification/v1-vdom-five-case"
           }
           new Dynamic {
+            runner = "windows-11-arm"
+            platform = "win32"
+            arch = "arm64"
+            `source-kind` = "sfc-js"
+            backend = "vdom"
+            fixture = "tests/fixtures/qualification/v1-vdom-five-case"
+          }
+          new Dynamic {
             runner = ci.linux
             platform = "linux"
             arch = "x64"
@@ -190,7 +198,7 @@ jobs {
         name = "Set up the Windows native toolchain"
         uses = "ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756"  // v1
         `if` = "runner.os == 'Windows'"
-        with { arch = "amd64" }
+        with { arch = "${{ matrix.arch == 'arm64' && 'arm64' || 'amd64' }}" }
       }
       ci.rust("1.100.0")
       new Dynamic {
@@ -239,6 +247,30 @@ jobs {
         with {
           name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-node24-${{ github.run_attempt }}"
           path = ".qualification/v1-compiler-five-case/vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-node24.json"
+          `if-no-files-found` = "error"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+      new Dynamic {
+        name = "Set up the pinned Bun host"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        id = "bun-host"
+        uses = ci.setupBun
+        with { `bun-version` = "1.3.14" }
+      }
+      new Dynamic {
+        name = "Replay every VDOM language under Bun"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-host.outputs.bun-path }}" }
+        run = "node tools/commands/release/v1-compiler-five-case.ts --host-bun"
+      }
+      new Dynamic {
+        name = "Publish verified Bun VDOM host receipts"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-bun-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/raw/bun/vdom-host-${{ matrix.platform }}-${{ matrix.arch }}-bun.json"
           `if-no-files-found` = "error"
           `retention-days` = ci.receiptRetentionDays
         }

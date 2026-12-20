@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"target":"ESNext","module":"ESNext","moduleResolution":"Bundler","skipLibCheck":true,"types":[]},"include":["*.vue","*.ts"]}
