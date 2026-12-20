@@ -31,7 +31,8 @@ steps = new Listing {
     env {
       SIZES = "${{ inputs.sizes }}"
       RUNS = "${{ inputs.runs }}"
-      ALLOW = "${{ inputs.allow_output_change && '--allow-output-change' || '' }}"
+      MODE = "${{ inputs.mode }}"
+      ALLOW = "${{ inputs.mode == 'content-mapper' && inputs.allow_output_change && '--allow-output-change' || '' }}"
       REFERENCE = "${{ inputs.reference_mapper }}"
     }
     run = ci.workflowScript("mapper-measure.sh")

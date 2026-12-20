@@ -16,6 +16,7 @@ on:
           - corpus
           - corpus-os-cold
           - content-mapper
+          - content-mapper-edits
           - content-mapper-replay
           - public-processes
         default: generated
@@ -513,7 +514,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   mapper-build-linux:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'content-mapper'
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'content-mapper' || inputs.mode == 'content-mapper-edits')
     needs: test
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 90
@@ -635,7 +636,8 @@ jobs:
         env:
           SIZES: ${{ inputs.sizes }}
           RUNS: ${{ inputs.runs }}
-          ALLOW: ${{ inputs.allow_output_change && '--allow-output-change' || '' }}
+          MODE: ${{ inputs.mode }}
+          ALLOW: ${{ inputs.mode == 'content-mapper' && inputs.allow_output_change && '--allow-output-change' || '' }}
           REFERENCE: ${{ inputs.reference_mapper }}
         run: . "${{ env.VIZE_CI_FILES }}/mapper-measure.sh"
       - name: Memory probe
@@ -656,6 +658,7 @@ jobs:
           if-no-files-found: warn
   mapper-wsl2:
     needs: mapper-build-linux
+    if: inputs.mode == 'content-mapper'
     runs-on: windows-2025
     timeout-minutes: 150
     env:
