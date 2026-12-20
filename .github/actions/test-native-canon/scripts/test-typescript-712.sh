@@ -12,3 +12,34 @@ cargo test --locked --profile ci -p vize_canon --lib typescript_712_ -- --ignore
 grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/tests.log"
 test -s "$capture/whole-snapshot-source.json"
 test -s "$capture/compiler-kinds/provider.json"
+for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
+  runtime="$(realpath "$checker")"
+  version="$("$runtime" --version)"
+  log="$capture/fix-history-$version.log"
+  CORSA_PATH="$runtime" VIZE_TEST_TSGO_PATH="$runtime" \
+    cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics -- \
+      content_mapper_musea_art_project_preserves_bound_component_diagnostics \
+      defaulted_required_props_stay_optional_for_the_parent \
+      custom_properties_resolve_on_the_template_instance \
+      fix_history_cases::ast_prop_interface_fields_1394::local_prop_interface_fields_resolve_through_the_ast \
+      fix_history_cases::check_unknown_props_config_4918::unknown_component_props_follow_vue_compiler_options \
+      fix_history_cases::define_model_props_emits_1133::define_model_contributes_props_and_update_emits \
+      fix_history_cases::generic_component_global_attrs::generic_closed_component_accepts_global_html_attrs \
+      fix_history_cases::imported_intersection_template_props_941::imported_intersection_props_are_exposed_to_templates \
+      fix_history_cases::nuxt2_setup_spread_instance_global_3698::setup_return_spread_supplies_dollar_name_without_instance_global_redeclaration \
+      fix_history_cases::options_api_method_body_anchors_3596::options_api_method_diagnostics_anchor_on_authored_script_bytes \
+      fix_history_cases::options_unknown_template_instance_3903::options_api_unknown_template_names_resolve_on_the_public_instance \
+      fix_history_cases::options_setup_spread_bindings_2005::options_setup_return_spread_bindings_reach_the_template \
+      fix_history_cases::options_template_literal_bindings_3086::options_api_template_literals_are_not_bindings \
+      fix_history_cases::required_camel_case_props_3791::required_camel_case_props_stay_required \
+      fix_history_cases::strict_html_fallthrough_literal_dedup_4992::strict_unknown_props_accept_html_attrs_and_report_widened_literals_once \
+      fix_history_cases::tsx_sfc_component_props_5962::tsx_catch_all_emits_reserved_props_and_union_components \
+      fix_history_cases::whole_props_checker_bounds_3634::whole_props_checks_target_the_unmodified_child_props \
+      fix_history_cases::with_defaults_macro_inference_5763::with_defaults_macro_inference_matches_vue_readonly_semantics \
+      implicit_art_component_reports_the_same_prop_errors_as_an_explicit_import \
+      misskey_generated_inference_probes_preserve_authored_diagnostics \
+      required_props_keep_exact_unicode_diagnostics \
+      --exact --nocapture --color never --test-threads=1 2>&1 | tee "$log"
+  grep -Fq 'test result: ok. 21 passed; 0 failed; 0 ignored;' "$log"
+  if grep -Fq 'skipping' "$log"; then exit 1; fi
+done
