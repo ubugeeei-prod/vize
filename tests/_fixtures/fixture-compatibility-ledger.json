@@ -3357,7 +3357,8 @@
           "tests/_fixtures/_git/scalar",
           "tests/_fixtures/_git/vue-pure-admin",
           "tests/_fixtures/_git/vuestic-admin",
-          "tests/_fixtures/_git/vuetorrent"
+          "tests/_fixtures/_git/vuetorrent",
+          "tests/_fixtures/_git/arco-design-pro-vue"
         ]
       },
       "evidence": {
