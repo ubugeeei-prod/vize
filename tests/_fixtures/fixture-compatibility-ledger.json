@@ -3366,7 +3366,10 @@
           "tests/_fixtures/_git/soybean-admin",
           "tests/_fixtures/_git/splayer",
           "tests/_fixtures/_git/alexandrie",
-          "tests/_fixtures/_git/vuefes-2025"
+          "tests/_fixtures/_git/vuefes-2025",
+          "tests/_fixtures/_git/vue-manage-system",
+          "tests/_fixtures/_git/piclist",
+          "tests/_fixtures/_git/nuxt-ui"
         ]
       },
       "evidence": {
