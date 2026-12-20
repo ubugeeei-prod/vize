@@ -19,6 +19,7 @@ pub(crate) fn native_fixture_runtime_disabled() -> bool {
 mod art_native_display;
 mod authored_display;
 mod capture;
+mod checker_display;
 mod component_display_source;
 mod component_reserved_keys;
 mod generated_display;
@@ -479,8 +480,9 @@ pub(crate) fn check_pack_with_capture_policy(
             lazy_constructor_return::expected(&root, name, &fixture_pack, &case, compared_expected);
         let compared_expected =
             authored_display::expected(&root, name, &fixture_pack, &case, compared_expected);
-        let compared_expected =
+        let mut compared_expected =
             public_slot_diagnostics::expected(&root, name, &fixture_pack, &case, compared_expected);
+        checker_display::apply(&project_root, name, &case.id, &mut compared_expected);
         generated_display::check(&root, &fixtures, name, &case, &actual);
         assert_eq!(
             compared_actual, compared_expected,
