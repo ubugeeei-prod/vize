@@ -106,7 +106,11 @@ export async function checkEditor(
     await peer.request("shutdown", null);
     peer.notify("exit", null);
     child.stdin.end();
-    const [code] = await closed;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = setTimeout(() => reject(new Error("LSP did not close after exit")), 10000);
+    });
+    const [code] = await Promise.race([closed, deadline]).finally(() => clearTimeout(timeout));
     assert.equal(code, 0, peer.stderr);
     assert.equal(readFileSync(file, "utf8"), disk);
   } finally {
