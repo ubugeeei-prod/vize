@@ -94,6 +94,16 @@ pub(crate) const NATIVE_SOURCE_KINDS: [&str; 4] = [
 
 const FIX_ALL: &str = "source.fixAll";
 
+/// TypeScript 7.1 qualifies its source actions with a language suffix.
+/// Return only the four kinds Vize advertises to Vue clients.
+fn public_source_kind(kind: &CodeActionKind) -> Option<CodeActionKind> {
+    let value = kind.as_str();
+    let base = value.strip_suffix(".ts").unwrap_or(value);
+    NATIVE_SOURCE_KINDS
+        .contains(&base)
+        .then(|| CodeActionKind::from(base.to_string()))
+}
+
 impl CodeActionService {
     /// Organize, sort or remove imports, or fix all, in a Vue SFC script.
     pub(crate) async fn native_source_actions(
@@ -158,12 +168,14 @@ impl CodeActionService {
         actions
             .into_iter()
             .filter_map(|action| {
-                let CodeActionOrCommand::CodeAction(action) = action else {
+                let CodeActionOrCommand::CodeAction(mut action) = action else {
                     return None;
                 };
-                if action.kind.as_ref()?.as_str() != FIX_ALL {
+                let kind = public_source_kind(action.kind.as_ref()?)?;
+                if kind.as_str() != FIX_ALL {
                     return None;
                 }
+                action.kind = Some(kind);
                 map_action_edits(ctx, &document, version, action)
                     .map(CodeActionOrCommand::CodeAction)
             })
@@ -219,16 +231,14 @@ impl CodeActionService {
         actions
             .into_iter()
             .filter_map(|action| {
-                let CodeActionOrCommand::CodeAction(action) = action else {
+                let CodeActionOrCommand::CodeAction(mut action) = action else {
                     return None;
                 };
-                if !action
-                    .kind
-                    .as_ref()
-                    .is_some_and(|kind| kinds.contains(kind))
-                {
+                let kind = public_source_kind(action.kind.as_ref()?)?;
+                if !kinds.contains(&kind) {
                     return None;
                 }
+                action.kind = Some(kind);
                 map_projection_action(ctx, &projection, &request_uri, version, action)
                     .map(CodeActionOrCommand::CodeAction)
             })
