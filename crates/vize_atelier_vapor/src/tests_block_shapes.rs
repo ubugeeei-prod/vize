@@ -126,3 +126,41 @@ fn a_loop_that_is_its_parents_only_child_removes_fast() {
         assert!(!code.contains("FAST_REMOVE"), "{code}");
     }
 }
+
+#[test]
+fn indexed_if_flattens_chains_and_restores_the_callback_protocol() {
+    let chain = r#"<p v-if="a">a</p><p v-else-if="b">b</p>"#;
+    for retained in [false, true] {
+        crate::with_indexed_if(true, || {
+            let code = compile(chain, retained);
+            assert_eq!(code.matches("_createIf(").count(), 1, "{code}");
+            assert!(
+                code.contains("? 0 : ") && code.contains("? 1 : -3, _branch =>"),
+                "{code}"
+            );
+            assert!(
+                code.contains("}, 10") && code.contains("if (_branch === 1)"),
+                "{code}"
+            );
+            let code = compile(
+                r#"<p v-if="a">a</p><p v-else-if="b">b</p><p v-else>c</p>"#,
+                retained,
+            );
+            assert!(
+                code.contains("? 1 : 2, _branch =>") && code.contains("if (_branch === 2)"),
+                "{code}"
+            );
+            let code = compile(r#"<p v-if="a">a</p>"#, retained);
+            assert!(!code.contains("_branch") && code.contains("}, 0"), "{code}");
+            let code = compile(
+                r#"<template v-if="a"><b></b><i></i></template><p v-else>c</p>"#,
+                retained,
+            );
+            assert!(
+                code.contains("? 0 : 1, _branch =>") && code.contains(", 1)"),
+                "{code}"
+            );
+        });
+        assert_eq!(compile(chain, retained).matches("_createIf(").count(), 2);
+    }
+}

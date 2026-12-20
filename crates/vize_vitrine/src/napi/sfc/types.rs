@@ -75,6 +75,8 @@ pub struct SfcCompileOptionsNapi {
     pub source_map: Option<bool>,
     pub ssr: Option<bool>,
     pub vapor: Option<bool>,
+    /// Use the indexed Vapor createIf protocol from Vue 3.6.0-rc.20.
+    pub vapor_indexed_if: Option<bool>,
     /// Extract Nuxt page metadata only when its integration opts in.
     pub nuxt_page_meta: Option<bool>,
     /// Fallback tsconfig when an input has no nearest user project.
@@ -234,6 +236,8 @@ pub struct BatchCompileOptionsNapi {
     pub mode: Option<String>,
     pub ssr: Option<bool>,
     pub vapor: Option<bool>,
+    /// Use the indexed Vapor createIf protocol from Vue 3.6.0-rc.20.
+    pub vapor_indexed_if: Option<bool>,
     /// Extract Nuxt page metadata only when its integration opts in.
     pub nuxt_page_meta: Option<bool>,
     /// Fallback tsconfig when inputs have no nearest user project.

@@ -23,6 +23,7 @@ export interface SfcCompileOptionsNapi extends ExperimentalCompileFlags {
   /** Digest of the registered `vue.plugins` plan whose directive contracts apply. */
   pluginPlan?: string;
   templateSyntax?: "standard" | "strict" | "quirks";
+  vaporIndexedIf?: boolean;
   runtimeModuleName?: string;
   runtimeGlobalName?: string;
   vueVersion?: string;

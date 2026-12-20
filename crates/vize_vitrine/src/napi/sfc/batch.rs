@@ -227,24 +227,28 @@ fn compile_sfc_batch_inner(
                 .for_descriptor(&descriptor, path)
                 .and_then(|type_project| {
                     let contextual = type_project.cache_identity(path).is_some();
-                    whitespace.apply(|| {
-                        compile_sfc_for_adapter_with_project(
-                            &descriptor,
-                            compile_opts,
-                            template_syntax,
-                            custom_elements.clone(),
-                            sfc_codegen_options(
-                                false,
-                                opts.runtime_module_name.as_deref(),
-                                opts.runtime_global_name.as_deref(),
-                            ),
-                            script_output,
-                            experimentals.sfc_options(),
-                            opts.nuxt_page_meta.unwrap_or(false),
-                            type_project.as_deref(),
-                        )
-                        .map(|result| (type_project.track(result), contextual))
-                    })
+                    super::codegen_options::with_sfc_options(
+                        whitespace,
+                        opts.vapor_indexed_if,
+                        || {
+                            compile_sfc_for_adapter_with_project(
+                                &descriptor,
+                                compile_opts,
+                                template_syntax,
+                                custom_elements.clone(),
+                                sfc_codegen_options(
+                                    false,
+                                    opts.runtime_module_name.as_deref(),
+                                    opts.runtime_global_name.as_deref(),
+                                ),
+                                script_output,
+                                experimentals.sfc_options(),
+                                opts.nuxt_page_meta.unwrap_or(false),
+                                type_project.as_deref(),
+                            )
+                            .map(|result| (type_project.track(result), contextual))
+                        },
+                    )
                 });
 
         match compile_result {

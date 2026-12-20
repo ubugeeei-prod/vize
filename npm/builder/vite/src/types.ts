@@ -180,6 +180,11 @@ export interface VizeOptions extends ExperimentalPluginOptions {
    */
   vapor?: boolean;
 
+  /** Override automatic Vue version detection for aliased Vapor runtimes.
+   * Use true for the indexed createIf protocol in Vue 3.6.0-rc.20 and later.
+   */
+  vaporIndexedIf?: boolean;
+
   /** Extract Nuxt page metadata; the Nuxt integration enables this explicitly. */
   nuxtPageMeta?: boolean;
   /** Fallback tsconfig for imported macro types when no user project owns the file. */

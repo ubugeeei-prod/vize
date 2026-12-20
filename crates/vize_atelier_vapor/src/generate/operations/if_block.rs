@@ -14,7 +14,11 @@ pub(super) fn generate_if(
     if_node: &IfIRNode<'_>,
     element_template_map: &FxHashMap<usize, usize>,
 ) {
-    generate_if_inner(ctx, if_node, element_template_map);
+    if crate::if_protocol::indexed_if() {
+        super::indexed_if::generate(ctx, if_node, element_template_map);
+    } else {
+        generate_if_inner(ctx, if_node, element_template_map);
+    }
 }
 
 /// Generate If (inner - for top-level if nodes)

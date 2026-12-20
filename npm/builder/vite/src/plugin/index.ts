@@ -47,6 +47,7 @@ import { patchQuasarBridge } from "./quasar.ts";
 import { patchVoidIslandTransform } from "./void-islands.ts";
 import { patchCssModuleGenerateScopedName } from "./css-modules.ts";
 import { installDevMiddleware } from "./dev-middleware.ts";
+import { resolveVaporIndexedIf } from "./vapor-runtime.ts";
 import { mergeCompilerOptions, type VizeCompilerDefaults } from "./compiler-config.ts";
 import { createFileCompilerOptions } from "./compiler-scopes.ts";
 import { registerPluginPlan } from "../compiler.ts";
@@ -249,7 +250,11 @@ export function vize(
         sharedConfigPromise,
       );
 
-      state.mergedOptions = mergeCompilerOptions(options, sharedConfig, compilerDefaults);
+      const runtimeOptions =
+        options.vaporIndexedIf === undefined && resolveVaporIndexedIf(state.root)
+          ? { ...options, vaporIndexedIf: true }
+          : options;
+      state.mergedOptions = mergeCompilerOptions(runtimeOptions, sharedConfig, compilerDefaults);
       state.pluginPlan = registerPluginPlan(sharedConfig);
       const replaced = removeHostVueSfcCompilers(
         resolvedConfig.plugins as Plugin[],
@@ -262,7 +267,7 @@ export function vize(
       state.fileCompilerOptions = createFileCompilerOptions(
         sharedConfig,
         state.root,
-        options,
+        runtimeOptions,
         compilerDefaults,
       );
       state.compilerScopeIdentity = sharedConfig?.entries;

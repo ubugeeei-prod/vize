@@ -149,24 +149,28 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
             return (row, false);
         }
     };
-    let (compiled, paths) = shared.whitespace.apply(|| {
-        mode.compile_targets(TargetsCompileCall {
-            descriptor: &descriptor,
-            options: &call_compile_options(shared, &facts, &filename),
-            targets,
-            template_syntax: shared.template_syntax,
-            custom_elements: &shared.custom_elements,
-            // A requested map is the compiler's structured SFC module map.
-            codegen_options: &sfc_codegen_options(
-                opts.include_source_map.unwrap_or(false),
-                opts.runtime_module_name.as_deref(),
-                opts.runtime_global_name.as_deref(),
-            ),
-            experimentals: &shared.experimentals.sfc_options(),
-            nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
-            project: type_project.as_deref(),
-        })
-    });
+    let (compiled, paths) = super::super::codegen_options::with_sfc_options(
+        shared.whitespace,
+        opts.vapor_indexed_if,
+        || {
+            mode.compile_targets(TargetsCompileCall {
+                descriptor: &descriptor,
+                options: &call_compile_options(shared, &facts, &filename),
+                targets,
+                template_syntax: shared.template_syntax,
+                custom_elements: &shared.custom_elements,
+                // A requested map is the compiler's structured SFC module map.
+                codegen_options: &sfc_codegen_options(
+                    opts.include_source_map.unwrap_or(false),
+                    opts.runtime_module_name.as_deref(),
+                    opts.runtime_global_name.as_deref(),
+                ),
+                experimentals: &shared.experimentals.sfc_options(),
+                nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
+                project: type_project.as_deref(),
+            })
+        },
+    );
     let analyzed_once = compiled.dependencies_shared;
     let mut paths = paths.into_iter().flatten();
     let mut row: Vec<(M::Row, bool)> = compiled
