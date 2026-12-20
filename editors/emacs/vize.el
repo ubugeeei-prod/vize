@@ -109,7 +109,7 @@ executables, so there only `vize-lsp.exe' counts."
       ;; Eglot derives "vize-vue" and "vue-ts" from these mode names.
       ;; Component renames require a document opened as Vue.
       (let ((key (if (memq mode '(vize-vue-mode vue-ts-mode))
-                     (list mode :language-id "vue")
+                     (list (list mode :language-id "vue"))
                    mode)))
         (add-to-list 'eglot-server-programs
                      (cons key (vize-eglot-server-program profile)))))))

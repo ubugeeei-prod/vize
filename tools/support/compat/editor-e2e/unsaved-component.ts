@@ -39,9 +39,8 @@ export function assertUnsavedComponent(transcript: string, file: string) {
   assert.ok(change);
   assert.equal(change.session, opened[0].session);
   const expected = fs.readFileSync(unsavedComponent, "utf8");
-  assert.ok(
-    change.msg.params.contentChanges.some((part: { text: string }) => part.text === expected),
-  );
+  const parts: { text: string }[] = change.msg.params.contentChanges;
+  assert.equal(parts.at(-1)?.text, expected);
   const requests = sent.slice(sent.indexOf(change) + 1);
   assert.ok(!requests.some(({ msg }) => msg.method === "textDocument/didSave"));
   function result(method: string, position: { line: number; character: number }) {

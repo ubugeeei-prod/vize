@@ -101,14 +101,14 @@
     (should
      (equal eglot-server-programs
             (list (list 'vize-art-vue-mode "vize" "lsp" :initializationOptions (vize-test--lint))
-                  (list '(vize-vue-mode :language-id "vue") "vize" "lsp" :initializationOptions (vize-test--lint)))))))
+                  (list '((vize-vue-mode :language-id "vue")) "vize" "lsp" :initializationOptions (vize-test--lint)))))))
 
 (ert-deftest vize-setup-eglot-uses-vue-for-tree-sitter-and-keeps-generic-modes ()
   (let ((eglot-server-programs nil)
         (vize-eglot-major-modes '(vue-mode vue-ts-mode web-mode)))
     (vize-setup-eglot)
     (should (equal (mapcar #'car eglot-server-programs)
-                   '(web-mode (vue-ts-mode :language-id "vue") vue-mode)))))
+                   '(web-mode ((vue-ts-mode :language-id "vue")) vue-mode)))))
 
 (ert-deftest vize-setup-eglot-off-profile-registers-explicit-disabled-options ()
   (let ((eglot-server-programs nil)
@@ -116,7 +116,7 @@
     (vize-setup-eglot 'off)
     (should
      (equal eglot-server-programs
-            (list (list '(vize-vue-mode :language-id "vue") "vize" "lsp" :initializationOptions vize-test--off))))))
+            (list (list '((vize-vue-mode :language-id "vue")) "vize" "lsp" :initializationOptions vize-test--off))))))
 
 (ert-deftest vize-setup-eglot-default-defers-project-settings ()
   (let ((eglot-server-programs nil)
