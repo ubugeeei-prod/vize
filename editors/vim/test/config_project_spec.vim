@@ -116,6 +116,24 @@ call s:request('textDocument/formatting',s:stable,v:null)
 call assert_equal('<div :title.sync="title" />',readfile(s:root . '/src/modern/App.vue')[1], 'disk stays unchanged')
 call assert_equal('<div :title.sync="draft" />',getbufline(bufnr(s:root . '/src/modern/App.vue'),2)[0], 'unsaved buffer survives reload')
 
+function! s:component_request(method, position, extra) abort
+  let l:params = extend({'textDocument': {'uri':s:modern}, 'position':a:position}, a:extra)
+  call lsp#send_request('vize', {'bufnr':bufnr('%'), 'method':a:method, 'params':l:params,
+        \ 'on_notification':function('s:on_response',[a:method])})
+  call assert_equal(0, lsp#utils#_wait(15000, {-> has_key(s:responses,a:method)}, 50), a:method)
+  call assert_true(has_key(remove(s:responses,a:method).response,'result'))
+endfunction
+
+" The component exists only in the dirty buffer. The tap checks every range.
+execute 'buffer ' . bufnr(lsp#utils#uri_to_path(s:modern))
+call setline(1,readfile($VIZE_UNSAVED_COMPONENT))
+call s:component_request('textDocument/definition',{'line':5,'character':6},{})
+call s:component_request('textDocument/references',{'line':1,'character':9},{'context':{'includeDeclaration':v:true}})
+call s:component_request('textDocument/rename',{'line':1,'character':9},{'newName':'NewName'})
+call assert_true(&modified)
+call assert_equal(s:source,readfile(expand('%:p')))
+execute 'buffer ' . bufnr(s:helper)
+
 call lsp#stop_server('vize')
 call assert_equal(0,lsp#utils#_wait(10000,{-> lsp#get_server_status('vize') ==# 'exited'},50))
 write
