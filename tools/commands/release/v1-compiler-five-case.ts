@@ -17,6 +17,7 @@ import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipt
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
 import { glyphInstalls } from "../../support/compat/v1/glyph-install.ts";
 import { glyphHostReceipts } from "../../support/compat/v1/glyph-host.ts";
+import { producePatina } from "../../support/compat/v1/patina-five-case-receipts.ts";
 import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
 import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
 import {
@@ -306,6 +307,17 @@ function observe(
     configuration.backend === "vdom" && configuration.sourceKind === "sfc-js"
       ? produceGlyph(context, binary, raw, directory, executable)
       : [];
+  if (
+    configuration.backend === "vdom" &&
+    configuration.sourceKind === "sfc-js" &&
+    context.platform === "linux" &&
+    context.architecture === "x64" &&
+    context.libc !== "musl" &&
+    !bun &&
+    process.version.startsWith("v24.")
+  ) {
+    producePatina(context, binary, raw, directory, executable);
+  }
   assert.equal(fileSha256(binary), receipt.binary.sha256);
   console.log(
     `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations`,
