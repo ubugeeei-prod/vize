@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  newAttachedSnapshotCases,
   newDerivedSnapshotCases,
   newNativeProjectLifetimeCases,
 } from "../../tools/support/compat/github/native-project-lifetime-fixtures.ts";
@@ -42,6 +43,17 @@ test("derived snapshot registration grants no historical or unrelated source cre
   assert.throws(() => newDerivedSnapshotCases(historical, [], noRead), /historical/);
   assert.equal(
     newDerivedSnapshotCases(historical, structuredClone(historical), noRead).sources.size,
+    0,
+  );
+});
+
+test("attached snapshot registration grants no historical or unrelated source credit", () => {
+  assert.deepEqual(newAttachedSnapshotCases(undefined, undefined, noRead).ids, []);
+  const historical = [{ id: "typechecker/protocol/attached-snapshot-14946" }];
+  assert.throws(() => newAttachedSnapshotCases(undefined, historical, noRead), /unreviewed/);
+  assert.throws(() => newAttachedSnapshotCases(historical, [], noRead), /historical/);
+  assert.equal(
+    newAttachedSnapshotCases(historical, structuredClone(historical), noRead).sources.size,
     0,
   );
 });

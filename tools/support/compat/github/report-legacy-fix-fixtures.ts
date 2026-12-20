@@ -53,7 +53,10 @@ import { newNativeDocumentIdentityCases } from "./native-document-identity-fixtu
 import { newNativeIdentitySuccessor } from "./native-document-identity-successor.ts";
 import { newPatinaNativeIrApiCases } from "./patina-native-ir-api-fixtures.ts";
 import { newLevelConsumerCases } from "./level-consumer-fixtures.ts";
-import { newDerivedSnapshotCases } from "./native-project-lifetime-fixtures.ts";
+import {
+  newAttachedSnapshotCases,
+  newDerivedSnapshotCases,
+} from "./native-project-lifetime-fixtures.ts";
 import { nativeDtoCorrections } from "./snapshot-protocol7-fixtures.ts";
 import { newVaporHandlerReceiverCases } from "./vapor-handler-receiver-fixture.ts";
 import { newVaporTemplateCallCases } from "./vapor-template-call-fixture.ts";
@@ -273,6 +276,14 @@ function checkProduct(
             readFile,
           )
         : { ids: [] as string[], sources: new Set<string>() };
+    const attached =
+      product === "typechecker"
+        ? newAttachedSnapshotCases(
+            before?.attachedSnapshotCases,
+            manifest.attachedSnapshotCases,
+            readFile,
+          )
+        : { ids: [] as string[], sources: new Set<string>() };
     const { currentObserver, snapshot7, projectLifetime, dtoRequired } = nativeDtoCorrections(
       product,
       before,
@@ -285,6 +296,7 @@ function checkProduct(
         identity.sources,
         identitySuccessor.sources,
         derived.sources,
+        attached.sources,
       ],
     );
     const runtime = newNativeRuntimeCases(
@@ -315,6 +327,7 @@ function checkProduct(
               !snapshot7.sources.has(path) &&
               !projectLifetime.sources.has(path) &&
               !derived.sources.has(path) &&
+              !attached.sources.has(path) &&
               !(dtoRegistered && nativeBetaDtoProtocolSource(path)) &&
               !(product === "typechecker" && nativeShutdownProtocolSource(path)),
           )
@@ -433,6 +446,7 @@ function checkProduct(
         ...identitySuccessor.ids,
         ...snapshot7.ids,
         ...derived.ids,
+        ...attached.ids,
         ...projectLifetime.ids,
       ],
       ...(currentObserver.evidence ? { currentObserverSuccessor: currentObserver.evidence } : {}),
