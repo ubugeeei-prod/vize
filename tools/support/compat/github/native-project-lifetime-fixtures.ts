@@ -27,6 +27,26 @@ function pinned(read: Read, side: "base" | "head", path: string, expected: strin
 }
 
 export function newNativeProjectLifetimeCases(previous: unknown, current: unknown, read: Read) {
+  return register(
+    previous,
+    current,
+    read,
+    "typechecker/protocol/native-project-lifetime-14549",
+    registrationSha256,
+  );
+}
+
+export function newDerivedSnapshotCases(previous: unknown, current: unknown, read: Read) {
+  return register(
+    previous,
+    current,
+    read,
+    "typechecker/protocol/derived-snapshot-14946",
+    "16f4605815cb37d1da645036b08ac99e4515ee2fbca64980734f035e4f0578b5",
+  );
+}
+
+function register(previous: unknown, current: unknown, read: Read, id: string, digest: string) {
   const empty = { ids: [] as string[], sources: new Set<string>() };
   if (previous !== undefined) {
     assert.deepEqual(current, previous, "historical project-lifetime registration changed");
@@ -35,12 +55,8 @@ export function newNativeProjectLifetimeCases(previous: unknown, current: unknow
   if (current === undefined) return empty;
   assert.ok(Array.isArray(current) && current.length === 1);
   const row = current[0] as Registration;
-  assert.equal(
-    hash(JSON.stringify(row)),
-    registrationSha256,
-    "unreviewed project-lifetime closure",
-  );
-  assert.equal(row.id, "typechecker/protocol/native-project-lifetime-14549");
+  assert.equal(hash(JSON.stringify(row)), digest, "unreviewed project-lifetime closure");
+  assert.equal(row.id, id);
   assert.equal(row.state, "active");
   assert.equal(row.qualificationCredit, false, "registration alone is not execution evidence");
   const sources = new Set<string>();
