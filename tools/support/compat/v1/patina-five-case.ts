@@ -67,9 +67,11 @@ function diagnostic(
   };
 }
 
-function plainScript(ext: string, filename: string, nl: string, kind: V1Case) {
+function plainScript(ext: string, filename: string, nl: string, kind: V1Case, legacy: boolean) {
   const common = ext === "cjs" || ext === "cts";
+  const jsx = ext === "jsx" || ext === "tsx";
   const annotation = ext.endsWith("ts") ? ": null" : "";
+  const optionsHook = legacy ? "destroyed() {}, " : "";
   const script = (body: string) =>
     [
       "/* 雪🌸 */",
@@ -77,7 +79,9 @@ function plainScript(ext: string, filename: string, nl: string, kind: V1Case) {
         ? 'const { defineComponent } = require("vue");'
         : 'import { defineComponent } from "vue";',
       (common ? "module.exports = " : "export default ") +
-        "defineComponent({ render()" +
+        "defineComponent({ " +
+        optionsHook +
+        "render()" +
         annotation +
         " { " +
         body +
@@ -85,12 +89,13 @@ function plainScript(ext: string, filename: string, nl: string, kind: V1Case) {
       "",
     ].join(nl);
   // An incomplete return is legal syntax but violates the Vue render contract.
-  const good = script("return null;");
+  const value = jsx ? "<p />" : "null";
+  const good = script("return " + value + ";");
   const text =
     kind === "negative"
-      ? script("if (this.ok) return null;")
+      ? script("if (this.ok) return " + value + ";")
       : kind === "boundary"
-        ? script("if (this.ok) return null; else return null;")
+        ? script("if (this.ok) return " + value + "; else return null;")
         : kind === "malformed-edit"
           ? script("return;")
           : good;
@@ -99,32 +104,44 @@ function plainScript(ext: string, filename: string, nl: string, kind: V1Case) {
     kind === "negative" || kind === "malformed-edit"
       ? [diagnostic(text, "render", rule, "Expected to return a value in render function.")]
       : [];
-  const start = Buffer.byteLength(good.slice(0, good.lastIndexOf(" null;")));
+  const start = Buffer.byteLength(good.slice(0, good.lastIndexOf(" " + value + ";")));
   const edit =
     kind === "malformed-edit"
-      ? { start, end: start + 5, newText: "" }
+      ? { start, end: start + 1 + value.length, newText: "" }
       : kind === "repair"
-        ? { start, end: start, newText: " null" }
+        ? { start, end: start, newText: " " + value }
         : null;
   return {
-    id: "native-linter-vue3x/" + ext + "/" + kind,
+    id: (legacy ? "native-linter-vue27/" : "native-linter-vue3x/") + ext + "/" + kind,
     kind,
     text,
     edit,
-    options: { filename, enabledRules: [rule], includeFixes: true, helpLevel: "none" },
+    options: {
+      filename,
+      vueVersion: legacy ? "2.7" : "3",
+      enabledRules: legacy ? [rule, deprecated] : [rule],
+      includeFixes: true,
+      helpLevel: "none",
+    },
     expected: { filename, diagnostics, errorCount: diagnostics.length, warningCount: 0 },
     fixed: null,
   };
 }
 
-function example(ext: (typeof extensions)[number], layout: (typeof layouts)[number], kind: V1Case) {
-  const filename = layout + "/Probe." + ext;
+function example(
+  ext: (typeof extensions)[number],
+  layout: (typeof layouts)[number],
+  kind: V1Case,
+  legacy: boolean,
+) {
+  const filename = layout + (legacy ? "/Legacy." : "/Probe.") + ext;
   const nl = layout === "crlf" ? "\r\n" : "\n";
   const jsx = ext === "jsx" || ext === "tsx";
-  if (!jsx && ext !== "vue" && ext !== "html" && ext !== "htm")
-    return plainScript(ext, filename, nl, kind);
+  if ((legacy || !jsx) && ext !== "vue" && ext !== "html" && ext !== "htm")
+    return plainScript(ext, filename, nl, kind, legacy);
   const markup = (attr: string) => {
-    const body = ["<!-- 雪🌸 -->", '<Card title="雪🌸" ' + attr + " />"];
+    const event = legacy ? ' @click.native="hit"' : "";
+    const body = ["<!-- 雪🌸 -->", '<Card title="雪🌸"' + event + " " + attr + " />"];
     return (ext === "vue" ? ["<template>", ...body, "</template>", ""] : [...body, ""]).join(nl);
   };
   const script = (hook: string) =>
@@ -136,7 +153,7 @@ function example(ext: (typeof extensions)[number], layout: (typeof layouts)[numb
     ].join(nl);
   const good = jsx ? script("unmounted() {}") : markup('v-if="ok"');
   const broken = jsx ? script("unmounted( {}") : markup('v-if=""');
-  const negative = jsx ? script("destroyed() {}") : markup('@click.native="ok"');
+  const negative = jsx ? script("destroyed() {}") : markup(legacy ? "v-if" : '@click.native="ok"');
   const boundary = jsx ? script("beforeDestroy() {}") : markup('v-on:click="ok"');
   const text =
     kind === "malformed-edit"
@@ -163,6 +180,8 @@ function example(ext: (typeof extensions)[number], layout: (typeof layouts)[numb
     }
     if (kind === "malformed-edit")
       diagnostics.push(diagnostic(text, "}", "parser/jsx", "Expected `,` or `)` but found `}`"));
+  } else if (legacy && kind === "negative") {
+    diagnostics.push(diagnostic(text, "v-if", condition, "v-if directive requires an expression"));
   } else if (kind === "negative") {
     diagnostics.push(
       diagnostic(
@@ -200,6 +219,7 @@ function example(ext: (typeof extensions)[number], layout: (typeof layouts)[numb
   };
   const options = {
     filename,
+    vueVersion: legacy ? "2.7" : "3",
     enabledRules: jsx ? [deprecated] : [nativeEvent, shorthand, condition],
     includeFixes: true,
     helpLevel: "none",
@@ -213,7 +233,7 @@ function example(ext: (typeof extensions)[number], layout: (typeof layouts)[numb
         ? good
         : null;
   return {
-    id: "native-linter-vue3x/" + ext + "/" + kind,
+    id: (legacy ? "native-linter-vue27/" : "native-linter-vue3x/") + ext + "/" + kind,
     kind,
     text,
     options,
@@ -225,7 +245,12 @@ function example(ext: (typeof extensions)[number], layout: (typeof layouts)[numb
 
 export function patinaExamples() {
   return extensions.flatMap((ext) =>
-    layouts.flatMap((layout) => V1_CASES.map((kind) => example(ext, layout, kind))),
+    layouts.flatMap((layout) =>
+      V1_CASES.flatMap((kind) => [
+        example(ext, layout, kind, false),
+        example(ext, layout, kind, true),
+      ]),
+    ),
   );
 }
 

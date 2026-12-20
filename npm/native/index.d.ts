@@ -1318,6 +1318,8 @@ export declare function parseTemplate(
 
 /** Single-file Patina lint options for NAPI */
 export interface PatinaLintOptionsNapi {
+  /** Vue dialect for rule compatibility, e.g. "2.7" or "3". Defaults to Vue 3. */
+  vueVersion?: string;
   /** Include native fix messages and UTF-8 byte text edits in diagnostics. */
   includeFixes?: boolean;
   /** Filename used for diagnostics */

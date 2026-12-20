@@ -38,6 +38,7 @@ function main() {
   mkdirSync("crlf");
   symlinkSync("real", "symlink", "dir");
   assert.ok(lstatSync("symlink").isSymbolicLink());
+  assert.throws(() => native.lintPatinaSfc("", { vueVersion: "invalid" }), /unknown vue.version/u);
   const rows = observePatina((input, options) => {
     const { filename } = options;
     writeFileSync(filename, input);
@@ -55,6 +56,26 @@ function main() {
     );
     return result;
   });
+  // Require a dialect-sensitive control for each extension. An ignored
+  // option or a rule that never visits this syntax cannot qualify Vue 2.7.
+  const controls = rows.filter(
+    (row) => row.id.startsWith("native-linter-vue27/") && row.id.endsWith("/positive"),
+  );
+  assert.equal(controls.length, 33);
+  for (const { text, options } of controls) {
+    const { vueVersion, ...defaults } = options;
+    assert.equal(vueVersion, "2.7");
+    const modern = native.lintPatinaSfc(text, { ...options, vueVersion: "3" });
+    assert.deepEqual(native.lintPatinaSfc(text, defaults), modern);
+    assert.equal(modern.errorCount, 1, options.filename);
+    assert.equal(modern.diagnostics.length, 1);
+    assert.equal(
+      modern.diagnostics[0].rule,
+      /\.(?:vue|html?)$/u.test(options.filename)
+        ? "vue/no-deprecated-v-on-native-modifier"
+        : "script/no-deprecated-destroyed-lifecycle",
+    );
+  }
   const capture: PatinaCapture = {
     node: process.version,
     ...(process.versions.bun ? { bun: process.versions.bun } : {}),

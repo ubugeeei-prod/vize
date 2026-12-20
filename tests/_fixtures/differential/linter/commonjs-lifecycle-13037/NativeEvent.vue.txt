@@ -1,0 +1,4 @@
+<template>
+<!-- 雪🌸 -->
+<Card title="雪🌸" @click.native="hit" v-if="ok" />
+</template>
