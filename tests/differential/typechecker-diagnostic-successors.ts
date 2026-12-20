@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPinnedArtifact, sha256 } from "./harness.mjs";
-import type { Artifact, TypecheckerCase } from "./typechecker.ts";
+import type { Artifact, Diagnostic, TypecheckerCase } from "./typechecker.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const records = [
@@ -95,6 +95,34 @@ function readRecords(root: string) {
 }
 const admitted = readRecords(repositoryRoot);
 
+const publicSlotRecord = {
+  path: "tests/_fixtures/tooling/public-slot-instance-6027-diagnostics.json",
+  sha256: "dfb8df77fe2d5a16294a378eefcb1240610ee7d7c12ca12845ad3caf911ecec9",
+};
+
+// Match the Rust fixture driver's ordered transition after the display-name edits.
+// The slot argument error now reports overload selection, including a new code.
+function applyPublicSlots(
+  root: string,
+  fixture: TypecheckerCase,
+  diagnostics: Diagnostic[],
+  references: Artifact[],
+) {
+  const record = JSON.parse(readPinnedArtifact(root, publicSlotRecord).toString("utf8"));
+  assert.equal(record.version, 1);
+  assert.equal(record.qualificationCredit, false);
+  assert.equal(fixture.packReference.sha256, record.frozenPackSha256);
+  if (!Object.hasOwn(record.cases, fixture.case)) return;
+  const changes: { index: number; before: Diagnostic; after: Diagnostic }[] =
+    record.cases[fixture.case];
+  for (const { index, before, after } of changes) {
+    assert.deepEqual(diagnostics[index], before);
+    assert.deepEqual({ ...after, code: before.code, message: before.message }, before);
+    diagnostics[index] = after;
+  }
+  references.push(publicSlotRecord);
+}
+
 /** No observed output enters this projection; every other diagnostic field stays exact. */
 export function recordedDiagnosticSuccessors(
   fixture: TypecheckerCase,
@@ -138,6 +166,9 @@ export function recordedDiagnosticSuccessors(
       diagnostic.message = change.after;
     }
     references.push(reference);
+  }
+  if (fixture.pack === "public-instance-contract-alignment-6027") {
+    applyPublicSlots(authorityRoot, fixture, diagnostics, references);
   }
   return { diagnostics, references, qualificationCredit: false as const };
 }

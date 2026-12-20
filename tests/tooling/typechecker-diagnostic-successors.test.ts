@@ -29,12 +29,30 @@ test("current diagnostic expectations join every exact Rust successor without mu
     const record = JSON.parse(fs.readFileSync(path.join(repo, reference.path), "utf8"));
     for (const row of record.cases) planned.add(`${row.pack}/${row.case}`);
   }
+  const slotRecord = {
+    path: "tests/_fixtures/tooling/public-slot-instance-6027-diagnostics.json",
+    sha256: "dfb8df77fe2d5a16294a378eefcb1240610ee7d7c12ca12845ad3caf911ecec9",
+  };
+  const slots = JSON.parse(fs.readFileSync(path.join(repo, slotRecord.path), "utf8"));
+  const slotPack = "public-instance-contract-alignment-6027";
+  for (const name of Object.keys(slots.cases)) planned.add(slotPack + "/" + name);
   const observed = new Set<string>();
   for (const fixture of loaded.cases) {
     const current = recordedDiagnosticSuccessors(fixture);
     assert.equal(current.qualificationCredit, false);
     assert.equal(current.diagnostics.length, fixture.diagnostics.length);
     for (const [index, diagnostic] of current.diagnostics.entries()) {
+      const change =
+        fixture.pack === slotPack &&
+        slots.cases[fixture.case]?.find((entry: { index: number }) => entry.index === index);
+      if (change) {
+        assert.deepEqual(diagnostic, change.after);
+        assert.deepEqual(
+          { ...fixture.diagnostics[index], message: change.before.message },
+          change.before,
+        );
+        continue;
+      }
       assert.deepEqual(
         { ...diagnostic, message: fixture.diagnostics[index].message },
         fixture.diagnostics[index],
@@ -45,7 +63,7 @@ test("current diagnostic expectations join every exact Rust successor without mu
   }
   assert.deepEqual(
     [...applied.values()].sort((a, b) => a.path.localeCompare(b.path)),
-    records.sort((a, b) => a.path.localeCompare(b.path)),
+    [...records, slotRecord].sort((a, b) => a.path.localeCompare(b.path)),
   );
   assert.deepEqual(observed, planned);
   assert.deepEqual(loaded.cases, original);
@@ -91,5 +109,19 @@ test("the real expected-only projection refuses stale packs, altered predecessor
     assert.throws(() => recordedDiagnosticSuccessors(fixture, temporary));
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test("slot successor requires the exact predecessor code and source location", () => {
+  const original = loaded.cases.find(
+    (row) => row.case === "public-instance-exact-emit-and-constraint-controls",
+  )!;
+  const current = recordedDiagnosticSuccessors(original);
+  assert.equal(current.diagnostics[4].code, 2769);
+  assert.match(current.diagnostics[0].message, /property '\$emit'/u);
+  for (const change of [{ code: 2769 }, { column: 30 }]) {
+    const altered = structuredClone(original);
+    Object.assign(altered.diagnostics[4], change);
+    assert.throws(() => recordedDiagnosticSuccessors(altered));
   }
 });
