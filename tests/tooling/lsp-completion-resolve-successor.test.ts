@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { completionNativeProducer } from "../differential/lsp-completion-native-witness.ts";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { sha256 } from "../differential/sha256.ts";
@@ -255,5 +258,29 @@ test("original case bytes and unrelated complete responses receive no relaxation
       record.observation,
     ),
     expected,
+  );
+});
+
+test("closed completions require the original checker independently of the workspace pin", () => {
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  const provider = completionNativeProducer(root, {});
+  assert.equal(provider.version, "Version 7.0.2");
+  const original = path.join(
+    root,
+    "tests/node_modules",
+    `historical-checker-${process.platform}-${process.arch}`,
+    "lib",
+    process.platform === "win32" ? "tsc.exe" : "tsc",
+  );
+  assert.equal(provider.executable, fs.realpathSync(original));
+  assert.equal(provider.sha256, sha256(fs.readFileSync(original)));
+  assert.equal(completionNativeProducer(root, { CORSA_PATH: original }).sha256, provider.sha256);
+  assert.throws(
+    () => completionNativeProducer(root, { CORSA_PATH: process.execPath }),
+    /locked original SDK/,
+  );
+  assert.throws(
+    () => completionNativeProducer(root, { TSGO_PATH: process.execPath }),
+    /explicit original/,
   );
 });

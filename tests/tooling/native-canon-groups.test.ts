@@ -71,14 +71,19 @@ function expectedBody(step: Step, group: string) {
 }
 
 test("historical native roles stay pinned independently of the shared runtime", () => {
-  const name = "historical-checker-linux-x64";
-  const specifier = "npm:@typescript/typescript-linux-x64@7.0.2";
   const manifest = JSON.parse(read("tests/package.json").toString());
-  assert.equal(manifest.optionalDependencies[name], specifier);
   const lock = parseAllDocuments(read("pnpm-lock.yaml").toString())[1]!;
   assert.deepEqual(lock.errors, []);
-  const locked = lock.toJS().importers.tests.optionalDependencies[name];
-  assert.deepEqual(locked, { specifier, version: "@typescript/typescript-linux-x64@7.0.2" });
+  const locked = lock.toJS().importers.tests.optionalDependencies;
+  for (const platform of ["darwin", "linux", "win32"]) {
+    for (const arch of ["arm64", "x64"]) {
+      const name = `historical-checker-${platform}-${arch}`;
+      const version = `@typescript/typescript-${platform}-${arch}@7.0.2`;
+      const specifier = `npm:${version}`;
+      assert.equal(manifest.optionalDependencies[name], specifier);
+      assert.deepEqual(locked[name], { specifier, version });
+    }
+  }
   assert.equal(original.runs.steps.filter((step) => historical.has(step.name)).length, 3);
 });
 
