@@ -381,12 +381,13 @@ impl<'a> Scan<'_, '_, 'a> {
         match self.text(*span) {
             "script" => Some(b"script"),
             "style" => {
-                let first = self
-                    .bytes()
+                // The reference skips spaces, tabs and ECMAScript line
+                // terminators here, including line and paragraph separators.
+                let content = self
+                    .source
                     .get(body as usize..)?
-                    .iter()
-                    .find(|byte| !byte.is_ascii_whitespace());
-                (first != Some(&b'{')).then_some(b"style")
+                    .trim_start_matches([' ', '\t', '\r', '\n', '\u{2028}', '\u{2029}']);
+                (!content.starts_with('{')).then_some(b"style")
             }
             _ => None,
         }

@@ -360,6 +360,11 @@
       "error": null
     },
     {
+      "file": "tests/_fixtures/tsrx/syntax-style-expression.tsrx",
+      "code": "const css = \".example { color: red }\";\nconst view = <style> {css}</style>;",
+      "error": null
+    },
+    {
       "file": "tests/_fixtures/tsrx/syntax-template-literal-attr.tsrx",
       "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A({ b }: { b: string }) {\n\treturn <p class={`a ${b}`} title={(/a}b/).test(b) ? \"y\" : \"n\"}>{b as string}</p>;\n});",
       "error": null
