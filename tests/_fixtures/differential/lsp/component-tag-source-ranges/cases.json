@@ -29,6 +29,25 @@
     }
   },
   {
+    "name": "named-dynamic-closing",
+    "expressionOwned": true,
+    "script": "const LongComponentName = {} as any;",
+    "template": "<component :is=\"LongComponentName\"></component>",
+    "templateOffset": 100,
+    "tagRange": {
+      "start": 101,
+      "end": 110
+    },
+    "closingTagRange": {
+      "start": 135,
+      "end": 147
+    },
+    "query": {
+      "offset": 116,
+      "token": "LongComponentName"
+    }
+  },
+  {
     "name": "member-dynamic",
     "expressionOwned": true,
     "script": "const registry = { Card: {} as any };",

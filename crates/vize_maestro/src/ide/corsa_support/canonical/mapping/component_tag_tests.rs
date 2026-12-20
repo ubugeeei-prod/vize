@@ -21,6 +21,9 @@ struct Case {
     /// props and slot anchors and never a navigation read.
     #[serde(default)]
     expression_owned: bool,
+    /// Authored `</component>` span that an expression-owned wrapper must
+    /// leave unmapped.
+    closing_tag_range: Option<Range<usize>>,
 }
 
 #[derive(Deserialize)]
@@ -97,6 +100,22 @@ fn component_tag_anchors_preserve_their_complete_authored_ranges_and_native_valu
         }
         for row in tag_rows {
             assert_eq!(row.src_range, case.tag_range, "{}: {row:?}", case.name);
+        }
+        if let Some(closing) = &case.closing_tag_range {
+            assert_eq!(&source[closing.clone()], "</component>", "{}", case.name);
+            let closing_rows = result
+                .source_mappings
+                .iter()
+                .filter(|row| {
+                    row.src_range.start < closing.end && closing.start < row.src_range.end
+                })
+                .map(|row| &result.code[row.gen_range.clone()])
+                .collect::<Vec<_>>();
+            assert!(
+                closing_rows.is_empty(),
+                "{} closing wrapper tag must stay unmapped: {closing_rows:?}",
+                case.name
+            );
         }
         if let Some(query) = case.query {
             assert_eq!(
