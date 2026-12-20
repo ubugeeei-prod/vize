@@ -122,7 +122,7 @@
   (let ((eglot-server-programs nil)
         (vize-eglot-major-modes '(vize-vue-mode)))
     (vize-setup-eglot)
-    (should (equal eglot-server-programs '(((vize-vue-mode :language-id "vue") "vize" "lsp"))))))
+    (should (equal eglot-server-programs '((((vize-vue-mode :language-id "vue")) "vize" "lsp"))))))
 
 (ert-deftest vize-profiles-preserve-real-json-false-for-every-explicit-override ()
   (dolist (profile '(off lint))
