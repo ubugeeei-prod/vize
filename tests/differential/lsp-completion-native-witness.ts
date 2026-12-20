@@ -1,3 +1,4 @@
+import { historicalChecker } from "../tooling/support/historical-checker.ts";
 // Independently capture the original native producer only for the two closed
 // legacy-client completion records whose successor adds resolve data.
 import assert from "node:assert/strict";
@@ -30,27 +31,14 @@ export function completionNativeProducer(
 ): CompletionNativeProducer {
   // The two closed records bind the original producer even when the source
   // server and unrelated LSP cases use a newer workspace checker.
-  const selected = path.join(
-    root,
-    "tests/node_modules",
-    `historical-checker-${process.platform}-${process.arch}`,
-    "lib",
-    process.platform === "win32" ? "tsc.exe" : "tsc",
-  );
-  const executable = hasExplicitRuntime(environment)
-    ? environment.CORSA_PATH
-    : fs.realpathSync(selected);
+  const { executable: selected } = historicalChecker(root);
+  const executable = hasExplicitRuntime(environment) ? environment.CORSA_PATH : selected;
   assert(executable, "explicit original native producer required");
   assert.equal(
     fs.realpathSync(executable),
-    fs.realpathSync(selected),
+    selected,
     "closed successor uses the locked original SDK",
   );
-  const metadata = JSON.parse(
-    fs.readFileSync(path.join(path.dirname(selected), "../package.json"), "utf8"),
-  );
-  assert.equal(metadata.name, `@typescript/typescript-${process.platform}-${process.arch}`);
-  assert.equal(metadata.version, "7.0.2");
   const version = spawnSync(executable, ["--version"], { encoding: "utf8", timeout: 30_000 });
   assert.equal(version.status, 0);
   assert.equal(version.signal, null);

@@ -1,3 +1,4 @@
+import { historicalChecker } from "../../historical-checker.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -75,7 +76,7 @@ export function prepareProviders(root: string, project: string, publicScope: boo
   const sdkName = `@typescript/typescript-${suffix}`;
   const sdk = process.env.VIZE_BIND_STYLE_SDK_ROOT
     ? fs.realpathSync(process.env.VIZE_BIND_STYLE_SDK_ROOT)
-    : packageRoot(root, sdkName);
+    : historicalChecker(root).directory;
   const manifestBytes = fs.readFileSync(path.join(sdk, "package.json"));
   const sdkManifest = JSON.parse(manifestBytes.toString());
   assert.equal(sdkManifest.name, sdkName);
