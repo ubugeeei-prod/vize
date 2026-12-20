@@ -83,7 +83,7 @@ mod cases {
     #[test]
     fn merged_tsrx_style_preserves_component_values_and_skips_leading_comments() {
         let source = r#"export function Probe({extra}: {extra: object}) @{
-            <div style="/* first */ /* second */ color: r&#101;d; --brace: {a;[b;c]}; --bracket: [a;b]; background-image: URL( /icons/*/logo.svg); --note: fn(/* ) ' ; */ red); border-color: lime" style={extra} />
+            <div style="/* first */ /* second */ color: r&#101;d; --brace: {a;[b;c]}; --bracket: [a;b]; background-image: URL( /icons/*/logo.svg); --hash: #url(foo(bar);baz); --at: @url(foo(bar);baz); --escaped: \75 rl(/icons/*/logo.svg); --note: fn(/* ) ' ; */ red); border-color: lime" style={extra} />
         }"#;
         let code = compile(
             source,
@@ -109,6 +109,8 @@ mod cases {
             concat!(
                 r#"{"color":"red","--brace":"{a;[b;c]}","--bracket":"[a;b]","#,
                 r#""background-image":"URL( /icons/*/logo.svg)","#,
+                r##""--hash":"#url(foo(bar);baz)","--at":"@url(foo(bar);baz)","##,
+                r#""--escaped":"\\75 rl(/icons/*/logo.svg)","#,
                 r#""--note":"fn(/* ) ' ; */ red)","border-color":"lime"}"#,
             )
         );

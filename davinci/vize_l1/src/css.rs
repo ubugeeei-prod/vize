@@ -12,6 +12,7 @@ pub mod bind;
 mod classes;
 mod empty;
 mod indentation;
+mod inline_declarations;
 pub mod lang;
 mod list;
 pub mod nesting;
@@ -20,6 +21,7 @@ mod structure;
 pub use classes::AuthoredClasses;
 pub use empty::EmptyClassStyle;
 pub use indentation::{CssIndentLine, CssIndentLines};
+pub use inline_declarations::for_each_inline_declaration;
 pub use list::SimpleClassListStyle;
 pub use structure::{StyleCode, StyleComment, StyleNode, StyleNodeKind, StyleSheet};
 
