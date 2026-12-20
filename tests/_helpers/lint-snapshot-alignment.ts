@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 
-import { admitAppE2eRefresh } from "./lint-snapshot-app-e2e-refresh.ts";
+import { admitAppE2eRefresh, assertCheckedInTails } from "./lint-snapshot-app-e2e-refresh.ts";
+import { admitLintWarningRefresh } from "./lint-snapshot-warnings-refresh.ts";
 import { admitNuxtModeSuffixRefresh } from "./lint-snapshot-nuxt-mode-suffix-refresh.ts";
 
 type Packet = Record<string, any> & { file: string; messages: Record<string, any>[] };
@@ -205,6 +206,8 @@ export function loadLintSnapshotAlignments(root: string): Map<string, LintSnapsh
   const support = { canonical, hash, verify: verifyLintSnapshotAlignment };
   admitAppE2eRefresh(root, alignments, support);
   admitNuxtModeSuffixRefresh(root, alignments, support);
+  admitLintWarningRefresh(root, alignments, support);
+  assertCheckedInTails(root, alignments, support);
   return alignments;
 }
 

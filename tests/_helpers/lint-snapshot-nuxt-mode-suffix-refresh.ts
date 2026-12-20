@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import type { LintSnapshotAlignment } from "./lint-snapshot-alignment.ts";
 import {
   admitRefreshArchive,
-  assertCheckedInTails,
   type Packet,
   type Support,
   withoutKeys,
@@ -89,6 +88,4 @@ export function admitNuxtModeSuffixRefresh(
     policy: (project, previousRaw, currentRaw) =>
       verifyModeSuffixPolicy(project, previousRaw, currentRaw, support.canonical),
   });
-  // This is the newest link, so the checked-in snapshots must equal its tails.
-  assertCheckedInTails(root, alignments, support);
 }
