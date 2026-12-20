@@ -22,6 +22,15 @@ export function beforeNativeCanonGroups(producer: Job): Job {
     assert.equal(matches?.length, 1, name);
     return matches![0];
   }
+  // #14946: native Vue checks read docs/node_modules/vue, so the oracle install adds docs.
+  const install = selected("Install native runtime oracle dependencies");
+  const installBefore =
+    "node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'";
+  assert.equal(
+    install.run,
+    installBefore.replace("--filter './npm/native...'", "--filter './docs...' --filter './npm/native...'"),
+  );
+  install.run = installBefore;
   const prepare = selected("Prepare native runtime test case capture");
   assert.deepEqual(prepare.env, { VIZE_NATIVE_CASE_GROUP: groupSuffix });
   assert.equal(
