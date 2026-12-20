@@ -15,6 +15,7 @@ import { glyphExamples, observeGlyph, type GlyphRows } from "./glyph-five-case.t
 
 export interface GlyphCapture {
   node: string;
+  bun?: string;
   os: string;
   architecture: string;
   glibc: string | null;
@@ -57,6 +58,7 @@ function main() {
   });
   const capture: GlyphCapture = {
     node: process.version,
+    ...(process.versions.bun ? { bun: process.versions.bun } : {}),
     os: process.platform,
     architecture: process.arch,
     glibc: report.header.glibcVersionRuntime ?? null,
