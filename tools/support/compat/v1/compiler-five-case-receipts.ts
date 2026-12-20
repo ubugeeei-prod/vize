@@ -55,8 +55,8 @@ export function compilerPlatform(context: CompilerReceiptContext) {
   }
   if (os === "win32") {
     assert.equal(context.backend, "vdom");
-    assert.equal(architecture, "x64");
-    return { os, architecture, libc: "msvc", target: "x86_64-pc-windows-msvc" };
+    const target = architecture === "arm64" ? "aarch64-pc-windows-msvc" : "x86_64-pc-windows-msvc";
+    return { os, architecture, libc: "msvc", target };
   }
   assert.equal(os, "linux");
   const target =

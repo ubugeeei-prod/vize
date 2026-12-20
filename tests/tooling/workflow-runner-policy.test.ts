@@ -208,6 +208,7 @@ function workflowRunnerLabels(
         "blacksmith-32vcpu-ubuntu-2404-arm",
         "blacksmith-32vcpu-windows-2025",
         "macos-15-intel",
+        "windows-11-arm",
       ]);
       return runners.filter((runner) => runner !== "blacksmith-32vcpu-ubuntu-2404-arm");
     }

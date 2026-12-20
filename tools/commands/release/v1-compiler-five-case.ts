@@ -60,7 +60,6 @@ function main(): void {
   const arch = process.env.COMPILER_ARCH;
   assert.ok(arch === "x64" || arch === "arm64");
   assert.equal(process.arch, arch);
-  if (platform === "win32") assert.equal(arch, "x64");
   const replay = process.argv.includes("--host-node22");
   assert.match(process.version, replay ? /^v22\./u : /^v24\./u);
   const configuration = compilerFiveCaseConfiguration(
