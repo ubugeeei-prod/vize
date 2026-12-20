@@ -83,7 +83,9 @@ impl super::DefinitionService {
         bridge: Option<&CorsaBridge>,
     ) -> Option<GotoDefinitionResponse> {
         let name = helpers::get_tag_at_offset(&ctx.content, ctx.offset)?;
-        if !is_component_tag(&name) {
+        // Vue also accepts lowercase setup imports such as demo_ListView.
+        // The native resolver verifies the parsed use, scope and value import.
+        if vize_l0::is_platform_tag(&name) {
             return None;
         }
         let path =

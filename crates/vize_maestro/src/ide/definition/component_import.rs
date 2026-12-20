@@ -16,7 +16,7 @@ mod alias;
 #[cfg(feature = "native")]
 mod native_target;
 #[cfg(feature = "native")]
-pub(crate) use native_target::resolve_native_component_file;
+pub(crate) use native_target::{resolve_native_component_file, setup_component_file_at_tag};
 
 const MAX_REEXPORT_DEPTH: usize = 8;
 
