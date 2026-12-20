@@ -37,6 +37,10 @@ const groupSuffix =
   "${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}";
 const preparation = "Install locked Vue dependency and pinned syntax corpus";
 const guard = "Require a known native Canon contract group";
+// Steps added after the split are outside the original action's contract.
+const added = new Map([
+  ["Check TypeScript 7.1.2 snapshot identity and diagnostic exits", "snapshots"],
+]);
 
 function body(step: Step, group: string): Omit<Step, "if"> {
   const result = structuredClone(step);
@@ -86,6 +90,7 @@ test("default all preserves every original step, order and failure/cancellation 
     const steps = candidates.filter(
       (step) =>
         step.name !== guard &&
+        !added.has(step.name) &&
         ["success", "failure", "cancelled"].some((state) =>
           ["success", "failure", "skipped"].some((callback) =>
             enabled(step, "all", state, callback),
@@ -109,6 +114,11 @@ test("four isolated groups execute every original validation exactly once", () =
     const selected = action.runs.steps.filter((step) => enabled(step, group));
     for (const step of selected) {
       if (step.name === guard || !step.run) continue;
+      if (added.has(step.name)) {
+        assert.equal(group, added.get(step.name), step.name);
+        counts.set(step.name, (counts.get(step.name) ?? 0) + 1);
+        continue;
+      }
       const old = original.runs.steps.find((candidate) => candidate.name === step.name);
       assert.ok(old, step.name);
       assert.deepEqual(body(step, group), body(old, group), step.name);
@@ -126,6 +136,7 @@ test("four isolated groups execute every original validation exactly once", () =
   }
   for (const step of original.runs.steps.filter((step) => step.run))
     assert.equal(counts.get(step.name), step.name === preparation ? 3 : 1, step.name);
+  for (const name of added.keys()) assert.equal(counts.get(name), 1, name);
 });
 
 test("every group retains complete native observations under distinct artifact names", () => {

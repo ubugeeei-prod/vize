@@ -49,6 +49,26 @@ fn absent_call_generic_argument_and_wrong_receiver_keep_their_complete_errors() 
         );
         return;
     };
+    check_negative_receivers(&native, expected_exit);
+}
+
+#[test]
+#[ignore = "requires the separately pinned TypeScript 7.1.2 Linux host"]
+fn typescript_712_negative_receivers() {
+    let native = resolve_test_tsgo_binary().expect("7.1.2 native checker required");
+    let version = std::process::Command::new(&native)
+        .arg("--version")
+        .output()
+        .unwrap();
+    assert!(version.status.success());
+    assert_eq!(version.stdout, b"Version 7.1.2\n");
+    assert_eq!(version.stderr, b"");
+    // TypeScript 7.1 exits 2 on a project with diagnostics. The three
+    // complete receiver diagnostics must still match the 7.0 controls.
+    check_negative_receivers(&native, 2);
+}
+
+fn check_negative_receivers(native: &std::path::Path, expected_exit: i32) {
     let shared = shared_with_receiver_methods();
     let mut records = Vec::new();
     for (label, expression, shared, code, message) in [
@@ -92,7 +112,7 @@ fn absent_call_generic_argument_and_wrong_receiver_keep_their_complete_errors() 
         let mut checker = BatchTypeChecker::with_options_and_corsa_path(
             &root,
             BatchTypeCheckerOptions::default(),
-            Some(&native),
+            Some(native),
         )
         .expect("negative receiver checker");
         checker.enable_options_api();
