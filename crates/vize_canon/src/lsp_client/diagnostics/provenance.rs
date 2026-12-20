@@ -117,3 +117,26 @@ fn attach_matching_phases(pull: &mut [PhasedDiagnostic], rows: &[PhasedDiagnosti
 
 #[cfg(all(test, unix))]
 mod tests;
+
+#[test]
+fn phase_evidence_requires_the_complete_unchanged_editor_packet() {
+    use crate::corsa_bridge::DiagnosticPhase;
+    let first = PhasedDiagnostic::unknown(lsp_types::Diagnostic::default());
+    let mut second = first.clone();
+    second.diagnostic.range.end.character = 1;
+    let mut pull = [first.clone(), second.clone()];
+    let mut evidence = pull.clone();
+    evidence[0].phase = DiagnosticPhase::Syntactic;
+    evidence[1].phase = DiagnosticPhase::Semantic;
+    attach_matching_phases(&mut pull, &evidence[..1]);
+    assert!(pull.iter().all(|row| row.phase == DiagnosticPhase::Unknown));
+    let mut different = evidence.clone();
+    different[1].diagnostic.data = Some(serde_json::Value::Bool(true));
+    attach_matching_phases(&mut pull, &different);
+    assert!(pull.iter().all(|row| row.phase == DiagnosticPhase::Unknown));
+    attach_matching_phases(&mut pull, &evidence);
+    assert_eq!(pull[0].diagnostic, first.diagnostic);
+    assert_eq!(pull[1].diagnostic, second.diagnostic);
+    assert_eq!(pull[0].phase, DiagnosticPhase::Syntactic);
+    assert_eq!(pull[1].phase, DiagnosticPhase::Semantic);
+}
