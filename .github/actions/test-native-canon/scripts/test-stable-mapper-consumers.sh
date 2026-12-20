@@ -21,6 +21,31 @@ for checker in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_mo
   grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$capture/profile-$version.log"
 done
 test -x "$VIZE_TEST_CONTENT_MAPPER_TSGO"
+(
+  export CORSA_PATH="$VIZE_TEST_CONTENT_MAPPER_TSGO"
+  export VIZE_TEST_TSGO_PATH="$CORSA_PATH"
+  export VIZE_TEST_REQUIRE_TSGO=1
+  cargo test --locked --profile ci -p vize_canon --lib -- \
+    batch::type_checker::tests::recent_issues::css_side_effect_import:: \
+    --nocapture --color never 2>&1 | tee "$capture/css-exits.log"
+  grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/css-exits.log"
+  cargo test --locked --profile ci -p vize_canon --test native_syntax_semantics -- \
+    unavailable_native_semantic_transport_cannot_report_empty_clean \
+    --exact --nocapture --color never 2>&1 | tee "$capture/transport.log"
+  grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$capture/transport.log"
+  # The declaration consumer links the playground's locked Vue package.
+  node tools/support/github/vp-install.ts --filter './playground'
+  cargo test --locked --profile ci -p vize --test integration -- \
+    check_plain_script_named_exports_cli::inline_declarations::inline_exports_emit_usable_declarations_for_a_separate_consumer \
+    check_unknown_template_options_cli::original_unknown_template_options_have_complete_true_false_and_absent_vectors \
+    check_vue_helper_scope_cli::original_outside_alias_sfc_keeps_models_callable_and_native_attributes_checked \
+    --nocapture --color never --test-threads=1 2>&1 | tee "$capture/cli-exits.log"
+  grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/cli-exits.log"
+  cargo test --locked --profile ci -p vize_maestro --lib -- \
+    ide::diagnostics::editor_typecheck_unknown_options_tests::original_unknown_options_preserve_complete_editor_vectors \
+    --exact --nocapture --color never 2>&1 | tee "$capture/editor-exits.log"
+  grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$capture/editor-exits.log"
+)
 editor_runtime="$(realpath "$VIZE_TEST_CONTENT_MAPPER_TSGO")"
 test "$("$editor_runtime" --version)" = "Version 7.1.2"
 VIZE_TEST_TSGO_PATH="$editor_runtime" CORSA_PATH="$editor_runtime" VIZE_TEST_REQUIRE_TSGO=1 \
