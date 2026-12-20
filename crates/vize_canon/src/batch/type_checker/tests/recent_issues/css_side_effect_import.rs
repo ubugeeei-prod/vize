@@ -183,7 +183,11 @@ fn case_diagnostics(project_root: &Path) -> Option<Vec<(String, Option<u32>, Str
     }
     assert_eq!(
         authored.status.code(),
-        Some(i32::from(!authored_stdout.is_empty()))
+        Some(if authored_stdout.is_empty() {
+            0
+        } else {
+            davinci_test_support::native_exit::diagnostic_exit(&tsgo).unwrap()
+        })
     );
     assert_eq!(std::str::from_utf8(&authored.stderr).unwrap(), "");
     assert_eq!(

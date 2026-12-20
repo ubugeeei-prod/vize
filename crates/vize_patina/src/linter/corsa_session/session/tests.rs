@@ -340,7 +340,9 @@ fn retained_document_corsa_path() -> Option<PathBuf> {
     if !required && std::env::var("VIZE_TEST_DISABLE_TSGO").as_deref() == Ok("1") {
         return None;
     }
-    let path = test_corsa_path();
+    let path = std::env::var_os("VIZE_TEST_TSGO_PATH")
+        .map(PathBuf::from)
+        .or_else(test_corsa_path);
     assert!(
         !required || path.is_some(),
         "retained-document regressions require the real checker runtime"

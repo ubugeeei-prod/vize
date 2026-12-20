@@ -264,7 +264,10 @@ fn unavailable_native_semantic_transport_cannot_report_empty_clean() {
             "wholeError":format!("{error:#?}"),
         }),
     );
-    assert_eq!(direct.status.code(), Some(1));
+    assert_eq!(
+        direct.status.code(),
+        Some(davinci_test_support::native_exit::diagnostic_exit(&native).unwrap())
+    );
     assert_eq!(
         stdout,
         "post-request.d.cts(1294,1): error TS1128: Declaration or statement expected.\n"

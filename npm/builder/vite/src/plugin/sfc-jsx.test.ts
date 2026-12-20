@@ -270,3 +270,35 @@ const Render = () => <span>{n.value}</span>;
     );
   }
 });
+
+void test("a script-only Vapor default export keeps its generated marker through JSX lowering", async () => {
+  for (const lang of ["jsx", "tsx"]) {
+    const source = `<script lang="${lang}">
+import { ref } from "vue";
+export default () => {
+  const count = ref${lang === "tsx" ? "<number>" : ""}(1);
+  return <button onClick={() => count.value++}><em>{count.value}</em></button>;
+};
+</script>`;
+    const { root, file } = project({ "Button.vue": source });
+    for (const server of [null, { watcher: { add() {} } } as never]) {
+      const result = await loadSfcModule(
+        state(root, { server, mergedOptions: { vapor: true } }),
+        file("Button.vue"),
+      );
+      assert.ok(result?.map);
+      assertLoweredModule(result.code, lang);
+      assert.match(result.code, /_sfc_main\.__vapor = true\nexport default _sfc_main/);
+      assert.match(result.code, /_template\("<button/);
+      if (server) assert.match(result.code, /import\.meta\.hot/);
+      const offset = result.code.indexOf("count = ref");
+      assert.ok(offset > 0);
+      const lines = result.code.slice(0, offset).split("\n");
+      const position = new SourceMap(result.map as never).findEntry(
+        lines.length - 1,
+        lines.at(-1)!.length,
+      ) as { originalLine?: number };
+      assert.equal(position.originalLine, 3);
+    }
+  }
+});
