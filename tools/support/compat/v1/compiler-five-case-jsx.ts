@@ -146,12 +146,12 @@ export async function compilerJsxConsumer(
   const transform = vapor
     ? (
         require("vue-jsx-vapor/api") as {
-          transformVueJsxVapor(
+          transformVueJsxVapor: (
             code: string,
             id: string,
             options: object,
             map: boolean,
-          ): { code: string; map: string };
+          ) => { code: string; map: string };
         }
       ).transformVueJsxVapor
     : null;
