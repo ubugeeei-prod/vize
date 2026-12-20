@@ -10,14 +10,9 @@ fn dynamic_is_rename_preserves_the_builtin_component_tags() {
         let project = tempfile::tempdir().expect("temp project");
         let root = project.path().canonicalize().expect("canonical root");
         fs::write(root.join("tsconfig.json"),r#"{"compilerOptions":{"strict":true,"target":"ESNext","module":"ESNext","moduleResolution":"bundler","noEmit":true},"include":["**/*"]}"#).expect("config");
-        let source = r#"<script setup lang="ts">
-const layoutComponent = () => null
-</script>
-<template>
-  <component :is="layoutComponent" />
-  <component v-bind:is="layoutComponent">雪</component>
-</template>
-"#;
+        let source = include_str!(
+            "../../../../../../tests/_fixtures/differential/typechecker/dynamic-is-rename-3952/App.vue.txt"
+        );
         let file = root.join("App.vue");
         fs::write(&file, source).expect("source");
         let uri = Url::from_file_path(&file).expect("URI");

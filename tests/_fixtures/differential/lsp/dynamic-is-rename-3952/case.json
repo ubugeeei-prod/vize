@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "lsp/regression/dynamic-is-rename-3952",
+  "provenance": {
+    "fixCommit": "43b60329d35ab90006b7a42e8a8e82c95bbc63c1",
+    "issue": 3952,
+    "witnessPath": "crates/vize_maestro/src/ide/rename/corsa_tests/dynamic_is.rs",
+    "inputOrigin": "Reduction of Sigma File Manager src/app.vue at 1a9108db3719a90152243dba3e014620f9a13c63.",
+    "contractOrigin": "The declaration and the bound value are the only two authored layoutComponent identifiers."
+  },
+  "input": {
+    "source": "App.vue.txt",
+    "runtimePath": "App.vue",
+    "sha256": "d009ee3df6db109db66ff8517ed6224815df8a7dc2c0b10c61b0dabd3d0c9ec7"
+  },
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "entry": "App.vue",
+  "documentVersion": 1,
+  "method": "textDocument/rename",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "51f6f30d59d3cc1977422bcb12f261f608a264588b5cba8e3dac83497bea45d7"
+  },
+  "scope": "Rename the dynamic component value without rewriting the literal wrapper."
+}

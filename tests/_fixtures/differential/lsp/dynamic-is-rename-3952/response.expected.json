@@ -1,0 +1,63 @@
+[
+  {
+    "method": "textDocument/prepareRename",
+    "params": {
+      "position": {
+        "character": 20,
+        "line": 4
+      }
+    },
+    "result": {
+      "end": {
+        "character": 33,
+        "line": 4
+      },
+      "start": {
+        "character": 18,
+        "line": 4
+      }
+    }
+  },
+  {
+    "method": "textDocument/rename",
+    "params": {
+      "position": {
+        "character": 20,
+        "line": 4
+      },
+      "newName": "nextLayout"
+    },
+    "result": {
+      "changes": {
+        "${workspace}/App.vue": [
+          {
+            "newText": "nextLayout",
+            "range": {
+              "end": {
+                "character": 21,
+                "line": 1
+              },
+              "start": {
+                "character": 6,
+                "line": 1
+              }
+            }
+          },
+          {
+            "newText": "nextLayout",
+            "range": {
+              "end": {
+                "character": 33,
+                "line": 4
+              },
+              "start": {
+                "character": 18,
+                "line": 4
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]
