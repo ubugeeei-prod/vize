@@ -9,7 +9,7 @@ export type DiagnosticRow = {
   message: string;
 };
 
-export type DiagnosticRenderCase = "define-page-unknown-id";
+export type DiagnosticRenderCase = "define-page-unknown-id" | "all-route-user-id-712";
 
 export type DiagnosticRenderContext = {
   renderCase?: DiagnosticRenderCase;
@@ -44,6 +44,9 @@ export function comparePageDiagnostics(
     return actual;
   }
 
+  if (context.renderCase === "all-route-user-id-712") {
+    return compareFallback(actual, reference, context);
+  }
   assert.equal(context.renderCase, "define-page-unknown-id", "unknown diagnostic render case");
   assert.equal(context.sourcePath, PAGE, "the render contract belongs to the original page");
   assert.equal(
@@ -51,6 +54,18 @@ export function comparePageDiagnostics(
     SOURCE_SHA,
     "the render contract requires the exact observed authored source",
   );
+  assertRouterInputs(context);
+  const location = { file: PAGE, line: 16, column: 7, code: 2353 };
+  assert.deepEqual(actual, [{ ...location, message: NATIVE_MESSAGE }], "full native render vector");
+  assert.deepEqual(
+    reference,
+    [{ ...location, message: REFERENCE_MESSAGE }],
+    "full official-JS render vector",
+  );
+  return actual;
+}
+
+function assertRouterInputs(context: DiagnosticRenderContext) {
   assert.equal(
     context.providerArchiveSha256,
     PROVIDER_SHA,
@@ -61,12 +76,39 @@ export function comparePageDiagnostics(
     ROUTES_SHA,
     "the complete original map must stay pinned",
   );
-  const location = { file: PAGE, line: 16, column: 7, code: 2353 };
-  assert.deepEqual(actual, [{ ...location, message: NATIVE_MESSAGE }], "full native render vector");
-  assert.deepEqual(
-    reference,
-    [{ ...location, message: REFERENCE_MESSAGE }],
-    "full official-JS render vector",
+}
+
+// Complete native 7.1.2 and vue-tsc renders from Check 50623173652, job 156205984659.
+// Only these sources and paths exercise the all-route fallback.
+function compareFallback(
+  actual: DiagnosticRow[],
+  reference: DiagnosticRow[],
+  context: DiagnosticRenderContext,
+) {
+  assertRouterInputs(context);
+  const unmapped = "packages/playground-file-based/src/components/Unmapped.vue";
+  const fallback = "52bea4c1131ab429565961544e4bb3127e6eb79069a8e360cbadc48ccf7a71dc";
+  const normal = "2b96b0c6869b8276a26c3fffa7fd0636bcf1420ffe452f26bd4d5492b647f832";
+  const hash = createHash("sha256").update(context.source, "utf8").digest("hex");
+  assert.ok(
+    (context.sourcePath === PAGE && (hash === fallback || hash === normal)) ||
+      (context.sourcePath === unmapped && hash === fallback),
+    "all-route fallback source and path",
   );
+  const location = { file: context.sourcePath, line: 5, column: 19, code: 2339 };
+  assert.deepEqual(actual, [
+    {
+      ...location,
+      message:
+        "Property 'userId' does not exist on type 'Record<never, never> | { org: any; pkgName: string; pkgVersion: any; } | { org: string | null; pkgName: string; pkgVersion: string; } | { org: any; pkgName: string; pkgVersion: any; } | ... 35 more ... | ...'. Property 'userId' does not exist on type 'Record<never, never>'.",
+    },
+  ]);
+  assert.deepEqual(reference, [
+    {
+      ...location,
+      message:
+        "Property 'userId' does not exist on type 'Record<never, never> | { org: any; pkgName: string; pkgVersion: any; } | { org: string | null; pkgName: string; pkgVersion: string; } | { org: any; pkgName: string; pkgVersion: any; } | ... 35 more ... | { ...; }'. Property 'userId' does not exist on type 'Record<never, never>'.",
+    },
+  ]);
   return actual;
 }

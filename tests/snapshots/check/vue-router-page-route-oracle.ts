@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import path from "node:path";
 
+import { resolveNuxtChecker } from "../../_helpers/nuxt-checker.ts";
+import { historicalChecker } from "../../tooling/support/historical-checker.ts";
 import { repoRoot, withPinnedFixtureWorkspace } from "../../_helpers/realworld-patch.ts";
 import {
   resolveTsgoBinary,
@@ -69,18 +72,20 @@ await test("page-scoped Vue Router types preserve complete CLI/editor diagnostic
       const upstreamRoutes = fixture.read(ROUTES_PATH);
       t.diagnostic(JSON.stringify({ routerSource: ROUTER_REVISION, providerEvidence }));
 
-      const observe = pageRouteObserver(
-        t,
-        fixture,
-        (observation) => provider.record(observation),
-        verified[0],
-        corsaPath,
-        vueTscPath,
-        upstreamSource,
-        upstreamRoutes,
-        providerEvidence.archive.archiveSha256,
-      );
+      const observerFor = (checker: string) =>
+        pageRouteObserver(
+          t,
+          fixture,
+          (observation) => provider.record(observation),
+          verified[0],
+          checker,
+          vueTscPath,
+          upstreamSource,
+          upstreamRoutes,
+          providerEvidence.archive.archiveSha256,
+        );
 
+      const observe = observerFor(corsaPath);
       const editorCycle = editorCycleFor(fixture, observe);
 
       await t.test(
@@ -258,18 +263,35 @@ await test("page-scoped Vue Router types preserve complete CLI/editor diagnostic
         },
       );
 
-      await t.test("disabled plugin and an unmapped component preserve all-route fallback", () => {
-        configure(fixture, corsaPath, PAGE_PATH, { enabled: false });
-        observe(control("fallback.vue"), [fallbackError]);
-        const unmapped = `${PLAYGROUND}/src/components/Unmapped.vue`;
-        configure(fixture, corsaPath, unmapped);
-        observe(control("fallback.vue"), [fallbackError], unmapped);
-      });
+      for (const [version, checker] of [
+        ["7.0.2", historicalChecker(repoRoot).executable],
+        ["7.1.2", resolveNuxtChecker("")],
+      ] as const) {
+        assert.equal(
+          execFileSync(checker, ["--version"], { encoding: "utf8", timeout: 5000 }),
+          `Version ${version}\n`,
+        );
+        const fallback = observerFor(checker);
+        const error: ErrorSpec =
+          version === "7.1.2"
+            ? { ...fallbackError, renderCase: "all-route-user-id-712" }
+            : fallbackError;
+        await t.test(
+          `disabled plugin and an unmapped component preserve all-route fallback (${version})`,
+          () => {
+            configure(fixture, checker, PAGE_PATH, { enabled: false });
+            fallback(control("fallback.vue"), [error]);
+            const unmapped = `${PLAYGROUND}/src/components/Unmapped.vue`;
+            configure(fixture, checker, unmapped);
+            fallback(control("fallback.vue"), [error], unmapped);
+          },
+        );
 
-      await t.test("normal script stays outside script-setup adaptation", () => {
-        configure(fixture, corsaPath);
-        observe(control("normal-script.vue"), [fallbackError]);
-      });
+        await t.test(`normal script stays outside script-setup adaptation (${version})`, () => {
+          configure(fixture, checker);
+          fallback(control("normal-script.vue"), [error]);
+        });
+      }
 
       await t.test("members, aliases, strings, comments and local shadows stay unchanged", () => {
         configure(fixture, corsaPath);

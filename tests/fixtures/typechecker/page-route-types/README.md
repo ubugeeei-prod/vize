@@ -127,10 +127,18 @@ argument bytes; mismatching prefixes decline without editing. This does not
 prove equality through the actual generated argument start. Fresh hosted
 native replay is required; partial earlier cycles are not complete parity.
 
-The one `define-page-unknown-id` rendering fixture records independently reviewed
+The `define-page-unknown-id` rendering fixture records independently reviewed
 full native and full official-JS TS2353 messages for the exact pinned source,
 original map and provider archive. Both complete vectors and common ordered
-fields remain strict; every other message comparison is unchanged. This is
+fields remain strict. This is
 not a general message equivalence rule. The full LSP vector must equal the
 native vector; originals remain captured before comparison. See the
 [rendering decision](../../../../docs/davinci/decisions/2026-10-05-typed-router-diagnostic-rendering.md).
+
+The three all-route fallback controls run on both native SDKs. Native 7.0.2
+must match vue-tsc in full. On 7.1.2 the last union member in TS2339 is
+printed as `...` where vue-tsc prints `{ ...; }`. The
+[`all-route-user-id-712` observations](https://github.com/ubugeeei-prod/vize/actions/runs/50623173652/job/156205984659)
+bind the full messages at line 5, column 19 to the exact fallback and
+normal-script sources, allowed paths, provider and generated map. Only the
+fallback source also runs at the unmapped component path.
