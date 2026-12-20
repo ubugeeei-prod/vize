@@ -253,20 +253,20 @@ jobs {
       }
       new Dynamic {
         name = "Set up the pinned Bun host"
-        `if` = "${{ matrix.platform != 'win32' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         id = "bun-host"
         uses = ci.setupBun
         with { `bun-version` = "1.3.14" }
       }
       new Dynamic {
         name = "Replay every VDOM language under Bun"
-        `if` = "${{ matrix.platform != 'win32' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-host.outputs.bun-path }}" }
         run = "node tools/commands/release/v1-compiler-five-case.ts --host-bun"
       }
       new Dynamic {
         name = "Publish verified Bun VDOM host receipts"
-        `if` = "${{ matrix.platform != 'win32' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         uses = ci.uploadArtifact
         with {
           name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-${{ matrix.platform }}-${{ matrix.arch }}-bun-${{ github.run_attempt }}"

@@ -15,6 +15,7 @@ import {
 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../../support/compat/v1/support-matrix.ts";
+import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
 import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
 import {
   VDOM_SOURCE_KINDS,
@@ -272,8 +273,18 @@ function observe(
       path.join(directory, `${configuration.receiptPrefix}-${bundle.shardIndex}.json`),
       `${JSON.stringify(bundle, null, 2)}\n`,
     );
+  if (
+    context.platform === "linux" &&
+    architecture === "x64" &&
+    context.runtimeNode?.startsWith("v24.") &&
+    configuration.backend === "vdom" &&
+    configuration.sourceKind === "sfc-js"
+  ) {
+    produceGlyph(context, binary, raw, directory);
+    assert.equal(fileSha256(binary), receipt.binary.sha256);
+  }
   console.log(
-    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations; all other selectors remain unproved`,
+    `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations`,
   );
   return { context, bundles };
 }
