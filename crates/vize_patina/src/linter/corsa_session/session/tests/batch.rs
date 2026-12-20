@@ -12,19 +12,28 @@ use std::sync::{
 };
 
 #[derive(Default)]
-struct Snapshots(AtomicUsize);
+struct Snapshots {
+    creates: AtomicUsize,
+    updates: AtomicUsize,
+}
 
 impl ApiProfiler for Snapshots {
     fn on_profile(&self, event: &ApiProfileEvent) {
-        if event.method == "updateSnapshot" && event.phase == ApiProfilePhase::Transport {
-            self.0.fetch_add(1, Ordering::Relaxed);
+        if event.phase != ApiProfilePhase::Transport {
+            return;
         }
+        let counter = match event.method.as_str() {
+            "createSnapshot" => &self.creates,
+            "updateSnapshot" => &self.updates,
+            _ => return,
+        };
+        counter.fetch_add(1, Ordering::Relaxed);
     }
 }
 
 impl Snapshots {
     fn count(&self) -> usize {
-        self.0.load(Ordering::Relaxed)
+        self.creates.load(Ordering::Relaxed) + self.updates.load(Ordering::Relaxed)
     }
 }
 
@@ -33,6 +42,13 @@ fn project_batches_refresh_once_and_preserve_every_document_probe() {
     let Some(corsa_path) = retained_document_corsa_path() else {
         return;
     };
+    let version = std::process::Command::new(&corsa_path)
+        .arg("--version")
+        .output()
+        .unwrap();
+    assert!(version.status.success() && version.stderr.is_empty());
+    let creates =
+        usize::from(std::str::from_utf8(&version.stdout).unwrap().trim() == "Version 7.1.2");
     for disk_only in [false, true] {
         for newline in ["\n", "\r\n"] {
             let root = tempfile::Builder::new()
@@ -58,6 +74,7 @@ fn project_batches_refresh_once_and_preserve_every_document_probe() {
             )
             .unwrap();
             assert_eq!(counter.count(), 1, "initial checker snapshot");
+            assert_eq!(counter.creates.load(Ordering::Relaxed), creates);
             if disk_only {
                 session.supports_overlay_updates = false;
             }
@@ -136,6 +153,7 @@ fn project_batches_refresh_once_and_preserve_every_document_probe() {
                 session.active_filename.as_deref(),
                 Some(filenames.last().unwrap().as_str())
             );
+            assert_eq!(counter.creates.load(Ordering::Relaxed), creates);
             session.close();
         }
     }

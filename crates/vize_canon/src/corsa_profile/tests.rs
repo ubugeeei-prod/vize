@@ -16,6 +16,9 @@ fn disabled_profiling_installs_no_hook_and_custom_hooks_are_preserved() {
 #[test]
 fn background_snapshot_release_keeps_its_endpoint_identity() {
     assert_eq!(method_label("release"), "release");
+    assert_eq!(method_label("createSnapshot"), "createSnapshot");
+    assert_eq!(method_label("updateSnapshot"), "updateSnapshot");
+    assert_eq!(method_label("createSnapshot/1"), "other");
 }
 
 #[test]
