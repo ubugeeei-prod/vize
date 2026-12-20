@@ -181,23 +181,23 @@ catalogs:
       version: 0.187.0
   corsa-runtime:
     '@typescript/typescript-darwin-arm64':
-      specifier: 7.0.2
-      version: 7.0.2
+      specifier: 7.1.2
+      version: 7.1.2
     '@typescript/typescript-darwin-x64':
-      specifier: 7.0.2
-      version: 7.0.2
+      specifier: 7.1.2
+      version: 7.1.2
     '@typescript/typescript-linux-arm64':
-      specifier: 7.0.2
-      version: 7.0.2
+      specifier: 7.1.2
+      version: 7.1.2
     '@typescript/typescript-linux-x64':
-      specifier: 7.0.2
-      version: 7.0.2
+      specifier: 7.1.2
+      version: 7.1.2
     '@typescript/typescript-win32-arm64':
-      specifier: 7.0.2
-      version: 7.0.2
+      specifier: 7.1.2
+      version: 7.1.2
     '@typescript/typescript-win32-x64':
-      specifier: 7.0.2
-      version: 7.0.2
+      specifier: 7.1.2
+      version: 7.1.2
   integrations:
     '@modelcontextprotocol/sdk':
       specifier: 1.32.2
@@ -511,22 +511,22 @@ importers:
     optionalDependencies:
       '@typescript/typescript-darwin-arm64':
         specifier: catalog:corsa-runtime
-        version: 7.0.2
+        version: 7.1.2
       '@typescript/typescript-darwin-x64':
         specifier: catalog:corsa-runtime
-        version: 7.0.2
+        version: 7.1.2
       '@typescript/typescript-linux-arm64':
         specifier: catalog:corsa-runtime
-        version: 7.0.2
+        version: 7.1.2
       '@typescript/typescript-linux-x64':
         specifier: catalog:corsa-runtime
-        version: 7.0.2
+        version: 7.1.2
       '@typescript/typescript-win32-arm64':
         specifier: catalog:corsa-runtime
-        version: 7.0.2
+        version: 7.1.2
       '@typescript/typescript-win32-x64':
         specifier: catalog:corsa-runtime
-        version: 7.0.2
+        version: 7.1.2
 
   crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755:
     dependencies:
