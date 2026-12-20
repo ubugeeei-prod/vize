@@ -30,13 +30,15 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-test("successor reviews retain historical hashes and all 395 sources at unchanged fixture pins", () => {
+test("the October successor retains all 395 sources at unchanged fixture pins", () => {
   let changedPackets = 0;
   let successors = 0;
   for (const [snapshot, alignment] of alignments) {
+    // Nuxt UI first gained a successor in the November refresh.
+    if (path.basename(snapshot) === "nuxt-ui-lint.snap") continue;
     const successor = alignment.successor;
     const refreshed = successor?.review.successor;
-    if (!successor || !refreshed) continue;
+    assert.ok(successor && refreshed);
     assert.equal(sha256(successor.previousRaw), alignment.currentSha256);
     assert.equal(successor.review.previousSha256, alignment.currentSha256);
     assert.equal(sha256(refreshed.previousRaw), successor.review.currentSha256);
@@ -62,9 +64,11 @@ test("the App E2E refresh extends every review chain without rebasing historical
   let refreshed = 0;
   for (const [snapshot, alignment] of alignments) {
     let tail = alignment;
+    let fixturePin: string | undefined;
     while (tail.successor) {
       const successor = tail.successor;
       assert.equal(successor.review.previousSha256, tail.currentSha256);
+      fixturePin = successor.fixturePin;
       tail = successor.review;
     }
     assert.equal(sha256(fs.readFileSync(path.join(root, snapshot))), tail.currentSha256);
@@ -73,10 +77,7 @@ test("the App E2E refresh extends every review chain without rebasing historical
       cwd: root,
       encoding: "utf8",
     });
-    assert.equal(
-      gitlink.trim().split(/\s+/)[2],
-      alignment.successor?.review.successor?.fixturePin ?? alignment.successor?.fixturePin,
-    );
+    assert.equal(gitlink.trim().split(/\s+/)[2], fixturePin);
     refreshed++;
   }
   assert.equal(refreshed, 7);
@@ -87,11 +88,15 @@ test("the App E2E refresh extends every review chain without rebasing historical
 });
 
 test("the Nuxt mode-suffix link admits only removed casing findings on suffixed files", () => {
+  const archive = JSON.parse(
+    gunzipSync(
+      fs.readFileSync(path.join(review, "../2026-11-26-nuxt-mode-suffixes/snapshots.json.gz")),
+    ).toString(),
+  ) as { entries: { project: string; previousRaw: string; currentRaw: string }[] };
   const reviewed = (project: string) => {
-    let link = alignments.get(`tests/snapshots/lint/__snapshots__/${project}-lint.snap`)!;
-    while (link.successor?.review.successor) link = link.successor.review;
-    const current = fs.readFileSync(path.join(root, link.successor!.review.path), "utf8");
-    return { before: link.successor!.previousRaw, after: JSON.parse(current) };
+    const entry = archive.entries.find((candidate) => candidate.project === project);
+    assert.ok(entry);
+    return { before: entry.previousRaw, after: JSON.parse(entry.currentRaw) };
   };
   const policy = (project: string, before: string, after: unknown) =>
     verifyModeSuffixPolicy(project, before, JSON.stringify(after), canonical);
