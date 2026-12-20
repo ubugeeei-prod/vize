@@ -66,3 +66,47 @@ fn component_member_elaborations_name_the_component_type() {
         .collect();
     assert_eq!(observed, expected);
 }
+
+/// Vue-tsc 3.3.14 narrows only the two guarded reads. The wrong prop
+/// and the unguarded tag must still report at their authored positions.
+#[test]
+fn guarded_component_members_keep_their_own_prop_contract() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/guarded-member-14920/App.vue.txt"
+    );
+    let root = create_project_case(
+        "guarded-member-14920",
+        &[
+            ("tsconfig.json", fixture!("tsconfig.json.txt")),
+            ("src/App.vue", source),
+        ],
+    );
+    let root = vize_carton::path::canonicalize_non_verbatim(&root);
+    let mut checker = BatchTypeChecker::new(&root).unwrap();
+    checker.scan_project().unwrap();
+    let result = checker.check_project().unwrap();
+    let mut observed = result
+        .diagnostics
+        .iter()
+        .map(|d| {
+            (
+                d.file.strip_prefix(&root).unwrap().to_path_buf(),
+                d.line + 1,
+                d.column + 1,
+                d.code,
+            )
+        })
+        .collect::<Vec<_>>();
+    std::fs::remove_dir_all(&root).unwrap();
+    observed.sort();
+    let app = std::path::PathBuf::from("src/App.vue");
+    assert_eq!(
+        observed,
+        [(app.clone(), 12, 51, Some(2322)), (app, 13, 14, Some(2339))],
+        "{:?}",
+        result.diagnostics
+    );
+}
