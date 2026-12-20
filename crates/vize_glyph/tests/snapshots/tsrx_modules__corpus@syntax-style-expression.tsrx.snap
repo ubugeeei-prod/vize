@@ -1,0 +1,6 @@
+---
+source: crates/vize_glyph/tests/tsrx_modules.rs
+expression: formatted.as_str()
+---
+const css = ".example { color: red }";
+const view = <style>{css}</style>;
