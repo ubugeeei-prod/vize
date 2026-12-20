@@ -6,7 +6,7 @@
     "issue": 3952,
     "witnessPath": "crates/vize_maestro/src/ide/definition/component_import/native_target/tests.rs",
     "witnessTest": "native_lowercase_setup_tag_uses_the_import_without_shadowing_platform_tags",
-    "inputOrigin": "Reduced from NativeScript Vue demo/src/components/GH1017.vue at 0c705bebec66789696830f501870ec66c144240f.",
+    "inputOrigin": "Reduced from NativeScript Vue demo/src/components/GH1017.vue at 7cba9651cfff27d9819cafe76f67e09bfd19fdbe.",
     "contractOrigin": "Vue resolves demo_ListView to the default setup import. Definition must reach the component source."
   },
   "files": [
