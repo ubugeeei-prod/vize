@@ -416,11 +416,11 @@ fn dom_markup_expressions_are_erased_as_typescript() {
 #[test]
 fn loop_head_key_survives_element_and_component_spreads() {
     for tag in ["li", "Pair"] {
-        for (attrs, tail) in [
-            ("{...row.props}", "row.props, { key: row.id })"),
+        for (attrs, expected) in [
+            ("{...row.props}", "row.props, { key: row.id }"),
             (
                 "title={row.title} {...row.props} {...row.other}",
-                "row.props, row.other, { key: row.id })",
+                "{ title: row.title }, row.props, row.other, { key: row.id }",
             ),
         ] {
             let source = format!(
@@ -428,9 +428,15 @@ fn loop_head_key_survives_element_and_component_spreads() {
             );
             let output = compile(&source, &OPTIONS).unwrap();
             let code = output.code.as_str();
-            assert!(code.contains("_mergeProps("), "{code}");
-            assert_eq!(code.matches("key: row.id").count(), 1, "{code}");
-            assert!(code.contains(tail), "{code}");
+            let calls = code
+                .split("_mergeProps(")
+                .skip(1)
+                .map(|call| {
+                    let (args, _) = call.split_once(')').unwrap();
+                    args.split_whitespace().collect::<Vec<_>>().join(" ")
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(calls, [expected], "{code}");
         }
     }
 }
