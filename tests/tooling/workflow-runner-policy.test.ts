@@ -197,6 +197,19 @@ function workflowRunnerLabels(
       assert.equal(value["runs-on"], "blacksmith-32vcpu-ubuntu-2404-arm", id);
       return [];
     }
+    if (file === "v1-supported-matrix.yml" && id === "compiler-vdom-five-case") {
+      // One VDOM producer runs on native Linux ARM64; every other row stays x64.
+      assert.equal(
+        value["runs-on"],
+        "${{ matrix.arch == 'arm64' && 'blacksmith-32vcpu-ubuntu-2404-arm' || 'blacksmith-32vcpu-ubuntu-2404' }}",
+      );
+      assert.ok(isRecord(value.strategy));
+      assert.deepEqual(
+        [...new Set(valuesForMatrixKey(value.strategy.matrix, "arch"))].sort(),
+        ["arm64", "x64"],
+      );
+      return ["blacksmith-32vcpu-ubuntu-2404"];
+    }
     if (hostedJobs.includes(id)) {
       assert.equal(value["runs-on"], hostedZeroComputeRunner, id);
       return [];
