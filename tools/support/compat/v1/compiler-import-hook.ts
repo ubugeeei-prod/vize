@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  readFileSync,
+  mkdirSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import * as modules from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -13,6 +20,19 @@ export function pinCompilerImport(
   if (process.versions.bun) {
     // Bun does not support Node's module.registerHooks. Each capture has
     // its own output directory and process, including its module cache.
+    if (specifier === "/vue-jsx-vapor/vapor") {
+      // Resolve the JSX compiler's configured package import next to the
+      // emitted module and share its Vue runtime. Keep the helper unmodified.
+      const pkg = path.join(directory, "node_modules/vue-jsx-vapor");
+      mkdirSync(pkg, { recursive: true });
+      const entry = path.join(pkg, "vapor.js");
+      copyFileSync(file, entry);
+      const resolved = modules
+        .createRequire(path.join(directory, "index.js"))
+        .resolve("vue-jsx-vapor/vapor");
+      assert.deepEqual(readFileSync(resolved), readFileSync(file));
+      return;
+    }
     if (specifier === "vue") {
       const pkg = path.join(directory, "node_modules", "vue");
       mkdirSync(pkg, { recursive: true });

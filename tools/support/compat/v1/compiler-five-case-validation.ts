@@ -76,6 +76,7 @@ export function assertCompilerObservations(
   packet: CompilerOracle,
   sourceKind: VdomSourceKind = "sfc-js",
   backend: CompilerBackend = "vdom",
+  bun = false,
 ): void {
   const configuration = compilerFiveCaseConfiguration(sourceKind, backend);
   assert.equal(packet.schema, configuration.observationSchema);
@@ -234,6 +235,7 @@ export function assertCompilerObservations(
           assert.equal(row.reference.code, null);
           const diagnostic = message + ' in <script lang="' + lang + '"> (line 1)';
           assert.deepEqual(row.jsx.nativeFailure, {
+            ...(bun ? bunVaporJsxError(root) : {}),
             name: "VizeSfcCompileError",
             message: `[vize] Compilation failed in ${row.filename}:\n  - ${diagnostic}`,
             filePath: row.filename,
@@ -280,10 +282,25 @@ export function assertCompilerObservations(
   }
 }
 
+function bunVaporJsxError(root: string) {
+  return {
+    sourceURL: path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts"),
+    originalLine: 66,
+    originalColumn: 34,
+    line: 128,
+    column: 15,
+  };
+}
+
 // JavaScriptCore attaches these engine coordinates in addition to Vue's
 // authored loc. Pin them on the expected side and retain the full raw errors.
-export function bunCompilerOracle(root: string, kind: VdomSourceKind, oracle: CompilerOracle) {
-  const { fixture, jsx } = compilerFiveCaseConfiguration(kind);
+export function bunCompilerOracle(
+  root: string,
+  kind: VdomSourceKind,
+  oracle: CompilerOracle,
+  backend: CompilerBackend = "vdom",
+) {
+  const { fixture, jsx, vapor } = compilerFiveCaseConfiguration(kind, backend);
   const expected = structuredClone(oracle);
   const sourceURL = path.join(
     root,
@@ -291,13 +308,40 @@ export function bunCompilerOracle(root: string, kind: VdomSourceKind, oracle: Co
     "runtime/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js",
   );
   for (const row of expected.observations) {
+    if (vapor && jsx && row.jsx) {
+      const failure = row.jsx.nativeFailure;
+      if (failure && typeof failure === "object") Object.assign(failure, bunVaporJsxError(root));
+      if (row.jsx.referenceModule) {
+        // Bun loads the identical runtime via an explicit package import.
+        const reference = row.jsx.referenceModule;
+        assert.equal(reference.code.split('from "/vue-jsx-vapor/vapor"').length, 2);
+        reference.code = reference.code.replace(
+          'from "/vue-jsx-vapor/vapor"',
+          'from "vue-jsx-vapor/vapor"',
+        );
+      }
+    }
     for (const error of row.reference.errors) {
       assert.ok(error && typeof error === "object" && "loc" in error);
       Object.assign(
         error,
-        jsx
-          ? { line: 0, column: 0 }
-          : { sourceURL, originalLine: 1200, originalColumn: 99, line: 1378, column: 21 },
+        vapor
+          ? jsx
+            ? {
+                sourceURL: path.join(
+                  root,
+                  fixture,
+                  "runtime/node_modules/@babel/parser/lib/index.js",
+                ),
+                originalLine: 1019,
+                originalColumn: 32,
+                line: 369,
+                column: 23,
+              }
+            : { sourceURL, originalLine: 1535, originalColumn: 99, line: 1678, column: 20 }
+          : jsx
+            ? { line: 0, column: 0 }
+            : { sourceURL, originalLine: 1200, originalColumn: 99, line: 1378, column: 21 },
       );
     }
   }
@@ -313,10 +357,10 @@ export function assertCompilerOracle(
 ): void {
   assert.equal(packet.sourceKind, sourceKind, "actual observed source language");
   assert.equal(packet.backend ?? "vdom", backend, "actual observed renderer");
-  assertCompilerObservations(root, packet, sourceKind, backend);
+  assertCompilerObservations(root, packet, sourceKind, backend, !!packet.environment.bun);
   assert.deepEqual(
     { schema: packet.schema, versions: packet.versions, observations: packet.observations },
-    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle) : oracle,
+    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle, backend) : oracle,
     "complete compiler packet changed",
   );
 }

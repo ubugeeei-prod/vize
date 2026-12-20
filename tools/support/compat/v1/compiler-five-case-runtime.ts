@@ -96,6 +96,14 @@ export async function compilerRuntime(
   const trace = require("@jridgewell/trace-mapping") as TraceApi;
   const { Window } = require("happy-dom") as { Window: new () => FixtureWindow };
   const window = new Window();
+  if (vapor && process.versions.bun) {
+    // Happy DOM under Bun leaves these Window intrinsics uninitialized.
+    // Use the constructors of this worker without replacing its DOM classes.
+    for (const key of ["Array", "String"] as const) {
+      if (window[key] === undefined) window[key] = globalThis[key];
+      assert.equal(typeof window[key], "function");
+    }
+  }
   for (const key of [
     "document",
     "navigator",

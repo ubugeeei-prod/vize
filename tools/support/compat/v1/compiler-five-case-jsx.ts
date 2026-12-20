@@ -121,6 +121,7 @@ export async function compilerJsxConsumer(
   runtimeDirectory: string,
   stacks: string[],
   vapor: boolean,
+  modules: string,
 ) {
   const require = createRequire(path.join(runtimeDirectory, "package.json"));
 
@@ -158,7 +159,7 @@ export async function compilerJsxConsumer(
     ? pinCompilerImport(
         "/vue-jsx-vapor/vapor",
         path.join(path.dirname(require.resolve("@vue-jsx-vapor/runtime")), "vapor.js"),
-        runtimeDirectory,
+        modules,
       )
     : null;
   const versions = vapor
@@ -307,7 +308,12 @@ export async function compilerJsxConsumer(
       const lang = sourceKind === "sfc-tsx" ? "tsx" : "jsx";
       const sourceFilename = `${filename}.${lang}`;
       if (transform) {
-        const result = transform(code, sourceFilename + "?vapor=true", {}, true);
+        const result = transform(
+          code,
+          sourceFilename + "?vapor=true",
+          process.versions.bun ? { compiler: { runtimeModuleName: "vue-jsx-vapor/vapor" } } : {},
+          true,
+        );
         assert.ok(result.code && result.map);
         packet.referenceModule = { code: result.code, map: JSON.parse(result.map) };
         return;

@@ -28,7 +28,6 @@ export function compilerHostReceipts(
   );
   const backend = first.backend;
   assert.ok(backend === "vdom" || backend === "vapor", "missing host renderer");
-  if (backend === "vapor") assert.equal(first.runtimeBun, undefined, "Vapor host requires Node");
   const platform = compilerPlatform(first);
   const { target, architecture } = platform;
   const runtime = { name: first.runtimeBun ? "bun" : "node", version, target };

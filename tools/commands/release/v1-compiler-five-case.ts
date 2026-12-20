@@ -124,7 +124,7 @@ function main(): void {
       return compilerHostReceipts(matrix, families);
     };
     const receipts = captureHost("vdom");
-    if (!bun) receipts.receipts.push(...captureHost("vapor").receipts);
+    receipts.receipts.push(...captureHost("vapor").receipts);
     receipts.receipts.push(...glyphHostReceipts(matrix, initial.context, initial.glyph));
     if (bun && platform === "linux" && arch === "x64") {
       const installer = process.env.VIZE_BUN_HOST_EXECUTABLE;

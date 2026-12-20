@@ -406,48 +406,56 @@ void test("Alpine Node 24 requires the mapped musl loader in both processes on e
     ["arm64", "aarch64"],
     ["x64", "x86_64"],
   ] as const) {
-    const families = configurations
-      .filter((cfg) => !cfg.vapor)
-      .map(({ sourceKind, backend }) => {
-        const inputs = [attempt(sourceKind), attempt(sourceKind)];
-        const fixture = fixtures[sourceKind];
-        const host = {
-          ...context,
-          backend,
-          sourceKind,
-          platform: "linux" as const,
-          architecture,
-          runtimeNode: "v24.14.0",
-          libc: "musl" as const,
-          fixtureSha256: fixture.fixtureSha256,
-        };
-        const produce = () => compilerFiveCaseBundles(root, matrix, host, fixture.oracle, inputs);
-        for (const value of inputs) {
-          Object.assign(value.packet!.environment, {
+    for (const vapor of [false, true]) {
+      const families = configurations
+        .filter((cfg) => cfg.vapor === vapor)
+        .map(({ sourceKind, backend }) => {
+          const inputs = [attempt(sourceKind, backend), attempt(sourceKind, backend)];
+          const fixture = (vapor ? vaporFixtures : fixtures)[sourceKind];
+          const host = {
+            ...context,
+            backend,
+            sourceKind,
+            platform: "linux" as const,
             architecture,
-            node: host.runtimeNode,
-            glibc: null,
-          });
-        }
-        assert.throws(produce);
-        const loader = "/lib/ld-musl-" + cpu + ".so.1";
-        inputs[0]!.packet!.environment.muslLoader = loader;
-        assert.throws(produce);
-        inputs[1]!.packet!.environment.muslLoader = loader;
-        const bundles = produce();
-        inputs[1]!.packet!.environment.glibc = "2.39";
-        assert.throws(produce);
-        return { context: host, bundles };
-      });
-    const host = compilerHostReceipts(matrix, families);
-    assert.equal(host.receipts.length, 20);
-    assert.ok(
-      host.receipts.every(
-        (r) => r.row === "native-compiler/3.x/vdom/node-24/" + cpu + "-unknown-linux-musl",
-      ),
-    );
-    Object.assign(families[1]!.context, { libc: "glibc" });
-    assert.throws(() => compilerHostReceipts(matrix, families));
+            runtimeNode: "v24.14.0",
+            libc: "musl" as const,
+            fixtureSha256: fixture.fixtureSha256,
+          };
+          const produce = () => compilerFiveCaseBundles(root, matrix, host, fixture.oracle, inputs);
+          for (const value of inputs) {
+            Object.assign(value.packet!.environment, {
+              architecture,
+              node: host.runtimeNode,
+              glibc: null,
+            });
+          }
+          assert.throws(produce);
+          const loader = "/lib/ld-musl-" + cpu + ".so.1";
+          inputs[0]!.packet!.environment.muslLoader = loader;
+          assert.throws(produce);
+          inputs[1]!.packet!.environment.muslLoader = loader;
+          const bundles = produce();
+          inputs[1]!.packet!.environment.glibc = "2.39";
+          assert.throws(produce);
+          return { context: host, bundles };
+        });
+      const host = compilerHostReceipts(matrix, families);
+      assert.equal(host.receipts.length, 20);
+      assert.ok(
+        host.receipts.every(
+          (r) =>
+            r.row ===
+            "native-compiler/" +
+              (vapor ? "3.6+-vapor/vapor" : "3.x/vdom") +
+              "/node-24/" +
+              cpu +
+              "-unknown-linux-musl",
+        ),
+      );
+      Object.assign(families[1]!.context, { libc: "glibc" });
+      assert.throws(() => compilerHostReceipts(matrix, families));
+    }
   }
 });
 
@@ -521,5 +529,93 @@ void test("each Vapor Node host must cover all four languages on its own image",
     const replaced = structuredClone(families);
     replaced[3]!.context.binarySha256 = "f".repeat(64);
     assert.throws(() => compilerHostReceipts(matrix, replaced), /mixed compiler images/u);
+  }
+});
+
+void test("Bun Vapor host binds every language and both engine and authored diagnostics", () => {
+  const families = configurations
+    .filter((c) => c.vapor)
+    .map(({ sourceKind, backend }) => {
+      const selected = vaporFixtures[sourceKind];
+      const attempts = [attempt(sourceKind, backend), attempt(sourceKind, backend)];
+      const owner = {
+        ...context,
+        sourceKind,
+        backend,
+        runtimeBun: "1.3.14",
+        fixtureSha256: selected.fixtureSha256,
+      };
+      const produce = () => compilerFiveCaseBundles(root, matrix, owner, selected.oracle, attempts);
+      for (const value of attempts) {
+        Object.assign(value.packet!.environment, { node: "v24.3.0", bun: "1.3.14" });
+      }
+      assert.throws(produce);
+      for (const value of attempts) {
+        Object.assign(value.packet!, bunCompilerOracle(root, sourceKind, selected.oracle, backend));
+      }
+      const bundles = produce();
+      const packet = attempts[1]!.packet!;
+      const failure = packet.observations[2]!;
+      const error = failure.reference.errors[0] as { line: number };
+      error.line++;
+      assert.throws(produce);
+      error.line--;
+      if (failure.jsx) {
+        const native = failure.jsx.nativeFailure as { originalColumn: number };
+        native.originalColumn++;
+        assert.throws(produce);
+        native.originalColumn--;
+        packet.observations[0]!.jsx!.referenceModule!.code += " ";
+        assert.throws(produce);
+      }
+      return { context: owner, bundles };
+    });
+  const host = compilerHostReceipts(matrix, families);
+  assert.equal(host.receipts.length, 20);
+  assert.ok(
+    host.receipts.every(
+      (r) => r.row === "native-compiler/3.6+-vapor/vapor/bun-1.3.14/x86_64-unknown-linux-gnu",
+    ),
+  );
+});
+
+void test("Vapor binds its active image on macOS and Windows for both CPU targets", () => {
+  for (const platform of ["darwin", "win32"] as const) {
+    for (const architecture of ["arm64", "x64"] as const) {
+      const families = configurations
+        .filter((c) => c.vapor)
+        .map(({ sourceKind, backend }) => {
+          const fixture = vaporFixtures[sourceKind];
+          const owner = {
+            ...context,
+            sourceKind,
+            backend,
+            platform,
+            architecture,
+            runtimeNode: "v24.21.0",
+            fixtureSha256: fixture.fixtureSha256,
+          };
+          const pair = [attempt(sourceKind, backend), attempt(sourceKind, backend)];
+          const produce = () => compilerFiveCaseBundles(root, matrix, owner, fixture.oracle, pair);
+          assert.throws(produce);
+          for (const value of pair)
+            Object.assign(value.packet!.environment, {
+              platform,
+              architecture,
+              node: owner.runtimeNode,
+              glibc: null,
+            });
+          return { context: owner, bundles: produce() };
+        });
+      const host = compilerHostReceipts(matrix, families);
+      assert.equal(host.receipts.length, 20);
+      const cpu = architecture === "arm64" ? "aarch64" : "x86_64";
+      const suffix = platform === "darwin" ? "apple-darwin" : "pc-windows-msvc";
+      assert.ok(
+        host.receipts.every(
+          (r) => r.row === `native-compiler/3.6+-vapor/vapor/node-24/${cpu}-${suffix}`,
+        ),
+      );
+    }
   }
 });
