@@ -1,3 +1,5 @@
+import { patinaHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
+import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -38,11 +40,11 @@ function attempt(): PatinaCapture {
 
 void test("Patina proves five Vue 3 cases in each syntax with real path variants", () => {
   const rows = patinaBundles(context, binary, [attempt(), attempt()]).flatMap((b) => b.receipts);
-  assert.equal(new Set(rows.map((r) => r.selectorId)).size, 25);
-  assert.equal(new Set(rows.map((r) => r.combinationId)).size, 5);
+  assert.equal(new Set(rows.map((r) => r.selectorId)).size, 55);
+  assert.equal(new Set(rows.map((r) => r.combinationId)).size, 11);
   for (const r of rows) assert.deepEqual(r.sourcePacket, r.candidatePacket);
   const examples = patinaExamples();
-  assert.equal(examples.length, 75);
+  assert.equal(examples.length, 165);
   const observed = observePatina((text, options) => {
     const match = examples.find((e) => e.options.filename === options.filename && e.text === text);
     if (match) return match.expected;
@@ -93,4 +95,19 @@ void test("Patina rejects stale or identically corrupted captures in both proces
     mutate(edited);
     assert.throws(() => patinaBundles(context, binary, [edited, structuredClone(edited)]));
   }
+});
+
+void test("Patina requires all eleven Vue 3 kinds on one observed host", () => {
+  const matrix = buildV1SupportMatrix();
+  const bundles = patinaBundles(context, binary, [attempt(), attempt()]);
+  const rows = patinaHostReceipts(matrix, context, bundles);
+  assert.equal(rows.length, 55);
+  assert.deepEqual(
+    [...new Set(rows.map((r) => r.row))],
+    ["native-linter/3.x/analysis/node-24/x86_64-unknown-linux-gnu"],
+  );
+  assert.equal(rows.filter((r) => r.classification === "automated-negative").length, 11);
+  assert.ok(rows.every((r) => r.qualificationSet === null));
+  assert.throws(() => patinaHostReceipts(matrix, context, bundles.slice(1)));
+  assert.throws(() => patinaHostReceipts(matrix, { ...context, runAttempt: 2 }, bundles));
 });

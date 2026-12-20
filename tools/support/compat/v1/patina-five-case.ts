@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import { V1_CASES, type V1Case } from "./support-matrix.ts";
 
-const extensions = ["vue", "htm", "html", "jsx", "tsx"] as const;
+const extensions = [
+  "vue",
+  "htm",
+  "html",
+  "jsx",
+  "tsx",
+  "js",
+  "mjs",
+  "cjs",
+  "ts",
+  "mts",
+  "cts",
+] as const;
 const layouts = ["unicode 雪🌸", "crlf", "symlink"] as const;
 const deprecated = "script/no-deprecated-destroyed-lifecycle";
 const nativeEvent = "vue/no-deprecated-v-on-native-modifier";
@@ -55,10 +67,62 @@ function diagnostic(
   };
 }
 
+function plainScript(ext: string, filename: string, nl: string, kind: V1Case) {
+  const common = ext === "cjs" || ext === "cts";
+  const annotation = ext.endsWith("ts") ? ": null" : "";
+  const script = (body: string) =>
+    [
+      "/* 雪🌸 */",
+      common
+        ? 'const { defineComponent } = require("vue");'
+        : 'import { defineComponent } from "vue";',
+      (common ? "module.exports = " : "export default ") +
+        "defineComponent({ render()" +
+        annotation +
+        " { " +
+        body +
+        " } });",
+      "",
+    ].join(nl);
+  // An incomplete return is legal syntax but violates the Vue render contract.
+  const good = script("return null;");
+  const text =
+    kind === "negative"
+      ? script("if (this.ok) return null;")
+      : kind === "boundary"
+        ? script("if (this.ok) return null; else return null;")
+        : kind === "malformed-edit"
+          ? script("return;")
+          : good;
+  const rule = "script/require-render-return";
+  const diagnostics =
+    kind === "negative" || kind === "malformed-edit"
+      ? [diagnostic(text, "render", rule, "Expected to return a value in render function.")]
+      : [];
+  const start = Buffer.byteLength(good.slice(0, good.lastIndexOf(" null;")));
+  const edit =
+    kind === "malformed-edit"
+      ? { start, end: start + 5, newText: "" }
+      : kind === "repair"
+        ? { start, end: start, newText: " null" }
+        : null;
+  return {
+    id: "native-linter-vue3x/" + ext + "/" + kind,
+    kind,
+    text,
+    edit,
+    options: { filename, enabledRules: [rule], includeFixes: true, helpLevel: "none" },
+    expected: { filename, diagnostics, errorCount: diagnostics.length, warningCount: 0 },
+    fixed: null,
+  };
+}
+
 function example(ext: (typeof extensions)[number], layout: (typeof layouts)[number], kind: V1Case) {
   const filename = layout + "/Probe." + ext;
   const nl = layout === "crlf" ? "\r\n" : "\n";
   const jsx = ext === "jsx" || ext === "tsx";
+  if (!jsx && ext !== "vue" && ext !== "html" && ext !== "htm")
+    return plainScript(ext, filename, nl, kind);
   const markup = (attr: string) => {
     const body = ["<!-- 雪🌸 -->", "<Card " + attr + " />"];
     return (ext === "vue" ? ["<template>", ...body, "</template>", ""] : [...body, ""]).join(nl);

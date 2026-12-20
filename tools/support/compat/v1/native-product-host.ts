@@ -11,6 +11,7 @@ import {
   validateV1FiveCaseReceiptBundles,
   type V1FiveCaseReceiptBundle,
 } from "./five-case-receipts.ts";
+import { patinaExamples } from "./patina-five-case.ts";
 import { glyphExamples } from "./glyph-five-case.ts";
 import type { buildV1SupportMatrix } from "./support-matrix.ts";
 
@@ -19,6 +20,23 @@ export function glyphHostReceipts(
   context: CompilerReceiptContext,
   bundles: V1FiveCaseReceiptBundle[],
 ) {
+  return hostReceipts(matrix, context, bundles, "formatter");
+}
+
+export function patinaHostReceipts(
+  matrix: ReturnType<typeof buildV1SupportMatrix>,
+  context: CompilerReceiptContext,
+  bundles: V1FiveCaseReceiptBundle[],
+) {
+  return hostReceipts(matrix, context, bundles, "native-linter");
+}
+
+function hostReceipts(
+  matrix: ReturnType<typeof buildV1SupportMatrix>,
+  context: CompilerReceiptContext,
+  bundles: V1FiveCaseReceiptBundle[],
+  product: "formatter" | "native-linter",
+) {
   validateV1FiveCaseReceiptBundles(matrix, bundles);
   const platform = compilerPlatform(context);
   const version = context.runtimeBun ?? context.runtimeNode?.slice(1).split(".")[0];
@@ -26,16 +44,18 @@ export function glyphHostReceipts(
   assert.ok(context.runtimeBun ? version === "1.3.14" : version === "22" || version === "24");
   const runtime = { name: context.runtimeBun ? "bun" : "node", version, target: platform.target };
   const selectors = new Map(
-    matrix.caseSelectors.filter((s) => s.product === "formatter").map((s) => [s.id, s]),
+    matrix.caseSelectors
+      .filter((s) => s.product === product && (product === "formatter" || s.vue === "3.x"))
+      .map((s) => [s.id, s]),
   );
-  const fixture = digest(glyphExamples());
+  const fixture = digest(product === "formatter" ? glyphExamples() : patinaExamples());
   const result: V1ExactCandidateReceiptBundle = {
     schema: V1_EXACT_CANDIDATE_BUNDLE_SCHEMA,
     receipts: [],
   };
   for (const receipt of bundles.flatMap((b) => b.receipts)) {
     const selector = selectors.get(receipt.selectorId);
-    assert.ok(selector, "unexpected or duplicate formatter selector");
+    assert.ok(selector, "unexpected or duplicate native selector");
     selectors.delete(selector.id);
     assert.equal(receipt.mode, "release");
     assert.equal(receipt.sourceSha, context.candidate);
@@ -52,7 +72,7 @@ export function glyphHostReceipts(
     assert.deepEqual(receipt.runtime, { ...runtime, ...platform, vue: selector.vue });
     const rows: typeof matrix.requiredRows = matrix.requiredRows.filter(
       (row) =>
-        row.product === "formatter" &&
+        row.product === product &&
         row.vue === selector.vue &&
         row.backend === selector.backend &&
         row.host === runtime.target &&
@@ -62,7 +82,11 @@ export function glyphHostReceipts(
     assert.equal(rows.length, 1);
     result.receipts.push({
       schema: V1_EXACT_CANDIDATE_RECEIPT_SCHEMA,
-      id: "glyph-host:" + receipt.id + ":" + receipt.receiptSha256,
+      id:
+        (product === "formatter" ? "glyph-host:" : "patina-host:") +
+        receipt.id +
+        ":" +
+        receipt.receiptSha256,
       classification: receipt.case === "negative" ? "automated-negative" : "automated-positive",
       row: rows[0]!.id,
       outcome: "passed",
@@ -79,7 +103,7 @@ export function glyphHostReceipts(
       manualReason: null,
     });
   }
-  assert.equal(selectors.size, 0, "missing formatter selector");
+  assert.equal(selectors.size, 0, "missing native selector");
   validateV1ExactCandidateReceiptBundle(matrix, result, context);
   return result.receipts;
 }
