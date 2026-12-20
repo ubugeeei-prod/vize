@@ -272,6 +272,13 @@ runs:
       env:
         VIZE_TEST_CONTENT_MAPPER_TSGO: ${{ runner.temp }}/native-beta-10741/node_modules/@typescript/typescript-linux-x64/lib/tsc
       run: . "$GITHUB_ACTION_PATH/scripts/test-typescript-7-1-lsp-editor-answers-over-the-content-mapper.sh"
+    - name: Test the stable TypeScript 7.1.2 mapper CLI and editor contracts
+      if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (!cancelled()) }}
+      shell: bash
+      env:
+        VIZE_TEST_CONTENT_MAPPER_TSGO: ${{ github.workspace }}/tests/node_modules/nuxt-checker-linux-x64/lib/tsc
+        VIZE_TEST_TANSTACK_TABLE_CORE: ${{ runner.temp }}/tanstack-slot-14824/node_modules/@tanstack/table-core
+      run: . "$GITHUB_ACTION_PATH/scripts/test-stable-mapper-consumers.sh"
     - name: Preserve actual native inputs and responses
       if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (always()) }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
