@@ -105,10 +105,13 @@ void test("Patina requires all eleven kinds for Vue 2.7 and Vue 3 on one observe
   const bundles = patinaBundles(context, binary, [attempt(), attempt()]);
   const rows = patinaHostReceipts(matrix, context, bundles);
   assert.equal(rows.length, 110);
-  assert.deepEqual([...new Set(rows.map((r) => r.row))].sort(), [
-    "native-linter/2.7/analysis/node-24/x86_64-unknown-linux-gnu",
-    "native-linter/3.x/analysis/node-24/x86_64-unknown-linux-gnu",
-  ]);
+  assert.deepEqual(
+    new Set(rows.map((r) => r.row)),
+    new Set([
+      "native-linter/2.7/analysis/node-24/x86_64-unknown-linux-gnu",
+      "native-linter/3.x/analysis/node-24/x86_64-unknown-linux-gnu",
+    ]),
+  );
   assert.equal(rows.filter((r) => r.classification === "automated-negative").length, 22);
   assert.ok(rows.every((r) => r.qualificationSet === null));
   assert.throws(() => patinaHostReceipts(matrix, context, bundles.slice(1)));

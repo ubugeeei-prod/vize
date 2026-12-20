@@ -1,0 +1,3 @@
+/* 雪🌸 */
+const { defineComponent } = require("vue");
+module.exports = defineComponent({ destroyed() {}, render() { return null; } });

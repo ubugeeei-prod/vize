@@ -604,13 +604,28 @@
         "files": [
           {
             "path": "Legacy.vue.txt",
-            "role": "issue-authored-reproduction",
+            "role": "plain-object-control",
             "sha256": "1cd83601bea4b796033d24f02e61fc26196f70e12f18331b5a5cda78e74f0a53"
           },
           {
             "path": "Modern.vue.txt",
             "role": "negative-control",
             "sha256": "be47b05304997d3f2ef60b92d7cb789bf4317f958e2b287cc07e5b39d8c3b9da"
+          },
+          {
+            "path": "Legacy.cjs.txt",
+            "role": "authored-regression",
+            "sha256": "8832847e250c73b6619a52825db22c8cc9c1e487c37924135d098ab29ddd1933"
+          },
+          {
+            "path": "Legacy.cts.txt",
+            "role": "authored-regression",
+            "sha256": "8ba76feda45acec75be5dab4616f7d42d50fd132123e53e756d14ec980d9a942"
+          },
+          {
+            "path": "NativeEvent.vue.txt",
+            "role": "authored-regression",
+            "sha256": "3a24761737b56300578a1d8cccf7c8bdcb0094a73458be720428e55a492f190f"
           }
         ]
       },
@@ -622,7 +637,9 @@
             "kind": "source-inspection",
             "dialects": [
               "vue3-sfc",
-              "js"
+              "html-template",
+              "js",
+              "ts"
             ],
             "selector": "linter manifest pinned authored sources"
           }
