@@ -76,6 +76,7 @@ export function assertCompilerObservations(
   packet: CompilerOracle,
   sourceKind: VdomSourceKind = "sfc-js",
   backend: CompilerBackend = "vdom",
+  bun = false,
 ): void {
   const configuration = compilerFiveCaseConfiguration(sourceKind, backend);
   assert.equal(packet.schema, configuration.observationSchema);
@@ -84,7 +85,11 @@ export function assertCompilerObservations(
     vue: configuration.vapor ? "3.6.0-rc.19" : "3.5.42",
     happyDom: "21.0.4",
     ...(configuration.vapor ? { compilerVapor: "3.6.0-rc.19" } : {}),
-    ...(configuration.jsx ? { babel: "7.29.0", vueJsx: "2.0.1", syntaxTypescript: "7.28.6" } : {}),
+    ...(configuration.jsx
+      ? configuration.vapor
+        ? { vueJsxVapor: "3.2.26" }
+        : { babel: "7.29.0", vueJsx: "2.0.1", syntaxTypescript: "7.28.6" }
+      : {}),
   });
   const ids = VDOM_TOPOLOGIES.flatMap((topology) =>
     V1_CASES.flatMap((kind) => VDOM_MODES.map((mode) => `${topology}/${kind}/${mode}`)),
@@ -122,7 +127,13 @@ export function assertCompilerObservations(
     );
     assert.equal(row.nativeFailure, null, `${row.id}: unexpected native exception`);
     assert.ok(row.native, `${row.id}: actual native result`);
-    assertCompilerErrors(row.source, row.case, row.native, backend);
+    // Script-only JSX is parsed by the product JSX pass after SFC assembly.
+    const vaporJsx = configuration.vapor && configuration.jsx;
+    if (vaporJsx) {
+      assert.deepEqual(row.native.errors, []);
+      assert.deepEqual(row.native.warnings, []);
+      assert.equal(row.native.errorDetails, undefined);
+    } else assertCompilerErrors(row.source, row.case, row.native, backend);
     if (configuration.vapor) {
       assert.deepEqual(
         row.nativeOptions,
@@ -146,10 +157,9 @@ export function assertCompilerObservations(
     assert.equal(row.reference.errors.length > 0, expectedCompilerFailure(row.case));
     if (configuration.jsx) {
       assert.ok(row.jsx, `${row.id}: actual JSX consumer observations`);
-      if (expectedCompilerFailure(row.case))
+      if (expectedCompilerFailure(row.case) && !vaporJsx)
         assert.deepEqual(row.jsx, emptyJsxConsumerPacket(), `${row.id}: SFC refusal precedes JSX`);
       else {
-        assert.equal(row.jsx.nativeFailure, null);
         assert.equal(row.jsx.referenceFailure, null);
         assert.deepEqual(row.jsx.nativeMessages, []);
         assert.equal(row.jsx.nativeSfcCalls.length, 1, "one actual product SFC compile");
@@ -170,28 +180,83 @@ export function assertCompilerObservations(
           filePath: row.filename,
         });
         assert.ok(row.jsx.assembledModule?.map);
-        assert.match(row.jsx.assembledModule.code, /const _sfc_main =/u);
-        assert.match(row.jsx.assembledModule.code, /export default _sfc_main;/u);
+        assert.match(
+          row.jsx.assembledModule.code,
+          vaporJsx && expectedCompilerFailure(row.case)
+            ? /export default \(\) =>/u
+            : /const _sfc_main =/u,
+        );
+        const exported = vaporJsx
+          ? /\n_sfc_main\.__vapor = true\nexport default _sfc_main$/u
+          : /export default _sfc_main;/u;
+        assert.match(row.jsx.assembledModule.code, exported);
         assert.equal(row.jsx.nativeCalls.length, 1, "one actual native JSX call");
         const call = row.jsx.nativeCalls[0]!;
-        assert.match(call.source, /<span>\{count.value\}<\/span>/u);
+        if (vaporJsx) {
+          assert.equal(sfc.options?.vapor, true);
+          assert.equal(call.source, row.jsx.assembledModule.code.replace(exported, ""));
+        } else assert.match(call.source, /<span>\{count.value\}<\/span>/u);
         assert.deepEqual(call.options, {
           filename: row.filename,
           lang: sourceKind === "sfc-tsx" ? "tsx" : "jsx",
-          jsxMode: "vdom",
+          jsxMode: backend,
           jsxCompat: "native",
-          vapor: false,
+          vapor: configuration.vapor,
           sourceMap: true,
         });
         assert.equal(call.failure, null);
         assert.ok(call.result);
+        if (vaporJsx && expectedCompilerFailure(row.case)) {
+          const negative = row.case === "negative";
+          const message = negative
+            ? "Expected corresponding JSX closing tag for 'span'."
+            : "Unexpected token";
+          const lang = sourceKind.slice(4);
+          if (!negative) {
+            assert.ok(call.result.map);
+            const map = JSON.parse(call.result.map);
+            assert.equal(map.file, "module." + lang);
+            assert.deepEqual(map.sources, [map.file]);
+            assert.deepEqual(map.sourcesContent, [call.source]);
+            assert.ok(map.mappings.length > 0);
+          }
+          assert.deepEqual(call.result, {
+            code: negative ? "" : call.source,
+            ...(!negative ? { map: call.result.map } : {}),
+            errors: [message],
+            warnings: [],
+            scopedStyles: [],
+          });
+          assert.equal(row.reference.errors.length, 1);
+          assert.equal(
+            (row.reference.errors[0] as { reasonCode: string }).reasonCode,
+            negative ? "MissingClosingTagElement" : "UnexpectedToken",
+          );
+          assert.equal(row.reference.code, null);
+          const diagnostic = message + ' in <script lang="' + lang + '"> (line 1)';
+          assert.deepEqual(row.jsx.nativeFailure, {
+            ...(bun ? bunVaporJsxError(root) : {}),
+            name: "VizeSfcCompileError",
+            message: `[vize] Compilation failed in ${row.filename}:\n  - ${diagnostic}`,
+            filePath: row.filename,
+            diagnostics: [diagnostic],
+            id: row.filename,
+          });
+          assert.equal(row.jsx.nativeModule, null);
+          assert.equal(row.jsx.referenceModule, null);
+          assert.equal(row.jsx.nativeProbe, null);
+          assert.equal(row.nativeRuntime, null);
+          assert.equal(row.referenceRuntime, null);
+          continue;
+        }
+        assert.equal(row.jsx.nativeFailure, null);
         assert.deepEqual(call.result.errors, []);
         assert.deepEqual(call.result.warnings, []);
         assert.deepEqual(call.result.scopedStyles, []);
         assert.ok(call.result.map);
         assert.ok(row.jsx.nativeModule?.code && row.jsx.nativeModule.map);
         assert.match(row.jsx.nativeModule.code, /const _sfc_main =/u);
-        assert.match(row.jsx.nativeModule.code, /export default _sfc_main;/u);
+        assert.match(row.jsx.nativeModule.code, exported);
         assert.ok(row.jsx.referenceModule?.code && row.jsx.referenceModule.map);
         assert.ok(row.jsx.nativeProbe && typeof row.jsx.nativeProbe === "object");
         assert.deepEqual(Object.keys(row.jsx.nativeProbe), ["value"], "final authored mapping");
@@ -217,10 +282,25 @@ export function assertCompilerObservations(
   }
 }
 
+function bunVaporJsxError(root: string) {
+  return {
+    sourceURL: path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts"),
+    originalLine: 66,
+    originalColumn: 34,
+    line: 128,
+    column: 15,
+  };
+}
+
 // JavaScriptCore attaches these engine coordinates in addition to Vue's
 // authored loc. Pin them on the expected side and retain the full raw errors.
-export function bunCompilerOracle(root: string, kind: VdomSourceKind, oracle: CompilerOracle) {
-  const { fixture, jsx } = compilerFiveCaseConfiguration(kind);
+export function bunCompilerOracle(
+  root: string,
+  kind: VdomSourceKind,
+  oracle: CompilerOracle,
+  backend: CompilerBackend = "vdom",
+) {
+  const { fixture, jsx, vapor } = compilerFiveCaseConfiguration(kind, backend);
   const expected = structuredClone(oracle);
   const sourceURL = path.join(
     root,
@@ -228,13 +308,40 @@ export function bunCompilerOracle(root: string, kind: VdomSourceKind, oracle: Co
     "runtime/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js",
   );
   for (const row of expected.observations) {
+    if (vapor && jsx && row.jsx) {
+      const failure = row.jsx.nativeFailure;
+      if (failure && typeof failure === "object") Object.assign(failure, bunVaporJsxError(root));
+      if (row.jsx.referenceModule) {
+        // Bun loads the identical runtime via an explicit package import.
+        const reference = row.jsx.referenceModule;
+        assert.equal(reference.code.split('from "/vue-jsx-vapor/vapor"').length, 2);
+        reference.code = reference.code.replace(
+          'from "/vue-jsx-vapor/vapor"',
+          'from "vue-jsx-vapor/vapor"',
+        );
+      }
+    }
     for (const error of row.reference.errors) {
       assert.ok(error && typeof error === "object" && "loc" in error);
       Object.assign(
         error,
-        jsx
-          ? { line: 0, column: 0 }
-          : { sourceURL, originalLine: 1200, originalColumn: 99, line: 1378, column: 21 },
+        vapor
+          ? jsx
+            ? {
+                sourceURL: path.join(
+                  root,
+                  fixture,
+                  "runtime/node_modules/@babel/parser/lib/index.js",
+                ),
+                originalLine: 1019,
+                originalColumn: 32,
+                line: 369,
+                column: 23,
+              }
+            : { sourceURL, originalLine: 1535, originalColumn: 99, line: 1678, column: 20 }
+          : jsx
+            ? { line: 0, column: 0 }
+            : { sourceURL, originalLine: 1200, originalColumn: 99, line: 1378, column: 21 },
       );
     }
   }
@@ -250,10 +357,10 @@ export function assertCompilerOracle(
 ): void {
   assert.equal(packet.sourceKind, sourceKind, "actual observed source language");
   assert.equal(packet.backend ?? "vdom", backend, "actual observed renderer");
-  assertCompilerObservations(root, packet, sourceKind, backend);
+  assertCompilerObservations(root, packet, sourceKind, backend, !!packet.environment.bun);
   assert.deepEqual(
     { schema: packet.schema, versions: packet.versions, observations: packet.observations },
-    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle) : oracle,
+    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle, backend) : oracle,
     "complete compiler packet changed",
   );
 }

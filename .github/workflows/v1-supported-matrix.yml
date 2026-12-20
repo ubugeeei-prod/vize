@@ -150,6 +150,18 @@ jobs:
             source-kind: sfc-ts
             backend: vapor
             fixture: tests/fixtures/qualification/v1-vapor-five-case-ts
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
+            arch: x64
+            source-kind: sfc-jsx
+            backend: vapor
+            fixture: tests/fixtures/qualification/v1-vapor-five-case-jsx
+          - runner: blacksmith-32vcpu-ubuntu-2404
+            platform: linux
+            arch: x64
+            source-kind: sfc-tsx
+            backend: vapor
+            fixture: tests/fixtures/qualification/v1-vapor-five-case-tsx
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       COMPILER_PLATFORM: ${{ matrix.platform }}

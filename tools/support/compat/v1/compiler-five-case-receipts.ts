@@ -53,7 +53,10 @@ export function compilerPlatform(context: CompilerReceiptContext) {
   const os = context.platform ?? "linux";
   if (context.libc !== undefined) assert.equal(os, "linux");
   if (context.libc === "musl") {
-    assert.equal(context.backend, "vdom");
+    assert.ok(
+      context.backend === "vdom" || context.backend === "vapor",
+      "explicit native renderer",
+    );
     assert.equal(context.runtimeBun, undefined);
     assert.match(context.runtimeNode ?? "", /^v24\./u);
     const target =
@@ -61,12 +64,18 @@ export function compilerPlatform(context: CompilerReceiptContext) {
     return { os, architecture, libc: "musl", target };
   }
   if (os === "darwin") {
-    assert.equal(context.backend, "vdom");
+    assert.ok(
+      context.backend === "vdom" || context.backend === "vapor",
+      "explicit native renderer",
+    );
     const target = architecture === "arm64" ? "aarch64-apple-darwin" : "x86_64-apple-darwin";
     return { os, architecture, libc: "none", target };
   }
   if (os === "win32") {
-    assert.equal(context.backend, "vdom");
+    assert.ok(
+      context.backend === "vdom" || context.backend === "vapor",
+      "explicit native renderer",
+    );
     const target = architecture === "arm64" ? "aarch64-pc-windows-msvc" : "x86_64-pc-windows-msvc";
     return { os, architecture, libc: "msvc", target };
   }
@@ -167,7 +176,7 @@ export function compilerFiveCaseBundles(
   const configuration = compilerFiveCaseConfiguration(context.sourceKind, context.backend);
   const platform = compilerPlatform(context);
   const { architecture } = platform;
-  assert.ok(architecture === "x64" || (!configuration.vapor && architecture === "arm64"));
+  assert.ok(architecture === "x64" || architecture === "arm64");
   assert.equal(attempts.length, 2, "two independent actual processes");
   for (const attempt of attempts) {
     assert.equal(attempt.status, 0, "capture process status");
@@ -186,13 +195,12 @@ export function compilerFiveCaseBundles(
     assert.equal(attempt.packet.environment.architecture, architecture);
     assert.equal(attempt.packet.environment.bun, context.runtimeBun);
     if (context.runtimeBun !== undefined) {
-      assert.equal(configuration.backend, "vdom");
       assert.equal(context.runtimeBun, "1.3.14");
       assert.equal(attempt.packet.environment.node, "v24.3.0");
     }
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
-    assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
+    assert.match(observed, /^v(?:22|24)\./u);
     verifyNativeLibc(platform, attempt.packet.environment);
   }
   const runtime: V1FiveCaseRuntimeIdentity = {

@@ -95,29 +95,36 @@ function main(): void {
   if (!configuration.vapor && configuration.sourceKind === "sfc-js") {
     // The other matrix jobs build independent images. Replay their languages
     // here so the host row is backed by one binary and one complete capture.
-    const families = [initial];
-    for (const kind of VDOM_SOURCE_KINDS) {
-      if (kind === configuration.sourceKind) continue;
-      const next = compilerFiveCaseConfiguration(kind, "vdom");
-      execFileSync(
-        platform === "win32" ? process.execPath : "npm",
-        [
-          ...(platform === "win32"
-            ? [path.join(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")]
-            : []),
-          "ci",
-          "--ignore-scripts",
-          "--no-audit",
-          "--no-fund",
-          "--prefix",
-          path.join(root, next.fixture, "runtime"),
-        ],
-        { cwd: root, stdio: "inherit" },
-      );
-      families.push(observe(root, next, path.join(output, "raw", "host", kind)));
-    }
     const matrix = buildV1SupportMatrix();
-    const receipts = compilerHostReceipts(matrix, families);
+    const captureHost = (backend: "vdom" | "vapor") => {
+      const families = backend === "vdom" ? [initial] : [];
+      for (const kind of VDOM_SOURCE_KINDS) {
+        if (kind === configuration.sourceKind && backend === configuration.backend) continue;
+        const next = compilerFiveCaseConfiguration(kind, backend);
+        execFileSync(
+          platform === "win32" ? process.execPath : "npm",
+          [
+            ...(platform === "win32"
+              ? [path.join(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")]
+              : []),
+            "ci",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--prefix",
+            path.join(root, next.fixture, "runtime"),
+          ],
+          { cwd: root, stdio: "inherit" },
+        );
+        const family = observe(root, next, path.join(output, "raw", "host", backend, kind));
+        assert.equal(family.context.binarySha256, initial.context.binarySha256);
+        assert.equal(family.context.buildToken, initial.context.buildToken);
+        families.push(family);
+      }
+      return compilerHostReceipts(matrix, families);
+    };
+    const receipts = captureHost("vdom");
+    receipts.receipts.push(...captureHost("vapor").receipts);
     receipts.receipts.push(...glyphHostReceipts(matrix, initial.context, initial.glyph));
     if (bun && platform === "linux" && arch === "x64") {
       const installer = process.env.VIZE_BUN_HOST_EXECUTABLE;
