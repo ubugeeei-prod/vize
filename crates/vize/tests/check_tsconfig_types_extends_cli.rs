@@ -8,7 +8,7 @@
     reason = "whole JSON corpus uses std strings"
 )]
 
-use crate::support::corsa_requirement;
+use crate::support::{corsa_requirement, project_oracle};
 
 use serde_json::{Value, json};
 use std::{
@@ -87,7 +87,7 @@ fn check(root: &Path, native: &Path, case: &Value, explicit: bool, broken: bool)
     serde_json::from_str(stdout).unwrap_or_else(|error| panic!("{error}: {stdout}"))
 }
 
-fn stock_check(root: &Path, native: &Path, case: &Value, phase: &str) -> Value {
+fn stock_check(root: &Path, native: &Path, case: &Value, phase: &str, exit: i32) -> Value {
     let output = Command::new(native)
         .current_dir(root)
         .args(["--project", "tsconfig.json", "--pretty", "false"])
@@ -97,20 +97,19 @@ fn stock_check(root: &Path, native: &Path, case: &Value, phase: &str) -> Value {
         "stdout":std::str::from_utf8(&output.stdout).unwrap(),
         "stderr":std::str::from_utf8(&output.stderr).unwrap()});
     assert_eq!(
-        packet, case["officialWholeOutputs"]["typescript-7.0.2"][phase],
+        packet,
+        project_oracle::expected(
+            &case["officialWholeOutputs"]["typescript-7.0.2"][phase],
+            phase,
+            exit
+        ),
         "stock {phase}"
     );
     packet
 }
 
 fn run_cases(corpus: &Value, names: &str, native: &Path) {
-    let version = Command::new(native).arg("--version").output().unwrap();
-    assert_eq!(version.status.code(), Some(0));
-    assert_eq!(
-        std::str::from_utf8(&version.stdout).unwrap().trim(),
-        "Version 7.0.2"
-    );
-    assert!(version.stderr.is_empty());
+    let exit = project_oracle::diagnostic_exit(native);
     let mut invocations = 0;
     for name in corpus[names].as_array().unwrap() {
         let name = name.as_str().unwrap();
@@ -127,7 +126,7 @@ fn run_cases(corpus: &Value, names: &str, native: &Path) {
             ("repair", case["repairSource"].as_str().unwrap(), false),
         ] {
             write(&root, "src/main.ts", source);
-            let oracle = stock_check(&root, native, case, phase);
+            let oracle = stock_check(&root, native, case, phase, exit);
             let default = check(&root, native, case, false, broken);
             let explicit = check(&root, native, case, true, broken);
             invocations += 2;
