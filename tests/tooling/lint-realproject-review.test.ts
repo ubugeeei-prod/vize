@@ -10,6 +10,7 @@ import {
   loadLintSnapshotAlignments,
   verifyLintSnapshotAlignment,
 } from "../_helpers/lint-snapshot-alignment.ts";
+import { verifyNuxtUiRekaRefresh } from "../_helpers/lint-snapshot-warnings-refresh.ts";
 import { verifyModeSuffixPolicy } from "../_helpers/lint-snapshot-nuxt-mode-suffix-refresh.ts";
 import { reviewLocalizedRequireScopedStyle } from "./support/lint-output-policy-review.ts";
 
@@ -271,4 +272,23 @@ test("the official comparison retains all 51 explicit rules and complete 316 pro
     fs.readFileSync(path.join(review, "official-oracle-summary.json"), "utf8"),
   );
   assert.equal(sha256(raw), summary.rawSha256);
+});
+
+test("Nuxt UI Reka refresh rejects lost and relocated diagnostics", () => {
+  const archive = JSON.parse(
+    gunzipSync(
+      fs.readFileSync(path.join(review, "../2026-12-20-nuxt-ui-reka/snapshots.json.gz")),
+    ).toString(),
+  );
+  const { previousRaw, currentRaw } = archive.entries[0];
+  const packets = JSON.parse(currentRaw);
+  const calendar = packets.find((entry: { file: string }) => entry.file.endsWith("/Calendar.vue"));
+  const verify = () => verifyNuxtUiRekaRefresh("nuxt-ui", previousRaw, JSON.stringify(packets));
+  verify();
+  calendar.messages[1].line++;
+  assert.throws(verify);
+  calendar.messages[1].line--;
+  calendar.messages.shift();
+  calendar.warningCount--;
+  assert.throws(verify);
 });
