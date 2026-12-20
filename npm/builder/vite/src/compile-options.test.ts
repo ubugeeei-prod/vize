@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import { buildCompileBatchOptions, buildCompileFileOptions } from "./compile-options.ts";
+import { usesIndexedIf } from "./plugin/vapor-runtime.ts";
 
 const fileOptions = buildCompileFileOptions("/src/App.vue", {
   sourceMap: false,
@@ -109,3 +110,16 @@ assert.notDeepEqual(
   batchOptions,
   "precompile cache identity must distinguish Nuxt macro extraction",
 );
+
+// A version switch invalidates batch output and reaches on-demand compiles too.
+for (const vaporIndexedIf of [false, true]) {
+  const options = { ...batchInput, vapor: true, vaporIndexedIf };
+  assert.equal(buildCompileFileOptions("/src/App.vue", options).vaporIndexedIf, vaporIndexedIf);
+  assert.equal(buildCompileBatchOptions(options).vaporIndexedIf, vaporIndexedIf);
+}
+for (const version of ["3.5.99", "3.6.0-beta.20", "3.6.0-rc.9", "3.6.0-rc.19", "unknown"]) {
+  assert.equal(usesIndexedIf(version), false, version);
+}
+for (const version of ["3.6.0-rc.20", "3.6.0-rc.21", "3.6.0", "3.6.1", "3.7.0"]) {
+  assert.equal(usesIndexedIf(version), true, version);
+}

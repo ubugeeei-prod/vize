@@ -179,7 +179,7 @@ fn compile_descriptor(
             std::path::Path::new(opts.filename.as_deref().unwrap_or("anonymous.vue")),
         )
         .and_then(|type_project| {
-            whitespace.apply(|| {
+            super::codegen_options::with_sfc_options(whitespace, opts.vapor_indexed_if, || {
                 compile_sfc_for_adapter_with_project(
                     descriptor,
                     compile_opts,

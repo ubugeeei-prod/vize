@@ -14,6 +14,7 @@ import {
   redeclaredDerivedPropMemberReason,
 } from "../../fixtures/lint_divergence/inherited_prop_members.ts";
 import { baselineParserIntentionalReason } from "../../fixtures/lint_divergence/parser_intentional.ts";
+import { vueTemplateBaselineReason } from "../../fixtures/lint_divergence/vue_template_intentional.ts";
 import { unusedEmitPatinaReading } from "../../fixtures/lint_divergence/unused_emit_names.ts";
 import {
   indexRealProjectLocationSource,
@@ -920,6 +921,8 @@ function baselineIntentionalReason(finding: LintRecord, cwd: string): string | n
   }
   const parser = baselineParserIntentionalReason(finding, source);
   if (parser !== null) return parser;
+  const vueTemplate = vueTemplateBaselineReason(finding, source);
+  if (vueTemplate !== null) return vueTemplate;
   const componentRegistration = componentRegistrationBaselineIntentionalReason(finding, source);
   if (componentRegistration !== null) return componentRegistration;
   if (

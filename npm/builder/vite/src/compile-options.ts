@@ -25,6 +25,7 @@ export interface CompileFileOptions extends PluginVueCompileOptions {
   experimentalSelfComponent?: boolean;
   experimentalStrictSlotChildren?: boolean;
   experimentalServerScript?: boolean;
+  vaporIndexedIf?: boolean;
   runtimeModuleName?: string;
   runtimeGlobalName?: string;
   vueVersion?: string | number;
@@ -56,6 +57,7 @@ export interface CompileBatchOptions extends PluginVueCompileOptions {
   experimentalSelfComponent?: boolean;
   experimentalStrictSlotChildren?: boolean;
   experimentalServerScript?: boolean;
+  vaporIndexedIf?: boolean;
   runtimeModuleName?: string;
   runtimeGlobalName?: string;
   vueVersion?: string | number;
@@ -75,6 +77,7 @@ export function buildCompileFileOptions(
     sourceMap: options.sourceMap,
     ssr: options.ssr,
     vapor: options.vapor,
+    ...(options.vaporIndexedIf === undefined ? {} : { vaporIndexedIf: options.vaporIndexedIf }),
     ...(options.nuxtPageMeta === undefined ? {} : { nuxtPageMeta: options.nuxtPageMeta }),
     ...(options.typeResolutionFallbackTsconfig === undefined
       ? {}
@@ -124,6 +127,7 @@ export function buildCompileBatchOptions(options: CompileBatchOptions): BatchCom
   return {
     ssr: options.ssr,
     vapor: options.vapor,
+    ...(options.vaporIndexedIf === undefined ? {} : { vaporIndexedIf: options.vaporIndexedIf }),
     ...(options.nuxtPageMeta === undefined ? {} : { nuxtPageMeta: options.nuxtPageMeta }),
     ...(options.typeResolutionFallbackTsconfig === undefined
       ? {}

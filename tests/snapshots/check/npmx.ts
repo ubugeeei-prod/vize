@@ -10,6 +10,7 @@ import {
 } from "../../_helpers/vize-check.ts";
 import { retainAppCheckPacket } from "../../_helpers/app-check-packet.ts";
 import { prepareLintFixtureDependencies } from "../../_helpers/lint-fixture-dependencies.ts";
+import { runVizeCheckWithInjectedTypeError } from "../_helpers/realworld.ts";
 import { prepareNpmxAppCheck } from "../../_helpers/npmx-check.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,9 +39,18 @@ describe(`${app.name} check (type checker)`, () => {
       argv,
     });
     console.log(`fileCount=${parsed.fileCount}, errorCount=${parsed.errorCount}`);
-    assert.ok(parsed.fileCount > 0, "fileCount should be > 0");
+    assert.equal(parsed.fileCount, 374);
+    assert.equal(parsed.errorCount, 0);
 
     const prettyOutput = stringifyDiagnosticSnapshot(parsed, cwd);
     assertSnapshot(SNAPSHOT_DIR, `${app.name}-check`, prettyOutput);
+  });
+
+  it("npmx.dev catches and repairs an injected TS2322", () => {
+    // The checkout outside this fixture cannot load @nuxt/test-utils from
+    // vite.config.ts. Run all three phases on the same prepared app.
+    const summary = runVizeCheckWithInjectedTypeError(fixture.app);
+    assert.deepEqual(summary.repairedDiagnostics, []);
+    fixture.verify();
   });
 });

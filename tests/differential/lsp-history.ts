@@ -23,6 +23,7 @@ import {
   withSlotsDisplayNameSuccessor,
   withWithDefaultsDisplayNameSuccessor,
 } from "./lsp-authored-prop-types-successor.ts";
+import { withPublicSlotInstanceSuccessor } from "./lsp-public-slot-instance-successor.ts";
 import { LspWire } from "./lsp-wire.ts";
 import { INITIALIZE_CAPABILITIES } from "./lsp-manifest.ts";
 import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
@@ -158,7 +159,7 @@ export function loadHistoryManifest(root = repositoryRoot) {
       assert.equal(entry.case, `${caseDirectory(entry.id)}/case.json`);
       const imported = withVueCompletionImportSuccessor(root, entry.id, expectedBytes);
       const previous = withCallHierarchyRangeSuccessor(root, entry.id, expectedBytes, imported);
-      const expected = withWithDefaultsDisplayNameSuccessor(
+      const displayed = withWithDefaultsDisplayNameSuccessor(
         root,
         entry.id,
         withSlotsDisplayNameSuccessor(
@@ -175,6 +176,7 @@ export function loadHistoryManifest(root = repositoryRoot) {
           ),
         ),
       ) as HistoryRecord[];
+      const expected = withPublicSlotInstanceSuccessor(root, entry.id, displayed);
       assert.equal(expected.length, recordCount(data), `${entry.id}: one record per step`);
       return { data, expected };
     }),

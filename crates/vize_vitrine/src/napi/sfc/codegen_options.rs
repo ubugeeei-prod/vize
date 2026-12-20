@@ -15,3 +15,12 @@ pub(super) fn sfc_codegen_options(
         ..defaults
     }
 }
+
+/// Enter both scopes on the compiling worker, including parallel batch jobs.
+pub(crate) fn with_sfc_options<R>(
+    whitespace: crate::whitespace::ResolvedWhitespace,
+    indexed_if: Option<bool>,
+    compile: impl FnOnce() -> R,
+) -> R {
+    vize_atelier_vapor::with_indexed_if(indexed_if.unwrap_or(false), || whitespace.apply(compile))
+}
