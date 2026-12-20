@@ -25,6 +25,24 @@ on {
       "tools/support/github/release-platforms.ts"
       "tools/support/github/build-napi-package.ts"
       "tools/support/github/clean-node-binaries.ts"
+      // Release builds never compile test targets, cfg(test) modules or
+      // snapshots, so a push changing only those leaves the warm disks
+      // current. Later patterns win: test fixture and program directories stay
+      // included because library sources embed files from them.
+      "!crates/*/tests/**"
+      "!davinci/*/tests/**"
+      "!crates/*/src/**/tests.rs"
+      "!davinci/*/src/**/tests.rs"
+      "!crates/*/src/**/tests/**"
+      "!davinci/*/src/**/tests/**"
+      "!crates/*/src/**/snapshots/**"
+      "!davinci/*/src/**/snapshots/**"
+      "crates/*/tests/_fixtures/**"
+      "crates/*/tests/fixtures/**"
+      "crates/*/tests/programs/**"
+      "crates/*/tests/snapshots/**"
+      "davinci/*/tests/_fixtures/**"
+      "davinci/*/tests/fixtures/**"
     }
   }
   schedule = new Listing {
