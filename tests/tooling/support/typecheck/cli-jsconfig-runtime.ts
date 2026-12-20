@@ -39,10 +39,10 @@ export class JsconfigOracle {
   private readonly output: string;
   private readonly provenance: unknown;
 
-  constructor(id: string) {
+  constructor(id: string, sdkVersion: "7.0.2" | "7.1.2") {
     const directory = path.join(repoRoot, "target/differential/typecheck/cli-jsconfig-discovery");
     fs.mkdirSync(directory, { recursive: true });
-    this.root = fs.realpathSync(fs.mkdtempSync(path.join(directory, `${id}-`)));
+    this.root = fs.realpathSync(fs.mkdtempSync(path.join(directory, `${id}-${sdkVersion}-`)));
     this.output = path.join(this.root, "observations.json");
     this.binary = path.join(repoRoot, binaryRelativePath());
     const buildBytes = fs.readFileSync(`${this.binary}.differential-build.json`);
@@ -50,14 +50,18 @@ export class JsconfigOracle {
     const identity = expectedBuildIdentity(repoRoot);
     validateBuildReceipt(build, identity);
     const sdkName = `@typescript/typescript-${process.platform}-${process.arch}`;
-    const sdk = fs.realpathSync(path.join(repoRoot, "node_modules", sdkName));
+    const alias = sdkVersion === "7.0.2" ? "historical-checker" : "nuxt-checker";
+    const sdk = fs.realpathSync(
+      path.join(repoRoot, "tests/node_modules", `${alias}-${process.platform}-${process.arch}`),
+    );
     const manifestBytes = fs.readFileSync(path.join(sdk, "package.json"));
     const manifest = JSON.parse(manifestBytes.toString("utf8"));
     assert.equal(manifest.name, sdkName);
-    assert.equal(manifest.version, "7.0.2");
+    assert.equal(manifest.version, sdkVersion);
     this.native = fs.realpathSync(
       path.join(sdk, "lib", process.platform === "win32" ? "tsc.exe" : "tsc"),
     );
+    assert.equal(path.dirname(path.dirname(this.native)), sdk);
     const corpusBytes = fs.readFileSync(path.join(corpusRoot, "corpus.json"));
     const corpus = JSON.parse(corpusBytes.toString("utf8"));
     const sourceStatus = this.git(["status", "--porcelain=v1"]);
@@ -93,7 +97,7 @@ export class JsconfigOracle {
     this.save();
     const version = this.capture("native-version", this.native, ["--version"]);
     assert.equal(version.status, 0, version.stderr);
-    assert.equal(version.stdout, "Version 7.0.2\n");
+    assert.equal(version.stdout, `Version ${sdkVersion}\n`);
     assert.equal(version.stderr, "");
     const cliVersion = this.capture("source-cli-version", this.binary, ["--version"]);
     assert.equal(cliVersion.status, 0, cliVersion.stderr);

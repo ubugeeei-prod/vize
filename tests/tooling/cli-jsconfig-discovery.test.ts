@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { JsconfigOracle } from "./support/typecheck/cli-jsconfig-runtime.ts";
 import type { ProcessRow } from "./support/typecheck/cli-jsconfig-runtime.ts";
 
@@ -45,12 +45,6 @@ function whole(row: ProcessRow, status: number, expected: unknown, stderr = ""):
   assert.equal(row.stdout, `${JSON.stringify(expected, null, 2)}\n`);
 }
 
-function stock(row: ProcessRow, file: string, valid: boolean, line = 2): void {
-  assert.equal(row.status, valid ? 0 : 1, row.stderr || row.stdout);
-  assert.equal(row.stderr, "");
-  assert.equal(row.stdout, valid ? "" : `${file}(${line},14): error TS2322: ${message}\n`);
-}
-
 function prepare(oracle: JsconfigOracle, prefix = ""): void {
   oracle.write(`${prefix}package.json`, oracle.carrier("package.json.txt"));
   oracle.write(`${prefix}jsconfig.json`, oracle.carrier("jsconfig.json.txt"));
@@ -68,11 +62,24 @@ function nativeNoInputs(oracle: JsconfigOracle, name: string): string {
   return `error TS18003: No inputs were found in config file '${path.join(oracle.root, name)}'. Specified 'include' paths were '["src/**/*"]' and 'exclude' paths were '[]'.\n${name}(3,5): error TS5052: Option 'checkJs' cannot be specified without specifying option 'allowJs'.\n`;
 }
 
-void test("configless CLI discovers actual JavaScript project names and native defaults", async (t) => {
+for (const version of ["7.0.2", "7.1.2"] as const) {
+  void test(`configless CLI discovers actual JavaScript project names and native defaults (${version})`, (t) =>
+    runCases(t, version));
+}
+
+async function runCases(t: TestContext, version: "7.0.2" | "7.1.2") {
+  // --listFilesOnly configuration errors still exit 1 on both SDKs.
+  const diagnosticExit = version === "7.0.2" ? 1 : 2;
+  function stock(row: ProcessRow, file: string, valid: boolean, line = 2): void {
+    assert.equal(row.status, valid ? 0 : diagnosticExit, row.stderr || row.stdout);
+    assert.equal(row.stderr, "");
+    assert.equal(row.stdout, valid ? "" : `${file}(${line},14): error TS2322: ${message}\n`);
+  }
+
   await t.test(
     "default jsconfig omits allowJs and preserves JSDoc diagnostics through repair",
     () => {
-      const oracle = new JsconfigOracle("implicit-default");
+      const oracle = new JsconfigOracle("implicit-default", version);
       let failure: unknown = null;
       try {
         prepare(oracle);
@@ -101,7 +108,7 @@ void test("configless CLI discovers actual JavaScript project names and native d
   await t.test(
     "same-directory tsconfig wins while explicit jsconfig retains its own program",
     () => {
-      const oracle = new JsconfigOracle("same-directory-precedence");
+      const oracle = new JsconfigOracle("same-directory-precedence", version);
       let failure: unknown = null;
       try {
         prepare(oracle);
@@ -130,7 +137,7 @@ void test("configless CLI discovers actual JavaScript project names and native d
   );
 
   await t.test("a nearest package jsconfig owns default checks below an ancestor tsconfig", () => {
-    const oracle = new JsconfigOracle("nearest-package");
+    const oracle = new JsconfigOracle("nearest-package", version);
     let failure: unknown = null;
     try {
       oracle.write("tsconfig.json", oracle.carrier("jsconfig-deny.json.txt"));
@@ -150,7 +157,7 @@ void test("configless CLI discovers actual JavaScript project names and native d
   await t.test(
     "explicit allowJs false remains a real exclusion and empty projects refuse success",
     () => {
-      const oracle = new JsconfigOracle("explicit-false");
+      const oracle = new JsconfigOracle("explicit-false", version);
       let failure: unknown = null;
       try {
         prepare(oracle);
@@ -173,7 +180,7 @@ void test("configless CLI discovers actual JavaScript project names and native d
   );
 
   await t.test("unchecked JavaScript is admitted by jsconfig without inventing diagnostics", () => {
-    const oracle = new JsconfigOracle("unchecked");
+    const oracle = new JsconfigOracle("unchecked", version);
     let failure: unknown = null;
     try {
       prepare(oracle);
@@ -194,7 +201,7 @@ void test("configless CLI discovers actual JavaScript project names and native d
   });
 
   await t.test("each jsconfig's own filename defaults override inherited options", () => {
-    const oracle = new JsconfigOracle("inherited-filename-defaults");
+    const oracle = new JsconfigOracle("inherited-filename-defaults", version);
     let failure: unknown = null;
     try {
       prepare(oracle);
@@ -236,7 +243,7 @@ void test("configless CLI discovers actual JavaScript project names and native d
   await t.test(
     "explicit workspace roots preserve both actual config names and complete programs",
     () => {
-      const oracle = new JsconfigOracle("mixed-workspace");
+      const oracle = new JsconfigOracle("mixed-workspace", version);
       let failure: unknown = null;
       try {
         prepare(oracle, "packages/javascript/");
@@ -306,4 +313,4 @@ void test("configless CLI discovers actual JavaScript project names and native d
       }
     },
   );
-});
+}
