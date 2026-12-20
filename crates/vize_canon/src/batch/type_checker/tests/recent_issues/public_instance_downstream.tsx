@@ -37,6 +37,8 @@ const refs: Record<string, unknown> = instance.$refs;
 instance.$emit("select", "ok");
 instance.$emit("update:modelValue", 1);
 instance.$slots.default?.({ value: "ok" });
+// @ts-expect-error undeclared public slots stay rejected
+void instance.$slots.missing;
 instance.close(true);
 type PublicEmit = PublicInstance["$emit"];
 type PublicEmitParameters = Parameters<PublicEmit>;

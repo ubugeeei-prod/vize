@@ -27,6 +27,7 @@ pub(super) struct ComponentInstanceAliases<'a> {
     pub(super) generic_parameters:
         Option<&'a crate::virtual_ts::generic_parameters::GenericParameters>,
     pub(super) slots_is_generic: bool,
+    pub(super) has_authored_slots: bool,
     pub(super) emits_is_generic: bool,
     pub(super) exposed_is_generic: bool,
     pub(super) has_emits_for_props: bool,
@@ -153,8 +154,31 @@ pub(super) fn emit_component_constructors<'a>(
     } else {
         append!(
             *fields,
-            "  $emit: $PublicEmit<{emits}>;\n  $slots: $PublicSlots<{slots}>;\n"
+            "  $emit: $PublicEmit<{emits}>;\n  $slots: $PublicSlots<"
         );
+        if aliases.has_authored_slots {
+            // Normalize only the returns of authored public slots. Keep the
+            // original callable and brand the compatibility signature so it
+            // cannot widen generic/overloaded calls. Mapping only authored
+            // keys avoids Vue's open string index signature. Infer a type
+            // parameter for the homomorphic map to preserve union branches.
+            // Required exposes each member's declared value (without the
+            // implicit optional-read undefined); the map retains its modifiers.
+            let non_nullable = crate::virtual_ts::generated_names::lib("NonNullable");
+            let return_type = crate::virtual_ts::generated_names::lib("ReturnType");
+            let required = crate::virtual_ts::generated_names::lib("Required");
+            let extract = crate::virtual_ts::generated_names::lib("Extract");
+            let runtime_slot = vize_carton::cstr!(
+                "{non_nullable}<import('vue').ComponentPublicInstance['$slots'][string]>"
+            );
+            append!(
+                *fields,
+                "{slots} extends infer S ? {{ [K in keyof S]: {non_nullable}<{required}<S>[K]> extends {runtime_slot} ? {required}<S>[K] : {non_nullable}<{required}<S>[K]> extends (...args: infer P) => unknown ? (((...args: P & {{ readonly __vizeSlotCompatibility: never }}) => {return_type}<{runtime_slot}>) & {non_nullable}<{required}<S>[K]>) | {extract}<{required}<S>[K], null | undefined> : {required}<S>[K] }} : never"
+            );
+        } else {
+            append!(*fields, "{slots}");
+        }
+        fields.push_str(">;\n");
     }
     fields.push('}');
     if !legacy_component {
@@ -316,4 +340,11 @@ pub(super) fn emit_component_constructors<'a>(
         props_type: setup_props_plan.component_props_type_ref(),
         ref_resolver_type: None,
     })
+}
+
+pub(super) fn has_authored_slots(summary: &vize_croquis::Croquis) -> bool {
+    summary
+        .macros
+        .define_slots()
+        .is_some_and(|slot| slot.type_args.is_some())
 }

@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import { useTemplateRef, type ComponentPublicInstance, type ShallowRef } from 'vue'
+import Trigger from './ButtonBase.vue'
+declare function ignore(ref: Readonly<ShallowRef<ComponentPublicInstance | null>>): void
+const trigger = useTemplateRef('trigger')
+ignore(trigger)
+if (trigger.value?.$slots.default) {
+  trigger.value.$slots.default({ value: 1 })
+  trigger.value.$slots.default({ value: 'bad' })
+}
+ignore(false)
+if (trigger.value) {
+  trigger.value.$slots.missing
+  trigger.value.$slots.generic({ value: { count: 1, label: 'hi' } }, item => item.label)
+  trigger.value.$slots.overload({ first: 1 })
+  trigger.value.$slots.overload({ second: 2 })
+  trigger.value.$slots.overload({ third: 3 })
+  trigger.value.$slots.generic({ value: { label: "bad" } }, item => item.count)
+  trigger.value.$slots.correlated("first", "first")
+  trigger.value.$slots.correlated("first", "second")
+}
+</script>
+<template><Trigger ref="trigger" /></template>

@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 use std::path::Path;
 
 mod keyed_slot_resolver_source;
+mod public_slot_instance_source;
 
 const RECORD: &str = "tests/_fixtures/tooling/component-display-names-source.json";
 const RECORD_SHA256: &str = "bd2571e4ddbc724a6cefed803281eec9a5967d10ee4fa5ca95454abb228d9229";
@@ -23,6 +24,7 @@ fn hash(bytes: &[u8]) -> String {
 /// The predecessor of a recorded producer's current bytes; any other text is
 /// returned unchanged.
 pub(crate) fn before(root: &Path, path: &str, current: String) -> String {
+    let current = public_slot_instance_source::before(root, path, current);
     let current = keyed_slot_resolver_source::before(root, path, current);
     let bytes = std::fs::read(root.join(RECORD)).unwrap();
     assert_eq!(hash(&bytes), RECORD_SHA256);
