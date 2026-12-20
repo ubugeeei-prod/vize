@@ -11,6 +11,7 @@ import type {
   PublishDiagnosticsParams,
 } from "./lsp/protocol.ts";
 import { LspSession } from "./lsp/session.ts";
+import { exerciseScriptEdit, scriptInput } from "./real-project-lsp-script.ts";
 import { sampleSessionResources } from "./real-project-lsp-resources.ts";
 import {
   assertFixtureFileCount,
@@ -102,7 +103,8 @@ export async function runRealProjectLspAudit(
       const files = collectVueInputPaths(fixtureDir, project.vueGlobs);
       assertFixtureFileCount(project, files);
       projectEvidence.vueFileCount = files.length;
-      const actualFile = project.lspAuthoredOracle?.templateBinding.file ?? files[0] ?? null;
+      const actualFile =
+        project.lspAuthoredOracle?.templateBinding.file ?? files[0] ?? scriptInput(project.id);
       projectEvidence.actualFile = actualFile;
       if (project.lspAuthoredOracle != null) {
         assertOracleFilesAreInCorpus(project, files, project.lspAuthoredOracle);
@@ -163,6 +165,7 @@ export async function exerciseLspLifecycle(
   let primaryError: unknown = null;
   let shutdownError: unknown = null;
   let result: {
+    scriptEdit?: LspProjectEvidence["scriptEdit"];
     actualFileDiagnostics: DiagnosticEvidence | null;
     authoredFeatures: LspProjectEvidence["authoredFeatures"];
     brokenProbeDiagnostics: DiagnosticEvidence;
@@ -183,6 +186,7 @@ export async function exerciseLspLifecycle(
       workspaceSymbols: true,
     });
 
+    let scriptEdit: LspProjectEvidence["scriptEdit"];
     let actualFileDiagnostics: DiagnosticEvidence | null = null;
     let authoredFeatures: LspProjectEvidence["authoredFeatures"] = null;
     if (authoredOracle != null) {
@@ -200,10 +204,25 @@ export async function exerciseLspLifecycle(
       const absolute = path.join(workspaceDir, actualFile);
       const uri = pathToFileURL(absolute).href;
       const source = fs.readFileSync(absolute, "utf8");
-      openDocument(session, uri, source, 1);
+      const languageId = actualFile.endsWith(".ts")
+        ? "typescript"
+        : actualFile.endsWith(".js")
+          ? "javascript"
+          : "vue";
+      openDocument(session, uri, source, 1, languageId);
       openUris.push(uri);
       const diagnostics = await waitForDiagnostics(session, uri, 1, timeoutMs());
       actualFileDiagnostics = diagnosticEvidence(diagnostics.diagnostics);
+      if (languageId !== "vue") {
+        scriptEdit = await exerciseScriptEdit(
+          source,
+          diagnostics.diagnostics,
+          async (text, version) => {
+            changeDocument(session, uri, text, version);
+            return (await waitForDiagnostics(session, uri, version, timeoutMs())).diagnostics;
+          },
+        );
+      }
     }
 
     const probeUri = pathToFileURL(path.join(workspaceDir, ".vize-fixture-lsp-probe.vue")).href;
@@ -247,6 +266,7 @@ export async function exerciseLspLifecycle(
     );
 
     result = {
+      ...(scriptEdit ? { scriptEdit } : {}),
       actualFileDiagnostics,
       authoredFeatures,
       brokenProbeDiagnostics: diagnosticEvidence(broken.diagnostics),
@@ -295,9 +315,10 @@ function openDocument(
   uri: string,
   text: string,
   version: number,
+  languageId = "vue",
 ): void {
   session.notify("textDocument/didOpen", {
-    textDocument: { languageId: "vue", text, uri, version },
+    textDocument: { languageId, text, uri, version },
   });
 }
 
