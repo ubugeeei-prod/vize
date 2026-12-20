@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import { realProjectMatrix } from "../../tools/support/compat/github/real-project-matrix-plan.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import { productChannel } from "../../tools/support/release/product-channels.ts";
 
@@ -73,8 +74,12 @@ void test("real-project binding covers every registered project once across all 
   assert.equal(corpus.qualification, "bound");
   assert.equal(corpus.receipts.length, 22);
   assert.equal(new Set(corpus.receipts.map((receipt) => receipt.digest)).size, 22);
+  const shards = realProjectMatrix(
+    JSON.parse(readFileSync(path.join(root, matrix.realProjects.registry), "utf8")),
+  );
   const ids = corpus.receipts.flatMap((receipt, index) => {
     assert.equal(receipt.artifact, "real-project-matrix-" + index);
+    assert.equal(receipt.job, `real projects (${shards[index]!.name})`);
     assert.ok(receipt.steps.includes("Enforce typechecker baseline divergence"));
     assert.ok(receipt.steps.includes("Enforce all real-project surface verdicts"));
     const projects = /^real projects \((.+)\)$/u.exec(receipt.job);
