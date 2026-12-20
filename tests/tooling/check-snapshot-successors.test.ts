@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readDisplayNameSnapshotSuccessor } from "../_helpers/check-snapshot-display-names.ts";
+import { readPublicSlotSnapshotSuccessor } from "../_helpers/check-snapshot-public-slots.ts";
 import { deserialize } from "node:v8";
 import {
   loadSnapshotBook,
@@ -156,4 +158,17 @@ test("Vue2 grammar evidence and finite builtin bridge retain rejecting controls"
   const tap = read(`${base}vue2-elm-original.tap.txt`).toString();
   assert.match(tap, /✔ vue2-elm accepts the defined JS mixin method and rejects a misspelled call/);
   assert.match(tap, /✔ vue2-elm detects and repairs an exact authored JavaScript type error/);
+});
+
+test("public slots preserve the entire diagnostic receipt for both defineSlots fixtures", () => {
+  for (const id of ["compiler-macros", "typecheck-errors"] as const) {
+    const original = book.rows.find((row) => row.id === id)!.previous.receipt!;
+    const previous = readDisplayNameSnapshotSuccessor(root, id, original);
+    const current = readPublicSlotSnapshotSuccessor(root, id, original);
+    assert.notEqual(current.receipt.snapshotSha256, previous.receipt.snapshotSha256);
+    assert.deepEqual(
+      { ...current.receipt, snapshotSha256: previous.receipt.snapshotSha256 },
+      previous.receipt,
+    );
+  }
 });
