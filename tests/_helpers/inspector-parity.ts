@@ -111,6 +111,11 @@ function assertBudget(
   if (budget.sharedErrors) {
     assert.equal(budget.sharedErrors.length, budget.officialErrors);
     assert.equal(budget.sharedErrors.length, budget.vizeErrors);
+    assert.equal(
+      new Set(budget.sharedErrors.map((expected) => expected.path)).size,
+      budget.sharedErrors.length,
+      `${label} shared error paths must be distinct`,
+    );
     for (const expected of budget.sharedErrors) {
       const file = report.files.find((entry) => entry.path === expected.path);
       assert.ok(file, `${label} missing ${expected.path}`);
