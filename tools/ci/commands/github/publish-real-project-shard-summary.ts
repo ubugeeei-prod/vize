@@ -104,8 +104,9 @@ function lspSummary(value: unknown): string {
 function syntaxSummary(value: unknown): string {
   return (
     `Syntax highlighter: ${numberAt(value, "/summary/projectCount")} project(s), ` +
-    `${numberAt(value, "/summary/fileCount")} file(s), ` +
-    `${numberAt(value, "/summary/lineCount")} line(s), ` +
+    `${numberAt(value, "/summary/fileCount")} Vue file(s), ` +
+    `${numberAt(value, "/summary/embeddedScriptCount")} embedded script(s), ` +
+    `${numberAt(value, "/summary/lineCount")} Vue line(s), ` +
     `${numberAt(value, "/summary/failedProjectCount")} failed project(s)`
   );
 }

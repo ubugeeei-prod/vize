@@ -1,14 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { auditEmbeddedScript } from "./support/real-project-embedded-script.ts";
 import { runRealProjectSyntaxAudit } from "./support/real-project-syntax-audit.ts";
-import { tokenizeSemanticSource } from "./support/syntax-semantic-divergence.ts";
+import { sha256, tokenizeSemanticSource } from "./support/syntax-semantic-divergence.ts";
 import { auditTextMateSource, loadVueTextMateGrammar } from "./support/vue-textmate.ts";
 
 test("the shipped grammar tokenizes every selected real-project Vue file", async () => {
   const result = await runRealProjectSyntaxAudit();
   if (result.skipped) return;
   assert.ok(result.evidence.length > 0);
+  for (const project of result.evidence) {
+    if (project.fileCount > 0) {
+      assert.equal(project.embeddedScript, undefined);
+    } else {
+      assert.ok(project.embeddedScript, project.id + " must exercise a real script");
+      assert.ok(project.embeddedScript.tokenCount > 0);
+      assert.ok(project.embeddedScript.lineCount > 0);
+    }
+  }
 });
 
 test("real-project syntax budget includes grammar startup", async () => {
@@ -110,4 +120,30 @@ test("real-project TextMate audit exercises the shipped grammar and fail-closed 
     "second.vue",
   );
   assert.notEqual(first.sha256, second.sha256, "token digest must include scope identity");
+});
+
+test("script-only projects exercise the Vue language boundary on unmodified lines", async () => {
+  const { grammar, registry } = await loadVueTextMateGrammar();
+  try {
+    const source = "const name = '雪🌸';\r\nconsole.log(name);";
+    const audit = (file: string, text = source) =>
+      auditEmbeddedScript(grammar, file, text, () => {});
+    const js = audit("probe.js");
+    const ts = audit("probe.ts");
+    assert.equal(js.scope, "meta.embedded.block.javascript");
+    assert.equal(ts.scope, "meta.embedded.block.typescript");
+    assert.equal(js.lineCount, 2);
+    assert.equal(js.sourceSha256, sha256(source));
+    assert.equal(ts.sourceSha256, js.sourceSha256);
+    assert.notEqual(ts.tokenSha256, js.tokenSha256);
+    assert.throws(() => audit("bad.js", " \n"), /is empty/u);
+    assert.throws(() => audit("bad.ts", source + "\n</script>\n<div/>"), /lost meta.embedded/u);
+    assert.throws(() => audit("bad.jsx"));
+    assert.throws(
+      () => auditEmbeddedScript(grammar, "slow.js", source, () => assert.fail("expired")),
+      /expired/u,
+    );
+  } finally {
+    registry.dispose();
+  }
 });
