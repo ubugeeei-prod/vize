@@ -319,9 +319,102 @@ jobs {
     }
   }
 
+  `compiler-musl` {
+    name = "Verify VDOM and Glyph on Alpine Node 24 (${{ matrix.arch }})"
+    needs = "inventory-contract"
+    `runs-on` = "${{ matrix.runner }}"
+    `timeout-minutes` = 60
+    strategy {
+      `fail-fast` = false
+      matrix {
+        include = new Listing {
+          new Dynamic {
+            runner = ci.linux
+            arch = "x64"
+            target = "x86_64-unknown-linux-musl"
+          }
+          new Dynamic {
+            runner = "blacksmith-32vcpu-ubuntu-2404-arm"
+            arch = "arm64"
+            target = "aarch64-unknown-linux-musl"
+          }
+        }
+      }
+    }
+    env {
+      SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+      COMPILER_ARCH = "${{ matrix.arch }}"
+      RELEASE_TARGET = "${{ matrix.target }}"
+      CARGO_INCREMENTAL = "0"
+      CARGO_PROFILE_RELEASE_LTO = "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
+    }
+    steps = new Listing {
+      ...ci.stageWorkflowScripts("v1-supported-matrix")
+      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
+      ci.workspaceVp()
+      new Dynamic {
+        uses = ci.setupRust
+        with { toolchain = "1.100.0"; targets = "${{ matrix.target }}" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "native-smoke-linux-${{ matrix.arch }}-musl"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      new Dynamic {
+        uses = "goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406"  // v2
+        with { version = "0.15.1" }
+      }
+      ci.use("./.github/actions/setup-cargo-zigbuild")
+      ci.use("./.github/actions/setup-rust-script")
+      ci.command("Require clean source inputs", "git diff --exit-code HEAD --")
+      ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
+      ci.command("Build the musl image", #"node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile"#)
+      new Dynamic {
+        name = "Verify the loaded image and all VDOM and Glyph selectors on Alpine"
+        shell = "bash"
+        run = ci.workflowScript("qualify-musl-host.sh")
+      }
+      new Dynamic {
+        name = "Publish verified musl host receipts"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-host-receipts-${{ env.SOURCE_SHA }}-compiler-vdom-linux-${{ matrix.arch }}-musl-node24-${{ github.run_attempt }}"
+          path = ".qualification/v1-compiler-five-case/vdom-host-linux-${{ matrix.arch }}-node24.json"
+          `if-no-files-found` = "error"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+      new Dynamic {
+        name = "Preserve musl observations and the source image"
+        `if` = "${{ !cancelled() }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-linux-${{ matrix.arch }}-musl-${{ github.run_attempt }}"
+          path = """
+            .qualification/v1-compiler-five-case/raw
+            npm/native/*.node
+            npm/native/index.js
+            npm/native/index.d.ts
+            """
+          `include-hidden-files` = true
+          `if-no-files-found` = "warn"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+    }
+  }
+
   // Exact-candidate admission of the same source, from the receipts this run uploads.
   admission {
-    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case" }
+    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case"; "compiler-musl" }
     `if` = "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}"
     uses = "./.github/workflows/02-v1-admission.yml"
     with {

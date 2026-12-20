@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { verifyNativeLibc } from "./native-libc.ts";
 
 import { V1_CASES, type buildV1SupportMatrix, type V1Case } from "./support-matrix.ts";
 import {
@@ -43,12 +44,22 @@ export interface CompilerReceiptContext extends V1QualificationIdentity {
   runtimeNode?: string;
   runtimeBun?: string;
   architecture?: "x64" | "arm64";
+  libc?: "glibc" | "musl";
   platform?: "linux" | "darwin" | "win32";
 }
 
 export function compilerPlatform(context: CompilerReceiptContext) {
   const architecture = context.architecture ?? "x64";
   const os = context.platform ?? "linux";
+  if (context.libc !== undefined) assert.equal(os, "linux");
+  if (context.libc === "musl") {
+    assert.equal(context.backend, "vdom");
+    assert.equal(context.runtimeBun, undefined);
+    assert.match(context.runtimeNode ?? "", /^v24\./u);
+    const target =
+      architecture === "arm64" ? "aarch64-unknown-linux-musl" : "x86_64-unknown-linux-musl";
+    return { os, architecture, libc: "musl", target };
+  }
   if (os === "darwin") {
     assert.equal(context.backend, "vdom");
     const target = architecture === "arm64" ? "aarch64-apple-darwin" : "x86_64-apple-darwin";
@@ -182,8 +193,7 @@ export function compilerFiveCaseBundles(
     const observed = attempt.packet.environment.node;
     if (context.runtimeNode !== undefined) assert.equal(observed, context.runtimeNode);
     assert.match(observed, configuration.vapor ? /^v24\./u : /^v(?:22|24)\./u);
-    if (platform.os !== "linux") assert.equal(attempt.packet.environment.glibc, null);
-    else assert.ok(attempt.packet.environment.glibc, "GNU runtime must be observed");
+    verifyNativeLibc(platform, attempt.packet.environment);
   }
   const runtime: V1FiveCaseRuntimeIdentity = {
     name: context.runtimeBun ? "bun" : "node",

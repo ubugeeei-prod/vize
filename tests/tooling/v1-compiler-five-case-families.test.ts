@@ -402,3 +402,53 @@ void test("Bun requires the pinned engine and complete authored diagnostics on b
     assert.throws(() => compilerHostReceipts(matrix, families));
   }
 });
+
+void test("Alpine Node 24 requires the mapped musl loader in both processes on each architecture", () => {
+  for (const [architecture, cpu] of [
+    ["arm64", "aarch64"],
+    ["x64", "x86_64"],
+  ] as const) {
+    const families = configurations
+      .filter((cfg) => !cfg.vapor)
+      .map(({ sourceKind, backend }) => {
+        const inputs = [attempt(sourceKind), attempt(sourceKind)];
+        const fixture = fixtures[sourceKind];
+        const host = {
+          ...context,
+          backend,
+          sourceKind,
+          platform: "linux" as const,
+          architecture,
+          runtimeNode: "v24.14.0",
+          libc: "musl" as const,
+          fixtureSha256: fixture.fixtureSha256,
+        };
+        const produce = () => compilerFiveCaseBundles(root, matrix, host, fixture.oracle, inputs);
+        for (const value of inputs) {
+          Object.assign(value.packet!.environment, {
+            architecture,
+            node: host.runtimeNode,
+            glibc: null,
+          });
+        }
+        assert.throws(produce);
+        const loader = "/lib/ld-musl-" + cpu + ".so.1";
+        inputs[0]!.packet!.environment.muslLoader = loader;
+        assert.throws(produce);
+        inputs[1]!.packet!.environment.muslLoader = loader;
+        const bundles = produce();
+        inputs[1]!.packet!.environment.glibc = "2.39";
+        assert.throws(produce);
+        return { context: host, bundles };
+      });
+    const host = compilerHostReceipts(matrix, families);
+    assert.equal(host.receipts.length, 20);
+    assert.ok(
+      host.receipts.every(
+        (r) => r.row === "native-compiler/3.x/vdom/node-24/" + cpu + "-unknown-linux-musl",
+      ),
+    );
+    Object.assign(families[1]!.context, { libc: "glibc" });
+    assert.throws(() => compilerHostReceipts(matrix, families));
+  }
+});

@@ -1,0 +1,13 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "sh"
+
+commands {
+  #"""
+  apk add --no-cache git su-exec
+  export HOME=/tmp GITHUB_SHA="$SOURCE_SHA"
+  su-exec "$OWNER" node npm/native/scripts/native-build-receipt.mjs
+  su-exec "$OWNER" npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime"
+  su-exec "$OWNER" node tools/commands/release/v1-compiler-five-case.ts
+  """#
+}

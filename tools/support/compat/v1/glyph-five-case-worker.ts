@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { nativeLibc } from "./native-libc.ts";
 import { createHash } from "node:crypto";
 import {
   lstatSync,
@@ -19,6 +20,7 @@ export interface GlyphCapture {
   os: string;
   architecture: string;
   glibc: string | null;
+  muslLoader?: string;
   binary: string;
   sha256: string;
   token: string | null;
@@ -39,7 +41,6 @@ function main() {
       "the installed platform package must supply the loaded image",
     );
   }
-  const report = process.report.getReport() as { header: { glibcVersionRuntime?: string } };
   mkdirSync("real");
   mkdirSync("unicode 雪🌸");
   mkdirSync("crlf");
@@ -70,7 +71,7 @@ function main() {
     ...(process.versions.bun ? { bun: process.versions.bun } : {}),
     os: process.platform,
     architecture: process.arch,
-    glibc: report.header.glibcVersionRuntime ?? null,
+    ...nativeLibc(),
     binary,
     sha256: createHash("sha256").update(readFileSync(binary)).digest("hex"),
     token: native.getNativeBuildToken(),

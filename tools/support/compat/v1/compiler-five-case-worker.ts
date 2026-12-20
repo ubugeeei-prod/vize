@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { nativeLibc } from "./native-libc.ts";
 import {
   mkdirSync,
   readFileSync,
@@ -76,13 +77,12 @@ export async function captureCompilerFiveCases(
     sha256: createHash("sha256").update(readFileSync(image)).digest("hex"),
     token: native.getNativeBuildToken(),
   };
-  const report = process.report.getReport() as { header: { glibcVersionRuntime?: string } };
   const environment = {
     node: process.version,
     ...(process.versions.bun ? { bun: process.versions.bun } : {}),
     platform: process.platform,
     architecture: process.arch,
-    glibc: report.header.glibcVersionRuntime ?? null,
+    ...nativeLibc(),
   };
   const exceptionStacks: string[] = [];
   const runtime = await compilerRuntime(

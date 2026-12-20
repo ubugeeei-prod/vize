@@ -392,9 +392,16 @@ void test("the real source producer uploads bundles before same-run partial admi
   assert.ok(raw.with.name.includes("${{ matrix.platform }}-${{ matrix.arch }}"));
   assert.equal(raw.if, "${{ !cancelled() }}");
   assert.match(raw.with.path, /npm\/native\/\*\.node/u);
+  const alpine = workflow.jobs["compiler-musl"];
+  assert.equal(alpine.needs, "inventory-contract");
+  assert.deepEqual(
+    alpine.strategy.matrix.include.map((row: { target: string }) => row.target),
+    ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"],
+  );
   assert.deepEqual(workflow.jobs.admission.needs, [
     "inventory-contract",
     "compiler-vdom-five-case",
+    "compiler-musl",
   ]);
   assert.equal(
     workflow.jobs.admission.if,

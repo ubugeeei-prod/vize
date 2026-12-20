@@ -247,6 +247,7 @@ function observe(
   const architecture = process.arch;
   assert.ok(architecture === "arm64" || architecture === "x64");
   const context = {
+    ...(process.env.COMPILER_LIBC === "musl" ? { libc: "musl" as const } : {}),
     platform: process.platform as "linux" | "darwin" | "win32",
     architecture: architecture as "arm64" | "x64",
     ...identity,
