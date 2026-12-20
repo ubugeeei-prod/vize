@@ -11,6 +11,7 @@ use corsa::{
     runtime::block_on,
 };
 use serde_json::json;
+use vize_l0::cstr;
 
 pub(super) enum SnapshotLease<'a> {
     Managed(ManagedSnapshot),
@@ -37,19 +38,24 @@ impl<'a> SnapshotLease<'a> {
             "getCurrentLanguageServerSnapshot",
             json!({"changes":{"ensurePrograms":true}}),
         ))?;
-        let handle = response["snapshot"]
-            .as_u64()
+        let handle = response
+            .get("snapshot")
+            .and_then(serde_json::Value::as_u64)
             .filter(|id| *id != 0)
             .ok_or_else(|| CorsaError::Protocol("missing language server snapshot ID".into()))?;
         let mut current = CurrentSnapshot {
             client,
-            handle: SnapshotHandle::from(handle.to_string()),
+            handle: SnapshotHandle::from(cstr!("{handle}").as_str()),
             projects: Vec::new(),
             changes: None,
             released: false,
         };
         // Establish ownership before decoding fallible project descriptors.
-        current.projects = serde_json::from_value(response["projects"].take())?;
+        current.projects = serde_json::from_value(
+            response
+                .get_mut("projects")
+                .map_or(serde_json::Value::Null, serde_json::Value::take),
+        )?;
         current.changes = serde_json::from_value(
             response
                 .get_mut("changes")
