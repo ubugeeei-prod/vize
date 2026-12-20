@@ -1,3 +1,4 @@
+import { PATINA_RULES } from "./patina-rule-registry.ts";
 import assert from "node:assert/strict";
 import { V1_CASES, type V1Case } from "./support-matrix.ts";
 
@@ -241,6 +242,10 @@ function example(
     expected,
     fixed,
   };
+}
+
+export function patinaFixture() {
+  return { registry: PATINA_RULES, examples: patinaExamples() };
 }
 
 export function patinaExamples() {

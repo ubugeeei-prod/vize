@@ -29875,6 +29875,33 @@
       "complete": 0
     }
   },
+  "patinaRules": {
+    "source": "tools/support/compat/v1/patina-rule-registry.ts",
+    "registrySha256": "8de71c66f8b6154111dfe2d36a48437aca69be5aacdd9b6643aebca809baeb77",
+    "ruleCount": 384,
+    "declarations": [
+      {
+        "plainScripts": false,
+        "fixable": false,
+        "count": 264
+      },
+      {
+        "plainScripts": false,
+        "fixable": true,
+        "count": 24
+      },
+      {
+        "plainScripts": true,
+        "fixable": false,
+        "count": 90
+      },
+      {
+        "plainScripts": true,
+        "fixable": true,
+        "count": 6
+      }
+    ]
+  },
   "realProjects": {
     "registry": "tests/_fixtures/vue-ecosystem-fixtures.json",
     "registrySha256": "6cc6596a0ef47cdd32079a7ae9d821d21e1f428e10c2c942283ee4dd4475f4be",

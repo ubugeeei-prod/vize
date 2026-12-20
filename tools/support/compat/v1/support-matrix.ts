@@ -9,6 +9,7 @@ import { FRESH_INIT_MATRIX } from "../npm/smoke-release-init-shapes.ts";
 import { editorReleasePlatforms } from "../../release/editor-platforms.ts";
 import { cliReleasePlatforms, nativeReleasePlatforms } from "../../github/release-platforms.ts";
 import { profiles, type Profile, V1_TOPOLOGIES } from "./product-profiles.ts";
+import { patinaRuleInventory } from "./patina-rule-registry.ts";
 import { realProjectInventory } from "./real-projects.ts";
 import { buildContentMapperV1Qualification } from "./content-mapper-qualification.ts";
 
@@ -504,6 +505,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
     evidenceSnapshots,
     knownGaps,
     contentMapper,
+    patinaRules: patinaRuleInventory(),
     realProjects: realProjectInventory(root),
     environments: {
       nativeTargets,

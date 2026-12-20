@@ -6,8 +6,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildV1SupportMatrix } from "./support-matrix.ts";
 import { compilerPlatform, type CompilerReceiptContext } from "./compiler-five-case-receipts.ts";
+import { PATINA_RULES } from "./patina-rule-registry.ts";
 import type { PatinaCapture } from "./patina-five-case-worker.ts";
-import { patinaExamples, expectedPatinaRows, type PatinaRows } from "./patina-five-case.ts";
+import { patinaFixture, expectedPatinaRows, type PatinaRows } from "./patina-five-case.ts";
 import {
   buildV1FiveCaseShardPlan,
   digestV1FiveCaseValue as digest,
@@ -68,13 +69,14 @@ export function patinaBundles(
     assert.equal(capture.binary, binary);
     assert.equal(capture.sha256, context.binarySha256);
     assert.equal(capture.token, context.buildToken);
+    assert.deepEqual(capture.registry, PATINA_RULES);
     assert.deepEqual(capture.rows, expectedPatinaRows());
   }
   assert.deepEqual(attempts[0], attempts[1]);
   const matrix = buildV1SupportMatrix();
   const selectors = matrix.caseSelectors.filter((row) => row.product === "native-linter");
   assert.equal(selectors.length, 110);
-  const fixtureSha256 = digest(patinaExamples());
+  const fixtureSha256 = digest(patinaFixture());
   const identity = {
     mode: "release" as const,
     sourceSha: context.candidate,
