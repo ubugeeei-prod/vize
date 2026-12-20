@@ -29,6 +29,14 @@ runs:
         VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR: ${{ runner.temp }}/native-snapshot-source
       run: . "$GITHUB_ACTION_PATH/scripts/test-real-compiler-kind-diagnostics-against-complete-native-pull-packets.sh"
       if: ${{ (inputs.group == 'all' || inputs.group == 'snapshots') && (success()) }}
+    - name: Check TypeScript 7.1.2 snapshot identity and diagnostic exits
+      shell: bash
+      env:
+        CORSA_PATH: ${{ github.workspace }}/tests/node_modules/nuxt-checker-linux-x64/lib/tsc
+        VIZE_TEST_REQUIRE_TSGO: "1"
+        VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR: ${{ runner.temp }}/native-snapshot-source/typescript-7.1.2
+      run: . "$GITHUB_ACTION_PATH/scripts/test-typescript-712.sh"
+      if: ${{ (inputs.group == 'all' || inputs.group == 'snapshots') && (success()) }}
     - name: Test legacy projection anchors and complete diagnostic ranges
       shell: bash
       env:

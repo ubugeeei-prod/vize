@@ -11,6 +11,16 @@ use std::{path::Path, process::Command};
 #[test]
 #[ignore = "requires the locked native 7.0.2 runtime; Actions qualification only"]
 fn actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packets() {
+    compiler_kind_packets("7.0.2");
+}
+
+#[test]
+#[ignore = "requires the separately pinned TypeScript 7.1.2 Linux host"]
+fn typescript_712_compiler_kind_packets() {
+    compiler_kind_packets("7.1.2");
+}
+
+fn compiler_kind_packets(expected_version: &str) {
     use crate::{
         batch::{ImportRewriter, generate_vue_document_virtual_ts},
         lsp_client::initial_diagnostics::native_diagnostics,
@@ -35,7 +45,10 @@ fn actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packe
     .unwrap();
     let version = Command::new(&executable).arg("--version").output().unwrap();
     assert!(version.status.success());
-    assert_eq!(version.stdout, b"Version 7.0.2\n");
+    assert_eq!(
+        version.stdout,
+        vize_l0::cstr!("Version {expected_version}\n").as_bytes()
+    );
     assert_eq!(version.stderr, b"");
     // Real dependency lookup remains under the authenticated repository install.
     // No synthetic package links, replacement SDK or hand-authored generated TS.
@@ -99,7 +112,7 @@ fn actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packe
     let package_bytes = std::fs::read(package.join("package.json")).unwrap();
     let package_json: serde_json::Value = serde_json::from_slice(&package_bytes).unwrap();
     assert_eq!(package_json["name"], "@typescript/typescript-linux-x64");
-    assert_eq!(package_json["version"], "7.0.2");
+    assert_eq!(package_json["version"], expected_version);
     std::fs::write(
         capture.join("provider.json"),
         serde_json::to_vec_pretty(&json!({
@@ -199,6 +212,16 @@ fn actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packe
 #[test]
 #[ignore = "requires the locked native 7.0.2 runtime; existing native-phase Actions executes it"]
 fn actual_native_snapshot_retains_complete_stdlib_and_overlay_text_with_owner_refusals() {
+    stdlib_and_overlay("7.0.2");
+}
+
+#[test]
+#[ignore = "requires the separately pinned TypeScript 7.1.2 Linux host"]
+fn typescript_712_stdlib_and_overlay() {
+    stdlib_and_overlay("7.1.2");
+}
+
+fn stdlib_and_overlay(expected_version: &str) {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -216,7 +239,10 @@ fn actual_native_snapshot_retains_complete_stdlib_and_overlay_text_with_owner_re
     let version = Command::new(&executable).arg("--version").output().unwrap();
     let binary_sha = hash(&std::fs::read(&executable).unwrap());
     assert!(version.status.success());
-    assert_eq!(version.stdout, b"Version 7.0.2\n");
+    assert_eq!(
+        version.stdout,
+        vize_l0::cstr!("Version {expected_version}\n").as_bytes()
+    );
     assert_eq!(version.stderr, b"");
     let package = executable
         .ancestors()
@@ -224,7 +250,7 @@ fn actual_native_snapshot_retains_complete_stdlib_and_overlay_text_with_owner_re
         .unwrap();
     let package_bytes = std::fs::read(package.join("package.json")).unwrap();
     let metadata: serde_json::Value = serde_json::from_slice(&package_bytes).unwrap();
-    assert_eq!(metadata["version"], "7.0.2");
+    assert_eq!(metadata["version"], expected_version);
     assert_eq!(metadata["name"], "@typescript/typescript-linux-x64");
 
     // Independent physical input oracles are read BEFORE creating any snapshot.
