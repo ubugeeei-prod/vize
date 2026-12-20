@@ -62,18 +62,18 @@ fn cli_diagnostics(app: &Path, corsa: &Path, extra: &[&str]) -> Vec<(String, Val
 }
 
 fn oracle(app: &Path, corsa: &Path, expected: &str) {
-    let version = Command::new(corsa).arg("--version").output().unwrap();
-    assert_eq!(
-        String::from_utf8(version.stdout).unwrap().trim(),
-        "Version 7.0.2"
-    );
+    let diagnostic_exit = davinci_test_support::native_exit::project_diagnostic_exit(
+        corsa,
+        "VIZE_TYPECHECK_REGRESSION_CAPTURE",
+    )
+    .unwrap();
     let output = Command::new(corsa)
         .current_dir(app)
         .args(["-p", "tsconfig.json", "--pretty", "false"])
         .output()
         .unwrap();
     capture(app, corsa, "oracle", &[], &output);
-    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(diagnostic_exit));
     assert_eq!(String::from_utf8(output.stderr).unwrap(), "");
     assert_eq!(
         String::from_utf8(output.stdout)

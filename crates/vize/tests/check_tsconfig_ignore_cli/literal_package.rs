@@ -98,7 +98,7 @@ pub(super) fn project(name: &str, corpus: &Value) -> PathBuf {
     std::fs::canonicalize(root).unwrap()
 }
 
-pub(super) fn stock(name: &str, phase: &str, root: &Path, native: &Path, case: &Value) {
+pub(super) fn stock(name: &str, phase: &str, root: &Path, native: &Path, case: &Value, exit: i32) {
     let config = guarded_packet(
         name,
         phase,
@@ -123,7 +123,11 @@ pub(super) fn stock(name: &str, phase: &str, root: &Path, native: &Path, case: &
     );
     assert_eq!(
         result,
-        case["officialWholeOutputs"]["typescript-7.0.2"][phase]
+        project_oracle::expected(
+            &case["officialWholeOutputs"]["typescript-7.0.2"][phase],
+            phase,
+            exit
+        )
     );
 }
 
@@ -155,18 +159,15 @@ fn check(name: &str, phase: &str, root: &Path, native: &Path, case: &Value, expl
     );
 }
 
-fn native() -> Option<PathBuf> {
+fn native() -> Option<(PathBuf, i32)> {
     let native = corsa_requirement::required_or_skip(None::<PathBuf>)?;
-    assert_eq!(
-        packet(Command::new(&native).arg("--version")),
-        json!({"exitCode":0,"stdout":"Version 7.0.2\n","stderr":""})
-    );
-    Some(native)
+    let exit = project_oracle::diagnostic_exit(&native);
+    Some((native, exit))
 }
 
 #[test]
 fn fresh_explicit_literal_package_preserves_the_original_seven_root_program_and_repair() {
-    let Some(native) = native() else {
+    let Some((native, exit)) = native() else {
         return;
     };
     let corpus: Value = serde_json::from_str(INPUT).unwrap();
@@ -182,7 +183,7 @@ fn fresh_explicit_literal_package_preserves_the_original_seven_root_program_and_
             },
         );
         let case = &corpus["cases"]["literal-dependency"];
-        stock(name, phase, &root, &native, case);
+        stock(name, phase, &root, &native, case, exit);
         check(name, phase, &root, &native, case, true);
     }
     std::fs::remove_dir_all(root).unwrap();
@@ -192,7 +193,7 @@ fn fresh_explicit_literal_package_preserves_the_original_seven_root_program_and_
 #[cfg(unix)]
 #[test]
 fn narrowed_then_expanded_literal_package_keeps_owned_writes_off_raw_package_and_symlink_paths() {
-    let Some(native) = native() else {
+    let Some((native, exit)) = native() else {
         return;
     };
     let corpus: Value = serde_json::from_str(INPUT).unwrap();
@@ -215,7 +216,7 @@ fn narrowed_then_expanded_literal_package_keeps_owned_writes_off_raw_package_and
         for (name, case_name) in [("narrowed", "direct"), ("expanded", "literal-dependency")] {
             let case = &corpus["cases"][case_name];
             write(&root, &case["files"]);
-            stock(name, phase, &root, &native, case);
+            stock(name, phase, &root, &native, case, exit);
             check(name, phase, &root, &native, case, false);
         }
     }
