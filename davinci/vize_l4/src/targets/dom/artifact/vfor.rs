@@ -218,6 +218,9 @@ fn emit_for_scoped<L: DomLinks>(
         return Ok(());
     }
     cx.buf.push("return ");
+    let prev_host_key = cx.host_loop_head_key;
+    cx.host_loop_head_key =
+        !from_template && for_op.host.as_ref().is_some_and(|host| host.key.is_some());
     let prev_in_v_for = cx.in_v_for;
     let prev_conditional_v_for_item = cx.conditional_v_for_item;
     let from_template_if_branch = cx.template_if_for_branch_root;
@@ -237,6 +240,7 @@ fn emit_for_scoped<L: DomLinks>(
     } else {
         emit_plain_item(cx, for_op, bind_len, stable)
     };
+    cx.host_loop_head_key = prev_host_key;
     cx.conditional_v_for_item = prev_conditional_v_for_item;
     cx.in_v_for = prev_in_v_for;
     cx.pop_scope(scope_mark);
