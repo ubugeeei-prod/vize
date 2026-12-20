@@ -32,6 +32,7 @@
       "token": "LongComponentName"
     },
     "anchors": [
+      "LongComponentName",
       "{",
       "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
     ]
@@ -54,6 +55,7 @@
       "token": "LongComponentName"
     },
     "anchors": [
+      "LongComponentName",
       "{",
       "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
     ]
@@ -72,6 +74,7 @@
       "token": "registry"
     },
     "anchors": [
+      "registry.Card",
       "{",
       "      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};\n      void __vize_required_slots_0;\n"
     ]
