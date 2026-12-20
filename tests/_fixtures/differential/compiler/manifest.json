@@ -7455,52 +7455,6 @@
       }
     },
     {
-      "id": "compiler/sfc/vapor-indexed-if-14953",
-      "state": "active",
-      "targets": ["ssr"],
-      "inputs": {
-        "root": "vapor-indexed-if-14953",
-        "files": [
-          {
-            "path": "Layout.vue.txt",
-            "sha256": "afe20ae9416dc5f8b52a978d3e286d9fffc4e6ac3e2a2af5ee44482f49ac707c",
-            "role": "entry"
-          }
-        ]
-      },
-      "reference": {
-        "path": "vapor-indexed-if-14953/module.expected.txt",
-        "sha256": "a14df5a4757723207998bb81a7e58e6ddba1f7302a8f8db61394d8bdebf708af",
-        "source": "Complete SSR module from published vize 0.920.0 for Q16solver’s ChainWithElse.vue. The same input exercises both client lowering lanes in crates/vize_atelier_vapor/src/tests_block_shapes.rs."
-      },
-      "adapters": {
-        "legacy": "compiler-cli-ssr-v1",
-        "native": null,
-        "reasons": {
-          "native": "Whole-product native compiler remains unavailable; this pins the unchanged SSR module without native parity credit. The client else-if branch shape is independently exercised under the supported Vapor runtime."
-        }
-      },
-      "comparison": {
-        "contract": "compiler-ssr-module-bytes-v1",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
-      },
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template"],
-            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
-          }
-        ]
-      },
-      "provenance": {
-        "issue": "https://github.com/ubugeeei-prod/vize/issues/14953",
-        "reporter": "Q16solver"
-      }
-    },
-    {
       "id": "compiler/sfc/vapor-existing-once",
       "state": "active",
       "targets": ["ssr"],
@@ -7540,6 +7494,53 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      }
+    },
+    {
+      "id": "compiler/sfc/vapor-indexed-if-14953",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-indexed-if-14953",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "afe20ae9416dc5f8b52a978d3e286d9fffc4e6ac3e2a2af5ee44482f49ac707c",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-indexed-if-14953/module.expected.txt",
+        "sha256": "a14df5a4757723207998bb81a7e58e6ddba1f7302a8f8db61394d8bdebf708af",
+        "source": "Complete SSR module from published vize 0.920.0 for Q16solver’s ChainWithElse.vue. The same input exercises both client lowering lanes in crates/vize_atelier_vapor/src/tests_block_shapes.rs."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the unchanged SSR module without native parity credit. The client else-if branch shape is independently exercised under the supported Vapor runtime."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14953",
+        "reporter": "Q16solver"
       }
     },
     {
