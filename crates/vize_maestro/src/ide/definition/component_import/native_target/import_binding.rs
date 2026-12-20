@@ -10,6 +10,15 @@ use vize_l0::{camelize, capitalize};
 use crate::ide::{IdeContext, template_scope};
 
 pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) -> Option<usize> {
+    default_import(ctx, component_name).map(|(offset, _)| offset)
+}
+
+/// The authenticated default import's specifier offset in the document and its
+/// parsed module specifier, which may sit on a later line than `from`.
+pub(super) fn default_import(
+    ctx: &IdeContext<'_>,
+    component_name: &str,
+) -> Option<(usize, String)> {
     // A regular script's module imports are not exposed to its template by
     // name. Options registrations need a separate closed registration proof;
     // the existing synchronous registration routes remain responsible for them.
@@ -152,10 +161,11 @@ pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) 
                 {
                     return None;
                 }
-                return setup
+                let offset = setup
                     .loc
                     .start
-                    .checked_add(import.source.span.start as usize + 1);
+                    .checked_add(import.source.span.start as usize + 1)?;
+                return Some((offset, import.source.value.to_string()));
             }
         }
     }

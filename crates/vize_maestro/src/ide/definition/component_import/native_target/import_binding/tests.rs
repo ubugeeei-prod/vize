@@ -1,4 +1,4 @@
-use super::default_import_offset;
+use super::{default_import, default_import_offset};
 use crate::{ide::IdeContext, server::ServerState};
 use tower_lsp::lsp_types::Url;
 
@@ -45,6 +45,28 @@ fn ordinary_default_alias_and_kebab_imports_keep_original_specifier_offsets() {
         let template = vize_l0::cstr!("<{tag} :depth=\"1\" />");
         let (actual, expected) = admitted(script, &template, tag);
         assert_eq!(actual, Some(expected), "{script}");
+    }
+}
+
+#[test]
+fn multiline_and_commented_imports_return_the_parsed_specifier() {
+    for script in [
+        "import Child from\n  '@scope/ui/Level11.vue';",
+        "import Child from /* ui */ '@scope/ui/Level11.vue';",
+    ] {
+        let source = vize_l0::cstr!(
+            "<script setup lang=\"ts\">\n{script}\n</script>\n<template><Child :depth=\"1\" /></template>"
+        );
+        let state = ServerState::new();
+        let uri = Url::parse("file:///native-binding-proof/App.vue").unwrap();
+        let cursor = source.rfind("<Child").unwrap() + 1;
+        let expected = source.find("@scope/ui/Level11.vue").unwrap();
+        let ctx = IdeContext::testing(&state, &uri, cursor, source.into());
+        assert_eq!(
+            default_import(&ctx, "Child"),
+            Some((expected, "@scope/ui/Level11.vue".to_string())),
+            "{script}"
+        );
     }
 }
 

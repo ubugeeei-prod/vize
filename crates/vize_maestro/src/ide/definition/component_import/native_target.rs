@@ -19,10 +19,15 @@ pub(crate) fn setup_component_file_at_tag(
     if vize_l0::is_platform_tag(name) {
         return None;
     }
-    let tag = IdeContext::with_content(ctx.state, ctx.uri, tag_start + 1, ctx.content.clone());
-    let offset = import_binding::default_import_offset(&tag, name)?;
-    let specifier = super::super::module_specifier::specifier_at_offset(&tag.content, offset)?;
-    let path = super::helpers::resolve_import_path_in(ctx, specifier)?;
+    // HTML contexts start at `<`; Pug contexts already start at the name.
+    let name_start = if ctx.content.as_bytes().get(tag_start) == Some(&b'<') {
+        tag_start + 1
+    } else {
+        tag_start
+    };
+    let tag = IdeContext::with_content(ctx.state, ctx.uri, name_start, ctx.content.clone());
+    let (_, specifier) = import_binding::default_import(&tag, name)?;
+    let path = super::helpers::resolve_import_path_in(ctx, &specifier)?;
     super::is_vue_path(&path).then_some(path)
 }
 
