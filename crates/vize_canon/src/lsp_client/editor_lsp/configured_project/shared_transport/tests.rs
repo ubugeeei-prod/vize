@@ -173,4 +173,7 @@ fn attached_project_tracks_an_unsaved_return_type_and_its_repair() {
         std::fs::read_to_string(root.join("source.ts")).unwrap(),
         original
     );
+    drop(old);
+    drop(api);
+    client.shutdown().unwrap();
 }
