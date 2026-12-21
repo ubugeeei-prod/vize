@@ -6,6 +6,8 @@ import { release, tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { test } from "node:test";
 import {
+  finiteCommittedInventory,
+  kernelPrefixWitness,
   qualifyKernelBoundary,
   resolveLogical,
   walkCommittedGraph,
@@ -314,4 +316,41 @@ await test("each leaf and alias family measures its own actual successful prefix
     fs.rmSync(root, { recursive: true, force: true });
   }
   assert.equal(families.length, 12);
+});
+
+await test("the finite SSR corpus is identical across the observed ELOOP depths (#12563)", () => {
+  const { nodes, children, expectedFiles } = counterexample();
+  // The finite traversal visits the four source aliases before and after
+  // following the ancestor link once. A second packaging edge is the cut.
+  const cut = "jellyfin-vue/packaging/deb/root/packaging";
+  const expected = expectedFiles(41)
+    .filter(([path]) => !path.startsWith(cut + "/"))
+    .map(([path, , , blob]) => [path, blob]);
+  assert.equal(expected.length, 24);
+
+  for (const depth of [36, 37, 41]) {
+    const metadata = authoredKernelMetadata("/fixture", nodes, children, depth);
+    const rejected = metadata.flatMap((row) => {
+      if (!row.error) return [];
+      assert.equal(row.error.code, "ELOOP");
+      assert.ok(row.followed !== undefined);
+      return [{ path: row.path, code: row.error.code, followed: row.followed }];
+    });
+    const witnesses = rejected.flatMap(
+      ({ path }) => kernelPrefixWitness(nodes, path, posix.dirname(path)) ?? [],
+    );
+    const boundary = qualifyKernelBoundary(nodes, rejected, depth - 1, witnesses, metadata);
+    const inventory = finiteCommittedInventory(nodes, children, boundary);
+    assert.deepEqual(inventory.cut, [cut]);
+    assert.deepEqual(inventory.files, expected);
+    assert.deepEqual(
+      inventory.original,
+      expectedFiles(depth).map(([path, , , blob]) => [path, blob]),
+    );
+    // A different depth has to be witnessed independently.
+    assert.throws(
+      () => finiteCommittedInventory(nodes, children, { ...boundary, firstRejected: depth + 1 }),
+      /boundary/,
+    );
+  }
 });
