@@ -153,6 +153,7 @@ for (const hmr of [false, true, undefined]) {
     const result = await plugin.transform?.(virtualSfcSource, virtualSfcId, { ssr });
     assert.ok(result && typeof result === "object");
     assert.equal(result.code.includes("vizeRerender"), !ssr && hmr !== false);
+    assert.ok(result.code.includes(`_sfc_main.__file = ${JSON.stringify(virtualSfcId)};`));
     assert.match(result.code, /vize_style_0/);
   }
 }

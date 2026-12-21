@@ -62,17 +62,36 @@ void test("generateOutput exposes the SFC filename only in development", () => {
     const development = generateOutput(compiled, {
       isProduction: false,
       isDev: true,
+      isDevServer: true,
       filePath,
     });
     assert.ok(development.includes(`_sfc_main.__file = ${JSON.stringify(filePath)};`));
     assert.ok(development.indexOf("_sfc_main.__file") < development.indexOf("__hmrId"));
 
+    const withoutHmr = generateOutput(compiled, {
+      isProduction: false,
+      isDev: false,
+      isDevServer: true,
+      filePath,
+    });
+    assert.ok(withoutHmr.includes(`_sfc_main.__file = ${JSON.stringify(filePath)};`));
+    assert.doesNotMatch(withoutHmr, /__hmrId/);
+
     const production = generateOutput(compiled, {
       isProduction: true,
       isDev: false,
+      isDevServer: true,
       filePath,
     });
     assert.doesNotMatch(production, /__file/);
     assert.ok(!production.includes(filePath));
+
+    const developmentBuild = generateOutput(compiled, {
+      isProduction: false,
+      isDev: false,
+      isDevServer: false,
+      filePath,
+    });
+    assert.doesNotMatch(developmentBuild, /__file/);
   }
 });

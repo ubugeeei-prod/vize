@@ -5,6 +5,7 @@ import { classifyVitePluginRequest } from "@vizejs/native";
 import {
   getCompileOptionsForRequest,
   getEnvironmentCache,
+  isDevServerForRequest,
   isHmrEnabledForRequest,
   shouldExtractCssForRequest,
   syncCollectedCssForFile,
@@ -204,6 +205,7 @@ export function createPostTransformPlugin(state: VizePluginState): Plugin {
           let transformed = generateOutput(compiled, {
             isProduction: state.isProduction,
             isDev: isHmrEnabledForRequest(state, isSsr, this.environment),
+            isDevServer: isDevServerForRequest(state, this.environment),
             ssr: isSsr,
             extractCss,
             filePath: id,

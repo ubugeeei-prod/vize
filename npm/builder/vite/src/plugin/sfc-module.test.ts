@@ -84,6 +84,7 @@ void test("#14813 SFC HMR follows server configuration and stays out of SSR", as
       state.ssrCache.set(ENV_FLAGS, { ...module });
       const result = await transformCachedSfcModule(state, `${ENV_FLAGS}?vue&vize`, { ssr });
       assert.equal(result.code.includes("vizeRerender"), !ssr && hmr !== false);
+      assert.ok(result.code.includes(`_sfc_main.__file = ${JSON.stringify(ENV_FLAGS)};`));
       assert.match(result.code, /export default/);
     }
   }

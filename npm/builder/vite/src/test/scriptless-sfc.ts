@@ -52,8 +52,8 @@ const ssrRenderOnly: CompiledModule = withModuleShape({
 });
 
 const production = { isProduction: true, isDev: false, filePath, root };
-/** The SFC module loader compiles SSR requests with `isDev: false`. */
-const ssr = { isProduction: false, isDev: false, ssr: true, filePath, root };
+/** Dev SSR requests retain source metadata without HMR. */
+const ssr = { isProduction: false, isDev: false, isDevServer: true, ssr: true, filePath, root };
 
 export const SCRIPTLESS_OUTPUT_CASES: Record<
   string,

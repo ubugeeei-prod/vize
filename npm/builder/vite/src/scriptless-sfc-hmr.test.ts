@@ -1,7 +1,8 @@
 /**
  * An SFC without `<script>` is a component like any other in dev: it accepts
  * its own hot updates, so a template edit rerenders it in place even when no
- * module imports it. Production and SSR bytes stay as they were.
+ * module imports it. Production bytes stay as they were, and dev SSR keeps
+ * source metadata without adding HMR.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,7 +12,7 @@ import path from "node:path";
 import { snapshot, test } from "node:test";
 import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { createServer, type HMRPayload } from "vite";
+import { createServer, normalizePath, type HMRPayload } from "vite";
 import { compileFile } from "./compiler.ts";
 import { generateHmrCode } from "./hmr.ts";
 import { vize } from "./plugin/index.ts";
@@ -48,13 +49,13 @@ void test("a script-less SFC gets the same dev HMR block as a script setup SFC",
         { root: "/src", sourceMap: false, ssr: false, vapor: false },
         `${script}${source}`,
       );
-      const base = { filePath, root: "/src", isProduction: false };
+      const base = { filePath, root: "/src", isProduction: false, isDevServer: true };
       const withoutHmr = generateOutput(compiled, { ...base, isDev: false });
       for (const updateType of ["template-only", "style-only", "full-reload"] as const) {
         const dev = generateOutput(compiled, { ...base, isDev: true, hmrUpdateType: updateType });
         assert.equal(
           dev,
-          `${withoutHmr}\n_sfc_main.__file = ${JSON.stringify(filePath)};${generateHmrCode(compiled.scopeId, updateType, compiled.code)}`,
+          `${withoutHmr}${generateHmrCode(compiled.scopeId, updateType, compiled.code)}`,
           `${filePath} (${kind}) must register, accept and ${updateType === "template-only" ? "rerender" : "reload"} itself`,
         );
       }
@@ -66,6 +67,31 @@ void test("a script-less SFC gets the same dev HMR block as a script setup SFC",
         );
       }
     }
+  }
+});
+
+void test("an SFC served with HMR disabled retains its filename metadata", async () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-no-hmr-")));
+  const component = path.join(root, "Note.vue");
+  fs.writeFileSync(component, "<template><p>Note</p></template>");
+  const server = await createServer({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [vize({ configMode: false, isProduction: false })],
+    resolve: { alias: [{ find: /^vue$/u, replacement: require.resolve("vue") }] },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  try {
+    const result = await server.transformRequest("/Note.vue");
+    assert.ok(
+      result?.code.includes(`_sfc_main.__file = ${JSON.stringify(normalizePath(component))};`),
+    );
+    assert.doesNotMatch(result.code, /__hmrId|import\.meta\.hot/u);
+  } finally {
+    await server.close();
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 

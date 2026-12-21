@@ -11,6 +11,7 @@ import type { HostResolve } from "../../../shared/sfc-src.ts";
 import {
   getCompileOptionsForRequest as compileOptions,
   getEnvironmentCache,
+  isDevServerForRequest,
   isHmrEnabledForRequest,
   shouldExtractCssForRequest,
   syncCollectedCssForFile,
@@ -283,6 +284,7 @@ export async function transformSfcModule(
   const outputOptions = {
     isProduction: state.isProduction,
     isDev: isHmrEnabledForRequest(state, isSsr, options.environment),
+    isDevServer: isDevServerForRequest(state, options.environment),
     ssr: isSsr,
     hmrUpdateType: environmentSsr ? undefined : state.pendingHmrUpdateTypes.get(realPath),
     extractCss,

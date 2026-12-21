@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import type { ResolvedConfig, ViteDevServer } from "vite";
 
-import { isHmrEnabledForRequest } from "./state.ts";
+import { isDevServerForRequest, isHmrEnabledForRequest } from "./state.ts";
 
-const clientConfig = { server: { hmr: true } } as ResolvedConfig;
-const disabledConfig = { server: { hmr: false } } as ResolvedConfig;
+const clientConfig = { command: "serve", server: { hmr: true } } as ResolvedConfig;
+const disabledConfig = { command: "serve", server: { hmr: false } } as ResolvedConfig;
 const sharedState = { server: { config: disabledConfig } as ViteDevServer };
 const client = { getTopLevelConfig: () => clientConfig };
 const disabledClient = { getTopLevelConfig: () => disabledConfig };
@@ -43,4 +43,12 @@ assert.equal(
   isHmrEnabledForRequest({ server: { config: clientConfig } as ViteDevServer }, false, {}),
   true,
   "Legacy plugin contexts use the configured server",
+);
+
+assert.equal(isDevServerForRequest(sharedState, disabledClient), true);
+assert.equal(isDevServerForRequest({ server: null }, disabledClient), false);
+assert.equal(
+  isDevServerForRequest(sharedState, { getTopLevelConfig: () => ({ command: "build" }) }),
+  false,
+  "The requesting build takes precedence over a shared dev server",
 );

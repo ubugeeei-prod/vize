@@ -113,6 +113,16 @@ export function isHmrEnabledForRequest(
   return config?.server.hmr !== false;
 }
 
+/** Filename metadata follows the requesting dev server, including SSR and disabled HMR. */
+export function isDevServerForRequest(
+  state: Pick<VizePluginState, "server">,
+  environment?: { getTopLevelConfig?: () => Pick<ResolvedConfig, "command"> },
+): boolean {
+  if (!state.server) return false;
+  const command = environment?.getTopLevelConfig?.()?.command ?? state.server.config?.command;
+  return command !== "build";
+}
+
 export function getEnvironmentCache(
   state: Pick<VizePluginState, "cache" | "ssrCache">,
   ssr: boolean,
