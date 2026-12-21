@@ -325,11 +325,10 @@ impl<'a> Scan<'_, '_, 'a> {
             });
         }
         self.bare_branch(next, &[b"pending", b"catch"], "try")?;
-        if word_is(self.bytes(), next, b"@finally") {
-            return self.fail(error::try_finally(Span::new(next, next + 8)));
-        }
+        // Only @pending and @catch belong to @try. In element content
+        // a following @finally is text, not a JavaScript finalizer.
         if pending.is_none() && catch.is_none() {
-            return self.fail(error::try_handler_missing(Span::new(at, end)));
+            return self.fail(error::try_handler_missing(Span::new(at + 1, end)));
         }
         let node = Try {
             span: Span::new(at, end),

@@ -214,10 +214,6 @@ pub(super) fn for_of_only(at: Span) -> OxcDiagnostic {
     )
 }
 
-pub(super) fn try_finally(at: Span) -> OxcDiagnostic {
-    tsrx("2018", "'@try' does not support a '@finally' block.", at)
-}
-
 /// A syntax error the host grammar did not already report.
 pub(super) fn unexpected(at: Span) -> OxcDiagnostic {
     OxcDiagnostic::error("Unexpected token")

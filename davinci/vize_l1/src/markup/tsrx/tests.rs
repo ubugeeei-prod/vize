@@ -400,7 +400,7 @@ fn errors_carry_reference_codes_and_spans() {
             "TSRX2014 46..52",
         ),
         ("const v = <script>a</SCRIPT>b</script>;", "TSRX1004 19..27"),
-        ("const v = @try { <p /> };", "TSRX1010 10..24"),
+        ("const v = @try { <p /> };", "TSRX1010 11..24"),
         ("const v = <p>{...xs}</p>;", "TSRX2013 14..17"),
         ("const v = <p>{a;}</p>;", "TSRX1007 15..16"),
         (

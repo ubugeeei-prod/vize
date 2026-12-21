@@ -195,6 +195,16 @@
       }
     },
     {
+      "file": "tests/_fixtures/tsrx/errors/try-finally.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1010",
+        "start": 38,
+        "end": null,
+        "message": "Missing `@catch` or `@pending` after `@try` block. (2:9)"
+      }
+    },
+    {
       "file": "tests/_fixtures/tsrx/errors/unclosed-tag.tsrx",
       "code": null,
       "error": {
@@ -372,6 +382,11 @@
     {
       "file": "tests/_fixtures/tsrx/syntax-trailing-semi-render.tsrx",
       "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst A__static1 = <div />;\n\nexport const A = defineVaporComponent(function A() {\n\treturn A__static1;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-try-catch-text.tsrx",
+      "code": "import { TsrxErrorBoundary } from '@tsrx/vue/error-boundary';\nimport { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst Example__static1 = <i />;\nconst Example__static2 = <b />;\n\nexport const Example = defineVaporComponent(function Example({ cleanup }: { cleanup: string }) {\n\treturn <div>{TsrxErrorBoundary({\n\t\t\tfallback: (err, _reset) => {\n\t\t\t\treturn Example__static2;\n\t\t\t},\n\n\t\t\tcontent: () => (() => {\n\t\t\t\treturn Example__static1;\n\t\t\t})()\n\t\t})} @finally {cleanup}</div>;\n});",
       "error": null
     },
     {
