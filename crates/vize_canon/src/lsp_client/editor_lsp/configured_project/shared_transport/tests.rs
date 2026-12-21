@@ -112,24 +112,32 @@ fn attached_project_tracks_an_unsaved_return_type_and_its_repair() {
     if !control::enabled() {
         return;
     }
-    let fixture = control::fixture();
+    let inputs = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/_fixtures/differential/typechecker/attached-project-14946");
     let root = tempfile::tempdir().unwrap();
-    control::write_fixture(root.path(), &fixture);
+    for file in ["source.ts", "shared.js", "tsconfig.json"] {
+        std::fs::copy(
+            inputs.join(vize_l0::cstr!("{file}.txt").as_str()),
+            root.path().join(file),
+        )
+        .unwrap();
+    }
+    let original = std::fs::read_to_string(inputs.join("source.ts.txt")).unwrap();
+    let edited = std::fs::read_to_string(inputs.join("edited.ts.txt")).unwrap();
     let native = control::runtime();
     let root = root.path().canonicalize().unwrap();
     let mut client = CorsaProjectClient::new_for_editor_workspace(native.to_str(), &root).unwrap();
     assert!(client.project_session_attached_to_editor);
     let uri = crate::file_uri::path_to_file_uri(&root.join("source.ts"));
     let mut held = None;
-    for (key, expected) in [
-        ("source", "() => string"),
-        ("leafEdit", "() => number"),
-        ("source", "() => string"),
+    for (source, expected) in [
+        (&original, "() => string"),
+        (&edited, "() => number"),
+        (&original, "() => string"),
     ] {
-        let source = fixture[key].as_str().unwrap();
         client.did_change(&uri, source).unwrap();
         let session = client.project_session().unwrap();
-        if key == "leafEdit" {
+        if source == &edited {
             held = Some((
                 session.client().clone(),
                 session.snapshot_lease(),
@@ -163,6 +171,6 @@ fn attached_project_tracks_an_unsaved_return_type_and_its_repair() {
     );
     assert_eq!(
         std::fs::read_to_string(root.join("source.ts")).unwrap(),
-        fixture["source"].as_str().unwrap()
+        original
     );
 }
