@@ -639,9 +639,9 @@ dependencies = [
 
 [[package]]
 name = "corsa"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b6ea3770c865969475c5827cefc4b5c6c5976d65af5559dee9fde4ae9f51b1e"
+checksum = "9cf6dc2ae2add7244e4e396cc7dc667289dfd2ac15e923ede4fb6a3ff1da6800"
 dependencies = [
  "base64",
  "corsa_client",
@@ -656,9 +656,9 @@ dependencies = [
 
 [[package]]
 name = "corsa_client"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f39e96be221a98de0513fbe6753ec49ea35994d15ffb5453e3d696b6b34b28ec"
+checksum = "54efe5bb3c0f7c494cc35f4fa8848725df7d0df79369819b9b1740c3e24ab496"
 dependencies = [
  "base64",
  "corsa_core",
@@ -674,9 +674,9 @@ dependencies = [
 
 [[package]]
 name = "corsa_core"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05d0bb69fb22eb4d63f449f19dfc9d00a3e0733dc72525e340f0eba1df24c1d9"
+checksum = "685ca467d97b3c80c0500e13acac6b952b47a6b55c39842b1300707fa01f5aa5"
 dependencies = [
  "base64",
  "compact_str",
@@ -690,9 +690,9 @@ dependencies = [
 
 [[package]]
 name = "corsa_jsonrpc"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fc32051bee75cb3ce7e002c8ada99b8cddf01db996535e8ad8e4dafcd8b55ae"
+checksum = "ee6b633e6c13d3a08e48b38abbb2cea2e720b492be3764ca17062fee529d2a9c"
 dependencies = [
  "corsa_core",
  "corsa_runtime",
@@ -704,9 +704,9 @@ dependencies = [
 
 [[package]]
 name = "corsa_lsp"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2906619985b05e982ee833c7a72588ff5a35dd1426b76ec637d4a095912466e"
+checksum = "84c648a5233814980ff6463f19162305023018eaf9f841fbc07a9453eb011baf"
 dependencies = [
  "corsa_core",
  "corsa_jsonrpc",
@@ -718,9 +718,9 @@ dependencies = [
 
 [[package]]
 name = "corsa_orchestrator"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "45f9d93d9cfd47b5e4ed60d723e4ae843224d160890e7be48ad0d7bcc967fd4b"
+checksum = "2263e556535de3f1f7de2201ef8adab28bb35786e2dcee4f0aa198cb42515987"
 dependencies = [
  "corsa_client",
  "corsa_core",
@@ -734,9 +734,9 @@ dependencies = [
 
 [[package]]
 name = "corsa_runtime"
-version = "2.0.0-beta.8"
+version = "2.0.0-beta.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c137e4f725b5db519c47af0ea08f6b2a37ab6af20cf963b93771c0f85af3d47"
+checksum = "bdced170c43fdc8a7f7505d52ac095a127deca114063d813d49ce5c0e96d5156"
 dependencies = [
  "smallvec",
 ]
