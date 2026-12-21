@@ -18,6 +18,7 @@ for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-ch
   runtime="$(realpath "$checker")"
   version="$("$runtime" --version)"
   log="$capture/legacy-projects-$version.log"
+  VIZE_LEXICAL_DOLLAR_CAPTURE_DIR="$capture/legacy-$version/lexical-dollar-slots" \
   VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR="$capture/legacy-$version" VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$runtime" \
     cargo test --locked --profile ci -p vize_canon --lib -- \
       batch::type_checker::tests::recent_issues::legacy_external_component_props:: \
