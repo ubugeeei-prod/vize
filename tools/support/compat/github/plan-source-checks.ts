@@ -14,6 +14,7 @@ const observabilityInputs = new Set([
   "tools/ci/commands/ci-cost.ts",
   "tools/ci/commands/workflow-health.ts",
   "tools/ci/commands/development-inventory.ts",
+  "tools/ci/commands/branch-age.ts",
   "tools/support/security/development-inventory.ts",
   ".github/workflows/11-workflow-health.yml",
   "tools/ci/workflows/11-workflow-health/workflow.pkl",
