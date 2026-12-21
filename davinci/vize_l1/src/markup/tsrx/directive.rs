@@ -7,12 +7,12 @@ use oxc_parser::{Kind, MarkupSite};
 use vize_l0::{Box, Span, Vec};
 
 use super::diagnostic::{self as error, BodyKind, Exit};
-use super::grammar::{Scan, opens, skip_trivia, span_of, word, word_is};
+use super::grammar::{NodeSite, Scan, opens, skip_trivia, span_of, word, word_is};
 use super::tree::{Block, Catch, For, If, IfBranch, Node, Switch, SwitchCase, Try};
 
 impl<'a> Scan<'_, '_, 'a> {
     /// The construct whose `@` is at `at`.
-    pub(super) fn at_node(&mut self, at: u32) -> Option<Node<'a>> {
+    pub(super) fn at_node(&mut self, at: u32, site: NodeSite) -> Option<Node<'a>> {
         if self.byte(at + 1) == Some(b'{') {
             return self.code_block(at, Some(BodyKind::CodeBlock));
         }
@@ -20,7 +20,7 @@ impl<'a> Scan<'_, '_, 'a> {
             Some(b"if") => self.if_node(at),
             Some(b"for") => self.for_node(at),
             Some(b"switch") => self.switch_node(at),
-            Some(b"try") => self.try_node(at),
+            Some(b"try") => self.try_node(at, site),
             _ => self.fail(error::unexpected(Span::new(at, at + 1))),
         }
     }
@@ -50,7 +50,7 @@ impl<'a> Scan<'_, '_, 'a> {
                     let node = if kind == Kind::LAngle {
                         self.markup(span.start)?
                     } else {
-                        self.at_node(span.start)?
+                        self.at_node(span.start, NodeSite::Output)?
                     };
                     if render.is_some() {
                         return self.fail(error::single_output(node.span()));
@@ -287,7 +287,7 @@ impl<'a> Scan<'_, '_, 'a> {
         Some(Node::Switch(Box::new_in(node, &self.alloc)))
     }
 
-    fn try_node(&mut self, at: u32) -> Option<Node<'a>> {
+    fn try_node(&mut self, at: u32, site: NodeSite) -> Option<Node<'a>> {
         self.seat(at + 4)?;
         let open = self.body_open()?;
         let body = self.block(open, Some(BodyKind::Try))?;
@@ -325,8 +325,10 @@ impl<'a> Scan<'_, '_, 'a> {
             });
         }
         self.bare_branch(next, &[b"pending", b"catch"], "try")?;
-        // Only @pending and @catch belong to @try. In element content
-        // a following @finally is text, not a JavaScript finalizer.
+        // Leave trailing @finally to the text scanner only for direct children.
+        if site != NodeSite::ElementChild && word_is(self.bytes(), next, b"@finally") {
+            return self.fail(error::try_finally(Span::new(next, next + 8)));
+        }
         if pending.is_none() && catch.is_none() {
             return self.fail(error::try_handler_missing(Span::new(at + 1, end)));
         }
