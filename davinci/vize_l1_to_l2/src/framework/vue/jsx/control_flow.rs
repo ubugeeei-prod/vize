@@ -277,17 +277,20 @@ fn map_parts<'e, 'x>(
         return None;
     };
     let (params, statements, expression_body) = match unwrap_parens(argument.as_expression()?) {
-        Expression::ArrowFunctionExpression(arrow) => {
+        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => {
             (&*arrow.params, &arrow.body.statements, arrow.expression)
         }
-        Expression::FunctionExpression(function) => (
+        Expression::FunctionExpression(function) if !function.r#async && !function.generator => (
             &*function.params,
             &function.body.as_ref()?.statements,
             false,
         ),
         _ => return None,
     };
-    if params.items.len() > 2 || params.rest.is_some() {
+    if params.items.len() > 2
+        || params.rest.is_some()
+        || params.items.iter().any(|param| param.initializer.is_some())
+    {
         return None;
     }
     let returned = match statements.as_slice() {

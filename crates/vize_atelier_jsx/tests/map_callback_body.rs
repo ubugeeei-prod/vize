@@ -21,6 +21,10 @@ fn map_callback_body_and_third_argument_survive_native_vdom() {
             "const App = () => <ul>{state.items.map(function(value, index, all) { return <li>{state.read(all === state.items ? value : 'wrong-array')}{index}:{all.length}</li>; })}</ul>;",
         ),
         (
+            "default",
+            "const App = () => <ul>{state.items.map((value = state.read('fallback')) => <li>{value}</li>)}</ul>;",
+        ),
+        (
             "rest",
             "const App = () => <ul>{state.items.map((...args) => <li>{state.read(args[2] === state.items ? args[0] : 'wrong-array')}{args.length}</li>)}</ul>;",
         ),
@@ -67,5 +71,5 @@ fn map_callback_body_and_third_argument_survive_native_vdom() {
         String::from_utf8_lossy(&output.stderr)
     );
     let receipt: Value = serde_json::from_slice(&output.stdout).expect("full runtime receipt");
-    assert_eq!(receipt, json!({ "cases": 3, "phases": 12 }));
+    assert_eq!(receipt, json!({ "cases": 4, "phases": 16 }));
 }

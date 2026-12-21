@@ -191,15 +191,15 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         }
         let argument = call.arguments.first()?.as_expression()?;
         let callback = unwrap_parens(argument);
-        let structural = map_callback_is_structural(callback);
+        let refusal = map_callback_refusal(callback);
         if self.retains_native_map_callbacks()
-            && let Some(child) = self.retained_map_call(call, callback, structural)
+            && let Some(child) = self.retained_map_call(call, callback, refusal.is_none())
         {
             return Some(child);
         }
-        if !structural {
+        if let Some(message) = refusal {
             if super::child::contains_jsx(argument) {
-                self.reject(call.span, MAP_CALLBACK_SHAPE);
+                self.reject(call.span, message);
             }
             return None;
         }
@@ -445,21 +445,38 @@ const MAP_CALLBACK_SHAPE: &str = "a `.map()` callback that renders JSX must be a
 
 /// `renderList` runs only the returned JSX per item and passes `(item, index)`,
 /// so a callback lowers to `v-for` only when that is all it does.
-fn map_callback_is_structural(callback: &Expression<'_>) -> bool {
-    let (params, statements) = match callback {
-        Expression::ArrowFunctionExpression(arrow) => (&arrow.params, &arrow.body.statements),
-        Expression::FunctionExpression(func) => match func.body.as_ref() {
-            Some(body) => (&func.params, &body.statements),
-            None => return false,
-        },
-        _ => return true,
+fn map_callback_refusal(callback: &Expression<'_>) -> Option<&'static str> {
+    const NON_SYNC: &str =
+        "a JSX list requires a synchronous callback that returns elements directly";
+    let (params, statements, expression) = match callback {
+        Expression::ArrowFunctionExpression(arrow) => {
+            if arrow.r#async {
+                return Some(NON_SYNC);
+            }
+            (&arrow.params, &arrow.body.statements, arrow.expression)
+        }
+        Expression::FunctionExpression(func) => {
+            if func.r#async || func.generator {
+                return Some(NON_SYNC);
+            }
+            let Some(body) = &func.body else {
+                return Some(MAP_CALLBACK_SHAPE);
+            };
+            (&func.params, &body.statements, false)
+        }
+        _ => return None,
     };
-    params.items.len() <= 2
-        && params.rest.is_none()
-        && matches!(
-            statements.as_slice(),
-            [Statement::ExpressionStatement(_) | Statement::ReturnStatement(_)]
-        )
+    // The alias is built from the binding pattern alone, without its initializer.
+    if params.items.iter().any(|param| param.initializer.is_some()) {
+        return Some("a JSX list cannot preserve default parameters on this `.map()` callback");
+    }
+    let single_return = match statements.as_slice() {
+        [Statement::ExpressionStatement(_)] => expression,
+        [Statement::ReturnStatement(_)] => !expression,
+        _ => false,
+    };
+    (params.items.len() > 2 || params.rest.is_some() || !single_return)
+        .then_some(MAP_CALLBACK_SHAPE)
 }
 
 fn is_jsx(expr: &Expression<'_>) -> bool {

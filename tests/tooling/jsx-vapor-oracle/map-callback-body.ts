@@ -9,14 +9,14 @@ type Packet = { id: string; source: string; code: string };
 const packets: Packet[] = JSON.parse(readFileSync(0, "utf8"));
 assert.deepEqual(
   packets.map(({ id }) => id),
-  ["prefix", "third", "rest"],
+  ["prefix", "third", "default", "rest"],
 );
 
-async function observe(code: string) {
+async function observe(code: string, id: string) {
   const reads: string[] = [];
   const warnings: string[] = [];
   const state = Vue.reactive({
-    items: ["a", "b"],
+    items: id === "default" ? [undefined, "b"] : ["a", "b"],
     read(value: string) {
       reads.push(value);
       return value;
@@ -51,6 +51,7 @@ async function observe(code: string) {
 const initial: Record<string, [string, string[]]> = {
   prefix: ["<ul><li>A</li><li>B</li></ul>", ["A", "B"]],
   third: ["<ul><li>a0:2</li><li>b1:2</li></ul>", ["a", "b"]],
+  default: ["<ul><li>fallback</li><li>b</li></ul>", ["fallback"]],
   rest: ["<ul><li>a3</li><li>b3</li></ul>", ["a", "b"]],
 };
 let phases = 0;
@@ -61,10 +62,10 @@ for (const { id, source, code } of packets) {
     plugins: [[babelJsx, { optimize: false }]],
   });
   assert.ok(babel?.code);
-  const expected = await observe(babel.code);
+  const expected = await observe(babel.code, id);
   const [html, reads] = initial[id]!;
   assert.deepEqual(expected[0], { html, reads, warnings: [] });
-  const actual = await observe(code);
+  const actual = await observe(code, id);
   assert.deepEqual(actual, expected, id);
   phases += actual.length;
 }
