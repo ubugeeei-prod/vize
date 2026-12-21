@@ -440,5 +440,9 @@ void test("only Vue 3 Musea selectors own integration receipts", () => {
   const result = admitV1FiveCaseReceipts(matrix, { sourceSha, candidateSha, mode: "release" }, [
     bundle("bundle:skipped", [skipped]),
   ]);
-  assert.equal(result.caseSelectors.find(({ id }) => id === musea.id)?.receiptState, "skipped");
+  const skippedSelector = result.caseSelectors.find(({ id }) => id === musea.id);
+  assert.ok(skippedSelector);
+  assert.equal(skippedSelector.receiptState, "skipped");
+  assert.deepEqual(skippedSelector.receiptIds, []);
+  assert.deepEqual(skippedSelector.runIds, []);
 });
