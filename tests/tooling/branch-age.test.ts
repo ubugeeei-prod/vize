@@ -33,16 +33,16 @@ test("branch age reads only the requested remote and preserves all refs", (t) =>
   const later = commit("2002-02-02T00:00:00Z");
   const recent = commit(new Date().toISOString());
   for (const [name, sha] of [
-    ["upstream/main", old],
-    ["upstream/feature/古い", old],
-    ["upstream/another", later],
-    ["upstream/current", recent],
+    ["origin+mirror/main", old],
+    ["origin+mirror/feature/古い", old],
+    ["origin+mirror/another", later],
+    ["origin+mirror/current", recent],
     ["origin/unrelated", old],
   ])
     git("update-ref", `refs/remotes/${name}`, sha);
-  git("symbolic-ref", "refs/remotes/upstream/HEAD", "refs/remotes/upstream/main");
+  git("symbolic-ref", "refs/remotes/origin+mirror/HEAD", "refs/remotes/origin+mirror/main");
   const before = git("show-ref");
-  const args = [command, "--remote", "upstream", "--days", "30"];
+  const args = [command, "--remote", "origin+mirror", "--days", "30"];
   const report = JSON.parse(execFileSync(process.execPath, args, { cwd, encoding: "utf8" })) as {
     fetchedBranches: number;
     candidateCount: number;
@@ -61,15 +61,16 @@ test("branch age reads only the requested remote and preserves all refs", (t) =>
 });
 
 test("invalid thresholds and missing base refs cannot produce an empty success", () => {
-  for (const args of [
-    ["--days", "0"],
-    ["--days", "1.5"],
-    ["--remote", "*"],
-    ["--base", "missing:base"],
-  ]) {
+  for (const [args, expected] of [
+    [["--days", "0"], /positive integer/],
+    [["--days", "1.5"], /positive integer/],
+    [["--remote", "*"], /single remote name/],
+    [["--remote", ""], /single remote name/],
+    [["--base", "missing:base"], /before reporting/],
+  ] as const) {
     const result = spawnSync(process.execPath, [command, ...args], { encoding: "utf8" });
     assert.notEqual(result.status, 0);
     assert.equal(result.stdout, "");
-    assert.match(result.stderr, /positive integer|single remote name|before reporting/);
+    assert.match(result.stderr, expected);
   }
 });

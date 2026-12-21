@@ -1,5 +1,5 @@
 // Read-only inventory of locally fetched remote tips for #14385.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 
 const { values } = parseArgs({
@@ -9,12 +9,14 @@ const { values } = parseArgs({
     days: { type: "string", default: "90" },
   },
 });
-if (!/^[\w.-]+$/u.test(values.remote)) throw new Error("--remote requires a single remote name");
+const prefix = `refs/remotes/${values.remote}/`;
+const remoteName = spawnSync("git", ["check-ref-format", `${prefix}HEAD`], { stdio: "ignore" });
+if (remoteName.error) throw remoteName.error;
+if (remoteName.status !== 0) throw new Error("--remote requires a single remote name");
 const days = Number(values.days);
 if (!/^[1-9]\d*$/u.test(values.days) || !Number.isSafeInteger(days))
   throw new Error("--days requires a positive integer");
 
-const prefix = `refs/remotes/${values.remote}/`;
 const output = execFileSync(
   "git",
   [
