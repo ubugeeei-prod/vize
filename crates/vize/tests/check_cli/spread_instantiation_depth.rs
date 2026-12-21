@@ -1,7 +1,7 @@
 use super::{Command, create_cli_project, resolve_test_corsa_path};
 
 // vue-vben-admin `examples/count-to`: spreading a deeply unwrapped `reactive()`
-// object is a TS2589 in plain TypeScript too, so it is reported on the tag.
+// object fails in plain TypeScript too, so report its diagnostic on the tag.
 const TYPES: &str = r#"type Css = { [key: string]: string | number | undefined }
 export type StyleValue = false | null | undefined | string | Css | Array<StyleValue>
 export type TransitionPresets = 'easeInSine' | 'easeOutQuart' | 'easeOutExpo'
@@ -60,11 +60,42 @@ fn deep_spread_instantiation_is_reported_on_the_component_tag() {
     .unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(&project_root)
-        .env("CORSA_PATH", corsa_path)
+        .env("CORSA_PATH", &corsa_path)
         .args(["check", ".", "--format", "json"])
         .output()
         .unwrap();
+    // Run the equivalent call after Vize so this control cannot affect the SFC.
+    let control = r#"import { reactive, type CountToProps, type TransitionPresets } from './types'
+const props = reactive<CountToProps & { transition: TransitionPresets }>({ endVal: 1, transition: 'easeOutQuart' })
+declare function check(props: CountToProps): void
+check({ ...props })
+"#;
+    std::fs::write(project_root.join("src/control.ts"), control).unwrap();
+    let native = Command::new(&corsa_path)
+        .current_dir(&project_root)
+        .args(["--pretty", "false", "-p", "tsconfig.json"])
+        .output()
+        .unwrap();
     let _ = std::fs::remove_dir_all(&project_root);
+    let exit = davinci_test_support::native_exit::diagnostic_exit(corsa_path.as_ref()).unwrap();
+    let (code, message) = match exit {
+        1 => (
+            2589,
+            "Type instantiation is excessively deep and possibly infinite.",
+        ),
+        2 => (
+            5114,
+            "Instantiations of type 'Unwrap' appear infinitely circular.",
+        ),
+        _ => unreachable!(),
+    };
+    assert_eq!(native.status.code(), Some(exit));
+    assert!(native.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8(native.stdout).unwrap(),
+        format!("src/control.ts(4,1): error TS{code}: {message}\n")
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
     let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let diagnostics: Vec<_> = json["files"]
         .as_array()
@@ -74,8 +105,8 @@ fn deep_spread_instantiation_is_reported_on_the_component_tag() {
         .collect();
     assert_eq!(
         diagnostics,
-        [serde_json::json!(
-            "error:9:9 [TS2589] Type instantiation is excessively deep and possibly infinite. (source: <div><CountTo v-bind=\"props\" @started=\"onStarted\" /></div>)"
-        )]
+        [serde_json::json!(format!(
+            "error:9:9 [TS{code}] {message} (source: <div><CountTo v-bind=\"props\" @started=\"onStarted\" /></div>)"
+        ))]
     );
 }

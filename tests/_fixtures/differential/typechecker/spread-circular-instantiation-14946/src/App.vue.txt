@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import CountTo from './CountTo.vue'
+import { reactive, type CountToProps, type TransitionPresets } from './types'
+const props = reactive<CountToProps & { transition: TransitionPresets }>({ endVal: 1, transition: 'easeOutQuart' })
+function onStarted() {}
+</script>
+
+<template>
+  <div><CountTo v-bind="props" @started="onStarted" /></div>
+</template>

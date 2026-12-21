@@ -72,10 +72,20 @@ fn conditional_plain_type_packets_are_complete() {
         .unwrap(),
     )
     .unwrap();
-    assert_eq!(
-        package["version"], "7.0.2",
-        "packet authority must be the pinned provider"
-    );
+    // Published replay packets belong to the original provider. Live runs
+    // must satisfy the same complete diagnostics on either qualified SDK.
+    let version = package["version"].as_str().unwrap();
+    if std::env::var_os("VIZE_PLAIN_TYPE_PACKETS_CAPTURE_DIR").is_some() {
+        assert_eq!(version, "7.0.2", "historical packet provider");
+    } else {
+        assert!(matches!(version, "7.0.2" | "7.1.2"), "{version}");
+    }
+    let probe = std::process::Command::new(&runtime)
+        .arg("--version")
+        .output()
+        .unwrap();
+    assert!(probe.status.success() && probe.stderr.is_empty());
+    assert_eq!(probe.stdout, format!("Version {version}\n").as_bytes());
     let temporary = tempfile::tempdir().unwrap();
     let root = std::env::var_os("VIZE_PLAIN_TYPE_PACKETS_CASE_ROOT")
         .map(PathBuf::from)

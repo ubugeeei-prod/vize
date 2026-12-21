@@ -12,6 +12,7 @@ use std::{
     process::Command,
 };
 
+use davinci_test_support::native_exit::diagnostic_exit;
 use vize_l0::cstr;
 
 mod marker_text;
@@ -218,8 +219,8 @@ fn packed_generic_declarations_compile_under_tsc_without_skip_lib_check() {
     consumer.write("src/usage.ts", GENERIC_USAGE);
     let clean = consumer.tsc(&corsa_path);
     assert_eq!(
-        (clean.status, clean.stdout.as_str()),
-        (Some(0), ""),
+        (clean.status, clean.stdout.as_str(), clean.stderr.as_str()),
+        (Some(0), "", ""),
         "packed generic declarations must resolve every helper:\n{}",
         clean.stderr
     );
@@ -227,10 +228,15 @@ fn packed_generic_declarations_compile_under_tsc_without_skip_lib_check() {
     consumer.write("src/usage.ts", BROKEN_GENERIC_USAGE);
     let broken = consumer.tsc(&corsa_path);
     assert_eq!(
-        (broken.status, broken.stdout.as_str()),
         (
-            Some(1),
-            "src/usage.ts(4,57): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+            broken.status,
+            broken.stdout.as_str(),
+            broken.stderr.as_str()
+        ),
+        (
+            Some(diagnostic_exit(Path::new(&corsa_path)).unwrap()),
+            "src/usage.ts(4,57): error TS2322: Type 'string' is not assignable to type 'number'.\n",
+            ""
         ),
         "{}",
         broken.stderr
