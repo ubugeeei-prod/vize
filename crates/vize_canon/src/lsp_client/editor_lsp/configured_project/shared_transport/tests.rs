@@ -102,3 +102,67 @@ fn only_an_authored_workspace_keeps_explicit_overlays_for_every_document() {
         );
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn attached_project_tracks_an_unsaved_return_type_and_its_repair() {
+    use crate::lsp_client::{CorsaProjectClient, session::uri_document_identifier};
+    use corsa::runtime::block_on;
+    use davinci_test_support::original_diagnosing_process as control;
+    if !control::enabled() {
+        return;
+    }
+    let fixture = control::fixture();
+    let root = tempfile::tempdir().unwrap();
+    control::write_fixture(root.path(), &fixture);
+    let native = control::runtime();
+    let root = root.path().canonicalize().unwrap();
+    let mut client = CorsaProjectClient::new_for_editor_workspace(native.to_str(), &root).unwrap();
+    assert!(client.project_session_attached_to_editor);
+    let uri = crate::file_uri::path_to_file_uri(&root.join("source.ts"));
+    let mut held = None;
+    for (key, expected) in [
+        ("source", "() => string"),
+        ("leafEdit", "() => number"),
+        ("source", "() => string"),
+    ] {
+        let source = fixture[key].as_str().unwrap();
+        client.did_change(&uri, source).unwrap();
+        let session = client.project_session().unwrap();
+        if key == "leafEdit" {
+            held = Some((
+                session.client().clone(),
+                session.snapshot_lease(),
+                session.project().id.clone(),
+                source.find("answer").unwrap() as u32,
+            ));
+        }
+        let ty = block_on(session.get_type_at_position(
+            uri_document_identifier(&uri),
+            source.find("answer").unwrap() as u32,
+        ))
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            block_on(session.type_to_string(ty.id, None, None)).unwrap(),
+            expected
+        );
+    }
+    let (api, old, project, offset) = held.unwrap();
+    let ty = block_on(api.get_type_at_position(
+        old.handle.clone(),
+        project.clone(),
+        uri_document_identifier(&uri),
+        offset,
+    ))
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        block_on(api.type_to_string(old.handle.clone(), project, ty.id, None, None)).unwrap(),
+        "() => number"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("source.ts")).unwrap(),
+        fixture["source"].as_str().unwrap()
+    );
+}

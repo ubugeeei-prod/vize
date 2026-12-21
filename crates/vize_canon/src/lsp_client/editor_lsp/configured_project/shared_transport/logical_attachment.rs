@@ -39,17 +39,16 @@ impl CorsaProjectClient {
             .as_ref()
             .ok_or_else(|| cstr!("Attached editor snapshot owner is unavailable"))?
             .client();
-        let client = match dialect {
-            ApiDialect::SessionSnapshots => previous.clone(),
-            ApiDialect::DerivedSnapshots => previous
-                .fork_snapshot_lineage()
-                .map_err(|error| cstr!("Cannot fork current editor snapshot lineage: {error}"))?,
-        };
-        let replacement = block_on(ProjectSession::open(
-            client,
-            crate::file_uri::path_to_typescript_name(&config).as_str(),
-            None,
-        ))
+        let name = crate::file_uri::path_to_typescript_name(&config);
+        let replacement = match dialect {
+            ApiDialect::SessionSnapshots => {
+                block_on(ProjectSession::open(previous.clone(), name.as_str(), None))
+            }
+            ApiDialect::DerivedSnapshots => block_on(ProjectSession::from_language_server(
+                previous.clone(),
+                name.as_str(),
+            )),
+        }
         .map_err(|error| cstr!("Cannot open current logical editor snapshot: {error}"))?;
         let requested = config
             .canonicalize()
@@ -68,7 +67,7 @@ impl CorsaProjectClient {
             .and_then(|editor| editor.configured_api.as_mut())
             .ok_or_else(|| cstr!("Attached editor API connection is unavailable"))?;
         // Nothing fallible remains: publish the session and its retained API
-        // client together. Both forks use the same connection and native owner.
+        // client together. The connection and native owner stay the same.
         let previous_client = std::mem::replace(&mut api.client, replacement.client().clone());
         let previous_session = self.session.replace(replacement);
         self.logical_api_reset_pending = false;
