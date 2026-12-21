@@ -29,6 +29,7 @@ const inputs = [
   "tools/ci/commands/ci-cost.ts",
   "tools/ci/commands/workflow-health.ts",
   "tools/ci/commands/development-inventory.ts",
+  "tools/ci/commands/branch-age.ts",
   "tools/support/security/development-inventory.ts",
   ".github/workflows/11-workflow-health.yml",
   "tools/ci/workflows/11-workflow-health/workflow.pkl",
@@ -140,7 +141,7 @@ test("mixed source changes retain every actual Rust, package and native consumer
 });
 
 test("report entrypoints retain a complete Node-only import closure", () => {
-  for (const path of inputs.slice(0, 3)) {
+  for (const path of inputs.filter((input) => input.startsWith("tools/ci/commands/"))) {
     const closure = localImportInputs(path);
     assert.equal(closure.complete, true, path);
     for (const file of closure.files) {
@@ -178,7 +179,7 @@ test("tracked product sources do not consume the scoped reports", () => {
   for (const path of paths)
     assert.doesNotMatch(
       readFileSync(join(root, path), "utf8"),
-      /ci-cost|workflow-health|development-inventory/u,
+      /ci-cost|workflow-health|development-inventory|branch-age/u,
       path,
     );
 });
@@ -187,6 +188,7 @@ test("affected tooling still selects reporting regressions and this source-scope
   const selected = planToolingTests(inputs);
   for (const path of [
     "tests/tooling/observability-cli.test.ts",
+    "tests/tooling/branch-age.test.ts",
     "tests/tooling/development-inventory.test.ts",
     "tests/tooling/observability-source-scope.test.ts",
   ])

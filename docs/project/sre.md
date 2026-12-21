@@ -44,6 +44,22 @@ For an immediate report, dispatch the workflow from the Actions UI. A dispatch o
 `main` updates the report issue; another branch prints the report to its job summary.
 The workflow token has only contents/actions read and issues write permissions.
 
+## Reviewing branch age
+
+Run this in a checkout with current remote-tracking refs for the repository under review.
+
+```sh
+node tools/ci/commands/branch-age.ts --remote origin --base main --days 90
+```
+
+The JSON report lists branches whose tip commit is at least 90 full days old,
+oldest first. The command reads local Git metadata only. It skips symbolic refs
+and the selected base branch. A single-branch checkout gives a partial inventory.
+Compare the fetched count with the remote before drawing conclusions.
+
+A branch created today can point to an old commit. Check open PRs, ownership,
+merge status and retention requirements separately. This report never deletes refs.
+
 ## Measuring runner time
 
 Authenticate with `gh auth login`, then run from the repository root:
