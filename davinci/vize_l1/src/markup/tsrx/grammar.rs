@@ -15,6 +15,13 @@ use super::diagnostic as error;
 use super::tree::Node;
 use super::{Region, RegionSite};
 
+/// Direct element children may treat trailing directive-like words as text.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum NodeSite {
+    ElementChild,
+    Output,
+}
+
 /// The registered host grammar. Regions are recorded in completion order;
 /// nested regions (markup inside an embedded expression) complete first.
 pub(super) struct Grammar<'a> {
@@ -35,7 +42,7 @@ impl<'a> HostGrammar<'a> for Grammar<'a> {
         };
         let node = match site {
             MarkupSite::FunctionBody => scan.code_block(start, None),
-            MarkupSite::Expression => scan.node(start),
+            MarkupSite::Expression => scan.node(start, NodeSite::Output),
         };
         let Some(node) = node else { return start };
         let span = node.span();
@@ -202,10 +209,10 @@ impl<'a> Scan<'_, '_, 'a> {
     }
 
     /// A markup node at `start`: `<…` or an `@` construct.
-    pub(super) fn node(&mut self, start: u32) -> Option<Node<'a>> {
+    pub(super) fn node(&mut self, start: u32, site: NodeSite) -> Option<Node<'a>> {
         match self.byte(start) {
             Some(b'<') => self.markup(start),
-            Some(b'@') => self.at_node(start),
+            Some(b'@') => self.at_node(start, site),
             _ => self.fail(error::unexpected(Span::new(start, start + 1))),
         }
     }

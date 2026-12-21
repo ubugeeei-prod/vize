@@ -6,7 +6,8 @@ use vize_l0::{Box, Span, Vec};
 
 use super::diagnostic as error;
 use super::grammar::{
-    Scan, find, is_identifier_part, is_identifier_start, line_end, opens, skip_trivia, span_of,
+    NodeSite, Scan, find, is_identifier_part, is_identifier_start, line_end, opens, skip_trivia,
+    span_of,
 };
 use super::tree::{
     Attribute, AttributeValue, Child, Comment, CommentKind, Element, ExpressionChild, Fragment,
@@ -276,7 +277,7 @@ impl<'a> Scan<'_, '_, 'a> {
                     return Some((children, closing));
                 }
                 (Some(b'<'), _) | (Some(b'@'), _) => {
-                    let node = self.node(offset)?;
+                    let node = self.node(offset, NodeSite::ElementChild)?;
                     offset = node.span().end;
                     children.push(Child::Node(node));
                 }
