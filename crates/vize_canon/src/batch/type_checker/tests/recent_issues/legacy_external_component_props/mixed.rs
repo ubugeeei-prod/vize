@@ -30,6 +30,7 @@ fn mixed_known_scalar_props_preserve_callbacks_and_all_existing_findings() {
     let Some(native) = resolve_test_tsgo_binary() else {
         return;
     };
+    let diagnostic_exit = davinci_test_support::native_exit::diagnostic_exit(&native).unwrap();
     let input: Value = serde_json::from_str(INPUT).expect("pinned mixed input");
     assert_eq!(
         input["id"],
@@ -69,7 +70,7 @@ fn mixed_known_scalar_props_preserve_callbacks_and_all_existing_findings() {
         .expect("six observations")
     {
         assert_eq!(observation["kind"], "result", "{observation:#}");
-        assert_eq!(observation["exitCode"], 1);
+        assert_eq!(observation["exitCode"], diagnostic_exit);
         assert_eq!(observation["success"], false);
         let root = Path::new(observation["projectRoot"].as_str().expect("root"));
         let legacy = observation["legacy"].as_bool().expect("dialect");

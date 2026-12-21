@@ -52,6 +52,7 @@ fn javascript_mixin_returns_retain_inference_and_detect_authored_any_in_both_str
     let Some(provider) = resolve_test_tsgo_binary() else {
         return;
     };
+    let diagnostic_exit = davinci_test_support::native_exit::diagnostic_exit(&provider).unwrap();
     let original_mixin = FILES
         .iter()
         .find_map(|(file, source)| (*file == "src/mixin.js").then_some(*source))
@@ -162,7 +163,10 @@ fn javascript_mixin_returns_retain_inference_and_detect_authored_any_in_both_str
                 vec![]
             };
             assert_eq!(whole, expected, "strict={strict}, phase={phase}");
-            assert_eq!(result.exit_code, i32::from(string_return));
+            assert_eq!(
+                result.exit_code,
+                if string_return { diagnostic_exit } else { 0 }
+            );
             assert_eq!(result.success, !string_return);
         }
         assert_eq!(

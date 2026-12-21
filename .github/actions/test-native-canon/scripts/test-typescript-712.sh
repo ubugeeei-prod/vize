@@ -17,6 +17,16 @@ node tools/support/github/vp-install.ts --filter vize-workspace --filter './docs
 for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
   runtime="$(realpath "$checker")"
   version="$("$runtime" --version)"
+  log="$capture/legacy-projects-$version.log"
+  VIZE_LEXICAL_DOLLAR_CAPTURE_DIR="$capture/legacy-$version/lexical-dollar-slots" \
+  VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR="$capture/legacy-$version" VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$runtime" \
+    cargo test --locked --profile ci -p vize_canon --lib -- \
+      batch::type_checker::tests::recent_issues::legacy_external_component_props:: \
+      batch::type_checker::tests::recent_issues::legacy_js_mixin_receiver:: \
+      batch::type_checker::tests::recent_issues::lexical_dollar_slots:: \
+      absent_call_generic_argument_and_wrong_receiver_keep_their_complete_errors \
+      --color never --test-threads=1 2>&1 | tee "$log"
+  grep -Fq 'test result: ok. 7 passed; 0 failed; 0 ignored;' "$log"
   log="$capture/editor-project-$version.log"
   CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --test native_vue_check -- \
     --nocapture --color never --test-threads=1 2>&1 | tee "$log"
