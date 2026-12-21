@@ -4567,6 +4567,45 @@
       }
     },
     {
+      "id": "lsp/regression/jsx-map-default-parameter-12477",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-map-default-parameter-12477",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "sha256": "5603220d47c2f807a51b1201d6d660099d3ca470a51a2c33fe95d4b22cccc9b1"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-map-default-parameter-12477/case.json",
+        "sha256": "49080c8acce2101484492e8b7b8154b5d6d6734f86aeffdcad0854bddf4d6311"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "jsx"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/jsx-rewritten-import-diagnostic",
       "state": "active",
       "targets": [
