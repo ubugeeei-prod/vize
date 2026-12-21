@@ -62,6 +62,7 @@ fn packed_declarations_preserve_marker_literals_for_ts_and_tsx_consumers() {
     consumer.write("src/consumer.tsx", clean_tsx);
     assert_clean(&consumer.tsc(&corsa_path));
 
+    let exit = diagnostic_exit(Path::new(&corsa_path)).unwrap();
     for (path, broken, clean, expected) in [
         (
             "src/index.ts",
@@ -84,7 +85,7 @@ fn packed_declarations_preserve_marker_literals_for_ts_and_tsx_consumers() {
                 result.stdout.as_str(),
                 result.stderr.as_str()
             ),
-            (Some(1), expected, "")
+            (Some(exit), expected, "")
         );
         consumer.write(path, clean);
         assert_clean(&consumer.tsc(&corsa_path));
