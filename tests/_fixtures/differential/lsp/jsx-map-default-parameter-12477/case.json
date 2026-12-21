@@ -3,7 +3,7 @@
   "id": "lsp/regression/jsx-map-default-parameter-12477",
   "provenance": {
     "fixCommit": "61812cf17a2d26dc44ea36030d415b824daea6c1",
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/tests.rs",
+    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/tests/jsx_defaults.rs",
     "witnessTest": "collect_accepts_default_parameter_in_native_jsx_map",
     "inputOrigin": "Minimal native JSX default-parameter reproduction from the #15034 review",
     "contractOrigin": "Client JSX compilation preserves default evaluation; the editor must not emit a structural lowering diagnostic."
