@@ -14,6 +14,7 @@ import {
   runVizeCheck,
   symlinkVueTypes,
 } from "../../_helpers/realworld-typecheck.ts";
+import { nativeDisplayVersion, vue2ElmDisplay712 } from "../../_helpers/native-display-712.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 import { retainSnapshotObservation } from "../../_helpers/check-snapshot-successors.ts";
 import { readDisplayNameSnapshotSuccessor } from "../../_helpers/check-snapshot-display-names.ts";
@@ -82,13 +83,16 @@ async function verifyVue2ElmSnapshot(): Promise<void> {
       assert.ok(first.report.errorCount > 0, "the legacy surface is intentionally not clean");
       assertDiagnosticsStayInAuthoredBlocks(fixture.workspaceDir, first.report.files);
 
-      // Preserve the JS-mixin predecessor; the reviewed complete successor
-      // retains every other diagnostic and the original typo/repair controls.
-      assertSnapshot(
-        SNAPSHOT_DIR,
-        currentSnapshot.snapshotName,
-        `${JSON.stringify(omitProgramEvidence(first.report), null, 2)}\n`,
-      );
+      const actual = `${JSON.stringify(omitProgramEvidence(first.report), null, 2)}\n`;
+      if (nativeDisplayVersion(corsaPath) === "7.1.2") {
+        const previous = fs.readFileSync(
+          path.join(SNAPSHOT_DIR, currentSnapshot.snapshotName + ".snap"),
+          "utf8",
+        );
+        assert.equal(actual, vue2ElmDisplay712(previous));
+      } else {
+        assertSnapshot(SNAPSHOT_DIR, currentSnapshot.snapshotName, actual);
+      }
     },
   );
 }

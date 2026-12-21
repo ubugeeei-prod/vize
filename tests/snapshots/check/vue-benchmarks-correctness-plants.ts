@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import { nativeDisplayVersion, strictAttrsDisplay712 } from "../../_helpers/native-display-712.ts";
 import { repoRoot } from "../../_helpers/realworld-patch.ts";
 import {
   type CommandResult,
@@ -242,6 +243,7 @@ test("vue-benchmarks correctness plants fail closed on current main", async (t) 
     "the vue-benchmarks gate must run with VIZE_TEST_REQUIRE_TSGO=1",
   );
   const corsaPath = resolveTsgoBinary();
+  const display = nativeDisplayVersion(corsaPath);
   const vueTscPath = resolveVueTscBinary();
   const outputRoot = path.join(repoRoot, "target/vize-tests/vue-benchmarks-plants");
   fs.mkdirSync(outputRoot, { recursive: true });
@@ -267,7 +269,12 @@ test("vue-benchmarks correctness plants fail closed on current main", async (t) 
         assert.equal(brokenFirst.status, 1, brokenFirst.stderr || brokenFirst.stdout);
         assert.deepEqual(
           omitProgramEvidence(brokenFirst.report),
-          expectedReport(plant.files, plant.diagnostics),
+          expectedReport(
+            plant.files,
+            display === "7.1.2" && plant.id === "strict component attrs"
+              ? strictAttrsDisplay712(plant.diagnostics)
+              : plant.diagnostics,
+          ),
           JSON.stringify(brokenFirst.report),
         );
         assert.equal(brokenSecond.stdout, brokenFirst.stdout, "diagnostics must be byte-stable");

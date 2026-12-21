@@ -20,7 +20,7 @@ const variables = [
   "TSRS_EXECUTABLE",
 ];
 const name = `@typescript/typescript-${process.platform}-${process.arch}`;
-const version = "7.0.2";
+const version = "7.1.2";
 const script = fileURLToPath(
   new URL("../../tools/support/compat/github/full-rust-runtime.ts", import.meta.url),
 );
@@ -218,16 +218,17 @@ test("missing, foreign, nested, mismatched and nonexecutable providers fail with
   const mutations: Array<(f: ReturnType<typeof fixture>) => void> = [
     (f) => fs.rmSync(f.directory, { recursive: true }),
     (f) => fs.writeFileSync(f.metadata, JSON.stringify({ name: "foreign", version })),
+    (f) => fs.writeFileSync(f.metadata, JSON.stringify({ name, version: "7.0.2" })),
     (f) => fs.writeFileSync(f.metadata, JSON.stringify({ name, version: "7.1.0-beta" })),
     (f) =>
       fs.writeFileSync(
         path.join(f.root, "package.json"),
-        JSON.stringify({ optionalDependencies: { [name]: "7.0.2" } }),
+        JSON.stringify({ optionalDependencies: { [name]: version } }),
       ),
     (f) =>
       fs.writeFileSync(
         path.join(f.root, "pnpm-workspace.yaml"),
-        JSON.stringify({ catalogs: { "corsa-runtime": { [name]: "^7.0.2" } } }),
+        JSON.stringify({ catalogs: { "corsa-runtime": { [name]: `^${version}` } } }),
       ),
     (f) =>
       fs.writeFileSync(
