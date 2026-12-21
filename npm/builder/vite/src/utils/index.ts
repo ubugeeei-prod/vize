@@ -148,7 +148,10 @@ export function generateScopeId(
 
 export interface GenerateOutputOptions {
   isProduction: boolean;
+  /** Whether the request is eligible for HMR. */
   isDev: boolean;
+  /** Whether the component is served by a development server. */
+  isDevServer?: boolean;
   ssr?: boolean;
   hmrUpdateType?: HmrUpdateType;
   extractCss?: boolean;
@@ -328,6 +331,16 @@ export function generateOutputWithMap(
         emitted.code,
         customBlockModuleCode(filePath, compiled.customBlocks),
       ),
+    );
+  }
+
+  // Vue devtools and component inspectors use the SFC's source filename.
+  // Vue unwraps class components to __vccOpts when it creates a vnode.
+  if (filePath && exportsSfcMain && options.isDevServer && !isProduction) {
+    emitted.edit(
+      `${emitted.code}\n_sfc_main.__file = ${JSON.stringify(filePath)};\n` +
+        `if (typeof _sfc_main === "function" && _sfc_main.__vccOpts) {\n` +
+        `  _sfc_main.__vccOpts.__file = _sfc_main.__file;\n}`,
     );
   }
 
