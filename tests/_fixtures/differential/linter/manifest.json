@@ -26377,10 +26377,9 @@
           {
             "kind": "source-inspection",
             "dialects": [
-              "ts",
               "tsx"
             ],
-            "selector": "native_type_aware::plain_module_tests::packets::conditional_plain_type_packets_are_complete requires the complete typed lint packets on both TypeScript 7.0.2 and 7.1.2 for #14946."
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
