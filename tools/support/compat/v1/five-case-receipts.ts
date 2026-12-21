@@ -308,6 +308,15 @@ function assertReceipt(matrix: SupportMatrix, receipt: V1FiveCaseReceipt): void 
   );
   if (receipt.outcome === "passed") assert.equal(receipt.reason, null, `${receipt.id}: reason`);
   else assert.ok(receipt.reason?.trim(), `${receipt.id}: ${receipt.outcome} requires a reason`);
+  const needsIntegration = selector.requiredQualificationSets.includes("musea-vue3-integrations");
+  if (receipt.museaIntegration !== undefined) {
+    assert.ok(
+      needsIntegration && MUSEA_VUE3_INTEGRATIONS.includes(receipt.museaIntegration),
+      `${receipt.id}: unexpected Musea integration`,
+    );
+  } else if (needsIntegration && receipt.outcome === "passed") {
+    assert.fail(`${receipt.id}: missing Musea integration`);
+  }
   assertHash("selectorSha256", receipt.selectorSha256, receipt.id);
   assertHash("fixtureSha256", receipt.fixtureSha256, receipt.id);
   assertHash("dependencySha256", receipt.dependencySha256, receipt.id);

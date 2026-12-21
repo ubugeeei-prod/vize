@@ -415,3 +415,30 @@ void test("selector, candidate and Vue identity changes cannot receive current c
     "stale",
   );
 });
+
+void test("only Vue 3 Musea selectors own integration receipts", () => {
+  const musea = matrix.caseSelectors.find(
+    ({ product, vue }) => product === "musea" && vue === "3.x",
+  )!;
+  const vue2 = matrix.caseSelectors.find(
+    ({ product, vue }) => product === "musea" && vue === "2.7",
+  )!;
+  const compiler = matrix.caseSelectors.find(({ surface }) => surface === "compiler")!;
+  for (const invalid of [
+    receipt(musea),
+    receipt(musea, { museaIntegration: "unknown" as V1FiveCaseReceiptBody["museaIntegration"] }),
+    receipt(vue2, { museaIntegration: "nuxt" }),
+    receipt(compiler, { museaIntegration: "mcp" }),
+  ]) {
+    assert.throws(
+      () => validateV1FiveCaseReceiptBundles(matrix, [bundle("bundle:invalid", [invalid])]),
+      /Musea integration/u,
+    );
+  }
+  // A whole-selector skip carries no integration credit.
+  const skipped = withOutcome(musea, "skipped");
+  const result = admitV1FiveCaseReceipts(matrix, { sourceSha, candidateSha, mode: "release" }, [
+    bundle("bundle:skipped", [skipped]),
+  ]);
+  assert.equal(result.caseSelectors.find(({ id }) => id === musea.id)?.receiptState, "skipped");
+});
