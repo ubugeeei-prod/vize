@@ -108,43 +108,29 @@ fn map_callbacks_beyond_a_list_body_are_rejected() {
 }
 
 #[test]
-fn native_map_keeps_default_parameter_evaluation() {
-    for callback in [
-        "(item = fallback()) => <li>{item}</li>",
-        "function (item, i = fallback()) { return <li>{item}</li>; }",
-    ] {
-        let source = format!("const A = () => <ul>{{items.map({callback})}}</ul>;");
-        let code = vdom_code(&source, JsxLang::Jsx);
-        assert!(code.contains("items.map("), "{code}");
-        assert_eq!(code.matches("fallback()").count(), 1, "{code}");
-        assert!(!code.contains("_renderList"), "{code}");
-    }
-}
-
-#[test]
 fn structural_lists_reject_callback_semantics_they_cannot_reproduce() {
+    const SHAPE: &str = "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback";
+    const NON_SYNC: &str =
+        "a JSX list requires a synchronous callback that returns elements directly";
     for (callback, reason) in [
         (
             "(item = fallback()) => <li>{item}</li>",
-            "default parameters",
+            "a JSX list cannot preserve default parameters on this `.map()` callback",
         ),
-        ("async item => <li>{item}</li>", "synchronous callback"),
-        (
-            "function* (item) { return <li>{item}</li>; }",
-            "synchronous callback",
-        ),
-        ("item => { <li>{item}</li>; }", "single `return`"),
+        ("async item => <li>{item}</li>", NON_SYNC),
+        ("function* (item) { return <li>{item}</li>; }", NON_SYNC),
+        ("item => { <li>{item}</li>; }", SHAPE),
     ] {
         let source = format!("const A = () => <ul>{{items.map({callback})}}</ul>;");
         let allocator = vize_l0::Allocator::new();
         let out =
             vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), &source, JsxLang::Jsx);
-        assert!(
-            out.diagnostics
-                .iter()
-                .any(|d| d.is_error() && d.message.contains(reason)),
-            "{callback}: {:?}",
-            out.diagnostics
-        );
+        let errors: Vec<&str> = out
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.is_error())
+            .map(|diagnostic| diagnostic.message.as_str())
+            .collect();
+        assert_eq!(errors, [reason], "{callback}");
     }
 }
