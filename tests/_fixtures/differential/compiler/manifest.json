@@ -8487,6 +8487,33 @@
       }
     },
     {
+      "id": "compiler/jsx/map-default-parameter-12477",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-map-default-parameter-12477",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "5603220d47c2f807a51b1201d6d660099d3ca470a51a2c33fe95d4b22cccc9b1"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-map-default-parameter-12477/modules.expected.json",
+        "sha256": "f21235e0070743a1b5fed1bf8b8279f4db65a9aa26c936fbd7160db5ec3d839d",
+        "source": "Minimal default-parameter reproduction for #12477. Native client VDOM must preserve JavaScript default evaluation. Structural targets must report the unsupported form rather than silently drop the initializer."
+      }
+    },
+    {
       "id": "compiler/jsx/v-model-array-shapes-13167",
       "state": "active",
       "adapter": "compiler-jsx-entry-source-v1",

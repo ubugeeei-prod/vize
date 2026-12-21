@@ -630,6 +630,27 @@ fn collect_produces_no_error_for_valid_jsx() {
     );
 }
 
+#[test]
+fn collect_accepts_default_parameter_in_native_jsx_map() {
+    let state = state_with_lsp_diagnostics(true, false);
+    let uri = Url::parse("file:///DefaultMap.jsx").unwrap();
+    state.documents.open(
+        uri.clone(),
+        "const App = () => <ul>{items.map((item = fallback()) => <li>{item}</li>)}</ul>;"
+            .to_string(),
+        1,
+        "javascriptreact".to_string(),
+    );
+
+    let diagnostics = DiagnosticService::collect(&state, &uri);
+    assert!(
+        !diagnostics
+            .iter()
+            .any(|d| d.severity == Some(DiagnosticSeverity::ERROR)),
+        "native JSX preserves the default; unexpected diagnostics: {diagnostics:?}"
+    );
+}
+
 // VDOM/Vapor mode directives on JSX/TSX (#1498).
 //
 // `"use vue:vdom"` / `"use vue:vapor"` select a component's output mode. A

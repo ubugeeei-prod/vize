@@ -269,6 +269,33 @@ fn lower_source_with_compat<'a>(
     )
 }
 
+/// Collect parse and lowering diagnostics using the default client JSX targets.
+///
+/// Unlike the backend-neutral structural IR, this path can retain an authored
+/// native VDOM callback when lowering it to a list would lose semantics.
+pub fn collect_client_diagnostics(
+    allocator: &Allocator,
+    source: &str,
+    lang: JsxLang,
+) -> std::vec::Vec<JsxDiagnostic> {
+    lower_source_for_compile(
+        allocator,
+        allocator.as_oxc(),
+        source,
+        lang,
+        JsxCompatMode::Native,
+        JsxOutputMode::Vdom,
+        BabelLoweringOptions {
+            vapor_client: lower::VaporClientTarget::SelectedVapor,
+            vdom_compat: true,
+            vdom_lane: true,
+            retain_classic_map_callbacks: !lang.is_typescript(),
+            ..Default::default()
+        },
+    )
+    .diagnostics
+}
+
 fn lower_source_for_compile<'a>(
     bump: &'a Allocator,
     allocator: &oxc_allocator::Allocator,

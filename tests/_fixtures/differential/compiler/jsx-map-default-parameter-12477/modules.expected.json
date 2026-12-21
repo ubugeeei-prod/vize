@@ -1,0 +1,36 @@
+[
+  {
+    "target": "vdom",
+    "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst A = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item = fallback()) => _createElementVNode(\"li\", null, [\n      item\n    ]))\n  ]))\n})(undefined, [])\n})();\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor",
+    "code": "",
+    "errors": [
+      "a JSX list cannot preserve default parameters on this `.map()` callback"
+    ],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vdom-ssr",
+    "code": "",
+    "errors": [
+      "a JSX list cannot preserve default parameters on this `.map()` callback"
+    ],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor-ssr",
+    "code": "",
+    "errors": [
+      "a JSX list cannot preserve default parameters on this `.map()` callback"
+    ],
+    "warnings": [],
+    "scopedStyles": []
+  }
+]

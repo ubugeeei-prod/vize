@@ -85,7 +85,7 @@ impl DiagnosticService {
 
     /// Collect JSX/TSX compiler diagnostics for a `.jsx`/`.tsx` document.
     ///
-    /// This lowers the source through `vize_atelier_jsx::lower_source` and maps
+    /// This lowers the source through `vize_atelier_jsx::collect_client_diagnostics` and maps
     /// each [`vize_atelier_jsx::JsxDiagnostic`] (byte range + severity) onto an
     /// LSP [`Diagnostic`] via the shared [`LineIndex`]. It does **not** generate
     /// any virtual TypeScript document — type-aware JSX features (hover,
@@ -100,10 +100,9 @@ impl DiagnosticService {
         let lang = vize_atelier_jsx::JsxLang::from_path(uri.path());
 
         let allocator = vize_l0::Allocator::new();
-        let output = vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), content, lang);
+        let diagnostics = vize_atelier_jsx::collect_client_diagnostics(&allocator, content, lang);
 
-        output
-            .diagnostics
+        diagnostics
             .iter()
             .map(|diag| {
                 let (start_line, start_col) = line_index.line_col(diag.start as usize);
