@@ -27,6 +27,7 @@ fn legacy_external_component_props_preserve_typed_values_and_unknown_fallbacks()
     let Some(native) = resolve_test_tsgo_binary() else {
         return;
     };
+    let diagnostic_exit = davinci_test_support::native_exit::diagnostic_exit(&native).unwrap();
     let input: Value = serde_json::from_str(INPUT).expect("pinned physical input JSON");
     assert_eq!(
         input["id"],
@@ -72,7 +73,7 @@ fn legacy_external_component_props_preserve_typed_values_and_unknown_fallbacks()
             diagnostics, &expected,
             "complete exact diagnostic vector: {observation:#}"
         );
-        assert_eq!(observation["exitCode"], 1);
+        assert_eq!(observation["exitCode"], diagnostic_exit);
         assert_eq!(observation["success"], false);
     }
 }

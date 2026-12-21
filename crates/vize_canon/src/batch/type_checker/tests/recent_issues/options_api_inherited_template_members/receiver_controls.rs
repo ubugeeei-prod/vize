@@ -37,8 +37,8 @@ fn absent_call_generic_argument_and_wrong_receiver_keep_their_complete_errors() 
     // Expected before observing results; only the preauthenticated controller
     // may select the supplemental provider. Unknown roles never run a case.
     let expected_exit = match std::env::var("VIZE_TEST_INHERITED_PROVIDER_ROLE") {
-        Err(std::env::VarError::NotPresent) => 1,
-        Ok(role) if role == "a183-ts7.1" => 2,
+        Err(std::env::VarError::NotPresent) => None,
+        Ok(role) if role == "a183-ts7.1" => Some(2),
         _ => panic!("unknown inherited-provider source role"),
     };
 
@@ -49,7 +49,9 @@ fn absent_call_generic_argument_and_wrong_receiver_keep_their_complete_errors() 
         );
         return;
     };
-    check_negative_receivers(&native, expected_exit);
+    let exit = expected_exit
+        .unwrap_or_else(|| davinci_test_support::native_exit::diagnostic_exit(&native).unwrap());
+    check_negative_receivers(&native, exit);
 }
 
 #[test]

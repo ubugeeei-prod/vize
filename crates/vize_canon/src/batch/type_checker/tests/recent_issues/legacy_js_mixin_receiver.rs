@@ -51,6 +51,7 @@ fn javascript_mixin_methods_keep_legacy_receivers_closed_in_both_strict_modes() 
     let Some(provider) = resolve_test_tsgo_binary() else {
         return;
     };
+    let diagnostic_exit = davinci_test_support::native_exit::diagnostic_exit(&provider).unwrap();
     for strict in [false, true] {
         let root = create_project_case("legacy-js-mixin-receiver-11780", FILES);
         let config_path = root.join("tsconfig.json");
@@ -78,7 +79,7 @@ fn javascript_mixin_methods_keep_legacy_receivers_closed_in_both_strict_modes() 
             vec!["src/Invalid.vue", "src/Unicode.vue", "src/Valid.vue"]
         );
         assert_eq!(
-            result.exit_code, 1,
+            result.exit_code, diagnostic_exit,
             "invalid authored inputs must fail the check"
         );
         assert!(!result.success);

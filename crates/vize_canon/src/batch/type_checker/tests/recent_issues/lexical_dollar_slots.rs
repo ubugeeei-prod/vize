@@ -38,6 +38,7 @@ fn lexical_dollar_slots_preserve_complete_native_diagnostics_and_repairs() {
     let Some(native) = resolve_test_tsgo_binary() else {
         return;
     };
+    let diagnostic_exit = davinci_test_support::native_exit::diagnostic_exit(&native).unwrap();
     let custody: Value = serde_json::from_str(include_str!("../../../../../../../tests/_fixtures/differential/typechecker/lexical-dollar-slot-6879/inputs.json")).unwrap();
     let complete_inputs: Vec<_> = [
         ("Panel.vue.txt", PANEL), ("valid.vue.txt", VALID), ("wrong.vue.txt", WRONG),
@@ -126,7 +127,12 @@ fn lexical_dollar_slots_preserve_complete_native_diagnostics_and_repairs() {
             observed["diagnostics"], expected["diagnostics"],
             "complete native vector: {observed}"
         );
-        assert_eq!(observed["exitCode"], expected["exitCode"]);
+        let success = expected["success"].as_bool().unwrap();
+        assert_eq!(expected["exitCode"], i32::from(!success));
+        assert_eq!(
+            observed["exitCode"],
+            if success { 0 } else { diagnostic_exit }
+        );
         assert_eq!(observed["success"], expected["success"]);
     }
     assert_eq!(observations.len(), expected.as_array().unwrap().len());
