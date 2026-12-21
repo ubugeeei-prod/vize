@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
+import { historicalChecker } from "../historical-checker.ts";
 import { stableTypeScriptRuntimePath } from "../typecheck-dependency.ts";
 
 const explicitRuntimeVariables = [
@@ -45,4 +46,14 @@ export function sourceLspRuntimeEnvironment(
   fs.accessSync(binary, fs.constants.X_OK);
   result.CORSA_PATH = fs.realpathSync(binary);
   return result;
+}
+
+/** Replay frozen JSON-RPC responses with their original checker. Explicit
+ * provider comparisons and missing-provider controls keep their environment. */
+export function historicalLspRuntimeEnvironment(
+  repoRoot: string,
+  environment: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  if (hasExplicitRuntime(environment)) return { ...environment };
+  return { ...environment, CORSA_PATH: historicalChecker(repoRoot).executable };
 }

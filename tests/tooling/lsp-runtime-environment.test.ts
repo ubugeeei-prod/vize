@@ -6,7 +6,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { toolingProgram } from "./support/program-path.ts";
 
-import { sourceLspRuntimeEnvironment } from "./support/lsp/runtime-environment.ts";
+import {
+  historicalLspRuntimeEnvironment,
+  sourceLspRuntimeEnvironment,
+} from "./support/lsp/runtime-environment.ts";
 import { stableTypeScriptRuntimePath } from "./support/typecheck-dependency.ts";
 
 test("source LSP fixtures carry only their checkout platform provider into a foreign workspace", () => {
@@ -48,6 +51,7 @@ for (const variable of [
     try {
       const environment = { [variable]: "/deliberately/missing/runtime", RETAINED: "unchanged" };
       assert.deepEqual(sourceLspRuntimeEnvironment(fixture.root, environment), environment);
+      assert.deepEqual(historicalLspRuntimeEnvironment(fixture.root, environment), environment);
     } finally {
       fixture.dispose();
     }
@@ -80,6 +84,35 @@ test("an installed provider with the wrong identity or missing executable fails 
     fs.writeFileSync(fixture.metadata, JSON.stringify({ name: fixture.name, version: "7.0.2" }));
     fs.unlinkSync(fixture.binary);
     assert.throws(() => sourceLspRuntimeEnvironment(fixture.root, {}), /ENOENT/);
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("historical sessions use the original SDK alongside a newer live provider", () => {
+  const fixture = providerFixture();
+  try {
+    fs.writeFileSync(fixture.metadata, JSON.stringify({ name: fixture.name, version: "7.1.2" }));
+    const name = `historical-checker-${process.platform}-${process.arch}`;
+    const directory = path.join(fixture.root, "tests/node_modules", name);
+    const binary = path.join(directory, "lib", path.basename(fixture.binary));
+    fs.mkdirSync(path.dirname(binary), { recursive: true });
+    const metadata = path.join(directory, "package.json");
+    fs.writeFileSync(metadata, JSON.stringify({ name: fixture.name, version: "7.0.2" }));
+    fs.writeFileSync(binary, "historical provider", { mode: 0o755 });
+    assert.equal(
+      historicalLspRuntimeEnvironment(fixture.root, {}).CORSA_PATH,
+      fs.realpathSync(binary),
+    );
+    assert.equal(
+      sourceLspRuntimeEnvironment(fixture.root, {}).CORSA_PATH,
+      fs.realpathSync(fixture.binary),
+    );
+    fs.writeFileSync(metadata, JSON.stringify({ name: fixture.name, version: "7.1.2" }));
+    assert.throws(
+      () => historicalLspRuntimeEnvironment(fixture.root, {}),
+      /historical checker version/,
+    );
   } finally {
     fixture.dispose();
   }
