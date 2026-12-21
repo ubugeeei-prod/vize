@@ -335,8 +335,13 @@ export function generateOutputWithMap(
   }
 
   // Vue devtools and component inspectors use the SFC's source filename.
+  // Vue unwraps class components to __vccOpts when it creates a vnode.
   if (filePath && exportsSfcMain && options.isDevServer && !isProduction) {
-    emitted.edit(`${emitted.code}\n_sfc_main.__file = ${JSON.stringify(filePath)};`);
+    emitted.edit(
+      `${emitted.code}\n_sfc_main.__file = ${JSON.stringify(filePath)};\n` +
+        `if (typeof _sfc_main === "function" && _sfc_main.__vccOpts) {\n` +
+        `  _sfc_main.__vccOpts.__file = _sfc_main.__file;\n}`,
+    );
   }
 
   // Add HMR support in development (skip in production)

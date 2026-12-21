@@ -7,6 +7,9 @@ export function ssrRender(_ctx, _push, _parent, _attrs) {
 const _sfc_main = { ssrRender };
 export default _sfc_main;
 _sfc_main.__file = "/app/components/Note.vue";
+if (typeof _sfc_main === "function" && _sfc_main.__vccOpts) {
+  _sfc_main.__vccOpts.__file = _sfc_main.__file;
+}
 `;
 
 exports[`script-less dev SSR scoped style output is unchanged 1`] = `
@@ -23,6 +26,9 @@ _sfc_main.ssrRender = ssrRender
 export default _sfc_main
 _sfc_main.__scopeId = "data-v-da4a867b";
 _sfc_main.__file = "/app/components/Note.vue";
+if (typeof _sfc_main === "function" && _sfc_main.__vccOpts) {
+  _sfc_main.__vccOpts.__file = _sfc_main.__file;
+}
 `;
 
 exports[`script-less production SSR render-only shim output is unchanged 1`] = `
