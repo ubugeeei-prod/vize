@@ -26,7 +26,7 @@ import {
 import { withPublicSlotInstanceSuccessor } from "./lsp-public-slot-instance-successor.ts";
 import { LspWire } from "./lsp-wire.ts";
 import { INITIALIZE_CAPABILITIES } from "./lsp-manifest.ts";
-import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
+import { historicalLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
 import type { JsonRpcMessage } from "./lsp-types.ts";
 import {
   applyChange,
@@ -282,7 +282,7 @@ export async function runHistoryCase(
               ([name]) => !/^(?:CORSA|TSGO|TSRS)_(?:PATH|EXECUTABLE)$/.test(name),
             ),
           )
-        : sourceLspRuntimeEnvironment(repositoryRoot);
+        : historicalLspRuntimeEnvironment(repositoryRoot);
     wire = new LspWire(binaryPath, ["lsp"], workspace, environment);
     // Answer server-to-client requests (registerCapability, configuration...)
     // like an editor would, so the server never waits on the client.

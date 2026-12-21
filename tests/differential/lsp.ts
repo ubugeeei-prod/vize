@@ -22,7 +22,10 @@ import { LspWire } from "./lsp-wire.ts";
 import { lspWorkspace, observeLspWorkspace } from "./lsp-workspace.ts";
 import { materializeLspSymlinks, observeLspSymlinks } from "./lsp-symlinks.ts";
 import { sourceSessionUnsupportedLegacy } from "./lsp-source-sessions.ts";
-import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
+import {
+  historicalLspRuntimeEnvironment,
+  sourceLspRuntimeEnvironment,
+} from "../tooling/support/lsp/runtime-environment.ts";
 import {
   COMPLETION_RESOLVE_IDS,
   completionNativeProducer,
@@ -87,11 +90,16 @@ async function runLspCase(
       producer = completionNativeProducer(repoRoot);
       nativeWitness = prepareCompletionNativeWitness(fixture, repoRoot, build, producer);
     }
+    // The original event hover includes the 7.0.2 Markdown separator.
+    const runtime =
+      fixture.id === "lsp/regression/component-api-hover"
+        ? historicalLspRuntimeEnvironment
+        : sourceLspRuntimeEnvironment;
     wire = new LspWire(
       binaryPath,
       ["lsp"],
       workspace,
-      nativeWitness?.environment ?? (repoRoot ? sourceLspRuntimeEnvironment(repoRoot) : undefined),
+      nativeWitness?.environment ?? (repoRoot ? runtime(repoRoot) : undefined),
     );
     nativeWitness?.bindSourceCli(wire.child.pid);
     const initialized = await wire.request("initialize", {
