@@ -19,7 +19,8 @@
 //! - A `{expr}` child becomes `ui.jsx-child`: it renders text, a node or a list,
 //!   not display text. Empty `{}` children and comments between children are
 //!   not rendered.
-//! - Attributes: a quoted value is a static attribute. A valueless attribute is
+//! - Text and quoted attributes retain character references for DOM emission.
+//! - Quoted attributes preserve line breaks. A valueless attribute is
 //!   the neutral bare attribute. `{expr}` and `{name}` become `ui.bind`, and
 //!   `{...expr}` becomes an object-spread `ui.bind`. Spans keep authored order.
 //! - `@if`/`@else` becomes `ui.if`.
@@ -65,9 +66,9 @@ pub enum TsrxIssueKind {
     Try,
     /// `<style>`/`<script>` bodies, which need TSRX style scoping.
     RawText,
-    /// A character reference in text or in a quoted attribute value.
+    /// An unsupported character reference in text or a quoted attribute.
     Entity,
-    /// A line break in a quoted attribute value.
+    /// Retained for compatibility. Quoted attribute line breaks now lower directly.
     AttributeLineBreak,
     /// An embedded expression whose coordinates do not fit the module.
     Expression(JsCoordinateError),

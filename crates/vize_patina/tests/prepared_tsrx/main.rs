@@ -58,26 +58,40 @@ fn each_file(mut inspect: impl FnMut(&Path, &str)) {
 #[test]
 fn all_readers_observe_the_same_host_expressions_and_original_product_refusals() {
     let cases = [
-        "",
-        "export const x = 1;",
-        "export function Card({x}: {x: string}) @{ <img  src={x}/> }",
-        "export function List({xs}: {xs: string[]}) @{ <ul>{xs.map(x => <li>{x}</li>)}</ul> }",
-        "export function Map() @{ <div>&amp;</div> }",
-        "export function Bad() @{ <a></b> }",
-        "export const outside = <b/>;",
+        ("", None),
+        ("export const x = 1;", None),
+        (
+            "export function Card({x}: {x: string}) @{ <img  src={x}/> }",
+            None,
+        ),
+        (
+            "export function List({xs}: {xs: string[]}) @{ <ul>{xs.map(x => <li>{x}</li>)}</ul> }",
+            None,
+        ),
+        ("export function Entity() @{ <div>&amp;</div> }", Some(0)),
+        (
+            "export function Refused() @{ <div>&unknown;</div> }",
+            Some(1),
+        ),
+        ("export function Bad() @{ <a></b> }", None),
+        ("export const outside = <b/>;", None),
     ];
     let mut kinds = [false; 3];
-    for source in cases {
+    for (source, expected_kind) in cases {
         with_prepared(source, |stages| {
             assert!(core::ptr::eq(stages.module().program().source_text, source));
-            match stages.regions() {
+            let kind = match stages.regions() {
                 RegionLowering::Ready(artifacts) => {
                     assert!(core::ptr::eq(artifacts.module(), stages.module()));
-                    kinds[0] = true;
+                    0
                 }
-                RegionLowering::Refused(_) => kinds[1] = true,
-                RegionLowering::Syntax => kinds[2] = true,
+                RegionLowering::Refused(_) => 1,
+                RegionLowering::Syntax => 2,
+            };
+            if let Some(expected) = expected_kind {
+                assert_eq!(kind, expected, "{source}");
             }
+            kinds[kind] = true;
             for locale in [Locale::En, Locale::Ja, Locale::Zh] {
                 for preset in LintPreset::ALL {
                     let linter = Linter::with_preset(preset)

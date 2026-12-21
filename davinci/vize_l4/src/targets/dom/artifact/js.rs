@@ -132,9 +132,13 @@ pub(super) fn escape_js_string(s: &str) -> String {
     if !s.bytes().any(byte_may_need_js_escaping) {
         return String::from(s);
     }
-    let decoded = decode_html_entities(s);
-    let mut result = String::with_capacity(decoded.len());
-    for c in decoded.chars() {
+    escape_decoded_js_string(&decode_html_entities(s))
+}
+
+/// Escape final text without interpreting any remaining entity-like spelling.
+pub(super) fn escape_decoded_js_string(s: &str) -> String {
+    let mut result = String::with_capacity(s.len());
+    for c in s.chars() {
         match c {
             '\\' => result.push_str("\\\\"),
             '"' => result.push_str("\\\""),

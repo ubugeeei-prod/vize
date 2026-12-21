@@ -220,19 +220,19 @@ fn retained_expressions_project_absolute_host_spans() {
 fn unsupported_constructs_refuse_the_module_at_their_spans() {
     let source = "function A() @{
 \tconst ok = true;
-\t<div title=\"a &amp; b\">
+\t<div title=\"a &unknown; b\">
 \t\t@switch (mode) { @case 'a': { <b /> } }
 \t\t@try { <C /> } @catch (error) { <p>failed</p> }
 \t\t<{tag} />
 \t\t<style>{`.x { color: red }`}</style>
 \t\t@if (ok) { const inner = 1; <p>{inner}</p> }
-\t\tTom &amp; Jerry
+\t\tTom &amp Jerry
 \t</div>
 }
 ";
     let found = issues(source);
     let expected = [
-        (TsrxIssueKind::Entity, "\"a &amp; b\""),
+        (TsrxIssueKind::Entity, "\"a &unknown; b\""),
         (
             TsrxIssueKind::Switch,
             "@switch (mode) { @case 'a': { <b /> } }",
@@ -249,7 +249,7 @@ fn unsupported_constructs_refuse_the_module_at_their_spans() {
             TsrxIssueKind::StatementContainer,
             "{ const inner = 1; <p>{inner}</p> }",
         ),
-        (TsrxIssueKind::Entity, "\n\t\tTom &amp; Jerry\n\t"),
+        (TsrxIssueKind::Entity, "\n\t\tTom &amp Jerry\n\t"),
     ];
     assert_eq!(found.len(), expected.len(), "{found:?}");
     for ((kind, text), (expected_kind, expected_text)) in found.iter().zip(expected) {
@@ -368,4 +368,42 @@ ui.component component @24:51
 
 "#
     );
+}
+
+#[test]
+fn character_references_keep_their_spelling_until_dom_emission() {
+    let source = "const view = <p title=\"one\r\ntwo &amp; three\">&amp;lt; &#33; &#x1F600;</p>;";
+    let allocator = Allocator::default();
+    let module = parse(&allocator, source);
+    let lowered = lower(&allocator, &module).unwrap();
+    let [region] = lowered.regions() else {
+        panic!("expected one region");
+    };
+    let [Op::Element(p)] = region.artifact().root().ops.as_slice() else {
+        panic!("expected a paragraph");
+    };
+    let [title] = p.attributes.as_slice() else {
+        panic!("expected a title");
+    };
+    assert_eq!(title.value, Some("one\r\ntwo &amp; three"));
+    let [Op::Text(text)] = p.children.ops.as_slice() else {
+        panic!("expected one text node");
+    };
+    assert_eq!(text.content, "&amp;lt; &#33; &#x1F600;");
+}
+
+#[test]
+fn ambiguous_character_references_remain_refused() {
+    for value in [
+        "&amp;#40;",
+        "&NewLine;",
+        "&#128;",
+        "&#xD800;",
+        "&#1114112;",
+        "&NotEqualTilde;",
+        "&amp; &bad;",
+    ] {
+        let source = vize_l0::cstr!("const view = <p>{value}</p>;");
+        assert_eq!(issues(&source), [(TsrxIssueKind::Entity, value.into())]);
+    }
 }

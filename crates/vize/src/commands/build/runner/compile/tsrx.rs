@@ -181,6 +181,7 @@ mod tests {
             emitted,
             [
                 "components.tsrx",
+                "elements.tsrx",
                 "mount/and.tsrx",
                 "mount/attributes.tsrx",
                 "mount/branches.tsrx",
@@ -200,6 +201,7 @@ mod tests {
                 "mount/slots.tsrx",
                 "mount/typed.tsrx",
                 "mount/values.tsrx",
+                "syntax-adjacent-expr.tsrx",
                 "syntax-arrow-generic.tsrx",
                 "syntax-asi.tsrx",
                 "syntax-compare.tsrx",

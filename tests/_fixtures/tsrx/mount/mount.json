@@ -72,6 +72,13 @@
       "steps": [{ "click": "button" }, { "props": { "title": "Renamed" } }, { "props": { "step": 1 } }, { "click": "button" }]
     },
     {
+      "id": "attributes/character-references",
+      "file": "tests/_fixtures/tsrx/mount/attributes.tsrx",
+      "component": "Caption",
+      "props": { "label": "before", "extra": { "fontWeight": "bold" } },
+      "steps": [{ "props": { "label": "after &amp; more", "extra": { "color": "blue" } } }]
+    },
+    {
       "id": "attributes/updates",
       "file": "tests/_fixtures/tsrx/mount/attributes.tsrx",
       "component": "Field",

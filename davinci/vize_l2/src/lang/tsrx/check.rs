@@ -73,20 +73,12 @@ fn element(source: &str, element: &Element<'_>, issues: &mut Vec<TsrxIssue>) {
             value: Some(AttributeValue::String(span)),
             ..
         } = attribute
+            && !supported_references(slice(source, *span))
         {
-            let value = slice(source, *span);
-            if value.contains('&') {
-                issues.push(TsrxIssue {
-                    kind: TsrxIssueKind::Entity,
-                    span: *span,
-                });
-            }
-            if value.contains(['\n', '\r']) {
-                issues.push(TsrxIssue {
-                    kind: TsrxIssueKind::AttributeLineBreak,
-                    span: *span,
-                });
-            }
+            issues.push(TsrxIssue {
+                kind: TsrxIssueKind::Entity,
+                span: *span,
+            });
         }
     }
     children(source, &element.children, issues);
@@ -95,10 +87,12 @@ fn element(source: &str, element: &Element<'_>, issues: &mut Vec<TsrxIssue>) {
 fn children(source: &str, children: &[Child<'_>], issues: &mut Vec<TsrxIssue>) {
     for child in children {
         match child {
-            Child::Text(span) if slice(source, *span).contains('&') => issues.push(TsrxIssue {
-                kind: TsrxIssueKind::Entity,
-                span: *span,
-            }),
+            Child::Text(span) if !supported_references(slice(source, *span)) => {
+                issues.push(TsrxIssue {
+                    kind: TsrxIssueKind::Entity,
+                    span: *span,
+                })
+            }
             Child::Node(child) => node(source, child, issues),
             Child::Text(_) | Child::Comment(_) | Child::Expression(_) => {}
         }
@@ -109,4 +103,41 @@ pub(super) fn slice(source: &str, span: Span) -> &str {
     source
         .get(span.start as usize..span.end as usize)
         .unwrap_or_default()
+}
+
+/// Keep authored spellings for the DOM emitter to decode exactly once.
+/// Only admit complete references whose JSX and HTML interpretations agree.
+fn supported_references(value: &str) -> bool {
+    use vize_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
+
+    value.match_indices('&').all(|(at, _)| {
+        let Some(tail) = value.get(at..) else {
+            return false;
+        };
+        let Some((entity, len)) = decode_one(tail.as_bytes(), EntityContext::Attribute) else {
+            return false;
+        };
+        let Some(name) = tail.get(..len).and_then(|s| s.strip_suffix(';')) else {
+            return false;
+        };
+        match entity {
+            DecodedEntity::Named(text) => {
+                // The DOM tokenizer also recognizes escaped numeric parentheses.
+                !tail.starts_with("&amp;#")
+                    && text.chars().count() == 1
+                    && !text.starts_with(['\t', '\n'])
+            }
+            DecodedEntity::Numeric(ch) => {
+                // JSX does not apply HTML's replacement of invalid or C1 values.
+                let Some(digits) = name.strip_prefix("&#") else {
+                    return false;
+                };
+                let scalar = match digits.strip_prefix(['x', 'X']) {
+                    Some(hex) => u32::from_str_radix(hex, 16),
+                    None => digits.parse::<u32>(),
+                };
+                scalar == Ok(u32::from(ch)) && !ch.is_control() && !ch.is_ascii_whitespace()
+            }
+        }
+    })
 }

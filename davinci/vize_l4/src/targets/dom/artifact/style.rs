@@ -9,7 +9,7 @@ use vize_l2::expr::JsExpr;
 use vize_l2::op::{Attribute, BindOp};
 
 use super::buf::Buf;
-use super::js::{escape_js_string, js_expr_source};
+use super::js::{escape_decoded_js_string, escape_js_string, js_expr_source};
 use super::props_value::{BindValue, authored_value_padding};
 use super::{EmitCx, EmitError};
 
@@ -172,6 +172,11 @@ pub(super) fn emit_style_value<L: DomLinks>(
         cx.buf.push("(");
     }
     if let Some((attr, value)) = static_style {
+        // The TSRX lane retains authored attributes; Vue lowering already
+        // decodes its style values. Decode before splitting CSS declarations.
+        let decoded = (cx.boolean_bare_attrs && value.contains('&'))
+            .then(|| super::decode_html_attribute_entities(value));
+        let value = decoded.as_deref().unwrap_or(value);
         let before = attr.span.start <= bind.span.start;
         cx.buf.push("[");
         if before {
@@ -216,21 +221,28 @@ fn emit_bound_style_source<L: DomLinks>(
 
 fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
     cx.buf.push("{");
-    let mut depth = 0i32;
-    let mut start = 0usize;
     let mut emitted = 0usize;
-    for (i, ch) in value.char_indices() {
-        match ch {
-            '(' => depth += 1,
-            ')' if depth > 0 => depth -= 1,
-            ';' if depth == 0 => {
-                emit_declaration(cx, value.get(start..i).unwrap_or_default(), &mut emitted);
-                start = i + ch.len_utf8();
+    if cx.boolean_bare_attrs {
+        vize_l1::css::for_each_inline_declaration(value, |declaration| {
+            emit_declaration(cx, declaration, &mut emitted);
+        });
+    } else {
+        // Preserve the existing Vue declaration splitter.
+        let mut depth = 0i32;
+        let mut start = 0usize;
+        for (i, ch) in value.char_indices() {
+            match ch {
+                '(' => depth += 1,
+                ')' if depth > 0 => depth -= 1,
+                ';' if depth == 0 => {
+                    emit_declaration(cx, value.get(start..i).unwrap_or_default(), &mut emitted);
+                    start = i + 1;
+                }
+                _ => {}
             }
-            _ => {}
         }
+        emit_declaration(cx, value.get(start..).unwrap_or_default(), &mut emitted);
     }
-    emit_declaration(cx, value.get(start..).unwrap_or_default(), &mut emitted);
     cx.buf.push("}");
 }
 
@@ -247,8 +259,13 @@ fn emit_declaration<L: DomLinks>(cx: &mut EmitCx<'_, L>, declaration: &str, emit
     }
     *emitted += 1;
     cx.buf.push("\"");
-    cx.buf.push(escape_js_string(key.trim()).as_str());
+    let escape = if cx.boolean_bare_attrs {
+        escape_decoded_js_string
+    } else {
+        escape_js_string
+    };
+    cx.buf.push(escape(key.trim()).as_str());
     cx.buf.push("\":\"");
-    cx.buf.push(escape_js_string(value.trim()).as_str());
+    cx.buf.push(escape(value.trim()).as_str());
     cx.buf.push("\"");
 }
