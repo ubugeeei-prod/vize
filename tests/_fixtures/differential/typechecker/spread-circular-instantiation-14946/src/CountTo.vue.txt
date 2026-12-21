@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import type { CountToProps } from './types'
+const props = defineProps<CountToProps>()
+defineEmits(['started'])
+</script>
+
+<template><div :style="props.mainStyle">{{ props.endVal }}</div></template>

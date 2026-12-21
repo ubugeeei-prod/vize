@@ -75235,6 +75235,48 @@
       }
     },
     {
+      "id": "typechecker/regression/spread-circular-instantiation-14946",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "file": "src/types.ts",
+          "path": "spread-circular-instantiation-14946/src/types.ts.txt",
+          "sha256": "43acb126acad1594b9cf13cacca292169c9c35f8e33b89ec4d5acbdb220d7bf4",
+          "role": "regression-reproduction"
+        },
+        {
+          "file": "src/CountTo.vue",
+          "path": "spread-circular-instantiation-14946/src/CountTo.vue.txt",
+          "sha256": "c25cbefeec947187f79cb8288daa134d849420ea9cf2ed22cb595cf5b023a4d8",
+          "role": "regression-reproduction"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "spread-circular-instantiation-14946/src/App.vue.txt",
+          "sha256": "2c8bb0dd3e2061a994b808de501239b982015f55878ed6dfb43ca73011ef5352",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_cli::spread_instantiation_depth::deep_spread_instantiation_is_reported_on_the_component_tag maps the generated spread call diagnostic (TS2589 on 7.0.2, TS5114 on 7.1.2) to the CountTo tag at 9:9 for #14946."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/strict-v-model-mapper-11643",
       "state": "active",
       "targets": [
