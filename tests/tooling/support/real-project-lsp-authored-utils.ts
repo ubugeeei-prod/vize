@@ -103,20 +103,28 @@ export function sortTextEdits<T extends { newText: string; range: LspRange }>(va
 }
 
 export function assertRangeInDocument(range: LspRange, source: string, label: string): void {
-  const lines = source.split("\n");
+  // LSP characters count UTF-16 code units, excluding the line terminator.
+  const lines = source.split(/\r\n|[\r\n]/u);
   for (const [edge, position] of [
     ["start", range.start],
     ["end", range.end],
   ] as const) {
     assert.ok(
-      position.line >= 0 && position.line < lines.length,
+      Number.isSafeInteger(position.line) && position.line >= 0 && position.line < lines.length,
       `${label} ${edge} line is invalid`,
     );
     assert.ok(
-      position.character >= 0 && position.character <= (lines[position.line]?.length ?? -1),
+      Number.isSafeInteger(position.character) &&
+        position.character >= 0 &&
+        position.character <= (lines[position.line]?.length ?? -1),
       `${label} ${edge} character is invalid`,
     );
   }
+  const { start, end } = range;
+  assert.ok(
+    start.line < end.line || (start.line === end.line && start.character <= end.character),
+    `${label} range is reversed`,
+  );
 }
 
 export function assertMissingModuleDiagnostic(

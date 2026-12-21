@@ -11,6 +11,7 @@ import {
 } from "./support/fake-authored-lsp-session.ts";
 import { exerciseAuthoredLspOracle } from "./support/real-project-lsp-authored-oracle.ts";
 import {
+  assertRangeInDocument,
   normalizeDiagnostics,
   readOracleDocument,
   responseEvidence,
@@ -397,4 +398,23 @@ test("each additional binding use requires one distinct reference and rename edi
   } finally {
     fs.rmSync(workspace, { recursive: true, force: true });
   }
+});
+
+test("component definition ranges use ordered UTF-16 positions inside authored lines", () => {
+  const source = "😀a\r\nxy\rz\n";
+  const check = (line: number, character: number, last = line, column = character) =>
+    assertRangeInDocument(
+      { start: { line, character }, end: { line: last, character: column } },
+      source,
+      "Child.vue",
+    );
+  check(0, 2, 0, 3);
+  check(1, 2, 2, 1);
+  check(3, 0);
+  assert.throws(() => check(0, 4), /start character is invalid/);
+  assert.throws(() => check(0, 0, 1, 3), /end character is invalid/);
+  assert.throws(() => check(0, 1.5), /start character is invalid/);
+  assert.throws(() => check(0.5, 0), /start line is invalid/);
+  assert.throws(() => check(0, 3, 0, 2), /reversed/);
+  assert.throws(() => check(1, 0, 0, 3), /reversed/);
 });
