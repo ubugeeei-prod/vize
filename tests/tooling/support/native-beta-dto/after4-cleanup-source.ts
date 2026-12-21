@@ -127,6 +127,19 @@ const sdk8Checksums: Record<(typeof sdk4CleanupPackages)[number][0], string> = {
 const sdk8CleanupPackages: readonly CleanupPackage[] = sdk4CleanupPackages.map(
   ([name, , dependencies]) => [name, sdk8Checksums[name], dependencies] as const,
 );
+// #14946 uses the published language server snapshot API.
+const sdk9Checksums: Record<(typeof sdk4CleanupPackages)[number][0], string> = {
+  corsa: "9cf6dc2ae2add7244e4e396cc7dc667289dfd2ac15e923ede4fb6a3ff1da6800",
+  corsa_client: "54efe5bb3c0f7c494cc35f4fa8848725df7d0df79369819b9b1740c3e24ab496",
+  corsa_core: "685ca467d97b3c80c0500e13acac6b952b47a6b55c39842b1300707fa01f5aa5",
+  corsa_jsonrpc: "ee6b633e6c13d3a08e48b38abbb2cea2e720b492be3764ca17062fee529d2a9c",
+  corsa_lsp: "84c648a5233814980ff6463f19162305023018eaf9f841fbc07a9453eb011baf",
+  corsa_orchestrator: "2263e556535de3f1f7de2201ef8adab28bb35786e2dcee4f0aa198cb42515987",
+  corsa_runtime: "bdced170c43fdc8a7f7505d52ac095a127deca114063d813d49ce5c0e96d5156",
+};
+const sdk9CleanupPackages: readonly CleanupPackage[] = sdk4CleanupPackages.map(
+  ([name, , dependencies]) => [name, sdk9Checksums[name], dependencies] as const,
+);
 /** Each registered SDK generation keeps the same source-authored two-close cleanup. */
 export const cleanupGenerations: ReadonlyMap<string, readonly CleanupPackage[]> = new Map<
   string,
@@ -135,6 +148,7 @@ export const cleanupGenerations: ReadonlyMap<string, readonly CleanupPackage[]> 
   ["2.0.0-beta.4", sdk4CleanupPackages],
   ["2.0.0-beta.5", sdk5CleanupPackages],
   ["2.0.0-beta.8", sdk8CleanupPackages],
+  ["2.0.0-beta.9", sdk9CleanupPackages],
 ]);
 const names: readonly string[] = sdk4CleanupPackages.map((row) => row[0]);
 const observer = "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
