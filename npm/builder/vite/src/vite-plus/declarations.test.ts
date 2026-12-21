@@ -131,11 +131,22 @@ void test("a killed task's directory is removed by the next task; a live one sta
     const host = path.basename(abandoned).split("-")[2];
     const live = path.join(base, `.vize-vp-${host}-${process.ppid}-abcdef`);
     const foreign = path.join(base, `.vize-vp-00000000-${child.pid}-abcdef`);
-    for (const directory of [live, foreign]) fs.mkdirSync(directory);
+    const prefix = path.join(base, `.vize-vp-${host}-${child.pid}`);
+    const preserved = [
+      live,
+      foreign,
+      prefix,
+      `${prefix}-backup-abcdef`,
+      `${prefix}-abcde`,
+      `${prefix}-abcdefg`,
+      `${prefix}.0-abcdef`,
+      `${prefix}-abc.de`,
+    ];
+    for (const directory of preserved) fs.mkdirSync(directory);
     const scratch = await createOwnedScratch(base);
     assert.deepEqual(
       fs.readdirSync(base).sort(),
-      [live, foreign, scratch].map((entry) => path.basename(entry)).sort(),
+      [...preserved, scratch].map((entry) => path.basename(entry)).sort(),
     );
   });
 });
