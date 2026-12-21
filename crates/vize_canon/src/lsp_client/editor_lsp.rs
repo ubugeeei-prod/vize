@@ -86,6 +86,8 @@ pub(super) struct EditorLspSession {
     /// Only a full known native image and its actual initialize contract may
     /// use acknowledged Shutdown followed by EOF instead of an Exit race.
     shutdown_to_eof: bool,
+    /// TypeScript 7.1.0-beta has a separately qualified create/update/release sequence.
+    legacy_derived_snapshots: bool,
     /// Last text mirrored into the server, keyed by session document URI.
     documents: DocumentTexts,
     /// Exact project files read directly from the materialized workspace.
@@ -147,6 +149,10 @@ impl EditorLspSession {
             configured_api: None,
             closed: false,
             shutdown_to_eof,
+            legacy_derived_snapshots: initialized
+                .pointer("/serverInfo/version")
+                .and_then(|v| v.as_str())
+                == Some("7.1.0-beta"),
             documents: Default::default(),
             disk_documents: Default::default(),
             prefer_disk_documents: false,

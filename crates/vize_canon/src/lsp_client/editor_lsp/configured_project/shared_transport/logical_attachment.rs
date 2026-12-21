@@ -33,7 +33,9 @@ impl CorsaProjectClient {
         record_logical_refresh(self, "before-ack", dialect, &config);
         // Acknowledge every dirty retained identity and partial close before
         // acquiring the replacement snapshot on this same connection.
-        self.editor_lsp_session()?.ready_document_uri(&uri)?;
+        let editor = self.editor_lsp_session()?;
+        editor.ready_document_uri(&uri)?;
+        let legacy_derived = editor.legacy_derived_snapshots;
         let previous = self
             .session
             .as_ref()
@@ -43,6 +45,12 @@ impl CorsaProjectClient {
         let replacement = match dialect {
             ApiDialect::SessionSnapshots => {
                 block_on(ProjectSession::open(previous.clone(), name.as_str(), None))
+            }
+            ApiDialect::DerivedSnapshots if legacy_derived => {
+                let fork = previous.fork_snapshot_lineage().map_err(|error| {
+                    cstr!("Cannot fork current editor snapshot lineage: {error}")
+                })?;
+                block_on(ProjectSession::open(fork, name.as_str(), None))
             }
             ApiDialect::DerivedSnapshots => block_on(ProjectSession::from_language_server(
                 previous.clone(),
