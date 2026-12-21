@@ -401,18 +401,6 @@ fn errors_carry_reference_codes_and_spans() {
         ),
         ("const v = <script>a</SCRIPT>b</script>;", "TSRX1004 19..27"),
         ("const v = @try { <p /> };", "TSRX1010 11..24"),
-        (
-            "const v = @try { <i /> } @catch { <b /> } @finally { <u /> };",
-            "TSRX2018 42..50",
-        ),
-        (
-            "export function View() @{ @try { <i /> } @catch { <b /> } @finally { <u /> } }",
-            "TSRX2018 58..66",
-        ),
-        (
-            "const v = <div>{@try { <i /> } @catch { <b /> } @finally { <u /> }}</div>;",
-            "TSRX2018 48..56",
-        ),
         ("const v = <p>{...xs}</p>;", "TSRX2013 14..17"),
         ("const v = <p>{a;}</p>;", "TSRX1007 15..16"),
         (
@@ -501,4 +489,5 @@ fn host_parser_options_reach_embedded_code() {
     assert_eq!(text(source, child.span), "{(x)}");
 }
 
+mod finally_context;
 mod style_expression;
