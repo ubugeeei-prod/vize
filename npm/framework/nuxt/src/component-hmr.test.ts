@@ -101,3 +101,23 @@ void test("builds record no component resolutions", () => {
     undefined,
   );
 });
+
+void test("a change of explicit extension reloads only the importing page", () => {
+  const bridge = createNuxtComponentBridge({ ...missingProject, dev: true, modules: [] });
+  const client = environment(["/a.vue", "/b.vue"]);
+  const rescan = (filePath: string) => {
+    bridge.register([{ ...raceA, filePath }, raceB]);
+    return bridge.hotUpdate.handler.call({ environment: client }, { type: "create", modules: [] });
+  };
+
+  const stem = "/app/components/RaceA";
+  rescan(stem);
+  bridge.resolverFor(client, "/a.vue", "client")("RaceA");
+  bridge.resolverFor(client, "/b.vue", "client")("RaceB");
+  assert.equal(rescan(raceA.filePath), undefined, "Nuxt fills in the extension");
+  assert.equal(rescan(stem), undefined, "a partial scan preserves the known extension");
+  assert.deepEqual(rescan(stem + ".ts"), [{ id: "/a.vue" }]);
+  assert.equal(rescan(stem + ".ts"), undefined, "already invalidated");
+  bridge.resolverFor(client, "/a.vue", "client")("RaceA");
+  assert.deepEqual(rescan(raceA.filePath), [{ id: "/a.vue" }]);
+});

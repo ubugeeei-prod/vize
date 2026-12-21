@@ -31,17 +31,31 @@ interface HotUpdateOptions {
 /** The component names one compiled module resolved, and what each resolved to. */
 interface ModuleResolutions {
   mode: NuxtComponentBuildMode;
-  keys: Map<string, string>;
+  keys: Map<string, NuxtComponentImport | null>;
 }
 
 // Nuxt fills in the extension of a component path after `components:extend`
 // returns, so one scan can name `client-only` and the next `client-only.js`.
 const COMPONENT_FILE_EXT_RE = /\.(?:[cm]?[jt]s|vue)$/;
 
-function resolutionKey(resolved: NuxtComponentImport | null): string {
-  if (!resolved) return "";
-  const file = resolved.filePath.replace(COMPONENT_FILE_EXT_RE, "");
-  return `${file}#${resolved.exportName}#${resolved.lazy ? "lazy" : ""}#${resolved.mode ?? ""}`;
+function sameResolution(
+  previous: NuxtComponentImport | null,
+  next: NuxtComponentImport | null,
+): boolean {
+  if (!previous || !next) return previous === next;
+  if (
+    previous.exportName !== next.exportName ||
+    Boolean(previous.lazy) !== Boolean(next.lazy) ||
+    previous.mode !== next.mode
+  )
+    return false;
+  if (previous.filePath === next.filePath) return true;
+  if (COMPONENT_FILE_EXT_RE.test(previous.filePath) && COMPONENT_FILE_EXT_RE.test(next.filePath))
+    return false;
+  return (
+    previous.filePath.replace(COMPONENT_FILE_EXT_RE, "") === next.filePath ||
+    next.filePath.replace(COMPONENT_FILE_EXT_RE, "") === previous.filePath
+  );
 }
 
 /**
@@ -86,11 +100,11 @@ export function createNuxtComponentBridge(nuxtOptions: NuxtProjectOptions) {
       // A new transform replaces what the previous output of `id` resolved,
       // and a module that resolves nothing is not kept.
       modules.delete(id);
-      let keys: Map<string, string> | undefined;
+      let keys: ModuleResolutions["keys"] | undefined;
       return (name) => {
         const resolved = resolver.resolve(name, mode);
         if (!keys) modules.set(id, { mode, keys: (keys = new Map()) });
-        keys.set(name, resolutionKey(resolved));
+        keys.set(name, resolved);
         return resolved;
       };
     },
@@ -103,11 +117,15 @@ export function createNuxtComponentBridge(nuxtOptions: NuxtProjectOptions) {
         const affected = new Set(modules);
         for (const [id, { mode, keys }] of records) {
           let changed = false;
-          for (const [name, key] of keys) {
-            if (resolutionKey(resolver.resolve(name, mode)) !== key) {
+          for (const [name, previous] of keys) {
+            const next = resolver.resolve(name, mode);
+            if (!sameResolution(previous, next)) {
               changed = true;
               break;
             }
+            // Remember the concrete file once known, even if a later scan
+            // briefly returns an extensionless name again.
+            if (next && COMPONENT_FILE_EXT_RE.test(next.filePath)) keys.set(name, next);
           }
           if (!changed) continue;
           // Its next transform records again; a module no page loads again
