@@ -4234,6 +4234,51 @@
       }
     },
     {
+      "id": "compiler/sfc/scoped-jsx-script",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "scoped-jsx-script",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "385c83b69aeffe1a8ebc5f5a9ef604b375d5800f1fd60449d4163381039db637",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "scoped-jsx-script/module.expected.txt",
+        "sha256": "542c396fe142de6ffe524f0736bd7689dd2a8974ed4832b89318ea1f6b1f7081",
+        "cssPath": "scoped-jsx-script/style.expected.css",
+        "cssSha256": "930a5280787aae9c3485b711a365ad71f979c8621c06798488e2816b2f00a8fe",
+        "source": "Published vize 0.928.0 CLI; canonical SSR argv; the SFC compiler keeps the JSX for the bundler plugin, which now scopes its Vapor templates."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "This fixture holds the SFC half of the compile; the scoped Vapor templates are qualified by the focused Rust and plugin regressions."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"],
+        "scriptLang": "jsx"
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "jsx"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/scoped-keyframes-nesting-9829",
       "state": "active",
       "targets": ["ssr"],
