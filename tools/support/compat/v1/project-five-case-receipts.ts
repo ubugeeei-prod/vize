@@ -25,6 +25,7 @@ import {
   V1_FIVE_CASE_RECEIPT_BUNDLE_SCHEMA,
   validateV1FiveCaseReceiptBundles,
   type V1FiveCasePacketIdentity,
+  type V1FiveCaseReceiptBody,
 } from "./five-case-receipts.ts";
 
 /** What a product worker observed in one process, on one native image. */
@@ -52,6 +53,8 @@ export interface ProjectProduct<Project> {
   projects: () => Project[];
   selectors: () => ReturnType<typeof buildV1SupportMatrix>["caseSelectors"];
   packet: (projects: Project[], selector: string) => V1FiveCasePacketIdentity;
+  /** The part of Musea this product runs, for a selector that asks for every part. */
+  museaIntegration?: V1FiveCaseReceiptBody["museaIntegration"];
 }
 
 const fixtureDirectory = "tests/fixtures/qualification/v1-check-five-case";
@@ -105,6 +108,9 @@ export function projectBundles<Project>(
           ...owner,
           schema: V1_FIVE_CASE_RECEIPT_SCHEMA,
           id: product.id + ":" + selector.id,
+          ...(selector.requiredQualificationSets.includes("musea-vue3-integrations")
+            ? { museaIntegration: product.museaIntegration }
+            : {}),
           selectorId: selector.id,
           selectorSha256: selector.selectorSha256,
           combinationId: selector.combinationId,
