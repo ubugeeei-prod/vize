@@ -67,12 +67,12 @@ export interface ViteProject {
   probe: string;
 }
 
-function link(target: string, file: string): void {
+export function link(target: string, file: string): void {
   mkdirSync(path.dirname(file), { recursive: true });
   symlinkSync(target, file, process.platform === "win32" ? "junction" : "dir");
 }
 
-function write(file: string, text: string): void {
+export function write(file: string, text: string): void {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, text);
 }

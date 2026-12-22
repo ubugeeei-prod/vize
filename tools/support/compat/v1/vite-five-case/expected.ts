@@ -115,7 +115,7 @@ function build(combination: ViteCombination, topology: ViteTopology, boundary: b
 }
 
 /** What Vize says of the two mistakes in a component that it compiles. */
-function vizeFailures(
+export function vizeFailures(
   combination: ViteCombination,
   sources: ViteSources,
   file: string,

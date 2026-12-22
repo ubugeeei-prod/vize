@@ -1,30 +1,10 @@
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { createHash } from "node:crypto";
-import { availableParallelism, tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isEntrypoint } from "../../../command-runtime.ts";
-import { nativeLibc } from "../native-libc.ts";
-import type { ProjectCapture } from "../project-five-case-receipts.ts";
-import {
-  assertSourcesUnchanged,
-  nativeImage,
-  runProjectCommand,
-} from "../project-five-case-worker.ts";
+import { assertSourcesUnchanged, runProjectCommand } from "../project-five-case-worker.ts";
 import { buildV1SupportMatrix, V1_TOPOLOGIES } from "../support-matrix.ts";
 import {
-  VITE_SCOPE,
-  VITE_WORKSPACE,
   viteExpectation,
   type ViteBuild,
   type ViteMalformed,
@@ -41,32 +21,11 @@ import {
   type ViteTopology,
 } from "./plan.ts";
 import { writeViteProject, type ViteProject, type ViteToolchain } from "./project.ts";
+import { capture, installPackage, PLAIN, portable, withoutStack } from "./run.ts";
 import type { ViteSession } from "./session.ts";
-
-/** Babel colours the frame in its message on a CI host, and in no other pipe. */
-const PLAIN = { NO_COLOR: "1", FORCE_COLOR: "0" };
 
 const module = (name: string) => path.join(import.meta.dirname, name);
 const read = <Value>(file: string) => JSON.parse(readFileSync(file, "utf8")) as Value;
-
-/**
- * Drops what differs between two correct runs: the project's directory and the
- * scope id hashed from it. A run must use one scope id throughout.
- */
-function portable<Value>(project: ViteProject, value: Value): Value {
-  const text = JSON.stringify(value)
-    .replaceAll(JSON.stringify(project.workspace).slice(1, -1), VITE_WORKSPACE)
-    .replaceAll("/@fs/<workspace>", "/@fs<workspace>");
-  const scopes = new Set(text.match(/data-v-[0-9a-f]{8}/gu));
-  assert.ok(scopes.size <= 1, `one component, one scope: ${[...scopes].join(", ")}`);
-  return JSON.parse(text.replaceAll(/data-v-[0-9a-f]{8}/gu, VITE_SCOPE)) as Value;
-}
-
-const withoutStack = (message: string) =>
-  message
-    .split("\n")
-    .filter((line) => !/^ {4}at /u.test(line))
-    .join("\n");
 
 /** One `vite build`, then the built page itself in a DOM. */
 async function build(project: ViteProject, runtime: string, token: string): Promise<ViteBuild> {
@@ -199,46 +158,6 @@ async function observe(
   return expected;
 }
 
-/**
- * Installs the packed plugin where a project would have it, so its `vite` peer
- * is the pinned one and not the checkout's. Its own dependencies, the native
- * image among them, stay the checkout's.
- */
-function installPlugin(plugin: string, runtime: string): string {
-  const installed = path.join(runtime, "node_modules/@vizejs/vite-plugin");
-  if (existsSync(installed)) return realpathSync(installed);
-  const manifest = read<{ dependencies: Record<string, string> }>(
-    path.join(plugin, "package.json"),
-  );
-  mkdirSync(installed, { recursive: true });
-  for (const entry of ["package.json", "dist"])
-    cpSync(path.join(plugin, entry), path.join(installed, entry), { recursive: true });
-  for (const name of Object.keys(manifest.dependencies)) {
-    const link = path.join(installed, "node_modules", name);
-    mkdirSync(path.dirname(link), { recursive: true });
-    const target = realpathSync(path.join(plugin, "node_modules", name));
-    symlinkSync(target, link, process.platform === "win32" ? "junction" : "dir");
-  }
-  return installed;
-}
-
-/** Runs at most `limit` child processes at once, in the order they were asked. */
-function slots(limit: number) {
-  const waiting: (() => void)[] = [];
-  let running = 0;
-  return async <Value>(work: () => Promise<Value>): Promise<Value> => {
-    if (running >= limit) await new Promise<void>((resolve) => waiting.push(resolve));
-    else running += 1;
-    try {
-      return await work();
-    } finally {
-      const next = waiting.shift();
-      if (next) next();
-      else running -= 1;
-    }
-  };
-}
-
 /** argv: <plugin package> <installed workspace> <output> [platform package] [combination] */
 async function main(): Promise<void> {
   const [plugin, workspace, output, platformPackage, only] = process.argv.slice(2);
@@ -246,41 +165,19 @@ async function main(): Promise<void> {
   const toolchains = new Map(
     Object.entries(VITE_VUE_FIXTURES).map(([vue, fixture]) => {
       const runtime = path.join(workspace, fixture);
-      return [vue, { runtime, plugin: installPlugin(plugin, runtime) }];
+      const installed = installPackage(plugin, "@vizejs/vite-plugin", runtime);
+      return [vue, { runtime, plugin: installed }];
     }),
   );
-  const images = [...toolchains.values()].map((toolchain) =>
-    nativeImage(path.join(toolchain.plugin, "package.json"), platformPackage),
-  );
-  const { binary, token } = images[0]!;
-  assert.ok(token);
-  for (const image of images) assert.equal(image.token, token, "one image for every Vue mode");
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "vize-vite-")));
-  const slot = slots(Math.max(2, Math.min(8, availableParallelism())));
-  try {
-    const projects = await Promise.all(
+  await capture("vite", output, toolchains.values(), platformPackage, (token, directory, slot) =>
+    Promise.all(
       viteCombinations(buildV1SupportMatrix())
         .filter(({ id }) => !only || id === only)
         .map((combination) =>
           observe(combination, toolchains.get(combination.vue)!, token, directory, slot),
         ),
-    );
-    const capture: ProjectCapture<ViteObservation> = {
-      node: process.version,
-      ...(process.versions.bun ? { bun: process.versions.bun } : {}),
-      os: process.platform,
-      architecture: process.arch,
-      ...nativeLibc(),
-      binary,
-      sha256: createHash("sha256").update(readFileSync(binary)).digest("hex"),
-      token,
-      projects,
-    };
-    writeFileSync(output, JSON.stringify(capture, null, 2), { flag: "wx" });
-  } finally {
-    // The bundler service of a closed server may still be writing its last file.
-    rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-  }
+    ),
+  );
 }
 
 if (isEntrypoint(import.meta.url)) await main();
