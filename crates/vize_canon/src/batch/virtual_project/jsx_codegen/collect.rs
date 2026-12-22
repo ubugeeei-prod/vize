@@ -292,13 +292,15 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
                     end: text.loc.span.end,
                 },
                 None => JsxExpr {
-                    content: CompactString::from(if vize_l0::is_boolean_attr(attribute.name)
-                        || attribute.name.eq_ignore_ascii_case("contenteditable")
-                    {
-                        "true"
-                    } else {
-                        "\"\""
-                    }),
+                    content: CompactString::from(
+                        if vize_l0::is_boolean_attr(attribute.name)
+                            || attribute.name.eq_ignore_ascii_case("contenteditable")
+                        {
+                            "true"
+                        } else {
+                            "\"\""
+                        },
+                    ),
                     start: attribute.name_loc.span.start,
                     end: attribute.name_loc.span.end,
                 },
