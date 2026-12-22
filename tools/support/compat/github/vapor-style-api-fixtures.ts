@@ -156,7 +156,7 @@ const approvedWitnesses = [
   {
     path: "crates/vize_atelier_jsx/tests/literal_style_source.rs",
     symbol: "complete_literal_style_source_observations",
-    sha256: "09a903698328436c8de15218365b2df2008f2e42af325e1663a5f8008641fe2f",
+    sha256: "128d182508da0bd9a546d35bf44956bce9439d50ce76ff464a98a1e5153328e6",
   },
   {
     path: "crates/vize_atelier_jsx/tests/literal_object_styles.rs",
@@ -176,7 +176,7 @@ const approvedWitnesses = [
   {
     path: "crates/vize_atelier_jsx/tests/literal_style_source.rs",
     symbol: "priority_tokens_keep_original_runtime_semantics",
-    sha256: "09a903698328436c8de15218365b2df2008f2e42af325e1663a5f8008641fe2f",
+    sha256: "128d182508da0bd9a546d35bf44956bce9439d50ce76ff464a98a1e5153328e6",
   },
 ] as const;
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
