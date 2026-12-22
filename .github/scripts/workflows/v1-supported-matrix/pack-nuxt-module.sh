@@ -3,3 +3,4 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 vp run --filter './npm/framework/nuxt-lint-config' build
 vp run --filter './npm/framework/nuxt' build
+vp run --filter './npm/linter/oxlint' build

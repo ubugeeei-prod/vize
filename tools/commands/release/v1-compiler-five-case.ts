@@ -31,6 +31,7 @@ import {
 import { museaEditorProduct } from "../../support/compat/v1/musea-editor-five-case/receipts.ts";
 import { museaMcpProduct } from "../../support/compat/v1/musea-mcp-five-case/receipts.ts";
 import { nuxtProduct } from "../../support/compat/v1/nuxt-five-case/receipts.ts";
+import { nuxt2Product } from "../../support/compat/v1/nuxt2-five-case/receipts.ts";
 import { viteProduct } from "../../support/compat/v1/vite-five-case/receipts.ts";
 import { produceProjects } from "../../support/compat/v1/project-five-case-receipts.ts";
 import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
@@ -347,6 +348,7 @@ function observe(
     produceProjects(checkProduct, context, root, binary, raw, directory, executable);
     produceProjects(viteProduct, context, root, binary, raw, directory, executable);
     produceProjects(nuxtProduct, context, root, binary, raw, directory, executable);
+    produceProjects(nuxt2Product, context, root, binary, raw, directory, executable);
     produceProjects(museaProduct, context, root, binary, raw, directory, executable);
     produceProjects(museaMcpProduct, context, root, binary, raw, directory, executable);
     produceProjects(museaNuxtProduct, context, root, binary, raw, directory, executable);

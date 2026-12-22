@@ -257,7 +257,7 @@ jobs {
         run = ci.workflowScript("pack-vite-plugin.sh")
       }
       new Dynamic {
-        name = "Pack the Nuxt module that uses that plugin"
+        name = "Pack the Nuxt module that uses that plugin, and its lint"
         `if` = "${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         shell = "bash"
         run = ci.workflowScript("pack-nuxt-module.sh")
