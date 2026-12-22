@@ -101,6 +101,11 @@ impl VirtualProject {
             self.unchecked_javascript_files
                 .insert(registered.file.virtual_path.clone());
         }
+        self.unparsed_files.remove(&registered.file.virtual_path);
+        if registered.unparsed {
+            self.unparsed_files
+                .insert(registered.file.virtual_path.clone());
+        }
         for (virtual_path, original_path) in registered.passthrough_files {
             if !self.virtual_files.contains_key(&virtual_path) {
                 artifacts.passthrough_paths.push(virtual_path.clone());
@@ -230,6 +235,7 @@ impl VirtualProject {
             self.original_contents.remove(&path);
             self.pre_rewrite_sources.remove(&path);
             self.unchecked_javascript_files.remove(&path);
+            self.unparsed_files.remove(&path);
             self.props_fallback_files.remove(&path);
             removed.push(path);
         }

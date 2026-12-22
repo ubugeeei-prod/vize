@@ -116,16 +116,17 @@ impl VirtualProject {
             .unwrap_or_default()
     }
 
-    /// Whether TypeScript diagnostics landing in `virtual_path` must be dropped
-    /// because the file is a JavaScript SFC and the project does not enable
-    /// `checkJs` (#3322).
+    /// Whether TypeScript diagnostics landing in `virtual_path` must be dropped:
+    /// the file did not parse, or it is a JavaScript SFC and the project does
+    /// not enable `checkJs`.
     pub(crate) fn skips_typescript_diagnostics(&self, virtual_path: &Path) -> bool {
         let canonical = self
             .package_shadow_files
             .get(virtual_path)
             .map_or(virtual_path, PathBuf::as_path);
-        !self.source_policy.checks_javascript()
-            && self.unchecked_javascript_files.contains(canonical)
+        self.unparsed_files.contains(canonical)
+            || !self.source_policy.checks_javascript()
+                && self.unchecked_javascript_files.contains(canonical)
     }
 
     /// Set the shared virtual TS options.

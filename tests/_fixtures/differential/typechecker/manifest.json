@@ -67415,6 +67415,44 @@
       }
     },
     {
+      "id": "typechecker/malformed-jsx-source/unparsed-modules",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "malformed-jsx-source/src/Broken.tsx.txt",
+          "role": "unterminated-closing-tag",
+          "sha256": "2cd29028eb304a30cd411638892fc7fcc811dc163074d736e625e171a68ae946"
+        },
+        {
+          "path": "malformed-jsx-source/src/Call.tsx.txt",
+          "role": "unterminated-call-without-jsx",
+          "sha256": "fcfffa951a1e1d6d943ebf87e459b8f58b1df124c87b72f86a321b90e19cb0f2"
+        },
+        {
+          "path": "malformed-jsx-source/src/use.ts.txt",
+          "role": "importer-with-independent-type-error",
+          "sha256": "d67d7e0a99f968a38e02f57b80fa2bf13c8295833c1ecc9e60005346b143c3a7"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts",
+              "tsx"
+            ],
+            "selector": "check_jsx_component_contract_cli::malformed_source::unparsed_modules_report_only_their_syntax_error; an unparsed TSX module reports its own syntax error once, as TypeScript 7.1.2 does, while its importer keeps an independent type error. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/materialized-canon-root-12533/style-binding-navigation",
       "state": "active",
       "targets": [

@@ -441,6 +441,9 @@ pub struct VirtualProject {
     /// TypeScript diagnostics mapped back into these files are dropped unless
     /// the project enables `checkJs` (see [`javascript_sfc`], #3322).
     unchecked_javascript_files: FxHashSet<PathBuf>,
+    /// Materialized paths of `.jsx`/`.tsx` files that did not parse. Their own
+    /// syntax diagnostics are complete, so TypeScript's are dropped.
+    unparsed_files: FxHashSet<PathBuf>,
     /// Templates that leave `checkUnknownProps` off; any one of them declares
     /// vue-tsc's props fallback for the whole program (#11628).
     props_fallback_files: FxHashSet<PathBuf>,

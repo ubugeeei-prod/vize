@@ -114,6 +114,7 @@ impl VirtualProject {
             original_index: FxHashMap::default(),
             original_contents: FxHashMap::default(),
             unchecked_javascript_files: FxHashSet::default(),
+            unparsed_files: FxHashSet::default(),
             props_fallback_files: FxHashSet::default(),
             module_augmentation_probe: None,
             diagnostics: Vec::new(),
@@ -139,7 +140,6 @@ impl VirtualProject {
         self.global_template_ref.enabled()
     }
 
-    /// Register a supported file path.
     pub(super) fn rewriter(&self) -> &crate::batch::import_rewriter::ImportRewriter {
         &self.rewriter
     }

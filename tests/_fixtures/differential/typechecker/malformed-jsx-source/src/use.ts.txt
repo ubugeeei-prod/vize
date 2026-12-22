@@ -1,0 +1,4 @@
+import Broken, { count } from "./Broken";
+
+export const label: string = count;
+export const view = Broken;
