@@ -3,8 +3,7 @@ use std::time::SystemTime;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{BindingPattern, ImportDeclarationSpecifier, Statement, TSType};
-use oxc_parser::Parser;
-use oxc_span::{GetSpan, SourceType};
+use oxc_span::{FileExtension, GetSpan, SourceType};
 use vize_carton::{FxHashMap, String, ToCompactString};
 
 use crate::parse_sfc;
@@ -133,8 +132,9 @@ fn extract_script_summary_binding(
     bindings: &mut impl bindings::BindingSink,
 ) {
     let allocator = Allocator::default();
-    let source_type = SourceType::from_path("script.ts").unwrap_or_default();
-    let ret = Parser::new(&allocator, source, source_type).parse();
+    let source_type = SourceType::from(FileExtension::Ts);
+    // A `lang="tsx"` script and a `.tsx` module may carry JSX beside their types.
+    let ret = crate::script::parse_script_text(&allocator, source, source_type);
     if ret.panicked {
         return;
     }

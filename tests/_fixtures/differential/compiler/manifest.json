@@ -518,6 +518,54 @@
       }
     },
     {
+      "id": "compiler/project/imported-props-beside-jsx",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "imported-props-beside-jsx",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "1daac37020a8fb3dfadb1ea95ae2a05743c1f1d0204a9c441e986523b9c861a1"
+          },
+          {
+            "path": "types.ts.txt",
+            "role": "dependency",
+            "sha256": "1346f83e54e631b84464a7bbc7eff6aad39443db56c85f1e3051137db4155d81"
+          }
+        ]
+      },
+      "reference": {
+        "path": "imported-props-beside-jsx/module.expected.txt",
+        "sha256": "d8f87923c8ecb587a25f21195e24cd0069e9c4dc0993da034fa480cc80bf5ca9",
+        "source": "Published vize 0.928.0 output for the same component with CardProps declared inline, a control that needs no import. Vue erases both forms to the same runtime props."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-project-v1",
+        "native": null,
+        "reasons": {
+          "native": "This fixture authenticates source-built CLI whole SSR output; imported types beside JSX are qualified by the focused Rust regression."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-project-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"],
+        "scriptLang": "tsx"
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "tsx"],
+            "selector": "compiler-cli-ssr-project-v1 project inputs with imported props in a script that also holds JSX"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/project/imported-props-conditional-config-13044",
       "state": "active",
       "targets": [
