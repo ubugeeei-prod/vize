@@ -79,6 +79,26 @@ fn the_message_names_the_configured_directive() {
 }
 
 #[test]
+fn a_configured_bind_directive_counts_as_a_toggle() {
+    let findings = |options: Value| {
+        let options: ConfigLintRuleOptions =
+            serde_json::from_value(json!({ "vue/require-toggle-inside-transition": options }))
+                .unwrap();
+        Linter::with_preset(LintPreset::Essential)
+            .with_enabled_rules(Some(vec!["vue/require-toggle-inside-transition".into()]))
+            .with_config_rule_options(&options)
+            .lint_sfc(
+                r#"<template><Transition><div v-bind="attrs" /></Transition></template>"#,
+                "Probe.vue",
+            )
+            .diagnostics
+            .len()
+    };
+    assert_eq!(findings(json!({})), 1);
+    assert_eq!(findings(json!({ "additionalDirectives": ["bind"] })), 0);
+}
+
+#[test]
 fn options_never_enable_a_rule() {
     let options = json!({ "additionalDirectives": ["dialog", "safe-html"] });
     for rule in [
