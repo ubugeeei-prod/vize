@@ -315,6 +315,7 @@ fn collect_default_check_files_for_tsconfig(
     let selected_enough =
         |files: &Vec<PathBuf>| selection == InputSelection::Any && !files.is_empty();
     let mut noted = false;
+    let mut explicit_names = Vec::new();
 
     for file in &spec.files {
         if selected_enough(files) {
@@ -347,6 +348,7 @@ fn collect_default_check_files_for_tsconfig(
             && !is_generated_codegen_declaration_path(&resolved)
             && seen.insert(resolved.clone())
         {
+            explicit_names.push(named);
             files.push(resolved);
         }
     }
@@ -403,18 +405,21 @@ fn collect_default_check_files_for_tsconfig(
         };
         noted |= scan.noted;
         let scan_start = files.len();
-        let mut collected_entries = scan.used_linked_walk.then(FxHashSet::default);
+        let mut collected_entries = scan.used_linked_walk.then(|| {
+            explicit_names
+                .iter()
+                .map(|path| directory_entry_identity(path))
+                .collect::<FxHashSet<_>>()
+        });
         for path in scan.files {
-            if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
+            if !is_generated_codegen_declaration_path(&path)
+                && collected_entries
+                    .as_mut()
+                    .is_none_or(|entries| entries.insert(directory_entry_identity(&path)))
+                && seen.insert(path.clone())
+            {
                 files.push(path);
             }
-        }
-        if let Some(entries) = collected_entries.as_mut() {
-            entries.extend(
-                files[scan_start..]
-                    .iter()
-                    .map(|path| directory_entry_identity(path)),
-            );
         }
         if selected_enough(files) {
             return noted;
@@ -428,6 +433,7 @@ fn collect_default_check_files_for_tsconfig(
         } else {
             explicit_hidden_pattern_roots(includes)
         };
+        let mut fallback_claims = FxHashSet::default();
         for root in hidden_roots {
             if scan.covered_project_hidden_roots
                 && !include_hidden_tsconfig_roots
@@ -451,12 +457,14 @@ fn collect_default_check_files_for_tsconfig(
                     include_jsx,
                     selection,
                 },
+                &mut fallback_claims,
             );
             noted |= passed_input;
             if used_linked_walk && collected_entries.is_none() {
                 collected_entries = Some(
-                    files[scan_start..]
+                    explicit_names
                         .iter()
+                        .chain(&files[scan_start..])
                         .map(|path| directory_entry_identity(path))
                         .collect(),
                 );
