@@ -8,6 +8,8 @@ This page records what each product does with each mode today. It is an audit, n
 
 - Audited source: `582a7e5119`, published as v0.928.0.
 - "Run" cells come from the published npm CLI on macOS arm64. "Read" cells come from the source.
+- Mode `4` was added after that release. Its column describes the source, checked by
+  `crates/vize/tests/project_config_cli/vue_version_modes.rs` for build, lint, format and check.
 
 ## What the words mean
 
@@ -17,25 +19,26 @@ This page records what each product does with each mode today. It is an audit, n
 - **Ignored** — the mode is accepted, but the result is the same as mode `3`. Nothing warns.
 - **Host** — Vize leaves `.vue` compilation to the project's own Vue compiler.
 - **Rejected** — a clear error, no output.
+- **As `3`** — mode `4` starts with Vue 3 behavior, because Vue 4 has no release to follow yet.
 
 ## Products by mode
 
-| Product                             | `3`     | `2.7`, `2`                  | `1`, `0.11`                 | `0.10`                      | `4`            | Evidence |
-| ----------------------------------- | ------- | --------------------------- | --------------------------- | --------------------------- | -------------- | -------- |
-| `vize build`, VDOM                  | Follows | Partial, Vue 3 runtime code | Partial, Vue 3 runtime code | Partial, Vue 3 runtime code | Rejected       | Run      |
-| `vize build --ssr`                  | Follows | Partial, broken filters     | Partial, broken filters     | Partial, broken filters     | Rejected       | Run      |
-| `vize build --vapor`                | Follows | Ignored                     | Ignored                     | Ignored                     | Rejected       | Run      |
-| `@vizejs/native` SFC compile        | Follows | Rejected                    | Rejected                    | Rejected                    | Rejected       | Read     |
-| `@vizejs/wasm` SFC compile and lint | Follows | Ignored                     | Ignored                     | Ignored                     | Ignored        | Read     |
-| `vize lint`                         | Follows | Partial                     | Partial                     | Partial                     | Rejected       | Run      |
-| `vize check`                        | Follows | Partial                     | Ignored                     | Ignored                     | Rejected       | Run      |
-| Content Mapper                      | Follows | Partial, own selector       | Ignored                     | Ignored                     | Ignored        | Read     |
-| Language server                     | Follows | Partial                     | Lint only                   | Lint only                   | Rejected       | Read     |
-| `vize fmt`                          | Follows | Partial                     | Ignored                     | Ignored                     | Rejected       | Run      |
-| `@vizejs/vite-plugin`               | Follows | Host                        | Host                        | Host                        | Rejected       | Read     |
-| `@vizejs/nuxt`                      | Follows | Host                        | Host                        | Not selectable              | Not selectable | Read     |
-| `@vizejs/unplugin`                  | Follows | Host                        | Host                        | Not selectable              | Rejected       | Read     |
-| Musea                               | Follows | `2` only, see below         | Partial                     | Not selectable              | Ignored        | Read     |
+| Product                             | `3`     | `2.7`, `2`                  | `1`, `0.11`                 | `0.10`                      | `4`    | Evidence |
+| ----------------------------------- | ------- | --------------------------- | --------------------------- | --------------------------- | ------ | -------- |
+| `vize build`, VDOM                  | Follows | Partial, Vue 3 runtime code | Partial, Vue 3 runtime code | Partial, Vue 3 runtime code | As `3` | Run      |
+| `vize build --ssr`                  | Follows | Partial, broken filters     | Partial, broken filters     | Partial, broken filters     | As `3` | Run      |
+| `vize build --vapor`                | Follows | Ignored                     | Ignored                     | Ignored                     | As `3` | Run      |
+| `@vizejs/native` SFC compile        | Follows | Rejected                    | Rejected                    | Rejected                    | As `3` | Read     |
+| `@vizejs/wasm` SFC compile and lint | Follows | Ignored                     | Ignored                     | Ignored                     | As `3` | Read     |
+| `vize lint`                         | Follows | Partial                     | Partial                     | Partial                     | As `3` | Run      |
+| `vize check`                        | Follows | Partial                     | Ignored                     | Ignored                     | As `3` | Run      |
+| Content Mapper                      | Follows | Partial, own selector       | Ignored                     | Ignored                     | As `3` | Read     |
+| Language server                     | Follows | Partial                     | Lint only                   | Lint only                   | As `3` | Read     |
+| `vize fmt`                          | Follows | Partial                     | Ignored                     | Ignored                     | As `3` | Run      |
+| `@vizejs/vite-plugin`               | Follows | Host                        | Host                        | Host                        | As `3` | Read     |
+| `@vizejs/nuxt`                      | Follows | Host                        | Host                        | Not selectable              | As `3` | Read     |
+| `@vizejs/unplugin`                  | Follows | Host                        | Host                        | Not selectable              | As `3` | Read     |
+| Musea                               | Follows | `2` only, see below         | Partial                     | Not selectable              | As `3` | Read     |
 
 ## Details behind the table
 
@@ -73,10 +76,11 @@ This page records what each product does with each mode today. It is an audit, n
 | `@vizejs/wasm`                                                       | No                  |
 
 Editors download the GitHub archive. On a Vue 2 filter fixture, the archive and npm executables gave
-the same build and check results in every mode. The archive additionally warned that it has no legacy
+the same build and check results in modes `3`, `2.7`, `2`, `1` and `0.10`; `0.11` was not compared. The archive additionally warned that it has no legacy
 Vue support when `vize check` ran in mode `2` or `2.7`.
 
 ## Combinations that cannot exist
 
 - Vapor starts at Vue 3.6, so Vapor with `2.7` or older has no runtime to target.
-- npm has no Vue 4 release, so mode `4` has no reference to compare against.
+- npm has no Vue 4 release, so mode `4` has no reference to compare against. Matching mode `3` is not
+  Vue 4 parity.
