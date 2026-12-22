@@ -28,9 +28,7 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::parse_v_for_variables;
-use vize_croquis::drawer::{
-    extract_identifier_refs_retained_with_witness, retained_expression_refs,
-};
+use vize_croquis::drawer::retained_expression_refs;
 use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
@@ -96,19 +94,23 @@ fn check_pair<'a>(
         .as_ref()
         .map(parse_v_for_variables)
         .unwrap_or_default();
-    let condition = match &v_if.exp {
-        Some(ExpressionNode::Simple(simple)) => simple
-            .js_ast
-            .and_then(|ast| ast.as_expression())
-            .filter(|retained| retained.raw == simple.content),
-        _ => None,
-    };
     // Only a free value reference can refer to an iteration alias: a
     // shadowing callback parameter, property key or literal is not one.
-    // `None` means the walk refused the expression, for example for `eval`.
-    let confirmed = condition
+    // `None` means the references are unknown: the parser refused the
+    // condition, or the walk refused part of it, for example `eval`.
+    let reads_alias = v_if
+        .exp
         .as_ref()
-        .and_then(retained_expression_refs)
+        .and_then(|expression| match expression {
+            ExpressionNode::Simple(simple) => {
+                let retained = simple.js_ast?.as_expression()?;
+                if retained.raw != simple.content {
+                    return None;
+                }
+                retained_expression_refs(&retained)
+            }
+            ExpressionNode::Compound(_) => None,
+        })
         .map(|references| {
             references
                 .iter()
@@ -116,31 +118,17 @@ fn check_pair<'a>(
         });
 
     // Refuse an incomplete expression rather than granting the exception.
-    if allow_using_iteration_var && confirmed == Some(true) {
+    if allow_using_iteration_var && reads_alias == Some(true) {
         return;
     }
 
-    // A refused walk says nothing about the aliases, so the message then
-    // follows the references the ordinary walk can still name. A condition the
-    // parser refused has no tree to read, and guessing from its text would
-    // misread strings, keys and shadowed names. The access message is used
-    // there: `v-if` runs before `v-for` whatever the condition reads.
-    let reads_alias = confirmed.unwrap_or_else(|| {
-        condition
-            .as_ref()
-            .and_then(|retained| {
-                extract_identifier_refs_retained_with_witness(retained.raw, retained)
-            })
-            .is_none_or(|(references, _)| {
-                references
-                    .iter()
-                    .any(|reference| aliases.contains(&reference.name))
-            })
-    });
-    let message = if reads_alias {
-        ctx.t("vue/no-use-v-if-with-v-for.message_access")
-    } else {
+    // Suggest filtering the list only when the condition provably reads no
+    // alias. The access message holds for an unknown condition as well, since
+    // `v-if` runs before `v-for` whatever it reads.
+    let message = if reads_alias == Some(false) {
         ctx.t("vue/no-use-v-if-with-v-for.message_perf")
+    } else {
+        ctx.t("vue/no-use-v-if-with-v-for.message_access")
     };
     let help = ctx.t("vue/no-use-v-if-with-v-for.help");
 
@@ -308,43 +296,18 @@ mod tests {
     }
 
     #[test]
-    fn a_refused_walk_still_names_the_right_problem() {
-        let message = |condition: &str| {
-            let source = vize_l0::cstr!(
-                r#"<template><div v-for="item in items" v-if="{condition}">{{{{ item }}}}</div></template>"#
-            );
-            // The exemption needs a confirmed reference, so it never applies.
-            let results = [create_linter(), create_configured_linter(true)]
-                .map(|linter| linter.lint_sfc(&source, "test.vue"));
-            results.map(|result| {
-                result
-                    .diagnostics
-                    .iter()
-                    .map(|diagnostic| diagnostic.message.to_string())
-                    .collect::<Vec<_>>()
-            })
-        };
-        let access = "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables";
-        let filtering = "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first";
-        assert_eq!(message("eval(code) && item.active"), [[access], [access]]);
-        assert_eq!(message("eval(item) || item.active"), [[access], [access]]);
-        assert_eq!(message("eval(code) && ready"), [[filtering], [filtering]]);
-    }
-
-    #[test]
-    fn a_condition_the_parser_refuses_reports_the_missing_access() {
+    fn an_unknown_condition_reports_the_missing_access() {
         // Deeper than the expression guard admits, so there is no tree.
         let (open, close) = ("(".repeat(400), ")".repeat(400));
         for condition in [
-            "item.active",
-            "ready",
-            "`item`",
-            "ready /* don't */ && item.active",
-            "others.some(item => item.active)",
-            "({ item: enabled }).item",
+            "eval(code) && item.active".to_owned(),
+            "eval(code) && ready".to_owned(),
+            "(() => { try { return item.active } catch { return false } })()".to_owned(),
+            format!("{open}item.active{close}"),
+            format!("{open}ready{close}"),
         ] {
             let source = vize_l0::cstr!(
-                r#"<template><div v-for="item in items" v-if="{open}{condition}{close}">{{{{ item }}}}</div></template>"#
+                r#"<template><div v-for="item in items" v-if="{condition}">{{{{ item }}}}</div></template>"#
             );
             // The exemption needs a confirmed reference, so it never applies.
             for linter in [create_linter(), create_configured_linter(true)] {
