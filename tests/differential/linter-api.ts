@@ -127,14 +127,14 @@ const CURRENT_V_IF_V_FOR_HELP: Record<
     legacySha256: "baef412d9b5a46cc8b693409cc7c567bea410a4c056eee43145a465163f44997",
     current: {
       path: "crates/vize_patina/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt",
-      sha256: "f4776e62f9ecbdae4209f9e2380a6cd3f520b41504c2d8fb8b86555efa3775bb",
+      sha256: "525f2fe28c3a34bd27f7ee702cba86c8e1d514b4d2fd954abf7522988f956c93",
     },
   },
   "linter/current-api/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982": {
     legacySha256: "57a75e9a5ce428f688702fe922f5640d1cbbb5fe0779d3540f4d19339b4e7e5a",
     current: {
       path: "crates/vize_patina/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt",
-      sha256: "5b8c13be01989daeaffd233f32f5fcc214eab7340b3134e1b14f822d5b6492e5",
+      sha256: "462161943132ffe03948ab916d6d9604f8246346e9b26dfb09f9bb7d68482273",
     },
   },
 };
