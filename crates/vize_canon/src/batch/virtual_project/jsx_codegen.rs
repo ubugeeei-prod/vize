@@ -95,6 +95,9 @@ pub struct GeneratedJsxFile {
     pub code: CompactString,
     pub mappings: Vec<VizeMapping>,
     pub diagnostics: Vec<Diagnostic>,
+    /// The module did not parse, so `code` still holds the authored JSX, which
+    /// plain TypeScript cannot read. `diagnostics` names the syntax error.
+    pub unparsed: bool,
 }
 
 /// Name of the synthesized helper that swallows every re-emitted JSX
@@ -213,12 +216,14 @@ pub fn generate_jsx_virtual_ts(
         ));
     }
 
+    let unparsed = lowered.roots.is_empty() && !diagnostics.is_empty();
     let (code, mappings) = render_plain_ts(source, &roots);
 
     Ok(GeneratedJsxFile {
         code,
         mappings,
         diagnostics,
+        unparsed,
     })
 }
 

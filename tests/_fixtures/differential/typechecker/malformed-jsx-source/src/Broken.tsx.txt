@@ -1,0 +1,6 @@
+import { defineComponent } from "vue";
+
+export const count: number = 1;
+export default defineComponent({
+  render: () => <p title="雪🌸">{count}</p,
+});

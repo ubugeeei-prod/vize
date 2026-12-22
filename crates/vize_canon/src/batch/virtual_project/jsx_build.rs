@@ -29,6 +29,7 @@ pub(super) fn build_jsx_registered_file(
         code,
         mappings,
         diagnostics,
+        unparsed,
     } = generated;
 
     let rewritten = profile!(
@@ -64,7 +65,11 @@ pub(super) fn build_jsx_registered_file(
     let virtual_path = virtual_jsx_path(context.project_root, context.virtual_root, path)?;
 
     Ok(RegisteredFile {
-        diagnostic_route: Default::default(),
+        diagnostic_route: if unparsed {
+            super::DiagnosticRoute::UnparsedSource
+        } else {
+            super::DiagnosticRoute::NativeCliAllowed
+        },
         props_fallback: false,
         star_projection: None,
         file: VirtualFile {

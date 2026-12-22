@@ -1,6 +1,7 @@
 #![cfg(test)]
 use crate::support::corsa_requirement;
 mod jsx_check_project;
+mod malformed_source;
 
 use std::path::{Path, PathBuf};
 
