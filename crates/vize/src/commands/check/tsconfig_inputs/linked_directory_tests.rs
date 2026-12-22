@@ -65,3 +65,55 @@ fn configured_walk_does_not_add_an_external_tree_via_a_link() {
         [root.join("outside/secret.ts"), project.join("src/main.ts")]
     );
 }
+
+#[test]
+fn directory_exclude_does_not_claim_the_physical_target() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join("src/z")).unwrap();
+    fs::write(root.join("src/z/count.ts"), "export {};").unwrap();
+    symlink("z", root.join("src/a")).unwrap();
+
+    assert_eq!(
+        selected(&root, r#"{"include":["src"],"exclude":["src/a/**"]}"#),
+        [root.join("src/z/count.ts")]
+    );
+    assert!(selected(&root, r#"{"include":["src"],"exclude":["src/a"]}"#).is_empty());
+}
+
+#[test]
+fn explicitly_selected_hidden_target_uses_the_first_spelling_only() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join(".nuxt")).unwrap();
+    fs::write(root.join(".nuxt/entry.ts"), "export {};").unwrap();
+    fs::write(root.join(".nuxt/types.d.ts"), "export {};").unwrap();
+    symlink(".nuxt", root.join("alias")).unwrap();
+
+    assert_eq!(
+        selected(&root, r#"{"include":["**/*.ts",".nuxt/**/*.ts"]}"#),
+        [root.join(".nuxt/entry.ts")]
+    );
+    assert_eq!(
+        selected(&root, r#"{"include":["**/*.ts"]}"#),
+        [root.join("alias/entry.ts"), root.join("alias/types.d.ts")]
+    );
+}
+
+#[test]
+fn a_linked_hidden_child_requires_an_explicit_include() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for directory in ["apps", "shared/.storybook", "shared/.private"] {
+        fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    fs::write(root.join("shared/.storybook/App.vue"), "<template />").unwrap();
+    fs::write(root.join("shared/.private/Other.vue"), "<template />").unwrap();
+    symlink("../shared", root.join("apps/site")).unwrap();
+
+    assert_eq!(
+        selected(&root, r#"{"include":["apps/*/.storybook/**/*.vue"]}"#),
+        [root.join("apps/site/.storybook/App.vue")]
+    );
+    assert!(selected(&root, r#"{"include":["apps/**/*.vue"]}"#).is_empty());
+}
