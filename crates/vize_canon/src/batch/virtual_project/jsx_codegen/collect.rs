@@ -115,6 +115,20 @@ pub(super) fn collect_child(
                 collect_children(&node.children, out, host, check_native_props);
                 return;
             };
+            // The runtime represents a value-returning JSX `&&` as a
+            // synthetic match scope to preserve the falsy value. In the
+            // checker, keep the authored left operand as the true-arm guard:
+            // testing the synthetic alias cannot narrow the original value.
+            if check_native_props
+                && node.parse_result.match_scope
+                && let [TemplateChildNode::If(branches)] = node.children.as_slice()
+                && let Some(truthy) = branches.branches.first()
+            {
+                let mut body = Vec::new();
+                collect_children(&truthy.children, &mut body, host, check_native_props);
+                out.push(JsxEmit::ConditionalScope(vec![(Some(source), body)]));
+                return;
+            }
             let mut body = Vec::new();
             collect_children(&node.children, &mut body, host, check_native_props);
             out.push(JsxEmit::ForScope {

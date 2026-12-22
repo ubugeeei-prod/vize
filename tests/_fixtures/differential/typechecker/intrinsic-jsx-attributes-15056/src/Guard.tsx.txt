@@ -30,3 +30,11 @@ export function guardedByChain(value: string | null, branch: "skip" | "text") {
 export function unrelatedSibling(value: string | null) {
     return <div><p v-if={value === null} /><hr /><p v-else title={value} /></div>;
 }
+
+export function guardedByTruthyValue(value: string | null, item: { title: string } | null) {
+    return <div>{value && <p title={value} />}{item && <p title={item.title} />}</div>;
+}
+
+export function wrongTypeAfterGuard(value: number | null) {
+    return <div>{value && <p title={value} />}</div>;
+}
