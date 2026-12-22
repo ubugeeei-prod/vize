@@ -28,6 +28,7 @@ import {
   museaNuxtProduct,
   museaProduct,
 } from "../../support/compat/v1/musea-five-case/receipts.ts";
+import { museaEditorProduct } from "../../support/compat/v1/musea-editor-five-case/receipts.ts";
 import { museaMcpProduct } from "../../support/compat/v1/musea-mcp-five-case/receipts.ts";
 import { nuxtProduct } from "../../support/compat/v1/nuxt-five-case/receipts.ts";
 import { viteProduct } from "../../support/compat/v1/vite-five-case/receipts.ts";
@@ -349,6 +350,7 @@ function observe(
     produceProjects(museaProduct, context, root, binary, raw, directory, executable);
     produceProjects(museaMcpProduct, context, root, binary, raw, directory, executable);
     produceProjects(museaNuxtProduct, context, root, binary, raw, directory, executable);
+    produceProjects(museaEditorProduct, context, root, binary, raw, directory, executable);
   }
   assert.equal(fileSha256(binary), receipt.binary.sha256);
   console.log(
