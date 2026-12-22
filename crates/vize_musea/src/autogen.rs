@@ -116,7 +116,10 @@ fn render_props(props: &serde_json::Map<std::string::String, serde_json::Value>)
 
     for (name, value) in props {
         let attr: std::string::String = match value {
-            serde_json::Value::String(s) => format!("      {name}=\"{s}\""),
+            serde_json::Value::String(s) => {
+                let escaped = s.replace('&', "&amp;").replace('"', "&quot;");
+                format!("      {name}=\"{escaped}\"")
+            }
             serde_json::Value::Bool(true) => format!("      {name}"),
             serde_json::Value::Bool(false) => format!("      :{name}=\"false\""),
             serde_json::Value::Number(n) => format!("      :{name}=\"{n}\""),
@@ -197,6 +200,16 @@ mod tests {
 
         let rendered = render_props(&props);
         insta::assert_snapshot!(rendered.as_str());
+    }
+
+    #[test]
+    fn test_render_string_attribute_entities() {
+        let mut props = serde_json::Map::new();
+        props.insert("label".to_string(), json!(r#"Say "Hello" &quot;"#));
+        assert_eq!(
+            render_props(&props).as_str(),
+            "      label=\"Say &quot;Hello&quot; &amp;quot;\"\n"
+        );
     }
 
     #[test]

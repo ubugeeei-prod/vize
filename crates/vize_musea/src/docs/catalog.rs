@@ -66,6 +66,32 @@ impl CatalogEntry {
     }
 }
 
+/// Render optional examples while the parsed sources are still available.
+pub fn generate_art_catalog<'a>(
+    arts: impl IntoIterator<Item = ArtDescriptor<'a>>,
+    options: &DocOptions,
+) -> CatalogOutput {
+    let mut entries = Vec::new();
+    let mut examples = String::default();
+    for art in arts {
+        entries.push(CatalogEntry::from_descriptor(&art, ""));
+        if options.include_source || options.include_templates {
+            append!(examples, "## {}\n\n", art.metadata.title);
+            if options.include_templates {
+                for variant in &art.variants {
+                    examples.push_str(&super::generate_variant_doc(variant, options));
+                }
+            }
+            if options.include_source {
+                super::markdown::append_source(&mut examples, art.source);
+            }
+        }
+    }
+    let mut output = generate_catalog(&entries, options);
+    output.markdown.push_str(&examples);
+    output
+}
+
 /// Generate a complete component catalog.
 ///
 /// Creates a Markdown page with:

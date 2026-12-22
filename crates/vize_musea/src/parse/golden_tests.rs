@@ -109,7 +109,8 @@ fn describe(out: &mut String, result: &ArtParseResult<'_>, source: &str) {
         }
     }
     let docs = DocOptions {
-        include_source: true,
+        // Pin the original docs without embedding the input a second time.
+        include_source: false,
         include_templates: true,
         include_metadata: true,
         include_toc: true,

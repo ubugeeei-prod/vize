@@ -353,28 +353,21 @@ pub fn generate_art_catalog(
     sources: Vec<String>,
     doc_options: Option<DocOptionsNapi>,
 ) -> Result<CatalogOutputNapi> {
-    use vize_musea::docs::{CatalogEntry, DocOptions, generate_catalog};
+    use vize_musea::docs::{self, DocOptions};
     use vize_musea::{Allocator, ArtParseOptions, parse_art as musea_parse};
 
-    // Single allocator for all parses - efficient memory usage
     let allocator = Allocator::new();
-
-    // Parse all sources and collect entries
-    let mut entries = Vec::with_capacity(sources.len());
-    for (idx, source) in sources.iter().enumerate() {
+    let arts = sources.iter().enumerate().filter_map(|(idx, source)| {
         let parse_opts = ArtParseOptions {
             filename: cstr!("component_{idx}.art.vue"),
         };
-
-        if let Ok(descriptor) = musea_parse(&allocator, source, parse_opts) {
-            entries.push(CatalogEntry::from_descriptor(&descriptor, ""));
-        }
-    }
+        musea_parse(&allocator, source, parse_opts).ok()
+    });
 
     let doc_opts = doc_options.unwrap_or_default();
     let opts = DocOptions {
         include_source: doc_opts.include_source.unwrap_or(false),
-        include_templates: doc_opts.include_templates.unwrap_or(true),
+        include_templates: doc_opts.include_templates.unwrap_or(false),
         include_metadata: doc_opts.include_metadata.unwrap_or(true),
         include_toc: doc_opts.include_toc.unwrap_or(true),
         toc_threshold: doc_opts.toc_threshold.unwrap_or(5) as usize,
@@ -383,7 +376,7 @@ pub fn generate_art_catalog(
         include_timestamp: false,
     };
 
-    let output = generate_catalog(&entries, &opts);
+    let output = docs::generate_art_catalog(arts, &opts);
 
     Ok(CatalogOutputNapi {
         markdown: output.markdown.into(),

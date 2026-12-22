@@ -121,7 +121,7 @@ test("generate_variants hands the addon each prop and returns what it writes", a
 
 test("docs and catalog options reach the addon and their counts reach the client", async (t) => {
   const { call, calls } = project(t);
-  const options = { includeSource: false, includeTemplates: false };
+  const options = { includeSource: true, includeTemplates: true };
   const docs = await call("generate_docs", { path: "Probe.art.vue", ...options });
   assert.equal(docs.variantCount, 2);
   const catalog = await call("generate_catalog", options);
@@ -131,6 +131,15 @@ test("docs and catalog options reach the addon and their counts reach the client
   );
   assert.ok(passed.length >= 2);
   for (const given of passed) assert.deepEqual(given, { ...options, includeMetadata: true });
+});
+
+test("docs and catalog omit source and templates by default", async (t) => {
+  const { call, calls } = project(t);
+  await call("generate_docs", { path: "Probe.art.vue" });
+  await call("generate_catalog", {});
+  const options = { includeSource: false, includeTemplates: false, includeMetadata: true };
+  assert.deepEqual(calls.generateArtDoc?.map((args) => args.at(-1)), [options]);
+  assert.deepEqual(calls.generateArtCatalog?.map((args) => args.at(-1)), [options]);
 });
 
 test("get_component names the default variant and the ones without screenshots", async (t) => {

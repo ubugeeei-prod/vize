@@ -62,6 +62,10 @@ pub fn generate_component_doc(art: &ArtDescriptor<'_>, options: &DocOptions) -> 
         md.push_str("\n```\n\n");
     }
 
+    if options.include_source {
+        append_source(&mut md, art.source);
+    }
+
     // Generate filename
     let filename = cstr!("{}.md", slugify(art.metadata.title));
 
@@ -72,6 +76,17 @@ pub fn generate_component_doc(art: &ArtDescriptor<'_>, options: &DocOptions) -> 
         category: art.metadata.category.map(|s| s.to_compact_string()),
         variant_count: art.variants.len(),
     }
+}
+
+pub(super) fn append_source(md: &mut String, source: &str) {
+    // Keep the original Art file separate from template fences rewritten by MCP.
+    let longest = source
+        .lines()
+        .map(|line| line.trim_start().chars().take_while(|&c| c == '~').count())
+        .max()
+        .unwrap_or(0);
+    let fence = "~".repeat(3.max(longest + 1));
+    append!(md, "### Art source\n\n{fence}vue\n{source}\n{fence}\n\n");
 }
 
 /// Generate Markdown documentation for a single variant.

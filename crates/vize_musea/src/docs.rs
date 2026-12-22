@@ -27,7 +27,10 @@
 mod catalog;
 mod markdown;
 
-pub use catalog::{CatalogEntry, generate_catalog, generate_category_index, generate_tags_index};
+pub use catalog::{
+    CatalogEntry, generate_art_catalog, generate_catalog, generate_category_index,
+    generate_tags_index,
+};
 pub use markdown::{generate_component_doc, generate_variant_doc};
 
 use serde::{Deserialize, Serialize};
@@ -146,6 +149,28 @@ mod tests {
         let output = generate_component_doc(&art, &DocOptions::default());
 
         insta::assert_debug_snapshot!(output);
+    }
+
+    #[test]
+    fn art_source_and_variant_templates_are_opt_in() {
+        let allocator = Allocator::new();
+        let source = r#"<art title="Button"><variant name="Main"><Self /></variant></art>"#;
+        for include_source in [false, true] {
+            for include_templates in [false, true] {
+                let options = DocOptions {
+                    include_source,
+                    include_templates,
+                    ..DocOptions::default()
+                };
+                let art = parse_art(&allocator, source, ArtParseOptions::default()).unwrap();
+                let doc = generate_component_doc(&art, &options);
+                let catalog = super::generate_art_catalog([art], &options);
+                for markdown in [doc.markdown, catalog.markdown] {
+                    assert_eq!(markdown.contains(source), include_source);
+                    assert_eq!(markdown.contains("```vue\n<Self />"), include_templates);
+                }
+            }
+        }
     }
 
     #[test]

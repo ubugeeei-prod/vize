@@ -128,23 +128,13 @@ export async function handleGenerateDocs(
   const resolved = await resolveArtReference(ctx, args);
   const source = await fs.promises.readFile(resolved.absolutePath, "utf-8");
 
-  if (!binding.generateArtDoc) {
+  const doc = await buildDocumentation(binding, resolved, source, {
+    includeSource: args?.includeSource === true,
+    includeTemplates: args?.includeTemplates === true,
+  });
+  if (!doc) {
     throw new McpError(ErrorCode.InternalError, "generateArtDoc not available in native binding");
   }
-
-  const doc = binding.generateArtDoc(
-    source,
-    { filename: resolved.absolutePath },
-    {
-      includeSource: args?.includeSource as boolean | undefined,
-      includeTemplates: args?.includeTemplates as boolean | undefined,
-      includeMetadata: true,
-    },
-  );
-  const formattedDoc = await buildDocumentation(binding, resolved, source, {
-    includeSource: args?.includeSource as boolean | undefined,
-    includeTemplates: args?.includeTemplates as boolean | undefined,
-  });
 
   return {
     content: [
@@ -163,7 +153,7 @@ export async function handleGenerateDocs(
               reasons: resolved.reasons,
               alternatives: resolved.alternatives,
             },
-            markdown: formattedDoc?.markdown ?? doc.markdown,
+            markdown: doc.markdown,
             title: doc.title,
             category: doc.category,
             variantCount: doc.variantCount,
@@ -191,8 +181,8 @@ export async function handleGenerateCatalog(
     }
 
     const catalog = binding.generateArtCatalog(sources, {
-      includeSource: args?.includeSource as boolean | undefined,
-      includeTemplates: args?.includeTemplates as boolean | undefined,
+      includeSource: args?.includeSource === true,
+      includeTemplates: args?.includeTemplates === true,
       includeMetadata: true,
     });
 
