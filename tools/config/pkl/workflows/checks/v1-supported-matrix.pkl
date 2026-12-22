@@ -250,6 +250,11 @@ jobs {
         `working-directory` = "npm/cli"
         run = "vp pack"
       }
+      new Dynamic {
+        name = "Build the Windows entry of the content mapper"
+        `if` = "${{ runner.os == 'Windows' }}"
+        run = "node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe"
+      }
       ci.command("Observe both actual processes before five-case admission", "node tools/commands/release/v1-compiler-five-case.ts")
       new Dynamic {
         name = "Publish only verified five-case bundles"
@@ -400,6 +405,11 @@ jobs {
       ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
       ci.command("Build the musl image", #"node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile"#)
       ci.command("Apply the native package entrypoint to the cross-build", "node npm/native/scripts/sync-entrypoint.mjs")
+      new Dynamic {
+        name = "Pack the vize launcher that runs the musl image"
+        `working-directory` = "npm/cli"
+        run = "vp pack"
+      }
       new Dynamic {
         name = "Verify the loaded image and all VDOM and Glyph selectors on Alpine"
         shell = "bash"
