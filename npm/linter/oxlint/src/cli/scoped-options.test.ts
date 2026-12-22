@@ -146,6 +146,40 @@ void test("alternate inspection and suppression modes refuse before stock select
   }
 });
 
+void test("overlapping targets select each file once", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-scoped-overlap-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, "src", "Original.vue");
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, "<template />\n");
+  const config = path.join(root, "config.json");
+  fs.writeFileSync(config, '{"ignorePatterns":[]}\n');
+  const targets = ["src", "src/Original.vue"];
+  const linted: string[][] = [];
+  const result = await prepareScopedSelection(
+    root,
+    ["-c", config, ...targets],
+    [file],
+    async (args) => {
+      // Oxlint lists the file for `src` and again for its own path.
+      const authored = args.slice(-2).join() === targets.join();
+      const stdout = authored ? "src/Original.vue\nsrc/Original.vue\n" : `${args.at(-1)}\n`;
+      if (args.includes("--debug")) return { status: 0, stdout, stderr: "" };
+      linted.push(args.slice(-2));
+      return { status: 0, stdout: "", stderr: "" };
+    },
+    new Set([file]),
+    "linux",
+  );
+  assert.ok(result && "prepared" in result);
+  try {
+    assert.equal(result.args.filter((arg) => arg.endsWith(".vue")).length, 1);
+    assert.deepEqual(linted, [targets]);
+  } finally {
+    result.prepared.cleanup();
+  }
+});
+
 void test("Windows transport keeps selected Vue files out of the command line", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-scoped-windows-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

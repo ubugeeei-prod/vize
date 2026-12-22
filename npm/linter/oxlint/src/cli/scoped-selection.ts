@@ -117,7 +117,7 @@ async function prepareScopedSelectionInner(
     if (inspection) return { result: await run(originalArgs) };
     const selection = await run(["--debug", "files", ...originalArgs]);
     if (selection.status !== 0) return { result: selection };
-    const selected = parseFiles(cwd, selection);
+    const selected = selectedFiles(cwd, selection);
     const original = await run(originalArgs);
     if (vueFiles.some(isStandaloneHtmlFile))
       return {
@@ -184,7 +184,7 @@ async function prepareScopedSelectionInner(
   const selection = await run(["--debug", "files", ...selectionArgs]);
   if (selection.status !== 0) return { result: selection };
   config = await loadScopedConfig(config);
-  const selected = parseFiles(cwd, selection);
+  const selected = selectedFiles(cwd, selection);
   validateNestedConfigs(config, selected);
   if (selected.some((file) => !candidates.has(file)))
     throw new Error(
@@ -236,7 +236,10 @@ async function prepareScopedSelectionInner(
           ? ["--no-error-on-unmatched-pattern", ...authoredSourceArgs]
           : authoredSourceArgs;
       const sourceSelection = await run(["--debug", "files", ...sourceArgs]);
-      if (sourceSelection.status !== 0 || !equalFiles(selected, parseFiles(cwd, sourceSelection)))
+      if (
+        sourceSelection.status !== 0 ||
+        !equalFiles(selected, selectedFiles(cwd, sourceSelection))
+      )
         throw new Error("Original-path project checks changed Oxlint's selected files.");
       originalResult = await run(sourceArgs);
     } finally {
@@ -305,10 +308,12 @@ function parseFiles(cwd: string, result: OxlintProcessResult): string[] {
   if (lines.at(-1) === "") lines.pop();
   if (lines.some((line) => line === "" || line.includes("\r")))
     throw new Error("Oxlint file selection did not return a complete path per line.");
-  const files = lines.map((file) => path.resolve(cwd, file));
-  if (new Set(files).size !== files.length)
-    throw new Error("Oxlint file selection returned duplicate paths.");
-  return files.sort();
+  return lines.map((file) => path.resolve(cwd, file)).sort();
+}
+
+/** Oxlint names a file once for each target that reaches it, and reports on it once. */
+function selectedFiles(cwd: string, result: OxlintProcessResult): string[] {
+  return [...new Set(parseFiles(cwd, result))];
 }
 
 function equalFiles(expected: readonly string[], actual: readonly string[]): boolean {
