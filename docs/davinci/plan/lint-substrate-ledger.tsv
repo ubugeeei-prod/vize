@@ -326,6 +326,7 @@ vue/no-useless-v-bind	L1 syntax	markup-l2	legacy-rule	relief	-	opinionated/vue/n
 vue/no-v-for-template-key	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_v_for_template_key.rs
 vue/no-v-for-template-key-on-child	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_v_for_template_key_on_child.rs
 vue/no-v-html	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_v_html.rs
+vue/no-v-model-on-scope-variable	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_v_model_on_scope_variable.rs
 vue/no-v-text	L1 syntax	markup-l2	legacy-rule	relief	-	opinionated/vue/no_v_text.rs
 vue/no-v-text-v-html-on-component	L1 syntax	markup-l2	legacy-rule	relief	-	vue/no_v_text_v_html_on_component.rs
 vue/object-shorthand	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	vue/compatibility_template/core_rules/object_shorthand.rs
