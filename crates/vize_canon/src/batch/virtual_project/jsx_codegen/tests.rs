@@ -327,13 +327,25 @@ fn intrinsic_bound_props_keep_tag_context_and_authored_expressions() {
                 "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}"
             )),
             Some(concat!(
-                r#"export const view = __vize_jsx_expr__(__vizeNativeElementProp<"p", "title">(1), "#,
-                r#"__vizeNativeElementProp<"p", "onClick">((event) => event.clientX), visible, "#,
-                r#"__vizeNativeElementProp<"input", "disabled">(true), __vizeNativeElementProp<"input", "title">("hint"));"#,
+                r#"export const view = __vize_jsx_expr__((null as unknown as (value: $DomElementProp<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "p", "title"
+>) => void)(1), "#,
+                r#"(null as unknown as (value: $DomElementProp<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "p", "onClick"
+>) => void)((event) => event.clientX), visible, "#,
+                r#"(null as unknown as (value: $DomElementProp<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "input", "disabled"
+>) => void)(true), (null as unknown as (value: $DomElementProp<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "input", "title"
+>) => void)("hint"));"#,
             ))
         );
         let authored = source.find("{1}").unwrap() + 1;
-        let projected = generated.code.find(">(1)").unwrap() + 2;
+        let projected = generated.code.find("void)(1)").unwrap() + "void)(".len();
         let mapped_numbers: Vec<_> = generated
             .mappings
             .iter()

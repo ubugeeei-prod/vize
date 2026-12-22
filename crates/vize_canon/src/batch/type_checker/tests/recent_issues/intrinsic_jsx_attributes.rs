@@ -71,3 +71,56 @@ fn intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types() {
     drop(checker);
     let _ = std::fs::remove_dir_all(root);
 }
+
+#[test]
+fn intrinsic_jsx_props_resolve_the_vue_instance_of_each_module() {
+    use super::super::{create_project_case_without_node_modules, write_test_vue_stub};
+    use crate::batch::runtime_deps::VUE_RUNTIME_DOM_STUB_TYPES;
+
+    let Some(corsa) = resolve_test_tsgo_binary() else {
+        return;
+    };
+    let src = r#"export const valid = <p owner={42} onLocal={(event) => event.value.toFixed()} />;
+export const invalid = <p owner="wrong" />;"#;
+    let root = create_project_case_without_node_modules(
+        "intrinsic-jsx-local-vue-15056",
+        &[("packages/app/src/View.tsx", src)],
+    );
+    for (location, version, owner) in [
+        ("node_modules", "3.4.0", "string"),
+        ("packages/app/node_modules", "3.5.0", "number"),
+    ] {
+        let modules = root.join(location);
+        write_test_vue_stub(&modules).unwrap();
+        std::fs::write(
+            modules.join("vue/package.json"),
+            format!(r#"{{"name":"vue","version":"{version}","types":"index.d.ts"}}"#),
+        )
+        .unwrap();
+        let dom = VUE_RUNTIME_DOM_STUB_TYPES.replace(
+            "export type NativeElements = Record<string, Record<string, unknown>>;",
+            &format!("export interface NativeElements {{ p: {{ owner?: {owner}; onLocal?: (event: {{ value: {owner} }}) => void }} }}"),
+        );
+        std::fs::write(modules.join("@vue/runtime-dom/index.d.ts"), dom).unwrap();
+    }
+    let mut checker =
+        BatchTypeChecker::with_options_and_corsa_path(&root, Default::default(), Some(&corsa))
+            .unwrap();
+    checker.enable_jsx_typecheck();
+    checker.scan_project().unwrap();
+    let result = checker.check_project().unwrap();
+    let errors = result
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.severity == 1)
+        .map(|error| (&error.file, error.line, error.code))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        errors,
+        vec![(&root.join("packages/app/src/View.tsx"), 1, Some(2345))],
+        "{:#?}",
+        result.diagnostics
+    );
+    drop(checker);
+    std::fs::remove_dir_all(root).unwrap();
+}
