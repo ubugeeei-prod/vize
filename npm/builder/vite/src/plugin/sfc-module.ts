@@ -23,6 +23,7 @@ import { registerSfcModule, normalizeVueServerRendererImport } from "./ssr-modul
 import {
   type BuildWatchScope,
   createDependencyWatch,
+  requestingServer,
   UNWATCHED_DEPENDENCY,
 } from "./dependency-watches.ts";
 import {
@@ -244,8 +245,9 @@ export async function transformSfcModule(
         : {}),
     });
   };
+  const server = requestingServer(options.environment, state.server);
   const watchDependency = createDependencyWatch(
-    state.server,
+    server,
     options.addWatchFile,
     options.buildWatchScope,
   );
@@ -260,7 +262,15 @@ export async function transformSfcModule(
   // Another file's batch may have compiled this one; its warnings belong here.
   if (reused) reportBatchedWarnings(cache, realPath, code, logWarnings);
   let compiled = reused ?? (await compile());
-  let typeProjectCurrent = watchTypeProject(state.cache, compiled.typeProject, watchDependency);
+  const watchProject = () =>
+    watchTypeProject(
+      state.cache,
+      compiled.typeProject,
+      watchDependency,
+      undefined,
+      server?.watcher,
+    );
+  let typeProjectCurrent = watchProject();
   // A cached compile (the `buildStart` pre-compile, or an earlier request)
   // can predate a rewrite of its TypeScript project that no hot update
   // reported: Nuxt rewrites `.nuxt/tsconfig.*.json` while the dev server
@@ -268,7 +278,7 @@ export async function transformSfcModule(
   // unchanged source again against the current project instead of failing.
   if (!typeProjectCurrent && reused) {
     compiled = await compile();
-    typeProjectCurrent = watchTypeProject(state.cache, compiled.typeProject, watchDependency);
+    typeProjectCurrent = watchProject();
   }
   if (!typeProjectCurrent) {
     evictCompiledModule(cache, realPath);
