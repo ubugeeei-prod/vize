@@ -1042,6 +1042,7 @@ expression: "serde_json::to_string_pretty(&snapshot).unwrap()"
     "vue/no-literals-in-template",
     "vue/no-restricted-v-bind",
     "vue/prefer-v-model",
+    "vue/no-v-model-on-scope-variable",
     "vue/v-if-else-key",
     "vue/a11y-img-alt",
     "vue/no-undefined-refs",
