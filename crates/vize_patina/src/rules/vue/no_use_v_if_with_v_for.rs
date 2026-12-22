@@ -122,9 +122,9 @@ fn check_pair<'a>(
     }
 
     let message = if v_if_uses_v_for_var {
-        ctx.t("vue/no-use-v-if-with-v-for.message_perf")
-    } else {
         ctx.t("vue/no-use-v-if-with-v-for.message_access")
+    } else {
+        ctx.t("vue/no-use-v-if-with-v-for.message_perf")
     };
     let help = ctx.t("vue/no-use-v-if-with-v-for.help");
 
@@ -243,22 +243,17 @@ mod tests {
     #[test]
     fn test_v_if_with_v_for_substring_identifier_is_not_a_reference() {
         // Regression for #968: `itemCount` must NOT be treated as a
-        // reference to `item` — the previous substring match flagged this
-        // as an access-pattern false positive.
+        // reference to `item`, so the message is about filtering rather
+        // than about the alias being unavailable.
         let linter = create_linter();
         let result = linter.lint_template(
             r#"<div v-for="item in items" v-if="itemCount > 0">{{ item }}</div>"#,
             "test.vue",
         );
         assert_eq!(result.warning_count, 1);
-        assert!(
-            result.diagnostics[0].message.as_str().contains("access")
-                || result.diagnostics[0]
-                    .message
-                    .as_str()
-                    .contains("v-if condition"),
-            "expected access-style message (not access-pattern), got: {}",
-            result.diagnostics[0].message
+        assert_eq!(
+            result.diagnostics[0].message,
+            "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first"
         );
     }
 
@@ -270,6 +265,10 @@ mod tests {
             "test.vue",
         );
         assert_eq!(result.warning_count, 1);
+        assert_eq!(
+            result.diagnostics[0].message,
+            "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables"
+        );
     }
 
     #[test]
@@ -328,7 +327,7 @@ mod tests {
         assert_eq!(rejected.warning_count, 1, "{:#?}", rejected.diagnostics);
         assert_eq!(
             rejected.diagnostics[0].message,
-            "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables"
+            "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first"
         );
     }
 }
