@@ -66973,7 +66973,7 @@
         {
           "file": "src/Guard.tsx",
           "path": "intrinsic-jsx-attributes-15056/src/Guard.tsx.txt",
-          "sha256": "73c985eeac500646db59c83834876bad685fc3b34b6c51857a48577314e24f82"
+          "sha256": "25f343e974e82089a39a7f2607fb407437e2dcaeee2869ff98947d2371fef080"
         },
         {
           "file": "src/Other.jsx",
@@ -67001,7 +67001,7 @@
               "jsx",
               "tsx"
             ],
-            "selector": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types; invalid numeric title in TSX and valid JSX title, contextual click listeners, and conditional narrowing (including authored v-if on the element and its ancestor) with an unguarded control."
+            "selector": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types; invalid numeric title in TSX and valid JSX title, contextual click listeners, and conditional narrowing (including authored v-if on the element and its ancestor, and adjacent v-else-if/v-else branches) with an unguarded control."
           }
         ]
       }

@@ -21,9 +21,7 @@ pub(super) fn collect_root_expressions(
     out: &mut Vec<JsxEmit>,
     check_native_props: bool,
 ) {
-    for child in &root.children {
-        collect_child(child, out, None, check_native_props);
-    }
+    collect_children(&root.children, out, None, check_native_props);
 }
 
 /// Append a component's `<style scoped>` template-literal interpolations as
@@ -62,13 +60,7 @@ pub(super) fn collect_child(
 ) {
     match child {
         TemplateChildNode::Element(element) => {
-            if check_native_props && let Some((index, guard)) = authored_if_guard(element) {
-                let mut body = Vec::new();
-                collect_element(element, &mut body, host, check_native_props, Some(index));
-                out.push(JsxEmit::ConditionalScope(vec![(Some(guard), body)]));
-            } else {
-                collect_element(element, out, host, check_native_props, None);
-            }
+            collect_element(element, out, host, check_native_props, None);
         }
         TemplateChildNode::Interpolation(interpolation) => {
             collect_expression(&interpolation.content, out);
@@ -90,9 +82,7 @@ pub(super) fn collect_child(
                             None => None,
                         };
                         let mut body = Vec::new();
-                        for child in &branch.children {
-                            collect_child(child, &mut body, host, check_native_props);
-                        }
+                        collect_children(&branch.children, &mut body, host, check_native_props);
                         Some((condition, body))
                     })
                     .collect::<Option<Vec<_>>>()
@@ -105,18 +95,14 @@ pub(super) fn collect_child(
                 if let Some(condition) = &branch.condition {
                     collect_expression(condition, out);
                 }
-                for child in &branch.children {
-                    collect_child(child, out, host, check_native_props);
-                }
+                collect_children(&branch.children, out, host, check_native_props);
             }
         }
         TemplateChildNode::IfBranch(branch) => {
             if let Some(condition) = &branch.condition {
                 collect_expression(condition, out);
             }
-            for child in &branch.children {
-                collect_child(child, out, host, check_native_props);
-            }
+            collect_children(&branch.children, out, host, check_native_props);
         }
         TemplateChildNode::For(node) => {
             // The loop body is re-emitted *inside* the `.map()` callback so its
@@ -126,15 +112,11 @@ pub(super) fn collect_child(
             let Some(source) = expr_of(&node.source) else {
                 // A static/empty source cannot be iterated meaningfully; fall
                 // back to just walking the body so nothing is silently dropped.
-                for child in &node.children {
-                    collect_child(child, out, host, check_native_props);
-                }
+                collect_children(&node.children, out, host, check_native_props);
                 return;
             };
             let mut body = Vec::new();
-            for child in &node.children {
-                collect_child(child, &mut body, host, check_native_props);
-            }
+            collect_children(&node.children, &mut body, host, check_native_props);
             out.push(JsxEmit::ForScope {
                 source,
                 value_alias: node.value_alias.as_ref().and_then(alias_expr),
@@ -151,18 +133,72 @@ pub(super) fn collect_child(
     }
 }
 
-// An authored JSX v-if is still an element directive in tooling's lowered
-// tree. Guard the element itself and its descendants, emitting the condition
-// only here so it is evaluated/mapped once rather than as a second prop read.
-fn authored_if_guard(element: &ElementNode<'_>) -> Option<(usize, JsxExpr)> {
+/// Collect adjacent authored conditional directives like the runtime's
+/// structural transform, but leave orphaned/malformed branches as plain reads.
+pub(super) fn collect_children(
+    children: &[TemplateChildNode<'_>],
+    out: &mut Vec<JsxEmit>,
+    host: Option<&JsxExpr>,
+    check_native_props: bool,
+) {
+    let mut siblings = children.iter().peekable();
+    while let Some(child) = siblings.next() {
+        if check_native_props
+            && let TemplateChildNode::Element(element) = child
+            && let Some((index, Some(guard))) = authored_branch(element, "if")
+        {
+            let mut body = Vec::new();
+            collect_element(element, &mut body, host, check_native_props, Some(index));
+            let mut branches = vec![(Some(guard), body)];
+            while let Some(sibling) = siblings.peek() {
+                let next = match sibling {
+                    TemplateChildNode::Comment(_) => None,
+                    TemplateChildNode::Text(text) if text.content.trim().is_empty() => None,
+                    TemplateChildNode::Element(element) => {
+                        let Some((index, condition)) = authored_branch(element, "else-if")
+                            .filter(|(_, guard)| guard.is_some())
+                            .or_else(|| {
+                                authored_branch(element, "else")
+                                    .filter(|(_, guard)| guard.is_none())
+                            })
+                        else {
+                            break;
+                        };
+                        Some((element, index, condition))
+                    }
+                    _ => break,
+                };
+                siblings.next();
+                if let Some((element, index, condition)) = next {
+                    let terminal = condition.is_none();
+                    let mut body = Vec::new();
+                    collect_element(element, &mut body, host, check_native_props, Some(index));
+                    branches.push((condition, body));
+                    if terminal {
+                        break;
+                    }
+                }
+            }
+            out.push(JsxEmit::ConditionalScope(branches));
+        } else {
+            collect_child(child, out, host, check_native_props);
+        }
+    }
+}
+
+fn authored_branch(element: &ElementNode<'_>, name: &str) -> Option<(usize, Option<JsxExpr>)> {
     element.props.iter().enumerate().find_map(|(index, prop)| {
         let PropNode::Directive(directive) = prop else {
             return None;
         };
-        if directive.name != "if" || directive.arg.is_some() || !directive.modifiers.is_empty() {
+        if directive.name != name || directive.arg.is_some() || !directive.modifiers.is_empty() {
             return None;
         }
-        Some((index, expr_of(directive.exp.as_ref()?)?))
+        let guard = match &directive.exp {
+            Some(expr) => Some(expr_of(expr)?),
+            None => None,
+        };
+        Some((index, guard))
     })
 }
 
@@ -204,9 +240,12 @@ fn collect_element(
             collect_prop(prop, out);
         }
     }
-    for child in &element.children {
-        collect_child(child, out, slot_host.as_ref(), check_native_props);
-    }
+    collect_children(
+        &element.children,
+        out,
+        slot_host.as_ref(),
+        check_native_props,
+    );
 }
 
 fn collect_text_call(content: &vize_relief::TextCallContent<'_>, out: &mut Vec<JsxEmit>) {
