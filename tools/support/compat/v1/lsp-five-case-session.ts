@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import type { Diagnostic } from "./lsp-five-case.ts";
+
+type Message = {
+  id?: number;
+  method?: string;
+  params?: unknown;
+  result?: unknown;
+  error?: unknown;
+};
+export type Publication = { uri: string; version?: number; diagnostics: Diagnostic[] };
+
+const RESPONSE_TIMEOUT = 60_000;
+/** How long a settled document must stay unchanged after the server answered a later request. */
+const QUIET = 400;
+
+/** One real `vize-lsp` process spoken to over its stdio, with every message kept. */
+export class LspFiveCaseSession {
+  readonly publications: Publication[] = [];
+  readonly serverRequests: string[] = [];
+  private readonly child: ChildProcessWithoutNullStreams;
+  private readonly exit: Promise<{ code: number | null; signal: string | null }>;
+  private readonly pending = new Map<number, (message: Message) => void>();
+  private buffer = Buffer.alloc(0);
+  private sequence = 0;
+  private failure: Error | null = null;
+  stderr = "";
+
+  constructor(server: string, cwd: string) {
+    this.child = spawn(server, [], { cwd, stdio: "pipe" });
+    this.exit = new Promise((resolve) => {
+      this.child.once("error", (error) => {
+        this.failure = error;
+        resolve({ code: null, signal: null });
+      });
+      this.child.once("close", (code, signal) => resolve({ code, signal }));
+    });
+    this.child.stdin.on("error", (error) => (this.failure = error));
+    this.child.stderr.on("data", (chunk: Buffer) => (this.stderr += chunk.toString("utf8")));
+    this.child.stdout.on("data", (chunk: Buffer) => {
+      this.buffer = Buffer.concat([this.buffer, chunk]);
+      this.drain();
+    });
+  }
+
+  private drain() {
+    for (;;) {
+      const header = this.buffer.indexOf("\r\n\r\n");
+      if (header < 0) return;
+      const length = /^Content-Length: (\d+)$/mu.exec(this.buffer.toString("ascii", 0, header));
+      assert.ok(length, "framed server message");
+      const end = header + 4 + Number(length[1]);
+      if (this.buffer.length < end) return;
+      const message = JSON.parse(this.buffer.toString("utf8", header + 4, end)) as Message;
+      this.buffer = this.buffer.subarray(end);
+      this.receive(message);
+    }
+  }
+
+  private receive(message: Message) {
+    if (message.method === undefined) {
+      this.pending.get(message.id!)?.(message);
+      this.pending.delete(message.id!);
+    } else if (message.id !== undefined) {
+      this.serverRequests.push(message.method);
+      this.send({ id: message.id, result: null });
+    } else if (message.method === "textDocument/publishDiagnostics")
+      this.publications.push(message.params as Publication);
+  }
+
+  private send(message: Message) {
+    const body = JSON.stringify({ jsonrpc: "2.0", ...message });
+    this.child.stdin.write(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
+  }
+
+  notify(method: string, params?: unknown) {
+    this.send({ method, params });
+  }
+
+  async request(method: string, params?: unknown): Promise<unknown> {
+    const id = ++this.sequence;
+    const answer = new Promise<Message>((resolve) => this.pending.set(id, resolve));
+    this.send({ id, method, params });
+    const deadline = AbortSignal.timeout(RESPONSE_TIMEOUT);
+    const message = await Promise.race([
+      answer,
+      this.exit.then(() => this.fail(`the server exited during ${method}`)),
+      new Promise<never>((_, reject) =>
+        deadline.addEventListener("abort", () => reject(this.error(`${method} timed out`))),
+      ),
+    ]);
+    assert.equal(message.error, undefined, method);
+    return message.result;
+  }
+
+  private error(reason: string) {
+    return new Error(`${reason}: ${this.failure?.message ?? ""}\n${this.stderr.slice(-4000)}`);
+  }
+
+  private fail(reason: string): never {
+    throw this.error(reason);
+  }
+
+  /**
+   * The server may publish parser findings before the checker answers. Return
+   * the publication the document rests on: `accept` holds for the newest one
+   * after a later request was answered and a quiet window passed. A document
+   * that never rests there returns its newest publication for the caller's
+   * exact comparison to reject.
+   */
+  async settled(
+    uri: string,
+    version: number,
+    accept: (publication: Publication) => boolean,
+  ): Promise<Publication | undefined> {
+    const newest = () => this.publications.findLast((p) => p.uri === uri && p.version === version);
+    const deadline = Date.now() + RESPONSE_TIMEOUT;
+    while (Date.now() < deadline) {
+      const seen = newest();
+      if (seen && accept(seen)) {
+        await this.request("textDocument/documentSymbol", { textDocument: { uri } });
+        await new Promise((resolve) => setTimeout(resolve, QUIET));
+        if (newest() === seen) return seen;
+      } else await new Promise((resolve) => setTimeout(resolve, 20));
+      if (this.failure || this.child.exitCode !== null) this.fail("the server stopped");
+    }
+    return newest();
+  }
+
+  async shutdown() {
+    const answer = await this.request("shutdown");
+    this.notify("exit");
+    this.child.stdin.end();
+    const timer = setTimeout(() => this.child.kill("SIGKILL"), 10_000);
+    const { code, signal } = await this.exit;
+    clearTimeout(timer);
+    return { answer, code, signal, trailingBytes: this.buffer.length };
+  }
+
+  kill() {
+    this.child.kill("SIGKILL");
+  }
+}

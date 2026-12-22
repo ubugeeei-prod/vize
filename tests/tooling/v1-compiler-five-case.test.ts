@@ -423,6 +423,7 @@ void test("the real source producer uploads bundles before same-run partial admi
     "inventory-contract",
     "compiler-vdom-five-case",
     "compiler-musl",
+    "lsp-five-case",
   ]);
   assert.equal(
     workflow.jobs.admission.if,
