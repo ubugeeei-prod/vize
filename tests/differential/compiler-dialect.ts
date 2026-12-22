@@ -126,7 +126,15 @@ export function dialectResultInput(fixture: LoadedCompilerDialectFixture) {
 
 export function loadDialectInput(root: string, fixture: ManifestDialectFixture) {
   const registryPath = path.resolve(root, "../dialect-inputs/inventory.json");
-  const registry = JSON.parse(fs.readFileSync(registryPath, "utf8")) as DialectInputInventory;
+  const dialect = validateDialectInput(fixture, fs.readFileSync(registryPath));
+  const raw = readPinnedArtifact(path.dirname(registryPath), dialect.registered.input);
+  const input = Buffer.concat([TEMPLATE_PREFIX, raw, TEMPLATE_SUFFIX]);
+  return { ...dialect, raw, input };
+}
+
+export function validateDialectInput(value: unknown, inventory: Buffer) {
+  const fixture = value as ManifestDialectFixture;
+  const registry = JSON.parse(inventory.toString("utf8")) as DialectInputInventory;
   assert.equal(registry.schema, "vize.dialectInputInventory");
   assert.equal(registry.version, 1);
   const registered = registry.cases.find((entry) => entry.id === fixture.inputs.dialectInput.id);
@@ -147,8 +155,6 @@ export function loadDialectInput(root: string, fixture: ManifestDialectFixture) 
   );
   assert.equal(fixture.adapters.legacyRecipe, vue1 ? LEGACY_BUILD_RECIPE : undefined);
 
-  const raw = readPinnedArtifact(path.dirname(registryPath), registered.input);
-  const input = Buffer.concat([TEMPLATE_PREFIX, raw, TEMPLATE_SUFFIX]);
   const config = dialectViteConfig(registered);
   const recipe = fixture.adapters.legacyRecipe ? `; build ${fixture.adapters.legacyRecipe}` : "";
   const selector = config
@@ -159,5 +165,5 @@ export function loadDialectInput(root: string, fixture: ManifestDialectFixture) 
     registryRef: INVENTORY_REF,
     evidence: [{ kind: "adapter-execution", dialects: registered.dialects, selector }],
   });
-  return { raw, input, config, registered, transport: TEMPLATE_TRANSPORT };
+  return { config, registered, transport: TEMPLATE_TRANSPORT };
 }

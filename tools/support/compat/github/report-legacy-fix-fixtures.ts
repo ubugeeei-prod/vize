@@ -179,6 +179,12 @@ function checkProduct(
         ) {
           throw new Error(`invalid case targets: ${id}`);
         }
+        if (product === "compiler" && id.startsWith("compiler/dialect/")) {
+          const name = id.slice("compiler/dialect/".length);
+          if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`invalid dialect case: ${id}`);
+          checkCompilerProjectCase(entry, name, [], readFile);
+          return id;
+        }
         const legacyInputs = entry.inputs;
         const files = Array.isArray(legacyInputs) ? legacyInputs : legacyInputs?.files;
         const root = Array.isArray(legacyInputs) ? undefined : legacyInputs?.root;

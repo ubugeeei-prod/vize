@@ -167,6 +167,35 @@ void test("typechecker manifests retain their registered input array shape", () 
   assert.equal(analyze(Buffer.from("drift")), "invalid-manifest-or-input");
 });
 
+void test("compiler dialect fixes pin both the registered template and SSR module", () => {
+  const root = "tests/_fixtures/differential";
+  const manifestPath = `${root}/compiler/manifest.json`;
+  const id = "compiler/dialect/vue1-filter";
+  const { cases } = JSON.parse(readFileSync(manifestPath, "utf8")) as { cases: { id: string }[] };
+  const added = manifest(
+    "compiler",
+    cases.filter((row) => row.id === id),
+  );
+  const analyze = (changed?: string) =>
+    analyzeLegacyFix({
+      title: "fix(atelier-ssr): declare pipe filters",
+      paths: ["crates/vize_atelier_ssr/src/codegen.rs"],
+      readFile: (side, path) => {
+        if (side === "base") return null;
+        if (path === manifestPath) return added;
+        return path === changed ? Buffer.from("wrong") : readFileSync(path);
+      },
+    }).products[0];
+  assert.deepEqual(analyze(), { product: "compiler", state: "new-inputs-registered", cases: [id] });
+  for (const file of [
+    "dialect-inputs/inventory.json",
+    "dialect-inputs/generated/vue1-filter.html",
+    "compiler/vue1-filter/module.expected.txt",
+  ]) {
+    assert.equal(analyze(`${root}/${file}`)?.state, "invalid-manifest-or-input");
+  }
+});
+
 void test("a new compiler input also requires a pinned full-module reference", () => {
   const reference = Buffer.from("export default {}\n");
   const compilerCase = {

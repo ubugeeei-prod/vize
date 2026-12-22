@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { validateDialectInput } from "../../../../tests/differential/compiler-dialect.ts";
 import {
   isCompilerProjectCase,
   validateCompilerProjectCase,
@@ -42,23 +43,41 @@ export function checkCompilerCase(
     loadConfiguredCompilerProjectInputs(entry, (file) =>
       readFile("head", `tests/_fixtures/differential/compiler/${file}`),
     );
-  } else if (
-    entry.id !== `compiler/sfc/${root}` ||
-    JSON.stringify(entry.targets) !== JSON.stringify(["ssr"]) ||
-    files.length !== 1 ||
-    files[0]?.path !== "Layout.vue.txt" ||
-    files[0]?.role !== "entry" ||
-    entry.adapters?.legacy !== "compiler-cli-ssr-v1" ||
-    entry.adapters?.native !== null ||
-    typeof entry.adapters?.reasons?.native !== "string" ||
-    entry.comparison?.contract !== "compiler-ssr-module-bytes-v1" ||
-    JSON.stringify(entry.comparison?.requiredFacets) !== JSON.stringify(COMPILER_FACETS) ||
-    reference?.path !== expectedPath ||
-    !/^[a-f0-9]{64}$/.test(reference.sha256 ?? "") ||
-    typeof reference.source !== "string" ||
-    reference.source.length === 0
-  ) {
-    throw new Error(`invalid pinned compiler reference: ${entry.id}`);
+  } else {
+    if (entry.id === `compiler/dialect/${root}`) {
+      const dir = "tests/_fixtures/differential/dialect-inputs";
+      const inventory = readFile("head", `${dir}/inventory.json`);
+      if (!inventory) throw new Error("missing dialect inventory");
+      const { registered } = validateDialectInput(entry, inventory);
+      if (
+        registered.id !== `dialect/${root}` ||
+        registered.input.path !== `generated/${root}.html`
+      ) {
+        throw new Error(`invalid dialect input: ${entry.id}`);
+      }
+      requirePinned(readFile, `${dir}/${registered.input.path}`, registered.input.sha256, "input");
+    } else if (
+      entry.id !== `compiler/sfc/${root}` ||
+      files.length !== 1 ||
+      files[0]?.path !== "Layout.vue.txt" ||
+      files[0]?.role !== "entry" ||
+      entry.adapters?.legacy !== "compiler-cli-ssr-v1"
+    ) {
+      throw new Error(`invalid pinned compiler reference: ${entry.id}`);
+    }
+    if (
+      JSON.stringify(entry.targets) !== JSON.stringify(["ssr"]) ||
+      entry.adapters?.native !== null ||
+      typeof entry.adapters?.reasons?.native !== "string" ||
+      entry.comparison?.contract !== "compiler-ssr-module-bytes-v1" ||
+      JSON.stringify(entry.comparison?.requiredFacets) !== JSON.stringify(COMPILER_FACETS) ||
+      reference?.path !== expectedPath ||
+      !/^[a-f0-9]{64}$/.test(reference.sha256 ?? "") ||
+      typeof reference.source !== "string" ||
+      reference.source.length === 0
+    ) {
+      throw new Error(`invalid pinned compiler reference: ${entry.id}`);
+    }
   }
   requirePinned(
     readFile,
