@@ -27,7 +27,14 @@ function resolveVueRuntimeCompiler(options: VueRuntimeCompilerAliasOptions): str
   const root = options.root ?? process.cwd();
   const projectRequire = createRequire(path.join(root, "package.json"));
   try {
-    return projectRequire.resolve("vue/dist/vue.esm-bundler.js");
+    // Find the project's Vue first: a missing file would otherwise resolve to another install.
+    const vueRequire = createRequire(projectRequire.resolve("vue/package.json"));
+    try {
+      return vueRequire.resolve("./dist/vue.esm-bundler.js");
+    } catch {
+      // Vue 2's name for the build with the template compiler.
+      return vueRequire.resolve("./dist/vue.esm.js");
+    }
   } catch {
     // Fall through to package-local/bare resolution below.
   }

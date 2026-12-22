@@ -212,7 +212,8 @@ export interface MuseaOptions {
 
   /**
    * Vue runtime compiler entry used by the static preview alias for bare `vue`.
-   * Defaults to resolving `vue/dist/vue.esm-bundler.js` from the Vite project root.
+   * Defaults to resolving `vue/dist/vue.esm-bundler.js`, or `vue/dist/vue.esm.js` for Vue 2,
+   * from the Vite project root.
    *
    * Use this when a workspace needs a custom Vue build or a non-standard package
    * manager layout.
