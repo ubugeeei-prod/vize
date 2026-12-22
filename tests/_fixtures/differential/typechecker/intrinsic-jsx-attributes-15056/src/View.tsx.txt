@@ -1,1 +1,6 @@
 export const view = <p title={1} onClick={(event) => event.clientX}>hi</p>;
+
+export type $DomElementProp = number;
+export const literal = <p title />;
+export const bool = <input disabled />;
+export const shadow = <p title="ok" />;
