@@ -130,3 +130,15 @@ fn compile_and_check_read_scripts_in_the_compile_language_only() {
         (true, true)
     );
 }
+
+#[test]
+fn the_compile_language_is_the_one_its_file_extension_names() {
+    use super::SfcScriptParses;
+    let named = |path: &str| oxc_span::SourceType::from_path(path).unwrap();
+    for lang in [None, Some("js"), Some("ts")] {
+        assert_eq!(SfcScriptParses::compile_language(lang), named("script.ts"));
+    }
+    for lang in [Some("jsx"), Some(" tsx ")] {
+        assert_eq!(SfcScriptParses::compile_language(lang), named("script.tsx"));
+    }
+}
