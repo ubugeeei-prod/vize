@@ -418,6 +418,18 @@ pub(super) fn mirrored_virtual_path(
     path: &Path,
 ) -> CorsaResult<PathBuf> {
     let canonical = vize_carton::path::canonicalize_non_verbatim(path);
+    // Keep the authored topology only when both spellings are in the project.
+    // A relative path with parent components must never escape the mirror.
+    if canonical.starts_with(project_root)
+        && !vize_carton::path::is_git_metadata_path(&canonical)
+        && !vize_carton::path::is_git_metadata_path(path)
+        && let Ok(relative) = path.strip_prefix(project_root)
+        && relative
+            .components()
+            .all(|component| matches!(component, std::path::Component::Normal(_)))
+    {
+        return Ok(virtual_root.join(relative));
+    }
     mirrored_canonical_virtual_path(project_root, virtual_root, &canonical)
 }
 
