@@ -14,63 +14,20 @@ import type {
 import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
 import type { VdomSourceKind } from "./compiler-five-case-plan.ts";
 import { compilerDiagnostic } from "./compiler-five-case-runtime.ts";
+import {
+  lowerSfcJsxLikePlugin,
+  type AssemblyOptions,
+  type CompiledSfc,
+  type SfcAssembler,
+  type SfcCompiler,
+  type SfcJsxConsumer,
+} from "./compiler-five-case-sfc-jsx.ts";
 
 interface BabelApi {
   transformSync(
     code: string,
     options: Record<string, unknown>,
   ): { code: string | null; map: unknown } | null;
-}
-// This module loads the candidate source dynamically, just as the independent
-// compiler/runtime APIs are loaded. Describe the consumed boundary here;
-// the builder's own project checks its complete implementation after SDK generation.
-interface SfcJsxConsumer {
-  lowerSfcJsx(
-    state: {
-      mergedOptions: { jsxMode: "vdom" | "vapor"; jsxCompat: "native"; vapor: boolean };
-      logger: {
-        info(...args: unknown[]): void;
-        warn(...args: unknown[]): void;
-        warnOnce(...args: unknown[]): void;
-        error(...args: unknown[]): void;
-        clearScreen(): void;
-        hasWarned: boolean;
-        hasErrorLogged(): boolean;
-      };
-    },
-    file: string,
-    script: { lang: "jsx" | "tsx"; line: number },
-    emitted: { code: string; map: SourceMapV3 | null },
-    options: { ssr: boolean; compiledCode: string },
-  ): { code: string; map: SourceMapV3 | null };
-}
-interface CompiledSfc extends Record<string, unknown> {
-  code: string;
-  map?: string;
-  scopeId: string;
-  hasScoped: boolean;
-}
-interface AssemblyOptions {
-  isProduction: boolean;
-  isDev: false;
-  ssr: false;
-  extractCss: false;
-  customElement: false;
-  filePath: string;
-}
-interface SfcCompiler {
-  compileFile(
-    file: string,
-    cache: Map<string, CompiledSfc>,
-    options: Record<string, unknown>,
-    source: string,
-  ): CompiledSfc;
-}
-interface SfcAssembler {
-  generateOutputWithMap(
-    compiled: CompiledSfc,
-    options: AssemblyOptions,
-  ): { code: string; map: SourceMapV3 | null };
 }
 export interface SfcNativeCall {
   source: string;
@@ -248,48 +205,14 @@ export async function compilerJsxConsumer(
     active = packet.nativeCalls;
     activeSfc = packet.nativeSfcCalls;
     try {
-      const compiled = compiler.compileFile(
+      lowerSfcJsxLikePlugin({ product, compiler, assembler }, packet, {
         filename,
-        new Map(),
-        {
-          sourceMap: true,
-          templateSourceMap: true,
-          inlineTemplate: true,
-          isProd: production,
-          ...(vapor ? { vapor: true } : {}),
-        },
+        lang: sourceKind === "sfc-tsx" ? "tsx" : "jsx",
         source,
-      );
-      packet.compiledModule = structuredClone(compiled);
-      const assemblyOptions: AssemblyOptions = {
-        isProduction: production,
-        isDev: false,
-        ssr: false,
-        extractCss: false,
-        customElement: false,
-        filePath: filename,
-      };
-      packet.assemblyOptions = structuredClone(assemblyOptions);
-      const assembled = assembler.generateOutputWithMap(compiled, assemblyOptions);
-      packet.assembledModule = structuredClone(assembled);
-      packet.nativeModule = product.lowerSfcJsx(
-        {
-          mergedOptions: { jsxMode: vapor ? "vapor" : "vdom", jsxCompat: "native", vapor },
-          logger: {
-            info: log("info"),
-            warn: log("warn"),
-            warnOnce: log("warnOnce"),
-            error: log("error"),
-            clearScreen() {},
-            hasWarned: false,
-            hasErrorLogged: () => false,
-          },
-        },
-        filename,
-        { lang: sourceKind === "sfc-tsx" ? "tsx" : "jsx", line: 1 },
-        assembled,
-        { ssr: false, compiledCode: compiled.code },
-      );
+        production,
+        vapor,
+        log,
+      });
     } catch (error) {
       packet.nativeFailure = compilerDiagnostic(error, stacks);
     } finally {
