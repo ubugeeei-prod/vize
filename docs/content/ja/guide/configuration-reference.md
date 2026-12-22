@@ -151,7 +151,7 @@ Vize の `strictTemplates` は、コンポーネントに実在する HTML 属�
 
 `vue.typeChecker.optionsApi` は、Vue 3 の Options API を使ったコンポーネントのテンプレートで、`data`・`computed`・`methods`・`inject`・`setup`・`props` のバインディングを解決します。通常の `<script> export default { ... }` が対象です。標準ビルドに含まれ、`vue-tsc` と同じく **デフォルトで有効**です。`<script setup>` のコンポーネントではこの処理を実行しないため、その経路に追加のコストはかかりません。無効にするには `optionsApi: false` を設定します。
 
-Vue 2.7・Nuxt 2 への対応は、別途 `legacy` ビルドで有効にする機能です。`vue.typeChecker.legacyVue2` によって Nuxt 2 のテンプレートグローバルが追加されます。
+npm パッケージには Vue 2.7・Nuxt 2 への対応が含まれており、`vue.version` で選択します。`vue.typeChecker.legacyVue2` によって Nuxt 2 のテンプレートグローバルが追加されます。
 
 <span id="試験的なフラット-エントリ"></span>
 
