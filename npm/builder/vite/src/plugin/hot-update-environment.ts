@@ -7,6 +7,12 @@ import type {
 } from "vite";
 
 import { toPluginVisibleVirtualId } from "../virtual.ts";
+import { ownersOfFile } from "./compiled-module-cache.ts";
+import {
+  collectModulesByFile,
+  getVueModuleFileCandidates,
+  preferAcceptingClientModules,
+} from "./hmr-module-graph.ts";
 import { handleHotUpdateHook } from "./hmr.ts";
 import type { VizePluginState } from "./state.ts";
 
@@ -60,7 +66,19 @@ export async function handleHotUpdateEnvironmentHook(
   // A failed re-compilation must keep Vite's default handling so the developer
   // gets an update or an error overlay instead of a silently stale page.
   if (recompileFailed) {
-    return undefined;
+    if (options.modules.length > 0) return undefined;
+    // The watcher named the SFC by a link that no module has as its file, so
+    // Vite's default finds nothing to update. Name the modules of its owners.
+    const refused = new Set(
+      ownersOfFile(state.cache, options.file).flatMap((owner) => [
+        ...preferAcceptingClientModules(
+          collectModulesByFile(server, getVueModuleFileCandidates(owner)),
+          isClient,
+          true,
+        ),
+      ]),
+    );
+    return refused.size > 0 ? ([...refused] as unknown as EnvironmentModuleNode[]) : undefined;
   }
 
   if (
