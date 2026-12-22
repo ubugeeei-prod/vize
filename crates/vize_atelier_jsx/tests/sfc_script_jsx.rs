@@ -125,7 +125,7 @@ fn a_scoped_sfc_marks_the_vapor_templates_of_its_own_component_only() {
             .into_iter()
             .map(|component| match component {
                 JsxComponent::Vapor(component) => component.templates,
-                JsxComponent::Vdom(_) => panic!("the default mode is Vapor"),
+                JsxComponent::Vdom(_) | JsxComponent::Ssr(_) => panic!("expected Vapor output"),
             })
             .collect::<Vec<_>>()
     };
