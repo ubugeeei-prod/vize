@@ -124,9 +124,9 @@ impl VirtualProject {
             .package_shadow_files
             .get(virtual_path)
             .map_or(virtual_path, PathBuf::as_path);
-        self.unparsed_files.contains(canonical)
-            || !self.source_policy.checks_javascript()
-                && self.unchecked_javascript_files.contains(canonical)
+        (!self.source_policy.checks_javascript()
+            && self.unchecked_javascript_files.contains(canonical))
+            || self.is_unparsed_source(canonical)
     }
 
     /// Set the shared virtual TS options.

@@ -93,7 +93,6 @@ pub(in crate::batch::virtual_project) fn build_script_registered_file(
         ),
         diagnostics: Vec::new(),
         unchecked_javascript: false,
-        unparsed: false,
         typed_router_import: false,
         empty_module_exports: false,
         module_exports: None,

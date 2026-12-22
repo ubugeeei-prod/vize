@@ -64,9 +64,6 @@ pub(super) struct RegisteredFile {
     /// SFC whose script block is JavaScript: TypeScript diagnostics on it are
     /// reportable only under `checkJs` (see `javascript_sfc`, #3322).
     pub(super) unchecked_javascript: bool,
-    /// Vize reported the syntax error of this file itself. TypeScript reads the
-    /// authored JSX as plain TypeScript and only adds errors that follow from it.
-    pub(super) unparsed: bool,
     pub(super) typed_router_import: bool,
     pub(super) empty_module_exports: bool,
     pub(super) module_exports: Option<Box<[vize_croquis::script_parser::AuthoredModuleExport]>>,
@@ -351,7 +348,6 @@ pub(super) fn build_vue_registered_file(
         ),
         diagnostics,
         unchecked_javascript: denied_javascript || descriptor_is_unchecked_javascript(&descriptor),
-        unparsed: false,
         typed_router_import,
         empty_module_exports: empty_module_exports && module_sources_known,
         module_exports: module_exports.filter(|_| module_sources_known),
