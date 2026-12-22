@@ -44,6 +44,7 @@ function ok(overrides: Partial<NuxtLintCheckerResult> = {}): NuxtLintCheckerResu
 
 class FakeCompiler {
   modifiedFiles: Set<string> | undefined;
+  fileTimestamps: Map<string, number> | undefined;
   watchRunHook: SyncHook | undefined;
   afterCompileHook: AsyncHook | undefined;
   watchCloseHook: (() => void) | undefined;
@@ -119,6 +120,28 @@ void test("webpack addon uses modified files with cache and reruns all on config
   state.compiler.watchRunHook?.(state.compiler);
   await state.compiler.afterCompileHook?.(compilation());
   assert.deepEqual(state.tasks[1].targets, ["/project/app/**/*.{js,jsx,ts,tsx,vue}"]);
+});
+
+void test("webpack addon finds the changed files from webpack 4 timestamps", async () => {
+  const state = harness(resolved());
+  const page = "/project/app/pages/index.vue";
+  const layout = "/project/app/layouts/default.vue";
+  const config = "/project/.nuxt/oxlint.config.json";
+  const later = Date.now() + 60_000;
+  const run = async (timestamps: Record<string, number>) => {
+    state.compiler.fileTimestamps = new Map(Object.entries(timestamps));
+    state.compiler.watchRunHook?.(state.compiler);
+    await state.compiler.afterCompileHook?.(compilation());
+    return state.tasks.splice(0).map((task) => task.targets);
+  };
+  const all = ["/project/app/**/*.{js,jsx,ts,tsx,vue}"];
+  assert.deepEqual(await run({}), [all]);
+  // Files from before the start are only news once they change.
+  assert.deepEqual(await run({ [page]: later, [layout]: 1, [config]: 1 }), [[page]]);
+  assert.deepEqual(await run({ [page]: later, [layout]: later, [config]: 1 }), [[layout]]);
+  assert.deepEqual(await run({ [page]: later + 1, [layout]: later, [config]: 1 }), [[page]]);
+  assert.deepEqual(await run({ [page]: later + 1, [layout]: later, [config]: 1 }), []);
+  assert.deepEqual(await run({ [page]: later + 1, [layout]: later, [config]: later }), [all]);
 });
 
 void test("webpack addon honours lintOnStart false, warning output, and closes its worker", async () => {

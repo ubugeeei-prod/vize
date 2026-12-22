@@ -17,7 +17,10 @@ interface WebpackCompilation {
 }
 
 interface WebpackCompiler {
+  /** Set by webpack 5. */
   modifiedFiles?: Set<string>;
+  /** webpack 4 has only the times of the watched files; webpack 5 keeps objects here. */
+  fileTimestamps?: ReadonlyMap<string, unknown>;
   hooks: {
     watchRun: { tap(name: string, callback: (compiler: WebpackCompiler) => void): void };
     afterCompile: {
@@ -78,14 +81,30 @@ function task(
   };
 }
 
+/** The files that changed since the last run, which webpack 4 leaves to its plugins to find. */
+function createModifiedFiles(): (compiler: WebpackCompiler) => Set<string> {
+  const started = Date.now();
+  let previous: ReadonlyMap<string, unknown> = new Map();
+  return ({ modifiedFiles, fileTimestamps }) => {
+    if (modifiedFiles) return modifiedFiles;
+    const modified = new Set<string>();
+    for (const [file, time] of fileTimestamps ?? []) {
+      const before = previous.get(file) ?? started;
+      if (typeof time === "number" && typeof before === "number" && time > before)
+        modified.add(file);
+    }
+    previous = fileTimestamps ?? previous;
+    return modified;
+  };
+}
+
 function changedTargets(
-  compiler: WebpackCompiler,
+  modified: Set<string>,
   config: NuxtLintCheckerWebpackOptions,
   initial: boolean,
 ): string[] | undefined {
-  const modified = compiler.modifiedFiles;
   if (initial && config.options.lintOnStart) return [...config.options.include];
-  if (!modified || modified.size === 0) return undefined;
+  if (modified.size === 0) return undefined;
   if (!config.options.cache) return [...config.options.include];
 
   const configFile = path.resolve(config.configFile);
@@ -113,11 +132,12 @@ export function createNuxtLintCheckerWebpackPlugin(
   return {
     apply(compiler) {
       const runner = dependencies.createRunner?.() ?? new NuxtLintCheckerWorker();
+      const modifiedFiles = createModifiedFiles();
       let initial = true;
       let pending: Promise<NuxtLintCheckerResult> | undefined;
 
       compiler.hooks.watchRun.tap(PLUGIN_NAME, (nextCompiler) => {
-        const targets = changedTargets(nextCompiler, config, initial);
+        const targets = changedTargets(modifiedFiles(nextCompiler), config, initial);
         initial = false;
         pending = targets
           ? runner.run(task(config, targets, dependencies.oxlintEntrypoint))
