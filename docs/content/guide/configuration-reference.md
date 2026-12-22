@@ -88,7 +88,7 @@ Supported Vue options include `target`, `strictTemplates`, `checkUnknownProps`,
 `checkRequiredFallthroughAttributes`, `resolveStyleImports`, `resolveStyleClassNames`
 and `vapor`, plus the Vize option `checkSlotOutletProps`. This does not imply support for every `vue-tsc` option.
 
-`target` accepts Vue 2.x through 2.7, Vue 3.x, `99` and `"auto"`. Automatic target
+`target` accepts Vue 2.x through 2.7, Vue 3.x, Vue 4.x, `99` and `"auto"`. Automatic target
 selection follows the installed project Vue package; explicit `vue.version` in
 Vite takes precedence. Unsupported target values produce a configuration error.
 TypeScript strictness remains in `compilerOptions`; explicit Vize typechecker
@@ -148,6 +148,12 @@ undeclared attributes on `Foo` and `Panel`. Diagnostic suggestion codes and text
 can still differ between TypeScript engines; this setting addresses which
 attribute names are accepted, rather than promising whole-checker parity.
 
+
+### Vue version mode
+
+`vue.version` selects the Vue line the project is written for: `"4"`, `"3"` (the default), `"2.7"`, `"2"`, `"1"`, `"0.11"` or `"0.10"`. Vize does not read it from the installed package. [Vue version modes](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/vue-version-modes.md) lists what each product does with each mode.
+
+Vue 4 has no release yet. Mode `"4"` currently behaves exactly as `"3"`; it does not predict Vue 4 changes.
 
 ### Options API and legacy Vue
 
