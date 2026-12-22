@@ -67,11 +67,14 @@ fn the_message_names_the_configured_directive() {
             r#"<template><p v-safe-html="html">child</p></template>"#,
             "Probe.vue",
         );
-    assert_eq!(result.diagnostics.len(), 1, "{:#?}", result.diagnostics);
-    assert!(
-        result.diagnostics[0].message.contains("v-safe-html"),
-        "{}",
-        result.diagnostics[0].message
+    let messages: Vec<&str> = result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| diagnostic.message.as_ref())
+        .collect();
+    assert_eq!(
+        messages,
+        ["Child content of element with v-safe-html will be overwritten"]
     );
 }
 
