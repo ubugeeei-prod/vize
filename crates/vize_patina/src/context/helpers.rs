@@ -250,6 +250,32 @@ impl<'a> LintContext<'a> {
         self.scope_variables.contains_key(name)
     }
 
+    /// The innermost template scope that declares `name` for a directive on the
+    /// current element: `"v-for"` or `"v-slot"` and the byte range of its value.
+    ///
+    /// An element's own `v-for` covers its directives; its own `v-slot` covers
+    /// only its children.
+    pub fn template_scope_of(&self, name: &str) -> Option<(&'static str, (u32, u32))> {
+        if !self.is_v_for_var(name) {
+            return None;
+        }
+        let current = self.element_stack.len().checked_sub(1)?;
+        let declares = |names: &[CompactString]| names.iter().any(|declared| declared == name);
+        self.element_stack
+            .iter()
+            .enumerate()
+            .rev()
+            .find_map(|(depth, element)| {
+                let loop_count = element.v_for_scope.map_or(0, |(_, count)| count);
+                let (loop_names, slot_names) = element.v_for_vars.split_at_checked(loop_count)?;
+                if depth != current && declares(slot_names) {
+                    return Some(("v-slot", element.v_slot_scope?));
+                }
+                let (range, _) = element.v_for_scope?;
+                declares(loop_names).then_some(("v-for", range))
+            })
+    }
+
     /// Check if a variable is defined by a PARENT v-for (excluding current element).
     ///
     /// This is useful for shadow detection where we want to check if a variable
