@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use vize_l0::FxHashSet;
+use vize_l0::path::{is_git_metadata_path, normalize_windows_verbatim_path};
 
 use super::{
     FileCollectionOptions, GlobSpec, InputSelection, is_declaration_name, is_generated_path,
@@ -45,7 +46,7 @@ pub(super) fn walk(
                 continue;
             };
             let name = entry.file_name();
-            if vize_carton::path::is_git_metadata_path(&path)
+            if is_git_metadata_path(&path)
                 || (!options.include_hidden && name.to_string_lossy().starts_with('.'))
                 || (skip_generated && is_generated_path(&path))
             {
@@ -58,9 +59,9 @@ pub(super) fn walk(
                 let Ok(real) = path.canonicalize() else {
                     continue;
                 };
-                let real = vize_l0::path::normalize_windows_verbatim_path(real);
+                let real = normalize_windows_verbatim_path(real);
                 if !real.starts_with(physical_root)
-                    || vize_carton::path::is_git_metadata_path(&real)
+                    || is_git_metadata_path(&real)
                     || (skip_generated && is_generated_path(&real))
                 {
                     continue;
