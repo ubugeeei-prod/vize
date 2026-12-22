@@ -323,7 +323,7 @@ export function main(argv: string[] = process.argv.slice(2)): void {
 
   if (tasks.some((task) => task.args[0] === "check")) {
     for (const binary of [baseBin, headBin]) {
-      requireWorkingTypeCheck(binary, { path: options.path, checker: options.checker });
+      requireWorkingTypeCheck(binary, options);
     }
   }
 
