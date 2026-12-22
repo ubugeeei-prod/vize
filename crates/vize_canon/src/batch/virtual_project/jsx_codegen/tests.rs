@@ -426,3 +426,30 @@ fn intrinsic_static_boolean_attributes_accept_html_presence_spellings() {
         1
     );
 }
+
+#[test]
+fn intrinsic_contenteditable_accepts_empty_and_valueless_attributes() {
+    let source = r#"<><div contenteditable /><div contenteditable="" /><div contenteditable="false" /></>"#;
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    assert_eq!(
+        generated
+            .code
+            .matches("\"div\", \"contenteditable\"\n>(true)")
+            .count(),
+        2
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"div\", \"contenteditable\"\n>(\"false\")")
+            .count(),
+        1
+    );
+}
