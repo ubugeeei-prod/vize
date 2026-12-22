@@ -28,7 +28,9 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::parse_v_for_variables;
-use vize_croquis::drawer::retained_expression_refs;
+use vize_croquis::drawer::{
+    extract_identifier_refs_retained_with_witness, retained_expression_refs,
+};
 use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
@@ -94,34 +96,45 @@ fn check_pair<'a>(
         .as_ref()
         .map(parse_v_for_variables)
         .unwrap_or_default();
+    let condition = match &v_if.exp {
+        Some(ExpressionNode::Simple(simple)) => simple
+            .js_ast
+            .and_then(|ast| ast.as_expression())
+            .filter(|retained| retained.raw == simple.content),
+        _ => None,
+    };
     // Only a free value reference can refer to an iteration alias: a
     // shadowing callback parameter, property key or literal is not one.
-    // Refuse an incomplete expression rather than granting the exception.
-    let v_if_uses_v_for_var = !aliases.is_empty()
-        && v_if
-            .exp
-            .as_ref()
-            .and_then(|expression| match expression {
-                ExpressionNode::Simple(simple) => {
-                    let retained = simple.js_ast?.as_expression()?;
-                    if retained.raw != simple.content {
-                        return None;
-                    }
-                    retained_expression_refs(&retained)
-                }
-                ExpressionNode::Compound(_) => None,
-            })
-            .is_some_and(|references| {
-                references
-                    .iter()
-                    .any(|reference| aliases.contains(&reference.name))
-            });
+    // `None` means the walk refused the expression, for example for `eval`.
+    let confirmed = condition
+        .as_ref()
+        .and_then(retained_expression_refs)
+        .map(|references| {
+            references
+                .iter()
+                .any(|reference| aliases.contains(&reference.name))
+        });
 
-    if allow_using_iteration_var && v_if_uses_v_for_var {
+    // Refuse an incomplete expression rather than granting the exception.
+    if allow_using_iteration_var && confirmed == Some(true) {
         return;
     }
 
-    let message = if v_if_uses_v_for_var {
+    // A refused walk says nothing about the aliases, so the message then
+    // follows the references the ordinary walk can still name.
+    let reads_alias = confirmed.unwrap_or_else(|| {
+        condition
+            .as_ref()
+            .and_then(|retained| {
+                extract_identifier_refs_retained_with_witness(retained.raw, retained)
+            })
+            .is_some_and(|(references, _)| {
+                references
+                    .iter()
+                    .any(|reference| aliases.contains(&reference.name))
+            })
+    });
+    let message = if reads_alias {
         ctx.t("vue/no-use-v-if-with-v-for.message_access")
     } else {
         ctx.t("vue/no-use-v-if-with-v-for.message_perf")
@@ -289,6 +302,30 @@ mod tests {
             result.diagnostics[0].message,
             "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables"
         );
+    }
+
+    #[test]
+    fn a_refused_walk_still_names_the_right_problem() {
+        let message = |condition: &str| {
+            let source = vize_l0::cstr!(
+                r#"<template><div v-for="item in items" v-if="{condition}">{{{{ item }}}}</div></template>"#
+            );
+            // The exemption needs a confirmed reference, so it never applies.
+            let results = [create_linter(), create_configured_linter(true)]
+                .map(|linter| linter.lint_sfc(&source, "test.vue"));
+            results.map(|result| {
+                result
+                    .diagnostics
+                    .iter()
+                    .map(|diagnostic| diagnostic.message.to_string())
+                    .collect::<Vec<_>>()
+            })
+        };
+        let access = "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables";
+        let filtering = "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first";
+        assert_eq!(message("eval(code) && item.active"), [[access], [access]]);
+        assert_eq!(message("eval(item) || item.active"), [[access], [access]]);
+        assert_eq!(message("eval(code) && ready"), [[filtering], [filtering]]);
     }
 
     #[test]
