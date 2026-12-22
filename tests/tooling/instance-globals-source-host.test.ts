@@ -10,6 +10,7 @@ import { parse } from "yaml";
 import {
   buildInstanceGlobalsSourceHost,
   needsInstanceGlobalsSourceHost,
+  sourceCheckout,
 } from "../../tools/support/compat/github/instance-globals-source-host.ts";
 import {
   toolingShardMatrix,
@@ -131,6 +132,7 @@ test("full qualification builds the selected immutable host and requires its exa
   assert.equal(select.env.VIZE_TOOLING_TEST_PLAN, execute.env.VIZE_TOOLING_TEST_PLAN);
   assert.equal(checkout.with.ref, "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799");
   assert.equal(checkout.with["persist-credentials"], false);
+  assert.equal(checkout.with.path, sourceCheckout, "the build removes exactly this checkout");
   for (const step of [checkout, go, build]) {
     for (const condition of [step.if, step.if.replace("==", "  ==  ")]) {
       for (const required of ["true", "false", ""])
