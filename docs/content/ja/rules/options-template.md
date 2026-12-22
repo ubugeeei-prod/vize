@@ -55,6 +55,38 @@ export default defineConfig({}).withVue({
 </template>
 ```
 
+## `vue/no-child-content`
+
+`additionalDirectives` の既定は空の配列で、`v-html` と `v-text` だけを検査します。要素の内容を
+上書きする別のディレクティブを、`v-` を付けずに指定します。
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/no-child-content": "error" },
+    ruleOptions: { "vue/no-child-content": { additionalDirectives: ["safe-html"] } },
+  },
+});
+```
+
+この設定で報告される例:
+
+```vue
+<template>
+  <p v-safe-html="article.body">Loading</p>
+</template>
+```
+
+この設定に沿った例:
+
+```vue
+<template>
+  <p v-safe-html="article.body" />
+</template>
+```
+
 ## `vue/no-duplicate-attributes`
 
 `allowCoexistClass` と `allowCoexistStyle` はどちらも既定で `true` です。`class` と `:class`、
@@ -345,3 +377,35 @@ export default defineConfig({}).withVue({
 ```
 
 Oxlint では、同じオブジェクトを `settings.vize.tailwind` に書きます。
+
+## `vue/require-toggle-inside-transition`
+
+`additionalDirectives` の既定は空の配列です。`v-if` や `v-show` のように `<Transition>` 内の要素の
+表示を切り替える別のディレクティブを、`v-` を付けずに指定します。
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/require-toggle-inside-transition": "error" },
+    ruleOptions: { "vue/require-toggle-inside-transition": { additionalDirectives: ["dialog"] } },
+  },
+});
+```
+
+この設定で報告される例:
+
+```vue
+<template>
+  <Transition><div>Saved</div></Transition>
+</template>
+```
+
+この設定に沿った例:
+
+```vue
+<template>
+  <Transition><div v-dialog="open">Saved</div></Transition>
+</template>
+```
