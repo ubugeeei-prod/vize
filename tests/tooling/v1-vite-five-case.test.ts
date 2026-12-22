@@ -45,7 +45,7 @@ const attempt = (): ProjectCapture<ViteObservation> => ({
   projects: viteProduct.projects(),
 });
 
-void test("Vite seals five cases for every SFC language", () => {
+void test("Vite seals five cases for every source kind", () => {
   const bundles = projectBundles(viteProduct, context, binary, [attempt(), attempt()]);
   const receipts = bundles.flatMap((bundle) => bundle.receipts);
   assert.deepEqual(
@@ -55,7 +55,7 @@ void test("Vite seals five cases for every SFC language", () => {
       .map((selector) => selector.id)
       .toSorted(),
   );
-  assert.equal(new Set(receipts.map((receipt) => receipt.combinationId)).size, 4);
+  assert.equal(new Set(receipts.map((receipt) => receipt.combinationId)).size, 10);
   for (const project of viteProduct.projects()) {
     assert.ok(VITE_VUE_PACKAGES[project.vue], project.combination);
     for (const { rows } of project.cases)
@@ -95,7 +95,7 @@ void test("stale or identically corrupted Vite captures are rejected", () => {
     (a) => a.projects[0]!.cases[0]!.rows.reverse(),
     (a) => (built(a, 0) as ViteBuild).output!.modules.reverse(),
     (a) => ((built(a, 0) as ViteBuild).output!.page.clicked = ""),
-    (a) => ((built(a, 0) as ViteBuild).output!.css = ""),
+    (a) => ((built(a, 0) as ViteBuild).output!.css = "x"),
     (a) => ((built(a, 1) as ViteBuild).status = 0),
     (a) => ((built(a, 1) as ViteBuild).error = null),
     (a) => ((built(a, 3) as ViteMalformed).served.error!.loc!.column += 1),

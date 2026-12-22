@@ -23,11 +23,11 @@ export interface ViteLayout {
   url: string;
 }
 
-const isTyped = ({ kind }: ViteCombination) => kind === "sfc-ts" || kind === "sfc-tsx";
-
 /** Where a topology puts the app and the component it renders. */
 export function viteLayout(combination: ViteCombination, topology: ViteTopology): ViteLayout {
-  const entry = isTyped(combination) ? "main.ts" : "main.js";
+  const { typed, extension } = combination;
+  const entry = typed ? "main.ts" : "main.js";
+  const probe = `Probe.${extension}`;
   const inside = (root: string, file: string, specifier: string) => ({
     root,
     probe: `${root}/${file}`,
@@ -36,26 +36,26 @@ export function viteLayout(combination: ViteCombination, topology: ViteTopology)
     url: `/${file}`,
   });
   // Vite serves a file outside its root by its real path.
-  const outside = (root: string, probe: string, specifier: string) => ({
+  const outside = (root: string, file: string, specifier: string) => ({
     root,
-    probe,
+    probe: file,
     entry,
     specifier,
-    url: `/@fs<workspace>/${probe}`,
+    url: `/@fs<workspace>/${file}`,
   });
   switch (topology) {
     case "monorepo":
-      return outside("packages/app", "packages/ui/src/Probe.vue", "@v1/ui/Probe.vue");
+      return outside("packages/app", `packages/ui/src/${probe}`, `@v1/ui/${probe}`);
     case "project-reference":
-      return inside("app", "library/src/Probe.vue", "../library/src/Probe.vue");
+      return inside("app", `library/src/${probe}`, `../library/src/${probe}`);
     case "alias-package-export":
-      return inside("app", "src/Probe.vue", "@/Probe.vue");
+      return inside("app", `src/${probe}`, `@/${probe}`);
     case "unicode-space":
-      return inside("unicode 雪🌸 app", "src/Probe.vue", "./Probe.vue");
+      return inside("unicode 雪🌸 app", `src/${probe}`, `./${probe}`);
     case "symlink":
-      return outside("app", "shared/Probe.vue", "./components/Probe.vue");
+      return outside("app", `shared/${probe}`, `./components/${probe}`);
     default:
-      return inside("app", "src/Probe.vue", "./Probe.vue");
+      return inside("app", `src/${probe}`, `./${probe}`);
   }
 }
 
@@ -98,8 +98,16 @@ import Probe from ${JSON.stringify(specifier)};
   };
 }
 
-/** `jsxMode` picks the renderer of JSX written in a script, in SFCs included. */
-const config = (jsxMode: "vdom" | "vapor") => `import { writeFileSync } from "node:fs";
+/** `jsxMode` picks the renderer of JSX; a JSX module is Vize's only when included. */
+function pluginOptions({ vapor, extension }: ViteCombination): string {
+  const options = [
+    ...(extension === "vue" ? [] : [`include: /\\.(?:vue|${extension})$/`]),
+    ...(vapor ? ["vapor: true", 'jsxMode: "vapor"'] : []),
+  ];
+  return options.length > 0 ? `{ ${options.join(", ")} }` : "";
+}
+
+const config = (combination: ViteCombination) => `import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import vize from "@vizejs/vite-plugin";
@@ -126,7 +134,7 @@ const observe = {
   },
 };
 export default {
-  plugins: [vize(${jsxMode === "vdom" ? "" : '{ vapor: true, jsxMode: "vapor" }'}), observe],
+  plugins: [vize(${pluginOptions(combination)}), observe],
   resolve: { alias: { "@": path.join(import.meta.dirname, "src") } },
   build: {
     minify: false,
@@ -146,7 +154,7 @@ export function writeViteProject(
   workspace = realpathSync(workspace);
   const { entry, specifier, ...place } = viteLayout(combination, topology);
   const root = path.join(workspace, place.root);
-  const typed = isTyped(combination);
+  const { typed, extension, vapor } = combination;
   const layout = (text: string) => (topology === "crlf" ? text.replaceAll("\n", "\r\n") : text);
 
   const installed = path.join(toolchain.runtime, "node_modules");
@@ -191,18 +199,20 @@ export function writeViteProject(
   } else if (topology === "symlink") {
     const shared = path.join(workspace, "shared");
     mkdirSync(shared);
+    // Vite resolves the module's own imports from its real path.
+    link(vue, path.join(workspace, "node_modules/vue"));
     link(shared, path.join(root, "src/components"));
   }
   const probe = path.join(workspace, place.probe);
   const sources = viteSources(combination, topology);
   write(probe, boundary ? sources.boundary : sources.positive);
-  if (typed)
+  if (typed && extension === "vue")
     write(
       path.join(path.dirname(probe), "probe-props.ts"),
       layout("export interface ProbeProps {\n  label?: string;\n}\n"),
     );
 
-  const { main, app } = page(combination.vapor, specifier, boundary ? null : "雪🌸 hit");
+  const { main, app } = page(vapor, specifier, boundary ? null : "雪🌸 hit");
   write(path.join(root, "src", entry), layout(main));
   write(path.join(root, "src/App.vue"), layout(app));
   write(
@@ -214,6 +224,6 @@ export function writeViteProject(
     json({ name: "v1-vite-app", private: true, type: "module" }),
   );
   write(path.join(root, "tsconfig.json"), json(tsconfig));
-  write(path.join(root, "vite.config.mjs"), config(combination.vapor ? "vapor" : "vdom"));
+  write(path.join(root, "vite.config.mjs"), config(combination));
   return { root, workspace, probe: realpathSync(probe) };
 }
