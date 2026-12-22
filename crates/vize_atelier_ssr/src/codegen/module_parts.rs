@@ -68,6 +68,27 @@ impl SsrCodegenContext<'_> {
         self.out.insert_str(self.assets_start, &declarations);
     }
 
+    /// Declare every Vue 2 pipe filter the template calls:
+    /// `const _filter_upper = _resolveFilter("upper")`. This runs before
+    /// [`declare_directives`](Self::declare_directives), which inserts at the
+    /// same offset, so directives come first as they do in client output.
+    #[cfg(feature = "legacy")]
+    pub(super) fn declare_filters(&mut self) {
+        if self.resolved_filters.is_empty() {
+            return;
+        }
+        self.use_core_helper(RuntimeHelper::ResolveFilter);
+        let mut declarations = String::default();
+        for name in &self.resolved_filters {
+            declarations.push_str("  const ");
+            declarations.push_str(&asset_identifier("filter", name));
+            declarations.push_str(" = _resolveFilter(");
+            declarations.push_str(&quoted_js_string(name));
+            declarations.push_str(")\n");
+        }
+        self.out.insert_str(self.assets_start, &declarations);
+    }
+
     /// Build the preamble with imports
     pub(super) fn build_preamble(&self) -> String {
         let mut preamble = String::default();

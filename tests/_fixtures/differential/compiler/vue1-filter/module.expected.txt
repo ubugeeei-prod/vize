@@ -1,0 +1,11 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+import { resolveFilter as _resolveFilter } from "vue"
+
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  const _filter_upper = _resolveFilter("upper")
+  _push(`<p${_ssrRenderAttrs(_attrs)}>${_ssrInterpolate(_filter_upper(_ctx.message))}</p>`)
+}
+
+const _sfc_main = {}
+_sfc_main.ssrRender = ssrRender
+export default _sfc_main

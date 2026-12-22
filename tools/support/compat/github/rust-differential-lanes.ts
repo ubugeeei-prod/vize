@@ -147,6 +147,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
         ...corpus("vize_atelier_ssr", ["vue_ssr_render"]),
         env: { VIZE_VUE_RUNTIME_PRODUCTION: "1" },
       },
+      test("vize_atelier_ssr", ["--features", "legacy", "--lib", "ssr_codegen_tests"]),
     ],
   },
   {

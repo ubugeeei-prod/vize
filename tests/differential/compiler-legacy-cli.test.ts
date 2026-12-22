@@ -82,6 +82,7 @@ void test("legacy source-built compiler executes every Vue 1 dialect row", (t) =
     vue1.map((row) => row.id),
     [
       "compiler/dialect/vue1-attribute-interpolation",
+      "compiler/dialect/vue1-filter",
       "compiler/dialect/vue1-list",
       "compiler/dialect/vue1-raw-html",
     ],
@@ -102,10 +103,10 @@ void test("legacy source-built compiler executes every Vue 1 dialect row", (t) =
 
   const acceptance = summarizeNativeAcceptance(loaded, report, { sourceRevision });
   assert.deepEqual(acceptance.dialectCoverage.verified["vue1-template"], {
-    planned: 3,
+    planned: 4,
     nativeHandled: 0,
     nativeEquivalent: 0,
-    unsupported: 3,
+    unsupported: 4,
     legacyBacked: 0,
     unverified: 0,
   });

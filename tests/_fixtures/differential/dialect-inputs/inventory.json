@@ -98,6 +98,25 @@
       "state": "input-only"
     },
     {
+      "id": "dialect/vue1-filter",
+      "dialects": ["vue1-template"],
+      "selector": {
+        "vueVersion": "1",
+        "templateSyntax": "standard"
+      },
+      "expectedParserMode": "legacy-v1",
+      "sourceRule": "filter",
+      "witness": {
+        "file": "davinci/vize_l1/src/framework/vue/quirks.rs",
+        "selector": "Pipe filters in text interpolations and binding values"
+      },
+      "input": {
+        "path": "generated/vue1-filter.html",
+        "sha256": "509d0b74a5d524e3be4a6175daf1d9de2eb01bc945a46a65eebc4a578ab333e8"
+      },
+      "state": "input-only"
+    },
+    {
       "id": "dialect/quirks-adjacent-attributes",
       "dialects": ["vue-quirks"],
       "selector": {

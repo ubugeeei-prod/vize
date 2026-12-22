@@ -226,6 +226,51 @@
       }
     },
     {
+      "id": "compiler/dialect/vue1-filter",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "dialectInput": {
+          "id": "dialect/vue1-filter",
+          "sha256": "509d0b74a5d524e3be4a6175daf1d9de2eb01bc945a46a65eebc4a578ab333e8",
+          "selector": {
+            "vueVersion": "1",
+            "templateSyntax": "standard"
+          },
+          "expectedParserMode": "legacy-v1",
+          "transport": "sfc-template-wrapper-v1"
+        }
+      },
+      "reference": {
+        "path": "vue1-filter/module.expected.txt",
+        "sha256": "d486238e43d0a1ad670aa7edee37be133c46136558aed9e7d7d6a414c4eb5021",
+        "source": "crates/vize_atelier_ssr/src/codegen/tests.rs:vue2_filters_are_resolved_once_after_the_directives"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-template-v1-legacy",
+        "legacyRecipe": "cargo build --profile ci -p vize --features legacy",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native Vue 1 compilation remains unavailable; this row records the source-built compatibility adapter result only."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "verified",
+        "registryRef": "tests/_fixtures/differential/dialect-inputs/inventory.json",
+        "evidence": [
+          {
+            "kind": "adapter-execution",
+            "dialects": ["vue1-template"],
+            "selector": "compiler-cli-ssr-template-v1-legacy Vue 1 via generated vite.config.mjs; --template-syntax standard; parser legacy-v1; build cargo build --profile ci -p vize --features legacy"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/dialect/vue1-list",
       "state": "active",
       "targets": ["ssr"],

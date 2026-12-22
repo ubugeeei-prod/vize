@@ -66,7 +66,12 @@ const vue1 = loaded.cases.filter((fixture) => fixture.dialectInputId?.includes("
 void test("Vue 1 compiler rows bind every grammar input to the legacy recipe", () => {
   assert.deepEqual(
     vue1.map((fixture) => fixture.dialectInputId),
-    ["dialect/vue1-attribute-interpolation", "dialect/vue1-list", "dialect/vue1-raw-html"],
+    [
+      "dialect/vue1-attribute-interpolation",
+      "dialect/vue1-filter",
+      "dialect/vue1-list",
+      "dialect/vue1-raw-html",
+    ],
   );
   for (const fixture of vue1) {
     assert.equal(fixture.adapters.legacy, "compiler-cli-ssr-template-v1-legacy");
@@ -95,7 +100,7 @@ void test("Vue 1 compiler rows bind every grammar input to the legacy recipe", (
   }
 });
 
-void test("ordinary source builds retain three failed Vue 1 rows without execution credit", () => {
+void test("ordinary source builds retain four failed Vue 1 rows without execution credit", () => {
   const report = runCompilerPack({
     manifestPath,
     binaryPath: path.join(root, "target/ci/missing-vize"),
@@ -104,7 +109,7 @@ void test("ordinary source builds retain three failed Vue 1 rows without executi
   }) as CompilerReport;
   const rows = report.rows.filter((row) => row.id.startsWith("compiler/dialect/vue1-"));
   assert.equal(report.buildRecipe, BUILD_RECIPE);
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 4);
   for (const row of rows) {
     assert.equal(row.legacy.state, "failed");
     assert.equal(row.legacy.observation, null);

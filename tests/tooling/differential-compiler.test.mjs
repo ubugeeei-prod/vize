@@ -157,6 +157,7 @@ void test("compiler fixture pins a real full-module reference without native cre
       "compiler/dialect/vue0-10-repeat",
       "compiler/dialect/vue0-11-repeat",
       "compiler/dialect/vue1-attribute-interpolation",
+      "compiler/dialect/vue1-filter",
       "compiler/dialect/vue1-list",
       "compiler/dialect/vue1-raw-html",
       "compiler/sfc/asset-import-binding-collision-10710",
@@ -217,10 +218,10 @@ void test("compiler fixture pins a real full-module reference without native cre
     unverified: 0,
   });
   assert.deepEqual(acceptance.dialectCoverage.verified["vue1-template"], {
-    planned: 3,
+    planned: 4,
     nativeHandled: 0,
     nativeEquivalent: 0,
-    unsupported: 3,
+    unsupported: 4,
     legacyBacked: 0,
     unverified: 0,
   });
@@ -239,7 +240,7 @@ void test("compiler fixture pins a real full-module reference without native cre
       .every((current) => Buffer.isBuffer(current.expectedCss)),
   );
   const dialects = loaded.cases.filter((current) => current.dialectInput);
-  assert.equal(dialects.length, 7);
+  assert.equal(dialects.length, 8);
   const quirks = dialects.filter((current) => current.dialectInputId.includes("quirks"));
   assert.equal(quirks.length, 2);
   for (const current of quirks) {

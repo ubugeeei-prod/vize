@@ -333,8 +333,11 @@ await test("selected sibling lanes keep pinned hydration, oracle environments an
       }
       if (lane === "ssr") {
         assert.equal(calls[0].corpus, f.cwd);
-        assert(calls.at(-1)?.args.includes("vue_ssr_render"));
-        assert.equal(calls.at(-1)?.production, "1");
+        const render = calls.find((call) => call.args.includes("vue_ssr_render"));
+        assert.equal(render?.production, "1");
+        if (failure === "no-such-command") {
+          assert(calls.at(-1)?.args.includes("ssr_codegen_tests"));
+        }
       }
     } finally {
       f.cleanup();
