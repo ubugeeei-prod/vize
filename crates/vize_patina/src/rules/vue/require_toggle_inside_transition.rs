@@ -224,6 +224,20 @@ impl Rule for RequireToggleInsideTransition {
     }
 }
 
+impl Rule for ConfiguredRequireToggleInsideTransition {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn template_hooks(&self) -> crate::rule::RuleHooks {
+        crate::rule::RuleHooks::ELEMENT
+    }
+
+    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        RequireToggleInsideTransition::check(ctx, element, &self.additional_directives);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::RequireToggleInsideTransition;
