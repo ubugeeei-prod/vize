@@ -13,6 +13,7 @@ import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 
 import { laneEnvironment, laneThresholdPercent, makeTasks } from "./compare-pr-lanes.ts";
+import { requireWorkingTypeCheck } from "./compare-pr-checker.ts";
 import { withEmptyUserCache } from "./empty-user-cache.ts";
 import type { BenchmarkLane } from "./compare-pr-lanes.ts";
 import {
@@ -42,6 +43,7 @@ type MeasureOptions = {
   thresholdPercent: number;
   allowNonZeroExit: boolean;
   threads?: number | "max";
+  checker?: string;
 };
 
 function parseArgs(argv: string[]): CliArgs {
@@ -137,6 +139,7 @@ function runCommandIn(
       NO_COLOR: "1",
       PATH: options.path,
       VIZE_BENCH: "1",
+      ...(options.checker ? { CORSA_PATH: options.checker } : {}),
       ...cache,
     }),
     encoding: "utf8",
@@ -315,7 +318,14 @@ export function main(argv: string[] = process.argv.slice(2)): void {
     warmups,
     thresholdPercent,
     allowNonZeroExit: false,
+    checker: args.checker ? resolve(args.checker) : undefined,
   };
+
+  if (tasks.some((task) => task.args[0] === "check")) {
+    for (const binary of [baseBin, headBin]) {
+      requireWorkingTypeCheck(binary, { path: options.path, checker: options.checker });
+    }
+  }
 
   const measure = (task: BenchmarkLane): BenchmarkResult =>
     measureTask(task, baseBin, headBin, {
