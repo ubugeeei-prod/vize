@@ -83,7 +83,11 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
         files.clear();
         noted = false;
         let mut claims = FxHashSet::default();
-        for (root, follow_directory_links) in roots.into_iter().zip(detected_links) {
+        let mut replay: Vec<_> = roots.into_iter().zip(detected_links).collect();
+        // The primary project keeps its precedence. Among additional roots,
+        // parents must claim directories before their overlapping descendants.
+        replay[1..].sort_unstable_by(|(left, _), (right, _)| left.cmp(right));
+        for (root, follow_directory_links) in replay {
             let (walked, passed_input) = linked_directories::walk_with_claims(
                 &root,
                 &root,

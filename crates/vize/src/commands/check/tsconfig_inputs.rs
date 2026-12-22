@@ -387,16 +387,19 @@ fn collect_default_check_files_for_tsconfig(
             None => walk(selection),
         };
         noted |= scan.noted;
-        let mut collected_entries = scan.used_linked_walk.then(|| {
-            scan.files
-                .iter()
-                .map(|path| directory_entry_identity(path))
-                .collect::<FxHashSet<_>>()
-        });
+        let scan_start = files.len();
+        let mut collected_entries = scan.used_linked_walk.then(FxHashSet::default);
         for path in scan.files {
             if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
                 files.push(path);
             }
+        }
+        if let Some(entries) = collected_entries.as_mut() {
+            entries.extend(
+                files[scan_start..]
+                    .iter()
+                    .map(|path| directory_entry_identity(path)),
+            );
         }
         if selected_enough(files) {
             return noted;
@@ -421,7 +424,7 @@ fn collect_default_check_files_for_tsconfig(
             if selected_enough(files) {
                 return noted;
             }
-            let (walked, passed_input) = collect_noting_any_input(
+            let (walked, passed_input, used_linked_walk) = collect_noting_any_input(
                 &root,
                 includes,
                 excludes,
@@ -434,6 +437,14 @@ fn collect_default_check_files_for_tsconfig(
                 },
             );
             noted |= passed_input;
+            if used_linked_walk && collected_entries.is_none() {
+                collected_entries = Some(
+                    files[scan_start..]
+                        .iter()
+                        .map(|path| directory_entry_identity(path))
+                        .collect(),
+                );
+            }
             for path in walked {
                 // Declaration files under a hidden root are ambient program
                 // inputs, not check sources: `collect_hidden_ambient_declaration_files`
