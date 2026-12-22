@@ -50,16 +50,21 @@ pub(super) fn walk_with_claims(
     let mut noted = false;
     let skip_generated = should_skip_generated_for_root(root);
     while let Some((logical, physical)) = pending.pop() {
-        // A directory exclusion prunes this spelling before the target is
-        // visited. File-only exclusions still apply after claiming the directory.
-        // Read the approved target rather than reopening the authored alias.
-        // Recheck both spellings before this path can claim the directory; this
-        // is project discovery, not a filesystem sandbox.
-        if excludes.iter().any(|exclude| exclude.matches(&logical))
-            || canonical(&physical).as_ref() != Some(&physical)
+        // Validate both spellings before claiming the approved target.
+        if canonical(&physical).as_ref() != Some(&physical)
             || (logical != physical && canonical(&logical).as_ref() != Some(&physical))
-            || !visited.insert(physical.clone())
         {
+            continue;
+        }
+        // An excluded base still owns its directory identity across roots,
+        // but excluded child spellings must not claim their target.
+        if excludes.iter().any(|exclude| exclude.matches(&logical)) {
+            if logical == root {
+                visited.insert(physical);
+            }
+            continue;
+        }
+        if !visited.insert(physical.clone()) {
             continue;
         }
         let Ok(entries) = std::fs::read_dir(&physical) else {
