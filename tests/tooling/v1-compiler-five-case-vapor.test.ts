@@ -1,11 +1,13 @@
 // Protocol tests only. Image/environment envelopes below are synthetic and
 // never uploaded as product qualification. The real source producer runs in Actions.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { compilerFiveCaseBundles } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
 import {
   bunCompilerOracle,
+  bunVaporJsxError,
   type CompilerPacket,
 } from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
@@ -180,4 +182,14 @@ void test("Vapor binds its active image on macOS and Windows for both CPU target
       );
     }
   }
+});
+
+void test("the pinned Bun position is the plugin's own throw of a JSX error", () => {
+  const { sourceURL, line, column } = bunVaporJsxError(root);
+  const source = readFileSync(sourceURL, "utf8").split("\n");
+  assert.equal(source[line - 1]!.slice(column - 1), "VizeSfcCompileError(");
+  assert.equal(
+    source[line - 2]!.trim(),
+    "if (!(error instanceof VizeSfcCompileError)) throw error;",
+  );
 });
