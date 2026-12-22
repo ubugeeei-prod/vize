@@ -198,6 +198,7 @@ pub(super) struct FileCollectionOptions {
     /// input set is instead controlled by its include/exclude specifications.
     pub(super) respect_ignore_files: bool,
     pub(super) include_hidden: bool,
+    pub(super) include_hidden_declarations: bool,
     pub(super) include_js: bool,
     pub(super) selection: InputSelection,
 }
