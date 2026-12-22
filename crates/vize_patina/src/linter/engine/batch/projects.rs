@@ -29,11 +29,13 @@ pub(super) fn finish(inputs: Vec<(&Linter, PreparedLint)>) -> Vec<LintResult> {
             Err(failure) => results.push((index, prepared.finish(linter, Some(failure)))),
         }
     }
+    // Share the caller's concurrency budget across independent projects.
+    let workers = rayon::current_num_threads() / groups.len().max(1);
     let projects: Vec<_> = groups
         .into_values()
         .collect::<Vec<_>>()
         .into_par_iter()
-        .map(finish_project)
+        .map(|inputs| finish_project(inputs, workers))
         .collect();
     results.extend(projects.into_iter().flatten());
     results.sort_unstable_by_key(|(index, _)| *index);
@@ -58,14 +60,14 @@ fn project_key(linter: &Linter, filename: &str) -> Result<ProjectKey, TypeAwareF
     })
 }
 
-fn finish_project(mut inputs: Vec<Input<'_>>) -> Vec<(usize, LintResult)> {
+fn finish_project(mut inputs: Vec<Input<'_>>, workers: usize) -> Vec<(usize, LintResult)> {
     let Some((_, owner, first)) = inputs.first() else {
         return Vec::new();
     };
     let owner = *owner;
     let filename = first.filename.clone();
     let mut published = false;
-    let mut failures = Vec::with_capacity(inputs.len());
+    let mut failures = vec![None; inputs.len()];
     let outcome = native_type_aware::with_corsa_session(owner, &filename, |session| {
         let documents: Vec<_> = inputs
             .iter()
@@ -80,16 +82,32 @@ fn finish_project(mut inputs: Vec<Input<'_>>) -> Vec<(usize, LintResult)> {
             session.open_virtual_projects(&documents)
         )?;
         published = true;
-        for (_, linter, prepared) in &mut inputs {
-            failures.push(
-                profile!(
-                    "patina.type_aware.project.evaluate",
-                    prepared.evaluate(linter, session)
-                )
-                .err()
-                .map(|error| session.query_error(&error)),
-            );
-        }
+        let evaluate = |(_, linter, prepared): &mut Input<'_>| {
+            profile!(
+                "patina.type_aware.project.evaluate",
+                prepared.evaluate(linter, session)
+            )
+            .err()
+            .map(|error| session.query_error(&error))
+        };
+        // The session mutex stays held until every reader has finished.
+        // Nested Rayon work could steal a task waiting for that same mutex.
+        // Use disjoint scoped chunks and keep the caller on the first one.
+        let lanes = workers.clamp(1, 8).min(inputs.len().div_ceil(4));
+        let size = inputs.len().div_ceil(lanes);
+        let run = |chunk: &mut [Input<'_>], errors: &mut [Option<vize_l0::String>]| {
+            for (input, error) in chunk.iter_mut().zip(errors) {
+                *error = evaluate(input);
+            }
+        };
+        std::thread::scope(|scope| {
+            let (first, rest) = inputs.split_at_mut(size);
+            let (first_errors, others) = failures.split_at_mut(size);
+            for (chunk, errors) in rest.chunks_mut(size).zip(others.chunks_mut(size)) {
+                scope.spawn(move || run(chunk, errors));
+            }
+            run(first, first_errors);
+        });
         // Keep independent file queries available, then retire a suspect session.
         failures
             .iter()

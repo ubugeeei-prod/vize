@@ -1,5 +1,5 @@
 //! Snapshot-local, flow-sensitive boolean facts from the actual checker.
-use super::{CorsaTypeAwareSession, errors::compact_error, utf16::Utf16Offsets};
+use super::{DocumentQuery, errors::compact_error, utf16::Utf16Offsets};
 use corsa::fast::ToCompactString as _;
 use corsa::{
     api::{ProjectSession, TypeHandle, TypeResponse},
@@ -23,19 +23,18 @@ const ENUM: u32 = (1 << 15) | (1 << 16);
 const NEVER: u32 = 1 << 18;
 const TYPE_PARAMETER: u32 = 1 << 19;
 
-impl CorsaTypeAwareSession {
+impl DocumentQuery<'_> {
     pub(in crate::linter) fn boolean_type_parts(
         &self,
         source: &str,
         targets: &[u32],
         ranges: &[(u32, u32)],
     ) -> Result<Vec<Option<Vec<Value>>>, String> {
-        let rewritten = self.active_document().and_then(|document| {
-            document
-                .rewritten_source
-                .as_deref()
-                .map(|source| (source, &document.import_source_map))
-        });
+        let rewritten = self
+            .document
+            .rewritten_source
+            .as_deref()
+            .map(|source| (source, &self.document.import_source_map));
         let translated_targets = rewritten.map(|(_, map)| {
             targets
                 .iter()
@@ -49,7 +48,7 @@ impl CorsaTypeAwareSession {
                 .collect::<Vec<_>>()
         });
         block_on(classify_batch(
-            &self.session,
+            self.session,
             self.virtual_file_wire.as_str(),
             rewritten.map_or(source, |(source, _)| source),
             translated_targets.as_deref().unwrap_or(targets),

@@ -50,7 +50,7 @@ pub(in crate::linter) fn append_plain_module_type_diagnostics(
                 if let Some(content) = prepared.virtual_content() {
                     session.open_virtual_project(content, filename)?;
                 }
-                prepared.evaluate(linter, session)
+                prepared.evaluate(linter, &session.document_query(filename)?)
             })
         })
         .err()

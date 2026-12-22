@@ -1,7 +1,6 @@
 //! Opt-in strict boolean conditions share the existing native checker session.
 use super::{
-    CorsaTypeAwareSession, LintResult, RULE_STRICT_BOOLEAN, document::TypeAwareDocument,
-    push_warning,
+    DocumentQuery, LintResult, RULE_STRICT_BOOLEAN, document::TypeAwareDocument, push_warning,
 };
 use crate::diagnostic::LintDiagnostic;
 use corsa::lint::{LintNode, TextRange, run_default_type_aware_rule_owned};
@@ -120,7 +119,7 @@ pub(super) fn plan(
 }
 
 pub(super) fn evaluate(
-    session: &CorsaTypeAwareSession,
+    session: &DocumentQuery<'_>,
     source: &str,
     plan: &Plan,
     options: StrictBooleanExpressionsOptions,

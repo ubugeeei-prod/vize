@@ -1,4 +1,4 @@
-use super::{CorsaTypeAwareSession, TypeProbe, errors::compact_error};
+use super::{DocumentQuery, TypeProbe, errors::compact_error};
 use corsa::{
     CorsaError,
     api::{DocumentIdentifier, ProjectSession, TypeProbeOptions, TypeResponse},
@@ -11,7 +11,7 @@ const SNAPSHOT_REGISTRY_NOT_FOUND: &str = "not found in snapshot registry";
 
 pub(super) mod signature_parameters;
 
-impl CorsaTypeAwareSession {
+impl DocumentQuery<'_> {
     /// Resolve all type probes for one virtual document with batched position
     /// queries. Output order matches `requests`.
     pub(in crate::linter) fn probe_types_at_offsets(
@@ -22,21 +22,21 @@ impl CorsaTypeAwareSession {
         if requests.is_empty() {
             return Ok(Vec::new());
         }
-        let document = self.active_document();
+        let document = self.document;
         let generated_source = document
-            .and_then(|document| document.rewritten_source.as_deref())
+            .rewritten_source
+            .as_deref()
             .unwrap_or(generated_source);
         let positions = profile!("patina.corsa_session.byte_to_utf16_batch", {
             let utf16 = super::utf16::Utf16Offsets::new(generated_source);
             requests
                 .iter()
                 .map(|(generated_offset, _, _)| {
-                    let generated_offset = document.map_or(*generated_offset, |document| {
+                    utf16.get(
                         document
                             .import_source_map
-                            .get_virtual_offset(*generated_offset)
-                    });
-                    utf16.get(generated_offset)
+                            .get_virtual_offset(*generated_offset),
+                    )
                 })
                 .collect::<Vec<_>>()
         });
@@ -52,7 +52,7 @@ impl CorsaTypeAwareSession {
         profile!(
             "patina.corsa_session.probe_type_batch",
             block_on(probe_types_at_positions(
-                &self.session,
+                self.session,
                 self.virtual_file_wire.as_str(),
                 positions,
                 options,

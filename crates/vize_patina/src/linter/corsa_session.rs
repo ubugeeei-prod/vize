@@ -62,20 +62,26 @@ pub(in crate::linter) fn escape_specifier(value: &str, quote: u8) -> String {
     escaped
 }
 
+/// One document in a published snapshot. Its wire path and import map
+/// stay paired even while another worker queries a different file.
+pub(in crate::linter) struct DocumentQuery<'a> {
+    session: &'a ProjectSession,
+    virtual_file_wire: String,
+    document: &'a virtual_documents::OpenedDocument,
+    pub(in crate::linter) no_unchecked_indexed_access: bool,
+}
+
 pub(crate) struct CorsaTypeAwareSession {
     session: ProjectSession,
     executable: PathBuf,
     project_root: PathBuf,
     tsconfig_path: Option<PathBuf>,
     session_root: PathBuf,
-    virtual_file_path: PathBuf,
-    virtual_file_wire: String,
     supports_overlay_updates: bool,
     overlay_version: i32,
     dependency_paths: vize_l0::FxHashSet<PathBuf>,
     dependency_cache: vize_l0::FxHashMap<PathBuf, vue_dependencies::CachedDocument>,
     vue_path_aliases: vue_dependencies::PathAliases,
-    active_filename: Option<String>,
     opened_documents: vize_l0::FxHashMap<String, virtual_documents::OpenedDocument>,
     published: virtual_documents::PublishedDocuments,
     #[cfg(test)]

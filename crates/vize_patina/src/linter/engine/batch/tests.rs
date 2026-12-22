@@ -319,3 +319,45 @@ const OTHER: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../tests/_fixtures/differential/linter/retained-projection-10440/Other.vue.txt"
 ));
+
+#[test]
+fn concurrent_documents_keep_their_own_types_and_diagnostic_order_after_edits() {
+    let Some(runtime) = runtime() else { return };
+    let root = tempfile::tempdir().unwrap();
+    std::fs::write(root.path().join("package.json"), "{}").unwrap();
+    let linter = configured(&runtime);
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(4)
+        .build()
+        .unwrap();
+    for revision in 0..2 {
+        let mut inputs = Vec::new();
+        let mut reports = Vec::new();
+        for i in (0..17).rev() {
+            let path = root.path().join(vize_l0::cstr!("file{i}.ts").as_str());
+            let filename = path.to_str().unwrap();
+            // Identical call offsets, different checker answers. Flip each file on refresh.
+            let pending = (i + revision) % 2 == 0;
+            let result = if pending {
+                "Promise<void>"
+            } else {
+                "void         "
+            };
+            let source = vize_l0::cstr!(
+                "export {{}};\n// 😀\ndeclare function save(): {result};\nsave();\n"
+            );
+            inputs.push((&linter, linter.prepare_script(&source, filename)));
+            reports.push(expected(
+                filename,
+                if pending {
+                    vec![floating(&source)]
+                } else {
+                    vec![]
+                },
+            ));
+        }
+        let actual = pool.install(|| Linter::lint_prepared_batch(inputs));
+        assert_eq!(actual.iter().map(complete).collect::<Vec<_>>(), reports);
+    }
+    Linter::finish_type_aware_lint(&[linter], &[]);
+}

@@ -143,10 +143,6 @@ impl CorsaTypeAwareSession {
                 self.remember_virtual_input(&filename, document);
             }
         }
-        if let Some((_, filename)) = inputs.last() {
-            self.retarget_virtual_file(filename);
-            self.active_filename = Some(filename.to_compact_string());
-        }
         Ok(())
     }
 }

@@ -59,12 +59,8 @@ impl PreparedLint {
         }
     }
 
-    fn evaluate(
-        &mut self,
-        linter: &Linter,
-        session: &mut CorsaTypeAwareSession,
-    ) -> Result<(), String> {
-        session.select_virtual_document(&self.filename)?;
+    fn evaluate(&mut self, linter: &Linter, session: &CorsaTypeAwareSession) -> Result<(), String> {
+        let session = &session.document_query(&self.filename)?;
         match &mut self.work {
             Work::Complete(_) => Ok(()),
             Work::Sfc(work) => work.plan.evaluate(linter, session),

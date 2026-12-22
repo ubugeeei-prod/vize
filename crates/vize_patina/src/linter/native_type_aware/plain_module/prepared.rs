@@ -1,6 +1,6 @@
 //! Owned plain-module checker work and its static findings.
 
-use super::super::{CorsaTypeAwareSession, Linter, TypeAwareFailure};
+use super::super::{DocumentQuery, Linter, TypeAwareFailure};
 use super::{Probe, report_probe};
 use crate::linter::PendingLintResult;
 use vize_l0::String;
@@ -37,7 +37,7 @@ impl PreparedPlainModule {
     pub(in crate::linter) fn evaluate(
         &mut self,
         _linter: &Linter,
-        session: &mut CorsaTypeAwareSession,
+        session: &DocumentQuery<'_>,
     ) -> Result<(), String> {
         let Some(plan) = &self.plan else {
             return Ok(());

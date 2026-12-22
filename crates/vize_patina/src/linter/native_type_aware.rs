@@ -1,6 +1,6 @@
 use super::{
     LintResult, Linter, PendingLintResult,
-    corsa_session::{CorsaTypeAwareSession, TypeProbe},
+    corsa_session::{CorsaTypeAwareSession, DocumentQuery, TypeProbe},
     corsa_session_pool::CorsaSessionKey,
 };
 use crate::diagnostic::LintDiagnostic;

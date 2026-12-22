@@ -1,5 +1,5 @@
 use super::super::{
-    CorsaTypeAwareSession, LintResult, RULE_NO_FLOATING_PROMISES, has_promise_like_return,
+    DocumentQuery, LintResult, RULE_NO_FLOATING_PROMISES, has_promise_like_return,
     markers::{MacroQuery, QueryKind},
     push_warning,
     reactivity_loss::ReactivityLossQuery,
@@ -19,7 +19,7 @@ pub(super) struct ProbeBatch<'a> {
 }
 
 pub(super) fn evaluate(
-    session: &mut CorsaTypeAwareSession,
+    session: &DocumentQuery<'_>,
     batch: ProbeBatch<'_>,
     result: &mut LintResult,
     should_warn_for_props: &mut bool,
