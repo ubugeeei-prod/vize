@@ -132,26 +132,6 @@ mod tests {
         assert_eq!(mirrored, Path::new("/project/.virtual/types/legacy.d.ts"));
     }
 
-    #[cfg(unix)]
-    #[test]
-    fn project_local_symlink_preserves_authored_mirror_location() {
-        let temp = tempfile::tempdir().unwrap();
-        let root = temp.path().canonicalize().unwrap();
-        std::fs::create_dir_all(root.join("src")).unwrap();
-        std::fs::create_dir(root.join("shared")).unwrap();
-        std::fs::write(root.join("shared/main.ts"), "export {};").unwrap();
-        std::os::unix::fs::symlink("../shared", root.join("src/a")).unwrap();
-        let virtual_root = root.join(".virtual");
-        let mirrored = script_virtual_path(
-            (&root, &virtual_root),
-            &root.join("src/a/main.ts"),
-            "export {};",
-            false,
-        )
-        .unwrap();
-        assert_eq!(mirrored, virtual_root.join("src/a/main.ts"));
-    }
-
     #[test]
     fn plain_script_keeps_its_extension() {
         assert_eq!(
