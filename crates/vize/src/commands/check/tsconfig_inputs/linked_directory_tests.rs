@@ -337,3 +337,29 @@ fn hidden_fallback_reconciles_links_it_discovers_itself() {
         [root.join(".storybook/a/count.ts")]
     );
 }
+
+#[test]
+fn explicit_files_and_linked_includes_do_not_repeat_one_directory_entry() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::create_dir(root.join("shared")).unwrap();
+    fs::write(root.join("shared/count.ts"), "export {};").unwrap();
+    symlink("../shared", root.join("src/a")).unwrap();
+    assert_eq!(
+        selected(&root, r#"{"files":["src/a/count.ts"],"include":["src"]}"#),
+        [root.join("shared/count.ts")]
+    );
+}
+
+#[test]
+fn empty_linked_hidden_fallback_keeps_its_directory_claims() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join(".storybook/z/shared")).unwrap();
+    fs::write(root.join(".storybook/z/shared/count.ts"), "export {};").unwrap();
+    symlink("z", root.join(".storybook/a")).unwrap();
+    symlink("shared", root.join(".storybook/z/b")).unwrap();
+    let config = r#"{"include":[".storybook/**/*.ts",".storybook/z/**/*.ts"],"exclude":[".storybook/a/**/*.ts",".storybook/z/shared/count.ts"]}"#;
+    assert!(selected(&root, config).is_empty());
+}

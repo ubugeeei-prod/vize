@@ -39,13 +39,18 @@ pub(super) fn collect_noting_any_input(
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
+    claims: &mut FxHashSet<PathBuf>,
 ) -> (Vec<PathBuf>, bool, bool) {
-    walk(
+    if claims.contains(root) {
+        return (Vec::new(), false, true);
+    }
+    walk_with_optional_claims(
         root,
         includes,
         excludes,
         options,
         SERIAL_WALK_DIRECTORY_BUDGET,
+        Some(claims),
     )
 }
 
@@ -67,6 +72,17 @@ fn walk(
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
     serial_budget: usize,
+) -> (Vec<PathBuf>, bool, bool) {
+    walk_with_optional_claims(root, includes, excludes, options, serial_budget, None)
+}
+
+fn walk_with_optional_claims(
+    root: &Path,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+    options: FileCollectionOptions,
+    serial_budget: usize,
+    claims: Option<&mut FxHashSet<PathBuf>>,
 ) -> (Vec<PathBuf>, bool, bool) {
     // Canonicalize only the root. The matched files are sorted after collection,
     // so the parallel walk can avoid
@@ -233,8 +249,18 @@ fn walk(
         });
     }
     if found_link.load(std::sync::atomic::Ordering::Relaxed) {
-        let (files, noted) =
-            linked_directories::walk(root, &normalized_root, includes, excludes, options);
+        let (files, noted) = match claims {
+            Some(claims) => linked_directories::walk_with_claims(
+                root,
+                &normalized_root,
+                includes,
+                excludes,
+                options,
+                claims,
+                true,
+            ),
+            None => linked_directories::walk(root, &normalized_root, includes, excludes, options),
+        };
         return (files, noted, true);
     }
     let noted = noted.load(std::sync::atomic::Ordering::Relaxed);
