@@ -10,8 +10,9 @@ use vize_l0::FxHashSet;
 use vize_l0::path::{is_git_metadata_path, normalize_windows_verbatim_path};
 
 use super::{
-    FileCollectionOptions, GlobSpec, InputSelection, is_declaration_name, is_generated_path,
-    selects_input_path, should_skip_generated_for_root, skip_implicit_package_directory,
+    FileCollectionOptions, GlobSpec, InputSelection, is_declaration_name,
+    is_generated_codegen_declaration_path, is_generated_path, selects_input_path,
+    should_skip_generated_for_root, skip_implicit_package_directory,
 };
 
 pub(super) fn walk(
@@ -120,6 +121,7 @@ pub(super) fn walk_with_claims(
                 continue;
             }
             if selects_input_path(&path, options, skip_generated, includes, excludes)
+                && !is_generated_codegen_declaration_path(&entry_path)
                 && (kind.is_file() || (kind.is_symlink() && entry_path.is_file()))
                 && (logical == physical || matches_approved_file(&path, &entry_path, physical_root))
             {
