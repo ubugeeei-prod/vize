@@ -302,3 +302,27 @@ export default () => {
     }
   }
 });
+
+void test("a script-only Vapor component keeps its styles and custom blocks beside the lowered JSX", async () => {
+  const { root, file } = project({
+    "Styled.vue": `<script lang="jsx">
+export default () => <button class="probe"><em>styled</em></button>;
+</script>
+<style scoped>
+.probe { color: red; }
+</style>
+<i18n lang="json">{ "en": {} }</i18n>`,
+  });
+  for (const server of [null, { watcher: { add() {} } } as never]) {
+    const result = await loadSfcModule(
+      state(root, { server, mergedOptions: { vapor: true, customBlocks: true } as never }),
+      file("Styled.vue"),
+    );
+    assert.ok(result?.map);
+    assertLoweredModule(result.code, "styled");
+    assert.match(result.code, /_template\("<button/);
+    assert.match(result.code, /import "[^"]*Styled\.vue[^"]*type=style[^"]*"/);
+    assert.equal(result.code.split("\n_sfc_main.__vapor = true\n").length, 2);
+    assert.equal(result.code.split("\nexport default _sfc_main").length, 2);
+  }
+});

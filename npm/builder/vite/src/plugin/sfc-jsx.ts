@@ -94,9 +94,12 @@ export function lowerSfcJsx(
   // A script-only Vapor component gets a generated marker and default
   // export, followed by any HMR code. Keep that suffix outside the JSX
   // pass so only authored references participate in component escape checks.
-  const marker = "\n_sfc_main.__vapor = true\nexport default _sfc_main";
-  const start = !ssr && compiledCode.endsWith(marker) ? emitted.code.indexOf(compiledCode) : -1;
-  const end = start < 0 ? emitted.code.length : start + compiledCode.length - marker.length;
+  // Style imports and custom blocks are written into the compiled code itself,
+  // so the marker is found by its own line rather than by the code before it.
+  const marker = "\n_sfc_main.__vapor = true\n";
+  const generated = !ssr && compiledCode.endsWith(`${marker}export default _sfc_main`);
+  const start = generated ? emitted.code.lastIndexOf(marker) : -1;
+  const end = start < 0 ? emitted.code.length : start;
   const suffix = emitted.code.slice(end);
   // Each helper import becomes a placeholder on its own line, so the lines the
   // SFC map describes stay where they are.
