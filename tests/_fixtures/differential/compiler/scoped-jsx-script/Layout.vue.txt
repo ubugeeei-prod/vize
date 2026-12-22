@@ -1,0 +1,17 @@
+<script lang="jsx">
+import { ref } from "vue";
+export default () => {
+  const count = ref(1);
+  return (
+    <button class="probe" onClick={() => count.value++}>
+      <em>hit</em> {count.value}
+    </button>
+  );
+};
+</script>
+
+<style scoped>
+.probe em {
+  color: red;
+}
+</style>
