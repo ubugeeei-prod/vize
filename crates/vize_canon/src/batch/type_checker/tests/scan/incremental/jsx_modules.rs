@@ -74,15 +74,24 @@ fn intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types() {
         &[
             (
                 "tsconfig.json",
-                r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","allowJs":true,"checkJs":true,"jsx":"preserve","jsxImportSource":"vue","skipLibCheck":true,"noEmit":true},"include":["src/**/*"]}"#,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/intrinsic-jsx-attributes-15056/tsconfig.json.txt"
+                )),
             ),
             (
                 "src/View.tsx",
-                r#"export const view = <p title={1} onClick={(event) => event.clientX}>hi</p>;"#,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/intrinsic-jsx-attributes-15056/src/View.tsx.txt"
+                )),
             ),
             (
                 "src/Other.jsx",
-                r#"export const other = <p title="ok" onClick={(event) => event.clientX}>hi</p>;"#,
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/intrinsic-jsx-attributes-15056/src/Other.jsx.txt"
+                )),
             ),
         ],
     );

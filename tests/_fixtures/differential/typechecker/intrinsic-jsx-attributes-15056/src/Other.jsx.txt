@@ -1,0 +1,1 @@
+export const other = <p title="ok" onClick={(event) => event.clientX}>hi</p>;

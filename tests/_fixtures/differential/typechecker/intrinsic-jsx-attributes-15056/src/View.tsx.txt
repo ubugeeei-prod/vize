@@ -1,0 +1,1 @@
+export const view = <p title={1} onClick={(event) => event.clientX}>hi</p>;
