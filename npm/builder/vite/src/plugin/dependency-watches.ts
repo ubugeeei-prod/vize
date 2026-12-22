@@ -10,6 +10,25 @@ interface WatchServer {
 // A restarted server has a new watcher and receives its own registrations.
 const serverWatches = new WeakMap<WatchServer["watcher"], Set<string>>();
 
+// A host such as Nuxt runs a client server and an SSR server around one plugin
+// instance. Each has its own watcher, and updates only its own modules.
+const environmentServers = new WeakMap<object, WatchServer>();
+
+export function noteEnvironmentServer(
+  server: WatchServer & { environments?: Readonly<Record<string, object>> },
+): void {
+  for (const environment of Object.values(server.environments ?? {}))
+    environmentServers.set(environment, server);
+}
+
+/** The server of the environment that asks, or the only one a host without environments has. */
+export function requestingServer(
+  environment: object | undefined,
+  server: WatchServer | null,
+): WatchServer | null {
+  return (environment && environmentServers.get(environment)) ?? server;
+}
+
 /**
  * Which registrations a build's watcher reads, so a transform registers a
  * compiler input as often as the rebuild needs it and no more often.

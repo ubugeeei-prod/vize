@@ -13,7 +13,8 @@ interface ProjectWatchApi {
 }
 
 // State copies used by precompilation share the same indexed cache object.
-const watched = new WeakMap<object, Map<string, string>>();
+// Each server watcher needs its own registrations within that cache's lifetime.
+const watched = new WeakMap<object, WeakMap<object, Map<string, string>>>();
 
 export function resetTypeProjectWatches(cache: object): void {
   watched.delete(cache);
@@ -32,17 +33,23 @@ export function watchTypeProject(
   context: TypeProjectContext | undefined,
   addWatchFile: ((path: string) => void) | undefined,
   api: ProjectWatchApi = native,
+  watcher: object = cache,
 ): boolean {
   if (!context || !addWatchFile) return true;
-  let projects = watched.get(cache);
+  let watchers = watched.get(cache);
+  let projects = watchers?.get(watcher);
   const knownRevision = projects?.get(context.root);
   const inputs = api.typeProjectInputs(context.root, context.revision, knownRevision);
   if (!inputs) return false;
   if (knownRevision === context.revision) return true;
   for (const input of new Set(inputs.map(withoutVerbatimPrefix))) addWatchFile(input);
+  if (!watchers) {
+    watchers = new WeakMap();
+    watched.set(cache, watchers);
+  }
   if (!projects) {
     projects = new Map();
-    watched.set(cache, projects);
+    watchers.set(watcher, projects);
   }
   projects.set(context.root, context.revision);
   return true;

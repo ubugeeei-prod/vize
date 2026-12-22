@@ -26,7 +26,7 @@ import {
 import { hostResolvedVueImporters } from "./host-vue-runtime.ts";
 import { LOAD_ID_FILTER, TRANSFORM_ID_FILTER, loadHook, transformHook } from "./load.ts";
 import { prepareBlockLoad } from "./prepare-load.ts";
-import { buildWatchScope, resetBuildWatches } from "./dependency-watches.ts";
+import { buildWatchScope, noteEnvironmentServer, resetBuildWatches } from "./dependency-watches.ts";
 import { getSfcModuleRequest, requestResolvedSfc, transformSfcModule } from "./sfc-module.ts";
 import { resetDemandCompiles, setCompileInputOwners } from "./demand-compile.ts";
 import { noteEnvironmentClosed, noteEnvironmentStarted } from "./sibling-compiles.ts";
@@ -337,6 +337,7 @@ export function vize(
 
     configureServer(devServer: ViteDevServer) {
       state.server = devServer;
+      noteEnvironmentServer(devServer);
       // Vite forwards file events to `watchChange`, but not directory events,
       // and a remounted workspace link is a directory event.
       devServer.watcher.on("all", (event: string, file: string) =>
