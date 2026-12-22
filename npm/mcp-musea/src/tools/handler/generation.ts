@@ -46,17 +46,17 @@ export async function handleGenerateVariants(
   const analysis = binding.analyzeSfc(source, { filename: absolutePath });
   const props = analysis.props.map((prop) => ({
     name: prop.name,
-    prop_type: prop.type,
+    propType: prop.type,
     required: prop.required,
-    default_value: prop.default_value,
+    defaultValue: prop.default_value,
   }));
 
   const relPath = `./${path.basename(absolutePath)}`;
   const result = binding.generateVariants(relPath, props, {
-    max_variants: args?.maxVariants as number | undefined,
-    include_default: args?.includeDefault as boolean | undefined,
-    include_boolean_toggles: args?.includeBooleanToggles as boolean | undefined,
-    include_enum_variants: args?.includeEnumVariants as boolean | undefined,
+    maxVariants: args?.maxVariants as number | undefined,
+    includeDefault: args?.includeDefault as boolean | undefined,
+    includeBooleanToggles: args?.includeBooleanToggles as boolean | undefined,
+    includeEnumVariants: args?.includeEnumVariants as boolean | undefined,
   });
 
   return {
@@ -66,11 +66,11 @@ export async function handleGenerateVariants(
         text: JSON.stringify(
           {
             componentPath: componentRelPath,
-            componentName: result.component_name,
-            artFileContent: result.art_file_content,
+            componentName: result.componentName,
+            artFileContent: result.artFileContent,
             variants: result.variants.map((variant) => ({
               name: variant.name,
-              isDefault: variant.is_default,
+              isDefault: variant.isDefault,
               props: variant.props,
               description: variant.description,
             })),
@@ -136,9 +136,9 @@ export async function handleGenerateDocs(
     source,
     { filename: resolved.absolutePath },
     {
-      include_source: args?.includeSource as boolean | undefined,
-      include_templates: args?.includeTemplates as boolean | undefined,
-      include_metadata: true,
+      includeSource: args?.includeSource as boolean | undefined,
+      includeTemplates: args?.includeTemplates as boolean | undefined,
+      includeMetadata: true,
     },
   );
   const formattedDoc = await buildDocumentation(binding, resolved, source, {
@@ -166,7 +166,7 @@ export async function handleGenerateDocs(
             markdown: formattedDoc?.markdown ?? doc.markdown,
             title: doc.title,
             category: doc.category,
-            variantCount: doc.variant_count,
+            variantCount: doc.variantCount,
           },
           null,
           2,
@@ -191,9 +191,9 @@ export async function handleGenerateCatalog(
     }
 
     const catalog = binding.generateArtCatalog(sources, {
-      include_source: args?.includeSource as boolean | undefined,
-      include_templates: args?.includeTemplates as boolean | undefined,
-      include_metadata: true,
+      includeSource: args?.includeSource as boolean | undefined,
+      includeTemplates: args?.includeTemplates as boolean | undefined,
+      includeMetadata: true,
     });
 
     return {
@@ -203,7 +203,7 @@ export async function handleGenerateCatalog(
           text: JSON.stringify(
             {
               markdown: catalog.markdown,
-              componentCount: catalog.component_count,
+              componentCount: catalog.componentCount,
               categories: catalog.categories,
               tags: catalog.tags,
             },

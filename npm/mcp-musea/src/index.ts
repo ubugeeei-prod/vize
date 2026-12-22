@@ -79,7 +79,7 @@ export function createMuseaServer(config: {
           order: parsed.metadata.order,
           variantCount: parsed.variants.length,
           variantNames: parsed.variants.map((variant) => variant.name),
-          defaultVariant: parsed.variants.find((variant) => variant.is_default)?.name,
+          defaultVariant: parsed.variants.find((variant) => variant.isDefault)?.name,
         });
       } catch (e) {
         console.error(`Failed to parse ${file}:`, e);

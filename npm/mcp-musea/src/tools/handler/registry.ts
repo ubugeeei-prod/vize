@@ -195,8 +195,8 @@ export async function handleGetVariant(
             variant: {
               name: variant.name,
               template: variant.template,
-              isDefault: variant.is_default,
-              skipVrt: variant.skip_vrt,
+              isDefault: variant.isDefault,
+              skipVrt: variant.skipVrt,
             },
             relatedVariants: parsed.variants.map((item) => item.name),
             componentAnalysis:

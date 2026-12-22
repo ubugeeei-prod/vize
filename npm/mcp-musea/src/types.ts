@@ -16,12 +16,12 @@ export interface NativeBinding {
     variants: Array<{
       name: string;
       template: string;
-      is_default: boolean;
-      skip_vrt: boolean;
+      isDefault: boolean;
+      skipVrt: boolean;
     }>;
-    has_script_setup: boolean;
-    has_script: boolean;
-    style_count: number;
+    hasScriptSetup: boolean;
+    hasScript: boolean;
+    styleCount: number;
   };
   artToCsf: (
     source: string,
@@ -33,13 +33,13 @@ export interface NativeBinding {
   generateArtPalette?: (
     source: string,
     artOptions?: { filename?: string },
-    paletteOptions?: { infer_options?: boolean; group_by_type?: boolean },
+    paletteOptions?: { inferOptions?: boolean; groupByType?: boolean },
   ) => {
     title: string;
     controls: Array<{
       name: string;
       control: string;
-      default_value?: unknown;
+      defaultValue?: unknown;
       description?: string;
       required: boolean;
       options: Array<{ label: string; value: unknown }>;
@@ -54,28 +54,28 @@ export interface NativeBinding {
     source: string,
     artOptions?: { filename?: string },
     docOptions?: {
-      include_source?: boolean;
-      include_templates?: boolean;
-      include_metadata?: boolean;
+      includeSource?: boolean;
+      includeTemplates?: boolean;
+      includeMetadata?: boolean;
     },
   ) => {
     markdown: string;
     filename: string;
     title: string;
     category?: string;
-    variant_count: number;
+    variantCount: number;
   };
   generateArtCatalog?: (
     sources: string[],
     docOptions?: {
-      include_source?: boolean;
-      include_templates?: boolean;
-      include_metadata?: boolean;
+      includeSource?: boolean;
+      includeTemplates?: boolean;
+      includeMetadata?: boolean;
     },
   ) => {
     markdown: string;
     filename: string;
-    component_count: number;
+    componentCount: number;
     categories: string[];
     tags: string[];
   };
@@ -98,27 +98,27 @@ export interface NativeBinding {
     componentPath: string,
     props: Array<{
       name: string;
-      prop_type: string;
+      propType: string;
       required: boolean;
-      default_value?: unknown;
+      defaultValue?: unknown;
     }>,
     config?: {
-      max_variants?: number;
-      include_default?: boolean;
-      include_boolean_toggles?: boolean;
-      include_enum_variants?: boolean;
-      include_boundary_values?: boolean;
-      include_empty_strings?: boolean;
+      maxVariants?: number;
+      includeDefault?: boolean;
+      includeBooleanToggles?: boolean;
+      includeEnumVariants?: boolean;
+      includeBoundaryValues?: boolean;
+      includeEmptyStrings?: boolean;
     },
   ) => {
     variants: Array<{
       name: string;
-      is_default: boolean;
+      isDefault: boolean;
       props: Record<string, unknown>;
       description?: string;
     }>;
-    art_file_content: string;
-    component_name: string;
+    artFileContent: string;
+    componentName: string;
   };
 }
 

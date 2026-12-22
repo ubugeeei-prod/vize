@@ -134,7 +134,7 @@ export async function readResource(ctx: ServerContext, uri: string) {
 
     if (binding.generateArtCatalog) {
       const sources = await Promise.all(arts.map((art) => fs.promises.readFile(art.path, "utf-8")));
-      const catalog = binding.generateArtCatalog(sources, { include_metadata: true });
+      const catalog = binding.generateArtCatalog(sources, { includeMetadata: true });
       return {
         contents: [{ uri, mimeType: "text/markdown", text: catalog.markdown }],
       };
@@ -276,8 +276,8 @@ export async function readResource(ctx: ServerContext, uri: string) {
               variant: {
                 name: variant.name,
                 template: variant.template,
-                isDefault: variant.is_default,
-                skipVrt: variant.skip_vrt,
+                isDefault: variant.isDefault,
+                skipVrt: variant.skipVrt,
               },
               relatedVariants: parsed.variants.map((item) => item.name),
             },
