@@ -1,0 +1,11 @@
+export function guarded(value: string | null, branch: "skip" | "text") {
+    return <div>{value === null ? null : branch === "skip" ? null : <p title={value} />}</div>;
+}
+
+export function guardedByAnd(value: string | null) {
+    return <div>{value !== null && <p title={value} />}</div>;
+}
+
+export function unguarded(value: string | null) {
+    return <p title={value} />;
+}

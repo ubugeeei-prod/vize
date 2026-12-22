@@ -107,6 +107,27 @@ fn render_emit(
             push_mapped_expr(out, mappings, value, context);
             out.push(')');
         }
+        JsxEmit::ConditionalScope(branches) => {
+            out.push('(');
+            for (condition, body) in branches {
+                if let Some(condition) = condition {
+                    out.push('(');
+                    push_mapped_expr(out, mappings, condition, context);
+                    out.push_str(") ? ");
+                }
+                render_sink_call(out, mappings, body, context);
+                if condition.is_some() {
+                    out.push_str(" : ");
+                }
+            }
+            if branches
+                .last()
+                .is_some_and(|(condition, _)| condition.is_some())
+            {
+                out.push_str("undefined");
+            }
+            out.push(')');
+        }
         JsxEmit::SlotScope(scope) => {
             // `__vize_jsx_component_slot__(<Host>, "<name>", (<pattern>) =>
             //  __vize_jsx_expr__(<body…>))`: the body is re-emitted inside the
@@ -152,6 +173,9 @@ fn emit_contains_component(emit: &JsxEmit) -> bool {
         // opening call needs the same helper block.
         JsxEmit::Component(_) | JsxEmit::SlotScope(_) => true,
         JsxEmit::ForScope { body, .. } => body.iter().any(emit_contains_component),
+        JsxEmit::ConditionalScope(branches) => branches
+            .iter()
+            .any(|(_, body)| body.iter().any(emit_contains_component)),
         JsxEmit::Expr(_) | JsxEmit::ModelTarget(_) | JsxEmit::NativeProp { .. } => false,
     }
 }
