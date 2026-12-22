@@ -470,7 +470,11 @@ fn linked_source_uses_the_config_that_selected_its_authored_path() {
         "export const count = rootGlobal;",
     )
     .unwrap();
-    fs::write(root.join("globals.d.ts"), "declare const rootGlobal: number;").unwrap();
+    fs::write(
+        root.join("globals.d.ts"),
+        "declare const rootGlobal: number;",
+    )
+    .unwrap();
     symlink("../shared", root.join("src/a")).unwrap();
     let owner = |file: PathBuf| {
         super::resolve_tsconfig_for_files(
