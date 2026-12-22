@@ -9,6 +9,20 @@ use crate::batch::error::{CorsaError, CorsaResult};
 mod commonjs_declaration;
 use commonjs_declaration::declaration_requires_commonjs_spelling;
 
+/// Mirror a source using its registered canonical path when available.
+pub(super) fn mirrored_source_path(
+    (project_root, virtual_root): (&Path, &Path),
+    path: &Path,
+    canonical: Option<&Path>,
+) -> CorsaResult<PathBuf> {
+    use super::build::{mirrored_canonical_virtual_path, mirrored_virtual_path};
+
+    match canonical {
+        Some(path) => mirrored_canonical_virtual_path(project_root, virtual_root, path),
+        None => mirrored_virtual_path(project_root, virtual_root, path),
+    }
+}
+
 /// Mirror `path` into the virtual project, given `roots` as
 /// `(project_root, virtual_root)`.
 ///
@@ -17,13 +31,13 @@ use commonjs_declaration::declaration_requires_commonjs_spelling;
 pub(in crate::batch) fn script_virtual_path(
     roots: (&Path, &Path),
     path: &Path,
+    canonical: Option<&Path>,
     content: &str,
     preserve_declaration_spelling: bool,
 ) -> CorsaResult<PathBuf> {
-    let (project_root, virtual_root) = roots;
     // Out-of-root scripts (a workspace barrel reached by the reachability
     // pass, #3887) mirror into the external escape subtree.
-    let mut virtual_path = super::build::mirrored_virtual_path(project_root, virtual_root, path)?;
+    let mut virtual_path = mirrored_source_path(roots, path, canonical)?;
     let Some(file_name) = virtual_path.file_name().and_then(|name| name.to_str()) else {
         return Err(CorsaError::PathError {
             path: path.to_path_buf(),
@@ -92,6 +106,7 @@ mod tests {
         script_virtual_path(
             (Path::new("/project"), Path::new("/project/.virtual")),
             &Path::new("/project/types").join(file_name),
+            None,
             content,
             false,
         )
@@ -125,6 +140,7 @@ mod tests {
         let mirrored = script_virtual_path(
             (Path::new("/project"), Path::new("/project/.virtual")),
             Path::new("/project/types/legacy.d.ts"),
+            None,
             "declare function f(): void;\nexport = f;\n",
             true,
         )

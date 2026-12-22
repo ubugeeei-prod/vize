@@ -75,6 +75,7 @@ impl super::VirtualProject {
             &self.project_root,
             &self.virtual_root,
             &original,
+            None,
             &target.virtual_path,
         ) else {
             return None;
