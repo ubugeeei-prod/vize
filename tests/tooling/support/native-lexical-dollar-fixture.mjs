@@ -17,6 +17,9 @@ import {
 
 const actualRoot = fs.realpathSync(new URL("../../../", import.meta.url));
 const corpusPath = "tests/_fixtures/differential/typechecker/lexical-dollar-slot-6879";
+const rustChannel = /^channel = "(.+)"$/mu.exec(
+  fs.readFileSync(path.join(actualRoot, "rust-toolchain.toml"), "utf8"),
+)[1];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 export const write = (root, file, body) => {
   const target = path.join(root, file);
@@ -152,7 +155,7 @@ export function createPacketFixture() {
     originalReceipts,
     buildTools: ["cargo", "rustc"].map((tool) => ({
       tool,
-      stdout: `${tool} 1.99.0 (nonexecuted fixture)\n`,
+      stdout: `${tool} ${rustChannel} (nonexecuted fixture)\n`,
       status: 0,
       signal: null,
     })),

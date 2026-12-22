@@ -20,10 +20,18 @@ assert.deepEqual(JSON.parse(readFileSync(join(root, "editor-diagnostics.json"), 
 assert(existsSync(join(root, "editor-hover.json")));
 const editorRuntime = JSON.parse(readFileSync(join(root, "editor-runtime.json"), "utf8"));
 const hash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
-assert.equal(
-  hash(join(root, "imported-runtime-props.fixture.rs")),
-  "73fc6c23f5a91296bb9bce4ef133b5781f27d7b8c0d4f1a5f8d3b10de018aaa8",
+// Bind the executed fixture to the qualified commit, so it cannot drift from its source.
+const fixture = readFileSync(join(root, "imported-runtime-props.fixture.rs"), "utf8");
+const committed = spawnSync(
+  "git",
+  [
+    "show",
+    `${requiredEnv("SOURCE_SHA")}:crates/vize_canon/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs`,
+  ],
+  { encoding: "utf8" },
 );
+assert.equal(committed.status, 0, committed.stderr);
+assert.equal(fixture, committed.stdout);
 assert.equal(readFileSync(join(root, "imported-runtime-props.status.txt"), "utf8"), "0\n");
 const importedRuntime = JSON.parse(
   readFileSync(join(root, "imported-runtime-props.runtime.json"), "utf8"),
@@ -41,7 +49,12 @@ for (const name of [
       `test batch::type_checker::tests::recent_issues::imported_runtime_props::${name} ... ok`,
     ),
   );
-assert(runtimeOutput.includes("test result: ok. 3 passed; 0 failed;"));
+const fixtureTests = fixture.match(/^#\[test\]$/gmu)?.length ?? 0;
+assert(fixtureTests >= 3);
+assert(
+  runtimeOutput.includes(`test result: ok. ${fixtureTests} passed; 0 failed; 0 ignored;`),
+  "every fixture test must run and pass",
+);
 for (const name of [
   "imported-runtime-define-props",
   "type-with-defaults-imported-omit",

@@ -128,7 +128,10 @@ fn capture(root: &Path, corsa: &Path, phase: &str, output: &Output) {
         return;
     };
     let thread = std::thread::current();
-    let capture = PathBuf::from(capture).join(thread.name().unwrap_or("unknown"));
+    let case = thread.name().unwrap_or("unknown");
+    // The consolidated integration binary prefixes test names with their module.
+    let case = case.rsplit("::").next().unwrap_or(case);
+    let capture = PathBuf::from(capture).join(case);
     std::fs::create_dir_all(&capture).unwrap();
     std::fs::write(capture.join(format!("{phase}.stdout.txt")), &output.stdout).unwrap();
     std::fs::write(capture.join(format!("{phase}.stderr.txt")), &output.stderr).unwrap();
