@@ -78,3 +78,14 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         Vec::new()
     }
 }
+
+/// Byte range of the first `name` directive's value.
+pub(super) fn directive_value_range(el: &ElementNode<'_>, name: &str) -> Option<(u32, u32)> {
+    el.props.iter().find_map(|prop| match prop {
+        PropNode::Directive(directive) if directive.name == name => {
+            let span = directive.exp.as_ref()?.loc().span;
+            Some((span.start, span.end))
+        }
+        _ => None,
+    })
+}
