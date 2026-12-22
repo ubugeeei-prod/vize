@@ -28,7 +28,34 @@ mod ssr_codegen_tests {
         );
         assert_eq!(
             result.code.as_str(),
-            "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>${_ctx.html}</div>`)\n}"
+            "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>${_ctx.html}</div>`)\n}\n"
+        );
+    }
+
+    #[cfg(feature = "legacy")]
+    #[test]
+    fn vue2_filters_are_resolved_once_after_the_directives() {
+        use crate::{SsrCompilerOptions, compile_ssr_with_options};
+        use vize_l0::{Allocator, config::VueVersion};
+
+        let allocator = Allocator::new();
+        let (_, errors, result) = compile_ssr_with_options(
+            &allocator,
+            "<p v-focus>{{ a | upper }}{{ b | upper | trim-end }}</p>",
+            SsrCompilerOptions {
+                dialect: VueVersion::V2,
+                ..SsrCompilerOptions::default()
+            },
+        );
+
+        assert!(errors.is_empty(), "Vue 2 filter errors: {errors:?}");
+        assert_eq!(
+            result.preamble.as_str(),
+            "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDirectiveProps as _ssrGetDirectiveProps } from \"@vue/server-renderer\"\nimport { resolveDirective as _resolveDirective, resolveFilter as _resolveFilter, mergeProps as _mergeProps } from \"vue\"\n"
+        );
+        assert_eq!(
+            result.code.as_str(),
+            "function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_focus = _resolveDirective(\"focus\")\n  const _filter_upper = _resolveFilter(\"upper\")\n  const _filter_trim_end = _resolveFilter(\"trim-end\")\n  _push(`<p${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)))}>${_ssrInterpolate(_filter_upper(_ctx.a))}${_ssrInterpolate(_filter_trim_end(_filter_upper(_ctx.b)))}</p>`)\n}\n"
         );
     }
 

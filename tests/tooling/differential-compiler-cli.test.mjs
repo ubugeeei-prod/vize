@@ -47,7 +47,7 @@ void test("ordinary source-built compiler records intentional syntax failures wi
     unverified: 0,
   });
   const vue1 = report.rows.filter((row) => row.id.startsWith("compiler/dialect/vue1-"));
-  assert.equal(vue1.length, 3);
+  assert.equal(vue1.length, 4);
   for (const row of vue1) {
     assert.equal(row.legacy.state, "failed");
     assert.equal(row.legacy.observation, null);

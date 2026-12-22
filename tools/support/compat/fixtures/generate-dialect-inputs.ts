@@ -35,6 +35,7 @@ const productions: Readonly<Record<string, (tokens: Readonly<Record<string, stri
     list: ({ loop = "", event = "" }) => `<ul>\n  <li ${loop} ${event}>{{ item }}</li>\n</ul>\n`,
     "raw-html": () => "<div>{{{ html }}}</div>\n",
     "attribute-interpolation": () => '<a href="{{ url }}">Open</a>\n',
+    filter: () => "<p>{{ message | upper }}</p>\n",
     "adjacent-attributes": () => '<div id="a"class="b"></div>\n',
     "void-close": () => "<img></img>\n",
   };

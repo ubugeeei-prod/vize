@@ -9,7 +9,7 @@ import {
 void test("rare dialect input inventory is generated from pinned grammar rules", () => {
   checkDialectInputs();
   const { inventory } = buildDialectInputs();
-  assert.equal(inventory.cases.length, 7);
+  assert.equal(inventory.cases.length, 8);
   assert.deepEqual(
     [...new Set(inventory.cases.flatMap((item) => item.dialects))].sort((a, b) =>
       a < b ? -1 : a > b ? 1 : 0,

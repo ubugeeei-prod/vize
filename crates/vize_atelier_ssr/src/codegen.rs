@@ -136,6 +136,9 @@ pub struct SsrCodegenContext<'a> {
     /// Directive names resolved through `_resolveDirective`, in first-use
     /// order, each declared once as `_directive_<name>`.
     resolved_directives: std::vec::Vec<String>,
+    /// Vue 2 pipe filters to resolve, in template order.
+    #[cfg(feature = "legacy")]
+    resolved_filters: std::vec::Vec<String>,
     /// Where asset declarations land: before the CSS-variable prelude.
     assets_start: usize,
 }
@@ -185,6 +188,8 @@ impl<'a> SsrCodegenContext<'a> {
             temps: 0,
             body_start: 0,
             resolved_directives: std::vec::Vec::new(),
+            #[cfg(feature = "legacy")]
+            resolved_filters: std::vec::Vec::new(),
             assets_start: 0,
         }
     }
@@ -225,6 +230,9 @@ impl<'a> SsrCodegenContext<'a> {
         if root.helpers.contains(&RuntimeHelper::Unref) {
             self.use_core_helper(RuntimeHelper::Unref);
         }
+        #[cfg(feature = "legacy")]
+        self.resolved_filters
+            .extend(root.filters.iter().map(|filter| String::from(*filter)));
 
         let is_fragment = css_vars::root_is_fragment(&root.children);
 
@@ -266,6 +274,8 @@ impl<'a> SsrCodegenContext<'a> {
         self.indent_level -= 1;
         self.push("}\n");
         self.declare_temps();
+        #[cfg(feature = "legacy")]
+        self.declare_filters();
         self.declare_directives();
 
         let preamble = self.build_preamble();
