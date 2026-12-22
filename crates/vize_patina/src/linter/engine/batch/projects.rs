@@ -92,21 +92,20 @@ fn finish_project(mut inputs: Vec<Input<'_>>, workers: usize) -> Vec<(usize, Lin
         };
         // The session mutex stays held until every reader has finished.
         // Nested Rayon work could steal a task waiting for that same mutex.
-        // Use disjoint scoped chunks and keep the caller on the first one.
+        // File costs vary with the requested facts. Only claim a file
+        // under the lock; leave all checker work outside it.
         let lanes = workers.clamp(1, 8).min(inputs.len().div_ceil(4));
-        let size = inputs.len().div_ceil(lanes);
-        let run = |chunk: &mut [Input<'_>], errors: &mut [Option<vize_l0::String>]| {
-            for (input, error) in chunk.iter_mut().zip(errors) {
-                *error = evaluate(input);
-            }
+        let pending = std::sync::Mutex::new(inputs.iter_mut().zip(&mut failures));
+        let run = || loop {
+            let next = pending.lock().unwrap_or_else(|err| err.into_inner()).next();
+            let Some((input, error)) = next else { break };
+            *error = evaluate(input);
         };
         std::thread::scope(|scope| {
-            let (first, rest) = inputs.split_at_mut(size);
-            let (first_errors, others) = failures.split_at_mut(size);
-            for (chunk, errors) in rest.chunks_mut(size).zip(others.chunks_mut(size)) {
-                scope.spawn(move || run(chunk, errors));
+            for _ in 1..lanes {
+                scope.spawn(run);
             }
-            run(first, first_errors);
+            run();
         });
         // Keep independent file queries available, then retire a suspect session.
         failures
