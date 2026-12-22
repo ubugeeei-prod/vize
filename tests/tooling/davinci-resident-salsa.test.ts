@@ -5,9 +5,13 @@
 // resident tier may name `salsa` (proven to fail on an injected edge), salsa is
 // pinned exactly with its `rayon` default off, and the `vize` binary's build
 // graph without default features contains neither salsa nor the resident crate.
+// The shipped `vize` keeps the default features, so its library must not name
+// the server crate either: only executables that name it link it.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { parse as parseToml } from "@iarna/toml";
 
@@ -103,4 +107,28 @@ test("the one-shot vize binary has no salsa in its build graph", () => {
     [...packages].filter((name) => name.startsWith("salsa") || residentTier.has(name)),
     [],
   );
+});
+
+/** Rust sources below `dir` that name the server crate, repo-relative and sorted. */
+function sourcesNamingServer(dir: string): string[] {
+  return fs
+    .readdirSync(path.join(repoRoot, dir), { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".rs"))
+    .map((name) => `${dir}/${name.replaceAll(path.sep, "/")}`)
+    .filter((name) => /\bvize_maestro\b/.test(readRepoFile(name)))
+    .sort();
+}
+
+test("only the adapter macro names the language server crate in the vize package", () => {
+  assert.deepEqual(sourcesNamingServer("crates/vize/src"), [
+    "crates/vize/src/cli/language_server.rs",
+  ]);
+  // The macro links the crate wherever it is used: `vize-lsp` and unit tests.
+  const users = fs
+    .readdirSync(path.join(repoRoot, "crates/vize/src"), { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".rs"))
+    .map((name) => name.replaceAll(path.sep, "/"))
+    .filter((name) => /maestro_language_server!\(/.test(readRepoFile(`crates/vize/src/${name}`)))
+    .sort();
+  assert.deepEqual(users, ["bin/vize-lsp.rs", "commands/lsp.rs"]);
 });
