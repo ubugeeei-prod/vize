@@ -112,9 +112,10 @@ pub use tailwind_restrictions::{
     TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions,
 };
 pub use template_rules::{
-    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
-    NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
-    NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoChildContentOptions,
+    NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
+    NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions,
+    RequireToggleInsideTransitionOptions, TemplateRuleOptions,
 };
 pub use v_bind_style::{VBindSameNameShorthand, VBindStyle, VBindStyleConfig, VBindStyleOptions};
 pub use v_on_event_hyphenation::{VOnEventHyphenationConfig, VOnEventHyphenationOptions};
