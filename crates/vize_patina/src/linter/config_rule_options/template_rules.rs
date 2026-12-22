@@ -5,9 +5,9 @@
 use super::super::config::Linter;
 use crate::rule::Rule;
 use crate::rules::vue::{
-    AttributeGroup, ConfiguredAttributeOrder, ConfiguredNoUnusedVars, NoDuplicateAttributes,
-    NoLoneTemplate, NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoUnusedVars,
-    NoVHtml,
+    AttributeGroup, ConfiguredAttributeOrder, ConfiguredNoChildContent, ConfiguredNoUnusedVars,
+    ConfiguredRequireToggleInsideTransition, NoDuplicateAttributes, NoLoneTemplate,
+    NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoUnusedVars, NoVHtml,
 };
 use vize_l0::config::{AttributeOrderGroup, TemplateRuleOptions};
 
@@ -26,6 +26,17 @@ pub(super) fn apply(mut linter: Linter, options: &TemplateRuleOptions) -> Linter
                 value.sort_line_length,
                 value.ignore_v_bind_object,
             ),
+        );
+    }
+    if let Some(value) = &options.no_child_content {
+        let directives = value.additional_directives.iter().map(|name| name.as_str());
+        replace(&mut linter, ConfiguredNoChildContent::new(directives));
+    }
+    if let Some(value) = &options.require_toggle_inside_transition {
+        let directives = value.additional_directives.iter().map(|name| name.as_str());
+        replace(
+            &mut linter,
+            ConfiguredRequireToggleInsideTransition::new(directives),
         );
     }
     if let Some(value) = options.no_duplicate_attributes {
