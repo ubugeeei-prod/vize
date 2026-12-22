@@ -1,13 +1,12 @@
-import assert from "node:assert/strict";
 import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { HOST_PLUGINS, pageEntry } from "./hosts.ts";
 import { viteSources, type ViteCombination, type ViteTopology } from "./plan.ts";
 
+/** An installed Vue mode: the packages of its fixture and the plugin under test. */
 export interface ViteToolchain {
   /** Directory whose node_modules holds the host packages. */
   runtime: string;
-  /** Installed Vue package for each Vue mode the matrix names. */
-  vue: Readonly<Record<string, string>>;
   /** The Vize plugin package under test. */
   plugin: string;
 }
@@ -80,28 +79,19 @@ function write(file: string, text: string): void {
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
-/** The parent page: a Vize-compiled SFC that owns the probe and its prop. */
-function page(vapor: boolean, specifier: string, label: string | null) {
-  const create = vapor ? "createVaporApp" : "createApp";
-  return {
-    main: `import { ${create} } from "vue";
-import App from "./App.vue";
-const app = ${create}(App);
-app.mount("#app");
-globalThis.__v1Unmount = () => app.unmount();
-`,
-    app: `<script setup${vapor ? " vapor" : ""}>
+/** The parent of the probe, compiled like every SFC of the project. */
+const parent = (vapor: boolean, specifier: string, label: string | null) =>
+  `<script setup${vapor ? " vapor" : ""}>
 import Probe from ${JSON.stringify(specifier)};
 </script>
 <template><Probe${label === null ? "" : ` label="${label}"`} /></template>
-`,
-  };
-}
+`;
 
 /** `jsxMode` picks the renderer of JSX; a JSX module is Vize's only when included. */
-function pluginOptions({ vapor, extension }: ViteCombination): string {
+function pluginOptions({ vapor, extension, host }: ViteCombination): string {
+  if (host === "vue2") return '{ vueVersion: "2.7" }';
   const options = [
-    ...(extension === "vue" ? [] : [`include: /\\.(?:vue|${extension})$/`]),
+    ...(extension === "vue" || host ? [] : [`include: /\\.(?:vue|${extension})$/`]),
     ...(vapor ? ["vapor: true", 'jsxMode: "vapor"'] : []),
   ];
   return options.length > 0 ? `{ ${options.join(", ")} }` : "";
@@ -111,7 +101,7 @@ const config = (combination: ViteCombination) => `import { writeFileSync } from 
 import { createRequire } from "node:module";
 import path from "node:path";
 import vize from "@vizejs/vite-plugin";
-
+${combination.host ? `import host from "${HOST_PLUGINS[combination.host].from}";\n` : ""}
 const report = process.env.V1_VITE_REPORT;
 const plugin = createRequire(createRequire(import.meta.url).resolve("@vizejs/vite-plugin"));
 const token = () => plugin("@vizejs/native").getNativeBuildToken();
@@ -134,7 +124,7 @@ const observe = {
   },
 };
 export default {
-  plugins: [vize(${pluginOptions(combination)}), observe],
+  plugins: [vize(${pluginOptions(combination)}), ${combination.host ? "host(), " : ""}observe],
   resolve: { alias: { "@": path.join(import.meta.dirname, "src") } },
   build: {
     minify: false,
@@ -154,17 +144,19 @@ export function writeViteProject(
   workspace = realpathSync(workspace);
   const { entry, specifier, ...place } = viteLayout(combination, topology);
   const root = path.join(workspace, place.root);
-  const { typed, extension, vapor } = combination;
+  const { typed, extension, vapor, host } = combination;
   const layout = (text: string) => (topology === "crlf" ? text.replaceAll("\n", "\r\n") : text);
 
   const installed = path.join(toolchain.runtime, "node_modules");
   const modules = path.join(root, "node_modules");
-  const vuePackage = toolchain.vue[combination.vue];
-  assert.ok(vuePackage, `no installed Vue for mode ${combination.vue}`);
-  const vue = path.join(installed, vuePackage);
+  const vue = path.join(installed, "vue");
   link(path.join(installed, "vite"), path.join(modules, "vite"));
   link(vue, path.join(modules, "vue"));
   link(toolchain.plugin, path.join(modules, "@vizejs/vite-plugin"));
+  if (host) {
+    const name = HOST_PLUGINS[host].package;
+    link(path.join(installed, name), path.join(modules, name));
+  }
 
   const compilerOptions = {
     target: "ESNext",
@@ -212,9 +204,11 @@ export function writeViteProject(
       layout("export interface ProbeProps {\n  label?: string;\n}\n"),
     );
 
-  const { main, app } = page(vapor, specifier, boundary ? null : "雪🌸 hit");
-  write(path.join(root, "src", entry), layout(main));
-  write(path.join(root, "src/App.vue"), layout(app));
+  write(path.join(root, "src", entry), layout(pageEntry(host, vapor)));
+  write(
+    path.join(root, "src/App.vue"),
+    layout(parent(vapor, specifier, boundary ? null : "雪🌸 hit")),
+  );
   write(
     path.join(root, "index.html"),
     `<div id="app"></div>\n<script type="module" src="/src/${entry}"></script>\n`,

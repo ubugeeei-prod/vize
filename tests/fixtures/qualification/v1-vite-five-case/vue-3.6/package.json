@@ -1,0 +1,14 @@
+{
+  "name": "vize-v1-vite-five-case-vue-3.6",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "happy-dom": "21.0.4",
+    "vite": "8.4.5",
+    "vue": "3.6.0-rc.19",
+    "vue-jsx-vapor": "3.2.26"
+  },
+  "overrides": {
+    "vue": "$vue"
+  }
+}

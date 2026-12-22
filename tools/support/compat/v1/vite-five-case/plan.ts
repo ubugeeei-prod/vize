@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { type V1_TOPOLOGIES, type buildV1SupportMatrix } from "../support-matrix.ts";
+import { hostComponent, hostNegative, type ViteHost } from "./hosts.ts";
 
 export const VITE_SFC_KINDS = ["sfc-js", "sfc-ts", "sfc-jsx", "sfc-tsx"] as const;
-export const VITE_MODULE_KINDS = ["jsx-explicit-include", "tsx-explicit-include"] as const;
+export const VITE_MODULE_KINDS = [
+  "jsx-explicit-include",
+  "tsx-explicit-include",
+  "jsx",
+  "tsx",
+] as const;
 export type ViteKind = (typeof VITE_SFC_KINDS)[number] | (typeof VITE_MODULE_KINDS)[number];
 export type ViteTopology = (typeof V1_TOPOLOGIES)[number];
 
@@ -16,12 +22,15 @@ export interface ViteCombination {
   /** The extension of the component's file; `jsx` and `tsx` are whole modules. */
   extension: "vue" | "jsx" | "tsx";
   typed: boolean;
+  /** The compiler that owns the component, when that is not Vize. */
+  host: ViteHost | null;
 }
 
-/** The package that the runtime fixture installs for each Vue mode. */
-export const VITE_VUE_PACKAGES: Readonly<Record<string, string>> = {
-  "3.x": "vue",
-  "3.6+-vapor": "vue-vapor",
+/** The frozen fixture of each Vue mode, which installs that Vue, its Vite and its hosts. */
+export const VITE_VUE_FIXTURES: Readonly<Record<string, string>> = {
+  "3.x": "vue-3.x",
+  "3.6+-vapor": "vue-3.6",
+  "2.7": "vue-2.7",
 };
 
 type Matrix = ReturnType<typeof buildV1SupportMatrix>;
@@ -33,11 +42,15 @@ export function viteCombinations(matrix: Matrix): ViteCombination[] {
     const module = VITE_MODULE_KINDS.find((value) => value === sourceKind);
     const kind = sfc ?? module;
     if (product !== "vite" || !kind) return [];
-    // Vapor templates and Vue 2.7 are not among them yet.
-    if (sfc && backend !== "vdom" && !(backend === "vapor" && kind.endsWith("sx"))) return [];
-    const extension = module ? (module === "tsx-explicit-include" ? "tsx" : "jsx") : "vue";
+    // Vapor templates are not among them yet.
+    if (sfc && backend === "vapor" && !kind.endsWith("sx")) return [];
+    const vapor = backend === "vapor";
+    const extension = module ? (module.startsWith("tsx") ? "tsx" : "jsx") : "vue";
     const typed = extension === "tsx" || kind === "sfc-ts" || kind === "sfc-tsx";
-    return [{ id, kind, vue, backend, vapor: backend === "vapor", extension, typed }];
+    const jsxHost = vapor ? "vue-jsx-vapor" : "vue-jsx";
+    const host =
+      backend === "host-vdom" ? "vue2" : kind === "jsx" || kind === "tsx" ? jsxHost : null;
+    return [{ id, kind, vue, backend, vapor, extension, typed, host }];
   });
 }
 
@@ -140,7 +153,8 @@ export const isJsxComponent = ({ extension, kind, vapor }: ViteCombination) =>
  * roots and an empty list, and keeps markup-like text inside a string.
  */
 function component(combination: ViteCombination, boundary: boolean): string {
-  const { kind, vapor, typed } = combination;
+  const { kind, vapor, typed, host } = combination;
+  if (host) return hostComponent(host, typed, boundary);
   if (combination.extension !== "vue") return moduleComponent(combination, boundary);
   if (isJsxComponent(combination)) return vaporJsx(combination, boundary);
   const jsx = kind === "sfc-jsx" || kind === "sfc-tsx";
@@ -202,14 +216,14 @@ export function viteSources(combination: ViteCombination, topology: ViteTopology
   const malformed = applyViteEdit(positive, malformedEdit);
   const repairEdit = replaceOnce(malformed, broken, whole);
   assert.equal(applyViteEdit(malformed, repairEdit), positive);
+  const wrong = combination.host
+    ? hostNegative(combination.host, combination.typed)
+    : jsx
+      ? { before: `</${jsxTag(combination)}>`, after: "</i>" }
+      : { before: "<button ", after: "<button v-else " };
   return {
     positive,
-    negative: applyViteEdit(
-      positive,
-      jsx
-        ? replaceOnce(positive, `</${jsxTag(combination)}>`, "</i>")
-        : replaceOnce(positive, "<button ", "<button v-else "),
-    ),
+    negative: applyViteEdit(positive, replaceOnce(positive, wrong.before, wrong.after)),
     boundary: layout(component(combination, true)),
     malformed,
     malformedEdit,
