@@ -160,7 +160,7 @@ void test("the full Patina inventory partitions declared script and fix support 
     capturePatinaRegistry([{ ...native[0], plainScripts: 0 }, ...native.slice(1)]),
   );
   const matrix = buildV1SupportMatrix();
-  assert.equal(matrix.patinaRules.ruleCount, 384);
+  assert.equal(matrix.patinaRules.ruleCount, 385);
   assert.deepEqual(matrix.patinaRules.declarations, [
     { plainScripts: false, fixable: false, count: 264 },
     { plainScripts: false, fixable: true, count: 24 },
