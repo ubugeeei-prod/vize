@@ -72,6 +72,7 @@ mod imported_runtime_props;
 mod instance_input_keys;
 mod javascript_sfc_membership;
 mod json_alias_parent_boundaries;
+mod intrinsic_jsx_attributes;
 mod jsx_map_template_refs;
 mod large_declaration_identity;
 mod legacy_js_mixin_receiver;
