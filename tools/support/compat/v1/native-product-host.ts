@@ -13,6 +13,7 @@ import {
 } from "./five-case-receipts.ts";
 import { patinaFixture } from "./patina-five-case.ts";
 import { glyphExamples } from "./glyph-five-case.ts";
+import { mapperProjects } from "./mapper-five-case.ts";
 import type { buildV1SupportMatrix } from "./support-matrix.ts";
 
 export function glyphHostReceipts(
@@ -20,7 +21,7 @@ export function glyphHostReceipts(
   context: CompilerReceiptContext,
   bundles: V1FiveCaseReceiptBundle[],
 ) {
-  return hostReceipts(matrix, context, bundles, "formatter");
+  return hostReceipts(matrix, context, bundles, "formatter", "glyph", glyphExamples());
 }
 
 export function patinaHostReceipts(
@@ -28,14 +29,24 @@ export function patinaHostReceipts(
   context: CompilerReceiptContext,
   bundles: V1FiveCaseReceiptBundle[],
 ) {
-  return hostReceipts(matrix, context, bundles, "native-linter");
+  return hostReceipts(matrix, context, bundles, "native-linter", "patina", patinaFixture());
+}
+
+export function mapperHostReceipts(
+  matrix: ReturnType<typeof buildV1SupportMatrix>,
+  context: CompilerReceiptContext,
+  bundles: V1FiveCaseReceiptBundle[],
+) {
+  return hostReceipts(matrix, context, bundles, "content-mapper", "mapper", mapperProjects());
 }
 
 function hostReceipts(
   matrix: ReturnType<typeof buildV1SupportMatrix>,
   context: CompilerReceiptContext,
   bundles: V1FiveCaseReceiptBundle[],
-  product: "formatter" | "native-linter",
+  product: "formatter" | "native-linter" | "content-mapper",
+  prefix: string,
+  examples: unknown,
 ) {
   validateV1FiveCaseReceiptBundles(matrix, bundles);
   const platform = compilerPlatform(context);
@@ -46,7 +57,7 @@ function hostReceipts(
   const selectors = new Map(
     matrix.caseSelectors.filter((s) => s.product === product).map((s) => [s.id, s]),
   );
-  const fixture = digest(product === "formatter" ? glyphExamples() : patinaFixture());
+  const fixture = digest(examples);
   const result: V1ExactCandidateReceiptBundle = {
     schema: V1_EXACT_CANDIDATE_BUNDLE_SCHEMA,
     receipts: [],
@@ -80,11 +91,7 @@ function hostReceipts(
     assert.equal(rows.length, 1);
     result.receipts.push({
       schema: V1_EXACT_CANDIDATE_RECEIPT_SCHEMA,
-      id:
-        (product === "formatter" ? "glyph-host:" : "patina-host:") +
-        receipt.id +
-        ":" +
-        receipt.receiptSha256,
+      id: `${prefix}-host:${receipt.id}:${receipt.receiptSha256}`,
       classification: receipt.case === "negative" ? "automated-negative" : "automated-positive",
       row: rows[0]!.id,
       outcome: "passed",

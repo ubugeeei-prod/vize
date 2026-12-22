@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkProduct } from "../../tools/support/compat/v1/check-five-case-receipts.ts";
+import { mapperHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
+import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import { mapperProduct } from "../../tools/support/compat/v1/mapper-five-case-receipts.ts";
 import {
   mapperProjects,
@@ -134,4 +136,52 @@ void test("stale or identically corrupted captures are rejected in both processe
     (a) => a.projects[0]!.cases[3]!.edits![0]!.start++,
     (a) => (a.projects[0]!.control.stdout = ""),
   ]);
+});
+
+void test("content mapper cases on one host admit only that host's rows", () => {
+  const matrix = buildV1SupportMatrix();
+  const hosts = [
+    { platform: "darwin", architecture: "arm64", target: "aarch64-apple-darwin" },
+    { platform: "win32", architecture: "x64", target: "x86_64-pc-windows-msvc" },
+    { platform: "linux", architecture: "x64", target: "x86_64-unknown-linux-gnu" },
+    { platform: "linux", architecture: "arm64", target: "aarch64-unknown-linux-musl" },
+  ] as const;
+  for (const { platform, architecture, target } of hosts)
+    for (const runtime of ["bun-1.3.14", "node-22", "node-24"] as const) {
+      const musl = target.endsWith("-musl");
+      if (musl && runtime !== "node-24") continue;
+      const bun = runtime.startsWith("bun");
+      const node = runtime === "node-22" ? "v22.22.0" : "v24.14.0";
+      const host = {
+        ...context,
+        platform,
+        architecture,
+        backend: "vdom" as const,
+        ...(musl ? { libc: "musl" as const } : {}),
+        ...(bun
+          ? { runtimeNode: undefined, runtimeBun: "1.3.14" }
+          : { runtimeNode: node, runtimeBun: undefined }),
+      };
+      const capture = {
+        ...attempt(mapperProduct),
+        os: platform,
+        architecture,
+        node: bun ? "v24.3.0" : node,
+        ...(bun ? { bun: "1.3.14" } : {}),
+        glibc: platform === "linux" && !musl ? "2.39" : null,
+        ...(musl ? { muslLoader: "/lib/ld-musl-aarch64.so.1" } : {}),
+      };
+      const bundles = projectBundles(mapperProduct, host, binary, [
+        capture,
+        structuredClone(capture),
+      ]);
+      const rows = mapperHostReceipts(matrix, host, bundles);
+      assert.equal(rows.length, 10);
+      assert.deepEqual(
+        [...new Set(rows.map((r) => String(r.row)))].toSorted(),
+        ["2.7", "3.x"].map((vue) => `content-mapper/${vue}/analysis/${runtime}/${target}`),
+      );
+      assert.throws(() => mapperHostReceipts(matrix, host, bundles.slice(1)));
+      assert.throws(() => mapperHostReceipts(matrix, { ...host, runAttempt: 2 }, bundles));
+    }
 });

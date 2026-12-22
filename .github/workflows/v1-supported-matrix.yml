@@ -232,6 +232,9 @@ jobs:
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         working-directory: npm/cli
         run: vp pack
+      - name: Build the Windows entry of the content mapper
+        if: ${{ runner.os == 'Windows' }}
+        run: node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe
       - name: Observe both actual processes before five-case admission
         run: node tools/commands/release/v1-compiler-five-case.ts
       - name: Publish only verified five-case bundles
@@ -371,6 +374,9 @@ jobs:
         run: node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile
       - name: Apply the native package entrypoint to the cross-build
         run: node npm/native/scripts/sync-entrypoint.mjs
+      - name: Pack the vize launcher that runs the musl image
+        working-directory: npm/cli
+        run: vp pack
       - name: Verify the loaded image and all VDOM and Glyph selectors on Alpine
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/qualify-musl-host.sh"
