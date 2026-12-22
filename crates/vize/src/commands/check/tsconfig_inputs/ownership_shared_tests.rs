@@ -88,3 +88,29 @@ fn overlapping_referenced_projects_fail_closed_to_solution_shell() {
         canonicalize_non_verbatim(&root.path().join("tsconfig.json"))
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn linked_source_uses_the_config_that_selected_its_authored_path() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = canonicalize_non_verbatim(temp.path());
+    write(
+        &root,
+        "tsconfig.json",
+        r#"{"include":["src","globals.d.ts"],"references":[{"path":"./shared"}]}"#,
+    );
+    write(&root, "shared/tsconfig.json", r#"{"include":["*.ts"]}"#);
+    write(&root, "shared/count.ts", "export const count = rootGlobal;");
+    write(&root, "globals.d.ts", "declare const rootGlobal: number;");
+    std::fs::create_dir(root.join("src")).unwrap();
+    std::os::unix::fs::symlink("../shared", root.join("src/a")).unwrap();
+
+    assert_eq!(
+        owner(&root, root.join("src/a/count.ts")),
+        root.join("tsconfig.json")
+    );
+    assert_eq!(
+        owner(&root, root.join("shared/count.ts")),
+        root.join("shared/tsconfig.json")
+    );
+}
