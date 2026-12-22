@@ -25,6 +25,7 @@ mod errors;
 mod paths;
 mod probe;
 mod session;
+mod snapshot_answers;
 mod utf16;
 mod virtual_documents;
 mod vue_dependencies;
@@ -66,6 +67,7 @@ pub(in crate::linter) fn escape_specifier(value: &str, quote: u8) -> String {
 /// stay paired even while another worker queries a different file.
 pub(in crate::linter) struct DocumentQuery<'a> {
     session: &'a ProjectSession,
+    answers: &'a snapshot_answers::SnapshotAnswers,
     virtual_file_wire: String,
     document: &'a virtual_documents::OpenedDocument,
     pub(in crate::linter) no_unchecked_indexed_access: bool,
@@ -73,6 +75,8 @@ pub(in crate::linter) struct DocumentQuery<'a> {
 
 pub(crate) struct CorsaTypeAwareSession {
     session: ProjectSession,
+    /// Replaced whenever `session` moves to another snapshot.
+    answers: snapshot_answers::SnapshotAnswers,
     executable: PathBuf,
     project_root: PathBuf,
     tsconfig_path: Option<PathBuf>,

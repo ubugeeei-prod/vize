@@ -111,6 +111,7 @@ impl CorsaTypeAwareSession {
                 .sort_unstable_by(|left, right| wire(left).cmp(wire(right)));
             changes.deleted.dedup();
             self.note_refresh(&changes);
+            self.answers = super::snapshot_answers::SnapshotAnswers::default();
             let summary = (!changes.created.is_empty()
                 || !changes.changed.is_empty()
                 || !changes.deleted.is_empty())

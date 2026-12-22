@@ -4,7 +4,6 @@ use super::{
     PromiseChecker, REFERENCE, TYPE_PARAMETER, UNION, UNKNOWN,
 };
 use corsa::api::TypeResponse;
-use vize_l0::String as CompactString;
 
 impl PromiseChecker<'_> {
     pub(super) async fn classify_argument(
@@ -303,12 +302,10 @@ impl PromiseChecker<'_> {
         if !self.members.contains_key(&ty.id) {
             let names = self
                 .session
-                .get_properties_of_type(ty.id.clone())
+                .properties(&ty.id)
                 .await
                 .unwrap_or_default()
-                .into_iter()
-                .map(|property| CompactString::from(property.name.as_str()))
-                .collect::<Vec<_>>();
+                .names;
             self.members.insert(ty.id.clone(), names);
         }
         Ok(self.members.get(&ty.id).is_some_and(|names| {

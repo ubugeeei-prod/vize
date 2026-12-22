@@ -211,7 +211,7 @@ async fn read_parameters(
     declaration: &NodeHandle,
 ) -> Option<Parameters> {
     let path = declaration.declaring_path()?;
-    let encoded = checker.source_file(path.as_str()).await?;
+    let encoded = checker.source_file(path.as_str())?;
     let syntax = CheckerSyntax::read(encoded.as_bytes()).ok()?;
     let index = syntax.index_of(declaration)?;
     // The `typeParameters` property bit of each declaration kind.

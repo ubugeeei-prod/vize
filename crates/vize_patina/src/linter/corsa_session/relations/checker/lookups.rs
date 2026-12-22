@@ -9,13 +9,14 @@ impl Checker<'_> {
         if let Some(properties) = self.properties.get(&ty.id) {
             return properties.clone();
         }
-        let properties = self
-            .session
-            .get_properties_of_type(ty.id.clone())
-            .await
-            .unwrap_or_default();
+        let properties = self.session.property_symbols(&ty.id).await;
         self.properties.insert(ty.id.clone(), properties.clone());
         properties
+    }
+
+    pub(in super::super) async fn has_no_properties(&mut self, ty: &TypeResponse) -> bool {
+        let properties = self.session.properties(&ty.id).await;
+        properties.unwrap_or_default().names.is_empty()
     }
 
     pub(in super::super) async fn property(
@@ -40,17 +41,11 @@ impl Checker<'_> {
         &mut self,
         symbol: &SymbolResponse,
     ) -> Option<TypeResponse> {
-        if let Some(ty) = self.symbol_types.get(&symbol.id) {
-            return ty.clone();
-        }
-        let ty = self
-            .session
+        self.session
             .get_type_of_symbol(symbol.id.clone())
             .await
             .ok()
-            .flatten();
-        self.symbol_types.insert(symbol.id.clone(), ty.clone());
-        ty
+            .flatten()
     }
 
     pub(in super::super) async fn signatures(
@@ -58,17 +53,10 @@ impl Checker<'_> {
         ty: &TypeResponse,
         kind: i32,
     ) -> Vec<SignatureResponse> {
-        let key = (ty.id.clone(), kind);
-        if let Some(signatures) = self.signatures.get(&key) {
-            return signatures.clone();
-        }
-        let signatures = self
-            .session
+        self.session
             .get_signatures_of_type(ty.id.clone(), kind)
             .await
-            .unwrap_or_default();
-        self.signatures.insert(key, signatures.clone());
-        signatures
+            .unwrap_or_default()
     }
 
     pub(in super::super) async fn return_type(

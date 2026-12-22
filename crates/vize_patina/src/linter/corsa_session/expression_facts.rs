@@ -26,6 +26,7 @@ use super::type_node_facts::{TypeNodeProbe, TypePartFact};
 use super::type_shape::{
     ShapeCache, ShapeRequest, describe as describe_shape, predicate as predicate_fact,
 };
+pub(super) use batch::same_file;
 use batch::{apply_symbols, parameter_types, promise_fact, type_responses};
 use corsa::api::{NodeHandle, TypeResponse};
 use corsa::fast::ToCompactString as _;
@@ -257,7 +258,7 @@ impl DocumentQuery<'_> {
             .collect::<Vec<_>>();
         let file = self.virtual_file_wire.as_str();
         block_on(async {
-            let memo = CheckerMemo::new(self.session);
+            let memo = CheckerMemo::new(self.session, self.answers);
             let (facts, located) = vize_l0::profile!(
                 "patina.type_aware.expression.facts",
                 load(&memo, file, source, &ranges, queries, &extra).await
@@ -299,7 +300,6 @@ async fn load(
     queries: &[ExpressionQuery],
     extra: &[((u32, u32), bool)],
 ) -> corsa::Result<(Vec<ExpressionFact>, Option<Located>)> {
-    let session = memo.session();
     let mut spans = ranges.to_vec();
     spans.extend(extra.iter().map(|(span, _)| *span));
     let mut widen = queries
@@ -313,7 +313,7 @@ async fn load(
         source_file_kind,
     } = vize_l0::profile!(
         "patina.type_aware.expression.types",
-        type_responses(session, file, source, &spans, &widen).await
+        type_responses(memo, file, source, &spans, &widen).await
     )?;
     if responses.len() != spans.len() {
         return Err(corsa::CorsaError::Protocol(
@@ -361,7 +361,11 @@ async fn load(
         };
         let mut fact = ExpressionFact {
             type_texts: memo.type_texts(response).await,
-            property_names: memo.property_names(response).await,
+            property_names: memo
+                .properties(&response.id)
+                .await
+                .unwrap_or_default()
+                .names,
             type_id: Some(CompactString::from(response.id.as_str())),
             type_flags: Some(response.flags),
             ..ExpressionFact::default()
@@ -463,7 +467,7 @@ async fn load(
         facts.push(fact);
     }
     if queries.iter().any(|query| query.symbols) {
-        apply_symbols(session, file, ranges, queries, &mut facts).await;
+        apply_symbols(memo, file, ranges, queries, &mut facts).await;
     }
     Ok((facts, located))
 }

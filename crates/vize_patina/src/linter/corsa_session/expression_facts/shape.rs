@@ -275,16 +275,17 @@ impl<'a> Shapes<'a> {
         out.insert("constructable".into(), json!(constructable));
         let properties = self
             .session
-            .get_properties_of_type(ty.id.clone())
+            .properties(&ty.id)
             .await
-            .unwrap_or_default();
+            .unwrap_or_default()
+            .names;
         out.insert("propertyCount".into(), json!(properties.len()));
         out.insert(
             "iterable".into(),
             json!(
                 properties
                     .iter()
-                    .any(|property| property.name.starts_with("__@iterator@"))
+                    .any(|name| name.starts_with("__@iterator@"))
             ),
         );
     }
@@ -357,19 +358,12 @@ impl<'a> Shapes<'a> {
         let snapshot = self.session.snapshot().handle.clone();
         let project = self.session.project_handle();
         let client = self.session.client();
-        let properties = self
-            .session
-            .get_properties_of_type(ty.id.clone())
-            .await
-            .unwrap_or_default();
-        let declares_to_primitive = properties.iter().any(|property| {
-            property.name.contains("toPrimitive")
-                && property
-                    .value_declaration
-                    .as_ref()
-                    .and_then(declaration_kind)
-                    .is_some_and(|kind| kind == METHOD_SIGNATURE)
-        });
+        let properties = self.session.properties(&ty.id).await.unwrap_or_default();
+        let declares_to_primitive = properties
+            .to_primitive
+            .iter()
+            .filter_map(declaration_kind)
+            .any(|kind| kind == METHOD_SIGNATURE);
         if declares_to_primitive {
             return json!(false);
         }
