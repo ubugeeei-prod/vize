@@ -186,7 +186,7 @@ interface VizeNativeOptions {
    * Set to 0.11, 1, 2, or "legacy" to let the existing compiler plugin/loader handle SFCs.
    * @default 3
    */
-  vueVersion?: 0.11 | 1 | 2 | 3 | "legacy";
+  vueVersion?: 0.11 | 1 | 2 | 3 | 4 | "legacy";
 
   /**
    * Files to include in compilation
