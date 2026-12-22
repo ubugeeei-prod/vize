@@ -30,6 +30,11 @@ export const catalogueAdditionPackets: Record<TranslatedLocale, Record<string, P
       "组件的 `.capitalize` 是自定义修饰符，违反了这里的 Vue 2 兼容性限制。",
       "使用不带自定义修饰符的普通组件 `v-model` 约定；如果需要首字母大写，应显式实现该处理。",
     ],
+    "vue/no-v-model-on-scope-variable": [
+      "禁止在 `v-for` 或 `v-slot` 变量上使用 `v-model`。",
+      "`item` 是生成的循环函数的参数，对它赋值无法更新 `items`。",
+      "`items[index]` 会写入源列表中的对应元素。",
+    ],
     "vue/no-ref-object-reactivity-loss": [
       "禁止在同一作用域中复制 ref 的值而丢失后续响应式更新。",
       "在脚本根作用域将 `count.value` 读入 `snapshot`，只会保存当前数值，不能跟随后续 ref 更新。",
@@ -92,6 +97,11 @@ export const catalogueAdditionPackets: Record<TranslatedLocale, Record<string, P
       "O modificador `.capitalize` do componente é personalizado e viola esta restrição de compatibilidade com Vue 2.",
       "Use o contrato normal de `v-model` do componente, sem um modificador personalizado; implemente explicitamente a capitalização, se necessária.",
     ],
+    "vue/no-v-model-on-scope-variable": [
+      "Proibir `v-model` em uma variável de `v-for` ou `v-slot`.",
+      "`item` é um parâmetro da função de laço gerada, então atribuir a ele não atualiza `items`.",
+      "`items[index]` grava na entrada da lista de origem.",
+    ],
     "vue/no-ref-object-reactivity-loss": [
       "Proíbe copiar o valor de um ref no mesmo escopo e perder suas atualizações reativas.",
       "Ler `count.value` em `snapshot` na raiz do script captura o número atual, sem acompanhar as atualizações posteriores do ref.",
@@ -153,6 +163,11 @@ export const catalogueAdditionPackets: Record<TranslatedLocale, Record<string, P
       "Interdit les modificateurs personnalisés sur le `v-model` d'un composant pour assurer la compatibilité avec Vue 2.",
       "Le modificateur `.capitalize` du composant est personnalisé et enfreint cette restriction de compatibilité avec Vue 2.",
       "Utilisez le contrat ordinaire de `v-model` du composant sans modificateur personnalisé ; implémentez explicitement la mise en majuscule si elle est nécessaire.",
+    ],
+    "vue/no-v-model-on-scope-variable": [
+      "Interdire `v-model` sur une variable de `v-for` ou de `v-slot`.",
+      "`item` est un paramètre de la fonction de boucle générée ; lui affecter une valeur ne met pas à jour `items`.",
+      "`items[index]` écrit dans l’élément de la liste source.",
     ],
     "vue/no-ref-object-reactivity-loss": [
       "Interdit de copier la valeur d'une ref dans la même portée en perdant ses mises à jour réactives.",
@@ -220,6 +235,8 @@ export const catalogueAdditionNotes: Record<TranslatedLocale, Record<string, str
       "文件名也是检查的一部分。默认比较方式是将声明的组件名转换为 PascalCase 或 kebab-case，再与未作变换、去掉扩展名的文件名比较。包含多个组件定义的文件不作检查。",
     [note("vue/no-custom-modifiers-on-v-model")]:
       "这条按需启用的规则对组件 `v-model` 施加 Vue 2 兼容性约定。只允许 `lazy`、`number` 和 `trim` 修饰符。Vue 3 组件可以实现自定义修饰符，因此 Vue 3 预设不启用此限制。原生元素不在这条规则的检查范围内。",
+    [note("vue/no-v-model-on-scope-variable")]:
+      "当 `v-model` 的整个目标是 `v-for` 别名或插槽 prop 时，这条按需启用的规则会报告，包括外面有括号或 TypeScript 断言的情况。Vue 编译器同样拒绝这样的模板。`item.name` 这样的成员可写，不作检查。没有自动修复。",
     [note("vue/no-ref-object-reactivity-loss")]:
       "检查会跟踪可识别的 ref 工厂函数以及同一作用域中的值复制。其他函数内部的读取和对 `.value` 的写入不作检查。这是一条基于源码、按需启用的规则，不需要原生类型查询。",
     [note("vue/no-setup-props-reactivity-loss")]:
@@ -254,6 +271,8 @@ export const catalogueAdditionNotes: Record<TranslatedLocale, Record<string, str
       "O nome do arquivo faz parte desta verificação. A comparação padrão converte o nome declarado do componente para PascalCase ou kebab-case e o compara com o nome do arquivo sem a extensão e sem outras transformações. Arquivos com várias definições de componentes não são verificados.",
     [note("vue/no-custom-modifiers-on-v-model")]:
       "Esta regra opcional aplica um contrato de compatibilidade com Vue 2 ao `v-model` de componentes. Apenas os modificadores `lazy`, `number` e `trim` são aceitos. Componentes do Vue 3 podem implementar modificadores personalizados, por isso as predefinições do Vue 3 não ativam esta restrição. Elementos nativos ficam fora desta verificação.",
+    [note("vue/no-v-model-on-scope-variable")]:
+      "Esta regra opcional reporta um `v-model` cujo alvo inteiro é uma variável de `v-for` ou uma prop de slot, também dentro de parênteses ou de uma asserção TypeScript. O compilador do Vue rejeita o mesmo template. Um membro como `item.name` é gravável e não é verificado. Não há correção automática.",
     [note("vue/no-ref-object-reactivity-loss")]:
       "A verificação acompanha funções reconhecidas que criam refs e cópias de valores no mesmo escopo. Leituras dentro de outra função e escritas em `.value` não são verificadas. É uma verificação opcional baseada no código-fonte, sem necessidade de consultas nativas de tipos.",
     [note("vue/no-setup-props-reactivity-loss")]:
@@ -288,6 +307,8 @@ export const catalogueAdditionNotes: Record<TranslatedLocale, Record<string, str
       "Le nom du fichier fait partie du contrôle. La comparaison par défaut convertit le nom déclaré du composant en PascalCase ou en kebab-case, puis le compare au nom du fichier sans extension et sans autre transformation. Les fichiers contenant plusieurs définitions de composants ne sont pas contrôlés.",
     [note("vue/no-custom-modifiers-on-v-model")]:
       "Cette règle à activer explicitement impose un contrat de compatibilité avec Vue 2 au `v-model` des composants. Seuls les modificateurs `lazy`, `number` et `trim` sont autorisés. Les composants Vue 3 peuvent implémenter des modificateurs personnalisés ; les préréglages Vue 3 n'activent donc pas cette restriction. Les éléments natifs sont exclus de ce contrôle.",
+    [note("vue/no-v-model-on-scope-variable")]:
+      "Cette règle facultative signale un `v-model` dont la cible entière est une variable de `v-for` ou une prop de slot, y compris entre parenthèses ou dans une assertion TypeScript. Le compilateur Vue rejette le même template. Un membre comme `item.name` est modifiable et n’est pas signalé. Il n’y a pas de correction automatique.",
     [note("vue/no-ref-object-reactivity-loss")]:
       "Le contrôle suit les fonctions reconnues qui créent des refs et les copies de valeurs dans la même portée. Les lectures dans une autre fonction et les écritures dans `.value` ne sont pas contrôlées. Ce contrôle à activer explicitement analyse le code source et ne nécessite pas de requête de type native.",
     [note("vue/no-setup-props-reactivity-loss")]:
