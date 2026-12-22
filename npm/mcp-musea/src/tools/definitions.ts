@@ -326,7 +326,7 @@ export const toolDefinitions = [
         },
         includeTemplates: {
           type: "boolean",
-          description: "Embed variant templates in the output (default: false)",
+          description: "Embed variant templates in the output (default: true)",
         },
       },
       required: [],

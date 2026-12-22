@@ -133,7 +133,7 @@ test("buildDocumentation rewrites Self tags inside template fences", async () =>
           ].join("\n"),
           filename: artPath,
           title: "FancyButton",
-          variant_count: 1,
+          variantCount: 1,
         };
       },
       parseDesignTokensFromPath() {
