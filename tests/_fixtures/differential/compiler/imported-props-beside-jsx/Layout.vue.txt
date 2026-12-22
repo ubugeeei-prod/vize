@@ -1,0 +1,6 @@
+<script setup lang="tsx">
+import type { CardProps } from './types'
+const props = defineProps<CardProps>()
+const Title = () => <h2>{props.title}</h2>
+</script>
+<template><section><Title />{{ count }}</section></template>

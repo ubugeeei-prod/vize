@@ -11,6 +11,7 @@ export const REFERENCED_EXTENDS_PROJECT_ROOT = "imported-props-referenced-extend
 export const SOURCE_EXPORTS_PROJECT_ROOT = "imported-props-source-exports-13110";
 export const VUE_DECLARATION_PROJECT_ROOT = "vue-declaration-props-13577";
 export const ALIASED_SPECIFIER_PROJECT_ROOT = "imported-props-aliased-specifier";
+export const PROPS_BESIDE_JSX_PROJECT_ROOT = "imported-props-beside-jsx";
 export const MODULE_SCOPED_NAMES_PROJECT_ROOT = "imported-props-module-scoped-names";
 export const CYCLIC_IMPORTS_PROJECT_ROOT = "cyclic-import-snapshot-reclamation";
 export const NESTED_INDEXED_ACCESS_PROJECT_ROOT = "imported-props-nested-indexed-access";
@@ -91,7 +92,11 @@ const nestedIndexedAccessInputs = [
 ] as const;
 const cohorts = new Map<
   string,
-  { inputs: readonly (readonly [string, string, string])[]; selector: string }
+  {
+    inputs: readonly (readonly [string, string, string])[];
+    selector: string;
+    scriptLang?: "tsx";
+  }
 >([
   [COMPILER_PROJECT_ROOT, { inputs, selector: "TypeScript paths" }],
   [
@@ -148,6 +153,14 @@ const cohorts = new Map<
     {
       inputs: layoutAndTypesInputs,
       selector: "a type imported under a local alias",
+    },
+  ],
+  [
+    PROPS_BESIDE_JSX_PROJECT_ROOT,
+    {
+      inputs: layoutAndTypesInputs,
+      selector: "imported props in a script that also holds JSX",
+      scriptLang: "tsx",
     },
   ],
   [
@@ -237,7 +250,8 @@ export function validateCompilerProjectCase(value: unknown): asserts value is Pr
   assert.equal(typeof row.reference.source, "string");
   assert.ok(row.reference.source.length > 0);
   assert.equal(row.comparison.contract, COMPILER_PROJECT_CONTRACT);
-  assert.equal(row.comparison.scriptLang, "ts");
+  const scriptLang = cohort.scriptLang ?? "ts";
+  assert.equal(row.comparison.scriptLang, scriptLang);
   assert.deepEqual(row.comparison.requiredFacets, [
     "code",
     "css",
@@ -251,7 +265,7 @@ export function validateCompilerProjectCase(value: unknown): asserts value is Pr
     evidence: [
       {
         kind: "source-inspection",
-        dialects: ["vue3-sfc", "html-template", "ts"],
+        dialects: ["vue3-sfc", "html-template", scriptLang],
         selector: `${COMPILER_PROJECT_ADAPTER} project inputs with ${cohort.selector}`,
       },
     ],

@@ -179,6 +179,17 @@ fn compiles_the_pinned_aliased_specifier_project() {
 }
 
 #[test]
+fn compiles_the_pinned_project_with_imported_props_beside_jsx() {
+    compile_pinned_project(
+        "imported-props-beside-jsx",
+        &[
+            ("Layout.vue.txt", "Layout.vue"),
+            ("types.ts.txt", "types.ts"),
+        ],
+    );
+}
+
+#[test]
 fn compiles_the_pinned_module_scoped_names_project() {
     compile_pinned_project(
         "imported-props-module-scoped-names",
