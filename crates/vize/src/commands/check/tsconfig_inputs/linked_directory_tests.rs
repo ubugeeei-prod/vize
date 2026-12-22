@@ -452,3 +452,42 @@ fn linked_hidden_fallback_does_not_reopen_nested_include_roots() {
         assert!(selected(&root, config).is_empty());
     }
 }
+
+#[test]
+fn linked_source_uses_the_config_that_selected_its_authored_path() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join("shared")).unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(
+        root.join("tsconfig.json"),
+        r#"{"include":["src","globals.d.ts"],"references":[{"path":"./shared"}]}"#,
+    )
+    .unwrap();
+    fs::write(root.join("shared/tsconfig.json"), r#"{"include":["*.ts"]}"#).unwrap();
+    fs::write(
+        root.join("shared/count.ts"),
+        "export const count = rootGlobal;",
+    )
+    .unwrap();
+    fs::write(root.join("globals.d.ts"), "declare const rootGlobal: number;").unwrap();
+    symlink("../shared", root.join("src/a")).unwrap();
+    let owner = |file: PathBuf| {
+        super::resolve_tsconfig_for_files(
+            Some(&root.join("tsconfig.json")),
+            &[file],
+            false,
+            &mut TsconfigInputCache::default(),
+        )
+        .unwrap()
+    };
+
+    assert_eq!(
+        owner(root.join("src/a/count.ts")),
+        root.join("tsconfig.json")
+    );
+    assert_eq!(
+        owner(root.join("shared/count.ts")),
+        root.join("shared/tsconfig.json")
+    );
+}
