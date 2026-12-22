@@ -17,7 +17,7 @@ Observation {
             LintDiagnostic {
                 rule_name: "vue/no-use-v-if-with-v-for",
                 severity: Warning,
-                message: "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first",
+                message: "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables",
                 start: 27,
                 end: 45,
                 help: Some(
@@ -44,7 +44,7 @@ Observation {
                 LintDiagnostic {
                     rule_name: "vue/no-use-v-if-with-v-for",
                     severity: Warning,
-                    message: "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first",
+                    message: "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables",
                     start: 27,
                     end: 45,
                     help: Some(
