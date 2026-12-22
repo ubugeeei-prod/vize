@@ -207,3 +207,15 @@ range for range. Upstream's "prefix with `_`" suggestion is not ported.
 
 The audited surface advances from 51 to 52 mapped rules with typed options; 36 mapped configurable
 rules still lack typed options.
+
+## Additional directives
+
+`vue/no-child-content` and `vue/require-toggle-inside-transition` take eslint-plugin-vue's
+`additionalDirectives`: names, without `v-`, of project directives that overwrite child content or
+toggle the wrapped element. A pinned fixture compares eight option rows with eslint-plugin-vue
+10.12.0 by where each finding starts; the transition rule still reports the whole element where
+upstream reports its start tag. Upstream requires a non-empty list for `vue/no-child-content`; Vize
+reads an empty or omitted list as the default. Upstream's suggestion is not ported.
+
+The audited surface advances from 52 to 54 mapped rules with typed options; 34 mapped configurable
+rules still lack typed options.
