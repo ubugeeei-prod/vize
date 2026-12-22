@@ -13,6 +13,6 @@ const Comp = (
 ) => {
   const next = (props.count ?? 0) + 1;
   return (
-    __vize_jsx_expr__(() => emit('change', next), props.label, slots.default())
+    __vize_jsx_expr__(__vizeNativeElementProp<"button", "onClick">(() => emit('change', next)), props.label, slots.default())
   );
 };

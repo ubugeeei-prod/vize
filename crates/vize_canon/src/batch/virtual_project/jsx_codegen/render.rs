@@ -100,9 +100,9 @@ fn render_emit(
         JsxEmit::Component(component) => component::render(out, mappings, component, context),
         JsxEmit::NativeProp { tag, name, value } => {
             out.push_str("__vizeNativeElementProp<");
-            out.push_str(&serde_json::to_string(tag.as_str()).expect("string is serializable"));
+            out.push_str(&serde_json::to_string(tag.as_str()).unwrap_or_default());
             out.push_str(", ");
-            out.push_str(&serde_json::to_string(name.as_str()).expect("string is serializable"));
+            out.push_str(&serde_json::to_string(name.as_str()).unwrap_or_default());
             out.push_str(">(");
             push_mapped_expr(out, mappings, value, context);
             out.push(')');

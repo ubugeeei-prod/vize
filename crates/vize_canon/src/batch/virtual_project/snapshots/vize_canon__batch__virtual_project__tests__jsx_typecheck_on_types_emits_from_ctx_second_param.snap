@@ -10,4 +10,4 @@ type Ctx<Emits = {}, Slots = {}> = { emit: __EmitFn<Emits>; slots: Slots; attrs:
 const Comp = (
   props: { msg: string },
   { emit }: Ctx<{ change: [value: number] }>,
-) => __vize_jsx_expr__(() => emit('change', props.msg.length), props.msg);
+) => __vize_jsx_expr__(__vizeNativeElementProp<"button", "onClick">(() => emit('change', props.msg.length)), props.msg);

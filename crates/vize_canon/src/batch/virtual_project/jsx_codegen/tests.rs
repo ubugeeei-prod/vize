@@ -277,16 +277,19 @@ fn semantic_component_tags_props_and_spreads_survive_plain_ts_lowering() {
     let source = "import Counter from './Counter.vue';\nconst Library = { Counter };\nconst count = 'wrong';\nconst bag = { enabled: true };\nexport const first = <Counter count={count} is-opened />;\nexport const second = <Library.Counter {...bag} label=\"hello\" />;\n";
     let generated = generate(source);
 
-    assert!(generated.code.contains(component::HELPER));
-    assert!(
-        generated
-            .code
-            .contains("__vize_jsx_component__(Counter)({\"count\": count, \"isOpened\": true})")
-    );
-    assert!(
-        generated.code.contains(
-            "__vize_jsx_component__(Library.Counter)({...__vize_jsx_component_spread__(bag), \"label\": \"hello\"})"
-        )
+    assert_eq!(
+        generated.code.as_str().strip_prefix(&format!(
+            "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}{}",
+            component::HELPER
+        )),
+        Some(concat!(
+            "import Counter from './Counter.vue';\n",
+            "const Library = { Counter };\n",
+            "const count = 'wrong';\n",
+            "const bag = { enabled: true };\n",
+            "export const first = __vize_jsx_expr__(__vize_jsx_component__(Counter)({\"count\": count, \"isOpened\": true}));\n",
+            "export const second = __vize_jsx_expr__(__vize_jsx_component__(Library.Counter)({...__vize_jsx_component_spread__(bag), \"label\": \"hello\"}));",
+        ))
     );
 
     for authored in [
@@ -319,15 +322,27 @@ fn intrinsic_bound_props_keep_tag_context_and_authored_expressions() {
             super::generate_jsx_virtual_ts_with_native_props(Path::new(path), source, lang, true)
                 .unwrap();
         assert!(generated.diagnostics.is_empty());
-        assert!(generated.code.contains(
-            r#"__vizeNativeElementProp<"p", "title">(1), __vizeNativeElementProp<"p", "onClick">((event) => event.clientX), visible"#
-        ), "{}", generated.code);
-        assert!(generated.code.contains(
-            r#"__vizeNativeElementProp<"input", "disabled">(true), __vizeNativeElementProp<"input", "title">("hint")"#
-        ), "{}", generated.code);
-        assert!(generated.mappings.iter().any(|mapping| {
-            &source[mapping.src_range.clone()] == "1"
-                && &generated.code[mapping.gen_range.clone()] == "1"
-        }));
+        assert_eq!(
+            generated.code.as_str().strip_prefix(&format!(
+                "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}"
+            )),
+            Some(concat!(
+                r#"export const view = __vize_jsx_expr__(__vizeNativeElementProp<"p", "title">(1), "#,
+                r#"__vizeNativeElementProp<"p", "onClick">((event) => event.clientX), visible, "#,
+                r#"__vizeNativeElementProp<"input", "disabled">(true), __vizeNativeElementProp<"input", "title">("hint"));"#,
+            ))
+        );
+        let authored = source.find("{1}").unwrap() + 1;
+        let projected = generated.code.find(">(1)").unwrap() + 2;
+        let mapped_numbers: Vec<_> = generated
+            .mappings
+            .iter()
+            .filter(|mapping| mapping.src_range.start == authored)
+            .map(|mapping| (mapping.src_range.clone(), mapping.gen_range.clone()))
+            .collect();
+        assert_eq!(
+            mapped_numbers,
+            vec![(authored..authored + 1, projected..projected + 1)]
+        );
     }
 }
