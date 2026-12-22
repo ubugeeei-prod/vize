@@ -315,7 +315,7 @@ pub(super) fn skip_implicit_package_directory(path: &Path, includes: &[GlobSpec]
 }
 
 mod include_roots;
-pub(super) use include_roots::collect_supported_files_for_include_roots;
+pub(super) use include_roots::{IncludeRootScan, collect_supported_files_for_include_roots};
 
 pub(super) fn explicit_hidden_include_roots(
     project_root: &Path,

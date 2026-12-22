@@ -377,14 +377,17 @@ fn collect_default_check_files_for_tsconfig(
                 shared_walk::WalkKey {
                     project_root: normalized_project_root.clone(),
                     tsconfig: tsconfig_path.to_path_buf(),
-                    include_hidden_declarations: include_hidden_tsconfig_roots,
                     include_js,
                 },
                 selection,
+                include_hidden_tsconfig_roots,
                 || walk(InputSelection::All),
                 || walk(selection),
             ),
-            None => walk(selection),
+            None => {
+                let scan = walk(selection);
+                (scan.files, scan.noted, scan.covered_project_hidden_roots)
+            }
         };
         noted |= passed_input;
         for path in collected {
