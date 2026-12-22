@@ -12,6 +12,8 @@ const campaign = "tests/tooling/content-mapper-instance-globals-10617.test.ts";
 const authorityFile =
   "tests/fixtures/typechecker/undeclared-instance-globals-10617/host-authority.json";
 const evidence = path.join(root, "target/differential/instance-globals-source-host");
+/** actions/checkout only writes inside the workspace; the build releases it again. */
+export const sourceCheckout = ".vize-instance-globals-typescript";
 type TestCommand = (plan: unknown, available: unknown, shard: unknown) => unknown[];
 
 /** Provision the physical third host only where the complete campaign actually runs. */
@@ -122,11 +124,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.appendFileSync(process.env.GITHUB_OUTPUT!, `required=${required}\n`);
   } else {
     assert.equal(process.argv[2], "build");
+    const checkout = path.join(root, sourceCheckout);
     const result = buildInstanceGlobalsSourceHost(
-      path.join(root, ".vize-instance-globals-typescript"),
+      checkout,
       process.env.RUNNER_TEMP!,
       process.env.GITHUB_RUN_ID!,
     );
+    // The binary and its libraries live in RUNNER_TEMP. Tests in the same worker
+    // require a clean product checkout, so the sources must not stay in it.
+    fs.rmSync(checkout, { recursive: true });
     fs.appendFileSync(
       process.env.GITHUB_OUTPUT!,
       `binary=${result.binary}\nreceipt=${result.receiptFile}\n`,
