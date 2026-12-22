@@ -21,10 +21,16 @@
 //! <div v-text="content"></div>
 //! <div>child</div>
 //! ```
+//!
+//! ## Options
+//!
+//! `additionalDirectives` names further directives, without the `v-` prefix,
+//! that overwrite the element's content.
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
+use vize_l0::CompactString;
 use vize_relief::{ElementNode, PropNode, TemplateChildNode};
 
 use super::authored_closing;
@@ -41,20 +47,62 @@ static META: RuleMeta = RuleMeta {
 /// Implements the `vue/no-child-content` lint rule.
 pub struct NoChildContent;
 
-impl NoChildContent {
-    /// Returns true if the element has v-html or v-text, and the directive name ("html" or "text")
-    fn has_v_html_or_v_text(element: &ElementNode) -> Option<&'static str> {
-        for prop in &element.props {
-            if let PropNode::Directive(dir) = prop {
-                if dir.name == "html" {
-                    return Some("html");
-                }
-                if dir.name == "text" {
-                    return Some("text");
-                }
-            }
+/// `vue/no-child-content` with project directives that also overwrite content.
+pub struct ConfiguredNoChildContent {
+    additional_directives: Vec<CompactString>,
+}
+
+impl ConfiguredNoChildContent {
+    /// Treat each named directive (without `v-`) like `v-html` and `v-text`.
+    pub fn new<'n>(additional_directives: impl IntoIterator<Item = &'n str>) -> Self {
+        Self {
+            additional_directives: additional_directives
+                .into_iter()
+                .map(CompactString::from)
+                .collect(),
         }
-        None
+    }
+}
+
+impl NoChildContent {
+    /// The name of the first directive that overwrites the element's content.
+    fn overwriting_directive<'a>(
+        element: &ElementNode<'a>,
+        additional: &[CompactString],
+    ) -> Option<&'a str> {
+        element.props.iter().find_map(|prop| match prop {
+            PropNode::Directive(dir)
+                if matches!(dir.name, "html" | "text")
+                    || additional.iter().any(|name| name == dir.name) =>
+            {
+                Some(dir.name)
+            }
+            _ => None,
+        })
+    }
+
+    fn check<'a>(
+        ctx: &mut LintContext<'a>,
+        element: &ElementNode<'a>,
+        additional: &[CompactString],
+    ) {
+        if let Some(directive_name) = Self::overwriting_directive(element, additional)
+            && Self::has_child_content(element)
+        {
+            let loc = authored_closing::find(ctx.source, element.loc.span.end, element.tag)
+                .map(|closing| {
+                    vize_relief::SourceLocation::new(element.loc.span.end, closing.start)
+                })
+                .unwrap_or_else(|| element.loc.clone());
+            ctx.error_with_help(
+                ctx.t_fmt(
+                    "vue/no-child-content.message",
+                    &[("directive", directive_name)],
+                ),
+                &loc,
+                ctx.t("vue/no-child-content.help"),
+            );
+        }
     }
 
     fn has_child_content(element: &ElementNode) -> bool {
@@ -87,23 +135,21 @@ impl Rule for NoChildContent {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        if let Some(directive_name) = Self::has_v_html_or_v_text(element)
-            && Self::has_child_content(element)
-        {
-            let loc = authored_closing::find(ctx.source, element.loc.span.end, element.tag)
-                .map(|closing| {
-                    vize_relief::SourceLocation::new(element.loc.span.end, closing.start)
-                })
-                .unwrap_or_else(|| element.loc.clone());
-            ctx.error_with_help(
-                ctx.t_fmt(
-                    "vue/no-child-content.message",
-                    &[("directive", directive_name)],
-                ),
-                &loc,
-                ctx.t("vue/no-child-content.help"),
-            );
-        }
+        Self::check(ctx, element, &[]);
+    }
+}
+
+impl Rule for ConfiguredNoChildContent {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn template_hooks(&self) -> crate::rule::RuleHooks {
+        crate::rule::RuleHooks::ELEMENT
+    }
+
+    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        NoChildContent::check(ctx, element, &self.additional_directives);
     }
 }
 
