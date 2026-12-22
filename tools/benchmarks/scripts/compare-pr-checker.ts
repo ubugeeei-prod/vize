@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { withEmptyUserCache } from "./empty-user-cache.ts";
 
 type CheckerEnvironment = {
+  cwd: string;
   path: string;
   checker?: string;
 };
@@ -22,7 +22,9 @@ export function requireWorkingTypeCheck(binary: string, environment: CheckerEnvi
   if (environment.checker && !existsSync(environment.checker)) {
     throw new Error(`Native checker not found: ${environment.checker}`);
   }
-  const project = mkdtempSync(join(tmpdir(), "vize-planted-type-error-"));
+  // Inside the benchmark input, so checker discovery walks the same ancestors
+  // as the timed lanes. It is removed before any lane starts.
+  const project = mkdtempSync(join(environment.cwd, "vize-planted-type-error-"));
   try {
     const tsconfig = join(project, "tsconfig.json");
     writeFileSync(
