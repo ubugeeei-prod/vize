@@ -72,7 +72,13 @@ pub(crate) fn resolve_tsconfig_program_inputs(
                 .unwrap_or(0)
         };
         if let Some(group) = groups.get_mut(owner) {
-            group.files.push(normalized);
+            // Membership uses the canonical identity, but the checker must
+            // resolve relative imports from the authored absolute source path.
+            group.files.push(if file.is_absolute() {
+                file.clone()
+            } else {
+                normalized
+            });
         }
     }
 
