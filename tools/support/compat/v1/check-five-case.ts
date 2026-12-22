@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
+import { tsxComponent, tsxMutations } from "./check-five-case-tsx.ts";
 import { V1_CASES, buildV1SupportMatrix, type V1Case } from "./support-matrix.ts";
 
 const layouts = ["crlf", "unicode 雪🌸"] as const;
-const extensions = { vue: "vue", ts: "ts", "d-ts": "d.ts", "js-allow-js": "js" } as const;
+const extensions = {
+  vue: "vue",
+  ts: "ts",
+  "d-ts": "d.ts",
+  "js-allow-js": "js",
+  tsx: "tsx",
+} as const;
 type SourceKind = keyof typeof extensions;
 
 interface VueMode {
@@ -11,6 +18,8 @@ interface VueMode {
   /** A value and a type that only this mode's `vue` package exports. */
   value: string;
   type: string;
+  /** Where TypeScript finds this mode's JSX types. */
+  jsx: { jsxImportSource?: string };
   /** Template syntax that only this mode accepts. */
   attribute: string;
   /** Another mode that must refuse this mode's sources. */
@@ -24,6 +33,7 @@ export const CHECK_VUE_MODES: Readonly<Record<string, VueMode>> = {
     target: 2.7,
     value: "del",
     type: "VueConstructor",
+    jsx: {},
     attribute: ' v-on="$listeners"',
     foreign: "3.x",
     refusals: {
@@ -37,6 +47,7 @@ export const CHECK_VUE_MODES: Readonly<Record<string, VueMode>> = {
     target: 3,
     value: "createApp",
     type: "App",
+    jsx: { jsxImportSource: "vue" },
     attribute: "",
     foreign: "2.7",
     refusals: {
@@ -82,6 +93,7 @@ export declare const label: Ref<string>;
 export type Pair = ["雪🌸", number];
 export declare const count: Pair[1];
 `;
+  if (kind === "tsx") return tsxComponent(mode.value);
   const script = kind === "js-allow-js";
   return `/* 雪🌸 */
 ${imports}
@@ -151,6 +163,7 @@ function mutations(kind: SourceKind): Record<"negative" | "boundary" | "malforme
         findings: [{ at: "Ref<string;", offset: 10, message: "[TS1005] '>' expected." }],
       },
     };
+  if (kind === "tsx") return tsxMutations(spelling, assignment);
   return {
     negative: {
       replace: [
@@ -246,6 +259,7 @@ function tsconfig(kind: SourceKind, mode: VueMode) {
   return {
     compilerOptions: {
       ...(kind === "js-allow-js" ? { allowJs: true, checkJs: true } : {}),
+      ...(kind === "tsx" ? { jsx: "preserve", ...mode.jsx } : {}),
       lib: ["ESNext", "DOM"],
       module: "ESNext",
       moduleResolution: "Bundler",
@@ -345,7 +359,7 @@ export function authoredProject(vue: string, kind: SourceKind, paths: readonly s
   const name = kind === "d-ts" ? other.type : other.value;
   const refusals: Finding[] = [
     {
-      at: `${name}, ${kind === "d-ts" ? "Ref" : "ref"} }`,
+      at: `${name}, `,
       message: kind === "d-ts" ? other.refusals.type : other.refusals.value,
     },
   ];
