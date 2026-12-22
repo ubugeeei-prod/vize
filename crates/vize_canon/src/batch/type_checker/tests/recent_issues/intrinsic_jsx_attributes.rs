@@ -57,12 +57,13 @@ fn intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types() {
         .iter()
         .map(|error| (&error.file, error.line, error.column, error.code))
         .collect::<Vec<_>>();
-    // Only the unguarded nullable value and numeric literal are rejected.
+    // Only invalid values (including a narrowed number) are rejected.
     assert_eq!(
         actual,
         vec![
             (&root.join("src/Guard.tsx"), 9, 21, Some(2345)),
             (&root.join("src/Guard.tsx"), 30, 66, Some(2345)),
+            (&root.join("src/Guard.tsx"), 38, 36, Some(2345)),
             (&root.join("src/View.tsx"), 0, 30, Some(2345)),
         ],
         "{errors:#?}",
