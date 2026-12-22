@@ -17,3 +17,16 @@ export function guardedByDirective(value: string | null) {
 export function guardedByAncestor(value: string | null) {
     return <div v-if={value !== null}><p title={value} /></div>;
 }
+
+export function guardedByChain(value: string | null, branch: "skip" | "text") {
+    return <>
+        <p v-if={value === null} />
+        {/* branch separator */}
+        <p v-else-if={branch === "text"} title={value} />
+        <p v-else title={value} />
+    </>;
+}
+
+export function unrelatedSibling(value: string | null) {
+    return <div><p v-if={value === null} /><hr /><p v-else title={value} /></div>;
+}

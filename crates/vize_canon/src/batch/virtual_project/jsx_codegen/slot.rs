@@ -73,9 +73,7 @@ pub(super) fn collect(
         .unwrap_or_else(|| "default".to_compact_string());
 
     let mut body = Vec::new();
-    for child in &element.children {
-        collect::collect_child(child, &mut body, None, check_native_props);
-    }
+    collect::collect_children(&element.children, &mut body, None, check_native_props);
     Some(JsxSlotScope {
         host: host.content.clone(),
         name,
