@@ -495,3 +495,5 @@ fn linked_source_uses_the_config_that_selected_its_authored_path() {
         root.join("shared/tsconfig.json")
     );
 }
+
+mod replay;
