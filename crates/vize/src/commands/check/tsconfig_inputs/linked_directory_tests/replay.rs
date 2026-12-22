@@ -30,3 +30,38 @@ fn linked_alias_excludes_generated_declarations_but_keeps_authored_sources() {
         [root.join("a/authored.ts")]
     );
 }
+
+#[test]
+fn explicit_file_link_and_real_entry_remain_distinct() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for directory in ["src/a", "src/z", "shared"] {
+        fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    fs::write(root.join("src/z/count.ts"), "export {};").unwrap();
+    symlink("../z/count.ts", root.join("src/a/count.ts")).unwrap();
+    symlink("../shared", root.join("src/link")).unwrap();
+
+    assert_eq!(
+        selected(&root, r#"{"files":["src/a/count.ts"],"include":["src"]}"#),
+        [root.join("src/a/count.ts"), root.join("src/z/count.ts")]
+    );
+}
+
+#[test]
+fn replay_does_not_reintroduce_an_excluded_project_base() {
+    let temp = tempfile::tempdir().unwrap();
+    let workspace = temp.path().canonicalize().unwrap();
+    let root = workspace.join("project");
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("count.ts"), "export {};").unwrap();
+    symlink("project", workspace.join("a")).unwrap();
+
+    assert!(
+        selected(
+            &root,
+            r#"{"include":["../**/*.ts"],"exclude":["../project/**"]}"#
+        )
+        .is_empty()
+    );
+}
