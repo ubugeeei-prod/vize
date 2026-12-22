@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import type { ArtInfo, ServerContext } from "./types.js";
@@ -62,7 +63,19 @@ export function resolveComponentSourcePath(
     return componentReference;
   }
 
-  return path.resolve(path.dirname(artAbsolutePath), componentReference);
+  const relative = path.resolve(path.dirname(artAbsolutePath), componentReference);
+  if (/^\.{1,2}(?:[\\/]|$)/u.test(componentReference) || fs.existsSync(relative)) return relative;
+  return resolvePackageFile(artAbsolutePath, componentReference) ?? relative;
+}
+
+/** The file of an installed or workspace package, as the art file itself would import it. */
+function resolvePackageFile(artAbsolutePath: string, reference: string): string | null {
+  try {
+    const file = createRequire(artAbsolutePath).resolve(reference);
+    return path.isAbsolute(file) ? file : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getComponentSourceDescriptor(
