@@ -310,3 +310,24 @@ fn semantic_component_tags_props_and_spreads_survive_plain_ts_lowering() {
         );
     }
 }
+
+#[test]
+fn intrinsic_bound_props_keep_tag_context_and_authored_expressions() {
+    let source = r#"export const view = <p title={1} onClick={(event) => event.clientX} v-show={visible}><input disabled title="hint" /></p>;"#;
+    for (path, lang) in [("View.tsx", JsxLang::Tsx), ("View.jsx", JsxLang::Jsx)] {
+        let generated =
+            super::generate_jsx_virtual_ts_with_native_props(Path::new(path), source, lang, true)
+                .unwrap();
+        assert!(generated.diagnostics.is_empty());
+        assert!(generated.code.contains(
+            r#"__vizeNativeElementProp<"p", "title">(1), __vizeNativeElementProp<"p", "onClick">((event) => event.clientX), visible"#
+        ), "{}", generated.code);
+        assert!(generated.code.contains(
+            r#"__vizeNativeElementProp<"input", "disabled">(true), __vizeNativeElementProp<"input", "title">("hint")"#
+        ), "{}", generated.code);
+        assert!(generated.mappings.iter().any(|mapping| {
+            &source[mapping.src_range.clone()] == "1"
+                && &generated.code[mapping.gen_range.clone()] == "1"
+        }));
+    }
+}

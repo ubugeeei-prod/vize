@@ -160,6 +160,12 @@ enum JsxEmit {
     /// elements, these participate in the imported/local component's props
     /// contract and therefore cannot be reduced to value expressions alone.
     Component(component::JsxComponent),
+    /// An authored intrinsic attribute retains the Vue element prop's context.
+    NativeProp {
+        tag: CompactString,
+        name: CompactString,
+        value: JsxExpr,
+    },
     /// A scoped-slot scope: the slot's binding pattern plus the body units
     /// evaluated with that pattern in scope, typed from the host component's
     /// declared `$slots`.
@@ -180,6 +186,16 @@ pub fn generate_jsx_virtual_ts(
     source: &str,
     lang: JsxLang,
 ) -> CorsaResult<GeneratedJsxFile> {
+    generate_jsx_virtual_ts_with_native_props(path, source, lang, false)
+}
+
+/// The batch checker supplies the shared Vue native element type aliases.
+pub(super) fn generate_jsx_virtual_ts_with_native_props(
+    path: &Path,
+    source: &str,
+    lang: JsxLang,
+    check_native_props: bool,
+) -> CorsaResult<GeneratedJsxFile> {
     let allocator = Allocator::new();
     let lowered = lower_source_for_typecheck(&allocator, allocator.as_oxc(), source, lang);
 
@@ -188,7 +204,7 @@ pub fn generate_jsx_virtual_ts(
     let mut roots: Vec<(u32, u32, Vec<JsxEmit>)> = Vec::with_capacity(lowered.roots.len());
     for root in &lowered.roots {
         let mut exprs = Vec::new();
-        collect_root_expressions(&root.root, &mut exprs);
+        collect_root_expressions(&root.root, &mut exprs, check_native_props);
         // The `<style scoped>` block is extracted out of the rendered children
         // (#1495), so its template-literal interpolations (`${expr}`) never reach
         // the lowered tree above. Append them as plain reads so they type-check

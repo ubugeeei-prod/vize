@@ -63,3 +63,47 @@ fn lowered_jsx_imports_refresh_types_and_native_extension_priority() {
     drop(checker);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types() {
+    let Some(corsa) = resolve_test_tsgo_binary() else {
+        return;
+    };
+    let root = create_project_case(
+        "intrinsic-jsx-attributes-15056",
+        &[
+            (
+                "tsconfig.json",
+                r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","allowJs":true,"checkJs":true,"jsx":"preserve","jsxImportSource":"vue","skipLibCheck":true,"noEmit":true},"include":["src/**/*"]}"#,
+            ),
+            (
+                "src/View.tsx",
+                r#"export const view = <p title={1} onClick={(event) => event.clientX}>hi</p>;"#,
+            ),
+            (
+                "src/Other.jsx",
+                r#"export const other = <p title="ok" onClick={(event) => event.clientX}>hi</p>;"#,
+            ),
+        ],
+    );
+    let mut checker =
+        BatchTypeChecker::with_options_and_corsa_path(&root, Default::default(), Some(&corsa))
+            .unwrap();
+    checker.enable_jsx_typecheck();
+    checker.scan_project().unwrap();
+    let result = checker.check_project().unwrap();
+    let errors = result
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.severity == 1)
+        .collect::<Vec<_>>();
+
+    assert_eq!(errors.len(), 1, "{errors:#?}");
+    let error = errors[0];
+    // The numeric literal, not the synthetic helper or the event callback.
+    assert_eq!(error.code, Some(2345), "{error:?}");
+    assert_eq!(error.file, root.join("src/View.tsx"));
+    assert_eq!((error.line, error.column), (0, 30));
+    drop(checker);
+    let _ = std::fs::remove_dir_all(root);
+}
