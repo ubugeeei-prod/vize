@@ -339,6 +339,7 @@ fn revisiting_rewritten_source_restores_its_probe_coordinates() {
 mod batch;
 mod component_isolation;
 mod retained_documents;
+mod shared_answers;
 
 fn retained_document_corsa_path() -> Option<PathBuf> {
     let required = std::env::var("VIZE_TEST_REQUIRE_TSGO").as_deref() == Ok("1");

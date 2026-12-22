@@ -160,7 +160,7 @@ impl TypeNodeProbe {
         session: &CheckerMemo<'_>,
         id: &TypeHandle,
     ) -> corsa::Result<bool> {
-        if !session.get_properties_of_type(id.clone()).await?.is_empty() {
+        if !session.properties(id).await?.names.is_empty() {
             return Ok(false);
         }
         let infos = session

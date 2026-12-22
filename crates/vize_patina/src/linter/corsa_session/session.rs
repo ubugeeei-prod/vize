@@ -114,6 +114,7 @@ impl CorsaTypeAwareSession {
         let published = super::virtual_documents::PublishedDocuments::primed(virtual_file_wire);
         Ok(Self {
             session,
+            answers: super::snapshot_answers::SnapshotAnswers::default(),
             executable,
             project_root,
             tsconfig_path,
@@ -170,6 +171,7 @@ impl CorsaTypeAwareSession {
         let path = virtual_file_path(&self.session_root, &self.project_root, filename);
         Ok(super::DocumentQuery {
             session: &self.session,
+            answers: &self.answers,
             virtual_file_wire: path_to_wire(&path),
             document,
             no_unchecked_indexed_access: self.no_unchecked_indexed_access,

@@ -3,7 +3,7 @@ use super::super::boolean::{checker_node_locations, checker_source_file_kind};
 use super::super::checker_memo::CheckerMemo;
 use super::super::promise_facts::PromiseChecker;
 use super::{ExpressionFact, ExpressionQuery};
-use corsa::api::{NodeHandle, ProjectSession, TypeResponse};
+use corsa::api::{NodeHandle, TypeResponse};
 use corsa::fast::ToCompactString as _;
 use vize_l0::String as CompactString;
 
@@ -16,7 +16,7 @@ pub(super) struct Responses {
 /// Types for `ranges`, with the checker node handles when the source file's
 /// syntax tree could be read.
 pub(super) async fn type_responses(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     file: &str,
     source: &str,
     ranges: &[(u32, u32)],
@@ -53,21 +53,13 @@ pub(super) async fn type_responses(
 }
 
 pub(super) async fn node_types(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     file: &str,
     source: &str,
     ranges: &[(u32, u32)],
     widen: &[bool],
 ) -> corsa::Result<Option<Responses>> {
-    let encoded = session
-        .client()
-        .get_source_file(
-            session.snapshot().handle.clone(),
-            session.project_handle(),
-            file,
-        )
-        .await?;
-    let Some(encoded) = encoded else {
+    let Some(encoded) = session.document_source(file).await? else {
         return Ok(None);
     };
     // Only an unreadable tree falls back to caret types. A range with no node
@@ -101,7 +93,7 @@ pub(super) async fn node_types(
 /// entire batch. Retry that one known failure node-by-node so the empty tuple
 /// alone stays untyped and every independent expression keeps its facts.
 async fn resilient_node_types(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     locations: Vec<NodeHandle>,
 ) -> corsa::Result<Vec<Option<TypeResponse>>> {
     if locations.is_empty() {
@@ -210,7 +202,7 @@ pub(super) async fn promise_fact(
 
 /// Whether the symbol at each `symbols` query's start is declared in `file`.
 pub(super) async fn apply_symbols(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     file: &str,
     ranges: &[(u32, u32)],
     queries: &[ExpressionQuery],
@@ -246,7 +238,7 @@ pub(super) async fn apply_symbols(
 }
 
 /// Declaration handles carry a lower-cased path; the wire file may be a URI.
-pub(super) fn same_file(path: &str, file: &str) -> bool {
+pub(in super::super) fn same_file(path: &str, file: &str) -> bool {
     use std::path::Path;
 
     let file = file.strip_prefix("file://").unwrap_or(file);

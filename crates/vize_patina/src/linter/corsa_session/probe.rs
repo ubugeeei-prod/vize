@@ -1,7 +1,10 @@
-use super::{DocumentQuery, TypeProbe, errors::compact_error};
+use super::{
+    DocumentQuery, TypeProbe, checker_memo::CheckerMemo, errors::compact_error,
+    snapshot_answers::PropertySummary,
+};
 use corsa::{
     CorsaError,
-    api::{DocumentIdentifier, ProjectSession, TypeProbeOptions, TypeResponse},
+    api::{DocumentIdentifier, TypeProbeOptions, TypeResponse},
     fast::{CompactString as CorsaString, ToCompactString as _},
     runtime::block_on,
 };
@@ -52,7 +55,7 @@ impl DocumentQuery<'_> {
         profile!(
             "patina.corsa_session.probe_type_batch",
             block_on(probe_types_at_positions(
-                self.session,
+                &CheckerMemo::new(self.session, self.answers),
                 self.virtual_file_wire.as_str(),
                 positions,
                 options,
@@ -68,7 +71,7 @@ impl DocumentQuery<'_> {
 }
 
 async fn probe_types_at_positions(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     file: impl Into<DocumentIdentifier>,
     positions: Vec<u32>,
     options: Vec<TypeProbeOptions>,
@@ -202,7 +205,7 @@ async fn probe_types_at_positions(
 }
 
 async fn probe_type_response(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     type_response: TypeResponse,
     options: TypeProbeOptions,
 ) -> corsa::Result<Option<TypeProbe>> {
@@ -217,32 +220,18 @@ async fn probe_type_response(
         return_types: Vec::new(),
     };
 
-    let properties = match session
-        .get_properties_of_type(type_response.id.clone())
-        .await
-    {
+    let properties = match session.properties(&type_response.id).await {
         Ok(properties) => properties,
-        Err(error) if is_snapshot_registry_handle_error(&error) => Vec::new(),
+        Err(error) if is_snapshot_registry_handle_error(&error) => PropertySummary::default(),
         Err(error) => return Err(error),
     };
-    probe.property_names.reserve(properties.len());
-    for property in &properties {
-        probe
-            .property_names
-            .push(property.name.as_str().to_compact_string());
-    }
+    probe.property_names = properties.names;
+    let properties = properties.symbols;
 
     if options.load_property_types && !properties.is_empty() {
         let property_types = match profile!(
             "patina.corsa_session.types_of_symbols",
-            session
-                .get_types_of_symbols(
-                    properties
-                        .iter()
-                        .map(|property| property.id.clone())
-                        .collect(),
-                )
-                .await
+            session.get_types_of_symbols(properties.clone()).await
         ) {
             Ok(property_types) => property_types,
             Err(error) if is_snapshot_registry_handle_error(&error) => {
@@ -317,7 +306,7 @@ async fn probe_type_response(
 }
 
 async fn render_type_texts(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     type_response: &TypeResponse,
 ) -> corsa::Result<Option<Vec<CorsaString>>> {
     match session.render_type_texts(type_response).await {

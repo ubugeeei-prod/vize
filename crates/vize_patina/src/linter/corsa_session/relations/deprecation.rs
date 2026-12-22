@@ -192,20 +192,10 @@ async fn alias_chain(
 
 /// `getJsDocDeprecation(checker.getResolvedSignature(call))`.
 async fn signature(checker: &mut Checker<'_>, call: &NodeHandle) -> Option<CompactString> {
-    let session = checker.session();
-    let resolved = session
-        .client()
-        .get_resolved_signature(
-            session.snapshot().handle.clone(),
-            session.project_handle(),
-            call.clone(),
-        )
-        .await
-        .ok()
-        .flatten()?;
+    let resolved = checker.resolved_signature(call).await?;
     let declaration = resolved.declaration?;
     let path = declaration.declaring_path()?;
-    let encoded = checker.source_file(path.as_str()).await?;
+    let encoded = checker.source_file(path.as_str())?;
     let (text, pos, end) = match declaration.parse() {
         Ok(parsed) => {
             let (text, _, _) = checker_node_text(encoded.as_bytes(), 1).ok()?;

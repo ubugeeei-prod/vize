@@ -66,7 +66,7 @@ async fn has_type_literal_annotation(
             continue;
         };
         let is_type_literal = {
-            let Some(encoded) = checker.source_file(path.as_str()).await else {
+            let Some(encoded) = checker.source_file(path.as_str()) else {
                 continue;
             };
             CheckerSyntax::read(encoded.as_bytes())
@@ -121,7 +121,7 @@ async fn mapped_keys(
             continue;
         };
         let constraint = {
-            let Some(encoded) = checker.source_file(path.as_str()).await else {
+            let Some(encoded) = checker.source_file(path.as_str()) else {
                 continue;
             };
             CheckerSyntax::read(encoded.as_bytes())
@@ -222,12 +222,18 @@ async fn computed_declaration_type(
 ) -> Option<TypeResponse> {
     let path = declaration.declaring_path()?;
     let position = {
-        let encoded = checker.source_file(path.as_str()).await?;
+        let encoded = checker.source_file(path.as_str())?;
         computed_key_position(encoded.as_bytes(), declaration)?
     };
     checker
         .session()
-        .get_type_at_position(path.as_str(), position)
+        .client()
+        .get_type_at_position(
+            checker.session().snapshot().handle.clone(),
+            checker.session().project_handle(),
+            path.as_str(),
+            position,
+        )
         .await
         .ok()
         .flatten()

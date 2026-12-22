@@ -116,7 +116,7 @@ pub(super) async fn is_empty_object_type(checker: &mut Checker<'_>, ty: &TypeRes
     if checker.union_flags(ty).await & flags::NON_PRIMITIVE != 0 {
         return true;
     }
-    checker.properties(ty).await.is_empty()
+    checker.has_no_properties(ty).await
         && checker.signatures(ty, CALL).await.is_empty()
         && checker.signatures(ty, CONSTRUCT).await.is_empty()
         && checker.index_info_count(ty).await == 0
@@ -215,7 +215,7 @@ async fn property_mentions_readonly(checker: &mut Checker<'_>, property: &Symbol
         let Some(path) = declaration.declaring_path() else {
             continue;
         };
-        let Some(encoded) = checker.source_file(path.as_str()).await else {
+        let Some(encoded) = checker.source_file(path.as_str()) else {
             continue;
         };
         if declaration_text(encoded.as_bytes(), declaration).is_some_and(has_readonly_modifier) {

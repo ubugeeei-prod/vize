@@ -18,20 +18,14 @@ impl PromiseChecker<'_> {
             // member `__@dispose@<id>`.
             let member = self
                 .session
-                .get_properties_of_type(part.id.clone())
+                .properties(&part.id)
                 .await
                 .unwrap_or_default()
-                .into_iter()
-                .find(|property| {
-                    property
-                        .name
-                        .strip_prefix("__@dispose@")
-                        .is_some_and(|id| !id.is_empty())
-                });
+                .dispose;
             let Some(member) = member else {
                 continue;
             };
-            let Some(member) = self.symbol_type(&member.id).await? else {
+            let Some(member) = self.symbol_type(&member).await? else {
                 continue;
             };
             let found = if thenable {

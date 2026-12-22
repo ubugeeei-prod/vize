@@ -2,6 +2,7 @@
 #![expect(clippy::disallowed_macros, reason = "complete native failure evidence")]
 
 use super::{TypeProbe, probe_types_at_positions};
+use crate::linter::corsa_session::{checker_memo::CheckerMemo, snapshot_answers::SnapshotAnswers};
 use corsa::{
     api::{ApiMode, ApiSpawnConfig, ProjectSession, TypeProbeOptions},
     runtime::block_on,
@@ -80,17 +81,21 @@ fn probe_result(result: corsa::Result<Vec<Option<TypeProbe>>>) -> Value {
     }
 }
 
+/// Each probe starts without remembered answers, so both reach the checker.
+async fn probe(session: &ProjectSession, file: &str, position: u32) -> Value {
+    let answers = SnapshotAnswers::default();
+    let options = vec![TypeProbeOptions {
+        load_property_types: false,
+        load_signatures: true,
+    }];
+    let memo = CheckerMemo::new(session, &answers);
+    probe_result(probe_types_at_positions(&memo, file, vec![position], options).await)
+}
+
 async fn inspect(session: &ProjectSession, file: &str, position: u32) -> Value {
-    let options = || {
-        vec![TypeProbeOptions {
-            load_property_types: false,
-            load_signatures: true,
-        }]
-    };
     // This must be first: no parameter endpoint or full parameter reference has
     // primed this connection. A non-reproduction remains visible in the result.
-    let cold =
-        probe_result(probe_types_at_positions(session, file, vec![position], options()).await);
+    let cold = probe(session, file, position).await;
     let mut observation = json!({"cold":cold,"materialized":[],
         "snapshot":session.snapshot().handle,"project":session.project_handle()});
     let materialization = async {
@@ -153,8 +158,7 @@ async fn inspect(session: &ProjectSession, file: &str, position: u32) -> Value {
             json!({"state":"error","error":format!("{error}"),"errorDebug":format!("{error:?}")})
         }
     };
-    let warm =
-        probe_result(probe_types_at_positions(session, file, vec![position], options()).await);
+    let warm = probe(session, file, position).await;
     observation["warm"] = warm;
     observation
 }

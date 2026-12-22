@@ -1,14 +1,15 @@
 //! A compact signature mention does not establish its symbol's connection owner.
 
+use super::super::checker_memo::CheckerMemo;
 use super::is_snapshot_registry_handle_error;
 use corsa::{
     CorsaError,
-    api::{ProjectSession, SignatureResponse, SymbolHandle, SymbolResponse, TypeResponse},
+    api::{SignatureResponse, SymbolHandle, SymbolResponse, TypeResponse},
 };
 use vize_l0::profile;
 
 pub(in crate::linter::corsa_session) async fn load(
-    session: &ProjectSession,
+    session: &CheckerMemo<'_>,
     signature: &SignatureResponse,
 ) -> corsa::Result<Vec<Option<TypeResponse>>> {
     // Full symbols teach this exact connection their owner. Keep the signature's

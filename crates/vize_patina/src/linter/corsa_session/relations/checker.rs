@@ -1,9 +1,9 @@
 //! Cached checker queries shared by the relation replies.
 mod lookups;
 use super::super::checker_memo::CheckerMemo;
+use super::super::snapshot_answers::SharedSource;
 use corsa::api::{
-    EncodedPayload, NodeHandle, ProjectSession, SignatureResponse, SymbolHandle, SymbolResponse,
-    TypeHandle, TypeResponse,
+    NodeHandle, SignatureResponse, SymbolHandle, SymbolResponse, TypeHandle, TypeResponse,
 };
 use vize_l0::{FxHashMap, String as CompactString};
 
@@ -57,13 +57,7 @@ pub(super) const CONSTRUCT: i32 = 1;
 
 pub(super) struct Checker<'a> {
     session: &'a CheckerMemo<'a>,
-    parts: FxHashMap<TypeHandle, Vec<TypeResponse>>,
     properties: FxHashMap<TypeHandle, Vec<SymbolResponse>>,
-    symbol_types: FxHashMap<SymbolHandle, Option<TypeResponse>>,
-    signatures: FxHashMap<(TypeHandle, i32), Vec<SignatureResponse>>,
-    assignable: FxHashMap<(TypeHandle, TypeHandle), bool>,
-    apparent: FxHashMap<TypeHandle, TypeResponse>,
-    files: FxHashMap<CompactString, Option<EncodedPayload>>,
     deprecations: FxHashMap<SymbolHandle, Option<CompactString>>,
     pub(super) enum_mismatches: FxHashMap<(TypeHandle, TypeHandle), bool>,
     pub(super) enum_names: FxHashMap<TypeHandle, Vec<CompactString>>,
@@ -77,13 +71,7 @@ impl<'a> Checker<'a> {
     pub(super) fn new(session: &'a CheckerMemo<'a>) -> Self {
         Self {
             session,
-            parts: FxHashMap::default(),
             properties: FxHashMap::default(),
-            symbol_types: FxHashMap::default(),
-            signatures: FxHashMap::default(),
-            assignable: FxHashMap::default(),
-            apparent: FxHashMap::default(),
-            files: FxHashMap::default(),
             deprecations: FxHashMap::default(),
             enum_mismatches: FxHashMap::default(),
             enum_names: FxHashMap::default(),
@@ -93,7 +81,7 @@ impl<'a> Checker<'a> {
         }
     }
 
-    pub(super) fn session(&self) -> &'a ProjectSession {
+    pub(super) fn session(&self) -> &'a CheckerMemo<'a> {
         self.session
     }
 
@@ -114,11 +102,7 @@ impl<'a> Checker<'a> {
     }
 
     pub(super) async fn apparent(&mut self, ty: &TypeResponse) -> TypeResponse {
-        if let Some(apparent) = self.apparent.get(&ty.id) {
-            return apparent.clone();
-        }
-        let apparent = self
-            .session
+        self.session
             .client()
             .get_apparent_type(
                 self.session.snapshot().handle.clone(),
@@ -128,28 +112,12 @@ impl<'a> Checker<'a> {
             .await
             .ok()
             .flatten()
-            .unwrap_or_else(|| ty.clone());
-        self.apparent.insert(ty.id.clone(), apparent.clone());
-        apparent
+            .unwrap_or_else(|| ty.clone())
     }
 
-    /// Encoded syntax of a declaring file, fetched once per batch.
-    pub(super) async fn source_file(&mut self, path: &str) -> Option<&EncodedPayload> {
-        if !self.files.contains_key(path) {
-            let file = self
-                .session
-                .client()
-                .get_source_file(
-                    self.session.snapshot().handle.clone(),
-                    self.session.project_handle(),
-                    path,
-                )
-                .await
-                .ok()
-                .flatten();
-            self.files.insert(CompactString::from(path), file);
-        }
-        self.files.get(path).and_then(Option::as_ref)
+    /// Encoded syntax of a declaring file.
+    pub(super) fn source_file(&self, path: &str) -> Option<SharedSource> {
+        self.session.source_file(path)
     }
 
     /// The text of a symbol's `@deprecated` JSDoc tag, once per symbol.
@@ -283,12 +251,7 @@ impl<'a> Checker<'a> {
         if ty.flags & (flags::UNION | flags::INTERSECTION) == 0 {
             return Vec::new();
         }
-        if let Some(parts) = self.parts.get(&ty.id) {
-            return parts.clone();
-        }
-        let parts = self.session.constituents(ty).await;
-        self.parts.insert(ty.id.clone(), parts.clone());
-        parts
+        self.session.constituents(ty).await
     }
 
     /// `tsutils.unionConstituents(type)`.
@@ -344,12 +307,7 @@ impl<'a> Checker<'a> {
         source: &TypeResponse,
         target: &TypeResponse,
     ) -> bool {
-        let key = (source.id.clone(), target.id.clone());
-        if let Some(known) = self.assignable.get(&key) {
-            return *known;
-        }
-        let value = self
-            .session
+        self.session
             .client()
             .is_type_assignable_to(
                 self.session.snapshot().handle.clone(),
@@ -358,8 +316,6 @@ impl<'a> Checker<'a> {
                 target.id.clone(),
             )
             .await
-            .unwrap_or(false);
-        self.assignable.insert(key, value);
-        value
+            .unwrap_or(false)
     }
 }
