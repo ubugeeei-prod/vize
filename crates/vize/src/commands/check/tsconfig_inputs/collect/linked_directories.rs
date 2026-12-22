@@ -84,9 +84,10 @@ pub(super) fn walk(
                 continue;
             }
             let declaration = is_declaration_name(&name);
-            if !options.include_hidden
-                && (name.to_string_lossy().starts_with('.')
-                    || (declaration && super::path_has_hidden_component_under_root(&path, root)))
+            if declaration
+                && !options.include_hidden_declarations
+                && !options.include_hidden
+                && super::path_has_hidden_component_under_root(&path, root)
             {
                 continue;
             }

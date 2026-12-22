@@ -42,6 +42,7 @@ pub(super) struct WalkKey {
     pub(super) project_root: PathBuf,
     /// The normalized tsconfig whose `include` and `exclude` are matched.
     pub(super) tsconfig: PathBuf,
+    pub(super) include_hidden_declarations: bool,
     pub(super) include_js: bool,
 }
 
