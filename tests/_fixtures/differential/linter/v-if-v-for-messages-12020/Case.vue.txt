@@ -1,0 +1,6 @@
+<template>
+  <ul>
+    <li v-for="item in items" v-if="item.active" :key="item.id">{{ item.name }}</li>
+    <li v-for="item in items" v-if="showAll" :key="item.id">{{ item.name }}</li>
+  </ul>
+</template>
