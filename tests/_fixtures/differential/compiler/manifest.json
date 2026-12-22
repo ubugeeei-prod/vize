@@ -7728,6 +7728,48 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-invalid-expression-places",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-invalid-expression-places",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "891c8eeb1f3a3ecc8ad225bbccdcbb27a535582039e00d9ddde10933e788269a",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-invalid-expression-places/module.expected.txt",
+        "sha256": "773f2dc30e5083f1cbc67059979aa11e236e1f871b85449cd98399b2dd385592",
+        "source": "Published vize 0.928.0 CLI; canonical SSR argv; valid expressions in the template places whose malformed forms Vapor used to write out unreported."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "This fixture holds the valid control; every malformed place is qualified by the focused Rust regression."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/vapor-invalid-nesting-templates",
       "state": "active",
       "targets": ["ssr"],
