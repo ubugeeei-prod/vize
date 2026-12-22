@@ -167,7 +167,7 @@ impl TsconfigWildcard {
         .matches(0, 0)
     }
 
-    /// Whether a directory is a possible prefix of files selected by this include.
+    /// Whether a directory matches this include or can lead to a selected file.
     pub fn may_include_directory(&self, path: &Path, case_sensitive: bool) -> bool {
         if names_below(&self.base, path, case_sensitive).is_some() {
             return true;
@@ -221,7 +221,9 @@ impl SegmentMatcher<'_> {
         let include = spec.usage == TsconfigWildcardUsage::Include;
         let Some(segment) = spec.segments.get(segment_index) else {
             // An exclude also covers everything below what it matched.
-            return !include || (!self.directory && name_index == names.len());
+            // A complete directory match still visits that directory, even
+            // if no file below it could match this same pattern.
+            return !include || name_index == names.len();
         };
         if self.directory && name_index == names.len() {
             return true;
