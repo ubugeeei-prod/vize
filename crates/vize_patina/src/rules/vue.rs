@@ -126,7 +126,7 @@ mod single_style_block;
 pub use crate::rules::opinionated::vue::MultiWordComponentNames;
 pub use crate::rules::opinionated::vue::UseVOnExact;
 pub use no_bare_strings_in_template::NoBareStringsInTemplate;
-pub use no_child_content::NoChildContent;
+pub use no_child_content::{ConfiguredNoChildContent, NoChildContent};
 pub use no_custom_modifiers_on_v_model::NoCustomModifiersOnVModel;
 pub use no_deprecated_filter::NoDeprecatedFilter;
 pub use no_deprecated_functional_template::NoDeprecatedFunctionalTemplate;
@@ -154,7 +154,9 @@ pub use no_v_for_template_key::NoVForTemplateKey;
 pub use no_v_for_template_key_on_child::NoVForTemplateKeyOnChild;
 pub use no_v_text_v_html_on_component::NoVTextVHtmlOnComponent;
 pub use require_component_is::RequireComponentIs;
-pub use require_toggle_inside_transition::RequireToggleInsideTransition;
+pub use require_toggle_inside_transition::{
+    ConfiguredRequireToggleInsideTransition, RequireToggleInsideTransition,
+};
 pub use require_v_for_key::RequireVForKey;
 pub use valid_attribute_name::ValidAttributeName;
 pub use valid_template_root::ValidTemplateRoot;
