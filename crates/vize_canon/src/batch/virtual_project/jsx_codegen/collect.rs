@@ -16,9 +16,13 @@ use vize_relief::{
 use super::{JsxEmit, JsxExpr, component, slot};
 use vize_atelier_jsx::StyleExprSpan;
 
-pub(super) fn collect_root_expressions(root: &RootNode<'_>, out: &mut Vec<JsxEmit>) {
+pub(super) fn collect_root_expressions(
+    root: &RootNode<'_>,
+    out: &mut Vec<JsxEmit>,
+    check_native_props: bool,
+) {
     for child in &root.children {
-        collect_child(child, out, None);
+        collect_child(child, out, None, check_native_props);
     }
 }
 
@@ -54,6 +58,7 @@ pub(super) fn collect_child(
     child: &TemplateChildNode<'_>,
     out: &mut Vec<JsxEmit>,
     host: Option<&JsxExpr>,
+    check_native_props: bool,
 ) {
     match child {
         TemplateChildNode::Element(element) => {
@@ -62,7 +67,7 @@ pub(super) fn collect_child(
             // ordinary prop/child walk would re-emit the pattern as a bare read
             // and evaluate the body outside the scope it introduces (#4042).
             if let Some(host) = host
-                && let Some(scope) = slot::collect(element, host)
+                && let Some(scope) = slot::collect(element, host, check_native_props)
             {
                 out.push(JsxEmit::SlotScope(scope));
                 return;
@@ -75,13 +80,18 @@ pub(super) fn collect_child(
             if let Some(component) = semantic_component {
                 out.push(JsxEmit::Component(component));
             }
+            let native = check_native_props
+                && element.tag_type == vize_relief::ElementType::Element
+                && vize_carton::is_native_tag(element.tag);
             for prop in &element.props {
-                if !has_semantic_component || !component::captures_prop(element, prop) {
+                if native && let Some(prop) = native_prop(element.tag, prop) {
+                    out.push(prop);
+                } else if !has_semantic_component || !component::captures_prop(element, prop) {
                     collect_prop(prop, out);
                 }
             }
             for child in &element.children {
-                collect_child(child, out, slot_host.as_ref());
+                collect_child(child, out, slot_host.as_ref(), check_native_props);
             }
         }
         TemplateChildNode::Interpolation(interpolation) => {
@@ -96,7 +106,7 @@ pub(super) fn collect_child(
                     collect_expression(condition, out);
                 }
                 for child in &branch.children {
-                    collect_child(child, out, host);
+                    collect_child(child, out, host, check_native_props);
                 }
             }
         }
@@ -105,7 +115,7 @@ pub(super) fn collect_child(
                 collect_expression(condition, out);
             }
             for child in &branch.children {
-                collect_child(child, out, host);
+                collect_child(child, out, host, check_native_props);
             }
         }
         TemplateChildNode::For(node) => {
@@ -117,13 +127,13 @@ pub(super) fn collect_child(
                 // A static/empty source cannot be iterated meaningfully; fall
                 // back to just walking the body so nothing is silently dropped.
                 for child in &node.children {
-                    collect_child(child, out, host);
+                    collect_child(child, out, host, check_native_props);
                 }
                 return;
             };
             let mut body = Vec::new();
             for child in &node.children {
-                collect_child(child, &mut body, host);
+                collect_child(child, &mut body, host, check_native_props);
             }
             out.push(JsxEmit::ForScope {
                 source,
@@ -150,6 +160,46 @@ fn collect_text_call(content: &vize_relief::TextCallContent<'_>, out: &mut Vec<J
         TextCallContent::Compound(compound) => collect_compound(compound, out),
         TextCallContent::Text(_) => {}
     }
+}
+
+fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
+    let (name, value) = match prop {
+        PropNode::Attribute(attribute) => {
+            let value = match attribute.value.as_ref() {
+                Some(text) => JsxExpr {
+                    content: serde_json::to_string(text.content).ok()?.into(),
+                    start: text.loc.span.start,
+                    end: text.loc.span.end,
+                },
+                None => JsxExpr {
+                    content: CompactString::from("true"),
+                    start: attribute.name_loc.span.start,
+                    end: attribute.name_loc.span.end,
+                },
+            };
+            (attribute.name, value)
+        }
+        PropNode::Directive(directive) if directive.name == "bind" => {
+            // Ordinary JSX attributes such as title={value} and onClick={handler}
+            // lower to a named bind. Spreads keep the existing expression path.
+            let ExpressionNode::Simple(name) = directive.arg.as_ref()? else {
+                return None;
+            };
+            if !name.is_static {
+                return None;
+            }
+            (name.content, expr_of(directive.exp.as_ref()?)?)
+        }
+        PropNode::Directive(_) => return None,
+    };
+    if matches!(name, "key" | "ref") {
+        return None;
+    }
+    Some(JsxEmit::NativeProp {
+        tag: tag.to_compact_string(),
+        name: name.to_compact_string(),
+        value,
+    })
 }
 
 pub(super) fn collect_prop(prop: &PropNode<'_>, out: &mut Vec<JsxEmit>) {

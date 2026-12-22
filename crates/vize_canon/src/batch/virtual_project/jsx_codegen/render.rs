@@ -98,6 +98,15 @@ fn render_emit(
             out.push(')');
         }
         JsxEmit::Component(component) => component::render(out, mappings, component, context),
+        JsxEmit::NativeProp { tag, name, value } => {
+            out.push_str("__vizeNativeElementProp<");
+            out.push_str(&serde_json::to_string(tag.as_str()).expect("string is serializable"));
+            out.push_str(", ");
+            out.push_str(&serde_json::to_string(name.as_str()).expect("string is serializable"));
+            out.push_str(">(");
+            push_mapped_expr(out, mappings, value, context);
+            out.push(')');
+        }
         JsxEmit::SlotScope(scope) => {
             // `__vize_jsx_component_slot__(<Host>, "<name>", (<pattern>) =>
             //  __vize_jsx_expr__(<body…>))`: the body is re-emitted inside the
@@ -143,7 +152,7 @@ fn emit_contains_component(emit: &JsxEmit) -> bool {
         // opening call needs the same helper block.
         JsxEmit::Component(_) | JsxEmit::SlotScope(_) => true,
         JsxEmit::ForScope { body, .. } => body.iter().any(emit_contains_component),
-        JsxEmit::Expr(_) | JsxEmit::ModelTarget(_) => false,
+        JsxEmit::Expr(_) | JsxEmit::ModelTarget(_) | JsxEmit::NativeProp { .. } => false,
     }
 }
 

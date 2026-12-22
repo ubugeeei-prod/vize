@@ -23,7 +23,12 @@ pub(super) fn build_jsx_registered_file(
     let lang = jsx_lang_for_path(path);
     let generated = profile!(
         "canon.jsx.virtual_ts",
-        super::jsx_codegen::generate_jsx_virtual_ts(path, content, lang)
+        super::jsx_codegen::generate_jsx_virtual_ts_with_native_props(
+            path,
+            content,
+            lang,
+            context.virtual_ts_check_options.check_props,
+        )
     )?;
     let super::jsx_codegen::GeneratedJsxFile {
         code,
