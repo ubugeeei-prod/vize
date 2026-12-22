@@ -16,7 +16,7 @@ import {
   type MuseaRepaired,
 } from "./expected.ts";
 import type { MuseaPreview } from "./page.ts";
-import { museaCombinations } from "./plan.ts";
+import { integrationCombinations, museaCombinations, type MuseaPart } from "./plan.ts";
 import { writeMuseaProject } from "./project.ts";
 import type { MuseaSession } from "./session.ts";
 
@@ -122,12 +122,13 @@ async function session(
 
 async function observe(
   combination: ViteCombination,
+  part: MuseaPart,
   toolchain: ViteToolchain,
   token: string,
   directory: string,
   slot: <Value>(work: () => Promise<Value>) => Promise<Value>,
 ): Promise<MuseaObservation> {
-  const expected = museaExpectation(combination);
+  const expected = museaExpectation(combination, part);
   await Promise.all(
     V1_TOPOLOGIES.map(async (topology) => {
       const row = (name: string) =>
@@ -141,6 +142,7 @@ async function observe(
           combination,
           topology,
           name === "boundary",
+          part,
         );
       const builds = (["positive", "negative", "boundary"] as const).map((name) =>
         slot(async () => {
@@ -171,21 +173,26 @@ async function observe(
   return expected;
 }
 
-/** The packages of the checkout that one gallery gets, Musea first. */
+/** The packages of the checkout that every gallery gets. */
 const PACKAGES = {
-  "@vizejs/vite-plugin-musea": "npm/builder/vite-musea",
   "@vizejs/vite-plugin": "npm/builder/vite",
+  "@vizejs/vite-plugin-musea": "npm/builder/vite-musea",
 };
 
 /** argv: <checkout> <installed workspace> <output> [platform package] [combination] */
-async function main(): Promise<void> {
+export async function runMuseaWorker(part: MuseaPart): Promise<void> {
   const [checkout, workspace, output, platformPackage, only] = process.argv.slice(2);
   assert.ok(checkout && workspace && output);
-  const combinations = museaCombinations(buildV1SupportMatrix());
+  const nuxt = part === "nuxt";
+  const combinations = (nuxt ? integrationCombinations : museaCombinations)(buildV1SupportMatrix());
+  const packages = {
+    ...PACKAGES,
+    ...(nuxt ? { "@vizejs/musea-nuxt": "npm/framework/musea-nuxt" } : {}),
+  };
   const toolchains = new Map(
     [...new Set(combinations.map(({ vue }) => vue))].map((vue) => {
       const runtime = path.join(workspace, VITE_VUE_FIXTURES[vue]!);
-      for (const [name, directory] of Object.entries(PACKAGES).toReversed())
+      for (const [name, directory] of Object.entries(packages))
         installPackage(path.join(checkout, directory), name, runtime);
       return [
         vue,
@@ -193,15 +200,20 @@ async function main(): Promise<void> {
       ];
     }),
   );
-  await capture("musea", output, toolchains.values(), platformPackage, (token, directory, slot) =>
-    Promise.all(
-      combinations
-        .filter(({ id }) => !only || id === only)
-        .map((combination) =>
-          observe(combination, toolchains.get(combination.vue)!, token, directory, slot),
-        ),
-    ),
+  await capture(
+    nuxt ? "musea-nuxt" : "musea",
+    output,
+    toolchains.values(),
+    platformPackage,
+    (token, directory, slot) =>
+      Promise.all(
+        combinations
+          .filter(({ id }) => !only || id === only)
+          .map((combination) =>
+            observe(combination, part, toolchains.get(combination.vue)!, token, directory, slot),
+          ),
+      ),
   );
 }
 
-if (isEntrypoint(import.meta.url)) await main();
+if (isEntrypoint(import.meta.url)) await runMuseaWorker("vite-gallery");
