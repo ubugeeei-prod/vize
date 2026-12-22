@@ -404,8 +404,9 @@ fn collect_default_check_files_for_tsconfig(
         };
         noted |= scan.noted;
         let mut collected_entries = scan.used_linked_walk.then(|| {
-            files[explicit_start..]
+            files
                 .iter()
+                .skip(explicit_start)
                 .map(|path| directory_entry_identity(path))
                 .collect::<FxHashSet<_>>()
         });
@@ -465,8 +466,9 @@ fn collect_default_check_files_for_tsconfig(
             }
             if used_linked_walk && collected_entries.is_none() {
                 collected_entries = Some(
-                    files[explicit_start..]
+                    files
                         .iter()
+                        .skip(explicit_start)
                         .map(|path| directory_entry_identity(path))
                         .collect(),
                 );
