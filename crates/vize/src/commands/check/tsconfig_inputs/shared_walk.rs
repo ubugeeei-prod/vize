@@ -18,6 +18,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+use super::collect::IncludeRootScan;
 use super::matching::is_declaration_name;
 use super::spec::InputSelection;
 
@@ -33,6 +34,8 @@ struct Listing {
     key: WalkKey,
     files: Vec<PathBuf>,
     covered_project_hidden_roots: bool,
+    used_linked_walk: bool,
+    include_hidden_declarations: bool,
 }
 
 /// What decides one program's include-root walk besides its selection.
@@ -42,7 +45,6 @@ pub(super) struct WalkKey {
     pub(super) project_root: PathBuf,
     /// The normalized tsconfig whose `include` and `exclude` are matched.
     pub(super) tsconfig: PathBuf,
-    pub(super) include_hidden_declarations: bool,
     pub(super) include_js: bool,
 }
 
@@ -54,19 +56,28 @@ impl ProgramInputWalk {
         &self,
         key: WalkKey,
         selection: InputSelection,
-        walk_all: impl FnOnce() -> (Vec<PathBuf>, bool, bool),
-        walk_selection: impl FnOnce() -> (Vec<PathBuf>, bool, bool),
+        include_hidden_declarations: bool,
+        walk_all: impl FnOnce() -> IncludeRootScan,
+        walk_selection: impl FnOnce() -> IncludeRootScan,
     ) -> (Vec<PathBuf>, bool, bool) {
         let listing = self.listing.get_or_init(|| {
-            let (files, _, covered_project_hidden_roots) = walk_all();
+            let scan = walk_all();
             Listing {
                 key: key.clone(),
-                files,
-                covered_project_hidden_roots,
+                files: scan.files,
+                covered_project_hidden_roots: scan.covered_project_hidden_roots,
+                used_linked_walk: scan.used_linked_walk,
+                include_hidden_declarations,
             }
         });
-        if listing.key != key {
-            return walk_selection();
+        // The regular walk never selects declarations below a hidden
+        // directory; only the linked walk couples that policy to its listing.
+        if listing.key != key
+            || (listing.used_linked_walk
+                && listing.include_hidden_declarations != include_hidden_declarations)
+        {
+            let scan = walk_selection();
+            return (scan.files, scan.noted, scan.covered_project_hidden_roots);
         }
         let files = &listing.files;
         let any = !files.is_empty();
