@@ -25,6 +25,13 @@ fn intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types() {
                 )),
             ),
             (
+                "src/Guard.tsx",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/intrinsic-jsx-attributes-15056/src/Guard.tsx.txt"
+                )),
+            ),
+            (
                 "src/Other.jsx",
                 include_str!(concat!(
                     env!("CARGO_MANIFEST_DIR"),
@@ -39,18 +46,26 @@ fn intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types() {
     checker.enable_jsx_typecheck();
     checker.scan_project().unwrap();
     let result = checker.check_project().unwrap();
-    let errors = result
+    let mut errors = result
         .diagnostics
         .iter()
         .filter(|diagnostic| diagnostic.severity == 1)
         .collect::<Vec<_>>();
 
-    assert_eq!(errors.len(), 1, "{errors:#?}");
-    let error = errors[0];
-    // The numeric literal, not the synthetic helper or the event callback.
-    assert_eq!(error.code, Some(2345), "{error:?}");
-    assert_eq!(error.file, root.join("src/View.tsx"));
-    assert_eq!((error.line, error.column), (0, 30));
+    errors.sort_by(|left, right| left.file.cmp(&right.file));
+    let actual = errors
+        .iter()
+        .map(|error| (&error.file, error.line, error.column, error.code))
+        .collect::<Vec<_>>();
+    // Only the unguarded nullable value and numeric literal are rejected.
+    assert_eq!(
+        actual,
+        vec![
+            (&root.join("src/Guard.tsx"), 9, 21, Some(2345)),
+            (&root.join("src/View.tsx"), 0, 30, Some(2345)),
+        ],
+        "{errors:#?}",
+    );
     drop(checker);
     let _ = std::fs::remove_dir_all(root);
 }

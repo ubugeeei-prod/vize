@@ -101,6 +101,30 @@ pub(super) fn collect_child(
             collect_compound(compound, out);
         }
         TemplateChildNode::If(node) => {
+            // Keep authored guards in batch mode so a checked native attribute
+            // sees the same narrowed type as the JSX branch. A synthetic or
+            // recovered condition without authored text keeps the flat path.
+            if check_native_props
+                && let Some(branches) = node
+                    .branches
+                    .iter()
+                    .map(|branch| {
+                        let condition = match &branch.condition {
+                            Some(condition) => Some(expr_of(condition)?),
+                            None => None,
+                        };
+                        let mut body = Vec::new();
+                        for child in &branch.children {
+                            collect_child(child, &mut body, host, check_native_props);
+                        }
+                        Some((condition, body))
+                    })
+                    .collect::<Option<Vec<_>>>()
+                && !branches.is_empty()
+            {
+                out.push(JsxEmit::ConditionalScope(branches));
+                return;
+            }
             for branch in &node.branches {
                 if let Some(condition) = &branch.condition {
                     collect_expression(condition, out);

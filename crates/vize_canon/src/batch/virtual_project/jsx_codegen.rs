@@ -166,6 +166,8 @@ enum JsxEmit {
         name: CompactString,
         value: JsxExpr,
     },
+    /// Branch bodies evaluated under their authored condition and earlier false branches.
+    ConditionalScope(Vec<(Option<JsxExpr>, Vec<JsxEmit>)>),
     /// A scoped-slot scope: the slot's binding pattern plus the body units
     /// evaluated with that pattern in scope, typed from the host component's
     /// declared `$slots`.

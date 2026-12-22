@@ -66971,6 +66971,11 @@
       "test": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types",
       "inputs": [
         {
+          "file": "src/Guard.tsx",
+          "path": "intrinsic-jsx-attributes-15056/src/Guard.tsx.txt",
+          "sha256": "38a4346449fcc4bcefdfaf08ed9b652ae14ab8a28779e7d763681c25bd361b66"
+        },
+        {
           "file": "src/Other.jsx",
           "path": "intrinsic-jsx-attributes-15056/src/Other.jsx.txt",
           "sha256": "c66fadc094f74b3ce6c12bfb977f1606d9a66aa341021f9731a56bd42f70ffd3"
@@ -66996,7 +67001,7 @@
               "jsx",
               "tsx"
             ],
-            "selector": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types; invalid numeric title in TSX and valid JSX title, with contextual click listeners in both."
+            "selector": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types; invalid numeric title in TSX and valid JSX title, contextual click listeners, and conditional narrowing with an unguarded control."
           }
         ]
       }
