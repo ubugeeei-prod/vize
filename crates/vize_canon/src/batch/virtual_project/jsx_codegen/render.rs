@@ -1,5 +1,9 @@
 //! Render plain virtual TypeScript from native JSX emit units.
 
+use std::path::Path;
+
+use sha2::{Digest, Sha256};
+
 use super::nested::RenderContext;
 use super::{CTX_HELPER, JSX_EXPR_SINK, JsxEmit, JsxExpr, component, slot};
 use crate::virtual_ts::VizeMapping;
@@ -11,6 +15,7 @@ use vize_carton::String as CompactString;
 /// replaced by `__vize_jsx_expr__(<unit>, <unit>, …)`, with each re-emitted
 /// expression mapped back to its original byte range.
 pub(super) fn render_plain_ts(
+    path: &Path,
     source: &str,
     roots: &[(u32, u32, Vec<JsxEmit>)],
 ) -> (CompactString, Vec<VizeMapping>) {
@@ -32,7 +37,32 @@ pub(super) fn render_plain_ts(
         out.push_str(component::HELPER);
     }
 
-    let context = RenderContext { source, roots };
+    // The authored directive owns the original statement's next line. For
+    // these files hoist the guarded, module-relative Vue lookup, keeping the
+    // JSX check itself on that line. A scoped, path-specific alias avoids
+    // colliding across script-mode files without turning them into modules.
+    let scope = if (source.contains("@ts-expect-error") || source.contains("@ts-ignore"))
+        && roots
+            .iter()
+            .any(|(_, _, emits)| emits.iter().any(emit_contains_native_prop))
+    {
+        let mut digest = Sha256::new();
+        digest.update(path.as_os_str().as_encoded_bytes());
+        let hash = super::super::identity::encode_digest(digest.finalize());
+        let name = vize_carton::cstr!("__vize_jsx_native_{hash}");
+        out.push_str("declare namespace ");
+        out.push_str(&name);
+        out.push_str(" {\n// @ts-ignore Older or absent Vue has no NativeElements.\n");
+        out.push_str("export type Table = import('vue').NativeElements;\n}\n");
+        Some(name)
+    } else {
+        None
+    };
+    let context = RenderContext {
+        source,
+        native_prop_scope: scope.as_ref().map(CompactString::as_str),
+        roots,
+    };
     let mut cursor = 0usize;
     for (start, end, emits) in roots {
         let start = (*start as usize).min(source.len());
@@ -102,13 +132,21 @@ fn render_emit(
             // Resolve Vue from this JSX file, not from the governing config's
             // shared declaration. Keep the lookup inline: adding a file-level
             // alias would otherwise leak into the global scope of scripts.
-            out.push_str("(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<\n");
-            out.push_str("// @ts-ignore Older or absent Vue has no NativeElements.\n");
-            out.push_str("import('vue').NativeElements, ");
+            out.push_str("(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<");
+            if let Some(scope) = context.native_prop_scope {
+                out.push_str(scope);
+                out.push_str(".Table, ");
+            } else {
+                out.push_str("\n// @ts-ignore Older or absent Vue has no NativeElements.\n");
+                out.push_str("import('vue').NativeElements, ");
+            }
             out.push_str(&serde_json::to_string(tag.as_str()).unwrap_or_default());
             out.push_str(", ");
             out.push_str(&serde_json::to_string(name.as_str()).unwrap_or_default());
-            out.push_str("\n>(");
+            if context.native_prop_scope.is_none() {
+                out.push('\n');
+            }
+            out.push_str(">(");
             push_mapped_expr(out, mappings, value, context);
             out.push(')');
         }
@@ -169,6 +207,18 @@ fn render_emit(
             render_sink_call(out, mappings, body, context);
             out.push(')');
         }
+    }
+}
+
+fn emit_contains_native_prop(emit: &JsxEmit) -> bool {
+    match emit {
+        JsxEmit::NativeProp { .. } => true,
+        JsxEmit::ForScope { body, .. } => body.iter().any(emit_contains_native_prop),
+        JsxEmit::ConditionalScope(branches) => branches
+            .iter()
+            .any(|(_, body)| body.iter().any(emit_contains_native_prop)),
+        JsxEmit::SlotScope(slot) => slot.body().iter().any(emit_contains_native_prop),
+        JsxEmit::Expr(_) | JsxEmit::ModelTarget(_) | JsxEmit::Component(_) => false,
     }
 }
 
