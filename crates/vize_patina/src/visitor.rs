@@ -17,6 +17,8 @@ mod branches;
 mod dispatch;
 mod root;
 
+use branches::directive_value_range;
+
 #[derive(Clone, Copy)]
 pub(super) enum RuleSelection<'rules> {
     All,
@@ -233,6 +235,13 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         } else {
             Vec::new()
         };
+        let v_for_scope = has_v_for
+            .then(|| directive_value_range(el, "for"))
+            .flatten()
+            .map(|range| (range, v_for_vars.len()));
+        let v_slot_scope = has_v_slot
+            .then(|| directive_value_range(el, "slot"))
+            .flatten();
         if has_v_slot {
             v_for_vars.extend(self.extract_slot_scope_vars(el));
         }
@@ -243,6 +252,8 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             has_v_for,
             has_v_if,
             v_for_vars,
+            v_for_scope,
+            v_slot_scope,
             vue_is_component,
         };
 
