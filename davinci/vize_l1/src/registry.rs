@@ -11,13 +11,14 @@ use crate::framework::vue::{LegacyDialectCapabilities, LegacyVueVersion};
 /// A component profile accepted by one version-owned L1 provider.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ComponentProfile {
-    version: VueVersion,
+    /// One bit per accepted [`VueVersion`], numbered by declaration order.
+    versions: u8,
 }
 
 impl ComponentProfile {
     #[must_use]
     pub(crate) fn accepts_version(self, version: VueVersion) -> bool {
-        self.version == version
+        self.versions & (1 << (version as u8)) != 0
     }
 
     #[must_use]
@@ -31,21 +32,22 @@ impl ComponentProfile {
     }
 }
 
+/// Vue 4 starts on the Vue 3 provider.
 pub(crate) const VUE3_COMPONENT: ComponentProfile = ComponentProfile {
-    version: VueVersion::V3,
+    versions: (1 << VueVersion::V3 as u8) | (1 << VueVersion::V4 as u8),
 };
 pub(crate) const VUE2_COMPONENT: ComponentProfile = ComponentProfile {
-    version: VueVersion::V2,
+    versions: 1 << VueVersion::V2 as u8,
 };
 pub(crate) const VUE1_COMPONENT: ComponentProfile = ComponentProfile {
-    version: VueVersion::V1,
+    versions: 1 << VueVersion::V1 as u8,
 };
 
 /// Resolve a configured version into the historical public legacy line.
 #[must_use]
 pub const fn legacy_version(version: VueVersion) -> Option<LegacyVueVersion> {
     match version {
-        VueVersion::V3 => None,
+        VueVersion::V4 | VueVersion::V3 => None,
         VueVersion::V2_7 | VueVersion::V2 => Some(LegacyVueVersion::V2),
         VueVersion::V1 => Some(LegacyVueVersion::V1),
         VueVersion::V0_11 => Some(LegacyVueVersion::V0_11),
@@ -68,15 +70,17 @@ pub const fn legacy_capabilities(version: LegacyVueVersion) -> LegacyDialectCapa
 #[must_use]
 pub const fn capabilities(version: VueVersion) -> LegacyDialectCapabilities {
     match legacy_version(version) {
+        // Vue 4 too: a test pins `version::v4` to this table.
         None => crate::framework::vue::version::v3::CAPABILITIES,
         Some(version) => legacy_capabilities(version),
     }
 }
 
-/// Whether an L1 owner may expose the standard Vue 3 component profile.
+/// Whether an L1 owner may expose the standard Vue 3 component profile, which
+/// Vue 4 shares.
 #[must_use]
 pub fn is_standard_vue3_component(dialect: FileDialect) -> bool {
-    vize_l0::registry::is_standard_vue_component(dialect, VueVersion::V3)
+    vize_l0::registry::is_standard_vue3_component(dialect)
 }
 
 /// Whether an L1 owner may expose the standard Vue 2 component profile.
@@ -128,6 +132,11 @@ mod tests {
                 VueVersion::V3,
                 None,
                 crate::framework::vue::version::v3::CAPABILITIES,
+            ),
+            (
+                VueVersion::V4,
+                None,
+                crate::framework::vue::version::v4::CAPABILITIES,
             ),
         ];
         for (version, expected_legacy, expected_capabilities) in cases {

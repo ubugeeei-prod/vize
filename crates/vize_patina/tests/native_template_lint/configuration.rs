@@ -167,7 +167,7 @@ fn default_and_unprovided_rules_refuse_while_the_actual_attribute_callback_keeps
 fn every_legacy_dialect_and_enabled_vapor_request_remains_typed_refused() {
     for requested in VueVersion::ALL
         .into_iter()
-        .filter(|version| *version != VueVersion::V3)
+        .filter(|version| version.is_legacy())
     {
         assert_eq!(
             configured(Locale::En, HelpLevel::Full)

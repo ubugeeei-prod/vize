@@ -96,7 +96,8 @@ impl VirtualTsCheckOptions {
 
     /// Vue 3's compiler target accepts intrinsic names absent from `NativeElements`.
     pub(crate) fn accepts_vue3_intrinsic_attrs(self) -> bool {
-        self.vue_compiler_target == Some(VueVersion::V3)
+        self.vue_compiler_target
+            .is_some_and(VueVersion::uses_vue3_behavior)
     }
 
     pub(crate) fn any_enabled(self) -> bool {

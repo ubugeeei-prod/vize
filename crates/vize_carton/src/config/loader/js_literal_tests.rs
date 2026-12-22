@@ -203,7 +203,7 @@ const DECLINED: &[(&str, &str)] = &[
         "schema minimum",
         "export default { vue: { typeChecker: { servers: 0 } } };",
     ),
-    ("schema enum", "export default { vue: { version: \"4\" } };"),
+    ("schema enum", "export default { vue: { version: \"5\" } };"),
     (
         "alias conflict",
         "export default { vue: { compile: {}, compiler: {} } };",

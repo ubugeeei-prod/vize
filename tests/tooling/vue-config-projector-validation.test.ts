@@ -9,13 +9,13 @@ import {
   vueConfigOptions,
 } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
 
+async function readNativeSchema() {
+  const url = new URL("../../npm/cli/schemas/vize.config.schema.json", import.meta.url);
+  return JSON.parse(await readFile(url, "utf8"));
+}
+
 test("the complete canonical validation graph derives from the authoritative native schema", async () => {
-  const authoritative = JSON.parse(
-    await readFile(
-      new URL("../../npm/cli/schemas/vize.config.schema.json", import.meta.url),
-      "utf8",
-    ),
-  );
+  const authoritative = await readNativeSchema();
   const body = await readFile(
     new URL("../../crates/vize_carton/src/config/loader/vite-runtime.mjs", import.meta.url),
     "utf8",
@@ -230,7 +230,7 @@ test("canonical namespaces refuse unknown roots, entries, native fields and mism
         },
       ],
     },
-    { entries: [{ version: "4" }] },
+    { entries: [{ version: "5" }] },
     { entries: [{ extends: "./old.json" }] },
     { entries: [{ files: [undefined] }] },
     { lib: { registries: { invalidNamespace: "npm:somewhere" } } },
@@ -535,13 +535,9 @@ test("canonical entries admit compiler and linter scopes while other native sect
 });
 
 test("new public numeric Vue 0.10 ingress projects native enums and respects canonical version leaves", async () => {
-  const schema = JSON.parse(
-    await readFile(
-      new URL("../../npm/cli/schemas/vize.config.schema.json", import.meta.url),
-      "utf8",
-    ),
-  );
+  const schema = await readNativeSchema();
   const pairs = [
+    [4, "4"],
     [3, "3"],
     ["2.7", "2.7"],
     [2, "2"],
@@ -639,12 +635,7 @@ test("canonical lint preset names match the native parser, including accepted al
   assert.ok(accepted.includes("happy-path"));
   assert.ok(accepted.includes("recommended"));
   assert.ok(accepted.includes("all"));
-  const schema = JSON.parse(
-    await readFile(
-      new URL("../../npm/cli/schemas/vize.config.schema.json", import.meta.url),
-      "utf8",
-    ),
-  );
+  const schema = await readNativeSchema();
   assert.deepEqual(
     schema.definitions.LinterConfig.properties.preset.enum.toSorted(),
     accepted.toSorted(),

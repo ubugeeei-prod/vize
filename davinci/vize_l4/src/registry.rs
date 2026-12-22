@@ -22,7 +22,8 @@ impl TargetOptions {
             && matches!(dialect.syntax(), TemplateSyntaxMode::Standard)
             && matches!(dialect.profile(), ProfileKind::Component);
         Self {
-            vue_projection: standard_component && matches!(dialect.version(), VueVersion::V3),
+            vue_projection: standard_component
+                && matches!(dialect.version(), VueVersion::V3 | VueVersion::V4),
             vue2_runtime: standard_component
                 && matches!(dialect.version(), VueVersion::V2 | VueVersion::V2_7),
         }

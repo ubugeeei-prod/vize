@@ -13,7 +13,7 @@ pub(super) fn resolve_sfc_vue_version(value: Option<&str>) -> Result<VueVersion>
         .map_err(|error| Error::new(Status::InvalidArg, error.to_string()))?
         .unwrap_or_default();
     match version {
-        VueVersion::V3 => Ok(version),
+        VueVersion::V3 | VueVersion::V4 => Ok(version),
         VueVersion::V2
         | VueVersion::V2_7
         | VueVersion::V1
@@ -38,6 +38,9 @@ mod tests {
     fn default_and_explicit_modern_select_the_same_runtime() {
         for value in [None, Some("3"), Some("v3"), Some(" V3 ")] {
             assert_eq!(resolve_sfc_vue_version(value).unwrap(), VueVersion::V3);
+        }
+        for value in [Some("4"), Some("v4")] {
+            assert_eq!(resolve_sfc_vue_version(value).unwrap(), VueVersion::V4);
         }
     }
 
@@ -66,7 +69,7 @@ mod tests {
     #[test]
     fn unknown_or_ambiguous_dialects_never_default_to_modern() {
         for version in [
-            "", "2.6", "2.6.14", "2.7.16", "3.5", "4", "0", "Vue2", "2.7-beta",
+            "", "2.6", "2.6.14", "2.7.16", "3.5", "4.0", "5", "0", "Vue2", "2.7-beta",
         ] {
             let error = resolve_sfc_vue_version(Some(version)).unwrap_err();
             assert_eq!(error.status, napi::Status::InvalidArg);

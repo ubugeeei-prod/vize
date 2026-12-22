@@ -4,7 +4,7 @@
     "VueVersion": {
       "description": "Host Vue runtime version for opt-in compatibility modes",
       "type": "string",
-      "enum": ["3", "2.7", "2", "1", "0.11", "0.10"]
+      "enum": ["4", "3", "2.7", "2", "1", "0.11", "0.10"]
     },
     "CompilerCompatibilityConfig": {
       "description": "Opt-in compatibility features for unsupported host/runtime combinations",
