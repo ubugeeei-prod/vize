@@ -31,16 +31,20 @@ import {
   type ViteObservation,
   type ViteRepaired,
 } from "./expected.ts";
+import type { ViteHost } from "./hosts.ts";
 import type { VitePage } from "./page.ts";
 import {
   applyViteEdit,
-  VITE_VUE_PACKAGES,
+  VITE_VUE_FIXTURES,
   viteCombinations,
   type ViteCombination,
   type ViteTopology,
 } from "./plan.ts";
 import { writeViteProject, type ViteProject, type ViteToolchain } from "./project.ts";
 import type { ViteSession } from "./session.ts";
+
+/** Babel colours the frame in its message on a CI host, and in no other pipe. */
+const PLAIN = { NO_COLOR: "1", FORCE_COLOR: "0" };
 
 const module = (name: string) => path.join(import.meta.dirname, name);
 const read = <Value>(file: string) => JSON.parse(readFileSync(file, "utf8")) as Value;
@@ -70,7 +74,7 @@ async function build(project: ViteProject, runtime: string, token: string): Prom
   const { status, signal } = await runProjectCommand(
     [path.join(project.root, "node_modules/vite/bin/vite.js"), "build"],
     project.root,
-    { V1_VITE_REPORT: report },
+    { ...PLAIN, V1_VITE_REPORT: report },
   );
   assert.equal(signal, null);
   const seen = read<{ token: string; error?: string; files: string[]; modules: string[] }>(report);
@@ -105,13 +109,24 @@ async function build(project: ViteProject, runtime: string, token: string): Prom
   });
 }
 
-/** Everything but the HMR kind, which the repair rightly changes. */
-const served = (code: string | null) =>
-  code?.replace(/__hmrUpdateType = "[a-z-]+"/u, '__hmrUpdateType = "<kind>"');
+/**
+ * Everything but the HMR kind, which the repair rightly changes. Vue 2.7 says it
+ * with one more export, which also renames a local and moves the source map.
+ */
+const served = (code: string | null, host: ViteHost | null) =>
+  host === "vue2"
+    ? code
+        ?.replace(/^export const _rerender_only = true;?\n/mu, "")
+        .replace("_rerender_only: _rerender_only2", "_rerender_only")
+        .replace("(_rerender_only2)", "(_rerender_only)")
+        .replace(/\n\/\/# sourceMappingURL=data:\S+\s*$/u, "")
+        .trimEnd()
+    : code?.replace(/__hmrUpdateType = "[a-z-]+"/u, '__hmrUpdateType = "<kind>"');
 
 async function session(
   project: ViteProject,
   malformed: string,
+  host: ViteHost | null,
 ): Promise<{ malformed: ViteMalformed; repaired: ViteRepaired }> {
   const broken = path.join(project.workspace, "malformed.vue");
   const output = path.join(project.workspace, "session.json");
@@ -119,6 +134,7 @@ async function session(
   const run = await runProjectCommand(
     [module("session.ts"), project.root, project.probe, broken, output],
     project.root,
+    PLAIN,
   );
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const observed = read<ViteSession>(output);
@@ -128,7 +144,8 @@ async function session(
     repaired: {
       message: observed.repaired.message,
       status: observed.repaired.served.status,
-      restored: served(observed.repaired.served.code) === served(observed.positive.code),
+      restored:
+        served(observed.repaired.served.code, host) === served(observed.positive.code, host),
     },
   });
 }
@@ -169,7 +186,7 @@ async function observe(
         const target = project("live", topology);
         const authored = readFileSync(target.probe, "utf8");
         const malformed = applyViteEdit(authored, row("malformed-edit").edit!);
-        const observed = await session(target, malformed);
+        const observed = await session(target, malformed, combination.host);
         // The repair is the inverse edit, so the author's file is back.
         assert.equal(applyViteEdit(malformed, row("repair").edit!), authored);
         assert.equal(readFileSync(target.probe, "utf8"), authored);
@@ -226,18 +243,27 @@ function slots(limit: number) {
 async function main(): Promise<void> {
   const [plugin, workspace, output, platformPackage, only] = process.argv.slice(2);
   assert.ok(plugin && workspace && output);
-  const runtime = path.join(workspace, "runtime");
-  const installed = installPlugin(plugin, runtime);
-  const { binary, token } = nativeImage(path.join(installed, "package.json"), platformPackage);
+  const toolchains = new Map(
+    Object.entries(VITE_VUE_FIXTURES).map(([vue, fixture]) => {
+      const runtime = path.join(workspace, fixture);
+      return [vue, { runtime, plugin: installPlugin(plugin, runtime) }];
+    }),
+  );
+  const images = [...toolchains.values()].map((toolchain) =>
+    nativeImage(path.join(toolchain.plugin, "package.json"), platformPackage),
+  );
+  const { binary, token } = images[0]!;
   assert.ok(token);
+  for (const image of images) assert.equal(image.token, token, "one image for every Vue mode");
   const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "vize-vite-")));
-  const toolchain = { runtime, vue: VITE_VUE_PACKAGES, plugin: installed };
   const slot = slots(Math.max(2, Math.min(8, availableParallelism())));
   try {
     const projects = await Promise.all(
       viteCombinations(buildV1SupportMatrix())
         .filter(({ id }) => !only || id === only)
-        .map((combination) => observe(combination, toolchain, token, directory, slot)),
+        .map((combination) =>
+          observe(combination, toolchains.get(combination.vue)!, token, directory, slot),
+        ),
     );
     const capture: ProjectCapture<ViteObservation> = {
       node: process.version,
@@ -252,7 +278,8 @@ async function main(): Promise<void> {
     };
     writeFileSync(output, JSON.stringify(capture, null, 2), { flag: "wx" });
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    // The bundler service of a closed server may still be writing its last file.
+    rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 

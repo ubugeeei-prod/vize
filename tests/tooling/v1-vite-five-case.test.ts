@@ -6,15 +6,15 @@ import {
 } from "../../tools/support/compat/v1/project-five-case-receipts.ts";
 import { V1_TOPOLOGIES } from "../../tools/support/compat/v1/support-matrix.ts";
 import {
-  codeFrame,
   type ViteBuild,
   type ViteMalformed,
   type ViteObservation,
   type ViteRepaired,
 } from "../../tools/support/compat/v1/vite-five-case/expected.ts";
+import { codeFrame } from "../../tools/support/compat/v1/vite-five-case/frames.ts";
 import {
   applyViteEdit,
-  VITE_VUE_PACKAGES,
+  VITE_VUE_FIXTURES,
 } from "../../tools/support/compat/v1/vite-five-case/plan.ts";
 import { viteProduct } from "../../tools/support/compat/v1/vite-five-case/receipts.ts";
 
@@ -55,9 +55,9 @@ void test("Vite seals five cases for every source kind", () => {
       .map((selector) => selector.id)
       .toSorted(),
   );
-  assert.equal(new Set(receipts.map((receipt) => receipt.combinationId)).size, 10);
+  assert.equal(new Set(receipts.map((receipt) => receipt.combinationId)).size, 16);
   for (const project of viteProduct.projects()) {
-    assert.ok(VITE_VUE_PACKAGES[project.vue], project.combination);
+    assert.ok(VITE_VUE_FIXTURES[project.vue], project.combination);
     for (const { rows } of project.cases)
       assert.deepEqual(
         rows.map((row) => row.topology),
@@ -85,8 +85,9 @@ void test("a code frame points at the authored columns", () => {
 });
 
 void test("stale or identically corrupted Vite captures are rejected", () => {
+  const vize = attempt().projects.findIndex((row) => row.combination === "vite-vdom-vue3/sfc-js");
   const built = (capture: ProjectCapture<ViteObservation>, kind: number) =>
-    capture.projects[0]!.cases[kind]!.rows[0]!.observed;
+    capture.projects[vize]!.cases[kind]!.rows[0]!.observed;
   const mutations: ((capture: ProjectCapture<ViteObservation>) => void)[] = [
     (a) => (a.token = null),
     (a) => (a.binary += ".other"),

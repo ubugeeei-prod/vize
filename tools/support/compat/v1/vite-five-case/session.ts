@@ -17,7 +17,7 @@ export interface ViteServedError {
   message: string;
   id?: string;
   frame?: string;
-  loc?: { file?: string; line: number; column: number };
+  loc?: { file?: string; line: number; column: number; index?: number };
 }
 export interface ViteServed {
   status: number;
