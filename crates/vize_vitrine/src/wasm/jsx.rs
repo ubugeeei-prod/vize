@@ -351,7 +351,7 @@ mod tests {
         // qualified NAPI fixture as an independent whole-packet contract; this
         // host test does not claim wasm-bindgen/Node ABI execution.
         let snapshot = include_str!(
-            "../napi/snapshots/vize_vitrine__napi__jsx__tests__jsx_authored_ssr_dto_10701.snap"
+            "../napi/jsx/snapshots/vize_vitrine__napi__jsx__tests__jsx_authored_ssr_dto_10701.snap"
         );
         let (_, body) = snapshot.split_once("\n---\n").expect("snapshot metadata");
         let expected: serde_json::Value = serde_json::from_str(body).expect("complete NAPI DTO");

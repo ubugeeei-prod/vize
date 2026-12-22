@@ -8,6 +8,9 @@
  * line and column, and the code around them.
  */
 
+/** What ends a line in the native binding's positions. */
+export const LINE_BREAK = /\r\n|[\n\r\u2028\u2029]/;
+
 /** One compile error. Lines count from 1, columns from 0 in UTF-16 code units. */
 export interface SfcErrorDetail {
   message: string;
@@ -62,7 +65,7 @@ export function formatCompileErrorMessage(
 /** The lines around an error, with its span underlined, in Vite's frame layout. */
 export function codeFrame(source: string, detail: SfcErrorDetail): string | undefined {
   if (!located(detail)) return undefined;
-  const lines = source.split(/\r?\n/);
+  const lines = source.split(LINE_BREAK);
   const index = detail.line - 1;
   const text = lines[index];
   if (text === undefined) return undefined;
@@ -85,6 +88,7 @@ export function codeFrame(source: string, detail: SfcErrorDetail): string | unde
 export class VizeSfcCompileError extends Error {
   readonly filePath: string;
   readonly diagnostics: readonly string[];
+  readonly details?: readonly SfcErrorDetail[];
   /** Vite and Rollup read `id`, `loc` and `frame` off a plugin's error. */
   readonly id: string;
   readonly loc?: { file: string; line: number; column: number };
@@ -95,6 +99,7 @@ export class VizeSfcCompileError extends Error {
     this.name = "VizeSfcCompileError";
     this.filePath = filePath;
     this.diagnostics = diagnostics;
+    if (place.details) this.details = place.details;
     this.id = filePath;
     const first = place.details?.find(located);
     if (first) {

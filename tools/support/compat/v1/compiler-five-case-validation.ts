@@ -18,6 +18,7 @@ import { assertCompilerErrors } from "./compiler-five-case-runtime.ts";
 import type { captureCompilerFiveCases } from "./compiler-five-case-worker.ts";
 import { emptyJsxConsumerPacket } from "./compiler-five-case-jsx.ts";
 import { sfcJsxFailureSite } from "./compiler-five-case-sfc-jsx.ts";
+import { locateJsxErrors, locatedJsxFailure } from "./compiler-five-case-jsx-errors.ts";
 
 export type CompilerPacket = Awaited<ReturnType<typeof captureCompilerFiveCases>>;
 export type CompilerOracle = Pick<CompilerPacket, "schema" | "versions" | "observations">;
@@ -62,7 +63,8 @@ export function readCompilerOracle(
   assert.equal(manifest.oracle.path, "oracle.json");
   const oracleFile = path.join(directory, manifest.oracle.path);
   assert.equal(fileSha256(oracleFile), manifest.oracle.sha256, "closed whole-packet oracle");
-  const oracle = JSON.parse(readFileSync(oracleFile, "utf8")) as CompilerOracle;
+  const captured = JSON.parse(readFileSync(oracleFile, "utf8")) as CompilerOracle;
+  const oracle = locateJsxErrors(captured);
   assertCompilerObservations(root, oracle, sourceKind, backend);
   return {
     manifest,
@@ -191,7 +193,9 @@ export function assertCompilerObservations(
           ? /\n_sfc_main\.__vapor = true\nexport default _sfc_main$/u
           : /export default _sfc_main;/u;
         assert.match(row.jsx.assembledModule.code, exported);
-        assert.equal(row.jsx.nativeCalls.length, 1, "one actual native JSX call");
+        // A refusal compiles the authored script once more to find its place.
+        const refused = expectedCompilerFailure(row.case);
+        assert.equal(row.jsx.nativeCalls.length, refused ? 2 : 1, "actual native JSX calls");
         const call = row.jsx.nativeCalls[0]!;
         if (vaporJsx) {
           assert.equal(sfc.options?.vapor, true);
@@ -225,23 +229,22 @@ export function assertCompilerObservations(
             code: negative ? "" : call.source,
             ...(!negative ? { map: call.result.map } : {}),
             errors: [message],
+            errorDetails: call.result.errorDetails,
             warnings: [],
             scopedStyles: [],
           });
+          const located = locatedJsxFailure(row, call);
+          assert.deepEqual(call.result.errorDetails, located.errorDetails);
+          assert.deepEqual(row.jsx.nativeCalls[1], located.authoredCall);
           assert.equal(row.reference.errors.length, 1);
           assert.equal(
             (row.reference.errors[0] as { reasonCode: string }).reasonCode,
             negative ? "MissingClosingTagElement" : "UnexpectedToken",
           );
           assert.equal(row.reference.code, null);
-          const diagnostic = message + ' in <script lang="' + lang + '"> (line 1)';
           assert.deepEqual(row.jsx.nativeFailure, {
             ...(bun ? bunVaporJsxError(root, row.jsx.nativeFailure) : {}),
-            name: "VizeSfcCompileError",
-            message: `[vize] Compilation failed in ${row.filename}:\n  - ${diagnostic}`,
-            filePath: row.filename,
-            diagnostics: [diagnostic],
-            id: row.filename,
+            ...located.failure,
           });
           assert.equal(row.jsx.nativeModule, null);
           assert.equal(row.jsx.referenceModule, null);

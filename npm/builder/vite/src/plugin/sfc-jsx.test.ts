@@ -340,3 +340,87 @@ export default () => <button class="probe"><em>styled</em></button>;
     assert.equal(result.code.split("\nexport default _sfc_main").length, 2);
   }
 });
+
+void test("a JSX syntax error is shown where its author wrote it", async () => {
+  const source = `<template><p>雪</p></template>
+<script lang="tsx">
+import { ref } from "vue";
+export default () => {
+  const count = ref<number>(1);
+  return <p title="雪">{count.value + }</p>;
+};
+</script>
+`;
+  const { root, file } = project({
+    "Broken.vue": source,
+    "Crlf.vue": source.replaceAll("\n", "\r\n"),
+  });
+  for (const name of ["Broken.vue", "Crlf.vue"]) {
+    for (const ssr of [false, true]) {
+      await assert.rejects(loadSfcModule(state(root), file(name), { ssr }), (error: unknown) => {
+        assert.ok(error instanceof VizeSfcCompileError);
+        assert.equal(
+          error.message,
+          `[vize] Compilation failed in ${file(name)}:\n  - Unexpected token (6:38)`,
+        );
+        assert.deepEqual(error.loc, { file: file(name), line: 6, column: 37 });
+        assert.equal(
+          error.frame,
+          [
+            "4  |  export default () => {",
+            "5  |    const count = ref<number>(1);",
+            '6  |    return <p title="雪">{count.value + }</p>;',
+            `   |  ${" ".repeat(37)}^`,
+            "7  |  };",
+            "8  |  </script>",
+          ].join("\n"),
+        );
+        return true;
+      });
+    }
+  }
+});
+
+void test("a JSX syntax error is not looked for in a commented-out script", async () => {
+  const { root, file } = project({
+    "Commented.vue": `<!-- 雪
+<script lang="tsx">
+const ignored = ;
+</script>
+-->
+<script lang="tsx">
+export default () => <p>{value + }</p>;
+</script>
+`,
+  });
+  for (const ssr of [false, true]) {
+    await assert.rejects(
+      loadSfcModule(state(root), file("Commented.vue"), { ssr }),
+      (error: unknown) => {
+        assert.ok(error instanceof VizeSfcCompileError);
+        assert.deepEqual(error.loc, { file: file("Commented.vue"), line: 7, column: 33 });
+        return true;
+      },
+    );
+  }
+});
+
+void test("a JSX error in the second of two scripts is shown there", async () => {
+  const broken = "const Broken = () => <p>{value + }</p>;";
+  const source = `<script setup lang="tsx">\n// setup\n</script>\n<script lang="tsx">\n${broken}\n</script>\n`;
+  const { root, file } = project({ "Adjacent.vue": source });
+  for (const ssr of [false, true]) {
+    await assert.rejects(
+      loadSfcModule(state(root), file("Adjacent.vue"), { ssr }),
+      (error: unknown) => {
+        assert.ok(error instanceof VizeSfcCompileError);
+        assert.deepEqual(error.loc, {
+          file: file("Adjacent.vue"),
+          line: 5,
+          column: broken.indexOf("}</p>"),
+        });
+        return true;
+      },
+    );
+  }
+});

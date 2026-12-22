@@ -218,6 +218,8 @@ const aliasRefusal =
 assert.deepEqual(compileJsx(callableAlias, { lang: "jsx", vapor: true, sourceMap: true }), {
   code: "",
   errors: [aliasRefusal],
+  // The `App` that `alias` is bound to.
+  errorDetails: [{ message: aliasRefusal, line: 1, column: 40, endLine: 1, endColumn: 43 }],
   warnings: [],
   scopedStyles: [],
 });
@@ -225,7 +227,7 @@ await assert.rejects(
   () => transformHook(jsxVaporState, callableAlias, jsxFixturePath, { ssr: false }),
   {
     name: "VizeSfcCompileError",
-    message: `[vize] Compilation failed in ${jsxFixturePath}:\n  - ${aliasRefusal}`,
+    message: `[vize] Compilation failed in ${jsxFixturePath}:\n  - ${aliasRefusal} (1:41)`,
   },
 );
 

@@ -200,8 +200,5 @@ void test("the located Bun position is the plugin's own throw of a JSX error", (
   const { sourceURL, line, column } = sfcJsxFailureSite(root);
   const source = readFileSync(sourceURL, "utf8").split(/\r?\n/u);
   assert.equal(source[line - 1]!.slice(column - 1), "VizeSfcCompileError(");
-  assert.equal(
-    source[line - 2]!.trim(),
-    "if (!(error instanceof VizeSfcCompileError)) throw error;",
-  );
+  assert.equal(source.filter((text) => text.trim() === source[line - 1]!.trim()).length, 1);
 });
