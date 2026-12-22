@@ -360,6 +360,47 @@ fn empty_linked_hidden_fallback_keeps_its_directory_claims() {
     fs::write(root.join(".storybook/z/shared/count.ts"), "export {};").unwrap();
     symlink("z", root.join(".storybook/a")).unwrap();
     symlink("shared", root.join(".storybook/z/b")).unwrap();
-    let config = r#"{"include":[".storybook/**/*.ts",".storybook/z/**/*.ts"],"exclude":[".storybook/a/**/*.ts",".storybook/z/shared/count.ts"]}"#;
-    assert!(selected(&root, config).is_empty());
+    for config in [
+        r#"{"include":[".storybook/**/*.ts",".storybook/z/**/*.ts"],"exclude":[".storybook/a/**/*.ts",".storybook/z/shared/count.ts"]}"#,
+        r#"{"include":[".storybook/z/**/*.ts",".storybook/**/*.ts"],"exclude":[".storybook/a/**/*.ts",".storybook/z/shared/count.ts"]}"#,
+    ] {
+        assert!(selected(&root, config).is_empty());
+    }
+}
+
+#[test]
+fn ambient_collection_does_not_reopen_a_hidden_root_claimed_by_an_alias() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join("z/.storybook/shared")).unwrap();
+    fs::write(
+        root.join("z/.storybook/shared/globals.d.ts"),
+        "declare const fixtureGlobal: string;",
+    )
+    .unwrap();
+    symlink("z", root.join("a")).unwrap();
+    symlink("shared", root.join("z/.storybook/b")).unwrap();
+    let config = root.join("tsconfig.json");
+    fs::write(
+        &config,
+        r#"{"include":["**/*.ts","z/.storybook/**/*.ts"],"exclude":["z/.storybook/shared/globals.d.ts"]}"#,
+    )
+    .unwrap();
+    for shared in [None, Some(&super::ProgramInputWalk::default())] {
+        let mut files = Vec::new();
+        super::collect_default_check_files_for_tsconfig(
+            &root,
+            &config,
+            super::ProgramInputOptions {
+                include_hidden_tsconfig_roots: true,
+                include_jsx: false,
+                selection: super::InputSelection::Declarations,
+                include_walk: shared,
+            },
+            &mut TsconfigInputCache::default(),
+            &mut files,
+            &mut Default::default(),
+        );
+        assert!(files.is_empty());
+    }
 }

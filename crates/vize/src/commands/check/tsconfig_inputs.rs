@@ -413,15 +413,15 @@ fn collect_default_check_files_for_tsconfig(
         // `.vitepress`, Storybook `.storybook` — puts those files in the
         // program, so they must be checked, not just scanned for ambient
         // declarations.
-        let hidden_roots = if include_hidden_tsconfig_roots {
+        let mut hidden_roots = if include_hidden_tsconfig_roots {
             explicit_hidden_include_roots(project_root, includes)
         } else {
             explicit_hidden_pattern_roots(includes)
         };
+        hidden_roots.sort_unstable();
         let mut fallback_claims = FxHashSet::default();
         for root in hidden_roots {
             if scan.covered_project_hidden_roots
-                && !include_hidden_tsconfig_roots
                 && root.starts_with(&normalized_project_root)
                 && matching::should_skip_generated_for_root(&root)
             {
@@ -448,7 +448,7 @@ fn collect_default_check_files_for_tsconfig(
                 collected_entries = Some(
                     explicit_names
                         .iter()
-                        .chain(&files[scan_start..])
+                        .chain(files.iter().skip(scan_start))
                         .map(|path| directory_entry_identity(path))
                         .collect(),
                 );
