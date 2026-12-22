@@ -436,3 +436,19 @@ fn configured_linked_root_does_not_repeat_hidden_fallback() {
     let config = r#"{"include":["../**/.storybook/**/*.ts"],"exclude":["../a/.storybook/**/*.ts","../shared/.storybook/z/count.ts"]}"#;
     assert!(selected(&root, config).is_empty());
 }
+
+#[test]
+fn linked_hidden_fallback_does_not_reopen_nested_include_roots() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join(".storybook/z/nested/z")).unwrap();
+    fs::write(root.join(".storybook/z/nested/z/count.ts"), "export {};").unwrap();
+    symlink("z", root.join(".storybook/a")).unwrap();
+    symlink("z", root.join(".storybook/z/nested/b")).unwrap();
+    for config in [
+        r#"{"include":[".storybook/*",".storybook/z/nested/**/*.ts"],"exclude":[".storybook/z/nested/z/count.ts"]}"#,
+        r#"{"include":[".storybook/z/nested/**/*.ts",".storybook/*"],"exclude":[".storybook/z/nested/z/count.ts"]}"#,
+    ] {
+        assert!(selected(&root, config).is_empty());
+    }
+}
