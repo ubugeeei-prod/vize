@@ -278,7 +278,14 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
         PropNode::Attribute(attribute) => {
             let value = match attribute.value.as_ref() {
                 Some(text) => JsxExpr {
-                    content: serde_json::to_string(text.content).ok()?.into(),
+                    content: if vize_l0::is_boolean_attr(attribute.name)
+                        && (text.content.is_empty()
+                            || text.content.eq_ignore_ascii_case(attribute.name))
+                    {
+                        CompactString::from("true")
+                    } else {
+                        serde_json::to_string(text.content).ok()?.into()
+                    },
                     start: text.loc.span.start,
                     end: text.loc.span.end,
                 },

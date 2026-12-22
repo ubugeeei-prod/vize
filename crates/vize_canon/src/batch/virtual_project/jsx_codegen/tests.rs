@@ -385,3 +385,16 @@ fn native_jsx_prop_projection_keeps_authored_suppression_line() {
     );
     assert_eq!(projected, vec!["// @ts-expect-error", statement.as_str()]);
 }
+
+#[test]
+fn intrinsic_static_boolean_attributes_accept_html_presence_spellings() {
+    let source = r#"<><input disabled="" checked="checked" /><input disabled="DISABLED" title="" /><input disabled="invalid" /></>"#;
+    let generated =
+        super::generate_jsx_virtual_ts_with_native_props(Path::new("View.tsx"), source, JsxLang::Tsx, true)
+            .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    assert_eq!(generated.code.matches("\"input\", \"disabled\"\n>(true)").count(), 2);
+    assert!(generated.code.contains("\"input\", \"checked\"\n>(true)"));
+    assert!(generated.code.contains("\"input\", \"title\"\n>(\"\")"));
+    assert!(generated.code.contains("\"input\", \"disabled\"\n>(\"invalid\")"));
+}
