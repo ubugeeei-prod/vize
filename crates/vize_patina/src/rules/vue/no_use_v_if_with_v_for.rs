@@ -121,18 +121,22 @@ fn check_pair<'a>(
     }
 
     // A refused walk says nothing about the aliases, so the message then
-    // follows the references the ordinary walk can still name.
-    let reads_alias = confirmed.unwrap_or_else(|| {
-        condition
-            .as_ref()
-            .and_then(|retained| {
-                extract_identifier_refs_retained_with_witness(retained.raw, retained)
-            })
-            .is_some_and(|(references, _)| {
-                references
-                    .iter()
-                    .any(|reference| aliases.contains(&reference.name))
-            })
+    // follows the references the ordinary walk can still name, or the authored
+    // words when the parser refused the condition and there is no tree.
+    let reads_alias = confirmed.unwrap_or_else(|| match (&condition, &v_if.exp) {
+        (Some(retained), _) => {
+            extract_identifier_refs_retained_with_witness(retained.raw, retained).is_some_and(
+                |(references, _)| {
+                    references
+                        .iter()
+                        .any(|reference| aliases.contains(&reference.name))
+                },
+            )
+        }
+        (None, Some(ExpressionNode::Simple(simple))) => aliases
+            .iter()
+            .any(|alias| names_outside_strings(simple.content, alias)),
+        _ => false,
     });
     let message = if reads_alias {
         ctx.t("vue/no-use-v-if-with-v-for.message_access")
@@ -151,6 +155,43 @@ fn check_pair<'a>(
         .with_help(help.as_ref())
         .with_label("v-for is here", v_for.loc.span.start, v_for.loc.span.end),
     );
+}
+
+/// Whether unparsed `text` spells `name` as a whole word that is neither
+/// inside a quoted string nor a member of something else.
+fn names_outside_strings(text: &str, name: &str) -> bool {
+    let is_word = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
+    let mut quote = None;
+    let mut escaped = false;
+    let mut word_start = None;
+    // The trailing space closes a word that ends the text.
+    for (at, c) in text.char_indices().chain([(text.len(), ' ')]) {
+        if let Some(open) = quote {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == open {
+                quote = None;
+            }
+            continue;
+        }
+        if is_word(c) {
+            word_start.get_or_insert(at);
+            continue;
+        }
+        if let Some(start) = word_start.take() {
+            let before = text.get(..start).unwrap_or_default().trim_end();
+            let is_member = before.ends_with('.') && !before.ends_with("...");
+            if !is_member && text.get(start..at) == Some(name) {
+                return true;
+            }
+        }
+        if matches!(c, '\'' | '"') {
+            quote = Some(c);
+        }
+    }
+    false
 }
 
 impl Rule for NoUseVIfWithVFor {
@@ -326,6 +367,49 @@ mod tests {
         assert_eq!(message("eval(code) && item.active"), [[access], [access]]);
         assert_eq!(message("eval(item) || item.active"), [[access], [access]]);
         assert_eq!(message("eval(code) && ready"), [[filtering], [filtering]]);
+    }
+
+    #[test]
+    fn a_condition_the_parser_refuses_still_names_the_right_problem() {
+        let message = |condition: &str| {
+            // Deeper than the expression guard admits, so there is no tree.
+            let (open, close) = ("(".repeat(400), ")".repeat(400));
+            let source = vize_l0::cstr!(
+                r#"<template><div v-for="item in items" v-if="{open}{condition}{close}">{{{{ item }}}}</div></template>"#
+            );
+            // The exemption needs a confirmed reference, so it never applies.
+            [create_linter(), create_configured_linter(true)].map(|linter| {
+                linter
+                    .lint_sfc(&source, "test.vue")
+                    .diagnostics
+                    .iter()
+                    .map(|diagnostic| diagnostic.message.to_string())
+                    .collect::<Vec<_>>()
+            })
+        };
+        let access = "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables";
+        let filtering = "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first";
+        for condition in [
+            "item",
+            "item.active",
+            "check(...item)",
+            "ready && 'a' + item",
+        ] {
+            assert_eq!(message(condition), [[access], [access]], "{condition}");
+        }
+        for condition in [
+            "ready",
+            "state.item",
+            "items",
+            "'item' === name",
+            r"'\'item' === name",
+        ] {
+            assert_eq!(
+                message(condition),
+                [[filtering], [filtering]],
+                "{condition}"
+            );
+        }
     }
 
     #[test]
