@@ -384,7 +384,7 @@ fn collect_default_check_files_for_tsconfig(
                 },
             )
         };
-        let (collected, passed_input) = match include_walk {
+        let (collected, passed_input, covered_project_hidden_roots) = match include_walk {
             Some(include_walk) => include_walk.select(
                 shared_walk::WalkKey {
                     project_root: normalized_project_root.clone(),
@@ -393,7 +393,7 @@ fn collect_default_check_files_for_tsconfig(
                     include_jsx,
                 },
                 selection,
-                || walk(InputSelection::All).0,
+                || walk(InputSelection::All),
                 || walk(selection),
             ),
             None => walk(selection),
@@ -417,6 +417,12 @@ fn collect_default_check_files_for_tsconfig(
             explicit_hidden_pattern_roots(includes)
         };
         for root in hidden_roots {
+            if covered_project_hidden_roots
+                && !include_hidden_tsconfig_roots
+                && root.starts_with(&normalized_project_root)
+            {
+                continue;
+            }
             if selected_enough(files) {
                 return noted;
             }

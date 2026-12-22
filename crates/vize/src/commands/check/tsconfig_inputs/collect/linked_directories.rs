@@ -27,39 +27,41 @@ pub(super) fn walk(
     let mut noted = false;
     let skip_generated = should_skip_generated_for_root(root);
     while let Some((logical, physical)) = pending.pop() {
-        // Keep duplicate targets tied to their first matching name, even
-        // when that name is excluded by the config.
-        if !visited.insert(physical.clone())
-            || excludes.iter().any(|exclude| exclude.matches(&logical))
+        // A directory exclusion prunes this spelling before the target is
+        // visited. File-only exclusions still apply after claiming the directory.
+        // Read the approved target rather than reopening the authored alias.
+        // Recheck both spellings before this path can claim the directory; this
+        // is project discovery, not a filesystem sandbox.
+        if excludes.iter().any(|exclude| exclude.matches(&logical))
+            || canonical(&physical).as_ref() != Some(&physical)
+            || (logical != physical && canonical(&logical).as_ref() != Some(&physical))
+            || !visited.insert(physical.clone())
         {
             continue;
         }
-        let Ok(entries) = std::fs::read_dir(&logical) else {
+        let Ok(entries) = std::fs::read_dir(&physical) else {
             continue;
         };
         let mut entries: Vec<_> = entries.flatten().collect();
         // Reverse insertion of child directories produces a sorted DFS.
         entries.sort_unstable_by_key(|entry| std::cmp::Reverse(entry.file_name()));
         for entry in entries {
-            let path = entry.path();
+            let name = entry.file_name();
+            let path = logical.join(&name);
+            let entry_path = physical.join(&name);
             let Ok(kind) = entry.file_type() else {
                 continue;
             };
-            let name = entry.file_name();
-            if is_git_metadata_path(&path)
-                || (!options.include_hidden && name.to_string_lossy().starts_with('.'))
-                || (skip_generated && is_generated_path(&path))
-            {
+            if is_git_metadata_path(&path) || (skip_generated && is_generated_path(&path)) {
                 continue;
             }
             // Keep linked traversal within the roots that this walk already
             // reads. A separate explicit include may add an external root.
-            let linked_directory = kind.is_symlink() && path.is_dir();
+            let linked_directory = kind.is_symlink() && entry_path.is_dir();
             let target = if linked_directory {
-                let Ok(real) = path.canonicalize() else {
+                let Some(real) = canonical(&entry_path) else {
                     continue;
                 };
-                let real = normalize_windows_verbatim_path(real);
                 if !real.starts_with(physical_root)
                     || is_git_metadata_path(&real)
                     || (skip_generated && is_generated_path(&real))
@@ -68,7 +70,7 @@ pub(super) fn walk(
                 }
                 real
             } else {
-                physical.join(&name)
+                entry_path.clone()
             };
             if kind.is_dir() || linked_directory {
                 if !skip_implicit_package_directory(&path, includes)
@@ -82,11 +84,18 @@ pub(super) fn walk(
                 continue;
             }
             let declaration = is_declaration_name(&name);
+            if !options.include_hidden
+                && (name.to_string_lossy().starts_with('.')
+                    || (declaration && super::path_has_hidden_component_under_root(&path, root)))
+            {
+                continue;
+            }
             if options.selection == InputSelection::Declarations && !declaration {
                 continue;
             }
             if selects_input_path(&path, options, skip_generated, includes, excludes)
-                && (kind.is_file() || (kind.is_symlink() && path.is_file()))
+                && (kind.is_file() || (kind.is_symlink() && entry_path.is_file()))
+                && (logical == physical || matches_approved_file(&path, &entry_path, physical_root))
             {
                 noted = true;
                 if !options.selection.declarations_only() || declaration {
@@ -100,4 +109,18 @@ pub(super) fn walk(
     }
     files.sort_unstable();
     (files, noted)
+}
+
+fn canonical(path: &Path) -> Option<PathBuf> {
+    path.canonicalize()
+        .ok()
+        .map(normalize_windows_verbatim_path)
+}
+
+fn matches_approved_file(path: &Path, entry_path: &Path, physical_root: &Path) -> bool {
+    canonical(entry_path).is_some_and(|target| {
+        target.starts_with(physical_root)
+            && !is_git_metadata_path(&target)
+            && canonical(path).as_ref() == Some(&target)
+    })
 }

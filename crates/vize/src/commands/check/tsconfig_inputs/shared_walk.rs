@@ -32,6 +32,7 @@ pub(crate) struct ProgramInputWalk {
 struct Listing {
     key: WalkKey,
     files: Vec<PathBuf>,
+    covered_project_hidden_roots: bool,
 }
 
 /// What decides one program's include-root walk besides its selection.
@@ -53,19 +54,23 @@ impl ProgramInputWalk {
         &self,
         key: WalkKey,
         selection: InputSelection,
-        walk_all: impl FnOnce() -> Vec<PathBuf>,
-        walk_selection: impl FnOnce() -> (Vec<PathBuf>, bool),
-    ) -> (Vec<PathBuf>, bool) {
-        let listing = self.listing.get_or_init(|| Listing {
-            key: key.clone(),
-            files: walk_all(),
+        walk_all: impl FnOnce() -> (Vec<PathBuf>, bool, bool),
+        walk_selection: impl FnOnce() -> (Vec<PathBuf>, bool, bool),
+    ) -> (Vec<PathBuf>, bool, bool) {
+        let listing = self.listing.get_or_init(|| {
+            let (files, _, covered_project_hidden_roots) = walk_all();
+            Listing {
+                key: key.clone(),
+                files,
+                covered_project_hidden_roots,
+            }
         });
         if listing.key != key {
             return walk_selection();
         }
         let files = &listing.files;
         let any = !files.is_empty();
-        match selection {
+        let (selected, noted) = match selection {
             InputSelection::All => (files.clone(), any),
             InputSelection::Any => (files.iter().take(1).cloned().collect(), any),
             InputSelection::Declarations | InputSelection::DeclarationsNotingAny => {
@@ -83,7 +88,8 @@ impl ProgramInputWalk {
                 };
                 (declarations, noted)
             }
-        }
+        };
+        (selected, noted, listing.covered_project_hidden_roots)
     }
 }
 

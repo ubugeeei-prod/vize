@@ -40,13 +40,14 @@ pub(super) fn collect_noting_any_input(
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
 ) -> (Vec<PathBuf>, bool) {
-    walk(
+    let (files, noted, _) = walk(
         root,
         includes,
         excludes,
         options,
         SERIAL_WALK_DIRECTORY_BUDGET,
-    )
+    );
+    (files, noted)
 }
 
 fn collect_with_serial_budget(
@@ -59,22 +60,22 @@ fn collect_with_serial_budget(
     walk(root, includes, excludes, options, serial_budget).0
 }
 
-/// One walk: the selected files, and for
-/// [`InputSelection::DeclarationsNotingAny`] whether it passed any input.
+/// Selected files, whether any input passed, and whether the linked traversal
+/// also covered the explicitly selected hidden directories below this root.
 fn walk(
     root: &Path,
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
     serial_budget: usize,
-) -> (Vec<PathBuf>, bool) {
+) -> (Vec<PathBuf>, bool, bool) {
     // Canonicalize only the root. The matched files are sorted after collection,
     // so the parallel walk can avoid
     // expensive per-entry canonicalization without making CLI output unstable.
     let skip_generated = should_skip_generated_for_root(root);
     let normalized_root = normalize_input_path(root);
     if vize_carton::path::is_git_metadata_path(&normalized_root) {
-        return (Vec::new(), false);
+        return (Vec::new(), false, false);
     }
     let directory_includes = includes.to_vec();
     let noted = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -104,6 +105,13 @@ fn walk(
                 && path.is_dir()
             {
                 found_link.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
+            if !options.respect_ignore_files
+                && !options.include_hidden
+                && entry.depth() != 0
+                && entry.file_name().to_string_lossy().starts_with('.')
+            {
+                return false;
             }
             // A declaration-only walk decides by the entry's name, so an
             // ordinary input costs its directory entry and nothing more. Noting
@@ -136,7 +144,7 @@ fn walk(
         let mut builder = WalkBuilder::new(first);
         builder
             .standard_filters(options.respect_ignore_files)
-            .hidden(!options.include_hidden);
+            .hidden(options.respect_ignore_files && !options.include_hidden);
         // The working directory only anchors global gitignores. Without
         // ignore files nothing reads it, so skip the getcwd every build does.
         if !options.respect_ignore_files {
@@ -197,7 +205,7 @@ fn walk(
     };
     for entry in serial.flatten() {
         if visit(&entry) {
-            return (finish_collected(collected), true);
+            return (finish_collected(collected), true, false);
         }
     }
     let deferred = std::mem::take(
@@ -221,10 +229,12 @@ fn walk(
         });
     }
     if found_link.load(std::sync::atomic::Ordering::Relaxed) {
-        return linked_directories::walk(root, &normalized_root, includes, excludes, options);
+        let (files, noted) =
+            linked_directories::walk(root, &normalized_root, includes, excludes, options);
+        return (files, noted, true);
     }
     let noted = noted.load(std::sync::atomic::Ordering::Relaxed);
-    (finish_collected(collected), noted)
+    (finish_collected(collected), noted, false)
 }
 
 /// Whether a walked entry is an input of the walked program.
@@ -307,7 +317,7 @@ pub(super) fn collect_supported_files_for_include_roots(
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
-) -> (Vec<PathBuf>, bool) {
+) -> (Vec<PathBuf>, bool, bool) {
     let mut roots = vec![normalized_project_root.to_path_buf()];
     let mut seen_roots = FxHashSet::default();
     seen_roots.insert(normalized_project_root.to_path_buf());
@@ -328,8 +338,18 @@ pub(super) fn collect_supported_files_for_include_roots(
     let mut files = Vec::new();
     let mut seen_files = FxHashSet::default();
     let mut noted = false;
+    let mut covered_project_hidden_roots = false;
     for root in roots {
-        let (walked, passed_input) = collect_noting_any_input(&root, includes, excludes, options);
+        let (walked, passed_input, covered_hidden_roots) = walk(
+            &root,
+            includes,
+            excludes,
+            options,
+            SERIAL_WALK_DIRECTORY_BUDGET,
+        );
+        if root == normalized_project_root {
+            covered_project_hidden_roots = covered_hidden_roots;
+        }
         noted |= passed_input;
         for path in walked {
             if seen_files.insert(path.clone()) {
@@ -341,7 +361,7 @@ pub(super) fn collect_supported_files_for_include_roots(
         }
     }
     files.sort();
-    (files, noted)
+    (files, noted, covered_project_hidden_roots)
 }
 
 pub(super) fn explicit_hidden_include_roots(
