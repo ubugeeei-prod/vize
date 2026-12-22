@@ -327,25 +327,25 @@ fn intrinsic_bound_props_keep_tag_context_and_authored_expressions() {
                 "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}"
             )),
             Some(concat!(
-                r#"export const view = __vize_jsx_expr__((null as unknown as (value: $DomElementProp<
+                r#"export const view = __vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "p", "title"
->) => void)(1), "#,
-                r#"(null as unknown as (value: $DomElementProp<
+>(1), "#,
+                r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "p", "onClick"
->) => void)((event) => event.clientX), visible, "#,
-                r#"(null as unknown as (value: $DomElementProp<
+>((event) => event.clientX), visible, "#,
+                r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "input", "disabled"
->) => void)(true), (null as unknown as (value: $DomElementProp<
+>(true), (null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "input", "title"
->) => void)("hint"));"#,
+>("hint"));"#,
             ))
         );
         let authored = source.find("{1}").unwrap() + 1;
-        let projected = generated.code.find("void)(1)").unwrap() + "void)(".len();
+        let projected = generated.code.find(">(1)").unwrap() + ">(".len();
         let mapped_numbers: Vec<_> = generated
             .mappings
             .iter()

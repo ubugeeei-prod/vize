@@ -283,7 +283,11 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
                     end: text.loc.span.end,
                 },
                 None => JsxExpr {
-                    content: CompactString::from("true"),
+                    content: CompactString::from(if vize_l0::is_boolean_attr(attribute.name) {
+                        "true"
+                    } else {
+                        "\"\""
+                    }),
                     start: attribute.name_loc.span.start,
                     end: attribute.name_loc.span.end,
                 },

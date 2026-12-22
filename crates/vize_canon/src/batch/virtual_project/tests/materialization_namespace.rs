@@ -199,10 +199,10 @@ fn jsx_typecheck_on_only_checks_intrinsic_props_when_helpers_are_hoisted() {
         let expected = if hoisted {
             baseline.code.replace(
                 "__vize_jsx_expr__();",
-                r#"__vize_jsx_expr__((null as unknown as (value: $DomElementProp<
+                r#"__vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "p", "title"
->) => void)("ok"));"#,
+>("ok"));"#,
             )
         } else {
             baseline.code.to_string()
