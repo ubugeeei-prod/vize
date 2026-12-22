@@ -36,9 +36,7 @@ export default defineConfig({}).withVue({
             name: "process",
             message: "Read env via a typed helper.",
           },
-          {
-            name: "alert",
-          },
+          { name: "alert" },
         ],
       },
       "vue/html-self-closing": {
