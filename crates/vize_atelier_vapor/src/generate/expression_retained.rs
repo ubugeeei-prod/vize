@@ -64,6 +64,7 @@ pub(super) fn resolve_expression_node(
 
     // Match the string entry: parse failure is a terminal opaque passthrough,
     // never another attempt to infer JavaScript from token-shaped substrings.
+    ctx.invalid_expression.set(true);
     trimmed.to_compact_string()
 }
 
@@ -159,7 +160,10 @@ pub(super) fn resolve_inline_handler_node(
     } else {
         cstr!("$event => {{\n{handler}\n}}")
     };
-    resolve_with_oxc(ctx, &callback).unwrap_or(callback)
+    resolve_with_oxc(ctx, &callback).unwrap_or_else(|| {
+        ctx.invalid_expression.set(true);
+        callback
+    })
 }
 
 /// Davinci P1-7 differential lane: the retained walk must reproduce the

@@ -77,6 +77,9 @@ pub(crate) struct GenerateContext<'a> {
     /// Development SFC handlers can call through the raw setup state.
     pub(super) setup_handler_receiver: Option<String>,
     pub(super) uses_setup_handler_receiver: Cell<bool>,
+    /// An authored expression that parses as neither JavaScript nor TypeScript
+    /// was written out as is, so the render code is not a valid module.
+    pub(super) invalid_expression: Cell<bool>,
     /// Authored expressions may contain TypeScript: each parsed expression is
     /// type-erased first (`expression::resolve_with_oxc`).
     pub(crate) is_ts: bool,
@@ -126,6 +129,7 @@ impl<'a> GenerateContext<'a> {
             jsx_closure: false,
             setup_handler_receiver: None,
             uses_setup_handler_receiver: Cell::new(false),
+            invalid_expression: Cell::new(false),
             is_ts: false,
             jsx_children: false,
             component_name: None,

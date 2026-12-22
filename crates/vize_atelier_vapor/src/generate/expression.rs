@@ -33,9 +33,10 @@ pub(super) fn resolve_expression(ctx: &GenerateContext<'_>, expr: &str) -> Strin
         return resolved;
     }
 
-    // Failed parses are opaque. Preserve their bytes for the caller's
-    // diagnostic/tolerant mode; recursively scanning the same rejected token
-    // (for example `(`) can never make progress or establish JS semantics.
+    // Failed parses are opaque. Report them and keep their bytes; recursively
+    // scanning the same rejected token (for example `(`) can never make
+    // progress or establish JS semantics.
+    ctx.invalid_expression.set(true);
     trimmed.to_compact_string()
 }
 
