@@ -231,6 +231,26 @@ mod tests {
     }
 
     #[test]
+    fn each_case_reports_its_own_message() {
+        let source = include_str!(
+            "../../../../../tests/_fixtures/differential/linter/v-if-v-for-messages-12020/Case.vue.txt"
+        );
+        let result = create_linter().lint_sfc(source, "Case.vue");
+        let messages: Vec<&str> = result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.message.as_ref())
+            .collect();
+        assert_eq!(
+            messages,
+            [
+                "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables",
+                "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first",
+            ]
+        );
+    }
+
+    #[test]
     fn test_v_else_if_with_v_for_is_owned_by_its_dedicated_rule() {
         let linter = create_linter();
         let result = linter.lint_template(
