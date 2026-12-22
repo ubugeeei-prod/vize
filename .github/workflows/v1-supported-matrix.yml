@@ -244,6 +244,10 @@ jobs:
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         shell: bash
         run: vp run --filter './npm/builder/vite-musea' build
+      - name: Pack the MCP server that reads that gallery
+        if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
+        shell: bash
+        run: vp run --filter './npm/mcp-musea' build
       - name: Build the Windows entry of the content mapper
         if: ${{ runner.os == 'Windows' }}
         run: node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe
