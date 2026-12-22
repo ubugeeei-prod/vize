@@ -294,8 +294,8 @@ test("vscode-art grammar stays aligned with vue-aware editor support", () => {
 
   assert.equal(manifest.version, workspaceVersion());
   assert.equal(manifest.license, "MIT");
-  assert.equal(manifest.scripts?.compile, "tsgo -p ./");
-  assert.equal(manifest.scripts?.watch, "tsgo -watch -p ./");
+  // Nothing is compiled: the extension has no code.
+  assert.equal(manifest.scripts, undefined);
 
   const embeddedLanguages = manifest.contributes?.grammars?.[0]?.embeddedLanguages ?? {};
   assert.equal(embeddedLanguages["source.css.scss"], "scss");

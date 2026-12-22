@@ -13,6 +13,8 @@ function readJson<T>(relativePath: string): T {
 test("legacy vscode-art language and grammar declarations stay self-consistent", () => {
   const manifest = readJson<{
     activationEvents?: string[];
+    browser?: string;
+    main?: string;
     contributes?: {
       grammars?: Array<{
         embeddedLanguages?: Record<string, string>;
@@ -58,7 +60,15 @@ test("legacy vscode-art language and grammar declarations stay self-consistent",
   const grammarFile = readJson<{ scopeName?: string }>(grammarRelativePath);
   assert.equal(grammarFile.scopeName, "source.art.vue");
 
-  assert.equal(manifest.activationEvents?.includes("onLanguage:art-vue"), true);
+  // VS Code activates an extension by loading its entry point. This one only
+  // declares a language, so an entry point or activation event would make every
+  // art file report a missing module.
+  assert.deepEqual(
+    [manifest.main, manifest.browser, manifest.activationEvents],
+    [undefined, undefined, undefined],
+  );
+  for (const file of [language.configuration, grammar.path])
+    assert.equal(fs.statSync(path.join(root, "editors/vscode-art", file!)).isFile(), true, file);
 
   const embeddedLanguages = grammar.embeddedLanguages ?? {};
   assert.equal(embeddedLanguages["source.ts"], "typescript");
