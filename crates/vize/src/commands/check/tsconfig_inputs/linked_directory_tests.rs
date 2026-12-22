@@ -208,3 +208,21 @@ fn a_linked_hidden_include_keeps_declarations_available_to_ambient_collection() 
         assert_eq!(files, [root.join("apps/site/.storybook/globals.d.ts")]);
     }
 }
+
+#[test]
+fn a_complete_directory_pattern_claims_the_physical_directory() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for directory in ["src", "shared"] {
+        fs::create_dir(root.join(directory)).unwrap();
+    }
+    fs::write(root.join("shared/count.ts"), "export {};").unwrap();
+    symlink("../shared", root.join("src/a")).unwrap();
+    symlink("../shared", root.join("src/b")).unwrap();
+    // "src/*" selects no descendant of a, but TypeScript visits a before b.
+    assert!(selected(&root, r#"{"include":["src/*","src/b/**/*.ts"]}"#).is_empty());
+    assert_eq!(
+        selected(&root, r#"{"include":["src/b/**/*.ts"]}"#),
+        [root.join("src/b/count.ts")]
+    );
+}
