@@ -404,3 +404,35 @@ fn ambient_collection_does_not_reopen_a_hidden_root_claimed_by_an_alias() {
         assert!(files.is_empty());
     }
 }
+
+#[test]
+fn overlapping_configured_roots_do_not_reopen_unselected_descendants() {
+    let temp = tempfile::tempdir().unwrap();
+    let workspace = temp.path().canonicalize().unwrap();
+    let root = workspace.join("project");
+    fs::create_dir(&root).unwrap();
+    fs::create_dir_all(workspace.join("shared/nested/z")).unwrap();
+    fs::write(workspace.join("shared/nested/z/count.ts"), "export {};").unwrap();
+    symlink("shared", workspace.join("a")).unwrap();
+    symlink("z", workspace.join("shared/nested/b")).unwrap();
+    for config in [
+        r#"{"include":["../*","../shared/nested/**/*.ts"],"exclude":["../shared/nested/z/count.ts"]}"#,
+        r#"{"include":["../shared/nested/**/*.ts","../*"],"exclude":["../shared/nested/z/count.ts"]}"#,
+    ] {
+        assert!(selected(&root, config).is_empty());
+    }
+}
+
+#[test]
+fn configured_linked_root_does_not_repeat_hidden_fallback() {
+    let temp = tempfile::tempdir().unwrap();
+    let workspace = temp.path().canonicalize().unwrap();
+    let root = workspace.join("project");
+    fs::create_dir(&root).unwrap();
+    fs::create_dir_all(workspace.join("shared/.storybook/z")).unwrap();
+    fs::write(workspace.join("shared/.storybook/z/count.ts"), "export {};").unwrap();
+    symlink("shared", workspace.join("a")).unwrap();
+    symlink("z", workspace.join("shared/.storybook/b")).unwrap();
+    let config = r#"{"include":["../**/.storybook/**/*.ts"],"exclude":["../a/.storybook/**/*.ts","../shared/.storybook/z/count.ts"]}"#;
+    assert!(selected(&root, config).is_empty());
+}

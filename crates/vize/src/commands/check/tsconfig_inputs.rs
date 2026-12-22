@@ -421,10 +421,11 @@ fn collect_default_check_files_for_tsconfig(
         hidden_roots.sort_unstable();
         let mut fallback_claims = FxHashSet::default();
         for root in hidden_roots {
-            if scan.covered_project_hidden_roots
-                && root.starts_with(&normalized_project_root)
-                && matching::should_skip_generated_for_root(&root)
-            {
+            if scan.linked_roots.iter().any(|covered| {
+                root.starts_with(covered)
+                    && matching::should_skip_generated_for_root(covered)
+                        == matching::should_skip_generated_for_root(&root)
+            }) {
                 continue;
             }
             if selected_enough(files) {
