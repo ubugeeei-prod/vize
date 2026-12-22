@@ -1,5 +1,5 @@
 ---
-source: crates/vize_vitrine/src/napi/jsx.rs
+source: crates/vize_vitrine/src/napi/jsx/tests.rs
 assertion_line: 430
 expression: "serde_json::to_string_pretty(&serde_json::json!({\n    \"code\": &result.code, \"map\": &result.map, \"errors\": &result.errors,\n    \"warnings\": &result.warnings, \"scopedStyles\":\n    result.scoped_styles.iter().map(|style|\n    serde_json::json!({\"scopeId\":&style.scope_id,\"css\":&style.css})).collect::<Vec<_>>(),\n})).expect(\"complete NAPI result\")"
 ---

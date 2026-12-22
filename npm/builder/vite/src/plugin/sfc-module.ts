@@ -312,6 +312,7 @@ export async function transformSfcModule(
         ssr: isSsr,
         logWarnings,
         compiled,
+        source: code,
       })
     : assembled;
   // Each rewrite below substitutes inside a single line, but they go through

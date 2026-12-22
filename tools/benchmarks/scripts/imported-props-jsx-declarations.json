@@ -1,0 +1,33 @@
+{
+  "schema": "vize.importedPropsDeclarationTransition.v1",
+  "run": "https://github.com/ubugeeei-prod/vize/actions/runs/51054757389",
+  "artifactId": 17547395155,
+  "reportSHA256": "738dbdb6c34d17ee9fc5b089b838d497770ea54891f6ef6652cfc73055d31cf8",
+  "baseSHA": "013da119080e61b8a29e1d1451a569d2eeea52e4",
+  "headSHA": "813189194a786ae61ab06d5975ddd93527bf7024",
+  "inventoryRecords": 250,
+  "transitions": [
+    {
+      "base": {
+        "kind": "interface",
+        "name": "JsxCompileResultNapi",
+        "js_doc": "/** Result of [`compile_jsx`]. */\n",
+        "def": "/**\n * Complete emitted module, including the deduplicated runtime helpers.\n * Authored imports, declarations and exports are retained. Native component\n * arrows use genuine Vue setup contracts; unrepresented native contexts\n * return source diagnostics and an empty module.\n */\ncode: string\n/**\n * v3 source map (JSON) for `code`, present when requested for mappable\n * output. Authored spans and generated JSX roots map against the complete\n * original source.\n */\nmap?: string\n/** Error-severity diagnostic messages. */\nerrors: Array<string>\n/** Warning-severity diagnostic messages. */\nwarnings: Array<string>\n/**\n * Extracted `<style scoped>` blocks across the module's components, in\n * source order (#1495). Empty when no component had a `<style scoped>`. Each\n * entry's CSS is already scope-rewritten; the bundler plugins emit it\n * through the same path SFC styles use (#1533).\n */\nscopedStyles: Array<JsxScopedStyleNapi>"
+      },
+      "head": {
+        "kind": "interface",
+        "name": "JsxCompileResultNapi",
+        "js_doc": "/** Result of [`compile_jsx`]. */\n",
+        "def": "/**\n * Complete emitted module, including the deduplicated runtime helpers.\n * Authored imports, declarations and exports are retained. Native component\n * arrows use genuine Vue setup contracts; unrepresented native contexts\n * return source diagnostics and an empty module.\n */\ncode: string\n/**\n * v3 source map (JSON) for `code`, present when requested for mappable\n * output. Authored spans and generated JSX roots map against the complete\n * original source.\n */\nmap?: string\n/** Error-severity diagnostic messages. */\nerrors: Array<string>\n/** The same errors one by one, with their place in the source received. */\nerrorDetails?: Array<JsxErrorDetailNapi>\n/** Warning-severity diagnostic messages. */\nwarnings: Array<string>\n/**\n * Extracted `<style scoped>` blocks across the module's components, in\n * source order (#1495). Empty when no component had a `<style scoped>`. Each\n * entry's CSS is already scope-rewritten; the bundler plugins emit it\n * through the same path SFC styles use (#1533).\n */\nscopedStyles: Array<JsxScopedStyleNapi>"
+      }
+    }
+  ],
+  "added": [
+    {
+      "kind": "interface",
+      "name": "JsxErrorDetailNapi",
+      "js_doc": "/**\n * One compile error on its own, with its place in the source the compile\n * received.\n */\n",
+      "def": "message: string\n/** One-based line. */\nline?: number\n/** Zero-based column, in UTF-16 code units. */\ncolumn?: number\nendLine?: number\nendColumn?: number"
+    }
+  ]
+}

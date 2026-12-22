@@ -24,7 +24,11 @@ export interface SfcJsxConsumer {
     file: string,
     script: { lang: "jsx" | "tsx"; line: number },
     emitted: { code: string; map: SourceMapV3 | null },
-    options: { ssr: boolean; compiled: Pick<CompiledSfc, "code" | "scopeId" | "hasScoped"> },
+    options: {
+      ssr: boolean;
+      compiled: Pick<CompiledSfc, "code" | "scopeId" | "hasScoped">;
+      source: string;
+    },
   ): { code: string; map: SourceMapV3 | null };
 }
 export interface CompiledSfc extends Record<string, unknown> {
@@ -139,6 +143,6 @@ export function lowerSfcJsxLikePlugin(
     filename,
     { lang, line: 1 },
     assembled,
-    { ssr: false, compiled },
+    { ssr: false, compiled, source },
   );
 }
