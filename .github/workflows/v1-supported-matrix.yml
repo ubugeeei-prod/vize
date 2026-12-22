@@ -228,6 +228,10 @@ jobs:
       - name: Install the pinned independent runtime
         shell: bash
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime"
+      - name: Pack the vize launcher that runs the native image
+        if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
+        working-directory: npm/cli
+        run: vp pack
       - name: Observe both actual processes before five-case admission
         run: node tools/commands/release/v1-compiler-five-case.ts
       - name: Publish only verified five-case bundles
