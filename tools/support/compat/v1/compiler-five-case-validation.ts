@@ -282,12 +282,12 @@ export function assertCompilerObservations(
   }
 }
 
-function bunVaporJsxError(root: string) {
+export function bunVaporJsxError(root: string) {
   return {
     sourceURL: path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts"),
-    originalLine: 66,
+    originalLine: 69,
     originalColumn: 34,
-    line: 128,
+    line: 140,
     column: 15,
   };
 }
