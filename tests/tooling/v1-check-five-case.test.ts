@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBundles } from "../../tools/support/compat/v1/check-five-case-receipts.ts";
-import type { CheckCapture } from "../../tools/support/compat/v1/check-five-case-worker.ts";
+import { checkProduct } from "../../tools/support/compat/v1/check-five-case-receipts.ts";
+import { mapperProduct } from "../../tools/support/compat/v1/mapper-five-case-receipts.ts";
+import {
+  mapperProjects,
+  type MapperProject,
+} from "../../tools/support/compat/v1/mapper-five-case.ts";
+import {
+  projectBundles,
+  type ProjectCapture,
+  type ProjectProduct,
+} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
 import {
   CHECK_VUE_MODES,
   applyCheckEdit,
   checkProjects,
-  checkSelectors,
+  type CheckProject,
 } from "../../tools/support/compat/v1/check-five-case.ts";
 
 const context = {
@@ -25,7 +34,7 @@ const context = {
 } as const;
 const binary = "/checkout/npm/native/vize-vitrine.linux-x64-gnu.node";
 
-function attempt(): CheckCapture {
+function attempt<Project>(product: ProjectProduct<Project>): ProjectCapture<Project> {
   return {
     node: context.runtimeNode,
     os: "linux",
@@ -34,28 +43,58 @@ function attempt(): CheckCapture {
     binary,
     sha256: context.binarySha256,
     token: context.buildToken,
-    projects: checkProjects(),
-    teardowns: [],
+    projects: product.projects(),
   };
 }
 
-void test("vize check seals every selector it runs, in the selector's own Vue mode", () => {
-  const receipts = checkBundles(context, binary, [attempt(), attempt()]).flatMap((b) => b.receipts);
+function sealsEverySelector<Project>(product: ProjectProduct<Project>, combinations: number) {
+  const attempts = [attempt(product), attempt(product)];
+  const receipts = projectBundles(product, context, binary, attempts).flatMap((b) => b.receipts);
   assert.deepEqual(
     receipts.map((r) => r.selectorId).toSorted(),
-    checkSelectors()
+    product
+      .selectors()
       .map((s) => s.id)
       .toSorted(),
   );
-  assert.equal(new Set(receipts.map((r) => r.combinationId)).size, 8);
+  assert.equal(new Set(receipts.map((r) => r.combinationId)).size, combinations);
   for (const receipt of receipts) assert.deepEqual(receipt.sourcePacket, receipt.candidatePacket);
-  for (const project of checkProjects()) {
+}
+
+function rejects<Project>(
+  product: ProjectProduct<Project>,
+  mutations: ReadonlyArray<(a: ProjectCapture<Project>) => void>,
+) {
+  assert.throws(() => projectBundles(product, context, binary, [attempt(product)]));
+  const shared: Array<(a: ProjectCapture<Project>) => void> = [
+    (a) => (a.token = null),
+    (a) => (a.binary += ".other"),
+    (a) => (a.sha256 = "0".repeat(64)),
+    (a) => (a.node = "v22.0.0"),
+    (a) => a.projects.pop(),
+    (a) => a.projects.reverse(),
+  ];
+  for (const mutate of [...shared, ...mutations]) {
+    const edited = attempt(product);
+    mutate(edited);
+    const both = [edited, structuredClone(edited)];
+    assert.throws(() => projectBundles(product, context, binary, both));
+  }
+}
+
+void test("vize check and the content mapper seal every selector they run", () => {
+  sealsEverySelector(checkProduct, 8);
+  sealsEverySelector(mapperProduct, 2);
+});
+
+void test("each project uses its selector's own Vue mode and refuses another mode", () => {
+  for (const project of [...checkProjects(), ...mapperProjects()]) {
     assert.equal(
       project.tsconfig.vueCompilerOptions.target,
       CHECK_VUE_MODES[project.vue]!.target,
       project.combination,
     );
-    assert.equal(project.control.status, 1, "the other mode's sources must fail");
+    assert.ok(project.control.status > 0, "the other mode's sources must fail");
   }
 });
 
@@ -78,15 +117,8 @@ void test("a malformed edit and its repair start from the previous bytes", () =>
   }
 });
 
-void test("vize check rejects stale or identically corrupted captures in both processes", () => {
-  assert.throws(() => checkBundles(context, binary, [attempt()]));
-  const mutations: Array<(a: CheckCapture) => void> = [
-    (a) => (a.token = null),
-    (a) => (a.binary += ".other"),
-    (a) => (a.sha256 = "0".repeat(64)),
-    (a) => (a.node = "v22.0.0"),
-    (a) => a.projects.pop(),
-    (a) => a.projects.reverse(),
+void test("stale or identically corrupted captures are rejected in both processes", () => {
+  rejects<CheckProject>(checkProduct, [
     (a) => (a.projects[0]!.tsconfig.vueCompilerOptions.target = 3),
     (a) => (a.projects[0]!.cases[1]!.status = 0),
     (a) => (a.projects[0]!.cases[1]!.progress = ""),
@@ -94,10 +126,12 @@ void test("vize check rejects stale or identically corrupted captures in both pr
     (a) => a.projects[0]!.cases[1]!.report.files.reverse(),
     (a) => a.projects[0]!.cases[3]!.edits![0]!.start++,
     (a) => (a.projects[0]!.control.report.files[0]!.diagnostics = []),
-  ];
-  for (const mutate of mutations) {
-    const edited = attempt();
-    mutate(edited);
-    assert.throws(() => checkBundles(context, binary, [edited, structuredClone(edited)]));
-  }
+  ]);
+  rejects<MapperProject>(mapperProduct, [
+    (a) => (a.projects[0]!.tsconfig.contentMappers = []),
+    (a) => (a.projects[0]!.cases[1]!.status = 0),
+    (a) => (a.projects[0]!.cases[1]!.stdout = ""),
+    (a) => a.projects[0]!.cases[3]!.edits![0]!.start++,
+    (a) => (a.projects[0]!.control.stdout = ""),
+  ]);
 });

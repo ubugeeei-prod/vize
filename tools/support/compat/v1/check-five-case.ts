@@ -179,13 +179,29 @@ function mutations(kind: SourceKind): Record<"negative" | "boundary" | "malforme
   };
 }
 
-/** A finding in the CLI's own format, at the 1-based UTF-16 column of its last token. */
-function diagnostic(text: string, { at, message, offset = 0, template }: Finding): string {
+/** A finding at the 1-based UTF-16 position of its last token. */
+export interface AuthoredFinding {
+  line: number;
+  column: number;
+  message: string;
+  source: string | null;
+}
+
+function locate(text: string, { at, message, offset = 0, template }: Finding): AuthoredFinding {
   const index = text.lastIndexOf(at);
   assert.ok(index >= 0, at);
   const lines = text.slice(0, index + offset).split("\n");
-  const source = text.split("\n")[lines.length - 1]!.trim();
-  return `error:${lines.length}:${lines.at(-1)!.length + 1} ${message}${template === undefined ? "" : ` (source: ${source}${template})`}`;
+  return {
+    line: lines.length,
+    column: lines.at(-1)!.length + 1,
+    message,
+    source: template === undefined ? null : text.split("\n")[lines.length - 1]!.trim() + template,
+  };
+}
+
+/** A finding in the format of `vize check`. */
+function diagnostic({ line, column, message, source }: AuthoredFinding): string {
+  return `error:${line}:${column} ${message}${source === null ? "" : ` (source: ${source})`}`;
 }
 
 export interface CheckEdit {
@@ -260,12 +276,12 @@ function report(
 }
 
 /** Everything the command prints on stderr, with the project directory replaced. */
-function progress(kind: SourceKind, files: string[], diagnostics: string[]) {
+function progress(kind: SourceKind, files: string[], findings: AuthoredFinding[]) {
   // Script syntax errors come from the fast CLI pass first. That pass cannot
   // finish the semantic diagnostics, so the command repeats it on a session.
-  const syntax = diagnostics.flatMap((diagnostic) => {
-    const match = /^error:(\d+):(\d+) \[(TS1\d{3})\] (.+)$/u.exec(diagnostic);
-    return match && kind !== "vue" ? [match.slice(1)] : [];
+  const syntax = findings.flatMap(({ line, column, message }) => {
+    const match = /^\[(TS1\d{3})\] (.+)$/u.exec(message);
+    return match && kind !== "vue" ? [[line, column, match[1], match[2]]] : [];
   });
   return [
     `Building Corsa virtual project for ${files.length} files under <project>...`,
@@ -284,30 +300,30 @@ function progress(kind: SourceKind, files: string[], diagnostics: string[]) {
   ].join("\n");
 }
 
-function step(kind: SourceKind, mode: VueMode, text: string, diagnostics: string[]) {
-  const files = layouts.map((layout) => ({
-    file: `src/${layout}/Probe.${extensions[kind]}`,
-    text: layout === "crlf" ? text.replaceAll("\n", "\r\n") : text,
-  }));
-  return {
-    files,
-    edits: null as CheckEdit[] | null,
-    status: diagnostics.length > 0 ? 1 : 0,
-    progress: progress(
-      kind,
-      files.map((f) => f.file),
-      diagnostics,
-    ),
-    report: report(
-      files.map(({ file }) => ({ file, diagnostics })),
-      tsconfig(kind, mode).compilerOptions,
-    ),
-  };
+export interface AuthoredStep {
+  files: Array<{ file: string; text: string }>;
+  /** One edit per file, from the step before it. */
+  edits: CheckEdit[] | null;
+  /** Every file of a step has the same findings. */
+  findings: AuthoredFinding[];
 }
 
-function project(vue: string, kind: SourceKind, combination: string) {
+function authored(kind: SourceKind, paths: readonly string[], text: string, findings: Finding[]) {
+  const step: AuthoredStep = {
+    files: paths.map((layout) => ({
+      file: `src/${layout}/Probe.${extensions[kind]}`,
+      text: layout === "crlf" ? text.replaceAll("\n", "\r\n") : text,
+    })),
+    edits: null,
+    findings: findings.map((finding) => locate(text, finding)),
+  };
+  return step;
+}
+
+/** The five cases of one source kind in one Vue mode, and another mode's sources. */
+export function authoredProject(vue: string, kind: SourceKind, paths: readonly string[]) {
   const mode = CHECK_VUE_MODES[vue];
-  assert.ok(mode, `no vize check mode for Vue ${vue}`);
+  assert.ok(mode, `no project mode for Vue ${vue}`);
   const good = positive(kind, mode);
   const changes = mutations(kind);
   const cases = V1_CASES.map((name: V1Case) => {
@@ -317,13 +333,7 @@ function project(vue: string, kind: SourceKind, combination: string) {
       assert.ok(text.includes(from), from);
       text = text.replace(from, () => to);
     }
-    const run = step(
-      kind,
-      mode,
-      text,
-      (mutation?.findings ?? []).map((finding) => diagnostic(text, finding)),
-    );
-    return { id: `${combination}/${name}`, case: name, ...run };
+    return { case: name, ...authored(kind, paths, text, mutation?.findings ?? []) };
   });
   const clean = cases.find((row) => row.case === "positive")!;
   const broken = cases.find((row) => row.case === "malformed-edit")!;
@@ -332,28 +342,52 @@ function project(vue: string, kind: SourceKind, combination: string) {
   repaired.edits = broken.files.map((f, i) => editBetween(f.text, repaired.files[i]!.text));
   // The clean sources of the other mode prove which Vue this project checks.
   const other = CHECK_VUE_MODES[mode.foreign]!;
-  const foreign = positive(kind, other);
   const name = kind === "d-ts" ? other.type : other.value;
-  const refusals = [
-    diagnostic(foreign, {
+  const refusals: Finding[] = [
+    {
       at: `${name}, ${kind === "d-ts" ? "Ref" : "ref"} }`,
       message: kind === "d-ts" ? other.refusals.type : other.refusals.value,
-    }),
+    },
   ];
   if (kind === "vue" && other.refusals.attribute !== null)
-    refusals.push(
-      diagnostic(foreign, {
-        at: "$listeners",
-        message: other.refusals.attribute,
-        template: "; binding: v-on",
-      }),
-    );
+    refusals.push({
+      at: "$listeners",
+      message: other.refusals.attribute,
+      template: "; binding: v-on",
+    });
+  return { mode, cases, control: authored(kind, paths, positive(kind, other), refusals) };
+}
+
+function step(kind: SourceKind, mode: VueMode, { files, edits, findings }: AuthoredStep) {
+  const diagnostics = findings.map(diagnostic);
+  return {
+    files,
+    edits,
+    status: diagnostics.length > 0 ? 1 : 0,
+    progress: progress(
+      kind,
+      files.map((f) => f.file),
+      findings,
+    ),
+    report: report(
+      files.map(({ file }) => ({ file, diagnostics })),
+      tsconfig(kind, mode).compilerOptions,
+    ),
+  };
+}
+
+function project(vue: string, kind: SourceKind, combination: string) {
+  const { mode, cases, control } = authoredProject(vue, kind, layouts);
   return {
     combination,
     vue,
     tsconfig: tsconfig(kind, mode),
-    cases,
-    control: step(kind, mode, foreign, refusals),
+    cases: cases.map((row) => ({
+      id: `${combination}/${row.case}`,
+      case: row.case,
+      ...step(kind, mode, row),
+    })),
+    control: step(kind, mode, control),
   };
 }
 
@@ -365,4 +399,3 @@ export function checkProjects() {
 }
 
 export type CheckProject = ReturnType<typeof checkProjects>[number];
-export type CheckStep = CheckProject["cases"][number];
