@@ -199,7 +199,10 @@ fn jsx_typecheck_on_only_checks_intrinsic_props_when_helpers_are_hoisted() {
         let expected = if hoisted {
             baseline.code.replace(
                 "__vize_jsx_expr__();",
-                r#"__vize_jsx_expr__(__vizeNativeElementProp<"p", "title">("ok"));"#,
+                r#"__vize_jsx_expr__((null as unknown as (value: $DomElementProp<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "p", "title"
+>) => void)("ok"));"#,
             )
         } else {
             baseline.code.to_string()

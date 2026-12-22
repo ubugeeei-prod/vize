@@ -99,11 +99,16 @@ fn render_emit(
         }
         JsxEmit::Component(component) => component::render(out, mappings, component, context),
         JsxEmit::NativeProp { tag, name, value } => {
-            out.push_str("__vizeNativeElementProp<");
+            // Resolve Vue from this JSX file, not from the governing config's
+            // shared declaration. Keep the lookup inline: adding a file-level
+            // alias would otherwise leak into the global scope of scripts.
+            out.push_str("(null as unknown as (value: $DomElementProp<\n");
+            out.push_str("// @ts-ignore Older or absent Vue has no NativeElements.\n");
+            out.push_str("import('vue').NativeElements, ");
             out.push_str(&serde_json::to_string(tag.as_str()).unwrap_or_default());
             out.push_str(", ");
             out.push_str(&serde_json::to_string(name.as_str()).unwrap_or_default());
-            out.push_str(">(");
+            out.push_str("\n>) => void)(");
             push_mapped_expr(out, mappings, value, context);
             out.push(')');
         }
