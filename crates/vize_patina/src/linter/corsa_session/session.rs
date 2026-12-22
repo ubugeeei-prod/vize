@@ -111,22 +111,18 @@ impl CorsaTypeAwareSession {
         .unwrap_or(false);
 
         cleanup_guard.disarm();
-        let published =
-            super::virtual_documents::PublishedDocuments::primed(virtual_file_wire.clone());
+        let published = super::virtual_documents::PublishedDocuments::primed(virtual_file_wire);
         Ok(Self {
             session,
             executable,
             project_root,
             tsconfig_path,
             session_root,
-            virtual_file_wire,
-            virtual_file_path,
             supports_overlay_updates,
             overlay_version: 0,
             dependency_paths: vize_l0::FxHashSet::default(),
             dependency_cache: vize_l0::FxHashMap::default(),
             vue_path_aliases,
-            active_filename: None,
             opened_documents: vize_l0::FxHashMap::default(),
             published,
             #[cfg(test)]
@@ -134,11 +130,6 @@ impl CorsaTypeAwareSession {
             closed: false,
             no_unchecked_indexed_access,
         })
-    }
-
-    /// Whether the session tsconfig sets `noUncheckedIndexedAccess`.
-    pub(in crate::linter) fn no_unchecked_indexed_access(&self) -> bool {
-        self.no_unchecked_indexed_access
     }
 
     pub(in crate::linter) fn matches_source_file(
@@ -162,32 +153,27 @@ impl CorsaTypeAwareSession {
             .get(filename)
             .is_some_and(|document| document.input_hash == input_hash)
         {
-            self.retarget_virtual_file(filename);
-            self.active_filename = Some(filename.to_compact_string());
             return Ok(());
         }
 
         self.open_virtual_projects(&[(generated_source, filename)])
     }
 
-    pub(in crate::linter) fn select_virtual_document(
-        &mut self,
+    pub(in crate::linter) fn document_query(
+        &self,
         filename: &str,
-    ) -> Result<(), String> {
-        if !self.opened_documents.contains_key(filename) {
-            return Err(vize_l0::cstr!(
-                "Unpublished patina probe document: {filename}"
-            ));
-        }
-        self.retarget_virtual_file(filename);
-        self.active_filename = Some(filename.to_compact_string());
-        Ok(())
-    }
-
-    pub(super) fn retarget_virtual_file(&mut self, filename: &str) {
-        self.virtual_file_path =
-            virtual_file_path(&self.session_root, &self.project_root, filename);
-        self.virtual_file_wire = path_to_wire(&self.virtual_file_path);
+    ) -> Result<super::DocumentQuery<'_>, String> {
+        let document = self
+            .opened_documents
+            .get(filename)
+            .ok_or_else(|| vize_l0::cstr!("Unpublished patina probe document: {filename}"))?;
+        let path = virtual_file_path(&self.session_root, &self.project_root, filename);
+        Ok(super::DocumentQuery {
+            session: &self.session,
+            virtual_file_wire: path_to_wire(&path),
+            document,
+            no_unchecked_indexed_access: self.no_unchecked_indexed_access,
+        })
     }
 
     pub(super) fn note_refresh(&mut self, summary: &FileChangeSummary) {
@@ -223,13 +209,6 @@ impl CorsaTypeAwareSession {
     ) {
         self.opened_documents
             .insert(filename.to_compact_string(), document);
-        self.active_filename = Some(filename.to_compact_string());
-    }
-
-    pub(super) fn active_document(&self) -> Option<&super::virtual_documents::OpenedDocument> {
-        self.active_filename
-            .as_deref()
-            .and_then(|filename| self.opened_documents.get(filename))
     }
 
     pub(in crate::linter) fn is_closed(&self) -> bool {

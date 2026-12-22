@@ -1,7 +1,7 @@
 //! Owned checker work, independent of the source descriptor and template arena.
 
 use super::super::{
-    CorsaTypeAwareSession, LintResult, Linter, RULE_REQUIRE_TYPED_EMITS, RULE_REQUIRE_TYPED_PROPS,
+    DocumentQuery, LintResult, Linter, RULE_REQUIRE_TYPED_EMITS, RULE_REQUIRE_TYPED_PROPS,
     TypeAwareFailure,
     markers::{MacroQuery, QueryKind},
     reactivity_loss::ReactivityLossQuery,
@@ -58,7 +58,7 @@ impl PreparedSfc {
     pub(in crate::linter) fn evaluate(
         &mut self,
         linter: &Linter,
-        session: &mut CorsaTypeAwareSession,
+        session: &DocumentQuery<'_>,
     ) -> Result<(), String> {
         let Some(plan) = self.plan.as_ref() else {
             return Ok(());

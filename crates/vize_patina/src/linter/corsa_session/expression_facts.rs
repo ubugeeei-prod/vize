@@ -18,7 +18,7 @@ pub(in crate::linter) use requests::{ComputedMemberQuery, HeritageQuery};
 pub(in crate::linter) use shape::detail;
 
 mod batch;
-use super::CorsaTypeAwareSession;
+use super::DocumentQuery;
 use super::checker_memo::CheckerMemo;
 use super::promise_facts::{PromiseChecker, PromiseFacts};
 use super::relations::{self, RelationReply, RelationRequest};
@@ -218,7 +218,7 @@ pub(in crate::linter) struct ExpressionFact {
     pub empty_object: Option<bool>,
 }
 
-impl CorsaTypeAwareSession {
+impl DocumentQuery<'_> {
     /// Resolve the facts `queries` ask for, plus the checker relations of
     /// `request`, in one node-location and type batch. Output order matches
     /// `queries`.
@@ -228,12 +228,11 @@ impl CorsaTypeAwareSession {
         queries: &[ExpressionQuery],
         request: Option<&RelationRequest>,
     ) -> Result<(Vec<ExpressionFact>, Option<RelationReply>), CompactString> {
-        let rewritten = self.active_document().and_then(|document| {
-            document
-                .rewritten_source
-                .as_deref()
-                .map(|source| (source, &document.import_source_map))
-        });
+        let rewritten = self
+            .document
+            .rewritten_source
+            .as_deref()
+            .map(|source| (source, &self.document.import_source_map));
         let source = rewritten.map_or(generated_source, |(source, _)| source);
         let to_virtual = |(start, end): (u32, u32)| match rewritten {
             Some((_, map)) => (
@@ -258,12 +257,16 @@ impl CorsaTypeAwareSession {
             .collect::<Vec<_>>();
         let file = self.virtual_file_wire.as_str();
         block_on(async {
-            let memo = CheckerMemo::new(&self.session);
-            let (facts, located) = load(&memo, file, source, &ranges, queries, &extra).await?;
+            let memo = CheckerMemo::new(self.session);
+            let (facts, located) = vize_l0::profile!(
+                "patina.type_aware.expression.facts",
+                load(&memo, file, source, &ranges, queries, &extra).await
+            )?;
             let reply = match (request, located) {
-                (Some(request), Some((spans, handles, types))) => {
-                    Some(relations::answer(&memo, request, &translate, spans, handles, types).await)
-                }
+                (Some(request), Some((spans, handles, types))) => Some(vize_l0::profile!(
+                    "patina.type_aware.expression.relations",
+                    relations::answer(&memo, request, &translate, spans, handles, types).await
+                )),
                 (Some(request), None) => Some(RelationReply::empty(request)),
                 (None, _) => None,
             };
@@ -308,7 +311,10 @@ async fn load(
         types: responses,
         handles,
         source_file_kind,
-    } = type_responses(session, file, source, &spans, &widen).await?;
+    } = vize_l0::profile!(
+        "patina.type_aware.expression.types",
+        type_responses(session, file, source, &spans, &widen).await
+    )?;
     if responses.len() != spans.len() {
         return Err(corsa::CorsaError::Protocol(
             "Incomplete expression type batch".into(),

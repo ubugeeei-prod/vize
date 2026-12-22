@@ -50,7 +50,7 @@ pub(super) fn lint_with_descriptor<'a>(
                         session.open_virtual_project(content, filename)
                     )?;
                 }
-                prepared.evaluate(linter, session)
+                prepared.evaluate(linter, &session.document_query(filename)?)
             })
         )
         .err()

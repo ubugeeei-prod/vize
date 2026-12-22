@@ -15,7 +15,7 @@ use vize_atelier_sfc::SfcDescriptor;
 use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping};
 use vize_l0::{FxHashSet, String as CompactString};
 
-use super::{CorsaTypeAwareSession, LintResult, Linter, RULE_NO_FLOATING_PROMISES, push_warning};
+use super::{DocumentQuery, LintResult, Linter, RULE_NO_FLOATING_PROMISES, push_warning};
 use crate::diagnostic::LintDiagnostic;
 use crate::linter::corsa_session::{
     ComputedMemberQuery, ExpressionFact, ExpressionQuery, PredicateRequest as ShapeCall,
@@ -75,7 +75,7 @@ pub(super) fn floating_active(linter: &Linter) -> bool {
 }
 
 pub(super) fn evaluate(
-    session: &CorsaTypeAwareSession,
+    session: &DocumentQuery<'_>,
     plan: &Plan,
     virtual_content: &str,
     linter: &Linter,
@@ -192,7 +192,7 @@ pub(super) fn evaluate(
         }
         facts::apply(&mut collected.nodes, &aligned, &script_queries);
         facts::enrich(&script.content, &mut collected.nodes, &collected.program);
-        if session.no_unchecked_indexed_access() {
+        if session.no_unchecked_indexed_access {
             for node in &mut collected.nodes {
                 node.fields
                     .insert("__noUncheckedIndexedAccess".into(), serde_json::json!(true));

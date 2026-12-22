@@ -287,13 +287,16 @@ fn revisiting_rewritten_source_restores_its_probe_coordinates() {
     session.open_virtual_project(source, filename).unwrap();
     assert!(
         session
-            .active_document()
+            .document_query(filename)
             .unwrap()
+            .document
             .rewritten_source
             .is_some(),
         "fixture must rewrite a real Vue dependency"
     );
     let before = session
+        .document_query(filename)
+        .unwrap()
         .probe_types_at_offsets(source, &[(at, false, false)])
         .unwrap();
     assert_eq!(before.len(), 1);
@@ -309,18 +312,20 @@ fn revisiting_rewritten_source_restores_its_probe_coordinates() {
     );
     let second = root.join("Other.ts");
     let other = "// unrelated 😀\nconst answer: string = 'other';\nanswer;\n";
-    session
-        .open_virtual_project(other, second.to_str().unwrap())
-        .unwrap();
+    let second = second.to_str().unwrap();
+    session.open_virtual_project(other, second).unwrap();
     assert!(
         session
-            .active_document()
+            .document_query(second)
             .unwrap()
+            .document
             .rewritten_source
             .is_none()
     );
     session.open_virtual_project(source, filename).unwrap();
     let revisited = session
+        .document_query(filename)
+        .unwrap()
         .probe_types_at_offsets(source, &[(at, false, false)])
         .unwrap();
     assert_eq!(

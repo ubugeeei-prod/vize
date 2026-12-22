@@ -149,10 +149,10 @@ fn project_batches_refresh_once_and_preserve_every_document_probe() {
             );
             session.open_virtual_projects(&[]).unwrap();
             assert_eq!(counter.count(), 3, "empty batch keeps the active snapshot");
-            assert_eq!(
-                session.active_filename.as_deref(),
-                Some(filenames.last().unwrap().as_str())
-            );
+            for name in &filenames {
+                assert!(session.document_query(name).is_ok());
+            }
+            assert!(session.document_query("missing.vue").is_err());
             assert_eq!(counter.creates.load(Ordering::Relaxed), creates);
             session.close();
         }
@@ -171,6 +171,8 @@ fn check_all(
         session.open_virtual_project(source, filename).unwrap();
         let at = source.rfind("query;").unwrap() as u32;
         let probes = session
+            .document_query(filename)
+            .unwrap()
             .probe_types_at_offsets(source, &[(at, false, false)])
             .unwrap();
         assert_eq!(

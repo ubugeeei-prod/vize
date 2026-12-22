@@ -138,7 +138,11 @@ fn failed_refresh_does_not_cache_a_new_projection() {
     session
         .open_virtual_project("const value = 1;\n", filename)
         .unwrap();
-    let original = session.active_document().unwrap().input_hash;
+    let original = session
+        .document_query(filename)
+        .unwrap()
+        .document
+        .input_hash;
     corsa::runtime::block_on(session.session.close())
         .expect("stop the real backend before refresh");
     for _ in 0..2 {
@@ -148,7 +152,14 @@ fn failed_refresh_does_not_cache_a_new_projection() {
                 .is_err(),
             "a failed refresh must be retried, not become a cache hit"
         );
-        assert_eq!(session.active_document().unwrap().input_hash, original);
+        assert_eq!(
+            session
+                .document_query(filename)
+                .unwrap()
+                .document
+                .input_hash,
+            original
+        );
         assert_eq!(session.opened_documents.len(), 1);
     }
     session.close();
