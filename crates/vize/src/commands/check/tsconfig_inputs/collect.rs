@@ -32,22 +32,21 @@ pub(super) fn collect_supported_files_with_options(
     )
 }
 
-/// [`collect_supported_files_with_options`], and whether the walk passed an
-/// input an [`InputSelection::Any`] walk of the same tree would return.
+/// Selected files, whether any input passed, and whether directory links
+/// required the ordered traversal.
 pub(super) fn collect_noting_any_input(
     root: &Path,
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
-) -> (Vec<PathBuf>, bool) {
-    let (files, noted, _) = walk(
+) -> (Vec<PathBuf>, bool, bool) {
+    walk(
         root,
         includes,
         excludes,
         options,
         SERIAL_WALK_DIRECTORY_BUDGET,
-    );
-    (files, noted)
+    )
 }
 
 fn collect_with_serial_budget(
