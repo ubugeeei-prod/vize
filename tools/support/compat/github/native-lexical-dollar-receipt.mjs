@@ -1,17 +1,26 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { buildInfoTopologyFingerprint } from "../../../benchmarks/scripts/typechecker-native-build-info.mjs";
 import { digest, validateMetadata } from "./native-lexical-dollar-metadata.mjs";
 
 export const nativeLaw =
   "batch::type_checker::tests::recent_issues::lexical_dollar_slots::lexical_dollar_slots_preserve_complete_native_diagnostics_and_repairs";
 export const producerLaws = [
+  "disabled_options_api_keeps_known_members_lexical_and_unknowns_public",
+  "lexical_scope::default_dollar_scopes_do_not_hoist_lexical_slot_loop_or_handler_names",
   "lexical_scope::lexical_dollar_scopes_keep_only_real_instance_reads_and_exact_authored_ranges",
-  "lexical_scope::permissive_dollar_scopes_do_not_hoist_lexical_slot_loop_or_handler_names",
-  "the_permissive_form_declares_the_name_once_with_an_any_fallback",
-  "the_permissive_form_maps_the_single_declaration_to_the_first_occurrence",
-  "the_strict_form_maps_each_access_back_to_its_authored_occurrence",
+  "lexical_scope::public_instance_dollar_scopes_do_not_hoist_lexical_slot_loop_or_handler_names",
+  "options_api_inherited_members_are_declared_from_the_authored_instance",
+  "options_api_lexical_members_do_not_gain_public_instance_reads",
+  "options_api_reads_the_authored_instance",
+  "the_default_vue3_form_checks_every_occurrence_on_the_public_instance",
   "the_strict_form_reads_every_occurrence_off_the_template_context",
+  "typed_receivers_map_each_access_back_to_its_authored_occurrence",
+  "vue2_declares_the_name_once_with_an_any_fallback",
+  "vue2_maps_the_single_declaration_to_the_first_occurrence",
+  "vue3_reads_every_occurrence_off_the_public_instance",
 ].map((name) => `virtual_ts::scope::globals::instance::tests::${name}`);
 const cases = [
   ["valid-strict", "valid.vue.txt", true],
@@ -121,7 +130,7 @@ export function validateLexicalDollarPackets(root) {
     assert.match(
       text(`${phase}.stdout`),
       phase === "producer"
-        ? /test result: ok\. 6 passed; 0 failed; 0 ignored;/u
+        ? /test result: ok\. 13 passed; 0 failed; 0 ignored;/u
         : /test result: ok\. 1 passed; 0 failed; 0 ignored;/u,
     );
     assert.equal(text(`${phase}.stderr`), "");
@@ -208,12 +217,18 @@ export function validateLexicalDollarPackets(root) {
     assert.equal(packet.requestedConfigPath, path.join(packet.virtualRoot, "tsconfig.json"));
     assert.equal(packet.authoredConfigPath, path.join(packet.projectRoot, "tsconfig.json"));
     assert.equal(packet.authoredConfigBytes, inputs[2].source);
+    const packageLinks = JSON.parse(packet.packageLinks);
+    assert.deepEqual(Object.keys(packageLinks).sort(), ["links", "version"]);
+    assert.equal(packageLinks.version, 1);
+    assert.ok(packageLinks.links.length > 0);
+    const topology = buildInfoTopologyFingerprint(packageLinks.links);
     assert.deepEqual(packet.actualArgs, [
       "--checkers",
-      "1",
+      // One unsharded program takes the machine's width up to eight checkers.
+      String(Math.min(8, os.availableParallelism())),
       "--incremental",
       "--tsBuildInfoFile",
-      path.join(packet.virtualRoot, ".vize-buildinfo", "tsconfig.tsbuildinfo"),
+      path.join(packet.virtualRoot, ".vize-buildinfo", `tsconfig.${topology}.tsbuildinfo`),
       "--pretty",
       "false",
       "--project",
@@ -223,27 +238,40 @@ export function validateLexicalDollarPackets(root) {
     assert.deepEqual(config, {
       compilerOptions: {
         ...JSON.parse(inputs[2].source).compilerOptions,
-        allowImportingTsExtensions: true,
         noUncheckedSideEffectImports: false,
       },
-      exclude: [],
-      include: [
+      files: [
         "__vize_helpers.d.ts",
         "__vize_vue_modules.d.ts",
         "src/App.vue.ts",
         "src/Panel.vue.ts",
       ],
     });
-    assert.equal(packet.exitCode, observation.exitCode);
-    assert.equal(packet.success, observation.success);
-    assert.equal(packet.status, `exit status: ${packet.exitCode}`);
-    assert.deepEqual(bytes(packet.rawStderrBytes), Buffer.alloc(0));
+    // The authored config leaves `.ts` import paths disabled, so the compiler
+    // also reports each rewritten Vue import. The check drops exactly those.
+    const rewrittenImports = packet.generatedFiles.flatMap((file) =>
+      [...file.code.matchAll(/(?<=\bfrom )(['"])\.\/[^'"\n]+\.vue\.ts\1/gu)].map((match) => {
+        const lines = file.code.slice(0, match.index).split("\n");
+        const relative = path.relative(packet.virtualRoot, file.virtual);
+        return `${relative}(${lines.length},${lines.at(-1).length + 1})`;
+      }),
+    );
     const stdout = utf8(bytes(packet.rawStdoutBytes));
-    assert.equal(stdout.length === 0, packet.exitCode === 0);
+    const rows = [...stdout.matchAll(/^(.*\(\d+,\d+\)): error TS(\d+):/gmu)];
+    const isRewrittenImport = (match) => match[2] === "5097";
     assert.deepEqual(
-      [...stdout.matchAll(/^.*\(\d+,\d+\): error TS(\d+):/gmu)].map((match) => Number(match[1])),
+      rows.filter(isRewrittenImport).map((match) => match[1]),
+      rewrittenImports,
+    );
+    assert.deepEqual(
+      rows.filter((match) => !isRewrittenImport(match)).map((match) => Number(match[2])),
       observation.diagnostics.map((diagnostic) => diagnostic.code),
     );
+    assert.equal(stdout.length === 0, rows.length === 0);
+    assert.equal(packet.exitCode, rows.length === 0 ? 0 : 1);
+    assert.equal(packet.success, rows.length === 0);
+    assert.equal(packet.status, `exit status: ${packet.exitCode}`);
+    assert.deepEqual(bytes(packet.rawStderrBytes), Buffer.alloc(0));
     assert.deepEqual(
       packet.generatedFiles.map((file) => file.original),
       ["src/App.vue", "src/Panel.vue"].map((file) => path.join(packet.projectRoot, file)),
@@ -254,7 +282,7 @@ export function validateLexicalDollarPackets(root) {
       );
       assert.equal(generated.authoredSource, input.source);
       assert.equal(generated.virtual, path.join(packet.virtualRoot, `${input.file}.ts`));
-      assert.ok(config.include.includes(`${input.file}.ts`));
+      assert.ok(config.files.includes(`${input.file}.ts`));
       assert.equal(typeof generated.code, "string");
       assert.ok(generated.code.length > 0);
       completeMap(generated.sourceMap, generated.code, generated.authoredSource);
@@ -268,7 +296,7 @@ export function validateLexicalDollarPackets(root) {
   return {
     source: metadata.source,
     nativeCases: 9,
-    producerLaws: 6,
+    producerLaws: 13,
     ignored: 0,
     apiLspCredit: false,
     original400Credit: false,

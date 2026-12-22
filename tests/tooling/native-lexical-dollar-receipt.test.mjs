@@ -33,7 +33,7 @@ fixtureTest(
     assert.deepEqual(validateLexicalDollarPackets(fixture.root), {
       source: fixture.metadata.source,
       nativeCases: 9,
-      producerLaws: 6,
+      producerLaws: 13,
       ignored: 0,
       apiLspCredit: false,
       original400Credit: false,
@@ -267,6 +267,13 @@ fixtureTest(
     );
     refuses(fixture, "native/000-native-cli.json", (packet) => (packet.rawStdoutBytes = [255]));
     refuses(fixture, "native/001-native-cli.json", (packet) => (packet.rawStdoutBytes = []));
+    refuses(fixture, "native/001-native-cli.json", (packet) => {
+      const row = `${packet.generatedFiles[0].virtual}(1,1): error TS5097: no rewritten import\n`;
+      packet.rawStdoutBytes = [...Buffer.from(row), ...packet.rawStdoutBytes];
+    });
+    refuses(fixture, "native/001-native-cli.json", (packet) => {
+      packet.packageLinks = packet.packageLinks.replace("node_modules/vue", "node_modules/other");
+    });
     refuses(fixture, "native/001-native-cli.json", (packet) => (packet.rawStderrBytes = [255]));
     refuses(fixture, "native/001-native-cli.json", (packet) => (packet.status = "exit status: 0"));
   },

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { buildInfoTopologyFingerprint } from "../../../tools/benchmarks/scripts/typechecker-native-build-info.mjs";
 import {
   digest,
   cargoArgs,
@@ -253,11 +254,9 @@ export function createPacketFixture() {
     const config = {
       compilerOptions: {
         ...JSON.parse(inputs[2].source).compilerOptions,
-        allowImportingTsExtensions: true,
         noUncheckedSideEffectImports: false,
       },
-      exclude: [],
-      include: [
+      files: [
         "__vize_helpers.d.ts",
         "__vize_vue_modules.d.ts",
         "src/App.vue.ts",
@@ -273,6 +272,9 @@ export function createPacketFixture() {
         ? sourceMap
         : sourceMap.replace(" SfcBlockRange { start: 0, end: 1, block_type: ScriptSetup, },\n", ""),
     }));
+    const packageLinks = [
+      { path: path.join(virtualRoot, "node_modules/vue"), target: path.dirname(vueManifest.path) },
+    ];
     const packet = {
       route: "native-cli",
       completion: "REAPED",
@@ -281,13 +283,18 @@ export function createPacketFixture() {
       nativePid: null,
       projectRoot,
       virtualRoot,
+      packageLinks: json({ version: 1, links: packageLinks }),
       actualCwd: virtualRoot,
       actualArgs: [
         "--checkers",
-        "1",
+        String(Math.min(8, os.availableParallelism())),
         "--incremental",
         "--tsBuildInfoFile",
-        path.join(virtualRoot, ".vize-buildinfo", "tsconfig.tsbuildinfo"),
+        path.join(
+          virtualRoot,
+          ".vize-buildinfo",
+          `tsconfig.${buildInfoTopologyFingerprint(packageLinks)}.tsbuildinfo`,
+        ),
         "--pretty",
         "false",
         "--project",
