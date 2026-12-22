@@ -7,6 +7,13 @@ use super::{
     normalize_input_path, walk,
 };
 
+pub(in crate::commands::check::tsconfig_inputs) struct IncludeRootScan {
+    pub(crate) files: Vec<PathBuf>,
+    pub(crate) noted: bool,
+    pub(crate) covered_project_hidden_roots: bool,
+    pub(crate) used_linked_walk: bool,
+}
+
 /// Walk the project root and every include root outside it.
 /// `normalized_project_root` is spelled by `normalize_input_path`.
 pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_include_roots(
@@ -14,7 +21,7 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
-) -> (Vec<PathBuf>, bool, bool) {
+) -> IncludeRootScan {
     let mut roots = vec![normalized_project_root.to_path_buf()];
     let mut seen_roots = FxHashSet::default();
     seen_roots.insert(normalized_project_root.to_path_buf());
@@ -60,17 +67,27 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
         }
     }
     if saw_linked_walk {
-        // These roots have already been selected and walked. Deduplicate their
-        // overlapping results, keeping the main project spelling first.
-        let mut physical_files = FxHashSet::default();
+        // Reconcile repeated directory entries, not resolved file targets.
+        // Distinct file symlinks keep their own names and import contexts.
+        let mut physical_entries = FxHashSet::default();
         files.retain(|path| {
-            physical_files.insert(
-                path.canonicalize()
-                    .map(vize_l0::path::normalize_windows_verbatim_path)
-                    .unwrap_or_else(|_| path.clone()),
-            )
+            let physical_entry = path
+                .parent()
+                .zip(path.file_name())
+                .and_then(|(parent, name)| {
+                    parent.canonicalize().ok().map(|directory| {
+                        vize_l0::path::normalize_windows_verbatim_path(directory).join(name)
+                    })
+                })
+                .unwrap_or_else(|| path.clone());
+            physical_entries.insert(physical_entry)
         });
     }
     files.sort();
-    (files, noted, covered_project_hidden_roots)
+    IncludeRootScan {
+        files,
+        noted,
+        covered_project_hidden_roots,
+        used_linked_walk: saw_linked_walk,
+    }
 }

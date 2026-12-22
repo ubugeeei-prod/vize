@@ -226,3 +226,40 @@ fn a_complete_directory_pattern_claims_the_physical_directory() {
         [root.join("src/b/count.ts")]
     );
 }
+
+#[test]
+fn a_linked_walk_preserves_distinct_file_symlinks_and_declaration_names() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for directory in ["src/a", "src/z", "shared"] {
+        fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    fs::write(root.join("src/z/count.ts"), "export {};").unwrap();
+    symlink("../z/count.ts", root.join("src/a/count.ts")).unwrap();
+    symlink("z/count.ts", root.join("src/env.d.ts")).unwrap();
+    symlink("../shared", root.join("src/link")).unwrap();
+    let config = root.join("tsconfig.json");
+    let expected = [
+        root.join("src/a/count.ts"),
+        root.join("src/env.d.ts"),
+        root.join("src/z/count.ts"),
+    ];
+    assert_eq!(selected(&root, r#"{"include":["src"]}"#), expected);
+    let walk = super::ProgramInputWalk::default();
+    assert_eq!(super::collect_program_inputs(&config, &walk), expected);
+    let mut files = Vec::new();
+    super::collect_default_check_files_for_tsconfig(
+        &root,
+        &config,
+        super::ProgramInputOptions {
+            include_hidden_tsconfig_roots: false,
+            include_jsx: false,
+            selection: super::InputSelection::Declarations,
+            include_walk: Some(&walk),
+        },
+        &mut TsconfigInputCache::default(),
+        &mut files,
+        &mut Default::default(),
+    );
+    assert_eq!(files, [root.join("src/env.d.ts")]);
+}
