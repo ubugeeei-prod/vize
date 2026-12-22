@@ -1,0 +1,9 @@
+{
+  "name": "vize-v1-check-five-case-vue-3.x",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "typescript": "7.1.2",
+    "vue": "3.5.42"
+  }
+}

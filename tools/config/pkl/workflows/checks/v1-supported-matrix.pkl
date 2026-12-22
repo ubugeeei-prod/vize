@@ -244,6 +244,12 @@ jobs {
         shell = "bash"
         run = #"npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime""#
       }
+      new Dynamic {
+        name = "Pack the vize launcher that runs the native image"
+        `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        `working-directory` = "npm/cli"
+        run = "vp pack"
+      }
       ci.command("Observe both actual processes before five-case admission", "node tools/commands/release/v1-compiler-five-case.ts")
       new Dynamic {
         name = "Publish only verified five-case bundles"

@@ -21,6 +21,7 @@ import {
   patinaHostReceipts,
 } from "../../support/compat/v1/native-product-host.ts";
 import { producePatina } from "../../support/compat/v1/patina-five-case-receipts.ts";
+import { produceCheck } from "../../support/compat/v1/check-five-case-receipts.ts";
 import { produceGlyph } from "../../support/compat/v1/glyph-five-case-receipts.ts";
 import { compilerHostReceipts } from "../../support/compat/v1/compiler-host.ts";
 import {
@@ -315,6 +316,17 @@ function observe(
     configuration.backend === "vdom" && configuration.sourceKind === "sfc-js"
       ? producePatina(context, binary, raw, directory, executable)
       : [];
+  // Host replays wait until every declared source kind has five cases.
+  if (
+    configuration.backend === "vdom" &&
+    configuration.sourceKind === "sfc-js" &&
+    context.platform === "linux" &&
+    architecture === "x64" &&
+    process.env.COMPILER_LIBC !== "musl" &&
+    !bun &&
+    !process.argv.includes("--host-node22")
+  )
+    produceCheck(context, root, binary, raw, directory, executable);
   assert.equal(fileSha256(binary), receipt.binary.sha256);
   console.log(
     `Produced 5 actual ${configuration.backend}/${configuration.sourceKind} selectors from 60 compiler observations`,
