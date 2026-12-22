@@ -34,6 +34,8 @@ mod diamond_tests;
 mod hidden_include_tests;
 #[cfg(test)]
 mod ignore_file_tests;
+#[cfg(all(test, unix))]
+mod linked_directory_tests;
 #[cfg(test)]
 mod literal_bracket_tests;
 #[cfg(test)]

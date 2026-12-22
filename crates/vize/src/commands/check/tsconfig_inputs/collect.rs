@@ -15,6 +15,8 @@ use super::matching::{
 };
 use super::spec::{FileCollectionOptions, GlobSpec, InputSelection};
 
+mod linked_directories;
+
 pub(super) fn collect_supported_files_with_options(
     root: &Path,
     includes: &[GlobSpec],
@@ -83,35 +85,52 @@ fn walk(
             std::sync::Arc::clone(&noted),
         )
     });
-    let keep_entry = move |entry: &ignore::DirEntry| {
-        let directory = entry.file_type().is_some_and(|kind| kind.is_dir());
-        let path = entry.path();
-        let in_git_metadata = || vize_carton::path::is_git_metadata_path(path);
-        // A declaration-only walk decides by the entry's name, so an
-        // ordinary input costs its directory entry and nothing more. Noting
-        // whether any input exists looks at ordinary entries only until the
-        // first one is found.
-        if options.selection.declarations_only()
-            && !directory
-            && !is_declaration_name(entry.file_name())
-        {
-            if let Some((includes, excludes, noted)) = &noting
-                && !noted.load(std::sync::atomic::Ordering::Relaxed)
+    let found_link = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let keep_entry = {
+        let found_link = std::sync::Arc::clone(&found_link);
+        move |entry: &ignore::DirEntry| {
+            let directory = entry.file_type().is_some_and(|kind| kind.is_dir());
+            let path = entry.path();
+            let in_git_metadata = || vize_carton::path::is_git_metadata_path(path);
+            if !options.respect_ignore_files
+                && entry.path_is_symlink()
                 && !in_git_metadata()
+                && (!skip_generated || !is_generated_path(path))
+                && !skip_implicit_package_directory(path, &directory_includes)
+                && (directory_includes.is_empty()
+                    || directory_includes
+                        .iter()
+                        .any(|include| include.may_include_directory(path)))
+                && path.is_dir()
             {
-                #[cfg(test)]
-                walk_probe::record(path);
-                if selects_input(entry, options, skip_generated, includes, excludes) {
-                    noted.store(true, std::sync::atomic::Ordering::Relaxed);
-                }
+                found_link.store(true, std::sync::atomic::Ordering::Relaxed);
             }
-            return false;
+            // A declaration-only walk decides by the entry's name, so an
+            // ordinary input costs its directory entry and nothing more. Noting
+            // whether any input exists looks at ordinary entries only until the
+            // first one is found.
+            if options.selection.declarations_only()
+                && !directory
+                && !is_declaration_name(entry.file_name())
+            {
+                if let Some((includes, excludes, noted)) = &noting
+                    && !noted.load(std::sync::atomic::Ordering::Relaxed)
+                    && !in_git_metadata()
+                {
+                    #[cfg(test)]
+                    walk_probe::record(path);
+                    if selects_input(entry, options, skip_generated, includes, excludes) {
+                        noted.store(true, std::sync::atomic::Ordering::Relaxed);
+                    }
+                }
+                return false;
+            }
+            !in_git_metadata()
+                && (!directory
+                    || ((!skip_generated || !is_generated_path(path))
+                        && (options.respect_ignore_files
+                            || !skip_implicit_package_directory(path, &directory_includes))))
         }
-        !in_git_metadata()
-            && (!directory
-                || ((!skip_generated || !is_generated_path(path))
-                    && (options.respect_ignore_files
-                        || !skip_implicit_package_directory(path, &directory_includes))))
     };
     let walker_for = |first: &Path| {
         let mut builder = WalkBuilder::new(first);
@@ -201,6 +220,9 @@ fn walk(
             })
         });
     }
+    if found_link.load(std::sync::atomic::Ordering::Relaxed) {
+        return linked_directories::walk(root, &normalized_root, includes, excludes, options);
+    }
     let noted = noted.load(std::sync::atomic::Ordering::Relaxed);
     (finish_collected(collected), noted)
 }
@@ -214,14 +236,23 @@ fn selects_input(
     excludes: &[GlobSpec],
 ) -> bool {
     let path = entry.path();
+    selects_input_path(path, options, skip_generated, includes, excludes) && is_walked_file(entry)
+}
+
+fn selects_input_path(
+    path: &Path,
+    options: FileCollectionOptions,
+    skip_generated: bool,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+) -> bool {
     is_supported_check_file_with_options(
         path,
         SupportedFileOptions {
             include_js: options.include_js,
             include_jsx: options.include_jsx,
         },
-    ) && is_walked_file(entry)
-        && (!skip_generated || !is_generated_path(path))
+    ) && (!skip_generated || !is_generated_path(path))
         && !is_nuxt_import_manifest_path(path)
         && !is_generated_codegen_declaration_path(path)
         && matches_tsconfig_patterns(path, includes, excludes)

@@ -162,6 +162,10 @@ impl GlobSpec {
         self.0.names_literal_segment(name, CASE_SENSITIVE)
     }
 
+    pub(super) fn may_include_directory(&self, path: &Path) -> bool {
+        self.0.may_include_directory(path, CASE_SENSITIVE)
+    }
+
     /// Membership under this entry's own include or exclude rules. See
     /// [`super::implicit_exclude`] for why the two differ.
     pub(super) fn matches(&self, path: &Path) -> bool {
