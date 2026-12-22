@@ -27,7 +27,9 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::Expression;
-use vize_l0::cstr;
+use vize_armature::parser::retain_slot_parameters_in;
+use vize_croquis::drawer::{retain_v_for_binding_parameters, retained_binding_declarations};
+use vize_l0::{Allocator, cstr};
 use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
 
 static META: RuleMeta = RuleMeta {
@@ -60,18 +62,30 @@ fn assigned_identifier<'a>(expression: &'a Expression<'a>) -> Option<(&'a str, o
 }
 
 /// Where `scope`, the authored value of a `v-for` or `v-slot`, declares `name`.
-fn declaration(source: &str, scope: (u32, u32), name: &str) -> Option<(u32, u32)> {
+///
+/// Read from the binding pattern, so a default value or a property key that
+/// spells the same name is never taken for the declaration. Only a reported
+/// `v-model` gets here.
+fn declaration(source: &str, kind: &str, scope: (u32, u32), name: &str) -> Option<(u32, u32)> {
     let text = source.get(scope.0 as usize..scope.1 as usize)?;
-    let is_word = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
-    text.match_indices(name).find_map(|(at, _)| {
-        let (before, after) = (text.get(..at)?, text.get(at + name.len()..)?);
-        let bounded = !before.chars().next_back().is_some_and(is_word)
-            && !after.chars().next().is_some_and(is_word);
-        // `{ value: item }` declares `item`; `value` is only a property key.
-        let is_key = after.trim_start().starts_with(':');
-        let start = scope.0 + u32::try_from(at).ok()?;
-        (bounded && !is_key).then_some((start, start + u32::try_from(name.len()).ok()?))
-    })
+    let allocator = Allocator::default();
+    let (retained_loop, retained_slot);
+    let (offset, parameters) = if kind == "v-for" {
+        retained_loop = retain_v_for_binding_parameters(&allocator, text)?;
+        (retained_loop.offset, &retained_loop.parameters)
+    } else {
+        retained_slot = retain_slot_parameters_in(&allocator, text);
+        (0, retained_slot.as_slot_parameters()?.ok()?)
+    };
+    let rest = parameters.rest.as_ref().map(|rest| &rest.rest.argument);
+    let patterns = parameters.items.iter().map(|item| &item.pattern);
+    let binding = patterns
+        .chain(rest)
+        .filter_map(retained_binding_declarations)
+        .flatten()
+        .find(|binding| binding.name == name)?;
+    let base = scope.0 + offset;
+    Some((base + binding.span.start, base + binding.span.end))
 }
 
 impl Rule for NoVModelOnScopeVariable {
@@ -123,7 +137,7 @@ impl Rule for NoVModelOnScopeVariable {
             end,
         )
         .with_help(help);
-        if let Some((start, end)) = declaration(ctx.source, scope, name) {
+        if let Some((start, end)) = declaration(ctx.source, kind, scope, name) {
             diagnostic = diagnostic.with_label(LABEL, start, end);
         }
         ctx.report(diagnostic);
