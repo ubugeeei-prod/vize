@@ -81,3 +81,29 @@ fn linked_alias_excludes_nuxt_manifests_but_retains_other_declarations() {
         [root.join("a/types/other.d.ts")]
     );
 }
+
+#[test]
+fn split_program_inputs_keep_the_authored_linked_source() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join("app/src")).unwrap();
+    fs::create_dir(root.join("app/shared")).unwrap();
+    let solution = root.join("tsconfig.json");
+    let app = root.join("app/tsconfig.json");
+    fs::write(&solution, r#"{"files":[],"references":[{"path":"./app"}]}"#).unwrap();
+    fs::write(&app, r#"{"include":["src/a/**/*.ts"]}"#).unwrap();
+    fs::write(root.join("app/shared/main.ts"), "export {};").unwrap();
+    symlink("../shared", root.join("app/src/a")).unwrap();
+    let source = root.join("app/src/a/main.ts");
+
+    let groups = super::super::resolve_tsconfig_program_inputs(
+        Some(&solution),
+        std::slice::from_ref(&source),
+        false,
+        &mut super::super::TsconfigInputCache::default(),
+    );
+    assert_eq!(groups.len(), 1);
+    let group = groups.first().unwrap();
+    assert_eq!(group.tsconfig_path, app);
+    assert_eq!(group.files, [source]);
+}
