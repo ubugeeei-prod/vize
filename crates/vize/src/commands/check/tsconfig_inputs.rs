@@ -420,8 +420,9 @@ fn collect_default_check_files_for_tsconfig(
         };
         hidden_roots.sort_unstable();
         let mut fallback_claims = FxHashSet::default();
+        let mut linked_roots = scan.linked_roots;
         for root in hidden_roots {
-            if scan.linked_roots.iter().any(|covered| {
+            if linked_roots.iter().any(|covered| {
                 root.starts_with(covered)
                     && matching::should_skip_generated_for_root(covered)
                         == matching::should_skip_generated_for_root(&root)
@@ -445,6 +446,9 @@ fn collect_default_check_files_for_tsconfig(
                 &mut fallback_claims,
             );
             noted |= passed_input;
+            if used_linked_walk {
+                linked_roots.push(root);
+            }
             if used_linked_walk && collected_entries.is_none() {
                 collected_entries = Some(
                     explicit_names

@@ -56,14 +56,15 @@ pub(crate) fn resolve_tsconfig_program_inputs(
                 },
             )
     }) {
-        let file = cache.normalize(file);
-        let owner = if is_nuxt_import_manifest_path(&file) {
+        let normalized = cache.normalize(file);
+        let owner = if is_nuxt_import_manifest_path(&normalized) {
             0
         } else {
-            let effective = cache.effective_config_for_normalized_source(
+            let effective = cache.effective_config_for_source(
                 tsconfig_path,
-                &file,
-                source_kind(&file),
+                file,
+                &normalized,
+                source_kind(file),
             );
             projects
                 .iter()
@@ -71,7 +72,7 @@ pub(crate) fn resolve_tsconfig_program_inputs(
                 .unwrap_or(0)
         };
         if let Some(group) = groups.get_mut(owner) {
-            group.files.push(file);
+            group.files.push(normalized);
         }
     }
 
@@ -131,10 +132,11 @@ pub(crate) fn partition_program_owned_sources(
             owned.push(file);
             continue;
         }
-        let effective = cache.effective_config_for_normalized_source(
+        let effective = cache.effective_config_for_source(
             tsconfig_path,
+            &file,
             &normalized,
-            source_kind(&normalized),
+            source_kind(&file),
         );
         if effective == root_project {
             owned.push(file);
