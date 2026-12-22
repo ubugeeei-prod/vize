@@ -6,7 +6,9 @@
 //! product path. A build without `maestro` gets a stub that says so.
 
 #[cfg(feature = "maestro")]
-vize::native_cli_entry!(vize::cli::run_lsp_from_env);
+vize::maestro_language_server!(Maestro);
+#[cfg(feature = "maestro")]
+vize::native_cli_entry!(vize::cli::run_lsp_from_env::<Maestro>);
 
 #[cfg(not(feature = "maestro"))]
 fn main() {

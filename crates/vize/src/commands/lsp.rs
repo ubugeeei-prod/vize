@@ -4,6 +4,8 @@ use clap::Args;
 use std::path::{Path, PathBuf};
 use vize_l0::{String, cstr};
 
+use crate::cli::{LanguageServer, ServeResult};
+
 #[derive(Args)]
 pub struct LspArgs {
     /// Use stdio for communication (default)
@@ -33,11 +35,11 @@ pub(crate) enum LspTransport {
     Tcp(u16),
 }
 
-pub fn run(args: LspArgs) {
+pub fn run<S: LanguageServer>(args: LspArgs) {
     args.profile_export.begin(false);
     let result = match transport_from_port(args.port) {
-        LspTransport::Stdio => vize_maestro::serve_blocking(),
-        LspTransport::Tcp(port) => serve_tcp(port, args.token_file.as_deref()),
+        LspTransport::Stdio => S::serve_stdio(),
+        LspTransport::Tcp(port) => serve_tcp::<S>(port, args.token_file.as_deref()),
     };
     args.profile_export.finish("lsp", false);
 
@@ -51,27 +53,24 @@ pub fn run(args: LspArgs) {
 /// given.
 const TOKEN_ENV: &str = "VIZE_LSP_TOKEN";
 
-pub(crate) fn serve_tcp(
-    port: u16,
-    token_file: Option<&Path>,
-) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let token = pairing_token(token_file, std::env::var_os(TOKEN_ENV))
+pub(crate) fn serve_tcp<S: LanguageServer>(port: u16, token_file: Option<&Path>) -> ServeResult {
+    let token = pairing_token::<S>(token_file, std::env::var_os(TOKEN_ENV))
         .map_err(|message| Box::<dyn std::error::Error + Send + Sync>::from(message.as_str()))?;
-    vize_maestro::serve_tcp_blocking(port, token)
+    S::serve_tcp(port, token)
 }
 
 /// The pairing token from `token_file`, else from the environment value.
-pub(crate) fn pairing_token(
+pub(crate) fn pairing_token<S: LanguageServer>(
     token_file: Option<&Path>,
     env: Option<std::ffi::OsString>,
-) -> Result<Option<vize_maestro::PairingToken>, String> {
+) -> Result<Option<S::PairingToken>, String> {
     let Some(path) = token_file else {
         let Some(value) = env else {
             return Ok(None);
         };
         let token = value
             .to_str()
-            .and_then(vize_maestro::PairingToken::new)
+            .and_then(S::pairing_token)
             .ok_or_else(|| cstr!("{TOKEN_ENV} must hold a non-empty UTF-8 token"))?;
         return Ok(Some(token));
     };
@@ -79,7 +78,7 @@ pub(crate) fn pairing_token(
         .map_err(|error| cstr!("cannot read --token-file {}: {error}", path.display()))?;
     std::str::from_utf8(&bytes)
         .ok()
-        .and_then(vize_maestro::PairingToken::new)
+        .and_then(S::pairing_token)
         .map(Some)
         .ok_or_else(|| {
             cstr!(
@@ -98,8 +97,11 @@ pub(crate) fn transport_from_port(port: Option<u16>) -> LspTransport {
 
 #[cfg(test)]
 mod tests {
-    use super::{LspArgs, LspTransport, pairing_token, transport_from_port};
+    use super::{LspArgs, LspTransport, transport_from_port};
+    use crate::cli::LanguageServer as _;
     use clap::Parser;
+
+    crate::maestro_language_server!(Maestro);
 
     #[test]
     fn lsp_defaults_to_stdio_transport() {
@@ -162,7 +164,8 @@ mod tests {
         let file = dir.path().join("token");
         std::fs::write(&file, "from-file\n").unwrap();
 
-        let token = |text| vize_maestro::PairingToken::new(text);
+        let token = Maestro::pairing_token;
+        let pairing_token = super::pairing_token::<Maestro>;
         assert_eq!(pairing_token(None, None).unwrap(), None);
         assert_eq!(
             pairing_token(None, Some("from-env".into())).unwrap(),
