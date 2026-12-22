@@ -17,7 +17,7 @@ use super::{
 
 /// Vapor code generation result
 pub struct VaporGenerateResult {
-    /// Generated code
+    /// Generated code, or empty when a template expression does not parse.
     pub code: String,
     /// Static templates
     pub templates: Vec<String>,
@@ -305,8 +305,15 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
         document.source_map(filename, ir.source)
     });
 
+    // JSX was parsed before it reached this stage, so only a template can hold
+    // text that is no expression, and no module can hold that text.
+    let code = if ctx.invalid_expression.get() && !ctx.jsx_closure {
+        String::default()
+    } else {
+        document.into_string()
+    };
     VaporGenerateResult {
-        code: document.into_string(),
+        code,
         templates: ir.templates.iter().map(|t| String::new(t)).collect(),
         map,
     }

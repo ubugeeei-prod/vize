@@ -386,7 +386,7 @@ fn generate(
     ir: &crate::ir::RootIRNode<'_>,
     options: &VaporCompilerOptions,
     experimental_options: &VaporCompilerExperimentalOptions,
-    error_messages: Vec<String>,
+    mut error_messages: Vec<String>,
     spans: Option<&VaporSourceSpans>,
     runtime_module_name: &str,
 ) -> VaporCompileResult {
@@ -406,6 +406,16 @@ fn generate(
         runtime_module_name,
         options.is_ts,
     );
+    if result.code.is_empty() {
+        error_messages.push(String::from(l3::INVALID_EXPRESSION));
+        return VaporCompileResult {
+            code: String::default(),
+            templates: Vec::new(),
+            map: None,
+            error_messages,
+            warning_messages: Vec::new(),
+        };
+    }
 
     VaporCompileResult {
         code: result.code,
