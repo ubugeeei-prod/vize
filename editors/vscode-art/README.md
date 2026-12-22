@@ -54,15 +54,12 @@ code --install-extension vize.vize-art
 
 ### Development
 
-Install `vp` once from the [Vite+ install guide](https://viteplus.dev/guide/install), then:
+The extension is a language configuration and a grammar, so there is nothing to build.
+Run this command from the repository root:
 
 ```bash
-cd editors/vscode-art
-vp install --ignore-workspace
-vp exec tsgo -p ./
+code --extensionDevelopmentPath="$PWD/editors/vscode-art"
 ```
-
-Then press F5 in VS Code to launch the Extension Development Host.
 
 ## Supported Attributes
 
