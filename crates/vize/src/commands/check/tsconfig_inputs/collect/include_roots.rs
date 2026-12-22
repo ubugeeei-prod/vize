@@ -53,7 +53,6 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
     let mut noted = false;
     let mut linked_roots = Vec::new();
     let mut saw_linked_walk = false;
-    let mut detected_links = Vec::with_capacity(roots.len());
     for root in &roots {
         let (walked, passed_input, covered_hidden_roots) = walk(
             root,
@@ -65,7 +64,6 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
         if covered_hidden_roots {
             linked_roots.push(root.clone());
         }
-        detected_links.push(covered_hidden_roots);
         saw_linked_walk |= covered_hidden_roots;
         noted |= passed_input;
         for path in walked {
@@ -83,14 +81,14 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
         files.clear();
         noted = false;
         let mut claims = FxHashSet::default();
-        let mut replay: Vec<_> = roots.into_iter().zip(detected_links).collect();
+        let mut replay = roots;
         // The primary project keeps its precedence. Among additional roots,
         // parents must claim directories before their overlapping descendants.
         if let Some((_, additional_roots)) = replay.split_first_mut() {
-            additional_roots.sort_unstable_by(|(left, _), (right, _)| left.cmp(right));
+            additional_roots.sort_unstable();
         }
         linked_roots.clear();
-        for (root, follow_directory_links) in replay {
+        for root in replay {
             // A linked parent has already applied the matcher even where
             // it selected nothing. Do not reopen a redundant descendant.
             // Explicit generated roots retain their own walk policy.
@@ -101,9 +99,10 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
             }) {
                 continue;
             }
-            if follow_directory_links {
-                linked_roots.push(root.clone());
-            }
+            // The ordered walk can reach eligible hidden directories that
+            // the initial probe skipped. Its existing per-root containment
+            // and matcher still govern all directory links.
+            linked_roots.push(root.clone());
             let (walked, passed_input) = linked_directories::walk_with_claims(
                 &root,
                 &root,
@@ -111,7 +110,7 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
                 excludes,
                 options,
                 &mut claims,
-                follow_directory_links,
+                true,
             );
             files.extend(walked);
             noted |= passed_input;
