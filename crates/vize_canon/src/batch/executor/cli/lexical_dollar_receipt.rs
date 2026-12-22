@@ -32,6 +32,9 @@ pub(super) fn requested(
         "authoredConfigPath": project.project_root().join("tsconfig.json"),
         "authoredConfigBytes": fs::read_to_string(project.project_root().join("tsconfig.json")).unwrap(),
         "projectRoot": project.project_root(), "virtualRoot": project.virtual_root(),
+        "packageLinks": fs::read_to_string(
+            project.virtual_root().join(".vize-buildinfo/package-links.json"),
+        ).unwrap(),
         "generatedFiles": project.virtual_files_sorted().into_iter().map(|file|json!({
             "original":file.original_path,"virtual":file.virtual_path,
             "authoredSource":fs::read_to_string(&file.original_path).unwrap(),
