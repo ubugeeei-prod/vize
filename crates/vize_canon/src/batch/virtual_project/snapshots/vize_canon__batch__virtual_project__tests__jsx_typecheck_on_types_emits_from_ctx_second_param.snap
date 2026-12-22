@@ -10,7 +10,7 @@ type Ctx<Emits = {}, Slots = {}> = { emit: __EmitFn<Emits>; slots: Slots; attrs:
 const Comp = (
   props: { msg: string },
   { emit }: Ctx<{ change: [value: number] }>,
-) => __vize_jsx_expr__((null as unknown as (value: $DomElementProp<
+) => __vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "button", "onClick"
->) => void)(() => emit('change', props.msg.length)), props.msg);
+>(() => emit('change', props.msg.length)), props.msg);
