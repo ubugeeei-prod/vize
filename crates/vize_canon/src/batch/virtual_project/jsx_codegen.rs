@@ -235,7 +235,7 @@ pub(super) fn generate_jsx_virtual_ts_with_native_props(
     }
 
     let unparsed = lowered.roots.is_empty() && !diagnostics.is_empty();
-    let (code, mappings) = render_plain_ts(source, &roots);
+    let (code, mappings) = render_plain_ts(path, source, &roots);
 
     Ok(GeneratedJsxFile {
         code,

@@ -6,6 +6,7 @@ use vize_carton::String as CompactString;
 
 pub(super) struct RenderContext<'a> {
     pub source: &'a str,
+    pub native_prop_scope: Option<&'a str>,
     pub roots: &'a [(u32, u32, Vec<JsxEmit>)],
 }
 

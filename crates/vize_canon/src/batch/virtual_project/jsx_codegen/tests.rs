@@ -358,3 +358,30 @@ import('vue').NativeElements, "input", "title"
         );
     }
 }
+
+#[test]
+fn native_jsx_prop_projection_keeps_authored_suppression_line() {
+    let source = "// @ts-expect-error\nexport const view = <p title={missing} />;";
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("Comp.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    let expected = concat!(
+        "(null as unknown as <M, T extends string, P extends string>(value: ",
+        "[M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<",
+    );
+    let projected = generated
+        .code
+        .lines()
+        .skip_while(|line| *line != "// @ts-expect-error")
+        .collect::<Vec<_>>();
+    use sha2::Digest;
+    let scope_hash = super::super::identity::encode_digest(sha2::Sha256::digest(b"Comp.tsx"));
+    let statement = format!(
+        "export const view = __vize_jsx_expr__({expected}__vize_jsx_native_{scope_hash}.Table, \"p\", \"title\">(missing));"
+    );
+    assert_eq!(projected, vec!["// @ts-expect-error", statement.as_str()]);
+}
