@@ -1,6 +1,7 @@
 use std::fs;
 
-use super::{VirtualProject, unique_case_dir};
+use super::{VirtualProject, assert_ts_parses, unique_case_dir};
+use vize_carton::config::VueVersion;
 
 #[test]
 fn materialize_stays_out_of_checked_tree_when_install_is_absent() {
@@ -164,4 +165,50 @@ fn cli_build_info_survives_rematerialization() {
     assert_eq!(fs::read_to_string(&build_info).unwrap(), "{}");
 
     let _ = fs::remove_dir_all(&case_dir);
+}
+
+#[test]
+fn jsx_typecheck_on_only_checks_intrinsic_props_when_helpers_are_hoisted() {
+    let source = r#"export const view = <p title="ok" />;"#;
+    for (name, dialect, legacy, patterned, hoisted) in [
+        ("vue2", VueVersion::V2, false, false, false),
+        ("vue27", VueVersion::V2_7, false, false, false),
+        ("legacy", VueVersion::V3, true, false, false),
+        ("vue3", VueVersion::V3, false, false, true),
+        ("patterned", VueVersion::V2_7, true, true, true),
+    ] {
+        let case_dir = unique_case_dir(name);
+        let _ = fs::remove_dir_all(&case_dir);
+        fs::create_dir_all(&case_dir).unwrap();
+        let tsx_path = case_dir.join("Comp.tsx");
+        let mut project = VirtualProject::new(&case_dir).unwrap();
+        project.set_dialect(dialect);
+        project.set_legacy_vue2(legacy);
+        project.set_experimental_patterned_template(patterned);
+        project.set_jsx_typecheck(true);
+        project
+            .register_path_with_content(&tsx_path, source)
+            .unwrap();
+        let virtual_file = project.find_by_original(&tsx_path).unwrap();
+        let baseline = super::super::jsx_codegen::generate_jsx_virtual_ts(
+            &tsx_path,
+            source,
+            vize_atelier_jsx::JsxLang::Tsx,
+        )
+        .unwrap();
+        let expected = if hoisted {
+            baseline.code.replace(
+                "__vize_jsx_expr__();",
+                r#"__vize_jsx_expr__(__vizeNativeElementProp<"p", "title">("ok"));"#,
+            )
+        } else {
+            baseline.code.to_string()
+        };
+        assert_eq!(virtual_file.content.as_str(), expected, "{name}");
+        assert_ts_parses(&virtual_file.content);
+        project.materialize().unwrap();
+        assert_eq!(project.shared_helpers_path().is_file(), hoisted, "{name}");
+
+        let _ = fs::remove_dir_all(&case_dir);
+    }
 }
