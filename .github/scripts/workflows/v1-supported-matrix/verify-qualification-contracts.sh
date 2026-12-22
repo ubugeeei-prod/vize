@@ -7,6 +7,7 @@ node --test \
   tests/tooling/v1-check-five-case.test.ts \
   tests/tooling/v1-vite-five-case.test.ts \
   tests/tooling/v1-musea-five-case.test.ts \
+  tests/tooling/v1-musea-mcp-five-case.test.ts \
   tests/tooling/v1-nuxt-five-case.test.ts \
   tests/tooling/v1-supported-matrix.test.ts \
   tests/tooling/v1-exact-candidate.test.ts \

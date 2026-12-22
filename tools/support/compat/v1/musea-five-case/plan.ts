@@ -28,6 +28,16 @@ export function museaCombinations({ combinations }: Matrix): ViteCombination[] {
     }));
 }
 
+/** The rows that also ask for each other part of Musea: Nuxt, MCP and the editor. */
+export function integrationCombinations(matrix: Matrix): ViteCombination[] {
+  const asked = new Set(
+    matrix.combinations
+      .filter((row) => row.requiredQualificationSets.includes("musea-vue3-integrations"))
+      .map(({ id }) => id),
+  );
+  return museaCombinations(matrix).filter(({ id }) => asked.has(id));
+}
+
 /** The variants of each art file, in authored order. */
 export const MUSEA_VARIANTS = {
   positive: ["Primary 雪🌸", "Default"],
@@ -84,23 +94,33 @@ function art(combination: ViteCombination, topology: ViteTopology, boundary: boo
   ].join("\n");
 }
 
-/** Vue 2 compiles templates in the browser, so only the art's own syntax can fail there. */
-function mistakes({ host }: ViteCombination) {
-  return host === "vue2"
-    ? {
-        negative: ['<variant name="Default">', "<variant>"],
-        malformed: ["  </variant>\n</art>", "</art>"],
-      }
-    : {
-        negative: ['<p class="art">', '<p v-else class="art">'],
-        malformed: ["{{ clicks }}", "{{ clicks + }}"],
-      };
+/** One authored mistake for the negative case and one for the live edit, as `[before, after]`. */
+export interface MuseaMistakes {
+  negative: readonly [string, string];
+  malformed: readonly [string, string];
 }
 
-export function museaSources(combination: ViteCombination, topology: ViteTopology): ViteSources {
+/** Mistakes in the art's own syntax, which every reader of an art file refuses. */
+export const ART_MISTAKES: MuseaMistakes = {
+  negative: ['<variant name="Default">', "<variant>"],
+  malformed: ["  </variant>\n</art>", "</art>"],
+};
+const TEMPLATE_MISTAKES: MuseaMistakes = {
+  negative: ['<p class="art">', '<p v-else class="art">'],
+  malformed: ["{{ clicks }}", "{{ clicks + }}"],
+};
+
+/** Vue 2 compiles templates in the browser, so only the art's own syntax can fail there. */
+const galleryMistakes = ({ host }: ViteCombination) =>
+  host === "vue2" ? ART_MISTAKES : TEMPLATE_MISTAKES;
+
+export function museaSources(
+  combination: ViteCombination,
+  topology: ViteTopology,
+  { negative, malformed }: MuseaMistakes = galleryMistakes(combination),
+): ViteSources {
   const layout = (text: string) => (topology === "crlf" ? text.replaceAll("\n", "\r\n") : text);
   const positive = layout(art(combination, topology, false));
-  const { negative, malformed } = mistakes(combination);
   const [whole, broken] = malformed.map(layout) as [string, string];
   const malformedEdit = replaceOnce(positive, whole, broken);
   const refused = applyViteEdit(positive, malformedEdit);
@@ -108,7 +128,7 @@ export function museaSources(combination: ViteCombination, topology: ViteTopolog
   assert.equal(applyViteEdit(refused, repairEdit), positive);
   return {
     positive,
-    negative: applyViteEdit(positive, replaceOnce(positive, negative[0]!, negative[1]!)),
+    negative: applyViteEdit(positive, replaceOnce(positive, ...negative)),
     boundary: layout(art(combination, topology, true)),
     malformed: refused,
     malformedEdit,
