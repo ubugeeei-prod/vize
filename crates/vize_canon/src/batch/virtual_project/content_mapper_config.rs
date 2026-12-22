@@ -171,6 +171,7 @@ fn resolved_target_tag(target: Option<VueVersion>) -> &'static str {
         Some(VueVersion::V2) => "2",
         Some(VueVersion::V2_7) => "2.7",
         Some(VueVersion::V3) => "3",
+        Some(VueVersion::V4) => "4",
         Some(_) | None => "",
     }
 }

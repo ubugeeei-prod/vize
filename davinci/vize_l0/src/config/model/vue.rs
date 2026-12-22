@@ -1,9 +1,11 @@
 //! Vue dialect selection (`vue.version`) config model.
 //!
 //! `vue.version` names the Vue language dialect a project is written in.
-//! `"3"` — the default — is modern Vue 3; every other value selects a legacy
-//! line whose toolchain support is opt-in (the `legacy` cargo feature in the
-//! downstream crates). This module only owns parsing and validation of the
+//! `"3"` — the default — is modern Vue 3. `"4"` is a separate mode that starts
+//! with Vue 3 behavior: Vue 4 has no release yet, so there is nothing to
+//! differ from. Every other value selects a legacy line whose toolchain
+//! support is opt-in (the `legacy` cargo feature in the downstream crates).
+//! This module only owns parsing and validation of the
 //! selector; resolving a dialect into parser/transform behavior happens once
 //! per file in the legacy-capable crates (`vize_armature::legacy`).
 //!
@@ -17,7 +19,7 @@ use serde::{Deserialize, Deserializer, de};
 
 /// Vue language dialect selected by the `vue.version` config key.
 ///
-/// Accepted config values are the bare version numbers `"3"` (default),
+/// Accepted config values are the bare version numbers `"4"`, `"3"` (default),
 /// `"2.7"`, `"2"`, `"1"`, `"0.11"`, and `"0.10"`; a leading `v` (as printed in
 /// diagnostics, e.g. `"v0.10"`) is also tolerated. Anything else fails config
 /// parsing — see [`VueVersion::from_config_str`].
@@ -30,6 +32,9 @@ pub enum VueVersion {
     /// Modern Vue 3 — the default dialect; not a legacy line.
     #[default]
     V3,
+    /// The Vue 4 line. Vue 4 is unreleased, so this mode behaves as Vue 3
+    /// until a release defines a difference.
+    V4,
     /// Vue 2.7 (Vue 2 with the `<script setup>` / composition API backport).
     V2_7,
     /// Vue 2.x below 2.7.
@@ -44,7 +49,8 @@ pub enum VueVersion {
 
 impl VueVersion {
     /// Every selectable dialect, newest first.
-    pub const ALL: [VueVersion; 6] = [
+    pub const ALL: [VueVersion; 7] = [
+        Self::V4,
         Self::V3,
         Self::V2_7,
         Self::V2,
@@ -56,6 +62,7 @@ impl VueVersion {
     /// The canonical `vue.version` config value for this dialect.
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::V4 => "4",
             Self::V3 => "3",
             Self::V2_7 => "2.7",
             Self::V2 => "2",
@@ -67,7 +74,21 @@ impl VueVersion {
 
     /// Whether this dialect is a legacy (pre-Vue-3) line.
     pub const fn is_legacy(self) -> bool {
-        !matches!(self, Self::V3)
+        match self {
+            Self::V3 | Self::V4 => false,
+            Self::V2_7 | Self::V2 | Self::V1 | Self::V0_11 | Self::V0_10 => true,
+        }
+    }
+
+    /// Whether this mode reads, compiles and checks sources as Vue 3 does.
+    ///
+    /// Vue 4 starts here. When a Vue 4 release changes one behavior, that
+    /// consumer matches [`V4`](Self::V4) itself instead of asking this.
+    pub const fn uses_vue3_behavior(self) -> bool {
+        match self {
+            Self::V3 | Self::V4 => true,
+            Self::V2_7 | Self::V2 | Self::V1 | Self::V0_11 | Self::V0_10 => false,
+        }
     }
 
     /// Parse a `vue.version` config value.
@@ -81,6 +102,7 @@ impl VueVersion {
         let trimmed = raw.trim();
         let bare = trimmed.strip_prefix(['v', 'V']).unwrap_or(trimmed);
         match bare {
+            "4" => Ok(Self::V4),
             "3" => Ok(Self::V3),
             "2.7" => Ok(Self::V2_7),
             "2" => Ok(Self::V2),
@@ -126,8 +148,8 @@ impl std::fmt::Display for ParseVueVersionError {
             ),
             ParseVueVersionErrorKind::Unknown => write!(
                 f,
-                "unknown vue.version \"{raw}\": expected \"3\" (default), \"2.7\", \
-                 \"2\", \"1\", \"0.11\", or \"0.10\""
+                "unknown vue.version \"{raw}\": expected \"4\", \"3\" (default), \
+                 \"2.7\", \"2\", \"1\", \"0.11\", or \"0.10\""
             ),
         }
     }
@@ -149,7 +171,7 @@ impl<'de> Deserialize<'de> for VueVersion {
                 // Reached for non-string values, e.g. `"version": 2.7` in
                 // JSON: steer the user toward the quoted string form.
                 f.write_str(
-                    "a Vue version string: \"3\", \"2.7\", \"2\", \"1\", \"0.11\", or \"0.10\" \
+                    "a Vue version string: \"4\", \"3\", \"2.7\", \"2\", \"1\", \"0.11\", or \"0.10\" \
                      (quote the value; 0.10 and 0.11 are not representable as numbers)",
                 )
             }
@@ -193,10 +215,13 @@ mod tests {
     }
 
     #[test]
-    fn only_vue3_is_not_legacy() {
+    fn vue3_and_vue4_are_the_only_modern_modes() {
         for dialect in VueVersion::ALL {
-            assert_eq!(dialect.is_legacy(), dialect != VueVersion::V3);
+            let modern = matches!(dialect, VueVersion::V3 | VueVersion::V4);
+            assert_eq!(dialect.is_legacy(), !modern);
+            assert_eq!(dialect.uses_vue3_behavior(), modern);
         }
+        assert_eq!(VueVersion::default(), VueVersion::V3);
     }
 
     #[test]
@@ -212,7 +237,7 @@ mod tests {
 
     #[test]
     fn rejects_unknown_values_with_expected_list() {
-        for raw in ["2.6", "4", "vue2", ""] {
+        for raw in ["2.6", "5", "4.0", "vue2", ""] {
             let error = VueVersion::from_config_str(raw).unwrap_err();
             let message = crate::cstr!("{error}");
             assert!(message.contains("unknown vue.version"), "{message}");

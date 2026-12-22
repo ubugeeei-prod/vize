@@ -94,8 +94,8 @@ impl LegacyVueVersion {
 
     /// Resolve a config-selected [`VueVersion`] into a legacy line.
     ///
-    /// Returns `None` for [`VueVersion::V3`]: modern Vue 3 is not a legacy
-    /// line and must take the default (non-legacy) code paths. Vue 2.7 and
+    /// Returns `None` for [`VueVersion::V3`] and [`VueVersion::V4`]: neither is
+    /// a legacy line and both must take the default (non-legacy) code paths. Vue 2.7 and
     /// Vue 2 share the [`V2`](Self::V2) template dialect.
     pub const fn from_dialect(dialect: VueVersion) -> Option<Self> {
         crate::registry::legacy_version(dialect)

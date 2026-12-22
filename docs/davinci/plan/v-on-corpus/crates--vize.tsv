@@ -10,3 +10,4 @@ crates/vize/tests/lint_rule_option_extensions_cli.rs	@click.stop
 crates/vize/tests/lint_rule_option_extensions_cli.rs	v-on:click.stop.prevent
 crates/vize/tests/lint_rule_option_extensions_cli.rs	@click.stop
 crates/vize/tests/plugin_template_products/main.rs	@click.once
+crates/vize/tests/project_config_cli/vue_version_modes.rs	@click.prevent

@@ -140,7 +140,7 @@ function shouldUseVizeCompiler(
   return (
     compilerOptions !== false &&
     compilerOptions.compatibility?.hostCompiler !== true &&
-    (compilerOptions.vueVersion ?? 3) === 3
+    [undefined, 3, 4].includes(compilerOptions.vueVersion as number | undefined)
   );
 }
 

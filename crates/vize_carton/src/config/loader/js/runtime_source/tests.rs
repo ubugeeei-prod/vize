@@ -1,6 +1,8 @@
 use super::{VALIDATION, vite_runtime};
 use sha2::{Digest, Sha256};
 
+mod before_vue_4;
+
 const CONTROLS: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/attribute-hyphenation-ignore-6097/runtime-controls.original.json"
 );
@@ -60,11 +62,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "df4450d2f4d3383061051406915d0726bdbe7fe71cd0cec17016654125fa67d9"
+        "9d76e11994e451b3ce80535dae6aa6c3d9c304f2660a4524d2adb2db4a3971e6"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "1031b4835ac8cf1e734221acb73ed958947f335f0f823057a62c3bf63093a59c"
+        "08e52e38a2292d18cf7ea1c4540f4897730a40b1f31d1503daa8995d95716465"
     );
 }
 

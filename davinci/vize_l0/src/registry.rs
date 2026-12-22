@@ -103,13 +103,17 @@ pub const fn is_quirks(syntax: TemplateSyntaxMode) -> bool {
     matches!(syntax, TemplateSyntaxMode::Quirks)
 }
 
-/// Whether the descriptor selects a Vue 3 component, independent of recovery
-/// policy and embedded language.
+/// Whether the descriptor selects a component read as Vue 3, independent of
+/// recovery policy and embedded language.
 #[must_use]
 pub const fn is_vue3_component(dialect: FileDialect) -> bool {
     matches!(
         (dialect.version(), dialect.framework(), dialect.profile()),
-        (VueVersion::V3, VueDialect::Vue, ProfileKind::Component)
+        (
+            VueVersion::V3 | VueVersion::V4,
+            VueDialect::Vue,
+            ProfileKind::Component
+        )
     )
 }
 
@@ -121,6 +125,12 @@ pub fn is_standard_vue_component(dialect: FileDialect, version: VueVersion) -> b
         && matches!(dialect.framework(), VueDialect::Vue)
         && matches!(dialect.syntax(), TemplateSyntaxMode::Standard)
         && matches!(dialect.profile(), ProfileKind::Component)
+}
+
+/// Whether this is the standard recovery policy for a component read as Vue 3.
+#[must_use]
+pub const fn is_standard_vue3_component(dialect: FileDialect) -> bool {
+    is_vue3_component(dialect) && matches!(dialect.syntax(), TemplateSyntaxMode::Standard)
 }
 
 /// Whether this is a petite-vue standalone document.

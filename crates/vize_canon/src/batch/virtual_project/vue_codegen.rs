@@ -357,7 +357,7 @@ pub(super) fn generate_vue_virtual_ts(
         let Some(setup) = descriptor.script_setup.as_ref().filter(|_| {
             descriptor.script.is_none()
                 && !generation_options.legacy_vue2
-                && generation_options.dialect == VueVersion::V3
+                && generation_options.dialect.uses_vue3_behavior()
         }) else {
             return Ok(generic_syntax::refuse(path, source, descriptor));
         };

@@ -29,7 +29,7 @@ export interface MuseaPreviewContext {
   globals: Readonly<Ref<MuseaGlobals>>;
 }
 
-export type MuseaVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | "legacy";
+export type MuseaVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | 4 | "legacy";
 
 /**
  * Theme color definitions for Musea gallery UI.

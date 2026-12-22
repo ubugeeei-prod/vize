@@ -18,7 +18,6 @@ pub use l2_input::{
 };
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_l0::config::VueVersion;
 use vize_l0::dump::{Dump, Mode as DumpMode};
 use vize_l0::{Allocator, String, profile, profiler::global_profiler};
 use vize_l0::{dump::capture::CaptureSink, level::Level};
@@ -213,7 +212,7 @@ fn bridge_supported(request: &SsrL4Request<'_>) -> bool {
 /// reproduce is [`LegacyReason::Croquis`], decided before this predicate.
 fn emission_supported(request: &SsrL4Request<'_>) -> bool {
     let options = request.options;
-    !options.inline && options.dialect == VueVersion::V3 && !options.experimental_in_tag_comments
+    !options.inline && options.dialect.uses_vue3_behavior() && !options.experimental_in_tag_comments
 }
 
 #[cfg(debug_assertions)]

@@ -1,7 +1,7 @@
 //! Two reviewed #7889 corrections to the immutable pre-retirement witness.
 //! Authority: first_newline_parser_witness.json and the exact whole AST files.
 
-use vize_l0::{config::VueVersion, hash::StableHasher128};
+use vize_l0::hash::StableHasher128;
 use vize_relief::options::{ParseMode, ParserOptions, WhitespaceStrategy};
 
 const BEFORE: &str = include_str!(concat!(
@@ -82,5 +82,5 @@ fn default_fixture_options(options: &ParserOptions) -> bool {
         && *comments
         && !*experimental_in_tag_comments
         && !*html_tree_construction
-        && *dialect == VueVersion::V3
+        && dialect.uses_vue3_behavior()
 }

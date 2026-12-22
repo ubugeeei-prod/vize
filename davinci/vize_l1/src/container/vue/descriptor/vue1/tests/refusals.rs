@@ -15,7 +15,7 @@ fn historical_profile_is_explicit_and_existing_vue2_and_modern_entries_are_uncha
         let modern = Vue.observe_descriptor(&arena, source, selected);
         assert_eq!(historical.selected().is_ok(), version == VueVersion::V1);
         assert_eq!(vue2.selected().is_ok(), version == VueVersion::V2);
-        assert_eq!(modern.admitted().is_ok(), version == VueVersion::V3);
+        assert_eq!(modern.admitted().is_ok(), version.uses_vue3_behavior());
         if version != VueVersion::V1 {
             assert!(historical.component().is_none());
             assert!(

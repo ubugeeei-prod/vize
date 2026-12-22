@@ -1,8 +1,9 @@
-export type VizeVueVersion = 0.1 | 0.11 | 1 | 2 | "2.7" | 3 | "legacy";
+export type VizeVueVersion = 0.1 | 0.11 | 1 | 2 | "2.7" | 3 | 4 | "legacy";
 
 export interface VizeCompatibilityOptions {
   /**
    * Host Vue version. Vue 0.11/1/2/2.7 opt into host-compiler compatibility.
+   * Vue 4 is unreleased, so `4` behaves as `3` for now.
    */
   vueVersion?: VizeVueVersion;
   /**
