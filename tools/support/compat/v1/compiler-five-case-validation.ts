@@ -17,6 +17,7 @@ import {
 import { assertCompilerErrors } from "./compiler-five-case-runtime.ts";
 import type { captureCompilerFiveCases } from "./compiler-five-case-worker.ts";
 import { emptyJsxConsumerPacket } from "./compiler-five-case-jsx.ts";
+import { sfcJsxFailureSite } from "./compiler-five-case-sfc-jsx.ts";
 
 export type CompilerPacket = Awaited<ReturnType<typeof captureCompilerFiveCases>>;
 export type CompilerOracle = Pick<CompilerPacket, "schema" | "versions" | "observations">;
@@ -235,7 +236,7 @@ export function assertCompilerObservations(
           assert.equal(row.reference.code, null);
           const diagnostic = message + ' in <script lang="' + lang + '"> (line 1)';
           assert.deepEqual(row.jsx.nativeFailure, {
-            ...(bun ? bunVaporJsxError(root) : {}),
+            ...(bun ? bunVaporJsxError(root, row.jsx.nativeFailure) : {}),
             name: "VizeSfcCompileError",
             message: `[vize] Compilation failed in ${row.filename}:\n  - ${diagnostic}`,
             filePath: row.filename,
@@ -282,14 +283,15 @@ export function assertCompilerObservations(
   }
 }
 
-export function bunVaporJsxError(root: string) {
-  return {
-    sourceURL: path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts"),
-    originalLine: 69,
-    originalColumn: 34,
-    line: 140,
-    column: 15,
-  };
+function bunVaporJsxError(root: string, observed: unknown) {
+  const site = sfcJsxFailureSite(root);
+  // Bun also reports the line in its own transpiled text. That text only drops
+  // lines, and any edit to the plugin moves it, so bound it instead of pinning it.
+  assert.ok(observed && typeof observed === "object" && "originalLine" in observed);
+  const { originalLine } = observed;
+  assert.ok(typeof originalLine === "number" && Number.isInteger(originalLine));
+  assert.ok(originalLine >= 1 && originalLine <= site.line, "Bun's transpiled line");
+  return { ...site, originalLine, originalColumn: 34 };
 }
 
 // JavaScriptCore attaches these engine coordinates in addition to Vue's
@@ -299,6 +301,7 @@ export function bunCompilerOracle(
   kind: VdomSourceKind,
   oracle: CompilerOracle,
   backend: CompilerBackend = "vdom",
+  observed?: CompilerOracle,
 ) {
   const { fixture, jsx, vapor } = compilerFiveCaseConfiguration(kind, backend);
   const expected = structuredClone(oracle);
@@ -307,10 +310,13 @@ export function bunCompilerOracle(
     fixture,
     "runtime/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js",
   );
-  for (const row of expected.observations) {
+  for (const [index, row] of expected.observations.entries()) {
     if (vapor && jsx && row.jsx) {
       const failure = row.jsx.nativeFailure;
-      if (failure && typeof failure === "object") Object.assign(failure, bunVaporJsxError(root));
+      if (failure && typeof failure === "object") {
+        const actual = observed?.observations[index]?.jsx?.nativeFailure ?? { originalLine: 1 };
+        Object.assign(failure, bunVaporJsxError(root, actual));
+      }
       if (row.jsx.referenceModule) {
         // Bun loads the identical runtime via an explicit package import.
         const reference = row.jsx.referenceModule;
@@ -360,7 +366,7 @@ export function assertCompilerOracle(
   assertCompilerObservations(root, packet, sourceKind, backend, !!packet.environment.bun);
   assert.deepEqual(
     { schema: packet.schema, versions: packet.versions, observations: packet.observations },
-    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle, backend) : oracle,
+    packet.environment.bun ? bunCompilerOracle(root, sourceKind, oracle, backend, packet) : oracle,
     "complete compiler packet changed",
   );
 }

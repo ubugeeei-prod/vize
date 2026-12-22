@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { test } from "node:test";
 
 import {
   lowerSfcJsxLikePlugin,
+  sfcJsxFailureSite,
   type SfcJsxPacket,
 } from "../../../../../tools/support/compat/v1/compiler-five-case-sfc-jsx.ts";
 import * as compiler from "../compiler.ts";
@@ -40,3 +42,29 @@ for (const vapor of [false, true]) {
     });
   }
 }
+
+void test("the release qualification finds where a JSX failure is reported", () => {
+  const packet: SfcJsxPacket = {
+    compiledModule: null,
+    assemblyOptions: null,
+    assembledModule: null,
+    nativeModule: null,
+  };
+  const { line } = sfcJsxFailureSite(path.resolve(import.meta.dirname, "../../../../.."));
+  assert.throws(
+    () =>
+      lowerSfcJsxLikePlugin({ product, compiler, assembler }, packet, {
+        filename: "/project/Broken.vue",
+        lang: "jsx",
+        source: `<script lang="jsx">\nexport default () => <div><span>x</div>;\n</script>\n`,
+        production: true,
+        vapor: true,
+        log: () => () => {},
+      }),
+    (error: Error) => {
+      assert.equal(error.name, "VizeSfcCompileError");
+      assert.ok(error.stack?.includes(`sfc-jsx.ts:${line}:`), error.stack);
+      return true;
+    },
+  );
+});

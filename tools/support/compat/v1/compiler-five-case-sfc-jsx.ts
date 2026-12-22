@@ -1,3 +1,7 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
 
 // This module loads the candidate source dynamically, just as the independent
@@ -57,6 +61,19 @@ export interface SfcJsxPacket {
   assemblyOptions: AssemblyOptions | null;
   assembledModule: { code: string; map: SourceMapV3 | null } | null;
   nativeModule: { code: string; map: SourceMapV3 | null } | null;
+}
+
+/** Where the plugin reports a JSX failure, read from its source so an edit above it is not a change. */
+export function sfcJsxFailureSite(root: string) {
+  const sourceURL = path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts");
+  const sites = readFileSync(sourceURL, "utf8")
+    .split("\n")
+    .flatMap((text, index) => {
+      const prefix = /^( *throw new )VizeSfcCompileError\($/u.exec(text)?.[1];
+      return prefix === undefined ? [] : [{ line: index + 1, column: prefix.length + 1 }];
+    });
+  assert.equal(sites.length, 1, "one JSX failure site");
+  return { sourceURL, ...sites[0]! };
 }
 
 /**
