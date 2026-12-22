@@ -136,7 +136,12 @@ const controls: [string, SourceKey, string, string][] = [
     "if prepared.virtual_content().is_some()",
     "if true",
   ],
-  ["single-file checker evaluation", "module", "prepared.evaluate(linter, session)", "Ok(())"],
+  [
+    "single-file checker evaluation",
+    "module",
+    "prepared.evaluate(linter, &session.document_query(filename)?)",
+    "Ok(())",
+  ],
   [
     "prepared checker evaluation",
     "prepared",

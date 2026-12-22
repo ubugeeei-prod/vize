@@ -166,7 +166,7 @@ export function derivePlainTypeDispatch(
   );
   requireCode(
     append,
-    "prepared.evaluate(linter,session)",
+    "prepared.evaluate(linter,&session.document_query(filename)?)",
     "single-file completion lost checker evaluation",
   );
   requireCode(
