@@ -89,14 +89,8 @@ async function serve(root: string): Promise<string> {
   }
 }
 
-/** Serve the built page, hydrate it in a DOM, click once, then unmount. */
-export async function runNuxtPage(runtime: string, root: string): Promise<NuxtPage> {
-  const html = await serve(root);
-  const server = rendered(html);
-  const css = [...html.matchAll(/<style>([^]*?)<\/style>/gu)].map(([, text]) => text).join("\n");
-  const entry = /<script type="module" src="(\/_nuxt\/[^"]+)"/u.exec(html)?.[1];
-  assert.ok(entry, "the served page names its entry");
-
+/** A window with the served document in it, whose names this process then answers to. */
+export function hydrationWindow(runtime: string, html: string): PageWindow {
   const require = createRequire(path.join(runtime, "package.json"));
   const { Window } = require("happy-dom") as { Window: new (options: object) => PageWindow };
   const window = new Window({ url: "http://localhost/" });
@@ -108,8 +102,20 @@ export async function runNuxtPage(runtime: string, root: string): Promise<NuxtPa
   define("self", globalThis);
   // Styles and scripts are taken from the document here, not loaded by the DOM.
   window.document.documentElement.innerHTML = html
-    .replace(/^<!DOCTYPE html><html[^>]*>|<\/html>\s*$/gu, "")
-    .replace(/<script type="module"[^]*?<\/script>|<link[^>]*>/gu, "");
+    .replace(/^<!DOCTYPE html>\s*<html[^>]*>|<\/html>\s*$/gu, "")
+    .replace(/<script (?:type="module"|src=)[^]*?<\/script>|<link[^>]*>/gu, "");
+  return window;
+}
+
+/** Serve the built page, hydrate it in a DOM, click once, then unmount. */
+export async function runNuxtPage(runtime: string, root: string): Promise<NuxtPage> {
+  const html = await serve(root);
+  const server = rendered(html);
+  const css = [...html.matchAll(/<style>([^]*?)<\/style>/gu)].map(([, text]) => text).join("\n");
+  const entry = /<script type="module" src="(\/_nuxt\/[^"]+)"/u.exec(html)?.[1];
+  assert.ok(entry, "the served page names its entry");
+
+  const window = hydrationWindow(runtime, html);
   for (const [, script] of html.matchAll(/<script>([^]*?)<\/script>/gu)) (0, eval)(script!);
 
   const warnings: string[] = [];

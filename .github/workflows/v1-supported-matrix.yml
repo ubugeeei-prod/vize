@@ -236,7 +236,7 @@ jobs:
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/pack-vite-plugin.sh"
-      - name: Pack the Nuxt module that uses that plugin
+      - name: Pack the Nuxt module that uses that plugin, and its lint
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/pack-nuxt-module.sh"
