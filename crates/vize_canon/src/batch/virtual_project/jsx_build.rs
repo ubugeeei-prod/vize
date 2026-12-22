@@ -9,7 +9,7 @@ use crate::batch::source_map::{CompositeSourceMap, SfcSourceMap};
 
 use super::VirtualFile;
 use super::build::{
-    RegisteredFile, VirtualBuildContext, mirrored_virtual_path, retain_source_content,
+    RegisteredFile, VirtualBuildContext, mirrored_source_path, retain_source_content,
 };
 use super::passthrough::collect_passthrough_modules;
 
@@ -62,7 +62,11 @@ pub(super) fn build_jsx_registered_file(
                 .map(vize_carton::String::from)
         })
         .collect();
-    let virtual_path = virtual_jsx_path(context.project_root, context.virtual_root, path)?;
+    let virtual_path = virtual_jsx_path(
+        (context.project_root, context.virtual_root),
+        path,
+        context.canonical_path,
+    )?;
 
     Ok(RegisteredFile {
         diagnostic_route: if unparsed {
@@ -114,8 +118,12 @@ fn jsx_lang_for_path(path: &Path) -> vize_atelier_jsx::JsxLang {
     }
 }
 
-fn virtual_jsx_path(project_root: &Path, virtual_root: &Path, path: &Path) -> CorsaResult<PathBuf> {
-    let mut virtual_path = mirrored_virtual_path(project_root, virtual_root, path)?;
+fn virtual_jsx_path(
+    roots: (&Path, &Path),
+    path: &Path,
+    canonical: Option<&Path>,
+) -> CorsaResult<PathBuf> {
+    let mut virtual_path = mirrored_source_path(roots, path, canonical)?;
     let file_name = virtual_path
         .file_name()
         .and_then(|name| name.to_str())

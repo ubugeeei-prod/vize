@@ -51,6 +51,7 @@ pub(in crate::batch::virtual_project) fn build_script_registered_file(
     let virtual_path = super::super::paths::script_virtual_path(
         context.roots,
         path,
+        context.canonical_path,
         content,
         preserve_declaration_spelling,
     )?;

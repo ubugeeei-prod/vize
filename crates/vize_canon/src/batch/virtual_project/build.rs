@@ -22,7 +22,7 @@ mod context;
 mod css_modules;
 mod script_build;
 mod source_content;
-pub(super) use super::paths::source_type_for_path;
+pub(super) use super::paths::{mirrored_source_path, source_type_for_path};
 pub(super) use context::{ScriptBuildContext, VirtualBuildContext};
 pub(super) use css_modules::{
     css_module_block_type, style_scoped_class_names, virtual_ts_options_for_descriptor,
@@ -305,9 +305,9 @@ pub(super) fn build_vue_registered_file(
         rewritten.source_map,
     );
     let virtual_path = virtual_vue_path(
-        context.project_root,
-        context.virtual_root,
+        (context.project_root, context.virtual_root),
         path,
+        context.canonical_path,
         use_tsx_virtual,
         denied_javascript,
     )?;
@@ -316,6 +316,7 @@ pub(super) fn build_vue_registered_file(
             context.project_root,
             context.virtual_root,
             path,
+            context.canonical_path,
             &virtual_path,
         )?]
     } else {
@@ -438,9 +439,10 @@ pub(super) fn build_tsx_vue_import_shim(
     project_root: &Path,
     virtual_root: &Path,
     path: &Path,
+    canonical: Option<&Path>,
     target_path: &Path,
 ) -> CorsaResult<VirtualFile> {
-    let shim_path = virtual_vue_path(project_root, virtual_root, path, false, false)?;
+    let shim_path = virtual_vue_path((project_root, virtual_root), path, canonical, false, false)?;
     let target_name = target_path
         .file_name()
         .and_then(|name| name.to_str())
@@ -460,13 +462,13 @@ pub(super) fn build_tsx_vue_import_shim(
 }
 
 fn virtual_vue_path(
-    project_root: &Path,
-    virtual_root: &Path,
+    roots: (&Path, &Path),
     path: &Path,
+    canonical: Option<&Path>,
     use_tsx_virtual: bool,
     denied_javascript: bool,
 ) -> CorsaResult<PathBuf> {
-    let mut virtual_path = mirrored_virtual_path(project_root, virtual_root, path)?;
+    let mut virtual_path = mirrored_source_path(roots, path, canonical)?;
     let file_name = virtual_path
         .file_name()
         .and_then(|name| name.to_str())

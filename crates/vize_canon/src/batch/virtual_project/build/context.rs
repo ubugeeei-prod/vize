@@ -19,6 +19,8 @@ pub(in crate::batch::virtual_project) struct ScriptBuildContext<'a> {
     pub(in crate::batch::virtual_project) alias_rewrite_policy:
         Option<&'a VirtualAliasRewritePolicy>,
     pub(in crate::batch::virtual_project) passthrough_probes: Option<&'a PassthroughProbes>,
+    /// See [`VirtualBuildContext::canonical_path`].
+    pub(in crate::batch::virtual_project) canonical_path: Option<&'a Path>,
 }
 
 #[derive(Clone, Copy)]
@@ -53,6 +55,8 @@ pub(in crate::batch::virtual_project) struct VirtualBuildContext<'a> {
         Option<&'a VirtualAliasRewritePolicy>,
     pub(in crate::batch::virtual_project) runtime_prop_resolve_cache:
         Option<&'a RuntimePropResolveCache>,
+    /// The built file's canonical path, when the registration resolved it.
+    pub(in crate::batch::virtual_project) canonical_path: Option<&'a Path>,
 }
 
 impl<'a> VirtualBuildContext<'a> {
@@ -65,6 +69,7 @@ impl<'a> VirtualBuildContext<'a> {
             mirrorable_project_files: self.mirrorable_project_files,
             alias_rewrite_policy: self.alias_rewrite_policy,
             passthrough_probes: self.passthrough_probes(),
+            canonical_path: self.canonical_path,
         }
     }
 

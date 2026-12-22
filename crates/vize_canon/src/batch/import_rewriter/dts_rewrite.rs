@@ -36,7 +36,14 @@ pub(super) fn rewrite_relative_dts_specifier(
         std::fs::read_to_string(&resolved)
             .ok()
             .and_then(|content| {
-                script_virtual_path((project_root, virtual_root), &resolved, &content, false).ok()
+                script_virtual_path(
+                    (project_root, virtual_root),
+                    &resolved,
+                    None,
+                    &content,
+                    false,
+                )
+                .ok()
             })
             .unwrap_or(resolved)
     } else {
