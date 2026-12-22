@@ -65,3 +65,19 @@ fn replay_does_not_reintroduce_an_excluded_project_base() {
         .is_empty()
     );
 }
+
+#[test]
+fn linked_alias_excludes_nuxt_manifests_but_retains_other_declarations() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join(".nuxt/types")).unwrap();
+    fs::write(root.join(".nuxt/imports.d.ts"), "export {};").unwrap();
+    fs::write(root.join(".nuxt/types/imports.d.ts"), "export {};").unwrap();
+    fs::write(root.join(".nuxt/types/other.d.ts"), "export {};").unwrap();
+    symlink(".nuxt", root.join("a")).unwrap();
+
+    assert_eq!(
+        selected(&root, r#"{"include":["**/*.ts"]}"#),
+        [root.join("a/types/other.d.ts")]
+    );
+}
