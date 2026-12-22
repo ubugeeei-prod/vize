@@ -4,7 +4,7 @@ use super::{NativeSfcTemplateLintContext, NativeSfcTemplateOwner, NativeSfcTempl
 use crate::native::sfc::NativeSfcLintRefusal as Refusal;
 use crate::native::template::{NativeTemplateAttributeProfile, NativeTemplateTextProfile};
 use crate::{LintResult, Linter, Severity};
-use vize_l0::{Allocator, String, config::VueVersion};
+use vize_l0::{Allocator, String};
 
 pub(in crate::native::sfc) fn lint<'a>(
     linter: &Linter,
@@ -53,7 +53,7 @@ pub(in crate::native::sfc) fn lint<'a>(
 
 fn callbacks(linter: &Linter) -> Result<Vec<Callback<'_>>, Refusal> {
     if let Some(requested) = linter.requested_vue_version
-        && requested != VueVersion::V3
+        && !requested.uses_vue3_behavior()
     {
         return Err(Refusal::UnsupportedVueVersion { requested });
     }

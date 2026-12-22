@@ -10,7 +10,7 @@ fn invalid_leaf_reload_keeps_the_last_valid_dialect_until_the_config_is_fixed() 
     let mut previous = state.document_project_state(uri).unwrap();
     let modern = state.document_project_state(&fixture.modern).unwrap();
     assert_dialect(&previous, VueVersion::V2_7);
-    for (target, expected, failed) in [(4.0, VueVersion::V2_7, true), (3.5, VueVersion::V3, false)]
+    for (target, expected, failed) in [(5.0, VueVersion::V2_7, true), (3.5, VueVersion::V3, false)]
     {
         let pending = previous.corsa_request_stamp();
         ReferenceFixture::write_leaf(&fixture.root, "legacy", "legacy", target);
@@ -200,7 +200,7 @@ fn failed_reference_retry_preserves_source_import_authority_for_a_sibling_marker
         legacy.open_importers(&fixture.event("modern").uri),
         vec![fixture.legacy.clone()]
     );
-    ReferenceFixture::write_leaf(&fixture.root, "legacy", "legacy", 4.0);
+    ReferenceFixture::write_leaf(&fixture.root, "legacy", "legacy", 5.0);
     let initial = fixture
         .state
         .observe_project_config_events_checked(&[fixture.event("legacy")]);

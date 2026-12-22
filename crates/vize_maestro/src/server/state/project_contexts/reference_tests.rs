@@ -383,7 +383,7 @@ fn invalid_solution_target_does_not_override_valid_source_projects_or_vite_polic
         ReferenceFixture::new("export default { vue: { languageServer: { hover: false } } };");
     std::fs::write(
         fixture.root.join("tsconfig.json"),
-        r#"{"files":[],"vueCompilerOptions":{"target":4},"references":[{"path":"./tsconfig.legacy.json"},{"path":"./tsconfig.modern.json"}]}"#,
+        r#"{"files":[],"vueCompilerOptions":{"target":5},"references":[{"path":"./tsconfig.legacy.json"},{"path":"./tsconfig.modern.json"}]}"#,
     )
     .unwrap();
     // Start a fresh editor after writing the invalid solution-only target, so

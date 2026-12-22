@@ -71,7 +71,7 @@ defineConfig({ vue: { formatter: { enabled: false } } });
 // @ts-expect-error Retain the registered native option name.
 defineConfig({ vue: { linter: { ruleOptions: { "script/define-props-destructuring": { mode: "always" } } } } });
 // @ts-expect-error Keep the actual native dialect vocabulary.
-withVue({ version: "4" }, vpConfig);
+withVue({ version: "5" }, vpConfig);
 // @ts-expect-error Consumer Vite Plus still owns unknown option types.
 withVue({}, defineVpConfig({ futureOption: { enabled: "wrong" } }));
 // @ts-expect-error Library configuration is project-wide.

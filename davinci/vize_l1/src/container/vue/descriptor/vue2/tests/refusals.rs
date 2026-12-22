@@ -11,7 +11,7 @@ fn every_wrong_profile_refuses_without_changing_the_modern_entry() {
         let historical = Vue.observe_vue2_descriptor(&arena, source, selected);
         let modern = Vue.observe_descriptor(&arena, source, selected);
         assert_eq!(historical.selected().is_ok(), version == VueVersion::V2);
-        assert_eq!(modern.admitted().is_ok(), version == VueVersion::V3);
+        assert_eq!(modern.admitted().is_ok(), version.uses_vue3_behavior());
         if version != VueVersion::V2 {
             assert!(historical.component().is_none());
             assert!(

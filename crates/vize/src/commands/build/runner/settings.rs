@@ -404,6 +404,7 @@ fn dialect_bits(dialect: VueVersion) -> u8 {
         VueVersion::V1 => 3,
         VueVersion::V0_11 => 4,
         VueVersion::V0_10 => 5,
+        VueVersion::V4 => 6,
     }
 }
 

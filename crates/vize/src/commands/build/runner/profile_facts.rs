@@ -145,6 +145,7 @@ fn record_davinci_plan(settings: &CompileFileSettings) {
 fn record_dialect(dialect: VueVersion) {
     let profiler = global_profiler();
     match dialect {
+        VueVersion::V4 => profiler.record_counter("dialect.vue4.files", 1),
         VueVersion::V3 => profiler.record_counter("dialect.vue3.files", 1),
         VueVersion::V2_7 => profiler.record_counter("dialect.vue2_7.files", 1),
         VueVersion::V2 => profiler.record_counter("dialect.vue2.files", 1),
@@ -194,6 +195,7 @@ fn lane_label(settings: &CompileFileSettings) -> &'static str {
 
 fn dialect_label(dialect: VueVersion) -> &'static str {
     match dialect {
+        VueVersion::V4 => "vue4",
         VueVersion::V3 => "vue3",
         VueVersion::V2_7 => "vue2.7",
         VueVersion::V2 => "vue2",

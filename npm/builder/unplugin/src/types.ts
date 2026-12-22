@@ -158,7 +158,7 @@ export interface VizeUnpluginOptions {
 }
 
 /** Vue runtime versions supported by the bundler compatibility layer. */
-export type VizeVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | "legacy";
+export type VizeVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | 4 | "legacy";
 /** Template parsing modes supported by the native compiler. */
 export type VizeTemplateSyntax = "standard" | "strict" | "quirks";
 

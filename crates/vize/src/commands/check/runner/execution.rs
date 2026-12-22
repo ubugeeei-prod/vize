@@ -456,6 +456,7 @@ mod vue_target_tests {
         for (name, target, expected) in [
             ("app", "2.7", VueVersion::V2_7),
             ("server", "3.5", VueVersion::V3),
+            ("next", "4", VueVersion::V4),
         ] {
             let config = root
                 .path()
@@ -471,11 +472,11 @@ mod vue_target_tests {
             );
         }
         let config = root.path().join("tsconfig.invalid.json");
-        std::fs::write(&config, r#"{"vueCompilerOptions":{"target":4}}"#).unwrap();
+        std::fs::write(&config, r#"{"vueCompilerOptions":{"target":5}}"#).unwrap();
         assert_eq!(
             resolve_program_dialect(None, root.path(), Some(&config)).unwrap_err(),
             vize_l0::cstr!(
-                "Configuration error: unsupported vueCompilerOptions.target 4 in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x target, 99, or \"auto\"",
+                "Configuration error: unsupported vueCompilerOptions.target 5 in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x or 4.x target, 99, or \"auto\"",
                 config.display()
             )
         );

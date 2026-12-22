@@ -195,7 +195,7 @@ fn watched_reference_failures_keep_dispatch_and_native_environment_of_each_full_
     for (changed, invalid, repair, expected) in [
         (
             &base,
-            Some(r#"{"vueCompilerOptions":{"target":4}}"#),
+            Some(r#"{"vueCompilerOptions":{"target":5}}"#),
             r#"{"vueCompilerOptions":{"target":3.5}}"#,
             VueVersion::V3,
         ),
