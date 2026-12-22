@@ -115,6 +115,9 @@ impl RequireToggleInsideTransition {
             let PropNode::Directive(dir) = prop else {
                 continue;
             };
+            if additional.iter().any(|directive| directive == dir.name) {
+                return true;
+            }
             match dir.name {
                 // Conditional rendering toggles the element's presence.
                 "if" | "else" | "else-if" | "show" => return true,
@@ -126,7 +129,6 @@ impl RequireToggleInsideTransition {
                         return true;
                     }
                 }
-                name if additional.iter().any(|directive| directive == name) => return true,
                 _ => {}
             }
         }
