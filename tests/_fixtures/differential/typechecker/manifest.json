@@ -66963,6 +66963,45 @@
       }
     },
     {
+      "id": "typechecker/intrinsic-jsx-attributes-15056/prop-values-and-contextual-events",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types",
+      "inputs": [
+        {
+          "file": "src/Other.jsx",
+          "path": "intrinsic-jsx-attributes-15056/src/Other.jsx.txt",
+          "sha256": "c66fadc094f74b3ce6c12bfb977f1606d9a66aa341021f9731a56bd42f70ffd3"
+        },
+        {
+          "file": "src/View.tsx",
+          "path": "intrinsic-jsx-attributes-15056/src/View.tsx.txt",
+          "sha256": "c40b44b2bfd76422fd4a8246177e97d4430adf9c3254b3c31623a06edddddcc3"
+        },
+        {
+          "file": "tsconfig.json",
+          "path": "intrinsic-jsx-attributes-15056/tsconfig.json.txt",
+          "sha256": "84da426911f0cca8c692714b3c2671296b6323f6c45981f515cde47a5e5aa00c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "jsx",
+              "tsx"
+            ],
+            "selector": "intrinsic_jsx_attributes_use_vue_props_and_contextual_event_types; invalid numeric title in TSX and valid JSX title, with contextual click listeners in both."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/jsx-child-expression-control-6890",
       "state": "active",
       "targets": [
