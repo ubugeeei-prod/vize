@@ -116,14 +116,21 @@ fn render_props(props: &serde_json::Map<std::string::String, serde_json::Value>)
 
     for (name, value) in props {
         let attr: std::string::String = match value {
-            serde_json::Value::String(s) => format!("      {name}=\"{s}\""),
+            serde_json::Value::String(s) => {
+                let escaped = s.replace('&', "&amp;").replace('"', "&quot;");
+                format!("      {name}=\"{escaped}\"")
+            }
             serde_json::Value::Bool(true) => format!("      {name}"),
             serde_json::Value::Bool(false) => format!("      :{name}=\"false\""),
             serde_json::Value::Number(n) => format!("      :{name}=\"{n}\""),
             serde_json::Value::Null => continue,
             other => {
-                let json_str = serde_json::to_string(other).unwrap_or_default();
-                let escaped = json_str.replace('"', "'");
+                let json_str = serde_json::to_string(other)
+                    .unwrap_or_default()
+                    .replace('&', "&amp;");
+                // Single quotes read better, but only around text without any quote.
+                let quoted = json_str.contains('\'') || json_str.contains("\\\"");
+                let escaped = json_str.replace('"', if quoted { "&quot;" } else { "'" });
                 format!("      :{name}=\"{escaped}\"")
             }
         };
@@ -197,6 +204,37 @@ mod tests {
 
         let rendered = render_props(&props);
         insta::assert_snapshot!(rendered.as_str());
+    }
+
+    #[test]
+    fn test_render_string_attribute_entities() {
+        let mut props = serde_json::Map::new();
+        props.insert("label".to_string(), json!(r#"Say "Hello" &quot;"#));
+        assert_eq!(
+            render_props(&props).as_str(),
+            "      label=\"Say &quot;Hello&quot; &amp;quot;\"\n"
+        );
+    }
+
+    #[test]
+    fn test_render_bound_attribute_quotes() {
+        let render = |value| {
+            let mut props = serde_json::Map::new();
+            props.insert("items".to_string(), value);
+            render_props(&props)
+        };
+        assert_eq!(
+            render(json!(["a", "b & c"])).as_str(),
+            "      :items=\"['a','b &amp; c']\"\n"
+        );
+        assert_eq!(
+            render(json!(["it's"])).as_str(),
+            "      :items=\"[&quot;it's&quot;]\"\n"
+        );
+        assert_eq!(
+            render(json!(["6\" pipe"])).as_str(),
+            "      :items=\"[&quot;6\\&quot; pipe&quot;]\"\n"
+        );
     }
 
     #[test]
