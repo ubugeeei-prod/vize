@@ -315,15 +315,21 @@ export default () => <button class="probe"><em>styled</em></button>;
 <i18n lang="json">{ "en": {} }</i18n>`,
   });
   for (const server of [null, { watcher: { add() {} } } as never]) {
-    const result = await loadSfcModule(
-      state(root, { server, mergedOptions: { vapor: true, customBlocks: true } as never }),
-      file("Styled.vue"),
-    );
+    const plugin = state(root, {
+      server,
+      mergedOptions: { vapor: true, customBlocks: true } as never,
+    });
+    const result = await loadSfcModule(plugin, file("Styled.vue"));
     assert.ok(result?.map);
     assertLoweredModule(result.code, "styled");
     assert.match(result.code, /_template\("<button/);
-    assert.match(result.code, /import "[^"]*Styled\.vue[^"]*type=style[^"]*"/);
+    const style = /import "([^"]*Styled\.vue[^"]*type=style[^"]*)"/.exec(result.code);
+    assert.ok(style);
+    const { loadHook } = await import("./load.ts");
+    const css = loadHook(plugin, style[1]);
+    assert.ok(css && typeof css !== "string");
     const [, scope] = /_sfc_main\.__scopeId = "(data-v-\w+)"/.exec(result.code)!;
+    assert.ok(css.code.includes(`.probe[${scope}]`), css.code);
     const templates = [...result.code.matchAll(/_template\("(.*?)", /g)].map((match) => match[1]);
     // Only the SFC's own component is scoped, as with VDOM output.
     assert.deepEqual(templates, [

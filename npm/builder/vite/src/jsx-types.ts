@@ -24,6 +24,8 @@ export interface JsxCompileOptionsNapi {
    * the result's `map` carries the map JSON; `null` otherwise.
    */
   sourceMap?: boolean;
+  /** The component that is an SFC's own output, and that SFC's scope id. */
+  hostScope?: { component: string; scopeId: string };
 }
 
 /** A JSX component's extracted `<style scoped>` block (#1495, #1533). */
