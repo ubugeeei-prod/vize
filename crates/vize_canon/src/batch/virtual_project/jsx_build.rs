@@ -27,7 +27,10 @@ pub(super) fn build_jsx_registered_file(
             path,
             content,
             lang,
-            context.virtual_ts_check_options.check_props,
+            // A registered JSX source participates in the shared preamble
+            // only when this project hoists it. Legacy projects retain the
+            // plain JSX projection instead of calling an undeclared helper.
+            context.virtual_ts_check_options.check_props && context.hoist_shared_preamble,
         )
     )?;
     let super::jsx_codegen::GeneratedJsxFile {
