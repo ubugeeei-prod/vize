@@ -24,6 +24,7 @@ import {
 import { producePatina } from "../../support/compat/v1/patina-five-case-receipts.ts";
 import { checkProduct } from "../../support/compat/v1/check-five-case-receipts.ts";
 import { mapperProduct } from "../../support/compat/v1/mapper-five-case-receipts.ts";
+import { museaProduct } from "../../support/compat/v1/musea-five-case/receipts.ts";
 import { nuxtProduct } from "../../support/compat/v1/nuxt-five-case/receipts.ts";
 import { viteProduct } from "../../support/compat/v1/vite-five-case/receipts.ts";
 import { produceProjects } from "../../support/compat/v1/project-five-case-receipts.ts";
@@ -341,6 +342,7 @@ function observe(
     produceProjects(checkProduct, context, root, binary, raw, directory, executable);
     produceProjects(viteProduct, context, root, binary, raw, directory, executable);
     produceProjects(nuxtProduct, context, root, binary, raw, directory, executable);
+    produceProjects(museaProduct, context, root, binary, raw, directory, executable);
   }
   assert.equal(fileSha256(binary), receipt.binary.sha256);
   console.log(

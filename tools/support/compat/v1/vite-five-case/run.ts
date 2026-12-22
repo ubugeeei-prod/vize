@@ -22,17 +22,24 @@ import type { ViteProject, ViteToolchain } from "./project.ts";
 /** Babel colours the frame in its message on a CI host, and in no other pipe. */
 export const PLAIN = { NO_COLOR: "1", FORCE_COLOR: "0" };
 
+const SCOPE = /data-v-[0-9a-f]{8}/gu;
+
 /**
  * Drops what differs between two correct runs: the project's directory and the
- * scope id hashed from it. A run must use one scope id throughout.
+ * scope ids hashed from it. `scopes` names the ids a run may use, in the order
+ * in which they first appear; a run must use no other.
  */
-export function portable<Value>(project: ViteProject, value: Value): Value {
+export function portable<Value>(
+  project: ViteProject,
+  value: Value,
+  scopes: readonly string[] = [VITE_SCOPE],
+): Value {
   const text = JSON.stringify(value)
     .replaceAll(JSON.stringify(project.workspace).slice(1, -1), VITE_WORKSPACE)
     .replaceAll("/@fs/<workspace>", "/@fs<workspace>");
-  const scopes = new Set(text.match(/data-v-[0-9a-f]{8}/gu));
-  assert.ok(scopes.size <= 1, `one component, one scope: ${[...scopes].join(", ")}`);
-  return JSON.parse(text.replaceAll(/data-v-[0-9a-f]{8}/gu, VITE_SCOPE)) as Value;
+  const used = [...new Set(text.match(SCOPE))];
+  assert.ok(used.length <= scopes.length, `one scope a component: ${used.join(", ")}`);
+  return JSON.parse(text.replaceAll(SCOPE, (id) => scopes[used.indexOf(id)]!)) as Value;
 }
 
 export const withoutStack = (message: string) =>
