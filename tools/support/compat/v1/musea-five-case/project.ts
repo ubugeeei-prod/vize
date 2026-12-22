@@ -10,17 +10,18 @@ import {
   type ViteProject,
   type ViteToolchain,
 } from "../vite-five-case/project.ts";
-import { museaSources } from "./plan.ts";
+import { type MuseaPart, museaSources, NUXT_MOCKS } from "./plan.ts";
 
 const config = (
   { host, vue }: ViteCombination,
   include: string[],
+  nuxt: boolean,
 ) => `import { appendFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import vize from "@vizejs/vite-plugin";
 import { musea } from "@vizejs/vite-plugin-musea";
-${host ? `import host from "${HOST_PLUGINS[host].from}";\n` : ""}
+${nuxt ? 'import { nuxtMusea } from "@vizejs/musea-nuxt";\n' : ""}${host ? `import host from "${HOST_PLUGINS[host].from}";\n` : ""}
 const report = process.env.V1_MUSEA_REPORT;
 const installed = "node_modules/@vizejs/vite-plugin-musea/package.json";
 const plugin = createRequire(realpathSync(path.join(import.meta.dirname, installed)));
@@ -42,7 +43,7 @@ const observe = {
 export default {
   plugins: [
     vize(${host ? `{ vueVersion: ${JSON.stringify(vue)} }` : ""}),
-    ${host ? "host(),\n    " : ""}musea({
+    ${host ? "host(),\n    " : ""}${nuxt ? `nuxtMusea(${JSON.stringify(NUXT_MOCKS)}),\n    ` : ""}musea({${nuxt ? '\n      previewSetup: "musea.preview.ts",' : ""}
       include: ${JSON.stringify(include)},${host ? `\n      vueVersion: ${JSON.stringify(vue)},` : ""}
     }),
     observe,
@@ -52,6 +53,15 @@ export default {
 };
 `;
 
+/** The preview setup of the Nuxt guide: it installs the layer in each preview's app. */
+const PREVIEW = `import { installNuxtMuseaMocks } from "@vizejs/musea-nuxt";
+import type { MuseaPreviewSetup } from "@vizejs/vite-plugin-musea";
+
+export default ((app) => {
+  installNuxtMuseaMocks(app, ${JSON.stringify(NUXT_MOCKS)});
+}) satisfies MuseaPreviewSetup;
+`;
+
 /** The app of a Vite row with an art file beside its page; the art is under test. */
 export function writeMuseaProject(
   workspace: string,
@@ -59,6 +69,7 @@ export function writeMuseaProject(
   combination: ViteCombination,
   topology: ViteTopology,
   boundary: boolean,
+  part: MuseaPart = "vite-gallery",
 ): ViteProject {
   const vite = {
     ...toolchain,
@@ -71,9 +82,16 @@ export function writeMuseaProject(
   const include = ["src/**/*.art.vue"];
   if (!probe.startsWith(`${root}/`))
     include.push(`${path.posix.relative(root, path.posix.dirname(probe))}/**/*.art.vue`);
-  write(path.join(project.root, "vite.config.mjs"), config(combination, include));
+  write(path.join(project.root, "vite.config.mjs"), config(combination, include, part === "nuxt"));
+  if (part === "nuxt") {
+    link(
+      path.join(toolchain.runtime, "node_modules/@vizejs/musea-nuxt"),
+      path.join(project.root, "node_modules/@vizejs/musea-nuxt"),
+    );
+    write(path.join(project.root, "musea.preview.ts"), PREVIEW);
+  }
   const file = path.join(project.root, "src/Probe.art.vue");
-  const sources = museaSources(combination, topology);
+  const sources = museaSources(combination, topology, undefined, part);
   write(file, boundary ? sources.boundary : sources.positive);
   return { ...project, probe: realpathSync(file) };
 }

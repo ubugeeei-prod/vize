@@ -4,16 +4,19 @@ import type { ProjectProduct } from "../project-five-case-receipts.ts";
 import { buildV1SupportMatrix } from "../support-matrix.ts";
 import { VITE_VUE_FIXTURES } from "../vite-five-case/plan.ts";
 import { museaExpectation, type MuseaObservation } from "./expected.ts";
-import { museaCombinations } from "./plan.ts";
+import { integrationCombinations, museaCombinations, type MuseaPart } from "./plan.ts";
 
-function selectors() {
+const combinationsOf = (part: MuseaPart) =>
+  (part === "nuxt" ? integrationCombinations : museaCombinations)(buildV1SupportMatrix());
+
+function selectors(part: MuseaPart) {
   const matrix = buildV1SupportMatrix();
-  const combinations = new Set(museaCombinations(matrix).map(({ id }) => id));
+  const combinations = new Set(combinationsOf(part).map(({ id }) => id));
   return matrix.caseSelectors.filter((row) => combinations.has(row.combinationId));
 }
 
 function packet(projects: MuseaObservation[], id: string) {
-  const selector = selectors().find((row) => row.id === id);
+  const selector = selectors("vite-gallery").find((row) => row.id === id);
   assert.ok(selector, id);
   const rows = projects
     .filter((project) => project.combination === selector.combinationId)
@@ -52,22 +55,29 @@ function packet(projects: MuseaObservation[], id: string) {
   };
 }
 
-export const museaProduct: ProjectProduct<MuseaObservation> = {
-  id: "musea",
-  worker: "musea-five-case/worker.ts",
+const product = (
+  id: string,
+  worker: string,
+  part: MuseaPart,
+): ProjectProduct<MuseaObservation> => ({
+  id,
+  worker,
   target: ".",
   // The Vite rows pin the same Vue, Vite and hosts.
   installs: Object.fromEntries(
-    museaCombinations(buildV1SupportMatrix())
+    combinationsOf(part)
       .map(({ vue }) => VITE_VUE_FIXTURES[vue]!)
       .map((name) => [name, `tests/fixtures/qualification/v1-vite-five-case/${name}`]),
   ),
   // The worker reports through JSON, so an absent and an undefined key are equal.
   projects: () =>
     JSON.parse(
-      JSON.stringify(museaCombinations(buildV1SupportMatrix()).map(museaExpectation)),
+      JSON.stringify(combinationsOf(part).map((row) => museaExpectation(row, part))),
     ) as MuseaObservation[],
-  selectors,
+  selectors: () => selectors(part),
   packet,
-  museaIntegration: "vite-gallery",
-};
+  museaIntegration: part,
+});
+
+export const museaProduct = product("musea", "musea-five-case/worker.ts", "vite-gallery");
+export const museaNuxtProduct = product("musea-nuxt", "musea-nuxt-five-case/worker.ts", "nuxt");

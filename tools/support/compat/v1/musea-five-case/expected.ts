@@ -10,7 +10,7 @@ import {
 } from "../vite-five-case/plan.ts";
 import { viteLayout } from "../vite-five-case/project.ts";
 import type { MuseaPreview } from "./page.ts";
-import { MUSEA_VARIANTS, museaSources } from "./plan.ts";
+import { MUSEA_VARIANTS, type MuseaPart, museaSources } from "./plan.ts";
 import type { MuseaServed, MuseaSession } from "./session.ts";
 
 /** The art file has its own scope beside the one of its component. */
@@ -63,7 +63,12 @@ const RELOAD = { type: "full-reload" };
  * Each preview after `clicks` clicks. Vue 3 passes the art's scope and listener
  * to a component with one root only; a Vue 2 component always has one root.
  */
-function markup({ host }: ViteCombination, boundary: boolean, count: number): string[] {
+function markup(
+  { host }: ViteCombination,
+  boundary: boolean,
+  count: number,
+  nuxt: boolean,
+): string[] {
   const own = `${VITE_SCOPE}=""`;
   const outer = `${MUSEA_SCOPE}=""`;
   const legacy = host === "vue2";
@@ -74,9 +79,17 @@ function markup({ host }: ViteCombination, boundary: boolean, count: number): st
   const text = (body: string) =>
     legacy ? `<p ${outer} class="art">${body}</p>` : `<p class="art" ${outer}>${body}</p>`;
   const variant = (name: string, body: string) => `<div data-variant="${name}">${body}</div>`;
+  // Nuxt's link takes the art's scope too; its text follows the art's own element.
+  const linked = (href: string, body: string, rest: string) =>
+    nuxt ? `<a data-nuxt-link="" href="${href}" ${outer}>${body} ${rest}</a>` : body;
   if (!boundary)
     return [
-      variant("Primary 雪🌸", button("hit", ` ${outer}`) + (legacy ? " " : "") + text(`${count}`)),
+      variant(
+        "Primary 雪🌸",
+        button("hit", ` ${outer}`) +
+          (legacy ? " " : "") +
+          linked("/next", text(`${count}`), "雪🌸 /api Ada 雪 /雪"),
+      ),
       variant("Default", button("default", ` ${outer}`)),
     ];
   const last =
@@ -86,7 +99,9 @@ function markup({ host }: ViteCombination, boundary: boolean, count: number): st
   return [
     variant(
       "State: &quot;雪🌸&quot; / <b>",
-      legacy ? `<div ${own} ${outer}>${roots}</div>  ${text(shown)}` : roots + text(shown),
+      legacy
+        ? `<div ${own} ${outer}>${roots}</div>  ${text(shown)}`
+        : roots + linked("/a?q=%E9%9B%AA+%26", text(shown), "true"),
     ),
     variant("Text", text("雪🌸 &lt;b&gt;")),
   ];
@@ -96,10 +111,13 @@ function build(
   combination: ViteCombination,
   topology: ViteTopology,
   boundary: boolean,
+  part: MuseaPart,
 ): MuseaBuild {
   const { root, probe } = viteLayout(combination, topology);
   const names = MUSEA_VARIANTS[boundary ? "boundary" : "positive"];
-  const [mounted, clicked] = [1, 2].map((count) => markup(combination, boundary, count));
+  const [mounted, clicked] = [1, 2].map((count) =>
+    markup(combination, boundary, count, part === "nuxt"),
+  );
   const art = `${VITE_WORKSPACE}/${root}/src/Probe.art.vue`;
   // Musea finds a linked component by the path the art names; Vue 2's plugin by its real one.
   const linked = topology === "symlink" && combination.host !== "vue2";
@@ -117,6 +135,7 @@ function build(
         warnings: [],
       })),
       modules: [
+        ...(part === "nuxt" ? [`${VITE_WORKSPACE}/${root}/musea.preview.ts`] : []),
         `${VITE_WORKSPACE}/${component}`,
         ...(combination.host === "vue2" ? [] : names.map((name) => `variant:${art}:${name}`)),
         `art:${art}`,
@@ -202,7 +221,10 @@ function parsed(sources: ViteSources): Failures {
   };
 }
 
-export function museaExpectation(combination: ViteCombination): MuseaObservation {
+export function museaExpectation(
+  combination: ViteCombination,
+  part: MuseaPart = "vite-gallery",
+): MuseaObservation {
   const rows = {
     positive: [] as MuseaCase[],
     negative: [] as MuseaCase[],
@@ -212,7 +234,7 @@ export function museaExpectation(combination: ViteCombination): MuseaObservation
   };
   const arts = [{ title: TITLE, variants: [...MUSEA_VARIANTS.positive] }];
   for (const topology of V1_TOPOLOGIES) {
-    const sources = museaSources(combination, topology);
+    const sources = museaSources(combination, topology, undefined, part);
     const file = `${VITE_WORKSPACE}/${viteLayout(combination, topology).root}/src/Probe.art.vue`;
     const { negative, malformed } =
       combination.host === "vue2" ? parsed(sources) : compiled(sources, file);
@@ -223,8 +245,8 @@ export function museaExpectation(combination: ViteCombination): MuseaObservation
       range: null,
       observed,
     });
-    rows.positive.push(row(sources.positive, build(combination, topology, false)));
-    rows.boundary.push(row(sources.boundary, build(combination, topology, true)));
+    rows.positive.push(row(sources.positive, build(combination, topology, false, part)));
+    rows.boundary.push(row(sources.boundary, build(combination, topology, true, part)));
     rows.negative.push({
       ...row(sources.negative, { status: 1, output: null, error: negative.error }),
       range: negative.range,

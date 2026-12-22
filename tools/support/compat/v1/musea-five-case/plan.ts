@@ -38,6 +38,16 @@ export function integrationCombinations(matrix: Matrix): ViteCombination[] {
   return museaCombinations(matrix).filter(({ id }) => asked.has(id));
 }
 
+/** The gallery alone, or with the Nuxt layer that a component of a Nuxt app needs. */
+export type MuseaPart = "vite-gallery" | "nuxt";
+
+/** What Musea's Nuxt layer is told, which its previews then show. */
+export const NUXT_MOCKS = {
+  route: { path: "/雪", params: { id: "雪🌸" } },
+  runtimeConfig: { public: { apiBase: "/api" } },
+  fetchMocks: { "/api/user": { name: "Ada 雪" } },
+};
+
 /** The variants of each art file, in authored order. */
 export const MUSEA_VARIANTS = {
   positive: ["Primary 雪🌸", "Default"],
@@ -48,9 +58,16 @@ export const MUSEA_VARIANTS = {
  * One art file per Vue. Its variants pass a prop, own state that a click in the
  * component changes, and carry a scoped style. `boundary` names a variant with
  * markup-like text, renders an empty list and markup inside a string, and has a
- * variant without any component.
+ * variant without any component. The Nuxt part reads Nuxt's own imports and wraps
+ * the art in Nuxt's components; its boundary asks for a request without a mock.
  */
-function art(combination: ViteCombination, topology: ViteTopology, boundary: boolean): string {
+function art(
+  combination: ViteCombination,
+  topology: ViteTopology,
+  boundary: boolean,
+  part: MuseaPart,
+): string {
+  const nuxt = part === "nuxt";
   const { specifier } = viteLayout(combination, topology);
   // Vue 2 hears a click inside a component only when asked for the native one.
   const click = combination.host === "vue2" ? "@click.native" : "@click";
@@ -59,16 +76,22 @@ function art(combination: ViteCombination, topology: ViteTopology, boundary: boo
         `  <variant name='${MUSEA_VARIANTS.boundary[0]}' default>`,
         `    <Probe ${click}="clicks++" />`,
         '    <i v-for="item in empty" :key="item">{{ item }}</i>',
-        '    <p class="art">{{ text }} {{ clicks }}</p>',
+        nuxt
+          ? `    <NuxtLink :to="{ path: '/a', query: { q: '雪 &' } }"><p class="art">{{ text }} {{ clicks }}</p> {{ data === null }}</NuxtLink>`
+          : '    <p class="art">{{ text }} {{ clicks }}</p>',
         "  </variant>",
         `  <variant name="${MUSEA_VARIANTS.boundary[1]}">`,
-        '    <p class="art">雪🌸 &lt;b&gt;</p>',
+        nuxt
+          ? '    <ClientOnly><p class="art">雪🌸 &lt;b&gt;</p></ClientOnly>'
+          : '    <p class="art">雪🌸 &lt;b&gt;</p>',
         "  </variant>",
       ]
     : [
         `  <variant name="${MUSEA_VARIANTS.positive[0]}" default>`,
         `    <Probe label="雪🌸 hit" ${click}="clicks++" />`,
-        '    <p class="art">{{ clicks }}</p>',
+        nuxt
+          ? '    <NuxtLink to="/next"><p class="art">{{ clicks }}</p> {{ route.params.id }} {{ config.public.apiBase }} {{ data.name }} {{ $route.path }}</NuxtLink>'
+          : '    <p class="art">{{ clicks }}</p>',
         "  </variant>",
         `  <variant name="${MUSEA_VARIANTS.positive[1]}">`,
         "    <Probe />",
@@ -76,11 +99,20 @@ function art(combination: ViteCombination, topology: ViteTopology, boundary: boo
       ];
   return [
     "<script setup>",
-    'import { ref } from "vue";',
+    nuxt
+      ? 'import { ref, useFetch, useRoute, useRuntimeConfig } from "#imports";'
+      : 'import { ref } from "vue";',
     `import Probe from ${JSON.stringify(specifier)};`,
     "const clicks = ref(1);",
     "const empty = [];",
     'const text = "</div> {{ raw }}";',
+    ...(nuxt
+      ? [
+          "const route = useRoute();",
+          "const config = useRuntimeConfig();",
+          `const { data } = useFetch("${boundary ? "/api/none" : "/api/user"}");`,
+        ]
+      : []),
     "</script>",
     "",
     '<art title="Probe 雪🌸" category="UI" tags="probe, 雪🌸">',
@@ -118,9 +150,10 @@ export function museaSources(
   combination: ViteCombination,
   topology: ViteTopology,
   { negative, malformed }: MuseaMistakes = galleryMistakes(combination),
+  part: MuseaPart = "vite-gallery",
 ): ViteSources {
   const layout = (text: string) => (topology === "crlf" ? text.replaceAll("\n", "\r\n") : text);
-  const positive = layout(art(combination, topology, false));
+  const positive = layout(art(combination, topology, false, part));
   const [whole, broken] = malformed.map(layout) as [string, string];
   const malformedEdit = replaceOnce(positive, whole, broken);
   const refused = applyViteEdit(positive, malformedEdit);
@@ -129,7 +162,7 @@ export function museaSources(
   return {
     positive,
     negative: applyViteEdit(positive, replaceOnce(positive, ...negative)),
-    boundary: layout(art(combination, topology, true)),
+    boundary: layout(art(combination, topology, true, part)),
     malformed: refused,
     malformedEdit,
     repairEdit,
