@@ -117,3 +117,94 @@ fn a_linked_hidden_child_requires_an_explicit_include() {
     );
     assert!(selected(&root, r#"{"include":["apps/**/*.vue"]}"#).is_empty());
 }
+
+#[test]
+fn any_matches_full_configured_membership_when_a_link_claims_the_only_input() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join("src/z")).unwrap();
+    fs::write(root.join("src/z/count.ts"), "export {};").unwrap();
+    symlink("z", root.join("src/a")).unwrap();
+    let config = root.join("tsconfig.json");
+    assert!(selected(&root, r#"{"include":["src"],"exclude":["src/a/count.ts"]}"#).is_empty());
+    assert!(!super::tsconfig_selects_any_input(
+        &root,
+        &config,
+        false,
+        None,
+        &mut TsconfigInputCache::default()
+    ));
+}
+
+#[test]
+fn linked_walk_preserves_explicit_hidden_files_and_generated_root_policies() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for directory in ["src", "shared", ".storybook", "target/.storybook"] {
+        fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    fs::write(root.join(".storybook/.config.ts"), "export {};").unwrap();
+    fs::write(root.join("target/.storybook/App.vue"), "<template />").unwrap();
+    symlink("../shared", root.join("src/link")).unwrap();
+    assert_eq!(
+        selected(
+            &root,
+            r#"{"include":["src",".storybook/.config.ts","target/.storybook/**/*.vue"]}"#
+        ),
+        [
+            root.join(".storybook/.config.ts"),
+            root.join("target/.storybook/App.vue")
+        ]
+    );
+}
+
+#[test]
+fn overlapping_explicit_include_roots_keep_one_physical_input() {
+    let temp = tempfile::tempdir().unwrap();
+    let workspace = temp.path().canonicalize().unwrap();
+    let root = workspace.join("project");
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/count.ts"), "export {};").unwrap();
+    symlink("project", workspace.join("a")).unwrap();
+    assert_eq!(
+        selected(&root, r#"{"include":["src","../**/*.ts"]}"#),
+        [root.join("src/count.ts")]
+    );
+}
+
+#[test]
+fn a_linked_hidden_include_keeps_declarations_available_to_ambient_collection() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join("apps")).unwrap();
+    fs::create_dir_all(root.join("shared/.storybook")).unwrap();
+    fs::write(root.join("shared/.storybook/App.vue"), "<template />").unwrap();
+    fs::write(
+        root.join("shared/.storybook/globals.d.ts"),
+        "declare const linkedGlobal: string;",
+    )
+    .unwrap();
+    symlink("../shared", root.join("apps/site")).unwrap();
+    let config = root.join("tsconfig.json");
+    assert_eq!(
+        selected(&root, r#"{"include":["apps/*/.storybook/**/*"]}"#),
+        [root.join("apps/site/.storybook/App.vue")]
+    );
+    for shared in [None, Some(&super::ProgramInputWalk::default())] {
+        let mut files = Vec::new();
+        super::collect_default_check_files_for_tsconfig(
+            &root,
+            &config,
+            super::ProgramInputOptions {
+                include_hidden_tsconfig_roots: true,
+                include_jsx: false,
+                selection: super::InputSelection::Declarations,
+                include_walk: shared,
+            },
+            &mut TsconfigInputCache::default(),
+            &mut files,
+            &mut Default::default(),
+        );
+        assert_eq!(files, [root.join("apps/site/.storybook/globals.d.ts")]);
+    }
+}

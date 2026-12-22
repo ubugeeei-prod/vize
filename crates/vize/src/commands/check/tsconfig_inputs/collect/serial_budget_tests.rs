@@ -42,6 +42,7 @@ fn collect(root: &Path, selection: InputSelection, respect: bool, budget: usize)
     let options = FileCollectionOptions {
         respect_ignore_files: respect,
         include_hidden: false,
+        include_hidden_declarations: false,
         include_js: false,
         include_jsx: false,
         selection,

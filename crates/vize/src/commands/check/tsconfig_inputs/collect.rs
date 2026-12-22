@@ -161,12 +161,17 @@ fn walk(
         if !entry.file_type().is_some_and(|kind| kind.is_dir()) {
             walk_probe::record(path);
         }
-        if selects_input(entry, options, skip_generated, includes, excludes)
+        if !(options.selection == InputSelection::Any
+            && !options.respect_ignore_files
+            && noted.load(std::sync::atomic::Ordering::Relaxed))
+            && selects_input(entry, options, skip_generated, includes, excludes)
             && let Ok(mut collected) = collected.lock()
         {
             collected.push(normalize_walked_path(root, &normalized_root, path));
             noted.store(true, std::sync::atomic::Ordering::Relaxed);
-            return options.selection == InputSelection::Any;
+            // Configured discovery must finish looking for links even when an
+            // ordinary input would let the unconfigured walker stop early.
+            return options.selection == InputSelection::Any && options.respect_ignore_files;
         }
         false
     };
@@ -310,59 +315,8 @@ pub(super) fn skip_implicit_package_directory(path: &Path, includes: &[GlobSpec]
         })
 }
 
-/// Walk the project root and every include root outside it.
-/// `normalized_project_root` is spelled by `normalize_input_path`.
-pub(super) fn collect_supported_files_for_include_roots(
-    normalized_project_root: &Path,
-    includes: &[GlobSpec],
-    excludes: &[GlobSpec],
-    options: FileCollectionOptions,
-) -> (Vec<PathBuf>, bool, bool) {
-    let mut roots = vec![normalized_project_root.to_path_buf()];
-    let mut seen_roots = FxHashSet::default();
-    seen_roots.insert(normalized_project_root.to_path_buf());
-
-    for include in includes {
-        let Some(walk_base) = include.walk_base() else {
-            continue;
-        };
-        let root = normalize_input_path(walk_base);
-        if root.is_dir()
-            && !root.starts_with(normalized_project_root)
-            && seen_roots.insert(root.clone())
-        {
-            roots.push(root);
-        }
-    }
-
-    let mut files = Vec::new();
-    let mut seen_files = FxHashSet::default();
-    let mut noted = false;
-    let mut covered_project_hidden_roots = false;
-    for root in roots {
-        let (walked, passed_input, covered_hidden_roots) = walk(
-            &root,
-            includes,
-            excludes,
-            options,
-            SERIAL_WALK_DIRECTORY_BUDGET,
-        );
-        if root == normalized_project_root {
-            covered_project_hidden_roots = covered_hidden_roots;
-        }
-        noted |= passed_input;
-        for path in walked {
-            if seen_files.insert(path.clone()) {
-                files.push(path);
-            }
-        }
-        if options.selection == InputSelection::Any && !files.is_empty() {
-            break;
-        }
-    }
-    files.sort();
-    (files, noted, covered_project_hidden_roots)
-}
+mod include_roots;
+pub(super) use include_roots::collect_supported_files_for_include_roots;
 
 pub(super) fn explicit_hidden_include_roots(
     project_root: &Path,

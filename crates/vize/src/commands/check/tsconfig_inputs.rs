@@ -215,6 +215,7 @@ fn collect_default_check_files_inner(
             FileCollectionOptions {
                 respect_ignore_files: true,
                 include_hidden: false,
+                include_hidden_declarations: false,
                 include_js: false,
                 include_jsx,
                 selection: InputSelection::All,
@@ -378,6 +379,7 @@ fn collect_default_check_files_for_tsconfig(
                 FileCollectionOptions {
                     respect_ignore_files: false,
                     include_hidden: false,
+                    include_hidden_declarations: include_hidden_tsconfig_roots,
                     include_js,
                     include_jsx,
                     selection,
@@ -389,6 +391,7 @@ fn collect_default_check_files_for_tsconfig(
                 shared_walk::WalkKey {
                     project_root: normalized_project_root.clone(),
                     tsconfig: tsconfig_path.to_path_buf(),
+                    include_hidden_declarations: include_hidden_tsconfig_roots,
                     include_js,
                     include_jsx,
                 },
@@ -420,6 +423,7 @@ fn collect_default_check_files_for_tsconfig(
             if covered_project_hidden_roots
                 && !include_hidden_tsconfig_roots
                 && root.starts_with(&normalized_project_root)
+                && matching::should_skip_generated_for_root(&root)
             {
                 continue;
             }
@@ -433,6 +437,7 @@ fn collect_default_check_files_for_tsconfig(
                 FileCollectionOptions {
                     respect_ignore_files: false,
                     include_hidden: true,
+                    include_hidden_declarations: include_hidden_tsconfig_roots,
                     include_js,
                     include_jsx,
                     selection,
