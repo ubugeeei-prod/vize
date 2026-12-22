@@ -96,7 +96,9 @@ async function build(project: ViteProject, runtime: string, token: string): Prom
     output: {
       files: seen.files,
       modules: owned,
-      css: readFileSync(path.join(dist, "index.css"), "utf8").trimEnd(),
+      css: seen.files.includes("index.css")
+        ? readFileSync(path.join(dist, "index.css"), "utf8").trimEnd()
+        : null,
       page: read<VitePage>(page),
     },
     error: null,
