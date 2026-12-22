@@ -84,6 +84,38 @@ fn reports_slot_props() {
 }
 
 #[test]
+fn labels_the_binding_rather_than_the_same_word_elsewhere() {
+    for (source, name, declared, kind) in [
+        (
+            r#"<Field v-slot="{ label = 'value', value }"><input v-model="value"></Field>"#,
+            "value",
+            "value }",
+            "v-slot",
+        ),
+        (
+            r#"<Field v-slot="{ other = props.value, value }"><input v-model="value"></Field>"#,
+            "value",
+            "value }",
+            "v-slot",
+        ),
+        (
+            r#"<Field v-slot="{ id, ...rest }"><input v-model="rest"></Field>"#,
+            "rest",
+            "rest }",
+            "v-slot",
+        ),
+        (
+            r#"<li v-for="({ label = 'name', name }, index) in items"><input v-model="name"></li>"#,
+            "name",
+            "name }",
+            "v-for",
+        ),
+    ] {
+        assert_reports(source, name, declared, kind);
+    }
+}
+
+#[test]
 fn sees_through_parentheses_and_type_assertions() {
     assert_reports(
         r#"<input v-for="item in items" v-model="(item as string)">"#,
