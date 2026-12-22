@@ -22,13 +22,18 @@ export function nativeImage(launcher: string, platformPackage: string | undefine
 }
 
 /** Runs one command of the host runtime and keeps its complete output. */
-export async function runProjectCommand(args: string[], cwd: string) {
+export async function runProjectCommand(
+  args: string[],
+  cwd: string,
+  extra: Readonly<Record<string, string>> = {},
+) {
   // These select another checker, addon or dependency tree than the project's.
   const env = { ...process.env };
   for (const name of Object.keys(env))
     if (/^(?:CORSA|TSGO|TSRS|VIZE|NAPI_RS)_|^NODE_(?:PATH|OPTIONS)$/u.test(name)) delete env[name];
   // Tools that start `node` themselves must use this host's runtime too.
   env.NODE = process.execPath;
+  Object.assign(env, extra);
   const child = spawn(process.execPath, args, {
     cwd,
     env,

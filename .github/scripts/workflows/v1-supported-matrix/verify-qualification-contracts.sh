@@ -5,6 +5,7 @@ node --test \
   tests/tooling/v1-glyph-five-case.test.ts \
   tests/tooling/v1-patina-five-case.test.ts \
   tests/tooling/v1-check-five-case.test.ts \
+  tests/tooling/v1-vite-five-case.test.ts \
   tests/tooling/v1-supported-matrix.test.ts \
   tests/tooling/v1-exact-candidate.test.ts \
   tests/tooling/v1-five-case-receipts.test.ts \

@@ -45,6 +45,10 @@ export interface ProjectCapture<Project> {
 export interface ProjectProduct<Project> {
   id: string;
   worker: string;
+  /** What the worker runs, from the checkout; the packaged launcher if absent. */
+  target?: string;
+  /** Workspace directories and the frozen fixtures they install, by Vue mode if absent. */
+  installs?: Readonly<Record<string, string>>;
   projects: () => Project[];
   selectors: () => ReturnType<typeof buildV1SupportMatrix>["caseSelectors"];
   packet: (projects: Project[], selector: string) => V1FiveCasePacketIdentity;
@@ -133,15 +137,23 @@ export function projectBundles<Project>(
   return bundles;
 }
 
-/** One project per Vue mode, installed from its own frozen lockfile. */
-function installWorkspace(root: string, workspace: string) {
+const vueModeInstalls = Object.fromEntries(
+  Object.keys(CHECK_VUE_MODES).map((vue) => ["vue-" + vue, `${fixtureDirectory}/vue-${vue}`]),
+);
+
+/** Each project is installed from its own frozen lockfile. */
+function installWorkspace(
+  root: string,
+  workspace: string,
+  installs: Readonly<Record<string, string>>,
+) {
   const windowsNpm = path.join(path.dirname(process.execPath), "node_modules/npm/bin/npm-cli.js");
   const npm = process.platform === "win32" ? [process.execPath, windowsNpm] : ["npm"];
-  for (const vue of Object.keys(CHECK_VUE_MODES)) {
-    const project = path.join(workspace, "vue-" + vue);
+  for (const [name, fixture] of Object.entries(installs)) {
+    const project = path.join(workspace, name);
     mkdirSync(project);
     for (const file of ["package.json", "package-lock.json"])
-      copyFileSync(path.join(root, fixtureDirectory, "vue-" + vue, file), path.join(project, file));
+      copyFileSync(path.join(root, fixture, file), path.join(project, file));
     execFileSync(npm[0]!, [...npm.slice(1), "ci", "--ignore-scripts", "--no-audit", "--no-fund"], {
       cwd: project,
       stdio: "inherit",
@@ -150,8 +162,8 @@ function installWorkspace(root: string, workspace: string) {
 }
 
 /**
- * Runs the packaged launcher in `npm/cli/bin` on the native image that the
- * qualification job already built: the launcher runs the CLI inside it.
+ * Runs the product, by default the packaged launcher in `npm/cli/bin`, on the
+ * native image that the qualification job already built.
  */
 export function produceProjects<Project>(
   product: ProjectProduct<Project>,
@@ -162,10 +174,9 @@ export function produceProjects<Project>(
   bundles: string,
   executable: string,
 ) {
-  const launcher = path.join(root, "npm/cli/bin/vize");
-  const locks = Object.keys(CHECK_VUE_MODES).map(
-    (vue) => `${fixtureDirectory}/vue-${vue}/package-lock.json`,
-  );
+  const target = path.join(root, product.target ?? "npm/cli/bin/vize");
+  const installs = product.installs ?? vueModeInstalls;
+  const locks = Object.values(installs).map((fixture) => `${fixture}/package-lock.json`);
   const context = {
     ...shared,
     dependencySha256: digest({
@@ -179,10 +190,10 @@ export function produceProjects<Project>(
     const output = path.join(directory, "capture.json");
     const workspace = realpathSync(mkdtempSync(path.join(tmpdir(), "vize-project-")));
     try {
-      installWorkspace(root, workspace);
+      installWorkspace(root, workspace, installs);
       const { status, signal, error, stdout, stderr } = spawnSync(
         executable,
-        [path.join(root, "tools/support/compat/v1", product.worker), launcher, workspace, output],
+        [path.join(root, "tools/support/compat/v1", product.worker), target, workspace, output],
         { cwd: root, encoding: "utf8", timeout: 300_000 },
       );
       const result = { status, signal, error: error?.message ?? null, stdout, stderr };
@@ -201,7 +212,7 @@ export function produceProjects<Project>(
       { flag: "wx" },
     );
   console.log(
-    `Verified ${product.selectors().length} ${product.id} selectors through the packaged launcher in two independent processes`,
+    `Verified ${product.selectors().length} ${product.id} selectors through ${product.target ?? "the packaged launcher"} in two independent processes`,
   );
   return { context, bundles: verified };
 }
