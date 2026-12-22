@@ -4,7 +4,7 @@ use std::cell::OnceCell;
 
 use oxc_allocator::Allocator;
 use oxc_parser::ParserReturn;
-use oxc_span::SourceType;
+use oxc_span::{FileExtension, SourceType};
 use vize_carton::profile;
 use vize_croquis::script_parser::{ScriptParses, SharedProgram, parse_original_for_analysis};
 
@@ -69,12 +69,10 @@ impl<'a, 'p> SfcScriptParses<'a, 'p> {
     /// The language Vue compiles a script block as: JSX only under
     /// `lang="jsx"` or `lang="tsx"`.
     pub fn compile_language(lang: Option<&str>) -> SourceType {
-        let path = if matches!(lang.map(str::trim), Some("tsx" | "jsx")) {
-            "script.tsx"
-        } else {
-            "script.ts"
-        };
-        SourceType::from_path(path).unwrap_or_default()
+        SourceType::from(match lang.map(str::trim) {
+            Some("tsx" | "jsx") => FileExtension::Tsx,
+            _ => FileExtension::Ts,
+        })
     }
 
     /// The descriptor these blocks belong to.
