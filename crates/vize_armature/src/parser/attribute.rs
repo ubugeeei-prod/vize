@@ -144,13 +144,17 @@ impl<'a> Parser<'a> {
 
     /// Process attribute end
     pub(super) fn on_attrib_end_impl(&mut self, quote: QuoteType, end: usize) {
-        // Handle regular attribute
-        if let Some(attr) = self.current_attr.take() {
+        // Only one of the two is pending. `take` copies the whole record before
+        // it tests the tag, so ask first and leave the absent one alone.
+        if self.current_attr.is_some()
+            && let Some(attr) = self.current_attr.take()
+        {
             self.finish_attribute(attr, quote, end);
         }
 
-        // Handle directive
-        if let Some(dir) = self.current_dir.take() {
+        if self.current_dir.is_some()
+            && let Some(dir) = self.current_dir.take()
+        {
             self.finish_directive(dir, quote, end);
         }
     }
