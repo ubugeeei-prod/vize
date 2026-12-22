@@ -37,6 +37,13 @@ export const vueCatalogueAdditionExplanations: readonly ExplanationRecord[] = [
     "独自の修飾子を付けず、通常のコンポーネントの `v-model` を使います。大文字化が必要なら、その処理を明示的に実装します。",
   ],
   [
+    "vue/no-v-model-on-scope-variable",
+    "`item` is a parameter of the generated loop function, so assigning it cannot update `items`.",
+    "`items[index]` writes the entry of the source list.",
+    "`item` は生成されるループ関数の引数なので、代入しても `items` は更新されません。",
+    "`items[index]` なら元のリストの要素に書き込みます。",
+  ],
+  [
     "vue/no-ref-object-reactivity-loss",
     "Reading `count.value` into `snapshot` at the script root captures the current number rather than a value that follows later ref updates.",
     "A computed getter reads `count.value` when its dependency changes, preserving a reactive result instead of a root-scope copy.",
