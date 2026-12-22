@@ -404,11 +404,25 @@ fn intrinsic_static_boolean_attributes_accept_html_presence_spellings() {
             .count(),
         2
     );
-    assert!(generated.code.contains("\"input\", \"checked\"\n>(true)"));
-    assert!(generated.code.contains("\"input\", \"title\"\n>(\"\")"));
-    assert!(
+    assert_eq!(
         generated
             .code
-            .contains("\"input\", \"disabled\"\n>(\"invalid\")")
+            .matches("\"input\", \"checked\"\n>(true)")
+            .count(),
+        1
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"input\", \"title\"\n>(\"\")")
+            .count(),
+        1
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"input\", \"disabled\"\n>(\"invalid\")")
+            .count(),
+        1
     );
 }
