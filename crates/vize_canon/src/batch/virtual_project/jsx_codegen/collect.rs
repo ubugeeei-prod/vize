@@ -8,7 +8,7 @@
 
 use vize_carton::{String as CompactString, ToCompactString};
 use vize_relief::{
-    ExpressionNode, RootNode, TemplateChildNode,
+    ElementNode, ExpressionNode, RootNode, TemplateChildNode,
     elements::PropNode,
     expressions::{CompoundExpressionChild, CompoundExpressionNode},
 };
@@ -62,36 +62,12 @@ pub(super) fn collect_child(
 ) {
     match child {
         TemplateChildNode::Element(element) => {
-            // A scoped slot binds its parameter pattern over the slot body, so
-            // it owns both the pattern and the body; collecting them through the
-            // ordinary prop/child walk would re-emit the pattern as a bare read
-            // and evaluate the body outside the scope it introduces (#4042).
-            if let Some(host) = host
-                && let Some(scope) = slot::collect(element, host, check_native_props)
-            {
-                out.push(JsxEmit::SlotScope(scope));
-                return;
-            }
-            let semantic_component = component::collect(element);
-            let has_semantic_component = semantic_component.is_some();
-            let slot_host = semantic_component
-                .as_ref()
-                .map(|component| component.tag().clone());
-            if let Some(component) = semantic_component {
-                out.push(JsxEmit::Component(component));
-            }
-            let native = check_native_props
-                && element.tag_type == vize_relief::ElementType::Element
-                && vize_carton::is_native_tag(element.tag);
-            for prop in &element.props {
-                if native && let Some(prop) = native_prop(element.tag, prop) {
-                    out.push(prop);
-                } else if !has_semantic_component || !component::captures_prop(element, prop) {
-                    collect_prop(prop, out);
-                }
-            }
-            for child in &element.children {
-                collect_child(child, out, slot_host.as_ref(), check_native_props);
+            if check_native_props && let Some((index, guard)) = authored_if_guard(element) {
+                let mut body = Vec::new();
+                collect_element(element, &mut body, host, check_native_props, Some(index));
+                out.push(JsxEmit::ConditionalScope(vec![(Some(guard), body)]));
+            } else {
+                collect_element(element, out, host, check_native_props, None);
             }
         }
         TemplateChildNode::Interpolation(interpolation) => {
@@ -172,6 +148,64 @@ pub(super) fn collect_child(
         TemplateChildNode::Text(_)
         | TemplateChildNode::Comment(_)
         | TemplateChildNode::Hoisted(_) => {}
+    }
+}
+
+// An authored JSX v-if is still an element directive in tooling's lowered
+// tree. Guard the element itself and its descendants, emitting the condition
+// only here so it is evaluated/mapped once rather than as a second prop read.
+fn authored_if_guard(element: &ElementNode<'_>) -> Option<(usize, JsxExpr)> {
+    element.props.iter().enumerate().find_map(|(index, prop)| {
+        let PropNode::Directive(directive) = prop else {
+            return None;
+        };
+        if directive.name != "if" || directive.arg.is_some() || !directive.modifiers.is_empty() {
+            return None;
+        }
+        Some((index, expr_of(directive.exp.as_ref()?)?))
+    })
+}
+
+fn collect_element(
+    element: &ElementNode<'_>,
+    out: &mut Vec<JsxEmit>,
+    host: Option<&JsxExpr>,
+    check_native_props: bool,
+    guard_index: Option<usize>,
+) {
+    // A scoped slot binds its parameter pattern over the slot body, so
+    // it owns both the pattern and the body; collecting them through the
+    // ordinary prop/child walk would re-emit the pattern as a bare read
+    // and evaluate the body outside the scope it introduces (#4042).
+    if let Some(host) = host
+        && let Some(scope) = slot::collect(element, host, check_native_props)
+    {
+        out.push(JsxEmit::SlotScope(scope));
+        return;
+    }
+    let semantic_component = component::collect(element);
+    let has_semantic_component = semantic_component.is_some();
+    let slot_host = semantic_component
+        .as_ref()
+        .map(|component| component.tag().clone());
+    if let Some(component) = semantic_component {
+        out.push(JsxEmit::Component(component));
+    }
+    let native = check_native_props
+        && element.tag_type == vize_relief::ElementType::Element
+        && vize_carton::is_native_tag(element.tag);
+    for (index, prop) in element.props.iter().enumerate() {
+        if Some(index) == guard_index {
+            continue;
+        }
+        if native && let Some(prop) = native_prop(element.tag, prop) {
+            out.push(prop);
+        } else if !has_semantic_component || !component::captures_prop(element, prop) {
+            collect_prop(prop, out);
+        }
+    }
+    for child in &element.children {
+        collect_child(child, out, slot_host.as_ref(), check_native_props);
     }
 }
 

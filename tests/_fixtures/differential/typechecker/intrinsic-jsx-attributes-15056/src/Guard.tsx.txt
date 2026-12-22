@@ -9,3 +9,11 @@ export function guardedByAnd(value: string | null) {
 export function unguarded(value: string | null) {
     return <p title={value} />;
 }
+
+export function guardedByDirective(value: string | null) {
+    return <p v-if={value !== null} title={value} />;
+}
+
+export function guardedByAncestor(value: string | null) {
+    return <div v-if={value !== null}><p title={value} /></div>;
+}
