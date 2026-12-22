@@ -19,6 +19,7 @@ use zed_installation::{get_zed_extensions_dir, zed_dev_extension_dir, zed_status
 
 mod editor_files;
 
+use crate::cli::LanguageServer;
 use crate::commands::lsp::{LspTransport, transport_from_port};
 use editor_files::{copy_dir_all, find_vscode_vsix, find_zed_extension_source, vscode_source_dir};
 
@@ -90,11 +91,11 @@ pub fn run_editor(command: IdeCommands) {
 
 /// Run the language server (`vize ide` without an editor subcommand). The
 /// `vize` executable hands this to `vize-lsp`.
-pub fn run_lsp(args: IdeArgs) {
+pub fn run_lsp<S: LanguageServer>(args: IdeArgs) {
     let result = match transport_from_port(args.port) {
-        LspTransport::Stdio => vize_maestro::serve_blocking(),
+        LspTransport::Stdio => S::serve_stdio(),
         LspTransport::Tcp(port) => {
-            crate::commands::lsp::serve_tcp(port, args.token_file.as_deref())
+            crate::commands::lsp::serve_tcp::<S>(port, args.token_file.as_deref())
         }
     };
 

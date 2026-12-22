@@ -17,7 +17,6 @@
 //! - [`patina`] - Vue SFC linter
 //! - [`canon`] - Vue-aware type checking and virtual TS generation
 //! - [`musea`] - Musea art parsing and documentation core
-//! - [`maestro`] - Language Server Protocol (LSP) implementation
 
 extern crate alloc;
 
@@ -89,10 +88,6 @@ pub use vize_canon as canon;
 
 /// Musea art parsing and documentation core.
 pub use vize_musea as musea;
-
-/// Language Server Protocol (LSP) implementation.
-#[cfg(feature = "maestro")]
-pub use vize_maestro as maestro;
 
 /// Compose SDK record batches with the component facts used by Doctor.
 #[cfg(feature = "plugin-template-facts")]
