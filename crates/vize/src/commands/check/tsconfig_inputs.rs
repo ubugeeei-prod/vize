@@ -308,7 +308,7 @@ fn collect_default_check_files_for_tsconfig(
     let selected_enough =
         |files: &Vec<PathBuf>| selection == InputSelection::Any && !files.is_empty();
     let mut noted = false;
-    let mut explicit_names = Vec::new();
+    let explicit_start = files.len();
 
     for file in &spec.files {
         if selected_enough(files) {
@@ -335,7 +335,6 @@ fn collect_default_check_files_for_tsconfig(
             && !is_generated_codegen_declaration_path(&resolved)
             && seen.insert(resolved.clone())
         {
-            explicit_names.push(named);
             files.push(resolved);
         }
     }
@@ -389,9 +388,8 @@ fn collect_default_check_files_for_tsconfig(
             None => walk(selection),
         };
         noted |= scan.noted;
-        let scan_start = files.len();
         let mut collected_entries = scan.used_linked_walk.then(|| {
-            explicit_names
+            files[explicit_start..]
                 .iter()
                 .map(|path| directory_entry_identity(path))
                 .collect::<FxHashSet<_>>()
@@ -451,9 +449,8 @@ fn collect_default_check_files_for_tsconfig(
             }
             if used_linked_walk && collected_entries.is_none() {
                 collected_entries = Some(
-                    explicit_names
+                    files[explicit_start..]
                         .iter()
-                        .chain(files.iter().skip(scan_start))
                         .map(|path| directory_entry_identity(path))
                         .collect(),
                 );
