@@ -153,7 +153,7 @@ attribute names are accepted, rather than promising whole-checker parity.
 
 `vue.typeChecker.optionsApi` resolves Vue 3 Options API template bindings from `data`, `computed`, `methods`, `inject`, `setup`, and `props` in ordinary `<script> export default { ... }` components. It is enabled by default in the standard build, matching `vue-tsc`. Script-setup components skip this path. Set `optionsApi: false` to disable it.
 
-Vue 2.7 and Nuxt 2 compatibility require the separate `legacy` build. `vue.typeChecker.legacyVue2` supplies the Nuxt 2 template globals. Keep the target Vue dependencies and ambient declarations in the owning package; choosing a Corsa executable does not select a Vue type version.
+The npm packages include Vue 2.7 and Nuxt 2 compatibility. Select it with `vue.version`. `vue.typeChecker.legacyVue2` supplies the Nuxt 2 template globals. Keep the target Vue dependencies and ambient declarations in the owning package; choosing a Corsa executable does not select a Vue type version.
 
 ## Experimental Flat Entries
 
