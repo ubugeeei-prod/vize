@@ -6,6 +6,7 @@ import type { ResolvedMuseaToolbarControl } from "../toolbar.js";
  * manage virtual modules for gallery, manifest, preview, and art files.
  */
 
+import fs from "node:fs";
 import path from "node:path";
 import type { ModuleNode } from "vite";
 
@@ -16,6 +17,7 @@ import { generateGalleryModule } from "../gallery/module.js";
 import { generatePreviewModule } from "../preview/index.js";
 import { generateManifestModule } from "../manifest.js";
 import { generateArtModule } from "../art-module.js";
+import { variantCompileError } from "../art-variant-error.js";
 import { compileVariantSfc } from "../art-variant-sfc.js";
 import { generateSharedSetupModule, sharedBindingNames } from "../art-shared-setup.js";
 import { parseScriptSetupForArt } from "../art-module.js";
@@ -193,9 +195,14 @@ export function createLoad(state: VirtualModuleState) {
             attrs: variant.attrs,
           });
           if (compiled.errors.length > 0) {
-            throw new Error(
-              `Failed to compile <art> variant "${variantName}" in ${artPath}:\n${compiled.errors.join("\n")}`,
-            );
+            throw variantCompileError({
+              file: artPath,
+              text: fs.readFileSync(artPath, "utf8"),
+              name: variantName,
+              generated: compiled.source,
+              errors: compiled.errors,
+              details: compiled.details,
+            });
           }
           // An empty module is a valid module to Vite, so it would surface far
           // from here as a variant that resolves to `undefined` at render time.

@@ -24,6 +24,8 @@
 import path from "node:path";
 
 import { assertStaticExpression, loadNative } from "./native-loader.js";
+import type { SfcErrorDetail } from "../../shared/code-frame.ts";
+import { VARIANT_BINDINGS_ATTRIBUTE } from "./art-variant-error.js";
 import { resolveArtComponent } from "./art-component.js";
 import {
   importDeclaresName,
@@ -53,6 +55,10 @@ function rebaseScriptSetup(scriptSetup: string, artDir: string): string {
 export type VariantSfcResult = {
   code: string;
   errors: string[];
+  /** The same errors one by one, placed in `source`. Older native bindings send none. */
+  details?: SfcErrorDetail[];
+  /** The generated component that was compiled. */
+  source: string;
 };
 
 /**
@@ -205,7 +211,7 @@ function injectVariantBindings(
   const escaped = componentBindingName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return template.replace(
     new RegExp(`<${escaped}(?=[\\s/>])`),
-    `<${componentBindingName} v-bind="__museaVariantBindings"`,
+    `<${componentBindingName} ${VARIANT_BINDINGS_ATTRIBUTE}`,
   );
 }
 
@@ -250,6 +256,8 @@ export function compileVariantSfc(
   const result = loadNative().compileSfc(source, { filename });
   return {
     code: result.code ?? "",
+    source,
+    ...(result.errorDetails ? { details: result.errorDetails } : {}),
     errors: (result.errors ?? []).map((error) =>
       typeof error === "string"
         ? error
