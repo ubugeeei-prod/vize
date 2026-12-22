@@ -22,7 +22,10 @@ fn jsx(source: &str, mode: JsxOutputMode, ssr: bool, standalone: bool) -> (Value
             &allocator,
             source,
             JsxLang::Tsx,
-            VaporCompileOptions { ssr },
+            VaporCompileOptions {
+                ssr,
+                ..Default::default()
+            },
         );
         json!({"components":result.components.into_iter().map(|c|json!({"code":c.code,"templates":c.templates})).collect::<Vec<_>>(),"errors":result.diagnostics.iter().map(|d|format!("{d:?}")).collect::<Vec<_>>()})
     } else {

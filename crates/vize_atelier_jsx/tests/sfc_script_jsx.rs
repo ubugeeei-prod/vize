@@ -4,7 +4,10 @@
 //! does, and the JSX lowering compiles that module. Each module here is the
 //! whole lowered output.
 
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
+use vize_atelier_jsx::{
+    HostScope, JsxCompileConfig, JsxComponent, JsxLang, JsxOutputMode, VaporCompileOptions,
+    compile_jsx,
+};
 use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 use vize_l0::Allocator;
 
@@ -92,5 +95,49 @@ return ((_ctx, _cache) => {
 })(undefined, [])
 })() }
 "#
+    );
+}
+
+#[test]
+fn a_scoped_sfc_marks_the_vapor_templates_of_its_own_component_only() {
+    let templates = |component: &str| {
+        let allocator = Allocator::new();
+        let config = JsxCompileConfig {
+            default_mode: JsxOutputMode::Vapor,
+            vapor: VaporCompileOptions {
+                host_scope: Some(HostScope {
+                    component: component.into(),
+                    scope_id: "data-v-1a2b3c4d".into(),
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let output = compile_jsx(
+            &allocator,
+            "const Helper = () => <i>helper</i>\nconst _sfc_main = () => <p class=\"a\"><b>own</b></p>\n",
+            JsxLang::Jsx,
+            &config,
+        );
+        assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        output
+            .components
+            .into_iter()
+            .map(|component| match component {
+                JsxComponent::Vapor(component) => component.templates,
+                JsxComponent::Vdom(_) => panic!("the default mode is Vapor"),
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        templates("_sfc_main"),
+        [
+            ["<i>helper</i>"],
+            ["<p data-v-1a2b3c4d class=\"a\"><b data-v-1a2b3c4d>own</b></p>"],
+        ]
+    );
+    assert_eq!(
+        templates("Other"),
+        [["<i>helper</i>"], ["<p class=\"a\"><b>own</b></p>"]]
     );
 }

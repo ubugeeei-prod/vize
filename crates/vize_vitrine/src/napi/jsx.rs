@@ -29,7 +29,7 @@
 #[cfg(feature = "napi")]
 use napi_derive::napi;
 use vize_atelier_jsx::{
-    JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx as jsx_compile,
+    HostScope, JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx as jsx_compile,
 };
 use vize_l0::Allocator;
 
@@ -61,6 +61,19 @@ pub struct JsxCompileOptionsNapi {
     pub source_map: Option<bool>,
     /// Emit SSR render code instead of client render code.
     pub ssr: Option<bool>,
+    /// The component that renders a single-file component's own output, with the
+    /// scope id of that file's scoped styles. Only client Vapor templates need
+    /// it; the VDOM runtime adds the attribute itself.
+    pub host_scope: Option<JsxHostScopeNapi>,
+}
+
+/// The scope id a host single-file component gives one of its JSX components.
+#[cfg_attr(feature = "napi", napi(object))]
+pub struct JsxHostScopeNapi {
+    /// Name the component is bound to in the module.
+    pub component: String,
+    /// The scope attribute, e.g. `data-v-1a2b3c4d`.
+    pub scope_id: String,
 }
 
 /// A JSX component's extracted `<style scoped>` block, surfaced to the bundler
@@ -164,6 +177,11 @@ fn compile_jsx_impl(
     // Every backend carries its genuine per-root source origins into the
     // complete authored module when maps are requested.
     config.vdom.source_map = opts.source_map.unwrap_or(false);
+
+    config.vapor.host_scope = opts.host_scope.map(|host| HostScope {
+        component: host.component.as_str().into(),
+        scope_id: host.scope_id.as_str().into(),
+    });
 
     let allocator = Allocator::new();
     let output = jsx_compile(&allocator, &source, lang, &config);

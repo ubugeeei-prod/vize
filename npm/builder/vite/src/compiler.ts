@@ -171,6 +171,8 @@ export interface JsxCompileFileOptions {
    * produced none, e.g. a Vapor component or a multi-component module).
    */
   sourceMap?: boolean;
+  /** The component that is an SFC's own output, and that SFC's scope id. */
+  hostScope?: { component: string; scopeId: string };
 }
 
 /**
@@ -195,6 +197,7 @@ export function compileJsxModule(
     jsxCompat: options.jsxCompat,
     vapor: options.vapor ?? false,
     sourceMap: options.sourceMap ?? false,
+    hostScope: options.hostScope,
   });
 
   if (result.errors.length > 0) {

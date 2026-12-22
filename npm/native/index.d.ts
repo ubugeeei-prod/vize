@@ -972,6 +972,12 @@ export interface JsxCompileOptionsNapi {
   sourceMap?: boolean;
   /** Emit SSR render code instead of client render code. */
   ssr?: boolean;
+  /**
+   * The component that renders a single-file component's own output, with the
+   * scope id of that file's scoped styles. Only client Vapor templates need
+   * it; the VDOM runtime adds the attribute itself.
+   */
+  hostScope?: JsxHostScopeNapi;
 }
 
 /** Result of [`compile_jsx`]. */
@@ -1001,6 +1007,14 @@ export interface JsxCompileResultNapi {
    * through the same path SFC styles use (#1533).
    */
   scopedStyles: Array<JsxScopedStyleNapi>;
+}
+
+/** The scope id a host single-file component gives one of its JSX components. */
+export interface JsxHostScopeNapi {
+  /** Name the component is bound to in the module. */
+  component: string;
+  /** The scope attribute, e.g. `data-v-1a2b3c4d`. */
+  scopeId: string;
 }
 
 /**

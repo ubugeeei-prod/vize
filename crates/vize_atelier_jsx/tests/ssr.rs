@@ -231,7 +231,10 @@ fn vapor_server_slots_capture_all_nine_complete_modules() {
                 &allocator,
                 source,
                 JsxLang::Jsx,
-                VaporCompileOptions { ssr: true },
+                VaporCompileOptions {
+                    ssr: true,
+                    ..Default::default()
+                },
             );
             assert!(
                 output.diagnostics.is_empty(),

@@ -33,6 +33,19 @@ pub struct VaporCompileOptions {
     /// `vize_atelier_ssr`'s `ssrRender` codegen and [`VaporComponent::code`]
     /// holds an HTML-string render function.
     pub ssr: bool,
+    /// The component that renders a single-file component's own output, and the
+    /// scope id its elements carry. Client templates are static HTML, so the
+    /// Vapor runtime cannot add the attribute to them later.
+    pub host_scope: Option<HostScope>,
+}
+
+/// The scope id a host single-file component gives one of its components.
+#[derive(Debug, Clone)]
+pub struct HostScope {
+    /// Name the component is bound to in the module.
+    pub component: String,
+    /// The scope attribute, e.g. `data-v-1a2b3c4d`.
+    pub scope_id: String,
 }
 
 /// One compiled Vapor component.
@@ -206,6 +219,14 @@ pub(crate) fn compile_root_to_vapor_with_origins(
     // lowering before escaping and source mapping.
     let scoped_style =
         scoped_css.map(|css| build_scoped_style(component_name.as_deref(), css.as_str()));
+    let host_scope = options
+        .host_scope
+        .as_ref()
+        .filter(|host| component_name.as_deref() == Some(host.component.as_str()));
+    let scope_id = scoped_style
+        .as_ref()
+        .map(|style| style.scope_id.as_str())
+        .or_else(|| host_scope.map(|host| host.scope_id.as_str()));
 
     let transform_opts = TransformOptions {
         // JSX render fns close over the setup scope; don't prefix `_ctx.`.
@@ -230,7 +251,7 @@ pub(crate) fn compile_root_to_vapor_with_origins(
         &root,
         source,
         bindings,
-        scoped_style.as_ref().map(|style| style.scope_id.as_str()),
+        scope_id,
         VaporGenerateOptions { jsx_closure: true },
         VaporGenerateExperimentalOptions {
             jsx_children,

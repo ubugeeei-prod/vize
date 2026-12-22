@@ -115,7 +115,10 @@ fn ssr_component_metadata_snapshot() {
         &bump,
         "const Widget = () => <div/>;",
         JsxLang::Jsx,
-        VaporCompileOptions { ssr: true },
+        VaporCompileOptions {
+            ssr: true,
+            ..Default::default()
+        },
     );
 
     assert_eq!(out.components[0].component_name.as_deref(), Some("Widget"));
