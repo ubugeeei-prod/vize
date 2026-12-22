@@ -1,0 +1,67 @@
+use std::fs;
+use std::os::unix::fs::symlink;
+use std::path::{Path, PathBuf};
+
+use super::{TsconfigInputCache, collect_default_check_files};
+
+fn selected(root: &Path, config: &str) -> Vec<PathBuf> {
+    let path = root.join("tsconfig.json");
+    fs::write(&path, config).unwrap();
+    collect_default_check_files(root, Some(&path), false, &mut TsconfigInputCache::default())
+}
+
+#[test]
+fn configured_walk_keeps_the_first_eligible_link_once_and_preserves_its_spelling() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for directory in ["src", "shared", ".git/notes"] {
+        fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    fs::write(root.join("src/main.ts"), "export const ok = true;").unwrap();
+    fs::write(
+        root.join("shared/count.ts"),
+        "export const count: number = 'one';",
+    )
+    .unwrap();
+    fs::write(root.join(".git/notes/private.ts"), "export {};").unwrap();
+    // Create aliases out of order. A parent cycle and a broken link are not inputs.
+    symlink("../shared", root.join("src/z")).unwrap();
+    symlink("../shared", root.join("src/a")).unwrap();
+    symlink("..", root.join("src/parent")).unwrap();
+    symlink("../missing", root.join("src/broken")).unwrap();
+    symlink("../.git/notes", root.join("src/git")).unwrap();
+
+    assert_eq!(
+        selected(&root, r#"{"include":["src"]}"#),
+        [root.join("src/a/count.ts"), root.join("src/main.ts")]
+    );
+    assert_eq!(
+        selected(&root, r#"{"include":["src/z/**/*.ts"]}"#),
+        [root.join("src/z/count.ts")]
+    );
+    assert_eq!(
+        selected(&root, r#"{"include":["src"],"exclude":["src/a"]}"#),
+        [root.join("src/main.ts")]
+    );
+}
+
+#[test]
+fn configured_walk_does_not_add_an_external_tree_via_a_link() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let project = root.join("project");
+    fs::create_dir_all(project.join("src")).unwrap();
+    fs::create_dir(root.join("outside")).unwrap();
+    fs::write(project.join("src/main.ts"), "export {};").unwrap();
+    fs::write(root.join("outside/secret.ts"), "export {};").unwrap();
+    symlink("../../outside", project.join("src/link")).unwrap();
+
+    assert_eq!(
+        selected(&project, r#"{"include":["src"]}"#),
+        [project.join("src/main.ts")]
+    );
+    assert_eq!(
+        selected(&project, r#"{"include":["src","../outside"]}"#),
+        [root.join("outside/secret.ts"), project.join("src/main.ts")]
+    );
+}
