@@ -17,24 +17,7 @@ pub(super) fn absolutize(
     } else {
         cwd.join(path)
     };
-    let canonical = canonical_paths.canonicalize(&joined);
-    // A collected source can have an authored in-project directory spelling.
-    // Keep it for relative resolution only when both identities stay in cwd.
-    if joined.starts_with(cwd)
-        && canonical.starts_with(cwd)
-        && !vize_carton::path::is_git_metadata_path(&joined)
-        && !vize_carton::path::is_git_metadata_path(&canonical)
-        && joined
-            .strip_prefix(cwd)
-            .is_ok_and(|relative| {
-                relative
-                    .components()
-                    .all(|component| matches!(component, std::path::Component::Normal(_)))
-            })
-    {
-        return Some(joined);
-    }
-    Some(canonical)
+    Some(canonical_paths.canonicalize(&joined))
 }
 
 /// Positive local import edges resolved during one check invocation.
