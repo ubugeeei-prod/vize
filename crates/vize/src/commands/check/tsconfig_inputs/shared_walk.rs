@@ -60,7 +60,7 @@ impl ProgramInputWalk {
         include_hidden_declarations: bool,
         walk_all: impl FnOnce() -> IncludeRootScan,
         walk_selection: impl FnOnce() -> IncludeRootScan,
-    ) -> (Vec<PathBuf>, bool, bool) {
+    ) -> IncludeRootScan {
         let listing = self.listing.get_or_init(|| {
             let scan = walk_all();
             Listing {
@@ -77,8 +77,7 @@ impl ProgramInputWalk {
             || (listing.used_linked_walk
                 && listing.include_hidden_declarations != include_hidden_declarations)
         {
-            let scan = walk_selection();
-            return (scan.files, scan.noted, scan.covered_project_hidden_roots);
+            return walk_selection();
         }
         let files = &listing.files;
         let any = !files.is_empty();
@@ -101,7 +100,12 @@ impl ProgramInputWalk {
                 (declarations, noted)
             }
         };
-        (selected, noted, listing.covered_project_hidden_roots)
+        IncludeRootScan {
+            files: selected,
+            noted,
+            covered_project_hidden_roots: listing.covered_project_hidden_roots,
+            used_linked_walk: listing.used_linked_walk,
+        }
     }
 }
 

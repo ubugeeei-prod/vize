@@ -108,7 +108,7 @@ pub(crate) use type_references::{
 pub(crate) use collect::walk_probe;
 use collect::{
     collect_noting_any_input, collect_supported_files_for_include_roots,
-    collect_supported_files_with_options, explicit_hidden_include_roots,
+    collect_supported_files_with_options, directory_entry_identity, explicit_hidden_include_roots,
     explicit_hidden_pattern_roots,
 };
 pub(super) use glob::normalize_input_path;
@@ -386,7 +386,7 @@ fn collect_default_check_files_for_tsconfig(
                 },
             )
         };
-        let (collected, passed_input, covered_project_hidden_roots) = match include_walk {
+        let scan = match include_walk {
             Some(include_walk) => include_walk.select(
                 shared_walk::WalkKey {
                     project_root: normalized_project_root.clone(),
@@ -399,13 +399,16 @@ fn collect_default_check_files_for_tsconfig(
                 || walk(InputSelection::All),
                 || walk(selection),
             ),
-            None => {
-                let scan = walk(selection);
-                (scan.files, scan.noted, scan.covered_project_hidden_roots)
-            }
+            None => walk(selection),
         };
-        noted |= passed_input;
-        for path in collected {
+        noted |= scan.noted;
+        let mut collected_entries = scan.used_linked_walk.then(|| {
+            scan.files
+                .iter()
+                .map(|path| directory_entry_identity(path))
+                .collect::<FxHashSet<_>>()
+        });
+        for path in scan.files {
             if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
                 files.push(path);
             }
@@ -423,7 +426,7 @@ fn collect_default_check_files_for_tsconfig(
             explicit_hidden_pattern_roots(includes)
         };
         for root in hidden_roots {
-            if covered_project_hidden_roots
+            if scan.covered_project_hidden_roots
                 && !include_hidden_tsconfig_roots
                 && root.starts_with(&normalized_project_root)
                 && matching::should_skip_generated_for_root(&root)
@@ -456,7 +459,12 @@ fn collect_default_check_files_for_tsconfig(
                 if !include_hidden_tsconfig_roots && is_declaration_path(&path) {
                     continue;
                 }
-                if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
+                if !is_generated_codegen_declaration_path(&path)
+                    && collected_entries
+                        .as_mut()
+                        .is_none_or(|entries| entries.insert(directory_entry_identity(&path)))
+                    && seen.insert(path.clone())
+                {
                     files.push(path);
                 }
             }

@@ -4,7 +4,7 @@ use vize_l0::FxHashSet;
 
 use super::{
     FileCollectionOptions, GlobSpec, InputSelection, SERIAL_WALK_DIRECTORY_BUDGET,
-    normalize_input_path, walk,
+    linked_directories, normalize_input_path, walk,
 };
 
 pub(in crate::commands::check::tsconfig_inputs) struct IncludeRootScan {
@@ -39,22 +39,33 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
         }
     }
 
+    let any = options.selection == InputSelection::Any;
+    let options = if any && roots.len() > 1 {
+        FileCollectionOptions {
+            selection: InputSelection::All,
+            ..options
+        }
+    } else {
+        options
+    };
     let mut files = Vec::new();
     let mut seen_files = FxHashSet::default();
     let mut noted = false;
     let mut covered_project_hidden_roots = false;
     let mut saw_linked_walk = false;
-    for root in roots {
+    let mut detected_links = Vec::with_capacity(roots.len());
+    for root in &roots {
         let (walked, passed_input, covered_hidden_roots) = walk(
-            &root,
+            root,
             includes,
             excludes,
             options,
             SERIAL_WALK_DIRECTORY_BUDGET,
         );
-        if root == normalized_project_root {
+        if root.as_path() == normalized_project_root {
             covered_project_hidden_roots = covered_hidden_roots;
         }
+        detected_links.push(covered_hidden_roots);
         saw_linked_walk |= covered_hidden_roots;
         noted |= passed_input;
         for path in walked {
@@ -66,28 +77,47 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
             break;
         }
     }
-    if saw_linked_walk {
-        // Reconcile repeated directory entries, not resolved file targets.
-        // Distinct file symlinks keep their own names and import contexts.
-        let mut physical_entries = FxHashSet::default();
-        files.retain(|path| {
-            let physical_entry = path
-                .parent()
-                .zip(path.file_name())
-                .and_then(|(parent, name)| {
-                    parent.canonicalize().ok().map(|directory| {
-                        vize_l0::path::normalize_windows_verbatim_path(directory).join(name)
-                    })
-                })
-                .unwrap_or_else(|| path.clone());
-            physical_entries.insert(physical_entry)
-        });
+    if saw_linked_walk && roots.len() > 1 && options.selection != InputSelection::Any {
+        // Rerun only the already approved roots in linked mode. The first
+        // spelling claims each directory, even if no file in it was selected.
+        files.clear();
+        noted = false;
+        let mut claims = FxHashSet::default();
+        for (root, follow_directory_links) in roots.into_iter().zip(detected_links) {
+            let (walked, passed_input) = linked_directories::walk_with_claims(
+                &root,
+                &root,
+                includes,
+                excludes,
+                options,
+                &mut claims,
+                follow_directory_links,
+            );
+            files.extend(walked);
+            noted |= passed_input;
+        }
     }
     files.sort();
+    if any {
+        files.truncate(1);
+    }
     IncludeRootScan {
         files,
         noted,
         covered_project_hidden_roots,
         used_linked_walk: saw_linked_walk,
     }
+}
+
+pub(in crate::commands::check::tsconfig_inputs) fn directory_entry_identity(
+    path: &Path,
+) -> PathBuf {
+    path.parent()
+        .zip(path.file_name())
+        .and_then(|(parent, name)| {
+            parent.canonicalize().ok().map(|directory| {
+                vize_l0::path::normalize_windows_verbatim_path(directory).join(name)
+            })
+        })
+        .unwrap_or_else(|| path.to_path_buf())
 }
