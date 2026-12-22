@@ -429,9 +429,72 @@ jobs {
     }
   }
 
+  // The language server is its own executable, driven here over stdio.
+  `lsp-five-case` {
+    name = "Produce actual language server five-case receipts"
+    needs = "inventory-contract"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 45
+    env {
+      SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+      CARGO_INCREMENTAL = "0"
+    }
+    steps = new Listing {
+      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
+      ci.workspaceVp()
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "24"; `package-manager-cache` = false }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "editor-conformance"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
+      ci.command("Install the Vue 2.7 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-lsp-five-case/vue27")
+      ci.command("Install the Vue 3 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-lsp-five-case/vue3x")
+      ci.command("Build the server and replay every selector twice", "node tools/commands/release/v1-lsp-five-case.ts")
+      new Dynamic {
+        name = "Publish only verified five-case bundles"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-lsp-server-${{ github.run_attempt }}"
+          path = ".qualification/v1-lsp-five-case/bundles/*.json"
+          `if-no-files-found` = "error"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+      new Dynamic {
+        name = "Preserve both original replays and the observed server"
+        `if` = "${{ !cancelled() }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-lsp-server-${{ github.run_attempt }}"
+          path = """
+            .qualification/v1-lsp-five-case/raw/*.json
+            .qualification/v1-lsp-five-case/raw/*/*.json
+            .qualification/v1-lsp-five-case/raw/*/sessions/*.json
+            target/ci/vize-lsp
+            """
+          `include-hidden-files` = true
+          `if-no-files-found` = "warn"
+          `retention-days` = ci.receiptRetentionDays
+        }
+      }
+    }
+  }
+
   // Exact-candidate admission of the same source, from the receipts this run uploads.
   admission {
-    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case"; "compiler-musl" }
+    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case"; "compiler-musl"; "lsp-five-case" }
     `if` = "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}"
     uses = "./.github/workflows/02-v1-admission.yml"
     with {
