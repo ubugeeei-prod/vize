@@ -278,9 +278,11 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
         PropNode::Attribute(attribute) => {
             let value = match attribute.value.as_ref() {
                 Some(text) => JsxExpr {
-                    content: if vize_l0::is_boolean_attr(attribute.name)
+                    content: if (vize_l0::is_boolean_attr(attribute.name)
                         && (text.content.is_empty()
-                            || text.content.eq_ignore_ascii_case(attribute.name))
+                            || text.content.eq_ignore_ascii_case(attribute.name)))
+                        || (attribute.name.eq_ignore_ascii_case("contenteditable")
+                            && text.content.is_empty())
                     {
                         CompactString::from("true")
                     } else {
@@ -290,7 +292,9 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
                     end: text.loc.span.end,
                 },
                 None => JsxExpr {
-                    content: CompactString::from(if vize_l0::is_boolean_attr(attribute.name) {
+                    content: CompactString::from(if vize_l0::is_boolean_attr(attribute.name)
+                        || attribute.name.eq_ignore_ascii_case("contenteditable")
+                    {
                         "true"
                     } else {
                         "\"\""
