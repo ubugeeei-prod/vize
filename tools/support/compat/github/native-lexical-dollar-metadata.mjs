@@ -245,10 +245,12 @@ export function validateMetadata(output) {
     metadata.buildTools.map((item) => item.tool),
     ["cargo", "rustc"],
   );
+  const channel = /^channel = "(\d+\.\d+\.\d+)"$/mu.exec(text("source/rust-toolchain.toml"))?.[1];
+  assert.ok(channel, "the source toolchain file pins an exact release");
   for (const item of metadata.buildTools) {
     assert.equal(item.status, 0);
     assert.equal(item.signal, null);
-    assert.match(item.stdout, new RegExp(`^${item.tool} 1\\.99\\.0(?: |\\n)`, "u"));
+    assert.equal(item.stdout.split(" ", 2).join(" "), `${item.tool} ${channel}`);
   }
   const environment = metadata.runtimeEnvironment;
   assert.equal(environment.requiredNative, "1");
