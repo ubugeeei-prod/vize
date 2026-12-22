@@ -11,6 +11,7 @@
 import { countNewlines } from "../../../shared/source-map.ts";
 import { compileJsxModule, VizeSfcCompileError } from "../compiler.ts";
 import { composeSourceMaps, parseSourceMap, type SourceMapV3 } from "../utils/source-map.ts";
+import type { CompiledModule } from "../types.ts";
 import type { VizePluginState } from "./state.ts";
 
 // Matches wherever a `jsx` or `tsx` lang attribute could be, and in more places
@@ -87,8 +88,12 @@ export function lowerSfcJsx(
   {
     ssr,
     logWarnings = true,
-    compiledCode,
-  }: { ssr: boolean; logWarnings?: boolean; compiledCode: string },
+    compiled,
+  }: {
+    ssr: boolean;
+    logWarnings?: boolean;
+    compiled: Pick<CompiledModule, "code" | "scopeId" | "hasScoped">;
+  },
 ): { code: string; map: SourceMapV3 | null } {
   const setAside: [string, string][][] = [];
   // A script-only Vapor component gets a generated marker and default
@@ -97,7 +102,7 @@ export function lowerSfcJsx(
   // Style imports and custom blocks are written into the compiled code itself,
   // so the marker is found by its own line rather than by the code before it.
   const marker = "\n_sfc_main.__vapor = true\n";
-  const generated = !ssr && compiledCode.endsWith(`${marker}export default _sfc_main`);
+  const generated = !ssr && compiled.code.endsWith(`${marker}export default _sfc_main`);
   const start = generated ? emitted.code.lastIndexOf(marker) : -1;
   const end = start < 0 ? emitted.code.length : start;
   const suffix = emitted.code.slice(end);
@@ -125,6 +130,10 @@ export function lowerSfcJsx(
       ssr,
       lang: script.lang,
       sourceMap: emitted.map !== null,
+      hostScope:
+        generated && compiled.hasScoped
+          ? { component: "_sfc_main", scopeId: `data-v-${compiled.scopeId}` }
+          : undefined,
     });
   } catch (error) {
     if (!(error instanceof VizeSfcCompileError)) throw error;

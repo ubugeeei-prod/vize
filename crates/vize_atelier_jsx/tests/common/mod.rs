@@ -77,7 +77,15 @@ pub fn vdom_code(source: &str, lang: JsxLang) -> vize_l0::String {
 /// Compile one component to Vapor render code.
 pub fn vapor_code(source: &str, lang: JsxLang, ssr: bool) -> vize_l0::String {
     let bump = Allocator::new();
-    let out = compile_to_vapor(&bump, source, lang, VaporCompileOptions { ssr });
+    let out = compile_to_vapor(
+        &bump,
+        source,
+        lang,
+        VaporCompileOptions {
+            ssr,
+            ..Default::default()
+        },
+    );
     assert!(
         !out.has_errors(),
         "unexpected diagnostics: {:?}",

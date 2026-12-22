@@ -86,7 +86,7 @@ pub use syntax::{
     SyntaxLowerOutput, SyntaxRoot, lower_source_with_lint_syntax,
     lower_source_with_lint_syntax_for_vdom,
 };
-pub use vapor::{VaporCompileOptions, VaporComponent, VaporOutput, compile_to_vapor};
+pub use vapor::{HostScope, VaporCompileOptions, VaporComponent, VaporOutput, compile_to_vapor};
 pub use vdom::{VdomCompileOptions, VdomComponent, VdomOutput, compile_to_vdom};
 
 /// A single lowered render root plus the component metadata recovered from its

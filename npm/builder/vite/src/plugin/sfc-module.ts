@@ -311,7 +311,7 @@ export async function transformSfcModule(
     ? lowerSfcJsx(state, realPath, jsxScript, assembled, {
         ssr: isSsr,
         logWarnings,
-        compiledCode: compiled.code,
+        compiled,
       })
     : assembled;
   // Each rewrite below substitutes inside a single line, but they go through

@@ -306,6 +306,7 @@ export default () => {
 void test("a script-only Vapor component keeps its styles and custom blocks beside the lowered JSX", async () => {
   const { root, file } = project({
     "Styled.vue": `<script lang="jsx">
+export const Helper = () => <i>helper</i>;
 export default () => <button class="probe"><em>styled</em></button>;
 </script>
 <style scoped>
@@ -322,6 +323,13 @@ export default () => <button class="probe"><em>styled</em></button>;
     assertLoweredModule(result.code, "styled");
     assert.match(result.code, /_template\("<button/);
     assert.match(result.code, /import "[^"]*Styled\.vue[^"]*type=style[^"]*"/);
+    const [, scope] = /_sfc_main\.__scopeId = "(data-v-\w+)"/.exec(result.code)!;
+    const templates = [...result.code.matchAll(/_template\("(.*?)", /g)].map((match) => match[1]);
+    // Only the SFC's own component is scoped, as with VDOM output.
+    assert.deepEqual(templates, [
+      "<i>helper</i>",
+      `<button ${scope} class=\\"probe\\"><em ${scope}>styled</em></button>`,
+    ]);
     assert.equal(result.code.split("\n_sfc_main.__vapor = true\n").length, 2);
     assert.equal(result.code.split("\nexport default _sfc_main").length, 2);
   }

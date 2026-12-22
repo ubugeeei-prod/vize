@@ -365,7 +365,10 @@ fn vapor_ssr_snapshot() {
         "vapor_ssr_nested_control_flow",
         STATEFUL_DESTRUCTURED_TSX,
         JsxLang::Tsx,
-        VaporCompileOptions { ssr: true },
+        VaporCompileOptions {
+            ssr: true,
+            ..Default::default()
+        },
     );
 }
 
