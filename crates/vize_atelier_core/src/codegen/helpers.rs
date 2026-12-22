@@ -173,6 +173,23 @@ pub fn to_valid_asset_identifier(kind: &str, name: &str) -> String {
     ident
 }
 
+/// Resolve a filter against the distinct names in first-use order. Only earlier
+/// names count, so rewriting and both emitters agree even as the list grows.
+#[cfg(feature = "legacy")]
+pub fn filter_identifier<'a>(name: &str, filters: impl Iterator<Item = &'a str>) -> String {
+    let mut id = to_valid_asset_identifier("filter", name);
+    let collisions = filters
+        .take_while(|&other| other != name)
+        .filter(|other| to_valid_asset_identifier("filter", other) == id)
+        .count();
+    if collisions != 0 {
+        // Asset normalization never emits a literal `$`, even for `$` in the source.
+        id.push('$');
+        id.push_str(&collisions.to_compact_string());
+    }
+    id
+}
+
 // One typed registry drives both canonical emission and collision checks.
 // The generated match stays exhaustive when RuntimeHelper gains a variant.
 macro_rules! define_helper_aliases {

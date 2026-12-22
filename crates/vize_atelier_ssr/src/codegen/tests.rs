@@ -41,7 +41,7 @@ mod ssr_codegen_tests {
         let allocator = Allocator::new();
         let (_, errors, result) = compile_ssr_with_options(
             &allocator,
-            "<p v-focus>{{ a | upper }}{{ b | upper | trim-end }}</p>",
+            "<p v-focus>{{ a | trim-end }}{{ b | trim_end | trim-end }}</p>",
             SsrCompilerOptions {
                 dialect: VueVersion::V2,
                 ..SsrCompilerOptions::default()
@@ -55,7 +55,7 @@ mod ssr_codegen_tests {
         );
         assert_eq!(
             result.code.as_str(),
-            "function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_focus = _resolveDirective(\"focus\")\n  const _filter_upper = _resolveFilter(\"upper\")\n  const _filter_trim_end = _resolveFilter(\"trim-end\")\n  _push(`<p${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)))}>${_ssrInterpolate(_filter_upper(_ctx.a))}${_ssrInterpolate(_filter_trim_end(_filter_upper(_ctx.b)))}</p>`)\n}\n"
+            "function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_focus = _resolveDirective(\"focus\")\n  const _filter_trim_end = _resolveFilter(\"trim-end\")\n  const _filter_trim_end$1 = _resolveFilter(\"trim_end\")\n  _push(`<p${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)))}>${_ssrInterpolate(_filter_trim_end(_ctx.a))}${_ssrInterpolate(_filter_trim_end(_filter_trim_end$1(_ctx.b)))}</p>`)\n}\n"
         );
     }
 
