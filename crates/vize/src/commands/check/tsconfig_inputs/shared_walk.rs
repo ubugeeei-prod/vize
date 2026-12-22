@@ -33,7 +33,7 @@ pub(crate) struct ProgramInputWalk {
 struct Listing {
     key: WalkKey,
     files: Vec<PathBuf>,
-    covered_project_hidden_roots: bool,
+    linked_roots: Vec<PathBuf>,
     used_linked_walk: bool,
     include_hidden_declarations: bool,
 }
@@ -66,7 +66,7 @@ impl ProgramInputWalk {
             Listing {
                 key: key.clone(),
                 files: scan.files,
-                covered_project_hidden_roots: scan.covered_project_hidden_roots,
+                linked_roots: scan.linked_roots,
                 used_linked_walk: scan.used_linked_walk,
                 include_hidden_declarations,
             }
@@ -103,7 +103,7 @@ impl ProgramInputWalk {
         IncludeRootScan {
             files: selected,
             noted,
-            covered_project_hidden_roots: listing.covered_project_hidden_roots,
+            linked_roots: listing.linked_roots.clone(),
             used_linked_walk: listing.used_linked_walk,
         }
     }

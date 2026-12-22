@@ -4,13 +4,13 @@ use vize_l0::FxHashSet;
 
 use super::{
     FileCollectionOptions, GlobSpec, InputSelection, SERIAL_WALK_DIRECTORY_BUDGET,
-    linked_directories, normalize_input_path, walk,
+    linked_directories, normalize_input_path, should_skip_generated_for_root, walk,
 };
 
 pub(in crate::commands::check::tsconfig_inputs) struct IncludeRootScan {
     pub(crate) files: Vec<PathBuf>,
     pub(crate) noted: bool,
-    pub(crate) covered_project_hidden_roots: bool,
+    pub(crate) linked_roots: Vec<PathBuf>,
     pub(crate) used_linked_walk: bool,
 }
 
@@ -51,7 +51,7 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
     let mut files = Vec::new();
     let mut seen_files = FxHashSet::default();
     let mut noted = false;
-    let mut covered_project_hidden_roots = false;
+    let mut linked_roots = Vec::new();
     let mut saw_linked_walk = false;
     let mut detected_links = Vec::with_capacity(roots.len());
     for root in &roots {
@@ -62,8 +62,8 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
             options,
             SERIAL_WALK_DIRECTORY_BUDGET,
         );
-        if root.as_path() == normalized_project_root {
-            covered_project_hidden_roots = covered_hidden_roots;
+        if covered_hidden_roots {
+            linked_roots.push(root.clone());
         }
         detected_links.push(covered_hidden_roots);
         saw_linked_walk |= covered_hidden_roots;
@@ -89,7 +89,21 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
         if let Some((_, additional_roots)) = replay.split_first_mut() {
             additional_roots.sort_unstable_by(|(left, _), (right, _)| left.cmp(right));
         }
+        linked_roots.clear();
         for (root, follow_directory_links) in replay {
+            // A linked parent has already applied the matcher even where
+            // it selected nothing. Do not reopen a redundant descendant.
+            // Explicit generated roots retain their own walk policy.
+            if linked_roots.iter().any(|parent| {
+                root.starts_with(parent)
+                    && should_skip_generated_for_root(parent)
+                        == should_skip_generated_for_root(&root)
+            }) {
+                continue;
+            }
+            if follow_directory_links {
+                linked_roots.push(root.clone());
+            }
             let (walked, passed_input) = linked_directories::walk_with_claims(
                 &root,
                 &root,
@@ -110,7 +124,7 @@ pub(in crate::commands::check::tsconfig_inputs) fn collect_supported_files_for_i
     IncludeRootScan {
         files,
         noted,
-        covered_project_hidden_roots,
+        linked_roots,
         used_linked_walk: saw_linked_walk,
     }
 }
