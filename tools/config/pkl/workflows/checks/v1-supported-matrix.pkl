@@ -275,6 +275,13 @@ jobs {
         run = "vp run --filter './npm/mcp-musea' --filter './npm/framework/musea-nuxt' build"
       }
       new Dynamic {
+        name = "Install the pinned VS Code that shows Musea's art files"
+        `if` = "${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
+        shell = "bash"
+        env { ["VIZE_TEST_VSCODE_VERSION"] = "1.107.1" }
+        run = ci.workflowScript("stage-vs-code.sh")
+      }
+      new Dynamic {
         name = "Build the Windows entry of the content mapper"
         `if` = "${{ runner.os == 'Windows' }}"
         run = "node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe"
