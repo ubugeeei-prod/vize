@@ -288,7 +288,7 @@ fn semantic_component_tags_props_and_spreads_survive_plain_ts_lowering() {
             "const count = 'wrong';\n",
             "const bag = { enabled: true };\n",
             "export const first = __vize_jsx_expr__(__vize_jsx_component__(Counter)({\"count\": count, \"isOpened\": true}));\n",
-            "export const second = __vize_jsx_expr__(__vize_jsx_component__(Library.Counter)({...__vize_jsx_component_spread__(bag), \"label\": \"hello\"}));",
+            "export const second = __vize_jsx_expr__(__vize_jsx_component__(Library.Counter)({...__vize_jsx_component_spread__(bag), \"label\": \"hello\"}));\n",
         ))
     );
 
