@@ -21,7 +21,29 @@ pub(super) fn walk(
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
 ) -> (Vec<PathBuf>, bool) {
-    let mut visited = FxHashSet::default();
+    walk_with_claims(
+        root,
+        physical_root,
+        includes,
+        excludes,
+        options,
+        &mut FxHashSet::default(),
+        true,
+    )
+}
+
+pub(super) fn walk_with_claims(
+    root: &Path,
+    physical_root: &Path,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+    options: FileCollectionOptions,
+    visited: &mut FxHashSet<PathBuf>,
+    follow_directory_links: bool,
+) -> (Vec<PathBuf>, bool) {
+    if is_git_metadata_path(physical_root) {
+        return (Vec::new(), false);
+    }
     let mut pending = vec![(root.to_path_buf(), physical_root.to_path_buf())];
     let mut files = Vec::new();
     let mut noted = false;
@@ -59,6 +81,9 @@ pub(super) fn walk(
             // reads. A separate explicit include may add an external root.
             let linked_directory = kind.is_symlink() && entry_path.is_dir();
             let target = if linked_directory {
+                if !follow_directory_links {
+                    continue;
+                }
                 let Some(real) = canonical(&entry_path) else {
                     continue;
                 };
