@@ -38,6 +38,9 @@ explicitly documents a narrower behavior.
 
 ## Legacy Vue support
 
+[Vue version modes](./vue-version-modes.md) lists what each product does with each `vue.version`, and
+which published artifacts include the `legacy` feature.
+
 Legacy (pre-Vue-3) support is **off by default**. It activates only when the downstream crates are
 built with the `legacy` cargo feature **and** the project opts in via `vue.version` (`vize_carton`'s
 `VueVersion`; default `"3"` is modern Vue 3 and never touches any legacy path). The dialect is
