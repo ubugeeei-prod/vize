@@ -67,7 +67,7 @@ export interface SfcJsxPacket {
 export function sfcJsxFailureSite(root: string) {
   const sourceURL = path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts");
   const sites = readFileSync(sourceURL, "utf8")
-    .split("\n")
+    .split(/\r?\n/u)
     .flatMap((text, index) => {
       const prefix = /^( *throw new )VizeSfcCompileError\($/u.exec(text)?.[1];
       return prefix === undefined ? [] : [{ line: index + 1, column: prefix.length + 1 }];
