@@ -30614,6 +30614,37 @@
       }
     },
     {
+      "id": "linter/v-if-v-for-messages-12020",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "v-if-v-for-messages-12020",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "9fb7f812d94b6f0151f1fe1be67eda680178ff63c1105c1f93e777db02895fb5"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/v-on-event-autofix-6097",
       "state": "active",
       "targets": [
