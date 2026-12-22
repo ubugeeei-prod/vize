@@ -65,5 +65,5 @@ pub use entry::{
     generate_with_vnode_factory_and_merge_props,
 };
 #[cfg(feature = "legacy")]
-pub(crate) use helpers::to_valid_asset_identifier;
+pub use helpers::filter_identifier;
 pub(crate) use helpers::{escape_js_string, is_valid_js_identifier};

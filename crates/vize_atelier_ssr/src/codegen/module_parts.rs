@@ -81,7 +81,10 @@ impl SsrCodegenContext<'_> {
         let mut declarations = String::default();
         for name in &self.resolved_filters {
             declarations.push_str("  const ");
-            declarations.push_str(&asset_identifier("filter", name));
+            declarations.push_str(&vize_atelier_core::codegen::filter_identifier(
+                name,
+                self.resolved_filters.iter().map(String::as_str),
+            ));
             declarations.push_str(" = _resolveFilter(");
             declarations.push_str(&quoted_js_string(name));
             declarations.push_str(")\n");

@@ -120,24 +120,24 @@ fn rewrite_filters_in_place<'a>(
     // Validate every filter name up front; if any is malformed, bail out and
     // leave the original expression untouched (matches Vue resolving named
     // filters only).
-    let mut names: std::vec::Vec<(String, String)> = std::vec::Vec::new();
+    let mut names = std::vec::Vec::new();
     for filter in &parsed.filters {
         let Some(name) = filter_name(filter) else {
             return false;
         };
-        let id = crate::codegen::to_valid_asset_identifier("filter", name);
-        names.push((String::new(name), id));
+        names.push(name);
     }
 
     // Build the wrapped expression from the inside out: each filter wraps the
     // running expression, outermost filter last.
     let mut wrapped = parsed.base;
-    for (filter, (name, id)) in parsed.filters.iter().zip(names.iter()) {
+    for (filter, name) in parsed.filters.iter().zip(names) {
+        let id = crate::codegen::filter_identifier(name, ctx.filters.iter().map(String::as_str));
         let Some(next) = wrap_filter(wrapped.as_str(), filter, id.as_str()) else {
             return false;
         };
         wrapped = next;
-        ctx.add_filter(name.clone());
+        ctx.add_filter(name);
     }
 
     ctx.helper(crate::RuntimeHelper::ResolveFilter);

@@ -213,7 +213,8 @@ pub(super) fn generate_assets(ctx: &mut CodegenContext, root: &RootNode<'_>) {
     for filter in root.filters.iter() {
         ctx.use_helper(RuntimeHelper::ResolveFilter);
         ctx.push("const ");
-        ctx.push(&to_valid_asset_identifier("filter", filter));
+        let id = super::filter_identifier(filter, root.filters.iter().copied());
+        ctx.push(&id);
         ctx.push(" = ");
         ctx.push(ctx.helper(RuntimeHelper::ResolveFilter));
         ctx.push("(\"");
