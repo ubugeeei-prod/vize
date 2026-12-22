@@ -263,3 +263,43 @@ fn a_linked_walk_preserves_distinct_file_symlinks_and_declaration_names() {
     );
     assert_eq!(files, [root.join("src/env.d.ts")]);
 }
+
+#[test]
+fn overlapping_include_roots_keep_claims_even_for_excluded_files() {
+    let temp = tempfile::tempdir().unwrap();
+    let workspace = temp.path().canonicalize().unwrap();
+    let root = workspace.join("project");
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/count.ts"), "export {};").unwrap();
+    symlink("project", workspace.join("a")).unwrap();
+    let config = root.join("tsconfig.json");
+    assert!(
+        selected(
+            &root,
+            r#"{"include":["src","../**/*.ts"],"exclude":["src/count.ts"]}"#
+        )
+        .is_empty()
+    );
+    assert!(!super::tsconfig_selects_any_input(
+        &root,
+        &config,
+        false,
+        None,
+        &mut TsconfigInputCache::default()
+    ));
+}
+
+#[test]
+fn hidden_root_fallback_does_not_append_the_linked_entry_again() {
+    let temp = tempfile::tempdir().unwrap();
+    let workspace = temp.path().canonicalize().unwrap();
+    let root = workspace.join("project");
+    fs::create_dir(&root).unwrap();
+    fs::create_dir_all(workspace.join("shared/.storybook")).unwrap();
+    fs::write(workspace.join("shared/.storybook/count.ts"), "export {};").unwrap();
+    symlink("shared", workspace.join("a")).unwrap();
+    assert_eq!(
+        selected(&root, r#"{"include":["../**/.storybook/**/*.ts"]}"#),
+        [workspace.join("a/.storybook/count.ts")]
+    );
+}
