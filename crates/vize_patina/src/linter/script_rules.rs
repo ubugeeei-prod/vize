@@ -4,7 +4,8 @@ use crate::rules::script::{
     script_source_type,
 };
 use oxc_allocator::Allocator;
-use oxc_parser::Parser;
+use oxc_parser::{Parser, ParserReturn};
+use oxc_span::SourceType;
 use vize_atelier_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
 use vize_l0::profile;
 
@@ -320,6 +321,14 @@ pub(crate) fn append_module_script_rules_for_source(
     append_script_rules_for_source(linter, source, offset, true, result);
 }
 
+pub(crate) fn parse_module<'a>(
+    allocator: &'a Allocator,
+    source: &'a str,
+    language: SourceType,
+) -> ParserReturn<'a> {
+    Parser::new(allocator, source, language).parse()
+}
+
 fn append_script_rules_for_source(
     linter: &Linter,
     source: &str,
@@ -355,9 +364,16 @@ fn append_script_rules_for_source(
     let parsed = needs_ast.then(|| {
         profile!(
             "patina.script_rule.parse",
-            Parser::new(&allocator, source, script_source_type().with_jsx(jsx_file)).parse()
+            parse_module(&allocator, source, script_source_type().with_jsx(jsx_file))
         )
     });
+    // JSX modules report `parser/jsx`, and inline HTML scripts can be templates.
+    if let Some(parsed) = parsed.as_ref()
+        && module
+        && !jsx_file
+    {
+        result.append_broken_module(parsed, source, offset);
+    }
 
     for entry in matching {
         let rule = resolved_rule(linter, entry);

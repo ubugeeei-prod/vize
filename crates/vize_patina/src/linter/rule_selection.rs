@@ -60,6 +60,7 @@ impl Linter {
         // lower-level API for callers that deliberately select only named
         // semantic rules.
         enabled_rules.insert("parser/template".into());
+        enabled_rules.insert("parser/script".into());
 
         if matches!(self.preset, Some(LintPreset::Incremental)) {
             self.registry = crate::RuleRegistry::with_preset(LintPreset::Opinionated);

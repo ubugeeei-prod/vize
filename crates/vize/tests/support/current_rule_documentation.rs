@@ -106,6 +106,10 @@ fn reference(rule: &str, before: &str) -> &'static str {
             "docs/content/rules/reference/parser-template.md",
             "docs/content/rules/reference/parser-template.md",
         ),
+        "parser/script" => (
+            "docs/content/rules/reference/parser-script.md",
+            "docs/content/rules/reference/parser-script.md",
+        ),
         "script/no-deprecated-dollar-listeners-api" => (
             "docs/content/rules/type-and-script.md",
             "docs/content/rules/reference/script-no-deprecated-dollar-listeners-api.md",

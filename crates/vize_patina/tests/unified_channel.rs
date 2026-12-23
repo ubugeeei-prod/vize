@@ -113,6 +113,9 @@ fn parser_errors_are_surface_diagnostics_under_their_parser_rows() {
     let sfc = LintDiagnostic::error("parser/sfc", "bad block", 0, 10);
     let template = to_unified(&template, root()).expect("convertible");
     let sfc = to_unified(&sfc, root()).expect("convertible");
+    let script = LintDiagnostic::error("parser/script", "Unexpected token", 13, 16);
+    let script = to_unified(&script, root()).expect("convertible");
+    assert_eq!(script.span, vize_l0::Span::new(13, 16));
     assert_eq!(
         [
             (template.stage, exemption_code(&template)),
