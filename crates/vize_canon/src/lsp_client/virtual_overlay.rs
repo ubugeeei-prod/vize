@@ -19,7 +19,8 @@ pub(super) fn target_exists(external_path: &Path) -> bool {
             let Some((authored, virtual_suffix)) = name.split_at_checked(authored_end) else {
                 break;
             };
-            if is_virtual_typescript_suffix(virtual_suffix)
+            if (is_virtual_typescript_suffix(virtual_suffix)
+                || extension == ".jsx" && virtual_suffix == ".js")
                 && external_path.with_file_name(authored).is_file()
             {
                 return true;
@@ -118,6 +119,7 @@ mod tests {
             "Legacy.htm.template.ts",
             "Widget.tsx.jsx.ts",
             "Legacy.jsx.jsx.ts",
+            "Legacy.jsx.js",
         ] {
             assert!(
                 super::target_exists(&temp.path().join(virtual_name)),

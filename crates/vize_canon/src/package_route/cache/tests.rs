@@ -11,7 +11,7 @@ fn route_cache_has_a_measured_hard_bound() {
         let _ = resolver.lookup(
             &importer,
             &format!("package-{index}"),
-            crate::PackageSourceOptions::new(false, false),
+            crate::PackageSourceOptions::new(false),
         );
     }
 
@@ -41,16 +41,8 @@ fn validation_epoch_reuses_stamp_snapshots_for_shared_route_inputs() {
     let mut resolver = PackageRouteResolver::default();
     resolver.begin_validation_epoch();
 
-    let _ = resolver.lookup(
-        &importer,
-        "pkg-a",
-        crate::PackageSourceOptions::new(false, false),
-    );
-    let _ = resolver.lookup(
-        &importer,
-        "pkg-b",
-        crate::PackageSourceOptions::new(false, false),
-    );
+    let _ = resolver.lookup(&importer, "pkg-a", crate::PackageSourceOptions::new(false));
+    let _ = resolver.lookup(&importer, "pkg-b", crate::PackageSourceOptions::new(false));
 
     let (canonical_paths, stamp_paths, stamp_captures) = resolver.debug_validation_cache_counts();
     assert!(canonical_paths > 0);
@@ -59,11 +51,7 @@ fn validation_epoch_reuses_stamp_snapshots_for_shared_route_inputs() {
     // capture; the rest are captured once.
     assert!(stamp_captures > 0 && stamp_captures < stamp_paths);
 
-    let _ = resolver.lookup(
-        &importer,
-        "pkg-a",
-        crate::PackageSourceOptions::new(false, false),
-    );
+    let _ = resolver.lookup(&importer, "pkg-a", crate::PackageSourceOptions::new(false));
     let (_, _, repeated_stamp_captures) = resolver.debug_validation_cache_counts();
     assert_eq!(repeated_stamp_captures, stamp_captures);
 }
@@ -78,7 +66,7 @@ fn validation_scope_validates_once_and_revalidates_after_it_ends() {
         "pkg-a",
         r#"{"name":"pkg-a","types":"./index.ts"}"#,
     );
-    let options = crate::PackageSourceOptions::new(false, false);
+    let options = crate::PackageSourceOptions::new(false);
     let mut resolver = PackageRouteResolver::default();
     let types =
         |lookup: super::PackageRouteLookup| lookup.into_parts().0.map(|route| route.source_paths);
@@ -134,7 +122,7 @@ fn concurrent_misses_reuse_manifests_and_revalidate_in_a_new_epoch() {
         "pkg-a",
         r#"{"name":"pkg-a","types":"./index.ts"}"#,
     );
-    let options = crate::PackageSourceOptions::new(false, false);
+    let options = crate::PackageSourceOptions::new(false);
     let context = crate::PackageResolutionContext::default();
     let types =
         |lookup: super::PackageRouteLookup| lookup.into_parts().0.map(|route| route.source_paths);

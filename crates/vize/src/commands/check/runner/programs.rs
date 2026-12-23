@@ -38,7 +38,6 @@ pub(super) fn split_program_candidates(
     tsconfig_path: Option<&Path>,
     prefer_source_tsconfig: bool,
     tsconfig_boundary: Option<&Path>,
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
 ) -> Vec<ProgramCandidate> {
@@ -61,12 +60,8 @@ pub(super) fn split_program_candidates(
         if by_shell.len() > 1 || by_shell.keys().next() != Some(&invocation) {
             let mut by_project: BTreeMap<Option<PathBuf>, Vec<PathBuf>> = BTreeMap::new();
             for (shell, source_files) in by_shell {
-                let groups = resolve_tsconfig_program_inputs(
-                    shell.as_deref(),
-                    &source_files,
-                    include_jsx,
-                    cache,
-                );
+                let groups =
+                    resolve_tsconfig_program_inputs(shell.as_deref(), &source_files, cache);
                 if groups.is_empty() {
                     by_project.entry(shell).or_default().extend(source_files);
                 } else {
@@ -91,7 +86,7 @@ pub(super) fn split_program_candidates(
                 .collect();
         }
     }
-    let groups = resolve_tsconfig_program_inputs(tsconfig_path, &inputs, include_jsx, cache);
+    let groups = resolve_tsconfig_program_inputs(tsconfig_path, &inputs, cache);
     if keeps_invocation_program(&groups, tsconfig_path, canonical_paths) {
         return vec![ProgramCandidate {
             files,
@@ -234,7 +229,6 @@ mod tests {
             Some(&root_config),
             true,
             None,
-            false,
             &mut cache,
             &mut paths,
         );

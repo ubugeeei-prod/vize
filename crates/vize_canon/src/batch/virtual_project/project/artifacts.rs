@@ -142,6 +142,12 @@ impl VirtualProject {
         previous_shape.sort();
         if previous_shape != new_materialized {
             self.mark_incremental_config_file();
+            if new_materialized
+                .iter()
+                .any(|path| super::super::jsx_codegen::is_lowered_javascript_path(path))
+            {
+                self.mark_incremental_stub_files();
+            }
         }
         self.reconcile_shared_helper_membership(shared_helpers_before);
         if auto_import_count != self.virtual_ts_options.auto_import_stubs.len() {

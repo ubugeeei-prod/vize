@@ -18,18 +18,8 @@ const TURBO_STATE_DIR: &str = ".turbo";
 
 #[cfg(test)]
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-pub(super) fn collect_check_files(
-    patterns: &[std::string::String],
-    include_jsx: bool,
-) -> Vec<PathBuf> {
-    collect_check_files_with_ignores(
-        patterns,
-        CheckFileOptions {
-            include_jsx,
-            ..Default::default()
-        },
-        None,
-    )
+pub(super) fn collect_check_files(patterns: &[std::string::String]) -> Vec<PathBuf> {
+    collect_check_files_with_ignores(patterns, CheckFileOptions::default(), None)
 }
 
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]

@@ -4,9 +4,14 @@ use std::path::Path;
 
 use sha2::{Digest, Sha256};
 
+use super::native::{self, NativeProps};
 use super::nested::RenderContext;
-use super::{CTX_HELPER, JSX_EXPR_SINK, JsxEmit, JsxExpr, component, slot};
+use super::{
+    CTX_HELPER, JSX_EXPR_SINK, JSX_EXPR_SINK_DECLARATION, JSX_HELPERS_NAMESPACE_PREFIX, JsxEmit,
+    JsxExpr, component, slot,
+};
 use crate::virtual_ts::VizeMapping;
+use vize_atelier_jsx::JsxLang;
 use vize_carton::String as CompactString;
 
 /// Build the plain-`.ts` text and its source mappings.
@@ -14,53 +19,66 @@ use vize_carton::String as CompactString;
 /// Every byte outside a JSX render root is copied verbatim; each render root is
 /// replaced by `__vize_jsx_expr__(<unit>, <unit>, …)`, with each re-emitted
 /// expression mapped back to its original byte range.
+///
+/// A JavaScript module cannot hold the type declarations the calls need, so it
+/// names them through [`JSX_HELPERS_NAMESPACE_PREFIX`], which the project
+/// declares once.
 pub(super) fn render_plain_ts(
     path: &Path,
     source: &str,
     roots: &[(u32, u32, Vec<JsxEmit>)],
+    lang: JsxLang,
 ) -> (CompactString, Vec<VizeMapping>) {
     let mut out = CompactString::default();
     let mut mappings: Vec<VizeMapping> = Vec::new();
 
-    // Ambient helpers: declared once at module scope so the re-emitted JSX
-    // expressions and the synthesized render returns both type-check.
-    out.push_str("declare function ");
-    out.push_str(JSX_EXPR_SINK);
-    out.push_str("(...args: unknown[]): any;\n");
-    // Ambient `Ctx<Emits, Slots>` so the typed second parameter resolves and the
-    // `emit`/`slots` usages in the setup body and JSX expressions type-check.
-    out.push_str(CTX_HELPER);
-    if roots
-        .iter()
-        .any(|(_, _, emits)| emits.iter().any(emit_contains_component))
-    {
-        out.push_str(component::HELPER);
-    }
+    let helpers = if matches!(lang, JsxLang::Jsx) {
+        // The authored text starts the file: a leading `@ts-check` or
+        // `@ts-nocheck` keeps its place.
+        JSX_HELPERS_NAMESPACE_PREFIX
+    } else {
+        // Ambient helpers: declared once at module scope so the re-emitted JSX
+        // expressions and the synthesized render returns both type-check.
+        out.push_str(JSX_EXPR_SINK_DECLARATION);
+        // Ambient `Ctx<Emits, Slots>` so the typed second parameter resolves and
+        // the `emit`/`slots` usages in the setup body and JSX expressions
+        // type-check.
+        out.push_str(CTX_HELPER);
+        if roots
+            .iter()
+            .any(|(_, _, emits)| emits.iter().any(emit_contains_component))
+        {
+            out.push_str(component::HELPER);
+        }
+        ""
+    };
 
+    let has_native_props = roots
+        .iter()
+        .any(|(_, _, emits)| emits.iter().any(emit_contains_native_prop));
     // The authored directive owns the original statement's next line. For
     // these files hoist the guarded, module-relative Vue lookup, keeping the
     // JSX check itself on that line. A scoped, path-specific alias avoids
     // colliding across script-mode files without turning them into modules.
-    let scope = if (source.contains("@ts-expect-error") || source.contains("@ts-ignore"))
-        && roots
-            .iter()
-            .any(|(_, _, emits)| emits.iter().any(emit_contains_native_prop))
-    {
-        let mut digest = Sha256::new();
-        digest.update(path.as_os_str().as_encoded_bytes());
-        let hash = super::super::identity::encode_digest(digest.finalize());
-        let name = vize_carton::cstr!("__vize_jsx_native_{hash}");
+    // JavaScript has no inline form, so it always names the lookup.
+    let javascript = matches!(lang, JsxLang::Jsx);
+    let scope = (has_native_props
+        && (javascript || source.contains("@ts-expect-error") || source.contains("@ts-ignore")))
+    .then(|| native_scope_name(path));
+    if let Some(name) = scope.as_ref().filter(|_| !javascript) {
         out.push_str("declare namespace ");
-        out.push_str(&name);
+        out.push_str(name);
         out.push_str(" {\n// @ts-ignore Older or absent Vue has no NativeElements.\n");
         out.push_str("export type Table = import('vue').NativeElements;\n}\n");
-        Some(name)
-    } else {
-        None
-    };
+    }
     let context = RenderContext {
         source,
-        native_prop_scope: scope.as_ref().map(CompactString::as_str),
+        native_props: match scope.as_deref() {
+            Some(name) if javascript => NativeProps::JavaScript(name),
+            Some(name) => NativeProps::Scoped(name),
+            None => NativeProps::Inline,
+        },
+        helpers,
         roots,
     };
     let mut cursor = 0usize;
@@ -82,8 +100,23 @@ pub(super) fn render_plain_ts(
     }
     // Trailing verbatim suffix (e.g. `export default Comp;`).
     push_verbatim(&mut out, &mut mappings, source, cursor, source.len());
+    if let NativeProps::JavaScript(name) = context.native_props {
+        // After the authored text, where it moves no line and no pragma. An
+        // `@import` stays local to the module, unlike a `@typedef`.
+        out.push_str("\n// @ts-ignore Older or absent Vue has no NativeElements.\n");
+        out.push_str("/** @import { NativeElements as ");
+        out.push_str(name);
+        out.push_str(" } from 'vue' */\n");
+    }
 
     (out, mappings)
+}
+
+fn native_scope_name(path: &Path) -> CompactString {
+    let mut digest = Sha256::new();
+    digest.update(path.as_os_str().as_encoded_bytes());
+    let hash = super::super::identity::encode_digest(digest.finalize());
+    vize_carton::cstr!("__vize_jsx_native_{hash}")
 }
 
 /// Emit `__vize_jsx_expr__(<unit>, <unit>, …)` for one render scope, recursing
@@ -94,6 +127,7 @@ pub(super) fn render_sink_call(
     emits: &[JsxEmit],
     context: &RenderContext<'_>,
 ) {
+    out.push_str(context.helpers);
     out.push_str(JSX_EXPR_SINK);
     out.push('(');
     for (index, emit) in emits.iter().enumerate() {
@@ -129,26 +163,7 @@ fn render_emit(
         }
         JsxEmit::Component(component) => component::render(out, mappings, component, context),
         JsxEmit::NativeProp { tag, name, value } => {
-            // Resolve Vue from this JSX file, not from the governing config's
-            // shared declaration. Keep the lookup inline: adding a file-level
-            // alias would otherwise leak into the global scope of scripts.
-            out.push_str("(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<");
-            if let Some(scope) = context.native_prop_scope {
-                out.push_str(scope);
-                out.push_str(".Table, ");
-            } else {
-                out.push_str("\n// @ts-ignore Older or absent Vue has no NativeElements.\n");
-                out.push_str("import('vue').NativeElements, ");
-            }
-            out.push_str(&serde_json::to_string(tag.as_str()).unwrap_or_default());
-            out.push_str(", ");
-            out.push_str(&serde_json::to_string(name.as_str()).unwrap_or_default());
-            if context.native_prop_scope.is_none() {
-                out.push('\n');
-            }
-            out.push_str(">(");
-            push_mapped_expr(out, mappings, value, context);
-            out.push(')');
+            native::render(out, mappings, (tag, name, value), context);
         }
         JsxEmit::ConditionalScope(branches) => {
             out.push('(');

@@ -1,0 +1,4 @@
+export interface Shape {
+  side: number;
+}
+export const Side = (props: Shape) => <b>{props.side}</b>;

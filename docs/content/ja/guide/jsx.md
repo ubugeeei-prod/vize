@@ -346,6 +346,9 @@ vize fmt src --write
 Vue JSX の型チェックはプロジェクトの既定値で**有効**です。`vite.config.*` の `vue.typeChecker.jsxTypecheck` で変更できます。
 Vue と React が混在する場合は、`jsxTypecheck: false` にして React の `.tsx` を TypeScript に任せてください。Vue SFC の型チェックは引き続き有効です。
 
+`.jsx` を検査するかどうかは、`.js` と同じく TypeScript のオプションで決まります。`allowJs` で対象に含め、`checkJs`、`// @ts-check`、`// @ts-nocheck` で診断の有無を切り替えます。
+JSDoc の型も反映します。検査しないファイルでも、エディターのホバーには型を表示します。
+
 ```ts
 // vite.config.ts
 import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
@@ -359,10 +362,10 @@ export default defineConfig({}).withVue({
 ```
 
 有効にすると、`vize check` は `.jsx`/`.tsx` の Vue コンポーネントを型チェックします。
-生成する仮想ファイルは TSX ではなく通常の TypeScript で、次のように元のコンポーネントの型情報を保持します。
+生成する仮想ファイルは TSX ではなく、`.tsx` なら通常の TypeScript、`.jsx` なら通常の JavaScript で、次のように元のコンポーネントの型情報を保持します。
 
 - 第 1 引数の型を props の型として保持します。
-- `Ctx<Emits, Slots>` を setup 本体と JSX の式から参照できます。
+- `.tsx` では `Ctx<Emits, Slots>` を setup 本体と JSX の式から参照できます。
 - イベントハンドラー、props の束縛、`v-if`/`v-show`、独自ディレクティブ、scoped スタイル内の補間式は、TypeScript の読み取り式として出力します。
 - `v-model` の代入先は書き込みの検査用に自己代入として出力し、readonly な値や左辺に置けない式を元の束縛位置で診断します。
 - `.map(...)` の本体は生成したコールバック内へ出力し、値とインデックスの引数には推論した要素型を保持します。
@@ -383,7 +386,8 @@ const Field = ({ model }: FieldProps) => <input v-model={model.value} />;
 
 ```bash
 # Type-check a project including its .jsx/.tsx Vue components.
-# .jsx/.tsx files are collected only when typeChecker.jsxTypecheck is enabled.
+# .jsx/.tsx files are collected only when typeChecker.jsxTypecheck is enabled,
+# and .jsx files only when the tsconfig also sets allowJs or checkJs.
 vize check src
 ```
 

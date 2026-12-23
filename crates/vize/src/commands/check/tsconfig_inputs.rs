@@ -125,10 +125,9 @@ const VIZE_CACHE_DIR: &str = ".vize";
 pub(crate) fn collect_default_check_files(
     project_root: &Path,
     tsconfig_path: Option<&Path>,
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
-    collect_default_check_files_inner(project_root, tsconfig_path, false, include_jsx, cache)
+    collect_default_check_files_inner(project_root, tsconfig_path, false, cache)
 }
 
 /// The inputs one tsconfig program selects itself through `files`,
@@ -148,7 +147,6 @@ pub(crate) fn collect_program_inputs(
         &root,
         ProgramInputOptions {
             include_hidden_tsconfig_roots: false,
-            include_jsx: false,
             selection: InputSelection::All,
             include_walk: Some(include_walk),
         },
@@ -202,7 +200,6 @@ fn collect_default_check_files_inner(
     project_root: &Path,
     tsconfig_path: Option<&Path>,
     include_hidden_tsconfig_roots: bool,
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
     let Some(tsconfig_path) = tsconfig_path else {
@@ -214,14 +211,12 @@ fn collect_default_check_files_inner(
                 respect_ignore_files: true,
                 include_hidden: false,
                 include_js: false,
-                include_jsx,
                 selection: InputSelection::All,
             },
         );
     };
     let options = ProgramInputOptions {
         include_hidden_tsconfig_roots,
-        include_jsx,
         selection: InputSelection::All,
         include_walk: None,
     };
@@ -279,7 +274,6 @@ fn tsconfig_selects_any_input(
         tsconfig_path,
         ProgramInputOptions {
             include_hidden_tsconfig_roots,
-            include_jsx: false,
             selection: InputSelection::Any,
             include_walk,
         },
@@ -302,13 +296,12 @@ fn collect_default_check_files_for_tsconfig(
 ) -> bool {
     let ProgramInputOptions {
         include_hidden_tsconfig_roots,
-        include_jsx,
         selection,
         include_walk,
     } = options;
     let default_spec = TsconfigInputSpec::default();
     let spec = cache.load(tsconfig_path).unwrap_or(&default_spec);
-    let include_js = spec.allow_js.unwrap_or(false);
+    let include_js = spec.allows_javascript();
     let selected_enough =
         |files: &Vec<PathBuf>| selection == InputSelection::Any && !files.is_empty();
     let mut noted = false;
@@ -333,13 +326,7 @@ fn collect_default_check_files_for_tsconfig(
         #[cfg(test)]
         collect::walk_probe::record(&resolved);
         if resolved.is_file()
-            && is_supported_check_file_with_options(
-                &resolved,
-                SupportedFileOptions {
-                    include_js,
-                    include_jsx,
-                },
-            )
+            && is_supported_check_file_with_options(&resolved, SupportedFileOptions { include_js })
             && !is_nuxt_import_manifest_path(&resolved)
             && !is_generated_codegen_declaration_path(&resolved)
             && seen.insert(resolved.clone())
@@ -377,7 +364,6 @@ fn collect_default_check_files_for_tsconfig(
                     respect_ignore_files: false,
                     include_hidden: false,
                     include_js,
-                    include_jsx,
                     selection,
                 },
             )
@@ -388,7 +374,6 @@ fn collect_default_check_files_for_tsconfig(
                     project_root: normalized_project_root.clone(),
                     tsconfig: tsconfig_path.to_path_buf(),
                     include_js,
-                    include_jsx,
                 },
                 selection,
                 || walk(InputSelection::All).0,
@@ -426,7 +411,6 @@ fn collect_default_check_files_for_tsconfig(
                     respect_ignore_files: false,
                     include_hidden: true,
                     include_js,
-                    include_jsx,
                     selection,
                 },
             );

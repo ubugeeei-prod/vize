@@ -35,7 +35,6 @@ fn selected(root: &Path) -> Vec<std::string::String> {
     super::collect_default_check_files(
         root,
         Some(&root.join("tsconfig.json")),
-        false,
         &mut TsconfigInputCache::default(),
     )
     .iter()

@@ -86,7 +86,7 @@ impl<'a> RouteDiscovery<'a> {
         let lookup = self.resolver.lookup_with_context(
             importer_dir,
             specifier,
-            crate::PackageSourceOptions::new(true, true),
+            crate::PackageSourceOptions::new(true),
             context.clone(),
         );
         let watchable_negative = lookup.is_watchable_negative();
@@ -127,7 +127,7 @@ impl<'a> RouteDiscovery<'a> {
                             self.aliases,
                             self.settings,
                             self.resolver,
-                            crate::PackageSourceOptions::new(true, true),
+                            crate::PackageSourceOptions::new(true),
                             &mut Default::default(),
                         );
                         fresh.record_work(self.resolver);

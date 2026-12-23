@@ -19,6 +19,28 @@ fn jsconfig_collection_matches_own_defaults_and_inherited_filename_options() {
         ),
         ("tsconfig.json", "jsconfig.json", "{}", "{}", true),
         ("tsconfig.json", "base.json", "{}", "{}", false),
+        // `checkJs` implies `allowJs`, unless some config sets that itself.
+        (
+            "tsconfig.json",
+            "base.json",
+            r#"{"checkJs":true}"#,
+            "{}",
+            true,
+        ),
+        (
+            "tsconfig.json",
+            "base.json",
+            r#"{"checkJs":true}"#,
+            r#"{"allowJs":false}"#,
+            false,
+        ),
+        (
+            "tsconfig.json",
+            "base.json",
+            r#"{"checkJs":true}"#,
+            r#"{"checkJs":false}"#,
+            false,
+        ),
     ] {
         let root = tempfile::tempdir().unwrap();
         fs::create_dir_all(root.path().join("src")).unwrap();

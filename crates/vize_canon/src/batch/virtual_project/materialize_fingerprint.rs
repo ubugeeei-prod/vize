@@ -54,7 +54,7 @@ impl VirtualProject {
         let _lock = super::super::materialize_lock::MaterializeLock::acquire(&self.virtual_root)?;
         let candidates = std::mem::take(&mut self.incremental_materialized_candidates);
         ensure_materialize_root(&self.virtual_root)?;
-        self.write_generated_candidates(&candidates)?;
+        self.write_generated_candidates(&candidates, previous)?;
         for path in &candidates {
             if let Some(parent) = path.parent() {
                 ensure_dir(parent)?;
@@ -69,6 +69,7 @@ impl VirtualProject {
     fn write_generated_candidates(
         &self,
         candidates: &FxHashSet<std::path::PathBuf>,
+        previous: &super::MaterializedFileSnapshot,
     ) -> CorsaResult<()> {
         if candidates.contains(&self.virtual_root.join(PACKAGE_BOUNDARY_FILE)) {
             self.write_package_boundary()?;
@@ -80,7 +81,7 @@ impl VirtualProject {
             self.write_module_augmentation_stubs()?;
         }
         if candidates.contains(&self.virtual_root.join(VUE_MODULE_STUBS_FILE)) {
-            self.write_vue_module_stubs()?;
+            self.write_vue_module_stubs(self.virtual_files.keys().chain(previous.files()))?;
         }
         if candidates.contains(&self.shared_helpers_path()) && self.uses_shared_helpers() {
             self.write_shared_helpers()?;

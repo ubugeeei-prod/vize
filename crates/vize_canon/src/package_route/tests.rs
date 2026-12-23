@@ -232,7 +232,7 @@ fn conditional_candidates_are_retained_without_vize_owned_priority() {
         .resolve(
             &source,
             "conditional-package",
-            PackageSourceOptions::new(true, true),
+            PackageSourceOptions::new(true),
         )
         .unwrap();
     assert_eq!(

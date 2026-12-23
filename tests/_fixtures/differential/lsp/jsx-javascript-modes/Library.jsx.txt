@@ -1,0 +1,4 @@
+// @ts-check
+/** @param {string} name */
+export const greet = (name) => <p>{name.missing}</p>;
+export const loose = (value) => <p>{value}</p>;

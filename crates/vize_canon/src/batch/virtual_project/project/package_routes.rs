@@ -354,10 +354,7 @@ impl VirtualProject {
             let lookup = resolver.lookup_with_context(
                 importer_dir,
                 &binding.specifier,
-                crate::PackageSourceOptions::new(
-                    self.source_policy.allows_javascript(),
-                    self.jsx_typecheck,
-                ),
+                crate::PackageSourceOptions::new(self.source_policy.allows_javascript()),
                 context.clone(),
             );
             let (route, mut invalidation_paths) = lookup.into_parts();

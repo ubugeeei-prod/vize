@@ -59,6 +59,17 @@ impl JsxCheckProject {
             stderr: std::str::from_utf8(&output.stderr).unwrap().into(),
         }
     }
+
+    /// Plain `tsc` output for the authored project. The Corsa executable is
+    /// TypeScript's own compiler.
+    pub fn typescript(&self) -> String {
+        let output = Command::new(&self.corsa_path)
+            .current_dir(&self.root)
+            .args(["-p", "tsconfig.json", "--pretty", "false"])
+            .output()
+            .unwrap();
+        std::str::from_utf8(&output.stdout).unwrap().into()
+    }
 }
 
 impl Drop for JsxCheckProject {

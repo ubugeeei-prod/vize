@@ -38,14 +38,8 @@ fn enabled_javascript_options_preserve_resolution_and_recording_boundaries() {
             let cases = [
                 ("./runtime.js", include_js.then_some(runtime.as_path())),
                 ("./runtime", include_js.then_some(runtime.as_path())),
-                (
-                    "./view.jsx",
-                    (include_js || include_jsx).then_some(jsx.as_path()),
-                ),
-                (
-                    "./view",
-                    (include_js || include_jsx).then_some(jsx.as_path()),
-                ),
+                ("./view.jsx", include_js.then_some(jsx.as_path())),
+                ("./view", include_js.then_some(jsx.as_path())),
                 ("./neighbor.js", Some(declaration.as_path())),
                 ("./neighbor", Some(declaration.as_path())),
                 (

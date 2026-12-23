@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "lsp/regression/jsx-javascript-modes",
+  "provenance": {
+    "fixCommit": "888f4192e8d784db9c0853838a1bf81a51e46cd8",
+    "witnessPath": "crates/vize/tests/check_native_lsp_jsx_javascript_modes.rs",
+    "witnessTest": "hover_reads_jsdoc_types_and_diagnostics_follow_the_options",
+    "inputOrigin": "The witness module and compiler options in its allowJs mode with a leading @ts-check pragma.",
+    "contractOrigin": "TypeScript checks the module as JavaScript: the JSDoc parameter is a string and the parameter without JSDoc is an implicit any. Folding provides the completed request barrier."
+  },
+  "files": [
+    {
+      "source": "Library.jsx.txt",
+      "runtimePath": "Library.jsx",
+      "sha256": "920cd64128f25694d2ec26686e2ca535481d90f62644ce01205a0f349a170831"
+    },
+    {
+      "source": "vite.config.mjs.txt",
+      "runtimePath": "vite.config.mjs",
+      "sha256": "3a7b420483bb3da9deefe0ee9318981110703f829a289f8392d20e8996140e35"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "831514c8d3534655385f5359028bef583e778e980c5a1d9eb04eb78690d2c0cb"
+    }
+  ],
+  "entry": "Library.jsx",
+  "languageId": "javascriptreact",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "initialDiagnostics": [
+    {
+      "code": 2339,
+      "message": "Property 'missing' does not exist on type 'string'.",
+      "range": {
+        "end": {
+          "character": 47,
+          "line": 2
+        },
+        "start": {
+          "character": 40,
+          "line": 2
+        }
+      },
+      "severity": 1,
+      "source": "vize/types"
+    },
+    {
+      "code": 7006,
+      "message": "Parameter 'value' implicitly has an 'any' type.",
+      "range": {
+        "end": {
+          "character": 27,
+          "line": 3
+        },
+        "start": {
+          "character": 22,
+          "line": 3
+        }
+      },
+      "severity": 1,
+      "source": "vize/types"
+    }
+  ],
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+  },
+  "scope": "The initial diagnostic packet is the regression contract: an open JSX file reports what TypeScript's options and its JSDoc types decide. No native parity claim."
+}

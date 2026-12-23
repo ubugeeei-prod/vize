@@ -317,46 +317,76 @@ fn semantic_component_tags_props_and_spreads_survive_plain_ts_lowering() {
 #[test]
 fn intrinsic_bound_props_keep_tag_context_and_authored_expressions() {
     let source = r#"export const view = <p title={1} onClick={(event) => event.clientX} v-show={visible}><input disabled title="hint" /></p>;"#;
-    for (path, lang) in [("View.tsx", JsxLang::Tsx), ("View.jsx", JsxLang::Jsx)] {
-        let generated =
-            super::generate_jsx_virtual_ts_with_native_props(Path::new(path), source, lang, true)
-                .unwrap();
-        assert!(generated.diagnostics.is_empty());
-        assert_eq!(
-            generated.code.as_str().strip_prefix(&format!(
-                "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}"
-            )),
-            Some(concat!(
-                r#"export const view = __vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    assert_eq!(
+        generated.code.as_str().strip_prefix(&format!(
+            "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}"
+        )),
+        Some(concat!(
+            r#"export const view = __vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "p", "title"
 >(1), "#,
-                r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+            r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "p", "onClick"
 >((event) => event.clientX), visible, "#,
-                r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+            r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "input", "disabled"
 >(true), (null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
 // @ts-ignore Older or absent Vue has no NativeElements.
 import('vue').NativeElements, "input", "title"
 >("hint"));"#,
-            ))
-        );
-        let authored = source.find("{1}").unwrap() + 1;
-        let projected = generated.code.find(">(1)").unwrap() + ">(".len();
-        let mapped_numbers: Vec<_> = generated
-            .mappings
-            .iter()
-            .filter(|mapping| mapping.src_range.start == authored)
-            .map(|mapping| (mapping.src_range.clone(), mapping.gen_range.clone()))
-            .collect();
-        assert_eq!(
-            mapped_numbers,
-            vec![(authored..authored + 1, projected..projected + 1)]
-        );
-    }
+        ))
+    );
+    let authored = source.find("{1}").unwrap() + 1;
+    let projected = generated.code.find(">(1)").unwrap() + ">(".len();
+    let mapped_numbers: Vec<_> = generated
+        .mappings
+        .iter()
+        .filter(|mapping| mapping.src_range.start == authored)
+        .map(|mapping| (mapping.src_range.clone(), mapping.gen_range.clone()))
+        .collect();
+    assert_eq!(
+        mapped_numbers,
+        vec![(authored..authored + 1, projected..projected + 1)]
+    );
+}
+
+#[test]
+fn intrinsic_bound_props_in_a_jsx_file_stay_javascript() {
+    use sha2::Digest;
+    let source = r#"export const view = <p title={1} onClick={(event) => event.clientX}><input disabled /></p>;"#;
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.jsx"),
+        source,
+        JsxLang::Jsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    let hash = super::super::identity::encode_digest(sha2::Sha256::digest(b"View.jsx"));
+    let table = format!("__vize_jsx_native_{hash}");
+    let check = |target: &str| {
+        format!(
+            "__vize_jsx.__vize_jsx_native_prop__(/** @type {{{table}}} */ (__vize_jsx.__vize_jsx_native_table__()), {target})"
+        )
+    };
+    let expected = format!(
+        "export const view = __vize_jsx.__vize_jsx_expr__({}, {}, {});\n// @ts-ignore Older or absent Vue has no NativeElements.\n/** @import {{ NativeElements as {table} }} from 'vue' */\n",
+        check(r#""p", "title", 1"#),
+        check(r#""p", "onClick", (event) => event.clientX"#),
+        check(r#""input", "disabled", true"#),
+    );
+    assert_eq!(generated.code.as_str(), expected);
 }
 
 #[test]

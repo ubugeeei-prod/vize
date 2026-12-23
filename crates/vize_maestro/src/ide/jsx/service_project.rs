@@ -49,6 +49,7 @@ pub(super) async fn open_virtual_project(
             code: document.code.into(),
             mappings: document.mappings,
             import_source_map: document.import_source_map,
+            reports_diagnostics: document.reports_diagnostics,
         },
         document.request_uri,
     ))

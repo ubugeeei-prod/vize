@@ -49,7 +49,7 @@ fn configured_roots_keep_gitignore_ignore_and_git_exclude_inputs_and_ambient_typ
         let mut cache = TsconfigInputCache::default();
         let files = relative(
             &root,
-            collect_default_check_files(&root, Some(&config), false, &mut cache),
+            collect_default_check_files(&root, Some(&config), &mut cache),
         );
         let expected = case["reportedFiles"]
             .as_array()
@@ -77,7 +77,7 @@ fn unconfigured_discovery_keeps_filesystem_ignore_rules() {
     assert_eq!(
         relative(
             &root,
-            collect_default_check_files(&root, None, false, &mut TsconfigInputCache::default())
+            collect_default_check_files(&root, None, &mut TsconfigInputCache::default())
         ),
         ["src/entry.ts", "src/excluded/decoy.ts"]
     );

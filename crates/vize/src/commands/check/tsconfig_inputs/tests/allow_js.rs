@@ -192,13 +192,13 @@ fn referenced_allowjs_project_owns_its_explicit_javascript_file_only() {
         &root, &mut cache
     ));
     assert_eq!(
-        super::super::resolve_tsconfig_for_files(Some(&root), &[allow_file], false, &mut cache),
+        super::super::resolve_tsconfig_for_files(Some(&root), &[allow_file], &mut cache),
         Some(canonicalize_non_verbatim(
             &case_dir.join("allow/tsconfig.json")
         ))
     );
     assert_eq!(
-        super::super::resolve_tsconfig_for_files(Some(&root), &[deny_file], false, &mut cache),
+        super::super::resolve_tsconfig_for_files(Some(&root), &[deny_file], &mut cache),
         Some(canonicalize_non_verbatim(&root))
     );
 

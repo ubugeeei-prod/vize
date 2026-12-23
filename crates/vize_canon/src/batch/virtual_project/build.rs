@@ -111,7 +111,12 @@ pub(super) fn build_registered_file(
     // TypeScript verbatim (React passthrough) by the script path below.
     if context.jsx_typecheck
         && let Some(name) = path.file_name().and_then(|name| name.to_str())
-        && (name.ends_with(".jsx") || name.ends_with(".tsx"))
+        && (name.ends_with(".tsx")
+            // Without `allowJs` a `.jsx` module is outside the program, like
+            // `.js`. An open editor document still answers hover.
+            || name.ends_with(".jsx")
+                && (context.source_policy.allows_javascript()
+                    || context.editor_document_options.is_some()))
     {
         return build_jsx_registered_file(path, content, context);
     }

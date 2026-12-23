@@ -3,9 +3,6 @@ use std::path::{Path, PathBuf};
 const RESOLVE_EXTENSIONS: &[&str] = &[
     ".ts", ".tsx", ".d.ts", ".mts", ".d.mts", ".cts", ".d.cts", ".vue",
 ];
-const JSX_RESOLVE_EXTENSIONS: &[&str] = &[
-    ".ts", ".tsx", ".d.ts", ".jsx", ".mts", ".d.mts", ".cts", ".d.cts", ".vue",
-];
 const JS_RESOLVE_EXTENSIONS: &[&str] = &[
     ".ts", ".tsx", ".d.ts", ".mts", ".d.mts", ".cts", ".d.cts", ".vue", ".js", ".jsx", ".mjs",
     ".cjs",
@@ -14,6 +11,7 @@ const JS_RESOLVE_EXTENSIONS: &[&str] = &[
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub(in crate::commands::check) struct ImportFileOptions {
     pub(in crate::commands::check) include_js: bool,
+    /// A `./Panel.js` import may name the lowered `Panel.tsx`.
     pub(in crate::commands::check) include_jsx: bool,
 }
 
@@ -30,14 +28,11 @@ impl ImportFileOptions {
     pub(super) fn javascript_extension_is_enabled(self, path: &Path) -> bool {
         let extension = path.extension().and_then(|extension| extension.to_str());
         self.include_js && matches!(extension, Some("js" | "jsx" | "mjs" | "cjs"))
-            || self.include_jsx && extension == Some("jsx")
     }
 
     pub(super) fn resolve_extensions(self) -> &'static [&'static str] {
         if self.include_js {
             JS_RESOLVE_EXTENSIONS
-        } else if self.include_jsx {
-            JSX_RESOLVE_EXTENSIONS
         } else {
             RESOLVE_EXTENSIONS
         }

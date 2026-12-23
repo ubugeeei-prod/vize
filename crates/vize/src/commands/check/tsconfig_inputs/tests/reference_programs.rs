@@ -221,11 +221,7 @@ fn later_reference_keeps_its_implicit_inputs_independent_of_reference_order() {
             format!(r#"{{"files":[],"references":{references}}}"#),
         )
         .unwrap();
-        let files = collect_default_check_files_with_jsx(
-            &case_dir,
-            Some(&case_dir.join("tsconfig.json")),
-            true,
-        );
+        let files = collect_default_check_files(&case_dir, Some(&case_dir.join("tsconfig.json")));
         assert_eq!(relative_paths(&case_dir, &files), expected);
     }
     // Explicit empty files and include each suppress the later project's
@@ -240,11 +236,7 @@ fn later_reference_keeps_its_implicit_inputs_independent_of_reference_order() {
         r#"{"extends":"../base.json","files":[],"exclude":["src/excluded"]}"#,
     ] {
         fs::write(case_dir.join("beta/tsconfig.json"), beta_config).unwrap();
-        let files = collect_default_check_files_with_jsx(
-            &case_dir,
-            Some(&case_dir.join("tsconfig.json")),
-            true,
-        );
+        let files = collect_default_check_files(&case_dir, Some(&case_dir.join("tsconfig.json")));
         assert_eq!(
             relative_paths(&case_dir, &files),
             vec!["alpha/src/owned.ts"]
@@ -294,7 +286,6 @@ fn importing_program_reports_only_sources_no_referenced_project_owns() {
         super::super::retain_program_owned_sources(
             Some(&case_dir.join(tsconfig)),
             files,
-            false,
             &mut TsconfigInputCache::default(),
         );
     };
@@ -312,7 +303,6 @@ fn importing_program_reports_only_sources_no_referenced_project_owns() {
     let (owned, foreign) = super::super::partition_program_owned_sources(
         Some(&case_dir.join("packages/app/tsconfig.json")),
         imports(),
-        false,
         &mut TsconfigInputCache::default(),
     );
     assert_eq!(
@@ -345,7 +335,6 @@ fn importing_program_reports_only_sources_no_referenced_project_owns() {
     super::super::retain_program_owned_sources(
         None,
         &mut files,
-        false,
         &mut TsconfigInputCache::default(),
     );
     assert_eq!(files, imports());

@@ -218,7 +218,6 @@ fn selects_input(
         path,
         SupportedFileOptions {
             include_js: options.include_js,
-            include_jsx: options.include_jsx,
         },
     ) && is_walked_file(entry)
         && (!skip_generated || !is_generated_path(path))

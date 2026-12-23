@@ -96,6 +96,7 @@ pub(super) fn render_open(
     scope: &JsxSlotScope,
     context: &RenderContext<'_>,
 ) {
+    out.push_str(context.helpers);
     out.push_str("__vize_jsx_component_slot__(");
     out.push_str(&scope.host);
     out.push_str(", ");

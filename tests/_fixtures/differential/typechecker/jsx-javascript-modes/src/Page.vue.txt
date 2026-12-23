@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import Library, { count } from "./Library";
+const text: string = count;
+</script>
+
+<template>
+  <Library size="wide" />
+  <p>{{ text }}</p>
+</template>

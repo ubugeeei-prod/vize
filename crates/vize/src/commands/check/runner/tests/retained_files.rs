@@ -44,7 +44,6 @@ fn retains_explicit_tsconfig_files_under_ancestor_node_modules() {
     let inputs = collect_default_check_files(
         &package_root,
         Some(&package_root.join("tsconfig.json")),
-        true,
         &mut TsconfigInputCache::default(),
     );
     assert!(

@@ -1,5 +1,6 @@
 #![cfg(test)]
 use crate::support::corsa_requirement;
+mod javascript_modes;
 mod jsx_check_project;
 mod malformed_source;
 
