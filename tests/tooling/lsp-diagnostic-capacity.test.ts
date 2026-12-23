@@ -178,7 +178,7 @@ test(
           after = nativeIpcEvidence(gate!.lives);
           return nativeIpcGrew(before, after);
         }, 10_000),
-        "the stopped native API socket must gain real request bytes before the open burst",
+        "the stopped checker must hold real request bytes before the open burst",
       );
       note("seed-pass-inflight", { ipcBefore: before, ipcAfter: after });
       const accepted: { uri: string; atMs: number; syncPackets: number }[] = [];
