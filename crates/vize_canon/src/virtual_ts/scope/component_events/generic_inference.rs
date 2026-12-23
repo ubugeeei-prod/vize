@@ -110,6 +110,7 @@ pub(super) fn generate_inferred_emit_args(
         && !dynamic_component
         && let Some(spread) = usage.spread_props.first()
     {
+        // Probe instance props only: a generic's would read type parameters as their constraints.
         let probe_type = cstr!(
             "__{}_{}_spread_instantiation_probe",
             ctx.component_type_name,
@@ -122,9 +123,8 @@ pub(super) fn generate_inferred_emit_args(
         );
         append!(
             *ts,
-            "{}(undefined as unknown as <A>(value: A) => {probe_type}<typeof {} extends abstract new (...args: any[]) => infer I ? I extends {{ $props: infer P }} ? P : {{}} : typeof {} extends (props: infer P, ...args: any[]) => any ? P : {{}}, A>)(\n",
+            "{}(undefined as unknown as <A>(value: A) => {probe_type}<typeof {} extends abstract new (...args: any[]) => infer I ? I extends {{ $props: infer P }} ? P : {{}} : {{}}, A>)(\n",
             ctx.indent,
-            ctx.component_ref,
             ctx.component_ref,
         );
         append!(

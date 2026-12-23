@@ -44,7 +44,7 @@ test -x "$VIZE_TEST_CONTENT_MAPPER_TSGO"
     check_unknown_template_options_cli::original_unknown_template_options_have_complete_true_false_and_absent_vectors \
     check_vue_helper_scope_cli::original_outside_alias_sfc_keeps_models_callable_and_native_attributes_checked \
     --nocapture --color never --test-threads=1 2>&1 | tee "$capture/cli-exits.log"
-  grep -Fq 'test result: ok. 8 passed; 0 failed; 0 ignored;' "$capture/cli-exits.log"
+  grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$capture/cli-exits.log"
   cargo test --locked --profile ci -p vize_maestro --lib -- \
     ide::diagnostics::editor_typecheck_unknown_options_tests::original_unknown_options_preserve_complete_editor_vectors \
     --exact --nocapture --color never 2>&1 | tee "$capture/editor-exits.log"

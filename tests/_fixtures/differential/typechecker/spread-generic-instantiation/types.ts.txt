@@ -1,0 +1,6 @@
+type Css = { [key: string]: string | number | undefined }
+export type StyleValue = false | null | undefined | string | Css | Array<StyleValue>
+export interface CountToProps { endVal: number; mainStyle?: StyleValue; suffixStyle?: StyleValue }
+// The shape of Vue's `UnwrapNestedRefs` that makes the spread deep.
+type Unwrap<T> = T extends Function ? T : T extends object ? { [K in keyof T]: Unwrap<T[K]> } : T
+export declare function reactive<T extends object>(value: T): Unwrap<T>

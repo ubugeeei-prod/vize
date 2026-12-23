@@ -36,6 +36,18 @@ function onStarted() {}
 </template>
 "#;
 
+/// The depth comes from Vue's own component and ref types, so use the frozen
+/// Playground Vue rather than the stub.
+fn link_playground_vue(project_root: &std::path::Path) {
+    let vue = super::workspace_root().join("playground/node_modules/vue");
+    super::symlink_path(
+        &vue.canonicalize()
+            .expect("the depth check requires frozen Playground Vue"),
+        &project_root.join("node_modules/vue"),
+    )
+    .unwrap();
+}
+
 #[test]
 fn deep_spread_instantiation_is_reported_on_the_component_tag() {
     let Some(corsa_path) = resolve_test_corsa_path() else {
@@ -49,15 +61,7 @@ fn deep_spread_instantiation_is_reported_on_the_component_tag() {
             ("src/App.vue", APP),
         ],
     );
-    // The depth comes from Vue's own component and ref types, so use the
-    // frozen Playground Vue rather than the stub.
-    let vue = super::workspace_root().join("playground/node_modules/vue");
-    super::symlink_path(
-        &vue.canonicalize()
-            .expect("the depth check requires frozen Playground Vue"),
-        &project_root.join("node_modules/vue"),
-    )
-    .unwrap();
+    link_playground_vue(&project_root);
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(&project_root)
         .env("CORSA_PATH", &corsa_path)
@@ -109,4 +113,51 @@ check({ ...props })
             "error:9:9 [TS{code}] {message} (source: <div><CountTo v-bind=\"props\" @started=\"onStarted\" /></div>)"
         ))]
     );
+}
+
+macro_rules! fixture {
+    ($file:literal) => {
+        include_str!(concat!(
+            "../../../../tests/_fixtures/differential/typechecker/spread-generic-instantiation/",
+            $file,
+            ".txt"
+        ))
+    };
+}
+
+// The same deep spread onto a generic component: vue-tsc reports only the wrong
+// value, because the component call infers the type parameter instead of
+// comparing the spread with its constraint.
+#[test]
+fn a_spread_onto_a_generic_component_reports_only_its_wrong_value() {
+    let Some(corsa_path) = resolve_test_corsa_path() else {
+        return;
+    };
+    let project_root = create_cli_project(
+        "spread-generic-instantiation",
+        &[
+            ("src/types.ts", fixture!("types.ts")),
+            ("src/CountTo.vue", fixture!("CountTo.vue")),
+            ("src/App.vue", fixture!("App.vue")),
+        ],
+    );
+    link_playground_vue(&project_root);
+    let output = Command::new(env!("CARGO_BIN_EXE_vize"))
+        .current_dir(&project_root)
+        .env("CORSA_PATH", &corsa_path)
+        .args(["check", ".", "--format", "json"])
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&project_root);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    // The message shortens the props type differently in 7.0 and 7.1.
+    let diagnostics: Vec<_> = json["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|file| file["diagnostics"].as_array().unwrap())
+        .map(|diagnostic| diagnostic.as_str().unwrap().split(']').next().unwrap())
+        .collect();
+    assert_eq!(diagnostics, ["error:11:4 [TS2345"], "{json:#}");
 }
