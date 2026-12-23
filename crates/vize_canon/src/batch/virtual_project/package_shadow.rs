@@ -1,13 +1,15 @@
 //! Importer-scoped package topology inside Canon's virtual project.
 
 mod json_modules;
+mod shared_files;
 mod workspace_dependencies;
+pub(super) use shared_files::{SharedFile, SharedFiles, SharedFilesKey};
 use workspace_dependencies::WorkspaceShadowPlan;
 
 use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
-use vize_carton::{FxHashMap, FxHashSet, cstr};
+use vize_carton::{FxHashMap, FxHashSet};
 
 use crate::batch::error::CorsaResult;
 use crate::package_route::PackageRouteKey;
@@ -15,6 +17,7 @@ use crate::package_route::PackageRouteKey;
 use super::VirtualProject;
 use super::build::mirrored_virtual_path;
 use super::canonical_paths::{CanonicalPathGuard, canonical_path};
+use super::package_shadow_groups::ShadowRebuild;
 
 /// Directory of the shadows that give a package's private `#` imports their
 /// scope manifest.
@@ -29,6 +32,12 @@ pub(super) enum WorkspaceAliasAuthority {
 
 #[derive(Clone, Default)]
 pub(super) struct PackageShadowTopology {
+    /// Files of the package copies this binding reaches, shared with every
+    /// other binding that reaches the same copy.
+    pub(super) shared: Vec<SharedFiles>,
+    /// Two copies disagreed about a path: `files` holds all files, merged in
+    /// visit order, and `shared` is empty.
+    merged_in_order: bool,
     pub(super) files: FxHashMap<PathBuf, PathBuf>,
     pub(super) manifests: FxHashMap<PathBuf, PathBuf>,
     pub(super) aliases: FxHashMap<PathBuf, PathBuf>,
@@ -107,6 +116,7 @@ impl VirtualProject {
             self.package_shadow_manifests.clear();
             self.package_shadow_artifacts.clear();
             self.package_shadow_file_owners.clear();
+            self.package_shadow_groups = Default::default();
             self.package_shadow_manifest_owners.clear();
             self.package_shadow_source_paths.clear();
             self.package_shadow_dirty_keys
@@ -121,31 +131,30 @@ impl VirtualProject {
             .collect::<Vec<_>>();
         dirty.sort();
         self.incremental_shadow_bindings_rebuilt += dirty.len();
+        let mut rebuild = ShadowRebuild::default();
         for key in dirty {
-            self.refresh_package_shadow(&key, &plan)?;
+            self.remove_package_shadow_owner(&key, &mut rebuild);
+            if let Some(topology) = self.package_shadow_topology(&key, &plan) {
+                self.install_package_shadow_owner(key, topology, &mut rebuild);
+            }
+        }
+        self.settle_shared_shadow_files(rebuild);
+        #[cfg(test)]
+        {
+            self.package_shadow_listings += plan.shared_files.listings.get();
         }
         Ok(())
     }
 
-    fn refresh_package_shadow(
-        &mut self,
+    fn package_shadow_topology(
+        &self,
         key: &PackageRouteKey,
         plan: &WorkspaceShadowPlan,
-    ) -> CorsaResult<()> {
-        self.remove_package_shadow_owner(key);
+    ) -> Option<PackageShadowTopology> {
         // A negative binding has no shadow, and its consulted inputs are the
         // bulk of what a copy would duplicate.
-        let Some(binding) = self
-            .package_routes
-            .get(key)
-            .filter(|binding| binding.route.is_some())
-            .cloned()
-        else {
-            return Ok(());
-        };
-        let Some(route) = binding.route.as_ref() else {
-            return Ok(());
-        };
+        let binding = self.package_routes.get(key)?;
+        let route = binding.route.as_ref()?;
         let mut topology = PackageShadowTopology::default();
         // A private `#` scope still needs its package's members beside it.
         if !binding.specifier.starts_with('#') {
@@ -193,7 +202,7 @@ impl VirtualProject {
                     &self.virtual_root,
                     &route.manifest_path,
                 )]
-            } else if let Some(root) = plan.selected_install_shadow(self, &binding) {
+            } else if let Some(root) = plan.selected_install_shadow(self, binding) {
                 topology
                     .install_roots
                     .insert(root.clone(), route.manifest_path.clone());
@@ -207,8 +216,7 @@ impl VirtualProject {
                     .map(|scope| scope.join("node_modules").join(package_name))
                     .collect()
             } else {
-                self.install_package_shadow_owner(key.clone(), topology);
-                return Ok(());
+                return Some(topology);
             };
             for shadow_root in shadow_roots {
                 let mut traversal = PackageShadowTraversal::default();
@@ -225,8 +233,7 @@ impl VirtualProject {
                 );
             }
         }
-        self.install_package_shadow_owner(key.clone(), topology);
-        Ok(())
+        Some(topology)
     }
 
     /// Recompute the shared scope map and dirty every binding whose package
@@ -272,8 +279,7 @@ impl VirtualProject {
                 // A second specifier can select a different export target from
                 // the same manifest. Merge those leaf probes into the primary
                 // physical copy, but do not walk its dependency graph again.
-                self.collect_package_source_shadows(&route.package_root, &primary_root, topology);
-                self.collect_manifest_target_shadows(route, &primary_root, topology);
+                self.collect_package_files(route, &primary_root, topology, &plan.shared_files);
                 self.collect_package_json_module_shadows(
                     &route.package_root,
                     &primary_root,
@@ -292,8 +298,7 @@ impl VirtualProject {
             shadow_root.join("package.json"),
             route.manifest_path.clone(),
         );
-        self.collect_package_source_shadows(&route.package_root, shadow_root, topology);
-        self.collect_manifest_target_shadows(route, shadow_root, topology);
+        self.collect_package_files(route, shadow_root, topology, &plan.shared_files);
         let mut nested_routes = route.nested_routes.iter().collect::<Vec<_>>();
         let private_dependencies = self.private_dependencies_for(&route.manifest_path);
         nested_routes.extend(private_dependencies.iter());
@@ -319,132 +324,6 @@ impl VirtualProject {
             &plan.json_modules,
         );
         traversal.exit(route);
-    }
-
-    fn collect_manifest_target_shadows(
-        &self,
-        route: &crate::PackageRoute,
-        shadow_root: &Path,
-        topology: &mut PackageShadowTopology,
-    ) {
-        for source in &route.source_targets {
-            let Some(canonical_virtual) = self
-                .find_by_original(&source.source_path)
-                .map(|file| file.virtual_path.clone())
-            else {
-                continue;
-            };
-            let Some(relative_probe) = source.native_probe_relative_path(&route.package_root)
-            else {
-                continue;
-            };
-            topology
-                .files
-                .entry(shadow_root.join(relative_probe))
-                .or_insert_with(|| canonical_virtual.clone());
-            if let Some(relative_target) =
-                source.declaration_target_relative_path(&route.package_root)
-            {
-                topology
-                    .files
-                    .entry(shadow_root.join(relative_target))
-                    .or_insert_with(|| canonical_virtual.clone());
-            }
-            self.collect_workspace_dependency_target_shadows(route, source, shadow_root, topology);
-        }
-    }
-
-    fn collect_workspace_dependency_target_shadows(
-        &self,
-        route: &crate::PackageRoute,
-        source: &crate::PackageRouteSource,
-        shadow_root: &Path,
-        topology: &mut PackageShadowTopology,
-    ) {
-        // A source whose probe path is the source itself cannot name a
-        // workspace dependency output. Skip before pairing it with every file.
-        if source.source_path == source.native_probe_path {
-            return;
-        }
-        let normalized_root = canonical_path(&route.package_root);
-        let Some(indexed_sources) = self.package_source_index.get(&normalized_root) else {
-            return;
-        };
-        let mut sources = indexed_sources
-            .iter()
-            .map(|(source_path, (_, virtual_path))| (source_path, virtual_path))
-            .collect::<Vec<_>>();
-        sources.sort_by(|left, right| left.0.cmp(right.0));
-
-        for (dependency, canonical_virtual) in sources {
-            let Some(relative_probe) =
-                source.workspace_dependency_probe_relative_path(&route.package_root, dependency)
-            else {
-                continue;
-            };
-            topology
-                .files
-                .entry(shadow_root.join(relative_probe))
-                .or_insert_with(|| canonical_virtual.clone());
-        }
-    }
-
-    fn collect_package_source_shadows(
-        &self,
-        source_root: &Path,
-        shadow_root: &Path,
-        topology: &mut PackageShadowTopology,
-    ) {
-        let normalized_root = canonical_path(source_root);
-        // An importer inside the package reaches its members as its own
-        // sources, and the package's entry modules forward to their one
-        // mirror copy. Copying every member into each importer scope only
-        // multiplies the shadow (nuxt/ui's docs app: 683 files per scope).
-        if topology.local_package_root.as_deref() == Some(normalized_root.as_path()) {
-            return;
-        }
-        let mut source_files = self
-            .package_source_index
-            .get(&normalized_root)
-            .into_iter()
-            .flatten()
-            .map(|(_, (relative, virtual_path))| (relative.clone(), virtual_path.clone()))
-            .collect::<Vec<_>>();
-        source_files.sort_by(|left, right| left.0.cmp(&right.0));
-
-        for (relative, canonical_virtual) in source_files {
-            let destination = shadow_root.join(&relative);
-            if relative
-                .extension()
-                .is_some_and(|extension| extension == "vue")
-            {
-                let Some(name) = destination.file_name().and_then(|name| name.to_str()) else {
-                    continue;
-                };
-                let suffix = if canonical_virtual
-                    .extension()
-                    .is_some_and(|extension| extension == "tsx")
-                {
-                    ".tsx"
-                } else {
-                    ".ts"
-                };
-                topology
-                    .files
-                    .entry(destination.with_file_name(cstr!("{name}{suffix}")))
-                    .or_insert_with(|| canonical_virtual.clone());
-                let stem = relative
-                    .file_stem()
-                    .and_then(|stem| stem.to_str())
-                    .unwrap_or(name);
-                topology
-                    .files
-                    .entry(destination.with_file_name(cstr!("{stem}.d.vue.ts")))
-                    .or_insert(canonical_virtual);
-            } else {
-                topology.files.insert(destination, canonical_virtual);
-            }
-        }
     }
 }
 

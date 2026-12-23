@@ -297,7 +297,7 @@ impl PackageRoute {
 }
 
 /// One native manifest target and a source file Vize can materialize for it.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub struct PackageRouteSource {
     pub target_path: PathBuf,
     pub source_path: PathBuf,
