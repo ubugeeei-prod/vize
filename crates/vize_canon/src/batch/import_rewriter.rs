@@ -51,6 +51,9 @@ pub(in crate::batch) use specifier_span::{ModuleSpecifierSpan, ModuleSpecifierSp
 mod jsdoc;
 mod literal_rewrite;
 
+mod module_literals;
+pub(in crate::batch) use module_literals::ModuleLiterals;
+
 mod rewrite_syntax;
 use rewrite_syntax::parse_rewrite_syntax;
 pub(in crate::batch) use rewrite_syntax::{

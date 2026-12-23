@@ -11,27 +11,57 @@ use std::ops::Range;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_carton::String as CompactString;
+use vize_atelier_sfc::SfcDescriptor;
+use vize_carton::{String as CompactString, profile};
 
+use super::super::javascript_sfc::{descriptor_is_javascript, descriptor_is_unchecked_javascript};
+use super::VueCodegenOptions;
 use super::tsx_syntax::{
     Coordinates,
     rewrite::{Part, Rewrite, Splice},
 };
+use crate::batch::import_rewriter::{ModuleLiterals, ModuleRewriteSyntax};
 use crate::virtual_ts::VizeMapping;
 
 mod collect;
 use collect::{Collector, PrivateTypes};
 
+/// What the rewrite learned about the module it wrote.
+pub(super) struct JavascriptModule {
+    /// The module literals of the new text, when its one parse was clean.
+    pub(super) syntax: Option<ModuleRewriteSyntax>,
+}
+
+/// Rewrite the module of a JavaScript SFC, where the project admits one.
+pub(super) fn rewrite_component(
+    code: &mut CompactString,
+    source: &str,
+    descriptor: &SfcDescriptor<'_>,
+    options: &VueCodegenOptions<'_>,
+    coordinates: Coordinates<'_>,
+) -> Option<JavascriptModule> {
+    if !options.javascript_module || !descriptor_is_javascript(descriptor) {
+        return None;
+    }
+    let opts_into_checking =
+        !options.check_javascript && !descriptor_is_unchecked_javascript(descriptor);
+    let key = options.declaration_key;
+    profile!(
+        "canon.virtual_ts.javascript_syntax",
+        rewrite(code, source, opts_into_checking, key, coordinates)
+    )
+}
+
 /// Rewrite `code` as JavaScript, with the per-prop value helper that a
-/// TypeScript module gets when it is published. `false` leaves it as TypeScript
+/// TypeScript module gets when it is published. `None` leaves it as TypeScript
 /// when the script does not parse or a construct has no JSDoc form.
-pub(super) fn rewrite(
+fn rewrite(
     code: &mut CompactString,
     source: &str,
     opts_into_checking: bool,
     declaration_key: Option<u32>,
     coordinates: Coordinates<'_>,
-) -> bool {
+) -> Option<JavascriptModule> {
     // One syntax error stops the check of the whole program.
     let parses = |code: &str| {
         let allocator = Allocator::default();
@@ -51,9 +81,11 @@ pub(super) fn rewrite(
     } else {
         PrivateTypes::Scoped
     };
-    let Some(mut rewrite) = build(code, authored.clone(), opts_into_checking, private) else {
+    let Some((mut rewrite, mut syntax)) =
+        build(code, authored.clone(), opts_into_checking, private)
+    else {
         code.truncate(end);
-        return false;
+        return None;
     };
     if let Some(key) = declaration_key
         && let Some(renamed) = export_private_types(code, authored, key)
@@ -70,14 +102,11 @@ pub(super) fn rewrite(
         );
         let authored = authored_ranges(code, source, coordinates.mappings);
         // A longer name changes nothing that the first build accepted.
-        let Some(again) = build(code, authored, opts_into_checking, private) else {
-            return false;
-        };
-        rewrite = again;
+        (rewrite, syntax) = build(code, authored, opts_into_checking, private)?;
     }
     rewrite.apply(code, coordinates);
     debug_assert!(!valid || parses(code), "{code}");
-    true
+    Some(JavascriptModule { syntax })
 }
 
 fn export_private_types(code: &str, authored: Vec<Range<usize>>, key: u32) -> Option<Rewrite> {
@@ -89,7 +118,7 @@ fn export_private_types(code: &str, authored: Vec<Range<usize>>, key: u32) -> Op
 
 /// The JavaScript spelling of generated text that maps to no authored byte.
 pub(in crate::batch::virtual_project) fn generated_text(code: &str) -> Option<CompactString> {
-    build(code, Vec::new(), false, PrivateTypes::Scoped).map(Rewrite::into_text)
+    build(code, Vec::new(), false, PrivateTypes::Scoped).map(|(rewrite, _)| rewrite.into_text())
 }
 
 fn build(
@@ -97,7 +126,7 @@ fn build(
     authored: Vec<Range<usize>>,
     opts_into_checking: bool,
     private: PrivateTypes,
-) -> Option<Rewrite> {
+) -> Option<(Rewrite, Option<ModuleRewriteSyntax>)> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
     if parsed.panicked {
@@ -119,7 +148,17 @@ fn build(
     let (edits, comments) =
         Collector::new(code, authored, comments).collect(&parsed.program, private)?;
     splices.extend(edits);
-    Rewrite::from_splices(code, splices, &comments)
+    let rewrite = Rewrite::from_splices(code, splices, &comments)?;
+    let syntax = parsed
+        .diagnostics
+        .is_empty()
+        .then(|| ModuleLiterals::collect(code, &parsed.program))
+        .flatten()
+        .and_then(|literals| {
+            let places = |range: &Range<usize>| rewrite.places(range);
+            literals.relocate(code, rewrite.new_text(), SourceType::jsx(), places)
+        });
+    Some((rewrite, syntax))
 }
 
 /// Generated runs that repeat authored bytes, sorted and joined.

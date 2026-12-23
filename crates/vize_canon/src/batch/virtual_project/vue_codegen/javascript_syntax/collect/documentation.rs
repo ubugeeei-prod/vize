@@ -85,10 +85,11 @@ impl Collector<'_> {
             .iter()
             .map(|member| {
                 let to = member.span().start as usize;
-                let doc = self
-                    .comments
-                    .iter()
-                    .rfind(|comment| from <= comment.start && comment.end <= to)
+                let before = self.comments.partition_point(|comment| comment.end <= to);
+                let doc = before
+                    .checked_sub(1)
+                    .and_then(|last| self.comments.get(last))
+                    .filter(|comment| from <= comment.start)
                     .and_then(|comment| self.code.get(comment.clone()))
                     .and_then(|text| text.strip_prefix("/**")?.strip_suffix("*/"));
                 from = member.span().end as usize;

@@ -55,10 +55,12 @@ impl ImportRewriter {
         {
             // No literal can change here, but the registration's later passes
             // read this projection's literals all the same: parse it once now.
-            if matches!(capture, Some(RewriteSyntaxMode::Retain)) {
-                return SyntaxRewrite::unchanged_with_syntax(source, source_type);
-            }
-            return SyntaxRewrite::unchanged(source);
+            let adopted = match capture {
+                Some(RewriteSyntaxMode::Retain) => None,
+                Some(RewriteSyntaxMode::Adopt(syntax)) => Some(syntax),
+                _ => return SyntaxRewrite::unchanged(source),
+            };
+            return SyntaxRewrite::unchanged_with_syntax(source, source_type, adopted);
         }
 
         vize_carton::micro_count!("canon.source_census.producer.calls", 1);
