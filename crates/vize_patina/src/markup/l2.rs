@@ -14,7 +14,7 @@
 
 use crate::context::TemplateDocumentKind;
 use vize_atelier_jsx::SyntaxRoot;
-use vize_croquis::drawer::LintTemplate;
+use vize_croquis::drawer::{CompatibilityView, LintTemplate};
 use vize_l0::Allocator;
 use vize_l0::side_table::SideTable;
 use vize_l1::markup::{SurfaceChild, SurfaceError, SurfaceTree};
@@ -232,6 +232,7 @@ pub struct LintL2Template<'a, P> {
     authored: Option<SurfaceTree<'a>>,
     errors: vize_l0::Vec<'a, SurfaceError>,
     lowered: Lowered<'a, P>,
+    view: Option<CompatibilityView<'a>>,
 }
 
 impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
@@ -281,6 +282,7 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
             authored,
             errors,
             lowered,
+            view: None,
         }
     }
 
@@ -399,6 +401,12 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
         &self.tree
     }
 
+    /// Build the compatibility view every later [`Self::lint_template`] lends,
+    /// for callers that read it more than once.
+    pub(crate) fn build_compatibility_view(&mut self) {
+        self.view = Some(CompatibilityView::new(self.lint_template()));
+    }
+
     /// Borrow the complete neutral view needed by Croquis lint projection.
     #[inline]
     pub(crate) fn lint_template(&self) -> LintTemplate<'_, 'a> {
@@ -411,6 +419,7 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
             &self.lowered.consumed_expressions,
             self.lowered.caps.scoped_slot_attrs,
         )
+        .with_view(self.view.as_ref())
     }
 }
 

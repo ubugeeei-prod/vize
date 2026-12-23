@@ -86,7 +86,8 @@ impl Linter {
             return refused.into();
         };
         let allocator = Allocator::with_capacity((source.len() * 4).max(self.initial_capacity));
-        let l2 = LintInput::lower(&allocator, source);
+        let mut l2 = LintInput::lower(&allocator, source);
+        l2.build_compatibility_view();
         let fatal = Self::has_fatal_l1_template_parse_errors(&l2);
         let analysis = summary
             .as_deref()

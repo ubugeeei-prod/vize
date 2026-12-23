@@ -5,7 +5,6 @@
 //! structure and authored coordinates come from L1, while namespace and
 //! retained JavaScript expressions come from L2.
 
-use vize_carton::FxHashMap;
 use vize_l0::{Allocator, Box, Span, Vec};
 use vize_l1::framework::vue::directive::{
     ArgSyntax, DirectivePrefix, DirectiveSyntax, VueDirectives,
@@ -21,7 +20,10 @@ use vize_relief::{
 use super::Drawer;
 
 mod index;
-use index::{ElementIdentity, collect_region};
+pub(super) use index::ProjectionIndex;
+
+mod view;
+pub use view::CompatibilityView;
 
 mod compatibility;
 use compatibility::{comment_body, element_type, is_v_pre_head, surface_namespace};
@@ -37,6 +39,7 @@ pub struct LintTemplate<'t, 'a> {
     root: &'t Region<'a>,
     consumed_expressions: &'t [ExprRef<'a>],
     legacy_slot_bindings: bool,
+    view: Option<&'t CompatibilityView<'a>>,
 }
 
 impl<'t, 'a> LintTemplate<'t, 'a> {
@@ -53,6 +56,7 @@ impl<'t, 'a> LintTemplate<'t, 'a> {
             root,
             consumed_expressions: &[],
             legacy_slot_bindings: false,
+            view: None,
         }
     }
 
@@ -74,6 +78,15 @@ impl<'t, 'a> LintTemplate<'t, 'a> {
         self
     }
 
+    /// Read this template through an already built `view` of it.
+    #[doc(hidden)]
+    #[must_use]
+    #[inline]
+    pub const fn with_view(mut self, view: Option<&'t CompatibilityView<'a>>) -> Self {
+        self.view = view;
+        self
+    }
+
     /// Original template source shared by both stages.
     #[must_use]
     pub const fn source(self) -> &'a str {
@@ -84,13 +97,15 @@ impl<'t, 'a> LintTemplate<'t, 'a> {
     /// yet moved their emission APIs from Relief to the Davinci artifact.
     ///
     /// The view is projected from the resident L1/L2 pair; this never runs the
-    /// template parser again. Keeping the root inside the callback also makes
-    /// its intentionally short lifetime explicit.
+    /// template parser again. A view attached with [`Self::with_view`] is
+    /// borrowed; otherwise one is built for the callback alone.
     #[doc(hidden)]
     #[inline]
     pub fn with_compatibility_root<R>(self, use_root: impl FnOnce(&RootNode<'a>) -> R) -> R {
-        let root = CompatibilityRoot::new(self).build();
-        use_root(&root)
+        match self.view {
+            Some(view) => use_root(&view.root),
+            None => use_root(&CompatibilityView::new(self).root),
+        }
     }
 
     pub(super) fn with_compatibility_syntax<R>(
@@ -100,11 +115,19 @@ impl<'t, 'a> LintTemplate<'t, 'a> {
             &super::template_references::lint_syntax::LintSyntaxFacts<'a>,
         ) -> R,
     ) -> R {
-        let projection = CompatibilityRoot::new(self);
-        let root = projection.build();
-        let syntax =
-            super::template_references::lint_syntax::LintSyntaxFacts::collect(&root, &projection);
-        use_syntax(&root, &syntax)
+        let built;
+        let view = match self.view {
+            Some(view) => view,
+            None => {
+                built = CompatibilityView::new(self);
+                &built
+            }
+        };
+        let syntax = super::template_references::lint_syntax::LintSyntaxFacts::collect(
+            &view.root,
+            &view.index,
+        );
+        use_syntax(&view.root, &syntax)
     }
 }
 
@@ -117,66 +140,13 @@ impl Drawer {
     }
 }
 
-pub(super) struct CompatibilityRoot<'t, 'a> {
+struct CompatibilityRoot<'t, 'a> {
     allocator: &'a Allocator,
     surface: &'t SurfaceTree<'a>,
-    expressions: FxHashMap<(u32, u32), ExprRef<'a>>,
-    elements: FxHashMap<u32, ElementIdentity>,
-    legacy_slot_bindings: bool,
+    index: &'t ProjectionIndex<'a>,
 }
 
-impl<'t, 'a> CompatibilityRoot<'t, 'a> {
-    fn new(template: LintTemplate<'t, 'a>) -> Self {
-        let mut expressions = std::vec::Vec::new();
-        let mut elements = std::vec::Vec::new();
-        collect_region(template.root, &mut expressions, &mut elements);
-        let mut expression_index = FxHashMap::default();
-        expression_index.reserve(expressions.len());
-        for expression in expressions {
-            let span = expression.span();
-            expression_index
-                .entry((span.start, span.end))
-                .or_insert(expression);
-        }
-        for &expression in template.consumed_expressions {
-            let span = expression.span();
-            expression_index
-                .entry((span.start, span.end))
-                .or_insert(expression);
-        }
-        let mut element_index = FxHashMap::default();
-        element_index.reserve(elements.len());
-        for identity in elements {
-            element_index.entry(identity.start).or_insert(identity);
-        }
-        Self {
-            allocator: template.allocator,
-            surface: template.surface,
-            expressions: expression_index,
-            elements: element_index,
-            legacy_slot_bindings: template.legacy_slot_bindings,
-        }
-    }
-
-    pub(super) const fn allocator(&self) -> &'a Allocator {
-        self.allocator
-    }
-
-    pub(super) const fn legacy_slot_bindings(&self) -> bool {
-        self.legacy_slot_bindings
-    }
-
-    pub(super) fn js_expression(
-        &self,
-        span: Span,
-        cooked: &str,
-    ) -> Option<&'a vize_l2::expr::JsExpr<'a>> {
-        match self.expressions.get(&(span.start, span.end)).copied() {
-            Some(ExprRef::Js(expression)) if expression.source == cooked => Some(expression),
-            _ => None,
-        }
-    }
-
+impl<'a> CompatibilityRoot<'_, 'a> {
     fn build(&self) -> RootNode<'a> {
         let mut root = RootNode::new(self.allocator, self.surface.source);
         self.push_children(
@@ -279,7 +249,7 @@ impl<'t, 'a> CompatibilityRoot<'t, 'a> {
         let start = self.offset(surface.open.lt_name.text);
         let end = self.offset(surface.open.gt.text) + surface.open.gt.text.len() as u32;
         let authored_tag = surface.tag();
-        let identity = self.elements.get(&start).copied();
+        let identity = self.index.element(start);
         let mut element = ElementNode::new(
             self.allocator,
             authored_tag,

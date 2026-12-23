@@ -1,7 +1,7 @@
 //! Demand-only syntax roles derived from the resident L1/L2 lint artifact.
 
 use super::{SyntaxFacts, SyntaxKind, SyntaxRecord};
-use crate::drawer::lint_template::CompatibilityRoot;
+use crate::drawer::lint_template::ProjectionIndex;
 use oxc_span::Span as JsSpan;
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1::embed::syntax::{
@@ -58,7 +58,7 @@ enum Role {
 impl<'a> LintSyntaxFacts<'a> {
     pub(in crate::drawer) fn collect(
         root: &RootNode<'a>,
-        projection: &CompatibilityRoot<'_, 'a>,
+        projection: &ProjectionIndex<'a>,
     ) -> Self {
         let mut facts = Self {
             source: root.source,
@@ -73,7 +73,7 @@ impl<'a> LintSyntaxFacts<'a> {
         facts
     }
 
-    fn walk(&mut self, children: &[TemplateChildNode<'a>], projection: &CompatibilityRoot<'_, 'a>) {
+    fn walk(&mut self, children: &[TemplateChildNode<'a>], projection: &ProjectionIndex<'a>) {
         if !self.complete {
             return;
         }
@@ -181,7 +181,7 @@ impl<'a> LintSyntaxFacts<'a> {
         &mut self,
         expression: &ExpressionNode<'a>,
         role: Role,
-        projection: &CompatibilityRoot<'_, 'a>,
+        projection: &ProjectionIndex<'a>,
     ) {
         let ExpressionNode::Simple(node) = expression else {
             return;

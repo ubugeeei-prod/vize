@@ -24,6 +24,10 @@ fn append_entity_diagnostics(
     source: &str,
     template: &LintInput<'_>,
 ) {
+    // Every finding here starts at an ampersand.
+    if memchr::memchr(b'&', source.as_bytes()).is_none() {
+        return;
+    }
     let mut expression_spans = Vec::new();
     template.for_each_expression_span(|span| expression_spans.push(span));
     expression_spans.sort_unstable_by_key(|span| (span.start, span.end));
