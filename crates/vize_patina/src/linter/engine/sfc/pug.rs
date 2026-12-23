@@ -180,7 +180,13 @@ impl Linter {
             )]);
             result.error_count += 1;
         }
-        self.append_sfc_document_rule_diagnostics(source, filename, result, Some(descriptor))
+        self.append_sfc_document_rule_diagnostics(
+            source,
+            filename,
+            result,
+            Some(descriptor),
+            (!type_aware).then_some(&parses),
+        )
     }
 }
 
