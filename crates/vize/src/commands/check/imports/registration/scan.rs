@@ -111,7 +111,7 @@ pub(super) fn source_needs_virtual_registration(
             let candidate = Path::new(specifier.as_str());
             let resolved = if is_relative_specifier(&specifier) {
                 session.local_resolutions.resolve(
-                    &dir.join(specifier.as_str()),
+                    &vize_l0::typescript_ownership::join_specifier(dir, specifier.as_str()),
                     canonical_paths,
                     options,
                 )

@@ -108,6 +108,8 @@ pub(super) struct ProgramExecutionInput<'a> {
     pub(super) foreign_declarations: Vec<(PathBuf, PathBuf)>,
     /// This program emits declarations: `--declaration`, or importers mirror it.
     pub(super) emits_declarations: bool,
+    /// Links the selected sources cross; TypeScript keeps their authored path.
+    pub(super) linked_sources: vize_l0::typescript_ownership::LinkedSources,
 }
 
 fn resolve_program_dialect(
@@ -298,6 +300,7 @@ pub(super) fn prepare_program(
     );
     checker.set_package_route_resolver(input.package_route_resolver);
     checker.set_package_routes(input.package_routes);
+    checker.set_linked_sources(input.linked_sources);
     checker.set_foreign_declarations(input.foreign_declarations);
     checker.set_ambient_vue_template_ref(
         supplied_vue_template_ref

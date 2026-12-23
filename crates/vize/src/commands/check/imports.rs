@@ -152,7 +152,7 @@ pub(super) fn collect_transitive_local_imports_with_session(
             let mut package_lookup = None;
             let resolved = if relative_specifier {
                 session.local_resolutions.resolve(
-                    &dir.join(specifier.as_str()),
+                    &vize_l0::typescript_ownership::join_specifier(dir, &specifier),
                     canonical_paths,
                     options,
                 )
