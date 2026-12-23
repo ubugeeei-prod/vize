@@ -1,10 +1,16 @@
-/** The authored component of the `tsx` receipts. `value` is a Vue-mode-only API. */
-export function tsxComponent(value: string): string {
+/**
+ * The authored component of the `tsx` receipts, and of the `jsx` ones with the
+ * same types in JSDoc. `value` is a Vue-mode-only API.
+ */
+export function tsxComponent(value: string, jsdoc = false): string {
+  const label = jsdoc
+    ? '/** @type {import("vue").Ref<string | undefined>} */ (ref())'
+    : "ref<string>()";
   return `/* 雪🌸 */
 import { ${value}, defineComponent, ref } from "vue";
 
-const label = ref<string>();
-export const count: number = 1;
+const label = ${label};
+${jsdoc ? "/** @type {number} */\n" : ""}export const count${jsdoc ? "" : ": number"} = 1;
 export const mode = ${value};
 const Card = defineComponent({
   props: { size: { type: Number, required: true } },
@@ -21,16 +27,16 @@ export default defineComponent({
 }
 
 /** `spelling` and `assignment` are the messages shared with the other script kinds. */
-export function tsxMutations(spelling: string, assignment: string) {
+export function tsxMutations(spelling: string, assignment: string, jsdoc = false) {
   return {
     negative: {
       replace: [
-        ["number = 1", 'number = "雪🌸"'],
+        ["= 1;", '= "雪🌸";'],
         ["value.trim()", "value.trimm()"],
         ["size={count}", 'size="雪🌸"'],
       ] as Array<[string, string]>,
       findings: [
-        { at: "count: number", message: assignment },
+        { at: jsdoc ? "count =" : "count: number", message: assignment },
         { at: "trimm", message: spelling },
         { at: "size=", message: assignment },
       ],

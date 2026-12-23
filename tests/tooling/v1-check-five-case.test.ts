@@ -85,7 +85,7 @@ function rejects<Project>(
 }
 
 void test("vize check and the content mapper seal every selector they run", () => {
-  sealsEverySelector(checkProduct, 10);
+  sealsEverySelector(checkProduct, 12);
   sealsEverySelector(mapperProduct, 2);
 });
 
