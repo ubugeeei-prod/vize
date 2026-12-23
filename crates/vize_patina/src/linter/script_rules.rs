@@ -8,6 +8,7 @@ use oxc_parser::Parser;
 use vize_atelier_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
 use vize_l0::profile;
 
+mod active;
 mod html_scripts;
 pub(crate) mod native;
 mod prefilter;
@@ -30,6 +31,8 @@ mod runtime_props_dispatch_tests;
 #[cfg(test)]
 mod setup_emits_dispatch_tests;
 
+pub(crate) use active::ActiveScriptRules;
+use active::active_builtin_script_rule_entries;
 use html_scripts::extract_inline_scripts;
 use prefilter::{
     BlockMarkers, is_jsx_filename, is_typescript_filename, script_rule_applies_to_filename,
@@ -105,23 +108,6 @@ pub(crate) fn has_resolved_macro_type_demand(linter: &Linter) -> bool {
 pub(crate) fn has_template_read_demand(linter: &Linter) -> bool {
     const RULE: &str = "script/consistent-type-imports";
     linter.script_rules.contains(&RULE) && linter.is_rule_enabled(RULE)
-}
-
-fn active_builtin_script_rule_entries(
-    linter: &Linter,
-    vapor_component: bool,
-) -> impl Iterator<Item = &'static BuiltinScriptRuleEntry> + '_ {
-    linter
-        .script_rules
-        .iter()
-        .copied()
-        .filter(|rule_name| linter.is_rule_enabled(rule_name))
-        .filter(move |rule_name| {
-            vapor_component
-                || !VAPOR_ONLY_SCRIPT_RULES.contains(rule_name)
-                || linter.explicit_vapor_rules.contains(rule_name)
-        })
-        .filter_map(builtin_script_rule_entry)
 }
 
 /// Only the static native builtin can gain scriptless template execution.
