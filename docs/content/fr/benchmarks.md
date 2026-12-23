@@ -48,8 +48,8 @@ Compilation, lint et formatage utilisent les configurations monothread enregistr
 | Musea                                                            | 240      | —                      | n/a      | 110.9ms | indisponible       |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-fr-light.svg" alt="Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes." width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-fr-dark.svg" alt="Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes." width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-fr-light.svg" alt="Chaque étape a sa propre échelle de temps. Comparez les barres d’une même étape." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-fr-dark.svg" alt="Chaque étape a sa propre échelle de temps. Comparez les barres d’une même étape." width="720">
 </p>
 
 Chaque rapport est le temps de l’outil existant divisé par celui de Vize. Toutes les tâches mesurées sont affichées, y compris les plus lentes avec Vize. L’instantané complet contient aussi les comparateurs rejetés et les étapes Musea, sans équivalent existant.

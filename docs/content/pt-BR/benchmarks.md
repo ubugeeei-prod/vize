@@ -48,8 +48,8 @@ Compilação, lint e formatação usam as configurações registradas de uma thr
 | Musea                                                              | 240      | —                      | n/a       | 110.9ms | indisponível       |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-pt-BR-light.svg" alt="Tempo gasto: menor é mais rápido. Todas as etapas medidas, incluindo as mais lentas." width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-pt-BR-dark.svg" alt="Tempo gasto: menor é mais rápido. Todas as etapas medidas, incluindo as mais lentas." width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-pt-BR-light.svg" alt="Cada etapa tem sua escala de tempo. Compare apenas as barras da mesma etapa." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-pt-BR-dark.svg" alt="Cada etapa tem sua escala de tempo. Compare apenas as barras da mesma etapa." width="720">
 </p>
 
 Cada razão é o tempo da ferramenta existente dividido pelo tempo do Vize. Todas as tarefas medidas aparecem, inclusive aquelas em que o Vize foi mais lento. O snapshot completo também inclui comparadores rejeitados e etapas do Musea, sem ferramenta equivalente.

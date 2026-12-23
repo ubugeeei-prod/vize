@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="692" viewBox="0 0 720 692" role="img" aria-labelledby="title desc">
-<title id="title">Servidor de dev do Vite · 1,000 componentes</title><desc id="desc">Tempo gasto: menor é mais rápido. Todas as etapas medidas, incluindo as mais lentas.</desc>
+<title id="title">Servidor de dev do Vite · 1,000 componentes</title><desc id="desc">Cada etapa tem sua escala de tempo. Compare apenas as barras da mesma etapa.</desc>
 <rect width="720" height="692" rx="6" fill="#faf9f5"/>
 <g transform="translate(24 24)">
 <text x="0.0" y="18.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="17" font-weight="600" fill="#1f1f1d">Servidor de dev do Vite · 1,000 componentes</text>
-<text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#66635c">Tempo gasto: menor é mais rápido. Todas as etapas medidas, incluindo as mais lentas.</text>
+<text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#66635c">Cada etapa tem sua escala de tempo. Compare apenas as barras da mesma etapa.</text>
 <text x="0.0" y="78.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">Início do servidor</text>
 <text x="0.0" y="100.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">@vitejs/plugin-vue</text>
 <rect x="200" y="91" width="346.2" height="10" fill="#a5a196"/>

@@ -7,6 +7,7 @@ export type ChartText = {
   typecheck: (files: string) => string;
   typecheckNote: (diagnostics: string) => string;
   typecheckMismatch: string;
+  typecheckUnfinished: string;
   dev: (files: string) => string;
   devNote: string;
   files: string;
@@ -22,9 +23,9 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     typecheckNote: (d) =>
       `Time taken, shorter is faster. Same files; every tool reports ${d} errors.`,
     typecheckMismatch: "Diagnostics differ between rows; times only, no ratio.",
+    typecheckUnfinished: "Some tools did not finish the type check.",
     dev: (files) => `Vite dev server · ${files} components`,
-    devNote:
-      "Time taken, shorter is faster. Every measured step is shown, including the slower ones.",
+    devNote: "Each step has its own time scale. Compare bars only within the same step.",
     files: "files",
     unfinished: (kind) =>
       kind === "out-of-memory"
@@ -41,9 +42,10 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     typecheckNote: (d) =>
       `かかった時間です。短いほど高速です。同じファイルで、どのツールもエラーは ${d} 件です。`,
     typecheckMismatch: "行によって診断結果が異なるため、時間のみを示し比率は出しません。",
+    typecheckUnfinished: "完走しなかったツールがあります。エラー数は完走したツールのみ表示します。",
     dev: (files) => `Vite 開発サーバー · ${files} コンポーネント`,
     devNote:
-      "かかった時間です。短いほど高速です。Vize が遅い工程も含め、計測した全工程を載せています。",
+      "工程ごとに時間の目盛りが異なります。棒の長さは同じ工程の中だけで比べてください。",
     files: "ファイル",
     unfinished: (kind) =>
       kind === "out-of-memory"
@@ -58,8 +60,9 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     typecheck: (files) => `类型检查 · ${files} 个 SFC`,
     typecheckNote: (d) => `所用时间，越短越快。文件相同；各工具均报告 ${d} 个错误。`,
     typecheckMismatch: "各行诊断结果不同，仅显示耗时，不给出倍数。",
+    typecheckUnfinished: "部分工具未完成类型检查。",
     dev: (files) => `Vite 开发服务器 · ${files} 个组件`,
-    devNote: "所用时间，越短越快。包括较慢步骤在内的全部实测步骤。",
+    devNote: "每个步骤的时间刻度不同。请仅在同一步骤内比较条形长度。",
     files: "个文件",
     unfinished: (kind) =>
       kind === "out-of-memory"
@@ -76,9 +79,9 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     typecheckNote: (d) =>
       `Durée : plus court = plus rapide. Mêmes fichiers ; chaque outil signale ${d} erreur.`,
     typecheckMismatch: "Les diagnostics diffèrent : durées seules, sans rapport.",
+    typecheckUnfinished: "Certains outils n’ont pas terminé la vérification des types.",
     dev: (files) => `Serveur de dev Vite · ${files} composants`,
-    devNote:
-      "Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes.",
+    devNote: "Chaque étape a sa propre échelle de temps. Comparez les barres d’une même étape.",
     files: "fichiers",
     unfinished: (kind) =>
       kind === "out-of-memory"
@@ -95,8 +98,9 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     typecheckNote: (d) =>
       `Tempo gasto: menor é mais rápido. Mesmos arquivos; todas as ferramentas relatam ${d} erros.`,
     typecheckMismatch: "Os diagnósticos diferem: apenas tempos, sem razão.",
+    typecheckUnfinished: "Algumas ferramentas não concluíram a verificação de tipos.",
     dev: (files) => `Servidor de dev do Vite · ${files} componentes`,
-    devNote: "Tempo gasto: menor é mais rápido. Todas as etapas medidas, incluindo as mais lentas.",
+    devNote: "Cada etapa tem sua escala de tempo. Compare apenas as barras da mesma etapa.",
     files: "arquivos",
     unfinished: (kind) =>
       kind === "out-of-memory"

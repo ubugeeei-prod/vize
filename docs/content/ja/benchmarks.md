@@ -48,8 +48,8 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 | Musea                                                 | 240        | —                      | n/a              | 110.9ms     | 比較不可    |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-ja-light.svg" alt="かかった時間です。短いほど高速です。Vize が遅い工程も含め、計測した全工程を載せています。" width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-ja-dark.svg" alt="かかった時間です。短いほど高速です。Vize が遅い工程も含め、計測した全工程を載せています。" width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-ja-light.svg" alt="工程ごとに時間の目盛りが異なります。棒の長さは同じ工程の中だけで比べてください。" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-ja-dark.svg" alt="工程ごとに時間の目盛りが異なります。棒の長さは同じ工程の中だけで比べてください。" width="720">
 </p>
 
 比較値は、既存ツールの時間を Vize の時間で割ったものです。Vize が遅かった処理もすべて掲載しています。詳細スナップショットには、検証を通過しなかった比較ツールや、対応する既存ツールがない Musea の各段階も記録しています。

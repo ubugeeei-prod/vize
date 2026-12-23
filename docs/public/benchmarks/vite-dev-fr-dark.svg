@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="692" viewBox="0 0 720 692" role="img" aria-labelledby="title desc">
-<title id="title">Serveur de dev Vite · 1,000 composants</title><desc id="desc">Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes.</desc>
+<title id="title">Serveur de dev Vite · 1,000 composants</title><desc id="desc">Chaque étape a sa propre échelle de temps. Comparez les barres d’une même étape.</desc>
 <rect width="720" height="692" rx="6" fill="#161616"/>
 <g transform="translate(24 24)">
 <text x="0.0" y="18.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="17" font-weight="600" fill="#e8e4dc">Serveur de dev Vite · 1,000 composants</text>
-<text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#a19e96">Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes.</text>
+<text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#a19e96">Chaque étape a sa propre échelle de temps. Comparez les barres d’une même étape.</text>
 <text x="0.0" y="78.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#e8e4dc">Démarrage du serveur</text>
 <text x="0.0" y="100.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">@vitejs/plugin-vue</text>
 <rect x="200" y="91" width="346.2" height="10" fill="#6d6a63"/>

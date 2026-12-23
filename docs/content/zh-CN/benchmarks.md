@@ -48,8 +48,8 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 | Musea                                            | 240    | —                      | n/a          | 110.9ms   | 不可比较    |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-zh-CN-light.svg" alt="所用时间，越短越快。包括较慢步骤在内的全部实测步骤。" width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-zh-CN-dark.svg" alt="所用时间，越短越快。包括较慢步骤在内的全部实测步骤。" width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-zh-CN-light.svg" alt="每个步骤的时间刻度不同。请仅在同一步骤内比较条形长度。" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-zh-CN-dark.svg" alt="每个步骤的时间刻度不同。请仅在同一步骤内比较条形长度。" width="720">
 </p>
 
 比较值是现有工具的耗时除以 Vize 的耗时。所有测得的任务均予以展示，包括 Vize 较慢的任务。完整快照还包含未通过验证的比较工具，以及没有对应现有工具的 Musea 阶段。
