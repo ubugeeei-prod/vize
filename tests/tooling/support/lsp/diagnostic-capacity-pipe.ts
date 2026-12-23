@@ -28,6 +28,11 @@ export type IpcEvidence = {
   processes: NativeLife[];
   descriptors: SocketDescriptor[];
   channels: SocketEvidence[];
+  /**
+   * Unread bytes on each process's stdin, the pipe that carries editor
+   * messages. Recordings made with TypeScript 7.0 do not have them.
+   */
+  editorPipes?: { pid: number; birthTicks: string; unreadBytes: number }[];
 };
 
 /** Join all three kernel identities; LISTEN queues count connections, not request bytes. */
@@ -61,6 +66,18 @@ export function decodeNativeSockets(
     }
   }
   return result;
+}
+
+function editorPipes(life: NativeLife): NonNullable<IpcEvidence["editorPipes"]> {
+  const stdin = `/proc/${life.pid}/fd/0`;
+  // Node gives its own children a socket; `vize lsp` gives the checker a pipe.
+  if (!/^pipe:\[\d+\]$/u.test(fs.readlinkSync(stdin))) return [];
+  const output = execFileSync(worker("diagnostic-capacity-unread"), [stdin], {
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+  assert.match(output, /^\d+$/u);
+  return [{ pid: life.pid, birthTicks: life.birthTicks, unreadBytes: Number(output) }];
 }
 
 /** Read kernel socket queue lengths without opening, peeking at, or consuming the RPC stream. */
@@ -109,9 +126,25 @@ export function nativeIpcEvidence(lives: NativeLife[]): IpcEvidence {
     descriptors,
     processes,
     channels: decodeNativeSockets(raw, descriptors),
+    editorPipes: lives.flatMap(editorPipes),
   };
 }
+
+/**
+ * A pass starts on the API socket with TypeScript 7.0. On 7.1 it first waits
+ * for the editor connection to acknowledge the edit, so a stopped checker
+ * holds the request there.
+ */
 export function nativeIpcGrew(before: IpcEvidence, after: IpcEvidence): boolean {
+  const pipeGrew = after.editorPipes?.some((row) =>
+    before.editorPipes?.some(
+      (old) =>
+        old.pid === row.pid &&
+        old.birthTicks === row.birthTicks &&
+        row.unreadBytes > old.unreadBytes,
+    ),
+  );
+  if (pipeGrew) return true;
   return after.channels.some((row) =>
     before.channels.some(
       (old) =>
@@ -150,10 +183,13 @@ export function ownedProcessSnapshot(owner: number): NativeLife[] {
   });
 }
 
-let signalWorker: string | undefined;
-function signalWorkerPath(): string {
-  if (signalWorker) return signalWorker;
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-pidfd-"));
+const workers = new Map<string, string>();
+
+/** Compile the C program `name` once per process. */
+function worker(name: string): string {
+  const compiled = workers.get(name);
+  if (compiled) return compiled;
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-capacity-"));
   const binary = path.join(temporary, "inspect");
   const cleanup = () => fs.rmSync(temporary, { recursive: true, force: true });
   try {
@@ -164,7 +200,7 @@ function signalWorkerPath(): string {
         "-O2",
         "-Wall",
         "-Werror",
-        path.join(import.meta.dirname, "diagnostic-capacity-pidfd.c"),
+        path.join(import.meta.dirname, `${name}.c`),
         "-o",
         binary,
       ],
@@ -175,7 +211,7 @@ function signalWorkerPath(): string {
     throw error;
   }
   process.once("exit", cleanup);
-  signalWorker = binary;
+  workers.set(name, binary);
   return binary;
 }
 
@@ -189,7 +225,7 @@ export function signalBoundProcesses(
     birthTicks,
     executable,
   ]);
-  const lines = execFileSync(signalWorkerPath(), [action, ...args], {
+  const lines = execFileSync(worker("diagnostic-capacity-pidfd"), [action, ...args], {
     encoding: "utf8",
     timeout: 10_000,
   })
