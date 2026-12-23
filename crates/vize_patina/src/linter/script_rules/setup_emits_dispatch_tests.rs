@@ -48,9 +48,10 @@ fn configured_namesake_keeps_existing_dispatch_with_unavailable_sibling() {
         .insert(META.name, Box::new(rule));
     let source = "<script lang=\"ts\">const = ;</script>\n<script setup>const emit = defineEmits({ submit(payload) { void payload } })</script>";
     let result = linter.lint_sfc(source, "Namesake.vue");
-    assert_eq!(result.error_count, 0);
-    assert_eq!(result.warning_count, 1);
-    assert_eq!(result.diagnostics.len(), 1);
+    // The sibling that does not parse is reported once.
+    assert_eq!((result.error_count, result.warning_count), (1, 1));
+    assert_eq!(result.diagnostics.len(), 2);
+    assert_eq!(result.diagnostics[1].rule_name, "parser/script");
     assert_eq!(
         result.diagnostics[0].message,
         "configured namesake kept its SFC dispatch"

@@ -161,6 +161,7 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
         );
         result.into()
     };
+    Linter::append_broken_script_diagnostics(&mut result, &parses);
     let script_block = descriptor
         .script_setup
         .as_ref()

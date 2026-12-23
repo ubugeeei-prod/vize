@@ -263,6 +263,7 @@ impl Linter {
                 filename,
                 Self::merge_pending_results(template_result, sfc_result),
                 shared_descriptor,
+                None,
             );
         }
 
@@ -286,6 +287,7 @@ impl Linter {
                 filename,
                 Self::merge_pending_results(template_result, sfc_result),
                 shared_descriptor,
+                scripts.as_ref(),
             );
         }
 
@@ -302,7 +304,13 @@ impl Linter {
             None => empty_lint_result(filename).into(),
         };
 
-        self.append_sfc_document_rule_diagnostics(source, filename, result, shared_descriptor)
+        self.append_sfc_document_rule_diagnostics(
+            source,
+            filename,
+            result,
+            shared_descriptor,
+            scripts.as_ref(),
+        )
     }
 
     /// Template body extracted from an SFC. [`facade::RULES`] run on the L2 facade.
@@ -348,6 +356,7 @@ impl Linter {
         filename: &str,
         mut result: PendingLintResult,
         descriptor: Option<&vize_atelier_sfc::SfcDescriptor<'_>>,
+        scripts: Option<&crate::linter::sfc_scripts::SfcScripts<'_>>,
     ) -> PendingLintResult {
         super::super::musea_rules::append_builtin_musea_diagnostics(
             self,
@@ -357,7 +366,16 @@ impl Linter {
         );
         // `<variant>` markup is not an SFC `<template>`, so the template lane
         // never sees it. Gallery variants are real components.
-        self.append_art_variant_template_diagnostics(source, filename, &mut result, descriptor);
+        self.append_art_variant_template_diagnostics(
+            source,
+            filename,
+            &mut result,
+            descriptor,
+            scripts,
+        );
+        if let Some(scripts) = scripts {
+            Self::append_broken_script_diagnostics(&mut result, scripts);
+        }
         if !self.no_inline_config
             && (source.contains("eslint-")
                 || source.contains("oxlint-")

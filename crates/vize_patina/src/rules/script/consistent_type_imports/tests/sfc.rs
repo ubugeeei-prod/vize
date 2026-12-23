@@ -33,7 +33,9 @@ fn both_script_blocks_share_one_module_scope() {
     assert_eq!(vue(source), nothing());
     // A block that does not parse hides its uses.
     let source = "<script lang=\"ts\">\nexport const broken = ;\n</script>\n<script setup lang=\"ts\">\nimport { D } from './d';\ntype Y = D;\n</script>\n";
-    assert_eq!(vue(source), nothing());
+    let found = super::lint(source, "App.vue", None).diagnostics;
+    let rules: Vec<_> = found.iter().map(|found| found.rule_name).collect();
+    assert_eq!(rules, ["parser/script"]);
 }
 
 #[test]

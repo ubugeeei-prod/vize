@@ -53,6 +53,7 @@
   const operationalDiagnosticPaths = [
     "/rules/reference/parser-template",
     "/rules/reference/parser-sfc",
+    "/rules/reference/parser-script",
     "/rules/reference/parser-jsx",
     "/rules/reference/parser-tsrx",
     "/rules/reference/type-project-configuration",
