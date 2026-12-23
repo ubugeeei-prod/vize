@@ -236,6 +236,7 @@ test("native socket admission joins stopped owner FD and inode and rejects liste
     raw: [raw(0)],
     descriptors: [descriptor],
     channels: decodeNativeSockets([raw(0)], [descriptor]),
+    editorPipes: [{ pid: 10, birthTicks: "30", unreadBytes: 0 }],
   };
   const after = { ...before, channels: decodeNativeSockets([raw(48)], [descriptor]) };
   assert.equal(nativeIpcGrew(before, after), true);
@@ -258,4 +259,10 @@ test("native socket admission joins stopped owner FD and inode and rejects liste
     false,
   );
   assert.equal(nativeIpcGrew(before, before), false);
+  const pipe = (birthTicks: string) => ({
+    ...before,
+    editorPipes: [{ pid: 10, birthTicks, unreadBytes: 12 }],
+  });
+  assert.equal(nativeIpcGrew(before, pipe("30")), true);
+  assert.equal(nativeIpcGrew(before, pipe("31")), false);
 });
