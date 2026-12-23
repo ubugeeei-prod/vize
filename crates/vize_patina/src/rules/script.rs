@@ -329,6 +329,10 @@ pub trait ScriptRule: Send + Sync {
 /// A configured script rule's independent template capability.
 /// Implementations consume only the parser-owned, bounded lexical packet.
 pub trait ScriptTemplateRule {
+    /// The component-context name this rule looks for. References are only
+    /// collected for a template that can spell it.
+    fn reference_name(&self) -> &'static str;
+
     /// Check template references against bindings from the associated script blocks.
     fn check_template(
         &self,

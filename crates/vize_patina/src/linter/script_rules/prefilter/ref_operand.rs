@@ -1,3 +1,5 @@
+use super::markers::BlockMarkers;
+
 const REF_FACTORY_NAMES: &[&str] = &[
     "ref",
     "computed",
@@ -8,26 +10,28 @@ const REF_FACTORY_NAMES: &[&str] = &[
     "useTemplateRef",
 ];
 
-pub(super) fn source_may_contain_ref_operand(source: &str) -> bool {
+/// Whether the block `markers` searches may use a ref itself as an operand.
+pub(super) fn may_contain_ref_operand(markers: &BlockMarkers<'_>) -> bool {
     if !REF_FACTORY_NAMES
         .iter()
-        .any(|factory| source.contains(factory))
+        .any(|factory| markers.contains(factory.as_bytes()))
     {
         return false;
     }
+    let source = markers.source();
     if !source.is_ascii() {
         return true;
     }
 
-    // The operand scan below only looks at the names `collect_direct_ref_bindings`
-    // proves are refs, so it may skip a block only when that list is complete:
-    // every factory call site is a plain `name = factory(...)` declaration and
-    // no factory is reachable under another name.
-    let bindings = collect_direct_ref_bindings(source);
-    if bindings.is_empty()
-        || source.contains("* as")
-        || factory_is_aliased(source)
-        || factory_call_sites(source) > bindings.len()
+    // The operand scan below only looks at the names `RefFactories` proves are
+    // refs, so it may skip a block only when that list is complete: every
+    // factory call site is a plain `name = factory(...)` declaration and no
+    // factory is reachable under another name.
+    let factories = RefFactories::scan(source);
+    if factories.bindings.is_empty()
+        || factories.aliased
+        || factories.call_sites > factories.bindings.len()
+        || markers.contains(b"* as")
     {
         return true;
     }
@@ -35,75 +39,84 @@ pub(super) fn source_may_contain_ref_operand(source: &str) -> bool {
     // `emit('event', value)` is an ordinary call to the byte prefilter, but a
     // captured `defineEmits()` binding makes every payload argument a value
     // position. Keep these blocks so the AST rule can resolve both bindings.
-    if source.contains("defineEmits") {
+    if markers.contains(b"defineEmits") {
         return true;
     }
 
-    bindings
-        .into_iter()
-        .any(|binding| identifier_may_be_ref_operand(source, binding))
-}
-
-fn collect_direct_ref_bindings(source: &str) -> Vec<&str> {
-    let mut names = Vec::new();
-    let bytes = source.as_bytes();
-    for (index, byte) in bytes.iter().enumerate() {
-        if *byte != b'=' || is_equality_or_arrow(bytes, index) {
-            continue;
-        }
-        let rest = source.get(index + 1..).unwrap_or_default().trim_start();
-        if !starts_with_ref_factory_call(rest) {
-            continue;
-        }
-        if let Some(name) = identifier_before_assignment(source, index) {
-            names.push(name);
-        }
-    }
-    names
-}
-
-/// Occurrences of `factory(` / `factory<` as a whole identifier, including
-/// member calls such as `Vue.ref(`. Each one may create a ref.
-fn factory_call_sites(source: &str) -> usize {
-    let bytes = source.as_bytes();
-    REF_FACTORY_NAMES
-        .iter()
-        .map(|factory| {
-            source
-                .match_indices(factory)
-                .filter(|(start, _)| {
-                    let end = start + factory.len();
-                    has_identifier_boundaries(bytes, *start, end)
-                        && source
-                            .get(end..)
-                            .and_then(|rest| rest.trim_start().as_bytes().first().copied())
-                            .is_some_and(|byte| byte == b'(' || byte == b'<')
-                })
-                .count()
-        })
-        .sum()
-}
-
-/// Whether some factory is renamed (`import { ref as vueRef }`), so its calls
-/// are invisible to the name-based scan.
-fn factory_is_aliased(source: &str) -> bool {
-    let bytes = source.as_bytes();
-    REF_FACTORY_NAMES.iter().any(|factory| {
-        source.match_indices(factory).any(|(start, _)| {
-            let end = start + factory.len();
-            has_identifier_boundaries(bytes, start, end)
-                && source.get(end..).is_some_and(|rest| {
-                    let trimmed = rest.trim_start();
-                    trimmed.len() < rest.len()
-                        && trimmed.strip_prefix("as").is_some_and(|after| {
-                            after
-                                .as_bytes()
-                                .first()
-                                .is_some_and(u8::is_ascii_whitespace)
-                        })
-                })
-        })
+    identifiers(source).any(|(start, name)| {
+        factories.bindings.contains(&name)
+            && occurrence_may_be_ref_operand(source, start, start + name.len())
     })
+}
+
+/// Every whole ASCII identifier (or number) with its start offset.
+fn identifiers(source: &str) -> impl Iterator<Item = (usize, &str)> {
+    let bytes = source.as_bytes();
+    let mut index = 0;
+    std::iter::from_fn(move || {
+        while !is_ascii_identifier_continue(*bytes.get(index)?) {
+            index += 1;
+        }
+        let start = index;
+        while bytes
+            .get(index)
+            .copied()
+            .is_some_and(is_ascii_identifier_continue)
+        {
+            index += 1;
+        }
+        Some((start, source.get(start..index)?))
+    })
+}
+
+/// What one pass over a block's identifiers says about its ref factories.
+#[derive(Default)]
+struct RefFactories<'s> {
+    /// The names of plain `name = factory(...)` declarations.
+    bindings: Vec<&'s str>,
+    /// Occurrences of `factory(` / `factory<` as a whole identifier, including
+    /// member calls such as `Vue.ref(`. Each one may create a ref.
+    call_sites: usize,
+    /// Whether some factory is renamed (`import { ref as vueRef }`), so its
+    /// calls are invisible to the name-based scan.
+    aliased: bool,
+}
+
+impl<'s> RefFactories<'s> {
+    fn scan(source: &'s str) -> Self {
+        let mut found = Self::default();
+        for (start, name) in identifiers(source) {
+            if !REF_FACTORY_NAMES.contains(&name) {
+                continue;
+            }
+            let rest = source.get(start + name.len()..).unwrap_or_default();
+            let trimmed = rest.trim_start();
+            if matches!(trimmed.as_bytes().first(), Some(b'(' | b'<')) {
+                found.call_sites += 1;
+                if let Some(name) = declared_name(source, start) {
+                    found.bindings.push(name);
+                }
+            }
+            found.aliased |= trimmed.len() < rest.len()
+                && trimmed.strip_prefix("as").is_some_and(|after| {
+                    after
+                        .as_bytes()
+                        .first()
+                        .is_some_and(u8::is_ascii_whitespace)
+                });
+        }
+        found
+    }
+}
+
+/// The name in `name = factory(...)`, for a factory that starts at `start`.
+fn declared_name(source: &str, start: usize) -> Option<&str> {
+    let before = source.get(..start)?.trim_end();
+    let equals = before.len().checked_sub(1)?;
+    if !before.ends_with('=') || is_equality_or_arrow(source.as_bytes(), equals) {
+        return None;
+    }
+    identifier_before_assignment(source, equals)
 }
 
 fn is_equality_or_arrow(bytes: &[u8], index: usize) -> bool {
@@ -111,15 +124,6 @@ fn is_equality_or_arrow(bytes: &[u8], index: usize) -> bool {
         bytes.get(index.wrapping_sub(1)),
         Some(b'!' | b'=' | b'<' | b'>')
     ) || matches!(bytes.get(index + 1), Some(b'=' | b'>'))
-}
-
-fn starts_with_ref_factory_call(source: &str) -> bool {
-    REF_FACTORY_NAMES.iter().any(|factory| {
-        source
-            .strip_prefix(factory)
-            .and_then(|rest| rest.trim_start().as_bytes().first().copied())
-            .is_some_and(|byte| byte == b'(' || byte == b'<')
-    })
 }
 
 fn identifier_before_assignment(source: &str, equals_index: usize) -> Option<&str> {
@@ -140,36 +144,13 @@ fn identifier_before_assignment(source: &str, equals_index: usize) -> Option<&st
     source.get(start..end).filter(|name| !name.is_empty())
 }
 
-fn identifier_may_be_ref_operand(source: &str, name: &str) -> bool {
-    let mut search_start = 0;
-    while let Some(relative) = source.get(search_start..).and_then(|rest| rest.find(name)) {
-        let start = search_start + relative;
-        let end = start + name.len();
-        search_start = end;
-        if !has_identifier_boundaries(source.as_bytes(), start, end) {
-            continue;
-        }
-        if occurrence_is_ref_initializer(source, start, end)
-            || next_non_ws_is_value(source, end)
-            || next_non_ws_is_object_key(source, end)
-        {
-            continue;
-        }
-        if occurrence_is_obviously_passed_ref(source, start, end) {
-            continue;
-        }
-        return true;
-    }
-    false
-}
-
-fn has_identifier_boundaries(bytes: &[u8], start: usize, end: usize) -> bool {
-    !bytes
-        .get(start.wrapping_sub(1))
-        .is_some_and(|byte| is_ascii_identifier_continue(*byte))
-        && !bytes
-            .get(end)
-            .is_some_and(|byte| is_ascii_identifier_continue(*byte))
+/// Whether the occurrence of a ref's name at `start..end` may read the ref
+/// itself as an operand.
+fn occurrence_may_be_ref_operand(source: &str, start: usize, end: usize) -> bool {
+    !occurrence_is_ref_initializer(source, start, end)
+        && !next_non_ws_is_value(source, end)
+        && !next_non_ws_is_object_key(source, end)
+        && !occurrence_is_obviously_passed_ref(source, start, end)
 }
 
 fn occurrence_is_ref_initializer(source: &str, start: usize, end: usize) -> bool {
@@ -246,7 +227,11 @@ fn is_ascii_identifier_continue(byte: u8) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::source_may_contain_ref_operand;
+    use super::super::markers::BlockMarkers;
+
+    fn source_may_contain_ref_operand(source: &str) -> bool {
+        super::may_contain_ref_operand(&BlockMarkers::new(source))
+    }
 
     #[test]
     fn skips_value_only_refs() {

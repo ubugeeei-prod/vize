@@ -108,6 +108,10 @@ fn check_script(program: &Program<'_>, offset: usize, result: &mut ScriptLintRes
 }
 
 impl ScriptTemplateRule for NoDeprecatedDollarScopedSlotsApi {
+    fn reference_name(&self) -> &'static str {
+        SCOPED_SLOTS
+    }
+
     fn check_template(
         &self,
         references: &vize_croquis::drawer::TemplateReferences,

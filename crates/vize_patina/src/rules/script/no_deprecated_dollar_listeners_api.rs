@@ -130,6 +130,10 @@ impl NoDeprecatedDollarListenersApiVisitor<'_> {
 }
 
 impl ScriptTemplateRule for NoDeprecatedDollarListenersApi {
+    fn reference_name(&self) -> &'static str {
+        DOLLAR_LISTENERS
+    }
+
     fn check_template(
         &self,
         references: &vize_croquis::drawer::TemplateReferences,
