@@ -29,14 +29,17 @@ export function windowRows(
   assert.equal(report.files.length, examples.length);
   return examples.map((example, index) => {
     const looks = report.files[index]!;
+    // Editors name an art file; the bare server cases open it as Vue.
+    const language = example.sourceKind === "art-vue" ? "art-vue" : example.languageId;
     assert.deepEqual(
       looks.map((look) => ({ text: look.text, language: look.language })),
-      example.steps.map(({ text }) => ({ text, language: example.languageId })),
+      example.steps.map(({ text }) => ({ text, language })),
       `${host.name} holds the authored text`,
     );
     const markup = example.sourceKind === "jsx" || example.sourceKind === "tsx";
     return {
       host: id,
+      observes: host.observes,
       vue: example.vue,
       sourceKind: example.sourceKind,
       case: example.case,
@@ -88,6 +91,7 @@ async function main() {
     ...captureIdentity(binary),
     version: inEditors(version, product.hosts),
     vue,
+    ...(product.notDriven ? { notDriven: product.notDriven } : {}),
     rows: Object.keys(product.hosts).flatMap((id) =>
       planned.map((example) => {
         const row = seen.get(JSON.stringify([id, example.vue, example.case, example.filename]));

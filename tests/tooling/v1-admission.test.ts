@@ -92,6 +92,7 @@ void test("the qualification manifest workflow calls admission for the same exac
       "compiler-musl",
       "lsp-five-case",
       "vscode-jsx-five-case",
+      "shipped-editors-five-case",
     ],
     if: "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}",
     uses: "./.github/workflows/02-v1-admission.yml",

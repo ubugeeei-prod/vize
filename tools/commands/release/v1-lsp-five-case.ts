@@ -8,7 +8,7 @@ import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipt
 import { LSP_VUE_LINES } from "../../support/compat/v1/lsp-five-case.ts";
 import { LSP_SERVER, lspBundles } from "../../support/compat/v1/lsp-five-case-receipts.ts";
 import type { LspCapture } from "../../support/compat/v1/lsp-five-case-worker.ts";
-import { VSCODE_JSX } from "../../support/compat/v1/editor-five-case/product.ts";
+import { SHIPPED_EDITORS, VSCODE_JSX } from "../../support/compat/v1/editor-five-case/product.ts";
 
 const FIXTURE = "tests/fixtures/qualification/v1-check-five-case";
 
@@ -29,6 +29,14 @@ const PRODUCERS = {
     binaries: ["vize", "vize-lsp"],
     packages: ["editors/vscode/dist/vize.vsix"],
     timeout: 1_800_000,
+  },
+  "shipped-editors": {
+    product: SHIPPED_EDITORS,
+    worker: "editor-five-case/worker.ts",
+    selection: ["shipped-editors"],
+    binaries: ["vize", "vize-lsp"],
+    packages: ["editors/vscode/dist/vize.vsix"],
+    timeout: 2_700_000,
   },
 };
 

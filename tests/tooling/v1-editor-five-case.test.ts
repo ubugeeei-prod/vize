@@ -10,7 +10,10 @@ import { LABEL_HOVER } from "../../tools/support/compat/v1/lsp-five-case-session
 import type { LspCapture } from "../../tools/support/compat/v1/lsp-five-case-worker.ts";
 import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
 import type { EditorWindow } from "../../tools/support/compat/v1/editor-five-case/window.ts";
-import { VSCODE_JSX } from "../../tools/support/compat/v1/editor-five-case/product.ts";
+import {
+  SHIPPED_EDITORS,
+  VSCODE_JSX,
+} from "../../tools/support/compat/v1/editor-five-case/product.ts";
 import { windowRows } from "../../tools/support/compat/v1/editor-five-case/worker.ts";
 
 const context = {
@@ -136,6 +139,41 @@ void test("identically wrong VS Code replays are refused", () => {
     assert.throws(
       () => lspBundles(context, [edited, structuredClone(edited)], VSCODE_JSX),
       mutate.toString(),
+    );
+  }
+});
+
+void test("the shipped editors each show every Vue and art case", () => {
+  const shipped = {
+    ...attempt(),
+    version: "vize-lsp 1.2.3-dev in VS Code 1.107.1, Neovim 0.11.4, Helix 25.07.1",
+    rows: expectedLspRows(SHIPPED_EDITORS),
+    notDriven: ["Zed", "Vim", "Emacs"],
+  };
+  const receipts = lspBundles(
+    context,
+    [shipped, structuredClone(shipped)],
+    SHIPPED_EDITORS,
+  ).flatMap((bundle) => bundle.receipts);
+  assert.equal(receipts.length, 20);
+  assert.deepEqual(
+    [...new Set(shipped.rows.map((row) => `${row.host}: ${row.observes}`))],
+    [
+      "vscode: applied by the editor",
+      "neovim: applied by the editor",
+      "helix: received by the editor",
+    ],
+  );
+  // The capture must name the advertised editors it says nothing about.
+  const silent = { ...structuredClone(shipped), notDriven: undefined };
+  assert.throws(() => lspBundles(context, [silent, structuredClone(silent)], SHIPPED_EDITORS));
+  // One editor that shows something else refuses the product.
+  for (const host of Object.keys(SHIPPED_EDITORS.hosts)) {
+    const edited = structuredClone(shipped);
+    edited.rows.find((row) => row.host === host)!.checked[0] = false;
+    assert.throws(
+      () => lspBundles(context, [edited, structuredClone(edited)], SHIPPED_EDITORS),
+      host,
     );
   }
 });

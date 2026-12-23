@@ -26,6 +26,8 @@ import { nativeLibc } from "./native-libc.ts";
 export interface LspRow {
   /** The editor that showed the row, for a product with editors. */
   host?: string;
+  /** Where that editor's diagnostics were read. */
+  observes?: string;
   vue: string;
   sourceKind: string;
   case: string;
@@ -46,6 +48,7 @@ export interface LspCapture {
   sha256: string;
   version: string;
   vue: Record<string, string>;
+  notDriven?: string[];
   rows: LspRow[];
 }
 

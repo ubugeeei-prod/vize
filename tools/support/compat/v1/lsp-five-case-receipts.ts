@@ -28,7 +28,9 @@ export interface LspProduct {
   version: (context: LspReceiptContext) => string;
   exit: unknown;
   /** The editors that each show every document, in replay order. */
-  hosts?: Record<string, { name: string; version: string }>;
+  hosts?: Record<string, { name: string; version: string; observes: string }>;
+  /** Advertised editors that show nothing here, so the capture says so. */
+  notDriven?: string[];
 }
 /** What a build without a release stamp says about itself. */
 export const serverVersion = (version: string) => `vize-lsp ${version}-dev`;
@@ -85,7 +87,7 @@ export function expectedLspRows(product: LspProduct = LSP_SERVER): LspRow[] {
   const hosts = product.hosts ? Object.keys(product.hosts) : [undefined];
   return hosts.flatMap((host) =>
     productExamples(product).map((example) => ({
-      ...(host === undefined ? {} : { host }),
+      ...(host === undefined ? {} : { host, observes: product.hosts![host]!.observes }),
       vue: example.vue,
       sourceKind: example.sourceKind,
       case: example.case,
@@ -107,7 +109,11 @@ function packet(all: LspRow[], vue: string, sourceKind: string, kase: V1Case, ho
   );
   return {
     diagnosticsSha256: digest(
-      rows.map((row) => [...(row.host ? [row.host] : []), row.published, row.checked]),
+      rows.map((row) => [
+        ...(row.host ? [row.host, row.observes] : []),
+        row.published,
+        row.checked,
+      ]),
     ),
     authoredRangesSha256: digest(
       rows.map((row, index) => ({
@@ -144,6 +150,7 @@ export function lspBundles(
     assert.equal(capture.sha256, context.binarySha256);
     assert.equal(capture.version, product.version(context));
     assert.deepEqual(capture.vue, context.vue);
+    assert.deepEqual(capture.notDriven, product.notDriven);
     assert.deepEqual(capture.rows, expectedLspRows(product));
   }
   assert.deepEqual(attempts[0], attempts[1]);
