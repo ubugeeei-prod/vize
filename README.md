@@ -152,16 +152,18 @@ examples of more precise diagnostics.
 The same config works with TypeScript 7.1 or newer:
 
 ```bash
-npm i -D typescript@beta
+npm i -D typescript
 npx tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
-`typescript@beta` is the 7.1 beta, the first release that includes content mappers.
-After 7.1 is stable, install `typescript` at 7.1 or newer and keep the same command.
-On Node.js 22.15–22.21.0 and 24.0–24.9, the beta's `tsc` starts the compiler without your
-environment variables, so the mapper cannot start and TypeScript reports `TS18070`. Use
-Node.js 22.21.1, 24.10 or newer, or install `typescript@next` instead.
-Details are in the [type checking guide](https://vizejs.dev/guide/type-checking).
+It also works with `bun check` in Bun 1.5 or newer, without installing TypeScript:
+
+```bash
+bun check --runExternalCode
+```
+
+Details are in the [type checking guide](https://vizejs.dev/guide/type-checking) and the
+[Bun guide](https://vizejs.dev/guide/bun).
 
 <!-- benchmark:native-checking:start -->
 

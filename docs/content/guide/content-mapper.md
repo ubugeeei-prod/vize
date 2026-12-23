@@ -70,6 +70,12 @@ vp install -D tsrs
 tsrs --runExternalCode --noEmit -p tsconfig.json
 ```
 
+Bun 1.5 or newer runs it with its own checker. See the [Bun guide](./bun.md#type-checking-with-bun-check):
+
+```bash
+bun check --runExternalCode
+```
+
 Vize's conformance workflow builds the native compiler entrypoint, `tsc/cmd/tsc`, at the
 revision specified below and invokes that binary as `tsgo`. That run qualifies one host
 revision. Day-to-day checks use the TypeScript 7.1 or tsrs command above.
