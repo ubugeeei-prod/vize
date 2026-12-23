@@ -38,11 +38,13 @@ fn vue4_mode_builds_lints_and_formats_exactly_as_vue3() {
             assert_success(&run(root, &args));
             seen.push(fs::read(root.join("out/App.js")).unwrap());
         }
-        for args in [
-            &["lint", "App.vue", "--format", "json"][..],
-            &["fmt", "--check", "App.vue"],
-        ] {
-            let output = run(root, args);
+        let lint = run(root, &["lint", "App.vue", "--format", "json"]);
+        // Two runs that fail alike would compare equal without any report.
+        assert!(matches!(lint.status.code(), Some(0 | 1)), "{lint:?}");
+        serde_json::from_slice::<serde_json::Value>(&lint.stdout)
+            .unwrap_or_else(|error| panic!("invalid lint JSON: {error}; {lint:?}"));
+        let format = run(root, &["fmt", "--check", "App.vue"]);
+        for output in [lint, format] {
             seen.push(output.stdout);
             seen.push(vec![u8::try_from(output.status.code().unwrap()).unwrap()]);
         }
