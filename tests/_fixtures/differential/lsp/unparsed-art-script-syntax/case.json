@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/unparsed-art-script-syntax",
+  "provenance": {
+    "fixCommit": "30858c5bf39341e007fe6949968cbd1c876768b2",
+    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_art_script_tests.rs",
+    "witnessTest": "an_unfinished_art_script_reports_its_syntax_error_alone",
+    "inputOrigin": "minimal art file whose setup script holds a statement being typed (`const count: number = ;`), beside an import the variant reads",
+    "contractOrigin": "authored folding ranges of the pinned art file"
+  },
+  "files": [
+    {
+      "source": "Button.art.vue.txt",
+      "runtimePath": "Button.art.vue",
+      "sha256": "12179f6965aeb683bb4eef78bdadbfa0b93334c13094e6f5978ca1cf87aa1774"
+    },
+    {
+      "source": "label.ts.txt",
+      "runtimePath": "label.ts",
+      "sha256": "aea7947fffe98f537f0ea0c172f945fc36f44df25bc934466a19a31684257932"
+    }
+  ],
+  "entry": "Button.art.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": true,
+    "typecheck": false
+  },
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "929ef52b28a311ce6420c3e63fa8cdd611b5424a978febb2de1e246b471fec8f"
+  },
+  "scope": "Folding provides a completed request barrier for an art file whose script the parser gives up on. The witness test consumes these bytes with type checking on and requires the checker's syntax error alone: no TS2307 on the import."
+}

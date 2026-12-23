@@ -7305,6 +7305,50 @@
       }
     },
     {
+      "id": "lsp/regression/unparsed-art-script-syntax",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "unparsed-art-script-syntax",
+        "files": [
+          {
+            "path": "Button.art.vue.txt",
+            "sha256": "12179f6965aeb683bb4eef78bdadbfa0b93334c13094e6f5978ca1cf87aa1774"
+          },
+          {
+            "path": "label.ts.txt",
+            "sha256": "aea7947fffe98f537f0ea0c172f945fc36f44df25bc934466a19a31684257932"
+          }
+        ]
+      },
+      "case": {
+        "path": "unparsed-art-script-syntax/case.json",
+        "sha256": "65683927632b72330cdcc4619d01dee503c9b8a2b9498cd73ce1e7456b1a7a79"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": true,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/unparsed-script-syntax-only",
       "state": "active",
       "targets": [
