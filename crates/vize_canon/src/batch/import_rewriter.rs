@@ -49,6 +49,7 @@ mod specifier_span;
 pub(in crate::batch) use specifier_span::{ModuleSpecifierSpan, ModuleSpecifierSpans};
 
 mod jsdoc;
+pub(in crate::batch) use jsdoc::import_tag_literal;
 mod literal_rewrite;
 
 mod module_literals;

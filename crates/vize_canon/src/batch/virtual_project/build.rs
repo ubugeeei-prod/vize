@@ -171,7 +171,7 @@ pub(super) fn build_vue_registered_file(
             || descriptor_is_unchecked_javascript(&descriptor));
     let javascript_module = context.source_policy.allows_javascript()
         && context.editor_document_options.is_none()
-        && !has_authored_javascript_twin(context.canonical_path.unwrap_or(path));
+        && !has_authored_javascript_twin(path, context.canonical_path);
     let generated = profile!(
         "canon.vue.virtual_ts",
         generate_vue_virtual_ts(

@@ -133,13 +133,9 @@ fn collect_template_tag(
     }
 }
 
-/// `@import <clause> from "<module>"`: the literal after the tag's own `from`.
-fn push_import_tag(
-    text: &str,
-    start: usize,
-    base: usize,
-    out: &mut Vec<SpanOccurrence>,
-) -> Option<usize> {
+/// `@import <clause> from "<module>"`: the literal after the tag's own `from`,
+/// with its `with { ... }` attributes. `start` follows the tag name.
+pub(in crate::batch) fn import_tag_literal(text: &str, start: usize) -> Option<Range<usize>> {
     let rest = text.get(start..)?;
     // The clause ends at its own literal, or at the next tag.
     let tag = rest
@@ -160,8 +156,18 @@ fn push_import_tag(
         .filter(|open| bytes.get(*open) == Some(&b'{'))
         .and_then(|open| group_end(bytes, open))
         .unwrap_or(literal_end);
-    push_module(text, (literal, end), "import ", base, out)?;
-    Some(end)
+    Some(literal..end)
+}
+
+fn push_import_tag(
+    text: &str,
+    start: usize,
+    base: usize,
+    out: &mut Vec<SpanOccurrence>,
+) -> Option<usize> {
+    let literal = import_tag_literal(text, start)?;
+    push_module(text, (literal.start, literal.end), "import ", base, out)?;
+    Some(literal.end)
 }
 
 /// Parse `prefix` and the `start..end` bytes of `text` as TypeScript, which

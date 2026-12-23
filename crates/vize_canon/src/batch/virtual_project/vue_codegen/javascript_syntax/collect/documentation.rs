@@ -9,6 +9,7 @@ use vize_carton::String as CompactString;
 
 use super::super::super::tsx_syntax::rewrite::Part;
 use super::{Collector, range};
+use crate::batch::import_rewriter::import_tag_literal;
 
 const IMPORT: &str = "@import";
 
@@ -132,11 +133,20 @@ fn import_tags(code: &str, comment: &Range<usize>) -> Vec<Range<usize>> {
                         .is_some_and(|rest| !rest.starts_with(char::is_whitespace))
         })
     };
-    let tags = text
-        .match_indices('@')
-        .map(|(at, _)| at)
-        .filter(|at| starts_tag(*at))
-        .collect::<Vec<_>>();
+    let mut tags = Vec::new();
+    let mut literal_end = 0;
+    for (at, _) in text.match_indices('@') {
+        // An `@` inside a module specifier belongs to its name.
+        if at < literal_end || !starts_tag(at) {
+            continue;
+        }
+        tags.push(at);
+        if text.get(at..).is_some_and(|tag| tag.starts_with(IMPORT))
+            && let Some(literal) = import_tag_literal(text, at + IMPORT.len())
+        {
+            literal_end = literal.end;
+        }
+    }
     tags.iter()
         .enumerate()
         .filter_map(|(index, &start)| {

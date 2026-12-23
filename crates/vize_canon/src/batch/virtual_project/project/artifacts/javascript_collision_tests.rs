@@ -172,3 +172,36 @@ fn an_authored_twin_never_replaces_a_registered_javascript_module() {
         );
     }
 }
+
+/// The module of a linked SFC takes the path of the real file, so the twin
+/// beside the real file owns it.
+#[cfg(unix)]
+#[test]
+fn a_linked_sfc_leaves_the_module_path_to_the_twin_of_its_real_file() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
+    std::fs::write(
+        root.join("tsconfig.json"),
+        r#"{"compilerOptions":{"allowJs":true}}"#,
+    )
+    .unwrap();
+    std::fs::create_dir(root.join("real")).unwrap();
+    let sfc = root.join("real/Child.vue");
+    let twin = root.join("real/Child.vue.js");
+    std::fs::write(&sfc, "<script setup>const index = 1;</script>").unwrap();
+    std::fs::write(&twin, "export const owned = 1;\n").unwrap();
+    let mut project = VirtualProject::new(&root).unwrap();
+    let alias = root.join("alias.vue");
+    std::os::unix::fs::symlink(&sfc, &alias).unwrap();
+
+    project.register_path(&alias).unwrap();
+    project.register_path(&twin).unwrap();
+    assert_eq!(
+        project.find_by_original(&alias).unwrap().virtual_path,
+        project.virtual_root.join("real/Child.vue.ts")
+    );
+    assert_eq!(
+        project.find_by_original(&twin).unwrap().virtual_path,
+        project.virtual_root.join("real/Child.vue.js")
+    );
+}
