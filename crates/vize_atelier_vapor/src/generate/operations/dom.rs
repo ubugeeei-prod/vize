@@ -234,7 +234,7 @@ pub(crate) fn set_text_call(
         // A value is written as `_toDisplayString(_ctx.value) + ` at the longest
         // usual, so a joined call is assembled without growing its buffer.
         let values = (set_text.values.iter()).map(|value| value.content.len() + 28);
-        let capacity = values.sum::<usize>() + text_ref.len() + 24;
+        let capacity = (values.sum::<usize>() + text_ref.len() + 24).next_power_of_two();
         let mut line = EmitDocument::with_capacity(capacity, true);
         line.push_str(open);
         line
