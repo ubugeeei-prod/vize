@@ -146,6 +146,10 @@ impl DiagnosticService {
         // from the JSX virtual TS, surfaced alongside them. Gated on the opt-in
         // `typeChecker.jsxTypecheck` so React `.tsx` is never Vue-JSX-checked.
         if is_jsx_path(uri.path()) {
+            if is_unparsed_jsx(state, uri, &diagnostics) {
+                tracing::info!("collect_async: jsx type diagnostics skipped after parser error");
+                return skipped(diagnostics);
+            }
             if state.jsx_typecheck_enabled()
                 && let Some(ctx) = crate::ide::IdeContext::new(state, uri, 0)
             {
@@ -198,6 +202,18 @@ impl DiagnosticService {
         with_unavailable_hint(state, &mut combined);
         combined
     }
+}
+
+/// The JSX compiler also reports errors in source it parsed, such as a wrong
+/// mode directive. Those leave the type checker's answer valid.
+fn is_unparsed_jsx(state: &ServerState, uri: &Url, diagnostics: &[Diagnostic]) -> bool {
+    diagnostics.iter().any(|diagnostic| {
+        diagnostic.source.as_deref() == Some(sources::JSX_COMPILER)
+            && diagnostic.severity == Some(DiagnosticSeverity::ERROR)
+    }) && state
+        .documents
+        .text_snapshot(uri)
+        .is_some_and(|source| crate::ide::jsx::is_unparsed(&source, uri.path()))
 }
 
 /// When the user opted into typecheck but Corsa never came up (init failed,
