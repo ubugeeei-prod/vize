@@ -325,10 +325,11 @@ codegen-units = 256
 # the fat-LTO release profile while staying representative of it.
 [profile.ci-opt]
 inherits = "release"
-lto = "thin"
-codegen-units = 16
 
 # TS-44 measures the same stripped CLI payload shipped by the release job.
+lto = "fat"
+codegen-units = 1
+
 [profile.ci-opt.package.vize]
 strip = "symbols"
 
