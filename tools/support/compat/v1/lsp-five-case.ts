@@ -11,7 +11,7 @@ import {
   type Range,
   type Variant,
 } from "./lsp-five-case-findings.ts";
-import { jsxModule } from "./lsp-five-case-markup.ts";
+import { artComponent, jsxModule } from "./lsp-five-case-markup.ts";
 import { V1_CASES, type V1Case } from "./support-matrix.ts";
 
 export { LSP_VUE_LINES, type Diagnostic, type LspVueLine } from "./lsp-five-case-findings.ts";
@@ -26,6 +26,7 @@ export { LSP_VUE_LINES, type Diagnostic, type LspVueLine } from "./lsp-five-case
  */
 export const LSP_LANGUAGES = {
   vue: "vue",
+  "art-vue": "vue",
   js: "javascript",
   jsx: "javascriptreact",
   ts: "typescript",
@@ -143,6 +144,8 @@ function authored(kind: LspSourceKind, line: LspVueLine, variant: Variant) {
   switch (kind) {
     case "vue":
       return component(line, variant);
+    case "art-vue":
+      return artComponent(line, variant);
     case "jsx":
     case "tsx":
       return jsxModule(kind, line, variant);

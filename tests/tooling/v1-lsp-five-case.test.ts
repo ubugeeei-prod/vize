@@ -58,11 +58,13 @@ void test("the language server covers every case of each observed combination", 
       .toSorted(),
   );
   assert.deepEqual([...new Set(receipts.map((r) => r.combinationId))].toSorted(), [
+    "lsp-server-vue27/art-vue",
     "lsp-server-vue27/js",
     "lsp-server-vue27/jsx",
     "lsp-server-vue27/ts",
     "lsp-server-vue27/tsx",
     "lsp-server-vue27/vue",
+    "lsp-server-vue3x/art-vue",
     "lsp-server-vue3x/js",
     "lsp-server-vue3x/jsx",
     "lsp-server-vue3x/ts",
@@ -87,7 +89,7 @@ void test("authored ranges and incremental edits use UTF-16 units on whole code 
     text: "🌺",
   });
   const examples = lspExamples();
-  assert.equal(examples.length, 10 * 5 * LSP_LAYOUTS.length);
+  assert.equal(examples.length, 12 * 5 * LSP_LAYOUTS.length);
   for (const { steps, case: kase, filename } of examples) {
     let text = steps[0]!.text;
     for (const step of steps) {
@@ -117,6 +119,8 @@ void test("the Vue line decides what the same authored API means", () => {
       .published[0]!.map((d) => d.code);
   assert.deepEqual(codes("2.7", "vue"), [2339, 2339]);
   assert.deepEqual(codes("3.x", "vue"), ["vue/no-deprecated-v-on-native-modifier", 2339, 2339]);
+  assert.deepEqual(codes("2.7", "art-vue"), [2339, 2339]);
+  assert.deepEqual(codes("3.x", "art-vue"), ["vue/no-deprecated-v-on-native-modifier", 2339, 2339]);
   assert.deepEqual(codes("2.7", "tsx"), [2339, 2345]);
   assert.deepEqual(codes("3.x", "jsx"), [2339, 2345, 6385]);
   assert.deepEqual(codes("2.7", "ts"), [2339]);

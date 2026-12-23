@@ -449,7 +449,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
       issues: [3952, 3957],
       state: "blocking",
       summary:
-        "Four editors run TS-45 while Vim and Emacs run configuration-only lanes; WSL2 is not full editor conformance.",
+        "Four editors run TS-45 while Vim and Emacs run configuration-only lanes; WSL2 is not full editor conformance. The five cases of Vue and art files run in VS Code, Neovim and Helix. Zed, Vim and Emacs play none of them, and Helix rows hold the diagnostics its client received, because it has no interface to ask what it shows.",
       exitCondition:
         "Each advertised editor has an explicitly scoped required scenario and exact candidate receipt without order normalization.",
     },

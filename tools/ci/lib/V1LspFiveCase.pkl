@@ -69,13 +69,35 @@ local function producer(title: String, id: String, minutes: Int, packages: List)
 // The language server is its own executable, driven here over stdio.
 server = producer("language server", "lsp-server", 45, List())
 
-// The packaged extension in the pinned VS Code, with JSX type checking on.
-vscodeJsx = (producer("VS Code JSX", "vscode-jsx", 75, List(
+local const editorScripts = "tools/ci/workflows/05-editor-conformance/scripts"
+
+// The packaged extension and the pinned VS Code that installs it.
+local const vscode: List = List(
   new Dynamic { uses = "./.github/actions/setup-rust-script" },
   ci.command("Package the extension", "vp run --workspace-root package:vscode-extension"),
   (ci.command("Stage the pinned VS Code", ci.workflowScript("stage-vs-code.sh"))) {
     env { ["VIZE_TEST_VSCODE_VERSION"] = "1.107.1" }
   }
-))) {
+)
+
+local function editors(title: String, id: String, minutes: Int, packages: List) = (producer(title, id, minutes, packages)) {
   env { VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/v1-supported-matrix" }
 }
+
+// JSX type checking is an option that only VS Code offers.
+vscodeJsx = editors("VS Code JSX", "vscode-jsx", 75, vscode)
+
+shippedEditors = editors("shipped editor", "shipped-editors", 120, vscode + List(
+  (ci.command("Install pinned Neovim", ". \(editorScripts)/install-pinned-neovim.sh")) {
+    env {
+      NVIM_SHA256 = "a74740047e73b2b380d63a474282814063d10650cd6cc95efa16d1713c7e616c"
+      NVIM_VERSION = "v0.11.4"
+    }
+  },
+  (ci.command("Install pinned Helix", ". \(editorScripts)/install-pinned-helix.sh")) {
+    env {
+      HELIX_VERSION = "25.07.1"
+      HELIX_SHA256 = "3f08e63ecd388fff657ad39722f88bb03dcf326f1f2da2700d99e1dc40ab2e8b"
+    }
+  }
+))
