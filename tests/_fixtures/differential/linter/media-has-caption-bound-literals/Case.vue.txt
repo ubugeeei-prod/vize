@@ -4,4 +4,8 @@
   <video src="/c.mp4" :muted="false" />
   <video src="/d.mp4" :muted="isMuted" />
   <video src="/e.mp4"><track :kind="kind" src="/e.vtt" /></video>
+  <video src="/f.mp4" :muted="true" v-bind="{ muted: false }" />
+  <video src="/g.mp4" :muted="true" :[name]="false" />
+  <video src="/h.mp4" v-bind="attrs" :muted="true" controls :loop="true" />
+  <video src="/i.mp4"><track :kind="'captions'" v-bind="{ kind: 'chapters' }" src="/i.vtt" /></video>
 </template>
