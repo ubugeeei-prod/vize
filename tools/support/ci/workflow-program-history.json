@@ -46,7 +46,7 @@
   },
   "05-native-diagnostic-dto": {
     "before": "5ffa8d324be8757ee3293ec178ca097b1f20e1f50845f83cd370f50f185a8310",
-    "workflow": "51cf8d804d934e198ffe90d587ea4ced77fab3e97fbf5d3ad0e7c50a219d7dbb",
+    "workflow": "5d17fa74ef91f20cac3f6762f7ee6f95817cbbac55135206655ccf6b31637332",
     "programs": [
       ".github/actions/stage-workflow-scripts/action.yml",
       ".github/actions/stage-workflow-scripts/stage.ts",

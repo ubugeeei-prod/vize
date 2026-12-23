@@ -10,7 +10,6 @@ on:
       - .github/workflows/05-native-diagnostic-dto.yml
       - tools/ci/workflows/05-native-diagnostic-dto/scripts/**
       - Cargo.toml
-      - Cargo.lock
   workflow_dispatch: {}
 permissions: { contents: read }
 concurrency:
