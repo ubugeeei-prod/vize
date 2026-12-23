@@ -39,6 +39,8 @@ struct Walk<'a, 'm, 'v> {
     rules: &'a [&'a str],
     map: &'m dyn Fn(Span) -> Option<Span>,
     pending: &'a mut Pending,
+    /// The script may annotate a value in a comment, as JavaScript does.
+    jsdoc_types: bool,
     /// Non-null operands whose binding still needs scope analysis.
     identifiers: Vec<(usize, Span)>,
     instantiations: Vec<Instantiation<'v>>,
@@ -55,6 +57,9 @@ pub(super) fn collect(
         rules,
         map,
         pending,
+        jsdoc_types: ["@type", "@satisfies"]
+            .iter()
+            .any(|tag| ast.source_text.contains(tag)),
         identifiers: Vec::new(),
         instantiations: Vec::new(),
     };

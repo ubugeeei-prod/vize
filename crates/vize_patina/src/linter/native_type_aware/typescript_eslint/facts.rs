@@ -14,6 +14,7 @@ mod shape;
 mod type_parameters;
 mod type_shape;
 use crate::linter::corsa_session::{ExpressionFact, ExpressionQuery};
+pub(super) use checker::changes_in_place;
 use corsa::lint::LintNode;
 pub(super) use promise::declaration_kind;
 pub(super) use queries::{Wants, queries};

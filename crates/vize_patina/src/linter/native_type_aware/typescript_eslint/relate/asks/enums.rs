@@ -86,8 +86,8 @@ impl<'v> Walk<'_, '_, 'v> {
                     self.enum_return(value, body, ancestors);
                 }
             }
-            "ArrayExpression" => self.enum_array(value),
-            "ObjectExpression" => self.enum_object(value),
+            "ArrayExpression" if !self.uncontextual(ancestors) => self.enum_array(value),
+            "ObjectExpression" if !self.uncontextual(ancestors) => self.enum_object(value),
             "CallExpression" | "NewExpression" | "TaggedTemplateExpression" => {
                 self.enum_call(value);
             }
@@ -123,7 +123,7 @@ impl<'v> Walk<'_, '_, 'v> {
         else {
             return;
         };
-        if matches!(kind(sender), "ArrayExpression" | "ObjectExpression") {
+        if matches!(kind(sender), "ArrayExpression" | "ObjectExpression") || is_function(sender) {
             return;
         }
         let Some(ask) = (|| {
@@ -155,6 +155,24 @@ impl<'v> Walk<'_, '_, 'v> {
             .into_iter()
             .map(|operand| (self.map)(operand))
             .collect()
+    }
+
+    /// Whether a literal initializes an unannotated name (`const x = [{}]`).
+    /// It has no contextual type then, so nothing receives its members.
+    fn uncontextual(&self, ancestors: &[Ancestor<'_>]) -> bool {
+        let owner = ancestors.iter().rev().find(|(node, field)| {
+            !(matches!(kind(node), "ArrayExpression" | "ObjectExpression")
+                || (kind(node) == "Property" && *field == "value"))
+        });
+        !self.jsdoc_types
+            && owner.is_some_and(|(node, field)| {
+                kind(node) == "VariableDeclarator"
+                    && *field == "init"
+                    && node.get("id").is_some_and(|id| {
+                        kind(id) == "Identifier"
+                            && id.get("typeAnnotation").is_none_or(Value::is_null)
+                    })
+            })
     }
 
     fn enum_array(&mut self, value: &Value) {
@@ -214,7 +232,8 @@ impl<'v> Walk<'_, '_, 'v> {
         let Some(returned) = returned else {
             return;
         };
-        if matches!(kind(returned), "ArrayExpression" | "ObjectExpression") {
+        if matches!(kind(returned), "ArrayExpression" | "ObjectExpression") || is_function(returned)
+        {
             return;
         }
         let arrow = kind(listener) == "ArrowFunctionExpression";
@@ -267,7 +286,10 @@ impl<'v> Walk<'_, '_, 'v> {
         if member.get("static").and_then(Value::as_bool) == Some(true) {
             return;
         }
-        let Some(value) = member.get("value").filter(|value| !value.is_null()) else {
+        let Some(value) = member
+            .get("value")
+            .filter(|value| !value.is_null() && !is_function(value))
+        else {
             return;
         };
         let Some(name) = static_member_name(member) else {
@@ -370,12 +392,13 @@ impl<'v> Walk<'_, '_, 'v> {
                 node: node_span,
                 expression: expression_span,
                 spread,
-                literal: matches!(kind(argument), "ArrayExpression" | "ObjectExpression"),
+                literal: matches!(kind(argument), "ArrayExpression" | "ObjectExpression")
+                    || is_function(argument),
                 safe_operands,
             });
             targets.push(EnumTarget::new(target_key, report_span, ARGUMENT));
         }
-        if asks.is_empty() {
+        if asks.iter().all(|argument| argument.literal) {
             return;
         }
         self.pending.request.enum_calls.push(EnumCallAsk {
@@ -409,6 +432,15 @@ impl<'v> Walk<'_, '_, 'v> {
             .enum_checks
             .push(EnumCheckAsk::Computed { object, property });
     }
+}
+
+/// A function expression's type has no value, member or type argument an enum
+/// could be lost from.
+fn is_function(value: &Value) -> bool {
+    matches!(
+        kind(value),
+        "ArrowFunctionExpression" | "FunctionExpression"
+    )
 }
 
 fn static_member_name(member: &Value) -> Option<CompactString> {

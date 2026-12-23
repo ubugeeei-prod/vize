@@ -154,7 +154,7 @@ fn collect(
         own.contextual_methods = method_names(node);
         own.heritage = promise::heritage_query(node);
     }
-    own.detail = role.detail || checker::detail_on_self(node, wants.checker);
+    own.detail = role.detail;
     own.promise_any = role.promise_any;
     own.tree = role.tree;
     if wants.tree.members && node.kind == "ObjectPattern" {

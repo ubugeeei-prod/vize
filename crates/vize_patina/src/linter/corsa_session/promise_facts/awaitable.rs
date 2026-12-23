@@ -339,7 +339,7 @@ impl PromiseChecker<'_> {
     }
 
     /// `tsutils.isThenableType`.
-    pub(super) async fn is_thenable(
+    pub(in crate::linter) async fn is_thenable(
         &mut self,
         ty: &TypeResponse,
         depth: u32,
