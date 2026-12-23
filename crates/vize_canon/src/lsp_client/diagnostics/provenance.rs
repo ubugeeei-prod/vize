@@ -36,7 +36,7 @@ impl CorsaProjectClient {
                         Ok(Some(rows)) => attach_matching_phases(&mut pull, &rows),
                         Ok(None) => {}
                         Err(error) => {
-                            tracing::debug!(%error, "Keeping unphased editor diagnostics")
+                            tracing::debug!(%error, "Keeping unphased editor diagnostics"); std::println!("ERR {error}")
                         }
                     }
                 }
@@ -101,7 +101,10 @@ impl CorsaProjectClient {
 
 // Never add, remove, reorder or replace a diagnostic from the editor. A
 // different packet (including related information) has no phase evidence.
+#[allow(clippy::all, clippy::disallowed_macros)]
 fn attach_matching_phases(pull: &mut [PhasedDiagnostic], rows: &[PhasedDiagnostic]) {
+    std::println!("PULL {}", serde_json::to_string_pretty(&pull.iter().map(|r| &r.diagnostic).collect::<Vec<_>>()).unwrap());
+    std::println!("ROWS {}", serde_json::to_string_pretty(&rows.iter().map(|r| (&r.diagnostic, vize_l0::cstr!("{:?}", r.phase))).collect::<Vec<_>>()).unwrap());
     if pull.len() != rows.len()
         || !pull
             .iter()
