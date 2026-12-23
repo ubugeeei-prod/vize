@@ -1,11 +1,11 @@
 ---
 title: Bun
-description: Bun 上で Vize を使って Vue アプリをビルド・テスト・実行・配信する方法。Bun ワークスペースと isolated linker も扱います。
+description: Bun 上で Vize を使って Vue アプリをビルド・テスト・型チェック・実行・配信する方法。Bun ワークスペースと isolated linker も扱います。
 ---
 
 # Bun
 
-Vize は [Bun](https://bun.com) 上で一通り動きます。`vize` CLI と `@vizejs/native` コンパイラは Bun でそのまま読み込めます。`@vizejs/unplugin/bun` は `.vue`・`.jsx`/`.tsx`・`.tsrx` モジュールを、`Bun.build`、`bun test` と `bun run`、Bun のフルスタック開発サーバーのそれぞれでコンパイルします。
+Vize は [Bun](https://bun.com) 上で一通り動きます。`vize` CLI と `@vizejs/native` コンパイラは Bun でそのまま読み込めます。`@vizejs/unplugin/bun` は `.vue`・`.jsx`/`.tsx`・`.tsrx` モジュールを、`Bun.build`、`bun test` と `bun run`、Bun のフルスタック開発サーバーのそれぞれでコンパイルします。`bun check` は Vize の content mapper を通して `.vue` ファイルを型チェックします。
 
 > [!WARNING]
 > `@vizejs/unplugin` はまだ実験的です。Vue アプリのビルドで最もテストされているのは `@vizejs/vite-plugin` で、こちらも Bun 上で動きます（[Bun 上の Vite](#vite-on-bun) を参照）。
@@ -87,6 +87,50 @@ Bun.plugin(vize({ vapor: true }));
 
 `@vizejs/unplugin/bun` は `Bun.plugin` が渡すランタイム用のビルダーを判別し、各モジュールを import の時点で同期的にコンパイルします。Bun のランタイムは非同期の `onResolve` を受け付けないためです。
 
+## bun check での型チェック
+
+Bun 1.5 以降の `bun check` は、Vize を使って `.vue` ファイルを型チェックできます。Bun 1.5 は TypeScript 7.1 に対応し、`tsc` と同じ [content mapper](./content-mapper.md) を実行します。`typescript` を入れる必要はありません。
+
+```json
+{
+  "compilerOptions": {
+    "module": "preserve",
+    "strict": true,
+    "noEmit": true
+  },
+  "contentMappers": [{ "package": "vize", "extensions": [".vue"] }],
+  "include": ["src"]
+}
+```
+
+```bash
+bun check --runExternalCode
+```
+
+content mapper は `node_modules` にあるプログラムです。そのため Bun は、コマンドラインで `--runExternalCode` を渡したときだけ実行します。付けないと `TS18068` を報告します。
+
+このフラグは、Bun が型チェックするどの場面でも使えます。
+
+| コマンド                                             | 対象                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `bun check --runExternalCode`                        | プロジェクト全体                                       |
+| `bun check -b --runExternalCode`                     | プロジェクトと `references` の参照先（事前ビルド不要） |
+| `bun test --check --runExternalCode`                 | テストファイルとその import（テストの実行前）          |
+| `bun --check --runExternalCode src/main.ts`          | ファイルとその import（実行前）                        |
+| `Bun.build({ …, check: { runExternalCode: true } })` | エントリーポイントとその import（バンドルと同時）      |
+
+content mapper が働くのは型チェックだけです。`.vue` を実行・テスト・バンドルするには、上で説明したプラグインも必要です。
+
+次の点に注意してください。
+
+- **スクリプトの中でも Bun 1.5 を使ってください。** Bun 1.3 には型チェッカーがないので、`bun check` は `package.json` の `check` スクリプトを実行します。そのスクリプト自体が `bun check` だと、自分自身を呼び続けます。`"engines": { "bun": ">=1.5" }` と書いておくと、必要なバージョンがチームに伝わります。
+- **`check` スクリプトが優先されます。** `package.json` に `check` スクリプトがあると、`bun check` はそれを実行します。型チェッカーを直接動かすには `--no-script` を付けます。
+- **毎回すべてをチェックします。** content mapper を使うプロジェクトでは、Bun は増分チェックの結果を保存しません。
+- **`bun lint` は `.vue` を Vize のルールで調べません。** `.vue` には `vize lint` を使ってください。Bun のフォーマッターは単独で Vue に対応しているので、`.vue` の整形は `bun fmt` と `vize fmt` のどちらか一方に決めてください。
+- **エディターは `bun check` を使いません。** エディターの設定は [VS Code](../integrations/vscode.md) を参照してください。
+
+公開する `.d.ts` の出力は、[ライブラリの型宣言](./type-checking.md#ライブラリの型宣言)を参照してください。
+
 ## フルスタック開発サーバー
 
 Bun の開発サーバー（`bun ./index.html`、または `Bun.serve` の HTML import）は、`[serve.static]` に列挙したプラグインでバンドルします。各エントリはプラグインオブジェクトを default export する必要があるため、Vize はそのためのエントリを提供しています。
@@ -119,7 +163,7 @@ Bun の開発サーバーは CSS Modules を import できません（`.module.c
 
 開発サーバーには Bun 1.4 以降を使ってください。Bun 1.3 は SFC を更新するたびに Vue ランタイムも変更されたモジュールとして扱い、ページ全体をリロードします。
 
-Bun の開発サーバーはプラグインの `define` を適用しないため、Vue の esm-bundler ビルドは起動時に自分でフィーチャーフラグの既定値を設定し、開発時のみその旨を通知します。本番の `Bun.build` の出力には影響しません。Bun 1.3 時点では、コマンドラインの `bun build` は `[serve.static]` のプラグインを読み込まないため、本番ビルドにはスクリプトから `Bun.build` を使ってください。
+Bun の開発サーバーはプラグインの `define` を適用しないため、Vue の esm-bundler ビルドは起動時に自分でフィーチャーフラグの既定値を設定し、開発時のみその旨を通知します。本番の `Bun.build` の出力には影響しません。コマンドラインの `bun build` は `[serve.static]` のプラグインを読み込まず、`.vue` ファイルをそのままアセットとしてコピーします。エラーは出ないので注意してください。本番ビルドにはスクリプトから `Bun.build` を使ってください。
 
 ## ワークスペースと isolated linker
 

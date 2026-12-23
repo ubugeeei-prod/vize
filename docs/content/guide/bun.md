@@ -1,11 +1,11 @@
 ---
 title: Bun
-description: Build, test, run and serve Vue apps on Bun with Vize, including Bun workspaces and the isolated linker.
+description: Build, test, type-check, run and serve Vue apps on Bun with Vize, including Bun workspaces and the isolated linker.
 ---
 
 # Bun
 
-Vize runs on [Bun](https://bun.com) end to end: the `vize` CLI and the `@vizejs/native` compiler load under Bun, and `@vizejs/unplugin/bun` compiles `.vue`, `.jsx`/`.tsx` and `.tsrx` modules for `Bun.build`, for `bun test` and `bun run`, and for Bun's full-stack dev server.
+Vize runs on [Bun](https://bun.com) end to end: the `vize` CLI and the `@vizejs/native` compiler load under Bun, and `@vizejs/unplugin/bun` compiles `.vue`, `.jsx`/`.tsx` and `.tsrx` modules for `Bun.build`, for `bun test` and `bun run`, and for Bun's full-stack dev server. `bun check` type-checks `.vue` files through Vize's content mapper.
 
 > [!WARNING]
 > `@vizejs/unplugin` is still experimental. `@vizejs/vite-plugin` remains the best-tested way to build a Vue app, and it runs on Bun too (see [Vite on Bun](#vite-on-bun)).
@@ -87,6 +87,50 @@ Bun.plugin(vize({ vapor: true }));
 
 `@vizejs/unplugin/bun` detects the runtime builder that `Bun.plugin` passes and compiles each module synchronously when it is imported, since Bun's runtime accepts no asynchronous `onResolve`.
 
+## Type checking with bun check
+
+`bun check` type-checks `.vue` files with Vize from Bun 1.5 on. Bun 1.5 follows TypeScript 7.1 and runs the same [content mappers](./content-mapper.md) as `tsc`. You do not need to install `typescript`.
+
+```json
+{
+  "compilerOptions": {
+    "module": "preserve",
+    "strict": true,
+    "noEmit": true
+  },
+  "contentMappers": [{ "package": "vize", "extensions": [".vue"] }],
+  "include": ["src"]
+}
+```
+
+```bash
+bun check --runExternalCode
+```
+
+A content mapper is a program from `node_modules`, so Bun runs it only when you pass `--runExternalCode` on the command line. Without the flag, it reports `TS18068`.
+
+The flag works wherever Bun can check types:
+
+| Command                                              | What it checks                                      |
+| ---------------------------------------------------- | --------------------------------------------------- |
+| `bun check --runExternalCode`                        | The project                                         |
+| `bun check -b --runExternalCode`                     | The project and its `references`, without a build   |
+| `bun test --check --runExternalCode`                 | The test files and their imports, before the tests  |
+| `bun --check --runExternalCode src/main.ts`          | The file and its imports, before it runs            |
+| `Bun.build({ …, check: { runExternalCode: true } })` | The entry points and their imports, with the bundle |
+
+The mapper only serves the type check. Running, testing or bundling `.vue` files also needs the plugin described above.
+
+Keep these points in mind:
+
+- **Use Bun 1.5 in scripts too.** Bun 1.3 has no type checker, so its `bun check` runs the `check` script of your `package.json`. If that script is itself `bun check`, it starts itself again and again. Setting `"engines": { "bun": ">=1.5" }` documents the requirement for your team.
+- **A `check` script wins.** If `package.json` has a `check` script, `bun check` runs it. Add `--no-script` to run the type checker directly.
+- **Every run is a full check.** Bun does not save incremental results for projects with content mappers.
+- **`bun lint` does not check `.vue` files with Vize's rules.** Use `vize lint` for them. Bun's formatter supports Vue on its own, so choose either `bun fmt` or `vize fmt` for `.vue` files.
+- **Editors do not use `bun check`.** See [VS Code](../integrations/vscode.md) for the editor setup.
+
+To publish `.d.ts` files, see [Declarations for a library](./type-checking.md#declarations-for-a-library).
+
 ## Full-stack dev server
 
 Bun's dev server (`bun ./index.html`, or HTML imports in `Bun.serve`) bundles with the plugins listed under `[serve.static]`. Each entry must default-export a plugin object, so Vize ships one:
@@ -119,7 +163,7 @@ Bun's dev server cannot import CSS Modules (a default import of a `.module.css` 
 
 Use Bun 1.4 or later for the dev server. Bun 1.3 lists the Vue runtime among the changed modules of every SFC update and reloads the whole page.
 
-Bun's dev server does not apply plugin `define` values, so Vue's esm-bundler build sets its own feature-flag defaults at startup and logs a development-only notice about them; production `Bun.build` output is not affected. As of Bun 1.3, `bun build` on the command line does not load `[serve.static]` plugins; use `Bun.build` in a script for production builds.
+Bun's dev server does not apply plugin `define` values, so Vue's esm-bundler build sets its own feature-flag defaults at startup and logs a development-only notice about them; production `Bun.build` output is not affected. `bun build` on the command line does not load `[serve.static]` plugins, and it copies `.vue` files as plain assets without an error. Use `Bun.build` in a script for production builds.
 
 ## Workspaces and the isolated linker
 

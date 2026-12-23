@@ -18,11 +18,11 @@ Rust compiler for TypeScript 7.1, so you change the command, not the `tsconfig`.
 
 ## Recommended: TypeScript 7.1
 
-Content mappers ship in TypeScript 7.1, starting with the 7.1 beta. Install
-`vize` and the compiler, then name the mapper in `tsconfig.json`:
+Content mappers need TypeScript 7.1 or newer. Install `vize` and the compiler, then
+name the mapper in `tsconfig.json`:
 
 ```bash
-vp install -D vize typescript@beta
+vp install -D vize typescript
 ```
 
 ```json
@@ -48,18 +48,27 @@ A content mapper is an external program. TypeScript runs it only when you opt in
 tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
-That replaces `vue-tsc --noEmit`. After TypeScript 7.1 is stable, install
-`typescript` at 7.1 or newer and keep the same command. Mapper options, template
-directives, and editor setup are in the [Content Mapper guide](./content-mapper.md).
+That replaces `vue-tsc --noEmit`. Mapper options, template directives, and editor setup are in the [Content Mapper guide](./content-mapper.md).
 
 > [!WARNING]
-> On Node.js 22.15–22.21.0 and 24.0–24.9, the 7.1 beta's `tsc` starts the native
+> Update if you still use the 7.1 beta. On Node.js 22.15–22.21.0 and 24.0–24.9, its `tsc` starts the native
 > compiler without your environment variables
 > ([nodejs/node#60029](https://github.com/nodejs/node/pull/60029)). Without `PATH`, the
 > mapper process cannot start. TypeScript then reports `TS18070` and, on some `.vue` files,
-> `TS18069` "The content mapper process failed while handling the project request". Use
-> Node.js 22.21.1, 24.10 or newer, or install `typescript@next`. TypeScript 7.1 development
-> builds from `7.1.0-dev.20261106.1` on pass the environment explicitly.
+> `TS18069` "The content mapper process failed while handling the project request".
+
+### With Bun
+
+Bun 1.5 has its own TypeScript 7.1 checker, which runs the same mapper with the same
+`tsconfig.json`:
+
+```bash
+bun check --runExternalCode
+```
+
+See the [Bun guide](./bun.md#type-checking-with-bun-check).
+
+### Project references
 
 If `tsconfig.json` is a solution-style root with `"files": []` and `references`, as in
 `create-vue` projects, the command above checks nothing and still exits successfully. Declare

@@ -19,11 +19,11 @@ tsrs は TypeScript 7.1 の Rust コンパイラーなので、変えるのは�
 
 ## 推奨: TypeScript 7.1
 
-content mapper は TypeScript 7.1 に入っています。最初のリリースは 7.1 beta です。
+content mapper には TypeScript 7.1 以降が必要です。
 `vize` とコンパイラーを入れ、`tsconfig.json` にマッパーを書きます。
 
 ```bash
-vp install -D vize typescript@beta
+vp install -D vize typescript
 ```
 
 ```json
@@ -49,19 +49,28 @@ content mapper は外部プログラムです。TypeScript は明示したとき
 tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
-これが `vue-tsc --noEmit` の置き換えです。TypeScript 7.1 が安定版になったら、
-`typescript` の 7.1 以降を入れ、コマンドはそのまま使います。マッパーのオプション、
+これが `vue-tsc --noEmit` の置き換えです。マッパーのオプション、
 テンプレートのディレクティブ、エディターの設定は
 [Content Mapper のガイド](./content-mapper.md)を参照してください。
 
 > [!WARNING]
-> Node.js 22.15–22.21.0 と 24.0–24.9 では、7.1 beta の `tsc` が環境変数を引き継がずに
+> 7.1 beta を使い続けている場合は更新してください。Node.js 22.15–22.21.0 と 24.0–24.9 では、その `tsc` が環境変数を引き継がずに
 > ネイティブのコンパイラーを起動します
 > （[nodejs/node#60029](https://github.com/nodejs/node/pull/60029)）。`PATH` がないので
 > マッパーのプロセスを起動できず、TypeScript は `TS18070` と、一部の `.vue` ファイルに
 > `TS18069`「The content mapper process failed while handling the project request」を報告します。
-> Node.js 22.21.1、24.10 以降を使うか、`typescript@next` を入れてください。TypeScript 7.1 の
-> 開発ビルドは `7.1.0-dev.20261106.1` 以降で環境変数を明示的に渡します。
+
+### Bun を使う場合
+
+Bun 1.5 は TypeScript 7.1 に対応した独自の型チェッカーを持ち、同じ `tsconfig.json` で同じマッパーを実行します。
+
+```bash
+bun check --runExternalCode
+```
+
+詳しくは [Bun のガイド](./bun.md#bun-check-での型チェック)を参照してください。
+
+### プロジェクト参照
 
 `create-vue` のプロジェクトのように、`tsconfig.json` が `"files": []` と `references` だけを持つ
 ソリューション形式のルートの場合、上のコマンドは何も検査せずに正常終了します。`.vue` ファイルを

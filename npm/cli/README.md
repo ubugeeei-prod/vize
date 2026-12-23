@@ -276,7 +276,13 @@ tsrs checks the same project:
 tsrs --runExternalCode --noEmit -p tsconfig.json
 ```
 
-Content mappers ship in TypeScript 7.1, starting with the 7.1 beta (`typescript@beta`). Keep
+So does `bun check` in Bun 1.5 or newer:
+
+```bash
+bun check --runExternalCode
+```
+
+Content mappers need TypeScript 7.1 or newer. Keep
 `--runExternalCode` explicit. `vize check` remains available for the checker packaged in `vize`;
 new projects should use the content mapper. Vize negotiates protocol v1 with UTF-8 mappings, resolves its mapper options
 and its declared `checkJs` / `noUnusedLocals` compiler-option dependencies per project through the
