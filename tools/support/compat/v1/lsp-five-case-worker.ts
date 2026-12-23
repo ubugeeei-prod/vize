@@ -24,6 +24,8 @@ import { LspFiveCaseSession } from "./lsp-five-case-session.ts";
 import { nativeLibc } from "./native-libc.ts";
 
 export interface LspRow {
+  /** The editor that showed the row, for a product with editors. */
+  host?: string;
   vue: string;
   sourceKind: string;
   case: string;
@@ -31,7 +33,7 @@ export interface LspRow {
   published: Diagnostic[][];
   /** Whether the type checker answered for each published version. */
   checked: boolean[];
-  exit: { answer: unknown; code: number | null; signal: string | null; trailingBytes: number };
+  exit: unknown;
 }
 export interface LspCapture {
   node: string;
@@ -96,7 +98,7 @@ export function workspace(root: string, line: LspVueLine, runtimes: string) {
   );
   writeFileSync(
     path.join(app, "vite.config.mjs"),
-    `export default { vue: { compiler: { compatibility: { vueVersion: "${mode}" } } } };\n`,
+    `export default { vue: { compiler: { compatibility: { vueVersion: "${mode}" } }, typeChecker: { jsxTypecheck: true } } };\n`,
   );
   writeFileSync(
     path.join(app, "src/Leaf.vue"),
@@ -156,6 +158,9 @@ export async function observeLsp(
             textDocument: { uri, languageId: example.languageId, version, text: step.text },
           });
         const result = await session.complete(uri, version);
+        // The log line of a JSX pass does not depend on the checker's answer.
+        if (example.sourceKind === "jsx" || example.sourceKind === "tsx")
+          result.checked = await session.knowsLabel(uri, step.text);
         const label = `${example.vue} ${example.sourceKind} ${example.case} ${example.filename} step ${index}`;
         assert.ok(result.checked, `${label}: the type checker did not answer`);
         assert.deepEqual(result.diagnostics, step.diagnostics, label);
@@ -187,6 +192,19 @@ export async function observeLsp(
   }
 }
 
+/** The runtime and image that every capture names. */
+export function captureIdentity(binary: string) {
+  return {
+    node: process.version,
+    ...(process.versions.bun ? { bun: process.versions.bun } : {}),
+    os: process.platform,
+    architecture: process.arch,
+    ...nativeLibc(),
+    binary,
+    sha256: createHash("sha256").update(readFileSync(binary)).digest("hex"),
+  };
+}
+
 async function main() {
   const [server, runtimes] = process.argv.slice(2);
   assert.ok(server && runtimes, "Usage: lsp-five-case-worker.ts SERVER RUNTIMES");
@@ -210,13 +228,7 @@ async function main() {
     );
   }
   const capture: LspCapture = {
-    node: process.version,
-    ...(process.versions.bun ? { bun: process.versions.bun } : {}),
-    os: process.platform,
-    architecture: process.arch,
-    ...nativeLibc(),
-    binary,
-    sha256: createHash("sha256").update(readFileSync(binary)).digest("hex"),
+    ...captureIdentity(binary),
     version: execFileSync(binary, ["--version"], { encoding: "utf8" }).trim(),
     vue,
     rows,

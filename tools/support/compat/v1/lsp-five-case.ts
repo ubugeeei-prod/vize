@@ -1,5 +1,20 @@
 import assert from "node:assert/strict";
+import {
+  INITIALIZERS,
+  initializerFindings,
+  LSP_VUE_LINES,
+  NATIVE_MODIFIER,
+  typeFinding,
+  type Diagnostic,
+  type LspVueLine,
+  type Position,
+  type Range,
+  type Variant,
+} from "./lsp-five-case-findings.ts";
+import { jsxModule } from "./lsp-five-case-markup.ts";
 import { V1_CASES, type V1Case } from "./support-matrix.ts";
+
+export { LSP_VUE_LINES, type Diagnostic, type LspVueLine } from "./lsp-five-case-findings.ts";
 
 /**
  * Authored documents for the language server. Every document sits in a
@@ -9,28 +24,16 @@ import { V1_CASES, type V1Case } from "./support-matrix.ts";
  * The Vue mode always comes from the selector's Vue line. A line without an
  * entry here has no observations, so its selectors stay missing.
  */
-export const LSP_VUE_LINES = {
-  "2.7": { mode: "2.7", runtime: "vue-2.7", removedApis: false },
-  "3.x": { mode: "3", runtime: "vue-3.x", removedApis: true },
+export const LSP_LANGUAGES = {
+  vue: "vue",
+  js: "javascript",
+  jsx: "javascriptreact",
+  ts: "typescript",
+  tsx: "typescriptreact",
 } as const;
-export type LspVueLine = keyof typeof LSP_VUE_LINES;
-
-export const LSP_LANGUAGES = { vue: "vue", js: "javascript", ts: "typescript" } as const;
 export type LspSourceKind = keyof typeof LSP_LANGUAGES;
 export const LSP_LAYOUTS = ["unicode 雪🌸", "crlf", "symlink"] as const;
 
-export type Position = { line: number; character: number };
-export type Range = { start: Position; end: Position };
-export type Diagnostic = {
-  range: Range;
-  severity: number;
-  code?: string | number;
-  codeDescription?: { href: string };
-  source: string;
-  message: string;
-};
-/** `anchor` occurs once in the document and contains the reported `token`. */
-type Finding = { anchor: string; token: string; details: Omit<Diagnostic, "range"> };
 export type LspStep = {
   text: string;
   edit: { range: Range; text: string } | null;
@@ -76,40 +79,6 @@ export function editBetween(before: string, after: string): { range: Range; text
     range: { start: positionAt(before, start), end: positionAt(before, end) },
     text: right.slice(head, right.length - tail).join(""),
   };
-}
-
-const typeFinding = (
-  anchor: string,
-  token: string,
-  code: number,
-  message: string,
-  severity = 1,
-): Finding => ({
-  anchor,
-  token,
-  details: { code, message, severity, source: "vize/types" },
-});
-
-type Variant = "clean" | "wrong" | "edge" | "half-typed" | "broken";
-const INITIALIZERS: Record<Variant, string> = {
-  clean: "label.length",
-  wrong: "label.missing",
-  edge: "label.𠮷野",
-  "half-typed": "label.",
-  broken: "",
-};
-
-/** What the checker reports on the initializer each variant leaves behind. */
-function initializerFindings(variant: Variant): Finding[] {
-  const absent = (name: string) =>
-    typeFinding("label." + name, name, 2339, `Property '${name}' does not exist on type 'string'.`);
-  return {
-    clean: [],
-    wrong: [absent("missing")],
-    edge: [absent("𠮷野")],
-    "half-typed": [typeFinding("label.;", ";", 1003, "Identifier expected.")],
-    broken: [typeFinding("= ;", ";", 1109, "Expression expected.")],
-  }[variant];
 }
 
 function script(kind: "js" | "ts", line: LspVueLine, variant: Variant) {
@@ -165,23 +134,21 @@ function component(line: LspVueLine, variant: Variant) {
       typeFinding("count.nope", "nope", 2339, "Property 'nope' does not exist on type 'number'."),
     );
     // Lint findings precede the checker's, whatever their position.
-    if (removedApis)
-      findings.unshift({
-        anchor: "@click.native",
-        token: "native",
-        details: {
-          code: "vue/no-deprecated-v-on-native-modifier",
-          codeDescription: {
-            href: "https://eslint.vuejs.org/rules/no-deprecated-v-on-native-modifier.html",
-          },
-          message:
-            ".native modifier on v-on is deprecated and was removed in Vue 3\n\nHelp: Vue 3 removed the .native modifier: listeners that are not declared component events fall through to the root element automatically. Remove .native (e.g. @click.native -> @click).",
-          severity: 1,
-          source: "vize/lint",
-        },
-      });
+    if (removedApis) findings.unshift(NATIVE_MODIFIER);
   }
   return { text, findings };
+}
+
+function authored(kind: LspSourceKind, line: LspVueLine, variant: Variant) {
+  switch (kind) {
+    case "vue":
+      return component(line, variant);
+    case "jsx":
+    case "tsx":
+      return jsxModule(kind, line, variant);
+    default:
+      return script(kind, line, variant);
+  }
 }
 
 function state(
@@ -190,8 +157,7 @@ function state(
   layout: (typeof LSP_LAYOUTS)[number],
   variant: Variant,
 ) {
-  const { text: lines, findings } =
-    kind === "vue" ? component(line, variant) : script(kind, line, variant);
+  const { text: lines, findings } = authored(kind, line, variant);
   const text = lines.join(layout === "crlf" ? "\r\n" : "\n");
   const diagnostics = findings.map(({ anchor, token, details }): Diagnostic => {
     const at = text.indexOf(anchor);
@@ -232,7 +198,7 @@ export function lspExample(
     vue: line,
     sourceKind: kind,
     case: kase,
-    filename: `${layout}/Probe.${kind}`,
+    filename: `${layout}/Probe.${kind.replace("-", ".")}`,
     languageId: LSP_LANGUAGES[kind],
     steps,
   };

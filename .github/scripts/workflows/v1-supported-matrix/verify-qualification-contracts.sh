@@ -13,6 +13,7 @@ node --test \
   tests/tooling/v1-nuxt-five-case.test.ts \
   tests/tooling/v1-nuxt2-five-case.test.ts \
   tests/tooling/v1-lsp-five-case.test.ts \
+  tests/tooling/v1-editor-five-case.test.ts \
   tests/tooling/v1-supported-matrix.test.ts \
   tests/tooling/v1-exact-candidate.test.ts \
   tests/tooling/v1-five-case-receipts.test.ts \

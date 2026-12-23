@@ -2,12 +2,12 @@ module vize.ci.V1LspFiveCase
 
 import "Actions.pkl" as ci
 
-// The language server is its own executable, driven here over stdio.
-job = new Dynamic {
-  name = "Produce actual language server five-case receipts"
+/** `packages` are the steps that prepare what this product needs beside the server. */
+local function producer(title: String, id: String, minutes: Int, packages: List) = new Dynamic {
+  name = "Produce actual \(title) five-case receipts"
   needs = "inventory-contract"
   `runs-on` = ci.linux
-  `timeout-minutes` = 45
+  `timeout-minutes` = minutes
   env {
     SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
     CARGO_INCREMENTAL = "0"
@@ -34,13 +34,14 @@ job = new Dynamic {
     ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
     ci.command("Install the Vue 2.7 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-2.7")
     ci.command("Install the Vue 3 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-3.x")
-    ci.command("Build the server and replay every selector twice", "node tools/commands/release/v1-lsp-five-case.ts")
+    ...packages
+    ci.command("Build the server and replay every selector twice", "node tools/commands/release/v1-lsp-five-case.ts \(id)")
     new Dynamic {
       name = "Publish only verified five-case bundles"
       uses = ci.uploadArtifact
       with {
-        name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-lsp-server-${{ github.run_attempt }}"
-        path = ".qualification/v1-lsp-five-case/bundles/*.json"
+        name = "v1-five-case-bundle-${{ env.SOURCE_SHA }}-\(id)-${{ github.run_attempt }}"
+        path = ".qualification/v1-\(id)-five-case/bundles/*.json"
         `if-no-files-found` = "error"
         `retention-days` = ci.receiptRetentionDays
       }
@@ -50,11 +51,11 @@ job = new Dynamic {
       `if` = "${{ !cancelled() }}"
       uses = ci.uploadArtifact
       with {
-        name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-lsp-server-${{ github.run_attempt }}"
+        name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-\(id)-${{ github.run_attempt }}"
         path = """
-          .qualification/v1-lsp-five-case/raw/*.json
-          .qualification/v1-lsp-five-case/raw/*/*.json
-          .qualification/v1-lsp-five-case/raw/*/sessions/*.json
+          .qualification/v1-\(id)-five-case/raw/*.json
+          .qualification/v1-\(id)-five-case/raw/*/*.json
+          .qualification/v1-\(id)-five-case/raw/*/sessions/*.json
           target/ci/vize-lsp
           """
         `include-hidden-files` = true
@@ -63,4 +64,18 @@ job = new Dynamic {
       }
     }
   }
+}
+
+// The language server is its own executable, driven here over stdio.
+server = producer("language server", "lsp-server", 45, List())
+
+// The packaged extension in the pinned VS Code, with JSX type checking on.
+vscodeJsx = (producer("VS Code JSX", "vscode-jsx", 75, List(
+  new Dynamic { uses = "./.github/actions/setup-rust-script" },
+  ci.command("Package the extension", "vp run --workspace-root package:vscode-extension"),
+  (ci.command("Stage the pinned VS Code", ci.workflowScript("stage-vs-code.sh"))) {
+    env { ["VIZE_TEST_VSCODE_VERSION"] = "1.107.1" }
+  }
+))) {
+  env { VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/v1-supported-matrix" }
 }

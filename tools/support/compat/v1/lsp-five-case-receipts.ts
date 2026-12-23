@@ -5,7 +5,6 @@ import {
   LSP_VUE_LINES,
   lspExamples,
   type LspSourceKind,
-  type LspVueLine,
 } from "./lsp-five-case.ts";
 import type { LspCapture, LspRow } from "./lsp-five-case-worker.ts";
 import type { V1QualificationIdentity } from "./qualification-admission.ts";
@@ -20,7 +19,25 @@ import {
 } from "./five-case-receipts.ts";
 import { V1_CASES, buildV1SupportMatrix, type V1Case } from "./support-matrix.ts";
 
-const PRODUCT = "lsp-server";
+/** A product whose cases are these documents, and the image that shows them. */
+export interface LspProduct {
+  id: string;
+  /** The document kind behind each of the product's source kinds. */
+  kinds: Record<string, LspSourceKind>;
+  /** What the replay reports as its own version. */
+  version: (context: LspReceiptContext) => string;
+  exit: unknown;
+  /** The editors that each show every document, in replay order. */
+  hosts?: Record<string, { name: string; version: string }>;
+}
+export const LSP_SERVER: LspProduct = {
+  id: "lsp-server",
+  kinds: Object.fromEntries(
+    (Object.keys(LSP_LANGUAGES) as LspSourceKind[]).map((kind) => [kind, kind]),
+  ),
+  version: ({ version }) => `vize-lsp ${version}`,
+  exit: { answer: null, code: 0, signal: null, trailingBytes: 0 },
+};
 
 export interface LspReceiptContext extends V1QualificationIdentity {
   job: string;
@@ -42,41 +59,57 @@ const PLATFORM = {
 } as const;
 
 /** The selectors this producer observes; every other one stays missing. */
-export function lspSelectors(matrix: ReturnType<typeof buildV1SupportMatrix>) {
+export function lspSelectors(
+  matrix: ReturnType<typeof buildV1SupportMatrix>,
+  product: LspProduct = LSP_SERVER,
+) {
   const lines: string[] = Object.keys(LSP_VUE_LINES);
-  const kinds: string[] = Object.keys(LSP_LANGUAGES);
   return matrix.caseSelectors.filter(
-    (row) => row.product === PRODUCT && lines.includes(row.vue) && kinds.includes(row.sourceKind),
+    (row) =>
+      row.product === product.id &&
+      lines.includes(row.vue) &&
+      Object.hasOwn(product.kinds, row.sourceKind),
   );
+}
+
+export function productExamples(product: LspProduct) {
+  const kinds = Object.values(product.kinds);
+  return lspExamples().filter((example) => kinds.includes(example.sourceKind));
 }
 
 /** The rows a correct server produces, in replay order. */
-export function expectedLspRows(): LspRow[] {
-  return lspExamples().map((example) => ({
-    vue: example.vue,
-    sourceKind: example.sourceKind,
-    case: example.case,
-    filename: example.filename,
-    published: example.steps.map((step) => step.diagnostics),
-    checked: example.steps.map(() => true),
-    exit: { answer: null, code: 0, signal: null, trailingBytes: 0 },
-  }));
+export function expectedLspRows(product: LspProduct = LSP_SERVER): LspRow[] {
+  const hosts = product.hosts ? Object.keys(product.hosts) : [undefined];
+  return hosts.flatMap((host) =>
+    productExamples(product).map((example) => ({
+      ...(host === undefined ? {} : { host }),
+      vue: example.vue,
+      sourceKind: example.sourceKind,
+      case: example.case,
+      filename: example.filename,
+      published: example.steps.map((step) => step.diagnostics),
+      checked: example.steps.map(() => true),
+      exit: structuredClone(product.exit),
+    })),
+  );
 }
 
-function packet(all: LspRow[], vue: string, sourceKind: string, kase: V1Case) {
+function packet(all: LspRow[], vue: string, sourceKind: string, kase: V1Case, hosts: number) {
   const rows = all.filter(
     (row) => row.vue === vue && row.sourceKind === sourceKind && row.case === kase,
   );
-  assert.equal(rows.length, LSP_LAYOUTS.length);
+  assert.equal(rows.length, LSP_LAYOUTS.length * hosts);
   const examples = lspExamples().filter(
     (row) => row.vue === vue && row.sourceKind === sourceKind && row.case === kase,
   );
   return {
-    diagnosticsSha256: digest(rows.map((row) => [row.published, row.checked])),
+    diagnosticsSha256: digest(
+      rows.map((row) => [...(row.host ? [row.host] : []), row.published, row.checked]),
+    ),
     authoredRangesSha256: digest(
       rows.map((row, index) => ({
         filename: row.filename,
-        texts: examples[index]!.steps.map((step) => step.text),
+        texts: examples[index % examples.length]!.steps.map((step) => step.text),
         ranges: row.published.map((published) => published.map((d) => d.range)),
       })),
     ),
@@ -90,7 +123,11 @@ function packet(all: LspRow[], vue: string, sourceKind: string, kase: V1Case) {
   };
 }
 
-export function lspBundles(context: LspReceiptContext, attempts: LspCapture[]) {
+export function lspBundles(
+  context: LspReceiptContext,
+  attempts: LspCapture[],
+  product: LspProduct = LSP_SERVER,
+) {
   assert.equal(attempts.length, 2);
   assert.match(context.node, /^v(?:22|24)\./u);
   for (const capture of attempts) {
@@ -102,19 +139,19 @@ export function lspBundles(context: LspReceiptContext, attempts: LspCapture[]) {
     assert.equal(capture.muslLoader, undefined);
     assert.equal(capture.binary, context.binary);
     assert.equal(capture.sha256, context.binarySha256);
-    assert.equal(capture.version, `vize-lsp ${context.version}`);
+    assert.equal(capture.version, product.version(context));
     assert.deepEqual(capture.vue, context.vue);
-    assert.deepEqual(capture.rows, expectedLspRows());
+    assert.deepEqual(capture.rows, expectedLspRows(product));
   }
   assert.deepEqual(attempts[0], attempts[1]);
   const matrix = buildV1SupportMatrix();
-  const selectors = lspSelectors(matrix);
+  const selectors = lspSelectors(matrix, product);
   assert.equal(
     selectors.length,
-    Object.keys(LSP_VUE_LINES).length * Object.keys(LSP_LANGUAGES).length * V1_CASES.length,
+    Object.keys(LSP_VUE_LINES).length * Object.keys(product.kinds).length * V1_CASES.length,
     "every observed combination is a declared one",
   );
-  const fixtureSha256 = digest(lspExamples());
+  const fixtureSha256 = digest(productExamples(product));
   const identity = {
     mode: "release" as const,
     sourceSha: context.candidate,
@@ -137,15 +174,16 @@ export function lspBundles(context: LspReceiptContext, attempts: LspCapture[]) {
         const [source, candidate] = attempts.map((attempt) =>
           packet(
             attempt.rows,
-            selector.vue as LspVueLine,
-            selector.sourceKind as LspSourceKind,
+            selector.vue,
+            product.kinds[selector.sourceKind]!,
             selector.case,
+            product.hosts ? Object.keys(product.hosts).length : 1,
           ),
         );
         return sealV1FiveCaseReceipt({
           ...owner,
           schema: V1_FIVE_CASE_RECEIPT_SCHEMA,
-          id: `${PRODUCT}:${selector.id}`,
+          id: `${product.id}:${selector.id}`,
           selectorId: selector.id,
           selectorSha256: selector.selectorSha256,
           combinationId: selector.combinationId,
@@ -168,7 +206,7 @@ export function lspBundles(context: LspReceiptContext, attempts: LspCapture[]) {
       sealV1FiveCaseReceiptBundle({
         ...owner,
         schema: V1_FIVE_CASE_RECEIPT_BUNDLE_SCHEMA,
-        id: `${PRODUCT}:shard-${shard.index}`,
+        id: `${product.id}:shard-${shard.index}`,
         receipts,
       }),
     ];

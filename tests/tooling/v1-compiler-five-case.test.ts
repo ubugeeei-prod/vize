@@ -424,6 +424,7 @@ void test("the real source producer uploads bundles before same-run partial admi
     "compiler-vdom-five-case",
     "compiler-musl",
     "lsp-five-case",
+    "vscode-jsx-five-case",
   ]);
   assert.equal(
     workflow.jobs.admission.if,
