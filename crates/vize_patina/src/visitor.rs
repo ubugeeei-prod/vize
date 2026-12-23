@@ -51,6 +51,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         rule_names: &'rules [&'static str],
         run_exit_element_rules: bool,
     ) -> Self {
+        let track_scopes = Self::any_scope_rule(ctx, rules, rule_names, RuleSelection::All);
         Self {
             ctx,
             rules,
@@ -59,7 +60,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             selection: RuleSelection::All,
             indexed_plans: Cow::Owned(IndexedRulePlans::default()),
             track_aria_hidden_inert: rule_names.contains(&"a11y/no-aria-hidden-on-focusable"),
-            track_scopes: Self::any_scope_rule(rules, RuleSelection::All),
+            track_scopes,
             template_directives: None,
         }
     }
@@ -78,6 +79,8 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         run_exit_element_rules: bool,
         keep_mask: &'rules [bool],
     ) -> Self {
+        let track_scopes =
+            Self::any_scope_rule(ctx, rules, rule_names, RuleSelection::Mask(keep_mask));
         Self {
             ctx,
             rules,
@@ -89,7 +92,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
                 *name == "a11y/no-aria-hidden-on-focusable"
                     && Self::rule_active(RuleSelection::Mask(keep_mask), index)
             }),
-            track_scopes: Self::any_scope_rule(rules, RuleSelection::Mask(keep_mask)),
+            track_scopes,
             template_directives: None,
         }
     }
@@ -104,6 +107,8 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         indices: &'rules [usize],
     ) -> Self {
         let indexed_plans = IndexedRulePlans::new(rules, indices);
+        let track_scopes = indexed_plans.scopes
+            && Self::any_scope_rule(ctx, rules, rule_names, RuleSelection::Indices(indices));
         Self {
             ctx,
             rules,
@@ -113,7 +118,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             track_aria_hidden_inert: indices
                 .iter()
                 .any(|&index| rule_names.get(index) == Some(&"a11y/no-aria-hidden-on-focusable")),
-            track_scopes: indexed_plans.scopes,
+            track_scopes,
             indexed_plans: Cow::Owned(indexed_plans),
             template_directives: None,
         }
@@ -154,10 +159,20 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         self
     }
 
+    /// Whether an active rule that the configuration keeps on needs scopes.
     #[inline]
-    fn any_scope_rule(rules: &[Box<dyn Rule>], selection: RuleSelection<'_>) -> bool {
+    fn any_scope_rule(
+        ctx: &LintContext<'_>,
+        rules: &[Box<dyn Rule>],
+        rule_names: &[&'static str],
+        selection: RuleSelection<'_>,
+    ) -> bool {
         rules.iter().enumerate().any(|(index, rule)| {
-            rule.template_hooks().contains(RuleHooks::SCOPES) && Self::rule_active(selection, index)
+            rule.template_hooks().contains(RuleHooks::SCOPES)
+                && Self::rule_active(selection, index)
+                && rule_names
+                    .get(index)
+                    .is_some_and(|name| ctx.is_rule_enabled(name))
         })
     }
 
