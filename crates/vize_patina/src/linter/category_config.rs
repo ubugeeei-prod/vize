@@ -46,6 +46,7 @@ impl Linter {
                 .map(String::from);
             self.disabled_rules.extend(musea_rules);
         }
+        self.active_script_rules = Default::default();
         self
     }
 

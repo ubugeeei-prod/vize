@@ -5,6 +5,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 use super::corsa_session_pool::CorsaSessionPool;
+use super::script_rules::ActiveScriptRules;
 use crate::{
     diagnostic::{HelpLevel, LintDiagnostic, Severity},
     preset::LintPreset,
@@ -77,6 +78,8 @@ pub struct Linter {
     pub(crate) report_unused_disable_directives: bool,
     /// Built-in script rules enabled for this linter.
     pub(crate) script_rules: &'static [&'static str],
+    /// The entries of `script_rules` this linter runs.
+    pub(crate) active_script_rules: ActiveScriptRules,
     /// Project-wide Vapor mode, when selected by the host.
     pub(crate) vapor_mode: bool,
     /// Original host requests retained for native constructor/profile admission.
@@ -163,6 +166,7 @@ impl Linter {
     #[inline]
     pub fn with_disabled_rules(mut self, rules: Vec<String>) -> Self {
         self.disabled_rules = rules.into_iter().collect();
+        self.active_script_rules = Default::default();
         self
     }
 

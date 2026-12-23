@@ -28,6 +28,7 @@ impl Linter {
             self.type_aware_enabled = true;
         }
         self.enabled_rules = rules.map(|r| r.into_iter().collect());
+        self.active_script_rules = Default::default();
         self
     }
 
@@ -75,6 +76,7 @@ impl Linter {
         register_configured_rules(&mut self.registry, &rules, nuxt);
         enabled_rules.extend(rules);
         self.enabled_rules = Some(enabled_rules);
+        self.active_script_rules = Default::default();
         self
     }
 }
