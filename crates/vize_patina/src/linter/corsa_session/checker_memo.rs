@@ -75,12 +75,16 @@ impl<'a> CheckerMemo<'a> {
         }))
     }
 
+    /// The syntax of this document if it is the file declared at `path`.
+    pub(in crate::linter) fn own_source(&self, path: &str) -> Option<&SharedSource> {
+        let (file, source) = self.document.get()?;
+        super::expression_facts::same_file(path, file).then_some(source)
+    }
+
     /// The syntax of the file declared at `path`, which may be this document
     /// under the lower-cased path declaration handles carry.
     pub(in crate::linter) fn source_file(&self, path: &str) -> Option<SharedSource> {
-        if let Some((file, source)) = self.document.get()
-            && super::expression_facts::same_file(path, file)
-        {
+        if let Some(source) = self.own_source(path) {
             return Some(source.clone());
         }
         self.answers.source_file(path, || {
