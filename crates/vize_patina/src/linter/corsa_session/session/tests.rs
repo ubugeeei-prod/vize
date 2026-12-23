@@ -88,7 +88,7 @@ fn cleans_session_root_when_spawn_fails() {
 
 #[test]
 fn starts_type_aware_session_from_package_root() {
-    let Some(corsa_path) = test_corsa_path() else {
+    let Some(corsa_path) = retained_document_corsa_path() else {
         return;
     };
     let root = case_dir("package-root");
