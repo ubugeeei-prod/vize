@@ -29156,10 +29156,9 @@
             "dialects": [
               "vue3-sfc",
               "html-template",
-              "css",
               "ts"
             ],
-            "selector": "tests/bun-host/bun-only.test.ts reports the unknown class alike with only Node.js and with only Bun on PATH"
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
