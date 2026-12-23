@@ -221,7 +221,7 @@ fn snapshot(project: &VirtualProject, graph: &Graph) -> Snapshot {
             .iter()
             .map(|(path, owner)| (path.clone(), (owner.clone(), fs::read(owner).unwrap())))
             .collect(),
-        file_owners: project.package_shadow_file_owners.clone(),
+        file_owners: project.all_shadow_file_owners(),
         manifest_owners: project.package_shadow_manifest_owners.clone(),
         source_index: project.package_source_index.clone(),
         source_owners: project.package_route_source_owners.clone(),
@@ -238,7 +238,7 @@ fn snapshot(project: &VirtualProject, graph: &Graph) -> Snapshot {
                 (
                     key.clone(),
                     Shadow {
-                        files: topology.files.clone(),
+                        files: topology.all_files(),
                         manifests: topology.manifests.clone(),
                         aliases: topology.aliases.clone(),
                         install_roots: topology.install_roots.clone(),
@@ -316,7 +316,7 @@ fn history(
         .unwrap();
     project.finalize_package_routes().unwrap();
     let stale_owners = project
-        .package_shadow_file_owners
+        .all_shadow_file_owners()
         .iter()
         .filter(|(_, owners)| owners.contains_key(&removed.key()))
         .map(|(path, _)| path.clone())
@@ -324,7 +324,7 @@ fn history(
     assert_eq!(stale_owners, Vec::<PathBuf>::new());
     assert!(
         project
-            .package_shadow_file_owners
+            .all_shadow_file_owners()
             .values()
             .any(|owners| !owners.is_empty())
     );
@@ -345,7 +345,7 @@ fn history(
     project.finalize_package_routes().unwrap();
     assert!(project.package_shadow_files.is_empty());
     assert!(project.package_shadow_manifests.is_empty());
-    assert!(project.package_shadow_file_owners.is_empty());
+    assert!(project.all_shadow_file_owners().is_empty());
     assert!(project.package_shadow_manifest_owners.is_empty());
     observe("all-removed", project);
     reset();

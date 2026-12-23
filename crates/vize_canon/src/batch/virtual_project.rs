@@ -115,6 +115,7 @@ pub use package_route_reachability::{
     ReachabilitySources, ReachabilityWork, scan_package_route_reachability,
 };
 mod package_shadow;
+mod package_shadow_groups;
 mod package_shadow_owners;
 mod package_shadow_rooted;
 mod package_shadow_runtime;
@@ -339,6 +340,10 @@ pub struct VirtualProject {
     package_shadow_artifacts: package_shadow_owners::PackageShadowArtifacts,
     retired_package_shadow_paths: FxHashSet<PathBuf>,
     package_shadow_file_owners: FxHashMap<PathBuf, PackageShadowOwners>,
+    package_shadow_groups: package_shadow_groups::PackageShadowGroups,
+    /// Cumulative package listings; importers of one package copy share one.
+    #[cfg(test)]
+    package_shadow_listings: usize,
     package_shadow_manifest_owners: FxHashMap<PathBuf, PackageShadowOwners>,
     package_shadow_source_paths: FxHashMap<PathBuf, FxHashSet<PathBuf>>,
     package_shadow_dirty_keys: FxHashSet<crate::package_route::PackageRouteKey>,

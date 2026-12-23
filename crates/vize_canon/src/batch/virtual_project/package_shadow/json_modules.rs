@@ -40,22 +40,12 @@ impl VirtualProject {
         let Some(json_sources) = memo.get(source_root).filter(|sources| !sources.is_empty()) else {
             return;
         };
-        let mut shadow_files = topology
-            .files
-            .iter()
-            .filter(|(destination, _)| destination.starts_with(shadow_root))
-            .map(|(destination, canonical)| (destination.clone(), canonical.clone()))
-            .collect::<Vec<_>>();
-        shadow_files.sort();
-
         for (source, virtual_path, json_files) in json_sources.iter() {
             let Some(authored_name) = source.file_name() else {
                 continue;
             };
-            for (destination, canonical) in &shadow_files {
-                if canonical != virtual_path {
-                    continue;
-                }
+            let destinations = topology.destinations_of(virtual_path, shadow_root);
+            for destination in &destinations {
                 let Some(shadow_name) = destination.file_name() else {
                     continue;
                 };
@@ -68,7 +58,7 @@ impl VirtualProject {
                     else {
                         continue;
                     };
-                    if topology.files.contains_key(&json_destination) {
+                    if topology.has_file(&json_destination) {
                         continue;
                     }
                     topology
