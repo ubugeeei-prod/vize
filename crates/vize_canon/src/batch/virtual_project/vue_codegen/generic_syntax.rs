@@ -17,6 +17,7 @@ pub(super) fn refuse(
         generic_copies: None,
         script_syntax_error: false,
         javascript: false,
+        module_syntax: None,
         typed_router_import: false,
         empty_module_exports: false,
         module_exports: None,

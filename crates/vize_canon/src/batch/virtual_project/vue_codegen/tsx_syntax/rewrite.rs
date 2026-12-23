@@ -11,6 +11,8 @@ use vize_carton::String as CompactString;
 use super::{Coordinates, Edit};
 use crate::virtual_ts::{ProjectionFeatures, ProjectionMeta, VizeMapping, VizeSubSpan};
 
+mod place;
+
 /// Copied run of old text and its new start.
 #[derive(Clone, Debug)]
 struct Piece {
@@ -58,6 +60,8 @@ pub(in super::super) struct Rewrite {
     text: CompactString,
     /// Disjoint, sorted by old start.
     pieces: Vec<Piece>,
+    /// Second places of old runs.
+    copies: Vec<Piece>,
     /// Outermost edits, sorted by old start.
     regions: Vec<Region>,
     /// A dropped `<` and the new `(` that starts its assertion node.
@@ -68,6 +72,7 @@ struct Builder<'s> {
     code: &'s str,
     text: CompactString,
     pieces: Vec<Piece>,
+    copies: Vec<Piece>,
     regions: Vec<Region>,
     anchors: Vec<(usize, usize)>,
 }
@@ -95,7 +100,13 @@ impl Builder<'_> {
             .take_while(|comment| comment.start < old.end)
             .peekable();
         let new_start = self.text.len();
-        for (index, character) in self.code.get(old.clone())?.char_indices() {
+        let text = self.code.get(old.clone())?;
+        if inside.peek().is_none() && !text.bytes().any(|byte| matches!(byte, b'\n' | b'\r')) {
+            self.text.push_str(text);
+            self.pieces.push(Piece { old, new_start });
+            return (!text.contains("*/")).then_some(());
+        }
+        for (index, character) in text.char_indices() {
             let at = old.start + index;
             while inside.next_if(|comment| comment.end <= at).is_some() {}
             if matches!(character, '\n' | '\r')
@@ -205,6 +216,7 @@ impl Rewrite {
             code,
             text: CompactString::with_capacity(code.len() + edits.len() * 8),
             pieces: Vec::new(),
+            copies: Vec::new(),
             regions: Vec::new(),
             anchors: Vec::new(),
         };
@@ -212,6 +224,7 @@ impl Rewrite {
         let Builder {
             text,
             mut pieces,
+            copies,
             regions,
             mut anchors,
             ..
@@ -221,6 +234,7 @@ impl Rewrite {
         Some(Self {
             text,
             pieces,
+            copies,
             regions,
             anchors,
         })
@@ -239,6 +253,7 @@ impl Rewrite {
             code,
             text: CompactString::with_capacity(code.len() + splices.len() * 16),
             pieces: Vec::with_capacity(splices.len() * 2 + 1),
+            copies: Vec::new(),
             regions: Vec::with_capacity(splices.len()),
             anchors: Vec::new(),
         };
@@ -253,7 +268,7 @@ impl Rewrite {
                     Part::Type(moved) => builder.copy_type(moved, comments)?,
                     Part::Copy(copied) => {
                         builder.copy_type(copied, comments)?;
-                        builder.pieces.pop();
+                        builder.copies.extend(builder.pieces.pop());
                     }
                     Part::Tag(moved) => builder.copy_tag(moved)?,
                 }
@@ -265,6 +280,7 @@ impl Rewrite {
         let Builder {
             text,
             mut pieces,
+            copies,
             regions,
             anchors,
             ..
@@ -273,9 +289,14 @@ impl Rewrite {
         Some(Self {
             text,
             pieces,
+            copies,
             regions,
             anchors,
         })
+    }
+
+    pub(in super::super) fn new_text(&self) -> &str {
+        &self.text
     }
 
     pub(in super::super) fn into_text(self) -> CompactString {
@@ -416,67 +437,5 @@ impl Rewrite {
             gen_range: self.exact(&span.gen_range)?,
             src_range: span.src_range.clone(),
         })
-    }
-
-    /// The new range of a range copied as one run.
-    fn exact(&self, range: &Range<usize>) -> Option<Range<usize>> {
-        let piece = self.piece_at(range.start)?;
-        (range.end <= piece.old.end).then(|| piece.place(range))
-    }
-
-    /// The new range, and whether it moved as one copied run. A range across
-    /// an edit covers the whole rewritten region.
-    fn range(&self, range: &Range<usize>) -> (Range<usize>, bool) {
-        if let Some(moved) = self.exact(range) {
-            return (moved, true);
-        }
-        let start = self.start(range.start);
-        let end = if range.is_empty() {
-            start
-        } else {
-            self.end(range.end).max(start)
-        };
-        (start..end, false)
-    }
-
-    fn piece_at(&self, offset: usize) -> Option<&Piece> {
-        let index = self
-            .pieces
-            .partition_point(|piece| piece.old.start <= offset);
-        index
-            .checked_sub(1)
-            .and_then(|index| self.pieces.get(index))
-            .filter(|piece| offset < piece.old.end)
-    }
-
-    fn region(&self, contains: impl Fn(&Region) -> bool) -> Option<&Region> {
-        self.regions.iter().find(|region| contains(region))
-    }
-
-    fn start(&self, offset: usize) -> usize {
-        if let Some(region) =
-            self.region(|region| region.old.start <= offset && offset < region.old.end)
-        {
-            return region.new.start;
-        }
-        self.piece_at(offset).map_or(self.text.len(), |piece| {
-            piece.place(&(offset..offset)).start
-        })
-    }
-
-    fn end(&self, offset: usize) -> usize {
-        if let Some(region) =
-            self.region(|region| region.old.start < offset && offset <= region.old.end)
-        {
-            return region.new.end;
-        }
-        let index = self
-            .pieces
-            .partition_point(|piece| piece.old.start < offset);
-        index
-            .checked_sub(1)
-            .and_then(|index| self.pieces.get(index))
-            .filter(|piece| offset <= piece.old.end)
-            .map_or(0, |piece| piece.place(&(offset..offset)).start)
     }
 }

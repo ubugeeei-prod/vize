@@ -23,10 +23,11 @@ use super::{
 };
 
 /// What a star-capturing virtual-project rewrite does with its parse.
-#[derive(Clone, Copy)]
 pub(in crate::batch) enum RewriteSyntaxMode<'a> {
     /// Parse, and hand the syntax back for later passes over the same text.
     Retain,
+    /// As `Retain`, with syntax the caller already has for the same bytes.
+    Adopt(ModuleRewriteSyntax),
     /// Replay this parse when it read exactly the same bytes; otherwise (and
     /// for `None`) parse, and drop the syntax with the rewrite.
     Reuse(Option<&'a ModuleRewriteSyntax>),
@@ -56,7 +57,17 @@ impl SyntaxRewrite {
 
     /// `source` itself, with the parse a later pass over it replays. Like
     /// [`SyntaxRewrite::unchanged`], it reports no star to edit now.
-    pub(super) fn unchanged_with_syntax(source: &str, source_type: SourceType) -> Self {
+    pub(super) fn unchanged_with_syntax(
+        source: &str,
+        source_type: SourceType,
+        adopted: Option<ModuleRewriteSyntax>,
+    ) -> Self {
+        if let Some(syntax) = adopted.filter(|it| it.reusable_for(source, source_type)) {
+            return Self {
+                syntax: Some(syntax),
+                ..Self::unchanged(source)
+            };
+        }
         let parsed = parse_rewrite_syntax(source, source_type, true);
         Self {
             syntax: Some(ModuleRewriteSyntax::retain(
@@ -93,7 +104,26 @@ impl ImportRewriter {
     where
         F: Fn(&str, crate::PackageResolutionMode) -> Option<String>,
     {
-        if let RewriteSyntaxMode::Reuse(Some(syntax)) = mode
+        if let RewriteSyntaxMode::Adopt(syntax) = mode {
+            if !syntax.reusable_for(source, source_type) {
+                let retain = RewriteSyntaxMode::Retain;
+                return self.rewrite_with_syntax(source, source_type, rewrite_specifier, retain);
+            }
+            let mut replaced = ReplacedLiterals::default();
+            let result = self.rewrite_literals(
+                source,
+                syntax.occurrences(source),
+                |_, _, path, mode| rewrite_specifier(path, mode),
+                Some(&mut replaced),
+            );
+            return SyntaxRewrite {
+                result,
+                stars: syntax.stars(),
+                syntax: Some(syntax),
+                replaced,
+            };
+        }
+        if let RewriteSyntaxMode::Reuse(Some(syntax)) = &mode
             && syntax.reusable_for(source, source_type)
         {
             vize_carton::micro_count!("canon.import_rewriter.rewrite_parse.reused.calls", 1);

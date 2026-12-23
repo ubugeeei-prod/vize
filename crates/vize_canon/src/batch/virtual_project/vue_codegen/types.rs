@@ -27,6 +27,9 @@ pub(in crate::batch::virtual_project) struct GeneratedVueFile {
     pub(in crate::batch::virtual_project) script_syntax_error: bool,
     /// The module is JavaScript, with its types in JSDoc.
     pub(in crate::batch::virtual_project) javascript: bool,
+    /// Its module literals, when the rewrite that wrote it found them all.
+    pub(in crate::batch::virtual_project) module_syntax:
+        Option<crate::batch::import_rewriter::ModuleRewriteSyntax>,
     pub(in crate::batch::virtual_project) typed_router_import: bool,
     pub(in crate::batch::virtual_project) empty_module_exports: bool,
     /// Every authored named export when the SFC's export set is provable.

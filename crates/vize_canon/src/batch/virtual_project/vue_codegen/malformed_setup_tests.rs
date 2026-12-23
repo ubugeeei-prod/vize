@@ -118,6 +118,7 @@ fn project(source: &str) -> (GeneratedVueFile, GeneratedVueFile, serde_json::Val
         diagnostics: retained.diagnostics,
         script_syntax_error: !retained.boundaries.is_empty(),
         javascript: false,
+        module_syntax: None,
         typed_router_import: false,
         empty_module_exports: false,
         module_exports: None,

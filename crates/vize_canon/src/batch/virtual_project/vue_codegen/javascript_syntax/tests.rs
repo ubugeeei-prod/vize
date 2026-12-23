@@ -157,19 +157,22 @@ fn authored_import_tags_move_to_module_scope() {
         start..start + source.len(),
         0..source.len(),
     )];
-    assert!(rewrite(
-        &mut code,
-        source,
-        false,
-        None,
-        super::Coordinates {
-            mappings: &mut mappings,
-            mapping_meta: &mut Vec::new(),
-            semantic_links: &mut [],
-            prop_default_key_links: &mut [],
-            diagnostic_ownership: None,
-        },
-    ));
+    assert!(
+        rewrite(
+            &mut code,
+            source,
+            false,
+            None,
+            super::Coordinates {
+                mappings: &mut mappings,
+                mapping_meta: &mut Vec::new(),
+                semantic_links: &mut [],
+                prop_default_key_links: &mut [],
+                diagnostic_ownership: None,
+            },
+        )
+        .is_some()
+    );
     assert_eq!(
         code,
         "/// <reference lib=\"dom\" />\n/** @import { A } from 'a' */ void 0;\n/** @import {      B    } from 'b' */ void 0;\nf();\nfunction __setup() {\n/**  */\n/**\n * \n * @type {B}\n */\nlet b\n}\n"
@@ -207,19 +210,22 @@ fn authored_text_is_copied_and_its_rows_follow_it() {
             .collect::<Vec<_>>()
     };
     let expected = authored(&before, &mappings);
-    assert!(rewrite(
-        &mut code,
-        source,
-        true,
-        None,
-        super::Coordinates {
-            mappings: &mut mappings,
-            mapping_meta: &mut meta,
-            semantic_links: &mut [],
-            prop_default_key_links: &mut [],
-            diagnostic_ownership: None,
-        },
-    ));
+    assert!(
+        rewrite(
+            &mut code,
+            source,
+            true,
+            None,
+            super::Coordinates {
+                mappings: &mut mappings,
+                mapping_meta: &mut meta,
+                semantic_links: &mut [],
+                prop_default_key_links: &mut [],
+                diagnostic_ownership: None,
+            },
+        )
+        .is_some()
+    );
     assert_eq!(
         code,
         "// @ts-check\n/** @typedef {A} T */ void 0;\n/** @type {number} */ const a = b as any\nf(a)\ng(/** @type {T} */ (a));\n(/** @type {T} */ (b));\n"
@@ -241,19 +247,22 @@ fn a_declaration_key_exports_private_types_under_their_own_names() {
         start..start + source.len(),
         0..source.len(),
     )];
-    assert!(rewrite(
-        &mut code,
-        source,
-        false,
-        Some(0x2a),
-        super::Coordinates {
-            mappings: &mut mappings,
-            mapping_meta: &mut Vec::new(),
-            semantic_links: &mut [],
-            prop_default_key_links: &mut [],
-            diagnostic_ownership: None,
-        },
-    ));
+    assert!(
+        rewrite(
+            &mut code,
+            source,
+            false,
+            Some(0x2a),
+            super::Coordinates {
+                mappings: &mut mappings,
+                mapping_meta: &mut Vec::new(),
+                semantic_links: &mut [],
+                prop_default_key_links: &mut [],
+                diagnostic_ownership: None,
+            },
+        )
+        .is_some()
+    );
     assert_eq!(
         code,
         "/** @template T @typedef {T} __vize_A_0000002a */ void 0;\nconst A = 1\n/** @typedef {__vize_A_0000002a<C>} __vize_B_0000002a */ void 0;\n/** @typedef {__vize_B_0000002a[]} D */ void 0;\n\nconst /** @type {__vize_B_0000002a} */ b = /** @type {any} */ (d);\n"

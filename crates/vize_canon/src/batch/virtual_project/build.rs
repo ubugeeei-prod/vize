@@ -169,6 +169,9 @@ pub(super) fn build_vue_registered_file(
         && descriptor_is_javascript(&descriptor)
         && (context.source_policy.explicitly_denies_javascript()
             || descriptor_is_unchecked_javascript(&descriptor));
+    let javascript_module = context.source_policy.allows_javascript()
+        && context.editor_document_options.is_none()
+        && !has_authored_javascript_twin(path);
     let generated = profile!(
         "canon.vue.virtual_ts",
         generate_vue_virtual_ts(
@@ -195,7 +198,10 @@ pub(super) fn build_vue_registered_file(
                 preserve_event_navigation: context
                     .editor_document_options
                     .is_some_and(|options| options.preserve_event_navigation),
-                omit_navigation_references: false,
+                // A JavaScript module spells these as JSDoc, which costs more to
+                // parse, and only an editor asks for them.
+                omit_navigation_references: javascript_module
+                    && descriptor_is_javascript(&descriptor),
                 legacy_vue2: context.legacy_vue2,
                 dialect: context.dialect,
                 template_syntax: context.template_syntax,
@@ -209,9 +215,7 @@ pub(super) fn build_vue_registered_file(
                 omit_vite_client_reference: false,
                 tsx_module: use_tsx_virtual,
                 declaration_key: None,
-                javascript_module: context.source_policy.allows_javascript()
-                    && context.editor_document_options.is_none()
-                    && !has_authored_javascript_twin(path),
+                javascript_module,
                 runtime_prop_resolve_cache: context.runtime_prop_resolve_cache,
             },
         )
@@ -221,6 +225,7 @@ pub(super) fn build_vue_registered_file(
         generic_copies: _,
         script_syntax_error: _,
         javascript,
+        module_syntax,
         mut code,
         mut mappings,
         mapping_meta,
@@ -286,7 +291,7 @@ pub(super) fn build_vue_registered_file(
                     alias_rewrite_policy: context.alias_rewrite_policy,
                     module_resolver: None,
                 },
-                RewriteSyntaxMode::Retain,
+                module_syntax.map_or(RewriteSyntaxMode::Retain, RewriteSyntaxMode::Adopt),
             )
     );
     let authored_vue_ts_specifiers = authored_vue_ts_alias_specifiers(
