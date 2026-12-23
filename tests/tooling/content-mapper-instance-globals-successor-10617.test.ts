@@ -14,6 +14,7 @@ import {
   restoreInstanceGlobalPacket,
   selectPacketGoldens as selectCurrentPacketGoldens,
 } from "./support/content-mapper-instance-globals-successor-10617.ts";
+import { withSharedVueTypeGuard } from "./support/content-mapper-instance-globals-shared-types-10617.ts";
 
 const { authority, files, cases } = readGlobalsFixture();
 const before = JSON.parse(files.get(authority.currentSourcePackets)!) as PacketGoldens;
@@ -26,7 +27,10 @@ const book = JSON.parse(
 );
 
 test("the real selector retains all 80 complete packets and their independent predecessor", () => {
-  assert.deepEqual(selectCurrentPacketGoldens(authority, files, cases), after);
+  assert.deepEqual(
+    selectCurrentPacketGoldens(authority, files, cases),
+    withSharedVueTypeGuard(after),
+  );
   assert.deepEqual(selectPacketGoldens(authority, files, cases), before);
   assert.equal(
     before.producer && (before.producer as { sourceRevision: string }).sourceRevision,
