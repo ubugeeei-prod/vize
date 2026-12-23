@@ -113,12 +113,19 @@ fn any_parsed(scripts: &SfcScripts<'_>, test: impl Fn(&ParserReturn<'_>) -> bool
 
 impl Linter {
     /// Report each script with a syntax error. If the parser gave up on it, the
-    /// error replaces the findings that only follow from that. Reads parses that
-    /// a rule or the analysis made.
+    /// error replaces the findings that only follow from that. Parses a block that
+    /// no rule read, so the error does not depend on which rules are enabled.
     pub(in crate::linter) fn append_broken_script_diagnostics(
         result: &mut PendingLintResult,
         scripts: &SfcScripts<'_>,
     ) {
+        let descriptor = scripts.descriptor();
+        if descriptor.script.as_ref().is_some_and(is_readable) {
+            scripts.script();
+        }
+        if descriptor.script_setup.as_ref().is_some_and(is_readable) {
+            scripts.script_setup();
+        }
         if any_parsed(scripts, is_broken) {
             append_broken_blocks(result, scripts);
         }
