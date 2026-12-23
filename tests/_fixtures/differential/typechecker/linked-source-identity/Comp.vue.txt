@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import Child from './Child.vue';
+import Outer from '../Outer.vue';
+import { value } from '../value';
+import type { P } from '../types';
+defineProps<P>();
+const n: number = value;
+</script>
+<template><Child :count="1" /><Child count="no" /><Outer label="x" /><Outer :label="2" />{{ n }}{{ title }}</template>

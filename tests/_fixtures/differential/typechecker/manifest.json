@@ -68627,6 +68627,60 @@
       }
     },
     {
+      "id": "typechecker/linked-source-identity/component-through-directory-link",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "linked-source-identity/Comp.vue.txt",
+          "role": "linked-component",
+          "sha256": "4c9d56c6de425dc131c38f8e9cfd4b664408df6c9f8f708b84b4fe124f9073b2"
+        },
+        {
+          "path": "linked-source-identity/Child.vue.txt",
+          "role": "linked-sibling",
+          "sha256": "e35b7e272608406023c13d2ce7dccd74560f50b5e30df22a7f0e444c1a0bbd6f"
+        },
+        {
+          "path": "linked-source-identity/Outer.vue.txt",
+          "role": "component-beside-the-link",
+          "sha256": "6b7e29d81a974aaf2d6815307a451e748922e5fe4eacf1a250e970b240c69d0f"
+        },
+        {
+          "path": "linked-source-identity/types.ts.txt",
+          "role": "props-beside-the-link",
+          "sha256": "9011c74a56298aaaa6e85d5e70297dce2e5646ab30f7331ab44a8572ae14b9b8"
+        },
+        {
+          "path": "linked-source-identity/value.ts.txt",
+          "role": "value-beside-the-link",
+          "sha256": "389496282d47b84d47e023b161badc357c5edb703dfa8803049a79ddbf35316a"
+        },
+        {
+          "path": "linked-source-identity/main.ts.txt",
+          "role": "component-importer",
+          "sha256": "abea9eaa2e3940b36c7e40076e0291a2ec4445e0780328cebfbd3787eb39063b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_linked_sources_cli::a_linked_component_resolves_and_is_imported_from_its_link; a component selected through a directory link imports its neighbors from the link and keeps the linked path in diagnostics. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/package-global-one-program/default-program",
       "state": "active",
       "targets": [
