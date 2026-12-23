@@ -105,7 +105,7 @@ async function main(argv: string[]): Promise<number> {
     30_000,
   ).catch((error: unknown) => console.error(`[ts-45] ${String(error)}`));
   const entries = readTranscript(transcript);
-  const evaluation = evaluate(scenario, entries, context.roots);
+  const evaluation = evaluate(scenario, entries, context.roots, driver.unreliableExit);
   const result: ClientResult = {
     id,
     client: driver.client,
@@ -114,7 +114,12 @@ async function main(argv: string[]): Promise<number> {
     seconds: Math.round((Date.now() - startedAt) / 1000),
     driverError,
     evaluation,
-    corruptedExpectationsAccepted: negativeControl(scenario, entries, context.roots),
+    corruptedExpectationsAccepted: negativeControl(
+      scenario,
+      entries,
+      context.roots,
+      driver.unreliableExit,
+    ),
   };
   fs.writeFileSync(path.join(out, `${id}.json`), `${JSON.stringify(result, null, 2)}\n`);
   if (process.env.VIZE_TS45_KEEP_WORKSPACE == null)

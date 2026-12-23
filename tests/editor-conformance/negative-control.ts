@@ -20,13 +20,18 @@ export function corruptExpectation(step: Step): Step {
 }
 
 /** Every step must reject a corrupted expectation on the same transcript. */
-export function negativeControl(scenario: Scenario, entries: Entry[], roots: string[]): string[] {
+export function negativeControl(
+  scenario: Scenario,
+  entries: Entry[],
+  roots: string[],
+  unreliableExit?: string,
+): string[] {
   const survivors: string[] = [];
   scenario.steps.forEach((step, index) => {
     const steps = scenario.steps.map((candidate, at) =>
       at === index ? corruptExpectation(step) : candidate,
     );
-    const verdict = evaluate({ ...scenario, steps }, entries, roots).steps[index];
+    const verdict = evaluate({ ...scenario, steps }, entries, roots, unreliableExit).steps[index];
     if (verdict.pass) survivors.push(step.id);
   });
   return survivors;

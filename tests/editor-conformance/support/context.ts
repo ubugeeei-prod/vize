@@ -32,6 +32,8 @@ export type Driver = {
   /** The client version actually under test (read from the binary for real editors). */
   version: () => string;
   mode: "editor" | "replay";
+  /** Why this client's `exit` notification may not arrive; it is then recorded, not required. */
+  unreliableExit?: string;
   run(context: DriverContext): Promise<void>;
 };
 
