@@ -201,6 +201,30 @@
           "changes": {
             "${workspace}/Edge.vue": [
               {
+                "newText": "  <!-- @vize:forget parser/template -->\n",
+                "range": {
+                  "end": {
+                    "character": 0,
+                    "line": 6
+                  },
+                  "start": {
+                    "character": 0,
+                    "line": 6
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "isPreferred": false,
+        "kind": "quickfix",
+        "title": "Suppress with @vize:forget (parser/template)"
+      },
+      {
+        "edit": {
+          "changes": {
+            "${workspace}/Edge.vue": [
+              {
                 "newText": "  <!-- @vize:forget vue/attribute-order -->\n",
                 "range": {
                   "end": {

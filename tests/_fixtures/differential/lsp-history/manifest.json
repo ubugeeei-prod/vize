@@ -1057,7 +1057,7 @@
       "commit": "1fe8315f5eea8d7d7cbf7a0b2a1db6d816b476d1",
       "case": "panic-free-ecosystem-diagnostics-code-actions/case.json",
       "sha256": "c2105ae714355b591a1f477bcc31b360b45bfbde8530b892b2914fb1bdd8fe80",
-      "expectedSha256": "9b0f7479f8bfb59673c1552cf2db3570ed5b0c6ce254703acae64b1f89f2925b"
+      "expectedSha256": "4d8e1cc7021fbd7be3285c04cd2e7d745c50f8d2263401576286222388ba672d"
     },
     {
       "id": "lsp/fix-history/panic-free-semantic-token-spans",
