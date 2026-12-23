@@ -88,11 +88,6 @@ fn deep_mismatch<'a>(
                 }
             }
         }
-        // Inside a generic's members another generic ends the comparison, so
-        // its own members are not read.
-        if within_generic_members && either_generic(checker, &sender, &receiver).await {
-            return false;
-        }
         let mut inner = Vec::new();
         if let Some(receiver) = number_index(checker, &receiver).await
             && may_hold_enum(&receiver)
@@ -117,8 +112,11 @@ fn deep_mismatch<'a>(
         }
         // Reading whether a type is generic walks all its arguments, so it
         // waits until a member is left to compare.
-        let within_generic_members =
-            within_generic_members || either_generic(checker, &sender, &receiver).await;
+        let generic =
+            generic_type(checker, &sender).await || generic_type(checker, &receiver).await;
+        if generic && within_generic_members {
+            return false;
+        }
         for (sender, receiver) in inner {
             if deep_mismatch(
                 checker,
@@ -126,7 +124,7 @@ fn deep_mismatch<'a>(
                 receiver,
                 visited,
                 depth + 1,
-                within_generic_members,
+                generic || within_generic_members,
             )
             .await
             {
@@ -137,17 +135,10 @@ fn deep_mismatch<'a>(
     })
 }
 
-async fn either_generic(
-    checker: &mut Checker<'_>,
-    sender: &TypeResponse,
-    receiver: &TypeResponse,
-) -> bool {
-    generic_type(checker, sender).await || generic_type(checker, receiver).await
-}
-
 /// The types of the members both sides have, in the receiver's order. A member
 /// both sides inherit from one declaration is the same symbol and never
-/// differs, so only the others are typed, in one request per side.
+/// differs, and a method holds no enum, so only the others are typed, in one
+/// request per side.
 async fn shared_members(
     checker: &mut Checker<'_>,
     sender: &TypeResponse,
@@ -168,7 +159,11 @@ async fn shared_members(
         .names
         .iter()
         .zip(&receivers.symbols)
-        .filter_map(|(name, receiver)| {
+        .zip(&receivers.methods)
+        .filter_map(|((name, receiver), method)| {
+            if *method {
+                return None;
+            }
             let sender = *symbols.get(name)?;
             (sender != receiver).then(|| (sender.clone(), receiver.clone()))
         })
@@ -465,7 +460,13 @@ fn collect_enum_names<'a>(
         if let Some(element) = number_index(checker, &ty).await {
             collect_enum_names(checker, element, visited, names).await;
         }
-        let members = checker.property_summary(&ty).await.symbols;
+        let summary = checker.property_summary(&ty).await;
+        let members = summary
+            .symbols
+            .into_iter()
+            .zip(summary.methods)
+            .filter_map(|(member, method)| (!method).then_some(member))
+            .collect();
         for member in checker
             .types_of_symbols(members)
             .await

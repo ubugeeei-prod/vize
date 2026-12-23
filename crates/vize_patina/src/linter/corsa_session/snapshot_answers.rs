@@ -73,11 +73,17 @@ pub(in crate::linter) struct PropertySummary {
     pub names: Vec<CompactString>,
     /// Property symbols, aligned with `names`.
     pub symbols: Vec<SymbolHandle>,
+    /// Whether each is a method, aligned with `names`. A method's type is a
+    /// function without members of its own.
+    pub methods: Vec<bool>,
     /// The `[Symbol.dispose]` member, named `__@dispose@<id>`.
     pub dispose: Option<SymbolHandle>,
     /// Declarations of `[Symbol.toPrimitive]`-like members.
     pub to_primitive: Vec<corsa::api::NodeHandle>,
 }
+
+/// `SymbolFlags.Method`.
+const METHOD: u32 = 1 << 13;
 
 impl PropertySummary {
     fn of(properties: &[SymbolResponse]) -> Self {
@@ -95,6 +101,10 @@ impl PropertySummary {
             symbols: properties
                 .iter()
                 .map(|property| property.id.clone())
+                .collect(),
+            methods: properties
+                .iter()
+                .map(|property| property.flags & METHOD != 0)
                 .collect(),
             dispose: dispose.map(|property| property.id.clone()),
             to_primitive: properties
