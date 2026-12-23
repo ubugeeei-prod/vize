@@ -13,6 +13,9 @@ use std::sync::Arc;
 
 const PLAIN: &str = "const kept = 1;\nfunction run() {}\nvoid kept;\nvoid run;\n";
 const TAGGED: &str = "/** @deprecated use kept */\nconst gone = 1;\nvoid gone;\n";
+const ESCAPED: &str = "/** @\\u0064eprecated use kept */\nconst first = 1;\nvoid first;\n";
+const ESCAPED_INSIDE: &str =
+    "/** @depr\\u0065cated use kept */\nconst second = 1;\nvoid second;\n";
 
 fn use_of(source: &str, name: &str) -> DeprecationAsk {
     let start = source.rfind(name).unwrap();
@@ -34,6 +37,10 @@ fn names_of_a_document_without_tags_ask_for_none() {
     let plain = plain.to_str().unwrap();
     let tagged = root.join("Tagged.ts");
     let tagged = tagged.to_str().unwrap();
+    let escaped = root.join("Escaped.ts");
+    let escaped = escaped.to_str().unwrap();
+    let escaped_inside = root.join("EscapedInside.ts");
+    let escaped_inside = escaped_inside.to_str().unwrap();
     let requests = Arc::new(Requests::default());
     let mut session =
         CorsaTypeAwareSession::new_with_configure(plain, Some(&corsa_path), None, |config| {
@@ -41,7 +48,12 @@ fn names_of_a_document_without_tags_ask_for_none() {
         })
         .unwrap();
     session
-        .open_virtual_projects(&[(PLAIN, plain), (TAGGED, tagged)])
+        .open_virtual_projects(&[
+            (PLAIN, plain),
+            (TAGGED, tagged),
+            (ESCAPED, escaped),
+            (ESCAPED_INSIDE, escaped_inside),
+        ])
         .unwrap();
     let ask = |source: &str, file: &str, names: &[&str]| {
         requests.take();
@@ -71,5 +83,8 @@ fn names_of_a_document_without_tags_ask_for_none() {
         ask(TAGGED, tagged, &["gone"]),
         (vec![Some("use kept".to_string())], 1)
     );
+    // An escaped tag name is left to the checker.
+    assert_eq!(ask(ESCAPED, escaped, &["first"]).1, 1);
+    assert_eq!(ask(ESCAPED_INSIDE, escaped_inside, &["second"]).1, 1);
     session.close();
 }
