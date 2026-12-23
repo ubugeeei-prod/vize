@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isEntrypoint } from "../../../command-runtime.ts";
+import { ownServer } from "../owned-server.ts";
 import { rendered } from "./page.ts";
 import type { Nuxt2Compiled } from "./project.ts";
 
@@ -35,22 +36,10 @@ export async function runNuxt2Session(
     stdio: ["ignore", "pipe", "pipe"],
   });
   let log = "";
+  ownServer(server, () => log);
   const closed = new Promise((resolve) => server.once("close", resolve));
   for (const stream of [server.stdout, server.stderr])
     stream.on("data", (chunk: Buffer) => (log += String(chunk)));
-  const stop = async () => {
-    server.kill("SIGTERM");
-    const force = setTimeout(() => server.kill("SIGKILL"), 10_000);
-    await closed;
-    clearTimeout(force);
-  };
-  // The worker's timeout ends this process by signal, which skips `finally`.
-  const interrupted = () =>
-    void stop().then(() => {
-      console.error(`nuxt dev was stopped by SIGTERM: ${log}`);
-      process.exit(1);
-    });
-  process.once("SIGTERM", interrupted);
   const compilations = () =>
     existsSync(report)
       ? readFileSync(report, "utf8")
@@ -115,8 +104,10 @@ export async function runNuxt2Session(
       repaired: { ...repaired, compiled: clean },
     };
   } finally {
-    await stop();
-    process.off("SIGTERM", interrupted);
+    server.kill("SIGTERM");
+    const force = setTimeout(() => server.kill("SIGKILL"), 10_000);
+    await closed;
+    clearTimeout(force);
   }
 }
 

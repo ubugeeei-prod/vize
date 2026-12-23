@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isEntrypoint } from "../../../command-runtime.ts";
+import { ownServer } from "../owned-server.ts";
 
 /** The page as a visitor gets it, and the component's module as the client gets it. */
 export interface NuxtServed {
@@ -42,6 +43,7 @@ export async function runNuxtSession(
     { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
   );
   let log = "";
+  ownServer(server, () => log);
   const closed = new Promise((resolve) => server.once("close", resolve));
   for (const stream of [server.stdout, server.stderr])
     stream.on("data", (chunk: Buffer) => (log += String(chunk)));

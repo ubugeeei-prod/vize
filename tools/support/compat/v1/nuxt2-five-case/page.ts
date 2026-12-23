@@ -5,6 +5,7 @@ import { get } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { isEntrypoint } from "../../../command-runtime.ts";
+import { ownServer } from "../owned-server.ts";
 import { hydrationWindow, type NuxtPage } from "../nuxt-five-case/page.ts";
 
 /** What the server rendered into the page's own layout. */
@@ -24,16 +25,10 @@ async function serve(root: string): Promise<string> {
     { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
   );
   let log = "";
+  ownServer(server, () => log);
   const closed = new Promise((resolve) => server.once("close", resolve));
   for (const stream of [server.stdout, server.stderr])
     stream.on("data", (chunk: Buffer) => (log += String(chunk)));
-  // The worker's timeout ends this process by signal, which skips `finally`.
-  const interrupted = () => {
-    server.kill("SIGKILL");
-    console.error(`nuxt start was stopped by SIGTERM: ${log}`);
-    process.exit(1);
-  };
-  process.once("SIGTERM", interrupted);
   try {
     // A CI host gets no banner; the server creates its socket when it listens.
     while (!existsSync(socketPath)) {
@@ -53,7 +48,6 @@ async function serve(root: string): Promise<string> {
   } finally {
     server.kill();
     await closed;
-    process.off("SIGTERM", interrupted);
     rmSync(directory, { recursive: true, force: true });
   }
 }
