@@ -1,3 +1,4 @@
+import { recordChecker, recordVize } from "./record-checker.ts";
 import { patchNpmxPackageJson } from "./npmx-install-manifest.ts";
 import { installMisskeyDevResponses } from "./browser/misskey.ts";
 import type { Page } from "@playwright/test";
@@ -1930,7 +1931,7 @@ const VIZE_RELEASE_BIN = path.resolve(TESTS_DIR, `../target/release/vize${BIN_EX
 const VIZE_DEBUG_BIN = path.resolve(TESTS_DIR, `../target/debug/vize${BIN_EXT}`);
 const VIZE_BIN_OVERRIDE = process.env.VIZE_BIN;
 const VIZE_BIN_FALLBACKS = [VIZE_CI_BIN, VIZE_RELEASE_BIN, VIZE_DEBUG_BIN];
-export const VIZE_BIN =
+const REAL_VIZE_BIN =
   VIZE_BIN_OVERRIDE && VIZE_BIN_OVERRIDE.length > 0
     ? VIZE_BIN_OVERRIDE
     : (VIZE_BIN_FALLBACKS.find((candidate) => fs.existsSync(candidate)) ?? VIZE_RELEASE_BIN);
@@ -1942,10 +1943,13 @@ const CORSA_TYPESCRIPT_BIN = path.resolve(
 const CORSA_LEGACY_BIN = path.resolve(TESTS_DIR, "../node_modules/.bin/tsgo");
 const CORSA_BIN_OVERRIDE = process.env.CORSA_BIN;
 const CORSA_BIN_FALLBACKS = [CORSA_PRIMARY_BIN, CORSA_TYPESCRIPT_BIN, CORSA_LEGACY_BIN];
-export const CORSA_BIN =
+const REAL_CORSA_BIN =
   CORSA_BIN_OVERRIDE && CORSA_BIN_OVERRIDE.length > 0
     ? CORSA_BIN_OVERRIDE
     : (CORSA_BIN_FALLBACKS.find((candidate) => fs.existsSync(candidate)) ?? CORSA_TYPESCRIPT_BIN);
+
+export const VIZE_BIN = recordVize(REAL_VIZE_BIN);
+export const CORSA_BIN = recordChecker(REAL_CORSA_BIN, "shared");
 
 export function requireVizeBin(): void {
   requireFile(VIZE_BIN, "vize CLI", "Build it with `cargo build --profile ci -p vize`.");

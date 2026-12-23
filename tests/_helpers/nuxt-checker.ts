@@ -1,3 +1,4 @@
+import { recordChecker } from "./record-checker.ts";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -19,5 +20,5 @@ export function resolveNuxtChecker(
     throw new Error(`No Nuxt checker is pinned for ${target}; set CORSA_BIN explicitly.`);
   }
   const manifest = testRequire.resolve(`nuxt-checker-${target}/package.json`);
-  return path.join(path.dirname(manifest), "lib", platform === "win32" ? "tsc.exe" : "tsc");
+  return recordChecker(path.join(path.dirname(manifest), "lib", "tsc"), "nuxt");
 }
