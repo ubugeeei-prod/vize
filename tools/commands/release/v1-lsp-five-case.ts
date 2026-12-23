@@ -6,10 +6,31 @@ import { isEntrypoint } from "../../support/command-runtime.ts";
 import { fileSha256 } from "../../support/compat/v1/compiler-five-case-validation.ts";
 import { digestV1FiveCaseValue } from "../../support/compat/v1/five-case-receipts.ts";
 import { LSP_VUE_LINES } from "../../support/compat/v1/lsp-five-case.ts";
-import { lspBundles } from "../../support/compat/v1/lsp-five-case-receipts.ts";
+import { LSP_SERVER, lspBundles } from "../../support/compat/v1/lsp-five-case-receipts.ts";
 import type { LspCapture } from "../../support/compat/v1/lsp-five-case-worker.ts";
+import { VSCODE_JSX } from "../../support/compat/v1/editor-five-case/product.ts";
 
 const FIXTURE = "tests/fixtures/qualification/v1-check-five-case";
+
+/** Each producer builds the server, and hands its worker the packages it also needs. */
+const PRODUCERS = {
+  "lsp-server": {
+    product: LSP_SERVER,
+    worker: "lsp-five-case-worker.ts",
+    selection: [] as string[],
+    binaries: ["vize-lsp"],
+    packages: [] as string[],
+    timeout: 900_000,
+  },
+  "vscode-jsx": {
+    product: VSCODE_JSX,
+    worker: "editor-five-case/worker.ts",
+    selection: ["vscode-jsx"],
+    binaries: ["vize", "vize-lsp"],
+    packages: ["editors/vscode/dist/vize.vsix"],
+    timeout: 1_800_000,
+  },
+};
 
 function positiveEnvironment(name: string): number {
   const value = process.env[name] ?? "";
@@ -42,7 +63,9 @@ export function builtServer(messages: string): string {
   return executables[0];
 }
 
-function main() {
+function main(name = "lsp-server") {
+  assert.ok(Object.hasOwn(PRODUCERS, name), `one of ${Object.keys(PRODUCERS).join(", ")}`);
+  const producer = PRODUCERS[name as keyof typeof PRODUCERS];
   assert.equal(process.env.GITHUB_ACTIONS, "true", "receipts require the actual Actions build");
   const root = path.resolve(import.meta.dirname, "../../..");
   const text = (command: string, args: string[]) =>
@@ -51,12 +74,13 @@ function main() {
   const candidate = text("git", ["rev-parse", "HEAD"]);
   assert.equal(candidate, process.env.SOURCE_SHA, "exact candidate checkout");
   clean();
-  const output = path.join(root, ".qualification/v1-lsp-five-case");
+  const output = path.join(root, `.qualification/v1-${name}-five-case`);
   assert.equal(existsSync(output), false, "refuse stale qualification output");
   const raw = path.join(output, "raw");
   mkdirSync(raw, { recursive: true });
 
-  const build = ["build", "--locked", "--profile", "ci", "-p", "vize", "--bin", "vize-lsp"];
+  const binaries = producer.binaries.flatMap((binary) => ["--bin", binary]);
+  const build = ["build", "--locked", "--profile", "ci", "-p", "vize", ...binaries];
   const messages = execFileSync(
     "cargo",
     [...build, "--message-format", "json-render-diagnostics"],
@@ -89,7 +113,7 @@ function main() {
     binarySha256,
     dependencySha256: digestV1FiveCaseValue(
       Object.fromEntries(
-        ["Cargo.lock", "pnpm-lock.yaml", ...lockfiles].map((file) => [
+        ["Cargo.lock", "pnpm-lock.yaml", ...lockfiles, ...producer.packages].map((file) => [
           file,
           fileSha256(path.join(root, file)),
         ]),
@@ -100,14 +124,20 @@ function main() {
   };
   writeFileSync(path.join(raw, "context.json"), JSON.stringify(context, null, 2));
 
-  const worker = path.join(root, "tools/support/compat/v1/lsp-five-case-worker.ts");
+  const worker = path.join(root, "tools/support/compat/v1", producer.worker);
   const runs = ["source", "candidate"].map((lane) => {
     const cwd = path.join(raw, lane);
     mkdirSync(cwd);
     const { status, signal, error, stdout, stderr } = spawnSync(
       process.execPath,
-      [worker, binary, path.join(root, FIXTURE)],
-      { cwd, encoding: "utf8", timeout: 900_000 },
+      [
+        worker,
+        ...producer.selection,
+        binary,
+        path.join(root, FIXTURE),
+        ...producer.packages.map((file) => path.join(root, file)),
+      ],
+      { cwd, encoding: "utf8", timeout: producer.timeout },
     );
     const result = { status, signal, error: error?.message ?? null, stdout, stderr };
     writeFileSync(path.join(cwd, "process.json"), JSON.stringify(result, null, 2));
@@ -120,16 +150,16 @@ function main() {
   });
   assert.equal(fileSha256(binary), binarySha256, "source image unchanged during capture");
   clean();
-  const bundles = lspBundles(context, attempts);
+  const bundles = lspBundles(context, attempts, producer.product);
   mkdirSync(path.join(output, "bundles"));
   for (const bundle of bundles)
     writeFileSync(
-      path.join(output, "bundles", `lsp-server-${bundle.shardIndex}.json`),
+      path.join(output, "bundles", `${name}-${bundle.shardIndex}.json`),
       JSON.stringify(bundle, null, 2),
       { flag: "wx" },
     );
   const total = bundles.reduce((sum, bundle) => sum + bundle.receipts.length, 0);
-  console.log(`Verified ${total} language server selectors in two independent replays`);
+  console.log(`Verified ${total} ${name} selectors in two independent replays`);
 }
 
-if (isEntrypoint(import.meta.url)) main();
+if (isEntrypoint(import.meta.url)) main(process.argv[2]);

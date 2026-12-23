@@ -13,6 +13,24 @@ export type Publication = { uri: string; version?: number; diagnostics: Diagnost
 
 const RESPONSE_TIMEOUT = 60_000;
 
+/** What the checker knows about the shared label, which no parser can tell. */
+export const LABEL_HOVER = "```typescript\n(alias) const label: string\n```";
+
+/** Whether the server logged a checker's answer in the pass that completed this version. */
+export function checkerAnswered(stderr: string, uri: string, version: number): boolean {
+  const end = stderr.indexOf(`sent collected diagnostics for ${uri} version ${version}\n`);
+  if (end < 0) return false;
+  const log = stderr.slice(0, end);
+  // Initial Vue reads bypass collect_async. Only count the latest attempt for this document.
+  const initial = (event: string) =>
+    `phase="initial_api_read" event="${event}" host_uri=${uri} version=${version} `;
+  const prepared = log.lastIndexOf(initial("prepared"));
+  const collected = log.lastIndexOf(`collect_async: ${uri}\n`);
+  return prepared > collected
+    ? log.includes(initial("complete"), prepared)
+    : collected >= 0 && / corsa diagnostics count: \d+\n/u.test(log.slice(collected));
+}
+
 /** One real `vize-lsp` process spoken to over its stdio, with every message kept. */
 export class LspFiveCaseSession {
   readonly publications: Publication[] = [];
@@ -121,19 +139,21 @@ export class LspFiveCaseSession {
     }
     // The answer to a later request follows every queued publication.
     await this.request("textDocument/documentSymbol", { textDocument: { uri } });
-    const log = this.stderr.slice(0, this.stderr.indexOf(sent));
-    // Initial Vue reads bypass collect_async. Only count the latest attempt for this document.
-    const initial = (event: string) =>
-      `phase="initial_api_read" event="${event}" host_uri=${uri} version=${version} `;
-    const prepared = log.lastIndexOf(initial("prepared"));
-    const collected = log.lastIndexOf(`collect_async: ${uri}\n`);
-    const checked =
-      prepared > collected
-        ? log.includes(initial("complete"), prepared)
-        : collected >= 0 && / corsa diagnostics count: \d+\n/u.test(log.slice(collected));
+    const checked = checkerAnswered(this.stderr, uri, version);
     const publication = this.publications.findLast((p) => p.uri === uri && p.version === version);
     if (!publication) return this.fail(`version ${version} was never published`);
     return { diagnostics: publication.diagnostics, checked };
+  }
+
+  /** Whether the type checker resolves the alias import in the open text right now. */
+  async knowsLabel(uri: string, text: string): Promise<boolean> {
+    const lines = text.split("\n");
+    const line = lines.findIndex((value) => value.includes("@shared/label"));
+    const hover = (await this.request("textDocument/hover", {
+      textDocument: { uri },
+      position: { line, character: lines[line]!.indexOf("label") + 1 },
+    })) as { contents?: { value?: string } } | null;
+    return hover?.contents?.value === LABEL_HOVER;
   }
 
   async shutdown() {

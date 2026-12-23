@@ -477,11 +477,13 @@ jobs {
     }
   }
 
-  `lsp-five-case` = lsp.job
+  `lsp-five-case` = lsp.server
+
+  `vscode-jsx-five-case` = lsp.vscodeJsx
 
   // Exact-candidate admission of the same source, from the receipts this run uploads.
   admission {
-    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case"; "compiler-musl"; "lsp-five-case" }
+    needs = new Listing { "inventory-contract"; "compiler-vdom-five-case"; "compiler-musl"; "lsp-five-case"; "vscode-jsx-five-case" }
     `if` = "${{ !cancelled() && needs['inventory-contract'].result == 'success' }}"
     uses = "./.github/workflows/02-v1-admission.yml"
     with {

@@ -59,10 +59,14 @@ void test("the language server covers every case of each observed combination", 
   );
   assert.deepEqual([...new Set(receipts.map((r) => r.combinationId))].toSorted(), [
     "lsp-server-vue27/js",
+    "lsp-server-vue27/jsx",
     "lsp-server-vue27/ts",
+    "lsp-server-vue27/tsx",
     "lsp-server-vue27/vue",
     "lsp-server-vue3x/js",
+    "lsp-server-vue3x/jsx",
     "lsp-server-vue3x/ts",
+    "lsp-server-vue3x/tsx",
     "lsp-server-vue3x/vue",
   ]);
   for (const receipt of receipts) {
@@ -83,7 +87,7 @@ void test("authored ranges and incremental edits use UTF-16 units on whole code 
     text: "🌺",
   });
   const examples = lspExamples();
-  assert.equal(examples.length, 6 * 5 * LSP_LAYOUTS.length);
+  assert.equal(examples.length, 10 * 5 * LSP_LAYOUTS.length);
   for (const { steps, case: kase, filename } of examples) {
     let text = steps[0]!.text;
     for (const step of steps) {
@@ -93,7 +97,9 @@ void test("authored ranges and incremental edits use UTF-16 units on whole code 
     assert.equal(text.split("\r\n").length > 1, filename.split("/")[0] === "crlf");
     assert.deepEqual(steps.at(-1)!.diagnostics, [], "every document ends repaired");
     assert.ok(
-      steps.some((step) => step.diagnostics.some((d) => d.code === 1109 || d.code === 1003)),
+      steps.some((step) =>
+        step.diagnostics.some((d) => d.code === 1109 || d.source === "vize/jsx"),
+      ),
       "every session passes through a malformed unsaved edit",
     );
     if (kase === "boundary") {
@@ -111,6 +117,8 @@ void test("the Vue line decides what the same authored API means", () => {
       .published[0]!.map((d) => d.code);
   assert.deepEqual(codes("2.7", "vue"), [2339, 2339]);
   assert.deepEqual(codes("3.x", "vue"), ["vue/no-deprecated-v-on-native-modifier", 2339, 2339]);
+  assert.deepEqual(codes("2.7", "tsx"), [2339, 2345]);
+  assert.deepEqual(codes("3.x", "jsx"), [2339, 2345, 6385]);
   assert.deepEqual(codes("2.7", "ts"), [2339]);
   assert.deepEqual(codes("3.x", "ts"), [2339, 6385]);
   const declared = new Set<string>(
