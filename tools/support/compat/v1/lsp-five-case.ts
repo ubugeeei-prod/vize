@@ -10,8 +10,8 @@ import { V1_CASES, type V1Case } from "./support-matrix.ts";
  * entry here has no observations, so its selectors stay missing.
  */
 export const LSP_VUE_LINES = {
-  "2.7": { mode: "2.7", runtime: "vue27", removedApis: false },
-  "3.x": { mode: "3", runtime: "vue3x", removedApis: true },
+  "2.7": { mode: "2.7", runtime: "vue-2.7", removedApis: false },
+  "3.x": { mode: "3", runtime: "vue-3.x", removedApis: true },
 } as const;
 export type LspVueLine = keyof typeof LSP_VUE_LINES;
 
@@ -59,8 +59,8 @@ export function applyEdit(text: string, edit: { range: Range; text: string }): s
 
 /** The smallest incremental change between two texts, on whole code points. */
 export function editBetween(before: string, after: string): { range: Range; text: string } {
-  const left = [...before];
-  const right = [...after];
+  const left = Array.from(before);
+  const right = Array.from(after);
   let head = 0;
   while (head < left.length && head < right.length && left[head] === right[head]) head++;
   let tail = 0;

@@ -12,8 +12,6 @@ type Message = {
 export type Publication = { uri: string; version?: number; diagnostics: Diagnostic[] };
 
 const RESPONSE_TIMEOUT = 60_000;
-/** How long a settled document must stay unchanged after the server answered a later request. */
-const QUIET = 400;
 
 /** One real `vize-lsp` process spoken to over its stdio, with every message kept. */
 export class LspFiveCaseSession {
@@ -28,7 +26,11 @@ export class LspFiveCaseSession {
   stderr = "";
 
   constructor(server: string, cwd: string) {
-    this.child = spawn(server, [], { cwd, stdio: "pipe" });
+    const env = { ...process.env };
+    // These select another checker or change what the server logs.
+    for (const name of Object.keys(env))
+      if (/^(?:CORSA|TSGO|TSRS|VIZE)_|^RUST_LOG$/u.test(name)) delete env[name];
+    this.child = spawn(server, [], { cwd, env, stdio: "pipe" });
     this.exit = new Promise((resolve) => {
       this.child.once("error", (error) => {
         this.failure = error;
@@ -103,29 +105,29 @@ export class LspFiveCaseSession {
   }
 
   /**
-   * The server may publish parser findings before the checker answers. Return
-   * the publication the document rests on: `accept` holds for the newest one
-   * after a later request was answered and a quiet window passed. A document
-   * that never rests there returns its newest publication for the caller's
-   * exact comparison to reject.
+   * The server's complete result for one version. It publishes what it knows
+   * before the type checker answers, and logs one line after the full result.
+   * That line also follows a result without a checker, so `checked` says
+   * whether the checker answered in the same pass.
    */
-  async settled(
-    uri: string,
-    version: number,
-    accept: (publication: Publication) => boolean,
-  ): Promise<Publication | undefined> {
-    const newest = () => this.publications.findLast((p) => p.uri === uri && p.version === version);
+  async complete(uri: string, version: number) {
+    const sent = `sent collected diagnostics for ${uri} version ${version}\n`;
     const deadline = Date.now() + RESPONSE_TIMEOUT;
-    while (Date.now() < deadline) {
-      const seen = newest();
-      if (seen && accept(seen)) {
-        await this.request("textDocument/documentSymbol", { textDocument: { uri } });
-        await new Promise((resolve) => setTimeout(resolve, QUIET));
-        if (newest() === seen) return seen;
-      } else await new Promise((resolve) => setTimeout(resolve, 20));
+    while (!this.stderr.includes(sent)) {
       if (this.failure || this.child.exitCode !== null) this.fail("the server stopped");
+      if (Date.now() > deadline) this.fail(`version ${version} was never completed`);
+      await new Promise((resolve) => setTimeout(resolve, 10));
     }
-    return newest();
+    // The answer to a later request follows every queued publication.
+    await this.request("textDocument/documentSymbol", { textDocument: { uri } });
+    const log = this.stderr.slice(0, this.stderr.indexOf(sent));
+    const pass = log.slice(log.lastIndexOf(`collect_async: ${uri}\n`));
+    const publication = this.publications.findLast((p) => p.uri === uri && p.version === version);
+    if (!publication) return this.fail(`version ${version} was never published`);
+    return {
+      diagnostics: publication.diagnostics,
+      checked: / corsa diagnostics count: \d+\n/u.test(pass),
+    };
   }
 
   async shutdown() {

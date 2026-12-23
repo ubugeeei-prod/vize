@@ -138,6 +138,7 @@ void test("stale or identically corrupted server captures are refused", () => {
     (a) => a.rows.find((row) => row.case === "negative")!.published[0]!.reverse(),
     (a) => a.rows.find((row) => row.case === "negative")!.published[0]![0]!.range.end.character++,
     (a) => a.rows.find((row) => row.case === "repair")!.published.pop(),
+    (a) => (a.rows[0]!.checked[0] = false),
   ];
   for (const mutate of mutations) {
     const edited = attempt();

@@ -1,9 +1,0 @@
-{
-  "name": "vize-v1-lsp-five-case-vue27",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "typescript": "7.1.2",
-    "vue": "2.7.16"
-  }
-}

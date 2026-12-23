@@ -58,6 +58,7 @@ export function expectedLspRows(): LspRow[] {
     case: example.case,
     filename: example.filename,
     published: example.steps.map((step) => step.diagnostics),
+    checked: example.steps.map(() => true),
     exit: { answer: null, code: 0, signal: null, trailingBytes: 0 },
   }));
 }
@@ -71,7 +72,7 @@ function packet(all: LspRow[], vue: string, sourceKind: string, kase: V1Case) {
     (row) => row.vue === vue && row.sourceKind === sourceKind && row.case === kase,
   );
   return {
-    diagnosticsSha256: digest(rows.map((row) => row.published)),
+    diagnosticsSha256: digest(rows.map((row) => [row.published, row.checked])),
     authoredRangesSha256: digest(
       rows.map((row, index) => ({
         filename: row.filename,
