@@ -1,8 +1,12 @@
 import { dirname } from "node:path";
 
 const configPath = process.argv[1];
+// Without a record the host stores nothing. Bun cannot show every module route
+// an evaluation depends on, so its result must not be reused.
 const stopRecording =
-  process.env.VIZE_RECORD_CONFIG_INPUTS === "1" ? recordConfigInputs() : undefined;
+  process.env.VIZE_RECORD_CONFIG_INPUTS === "1" && !process.versions.bun
+    ? recordConfigInputs()
+    : undefined;
 const observing =
   process.argv[2] === "--observe-config-inputs" || process.argv[3] === "--observe-config-inputs";
 // Existing wrappers retain their argv shape; the session adds one private path before the marker.
@@ -64,7 +68,7 @@ try {
     config: config ?? {},
     dependencies,
     watchDependencies: attemptedDependencies,
-    watchDependenciesComplete: true,
+    watchDependenciesComplete: attemptedComplete,
   };
 } catch (error) {
   if (observing) failureArtifacts = configModuleFailureArtifacts(error);

@@ -1,5 +1,4 @@
 use std::{
-    ffi::OsStr,
     io,
     io::Write,
     process::{Command, Output, Stdio},
@@ -12,15 +11,15 @@ pub(super) enum NodeModuleError {
 }
 
 /// The CLI ships as one binary, so its Node modules are embedded sources.
-/// Node evaluates one as the ES module entry straight from argv; stdin stays
-/// free for `input`, and nothing is written to disk.
+/// The runtime in `command` evaluates one as the ES module entry straight from
+/// argv; stdin stays free for `input`, and nothing is written to disk.
 pub(super) fn run(
-    node: &OsStr,
+    mut command: Command,
     options: &[&str],
     source: &str,
     input: &[u8],
 ) -> Result<(Output, io::Result<()>), NodeModuleError> {
-    let mut child = Command::new(node)
+    let mut child = command
         .args(options)
         .args(["--input-type=module", "--eval", source])
         .stdin(Stdio::piped())

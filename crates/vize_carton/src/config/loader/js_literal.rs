@@ -68,7 +68,7 @@ pub(super) fn static_runtime() -> bool {
             .iter()
             .all(|name| std::env::var_os(name).is_none())
         && inert_node_options(std::env::var_os("NODE_OPTIONS").as_deref())
-        && which::which("node").is_ok()
+        && crate::js_runtime::JsRuntime::find().is_some()
 }
 
 /// Options that only silence warnings or size the heap leave the import as is.

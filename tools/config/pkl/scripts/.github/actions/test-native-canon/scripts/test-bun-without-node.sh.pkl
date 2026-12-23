@@ -1,0 +1,12 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  module.strictMode
+  #"""
+  (cd tests/bun-host && npm ci --ignore-scripts --no-audit --no-fund)
+  cargo build --locked --profile ci -p vize --bin vize --bin vize-lsp
+  VIZE_BUN_HOST_BINARIES="$PWD/target/ci" node --test tests/bun-host/bun-only.test.ts
+  """#
+}

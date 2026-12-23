@@ -41,6 +41,8 @@ const guard = "Require a known native Canon contract group";
 // Steps added after the split are outside the original action's contract.
 const added = new Map([
   ["Test the stable TypeScript 7.1.2 mapper CLI and editor contracts", "beta-editor"],
+  ["Install the pinned Bun host", "beta-editor"],
+  ["Run Vize on a machine with Bun and without Node.js", "beta-editor"],
   ["Check TypeScript 7.1.2 snapshot identity and diagnostic exits", "snapshots"],
 ]);
 
@@ -174,12 +176,13 @@ test("four isolated groups execute every original validation exactly once", () =
   for (const group of nativeCanonGroups) {
     const selected = action.runs.steps.filter((step) => enabled(step, group));
     for (const step of selected) {
-      if (step.name === guard || !step.run) continue;
+      if (step.name === guard) continue;
       if (added.has(step.name)) {
         assert.equal(group, added.get(step.name), step.name);
         counts.set(step.name, (counts.get(step.name) ?? 0) + 1);
         continue;
       }
+      if (!step.run) continue;
       const old = original.runs.steps.find((candidate) => candidate.name === step.name);
       assert.ok(old, step.name);
       assert.deepEqual(body(step, group), expectedBody(old, group), step.name);

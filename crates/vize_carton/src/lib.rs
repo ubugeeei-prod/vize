@@ -52,6 +52,9 @@ pub mod corsa_resolver;
 )]
 pub mod lsp;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod js_runtime;
+
 /// Static Nuxt project facts the CLI and the language server share.
 #[cfg(not(target_arch = "wasm32"))]
 pub mod nuxt;

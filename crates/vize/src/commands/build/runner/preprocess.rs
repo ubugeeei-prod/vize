@@ -14,6 +14,7 @@ use crate::commands::node_module::{self, NodeModuleError};
 use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use serde::{Deserialize, Serialize};
 use vize_atelier_sfc::SfcDescriptor;
+use vize_carton::js_runtime::JsRuntime;
 use vize_l0::{FxHashMap, String, cstr};
 use vize_l1::container::vue::boundary::{CompatBlock, split_blocks, tag_name_eq};
 
@@ -174,13 +175,12 @@ fn run_node(pending: &[Pending]) -> Result<Vec<JobResult>, String> {
         })
         .collect();
     let input = serde_json::to_vec(&jobs).map_err(|error| cstr!("{error}"))?;
-    let (output, written) =
-        node_module::run("node".as_ref(), &[], include_str!("preprocess.mjs"), &input).map_err(
-            |error| match error {
-                NodeModuleError::Start(error) => cstr!("could not start node ({error})"),
-                NodeModuleError::Wait(error) => cstr!("node failed ({error})"),
-            },
-        )?;
+    let command = JsRuntime::find_or_node().command();
+    let result = node_module::run(command, &[], include_str!("preprocess.mjs"), &input);
+    let (output, written) = result.map_err(|error| match error {
+        NodeModuleError::Start(error) => cstr!("could not start node ({error})"),
+        NodeModuleError::Wait(error) => cstr!("node failed ({error})"),
+    })?;
     written.map_err(|error| cstr!("could not write to node ({error})"))?;
     if !output.status.success() {
         return Err(cstr!(

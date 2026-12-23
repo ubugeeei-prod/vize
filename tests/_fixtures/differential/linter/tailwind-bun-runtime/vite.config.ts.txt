@@ -1,0 +1,8 @@
+export default {
+  vue: {
+    linter: {
+      rules: { "ecosystem/tailwind-no-unknown-classes": "error" },
+      tailwind: { entry: "src/app.css" },
+    },
+  },
+};

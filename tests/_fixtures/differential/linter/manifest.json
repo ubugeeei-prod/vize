@@ -29122,6 +29122,49 @@
       }
     },
     {
+      "id": "linter/tailwind-bun-runtime",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "tailwind-bun-runtime",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "5c9f3df7e07725d2d86be39c703d2d36b9791b057bb79ce2548723427af291fb"
+          },
+          {
+            "path": "app.css.txt",
+            "role": "regression-reproduction",
+            "sha256": "42070e0b45bb201b2b838a52aaaa6e965f964e0b542d97f1fe517fe59c4b75a8"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "role": "regression-reproduction",
+            "sha256": "2364ffa36685b07affd2ddc072149664eeb954f3fd357aee4e31725fa13ec618"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "css",
+              "ts"
+            ],
+            "selector": "tests/bun-host/bun-only.test.ts reports the unknown class alike with only Node.js and with only Bun on PATH"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/tailwind-line-wrapping-gate-14552",
       "state": "active",
       "targets": [
