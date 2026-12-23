@@ -110,9 +110,11 @@ sha256sum "$VIZE_TEST_CONTENT_MAPPER_TSGO" > "$capture/compiler.sha256"
     check_jsx_component_contract_cli::javascript_modes:: \
     check_native_lsp_jsx_javascript_modes:: \
     content_mapper_tsgo_cli::jsx_javascript_modes:: \
-    --nocapture --color never --test-threads=1 2>&1 | tee "$capture/jsx-modes.log"
-  grep -Fq 'test result: ok. 5 passed; 0 failed; 0 ignored;' "$capture/jsx-modes.log"
-  if grep -Fq 'skipping' "$capture/jsx-modes.log"; then exit 1; fi
+    check_vue_javascript_modes_cli:: \
+    content_mapper_tsgo_cli::vue_javascript_modes:: \
+    --nocapture --color never --test-threads=1 2>&1 | tee "$capture/javascript-modes.log"
+  grep -Fq 'test result: ok. 7 passed; 0 failed; 0 ignored;' "$capture/javascript-modes.log"
+  if grep -Fq 'skipping' "$capture/javascript-modes.log"; then exit 1; fi
 )
 cp "$RUNNER_TEMP/tanstack-slot-14824/package-lock.json" "$capture/"
 cargo test --locked --profile ci -p vize --test integration -- \

@@ -53,6 +53,8 @@ fn options() -> VueCodegenOptions<'static> {
         inline_auto_import_stubs: false,
         omit_vite_client_reference: false,
         tsx_module: false,
+        javascript_module: false,
+        declaration_key: None,
         runtime_prop_resolve_cache: None,
     }
 }
@@ -115,6 +117,7 @@ fn project(source: &str) -> (GeneratedVueFile, GeneratedVueFile, serde_json::Val
         prop_default_key_links,
         diagnostics: retained.diagnostics,
         script_syntax_error: !retained.boundaries.is_empty(),
+        javascript: false,
         typed_router_import: false,
         empty_module_exports: false,
         module_exports: None,

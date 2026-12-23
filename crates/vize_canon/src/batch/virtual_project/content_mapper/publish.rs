@@ -2,6 +2,7 @@
 
 use vize_l0::String as CompactString;
 
+use super::super::vue_codegen::javascript_syntax::generated_text;
 use crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector;
 use crate::virtual_ts::{VizeMapping, VizeSemanticLink};
 
@@ -13,8 +14,17 @@ pub(super) fn publish_content_mapper_text(
     code: &mut CompactString,
     diagnostic_ownership: Option<&DiagnosticOwnershipCollector>,
     share_virtual_module: bool,
+    javascript: bool,
 ) {
-    append_attr_value_helper(code, diagnostic_ownership, share_virtual_module);
+    let helper_start = code.len();
+    // The JavaScript rewrite already declared a recorded helper in its scope.
+    if !javascript || diagnostic_ownership.is_none() {
+        append_attr_value_helper(code, diagnostic_ownership, share_virtual_module);
+    }
+    if javascript && let Some(helper) = code.get(helper_start..).and_then(generated_text) {
+        code.truncate(helper_start);
+        code.push_str(&helper);
+    }
     if !share_virtual_module {
         return;
     }
@@ -84,10 +94,10 @@ mod tests {
     fn publishing_renames_only_the_private_virtual_module() {
         let source = "/// <reference types=\"$PublicComponentAttrs 日本 🧭\" />\r\nimport type {} from \"vize:virtual-ts\";\r\ntype $PublicComponentAttrs = {};\r\n";
         let mut private = CompactString::from(source);
-        publish_content_mapper_text(&mut private, None, false);
+        publish_content_mapper_text(&mut private, None, false, false);
         assert_eq!(private, source);
         let mut shared = CompactString::from(source);
-        publish_content_mapper_text(&mut shared, None, true);
+        publish_content_mapper_text(&mut shared, None, true, false);
         assert_eq!(shared, source.replace(PRIVATE_MODULE, PUBLISHED_MODULE));
     }
 }

@@ -8,6 +8,10 @@ pub struct ContentMapperTransformOptions {
     pub(super) options_api: bool,
     pub(super) preserve_unused_diagnostics: bool,
     pub(super) check_javascript: bool,
+    /// The program admits JavaScript modules (`allowJs`).
+    pub(super) allow_javascript: bool,
+    /// Set when the host can write declaration files.
+    pub(super) declaration_key: Option<u32>,
     pub(super) external_component_attrs_module: bool,
     pub(super) external_component_type_helpers: bool,
     /// Hoist repeated helpers into the installed `vize/virtual-ts` module.
@@ -28,6 +32,8 @@ impl Default for ContentMapperTransformOptions {
             options_api: true,
             preserve_unused_diagnostics: false,
             check_javascript: false,
+            allow_javascript: false,
+            declaration_key: None,
             external_component_attrs_module: false,
             external_component_type_helpers: false,
             shared_virtual_module: false,
@@ -60,6 +66,23 @@ impl ContentMapperTransformOptions {
     #[must_use]
     pub const fn with_preserve_unused_diagnostics(mut self, enabled: bool) -> Self {
         self.preserve_unused_diagnostics = enabled;
+        self
+    }
+
+    /// Transform a JavaScript SFC into a JavaScript module, which TypeScript
+    /// reads JSDoc types in and applies its own JavaScript options to.
+    #[must_use]
+    pub const fn with_allow_javascript(mut self, enabled: bool) -> Self {
+        self.allow_javascript = enabled;
+        self
+    }
+
+    /// A declaration file can name a type of a JavaScript module only if the
+    /// module exports it. `key` is unique to the file in its project and makes
+    /// those exported names unique; without it they stay private.
+    #[must_use]
+    pub const fn with_declaration_key(mut self, key: Option<u32>) -> Self {
+        self.declaration_key = key;
         self
     }
 

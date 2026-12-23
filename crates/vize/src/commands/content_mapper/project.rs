@@ -16,7 +16,7 @@ use vize_canon::{
     ContentMapperProjectConfiguration, ContentMapperProjectContext, ContentMapperTransformOptions,
     CorsaError,
 };
-use vize_l0::{FxHashMap, String as CompactString, cstr};
+use vize_l0::{FxHashMap, String as CompactString, cstr, hash::hash_str};
 
 use super::mode::ProjectionMode;
 use crate::commands::check::tsconfig_inputs::{
@@ -43,6 +43,8 @@ pub(super) struct ProjectSettings {
     pub skip_lib_check: bool,
     /// The host emits nothing, so no comment reaches an output file.
     pub no_emit: bool,
+    /// The host can write declaration files.
+    pub emits_declarations: bool,
     /// The tsconfig the host opened; imported prop types resolve through it.
     pub type_config: Option<std::path::PathBuf>,
     /// Files outside this scope do not resolve the qualified helper SDK.
@@ -53,15 +55,40 @@ impl ProjectSettings {
     /// The project's options with shared helpers kept only where TypeScript
     /// resolves the generated `vize/*` imports to the qualified package.
     pub fn transform_options_for(&self, file: &Path) -> ContentMapperTransformOptions {
+        let key = self
+            .type_config
+            .as_deref()
+            .filter(|_| self.emits_declarations)
+            .map(|config| declaration_key(config, file));
+        let options = self.transform_options.with_declaration_key(key);
         match &self.helper_scope {
-            Some(scope) if !scope.admits(file) => self
-                .transform_options
+            Some(scope) if !scope.admits(file) => options
                 .with_external_component_attrs_module(false)
                 .with_external_component_type_helpers(false)
                 .with_shared_virtual_module(false),
-            _ => self.transform_options,
+            _ => options,
         }
     }
+}
+
+/// A key for `file` that is the same on every machine: it reads the path from
+/// the tsconfig's directory, never the absolute one.
+fn declaration_key(config: &Path, file: &Path) -> u32 {
+    let root = config.parent().unwrap_or(Path::new(""));
+    let shared = root
+        .components()
+        .zip(file.components())
+        .take_while(|(left, right)| left == right)
+        .count();
+    let mut relative = CompactString::default();
+    for _ in root.components().skip(shared) {
+        relative.push_str("../");
+    }
+    for component in file.components().skip(shared) {
+        relative.push_str(&component.as_os_str().to_string_lossy());
+        relative.push('/');
+    }
+    hash_str(&relative) as u32
 }
 
 /// Open mapper projects, keyed by the host-assigned opaque handle.
@@ -214,6 +241,7 @@ fn resolve_in_scope(
     let mut options_api = true;
     let mut no_unused_locals = false;
     let mut check_javascript = false;
+    let mut allow_javascript = false;
     let mut diagnostics = Vec::new();
     match &params.options {
         Value::Null => {}
@@ -245,6 +273,11 @@ fn resolve_in_scope(
     if let Value::Object(compiler_options) = &params.compiler_options {
         no_unused_locals = compiler_options.get("noUnusedLocals") == Some(&Value::Bool(true));
         check_javascript = compiler_options.get("checkJs") == Some(&Value::Bool(true));
+        // `checkJs` admits JavaScript unless `allowJs` says otherwise.
+        allow_javascript = compiler_options
+            .get("allowJs")
+            .and_then(Value::as_bool)
+            .unwrap_or(check_javascript);
     }
     let shared_helpers = super::helper_abi::installed_helpers(
         Path::new(params.config_file_name.as_str()),
@@ -299,6 +332,9 @@ fn resolve_in_scope(
         ProjectSettings {
             skip_lib_check: params.compiler_options.get("skipLibCheck") == Some(&Value::Bool(true)),
             no_emit: params.compiler_options.get("noEmit") == Some(&Value::Bool(true)),
+            emits_declarations: ["declaration", "composite"]
+                .iter()
+                .any(|name| params.compiler_options.get(name) == Some(&Value::Bool(true))),
             type_config: (!params.config_file_name.is_empty())
                 .then(|| std::path::PathBuf::from(params.config_file_name.as_str())),
             helper_scope: shared_helpers.scope,
@@ -307,6 +343,7 @@ fn resolve_in_scope(
                 .transform_options
                 .with_options_api(options_api)
                 .with_preserve_unused_diagnostics(no_unused_locals)
+                .with_allow_javascript(allow_javascript)
                 .with_check_javascript(check_javascript)
                 .with_external_component_attrs_module(shared_helpers.core_types)
                 .with_external_component_type_helpers(shared_helpers.core_types)
@@ -319,4 +356,25 @@ fn resolve_in_scope(
             option_diagnostics: diagnostics,
         },
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Path, declaration_key};
+
+    #[test]
+    fn a_declaration_key_depends_on_the_place_in_the_project_only() {
+        let key = |config: &str, file: &str| declaration_key(Path::new(config), Path::new(file));
+        let button = key("/a/tsconfig.json", "/a/src/Button.vue");
+        assert_eq!(button, key("/b/c/tsconfig.json", "/b/c/src/Button.vue"));
+        assert_ne!(button, key("/a/tsconfig.json", "/a/lib/Button.vue"));
+        assert_eq!(
+            key("/a/app/tsconfig.json", "/a/ui/Button.vue"),
+            key("/b/app/tsconfig.json", "/b/ui/Button.vue")
+        );
+        assert_ne!(
+            key("/a/app/tsconfig.json", "/a/ui/Button.vue"),
+            key("/a/app/tsconfig.json", "/a/app/ui/Button.vue")
+        );
+    }
 }

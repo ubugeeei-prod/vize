@@ -170,6 +170,8 @@ pub(crate) fn generate_vue_document_virtual_ts_with_options_and_alias_resolver(
             inline_auto_import_stubs: false,
             omit_vite_client_reference: false,
             tsx_module: use_tsx_virtual,
+            javascript_module: false,
+            declaration_key: None,
             runtime_prop_resolve_cache: None,
         },
     )?;

@@ -11,6 +11,9 @@ fn original_pragma_projection_survives_omission_and_inherited_policy() {
     let root = vize_carton::path::canonicalize_non_verbatim(temp.path());
     let path = root.join("Pragma.vue");
     std::fs::write(&path, SOURCE).unwrap();
+    // An authored `Pragma.vue.js` keeps the typed projection under `allowJs`.
+    let twin = root.join("Pragma.vue.js");
+    std::fs::write(&twin, "export {}\n").unwrap();
     std::fs::write(
         root.join("tsconfig.json"),
         r#"{"compilerOptions":{"allowJs":true}}"#,
@@ -63,5 +66,14 @@ fn original_pragma_projection_survives_omission_and_inherited_policy() {
             vize_carton::cstr!("{:#?}", project.find_by_original(&path).unwrap()),
             expected
         );
+        // Without the twin, the admitted file is a JavaScript module.
+        std::fs::remove_file(&twin).unwrap();
+        project.register_path(&path).unwrap();
+        assert_eq!(
+            project.find_by_original(&path).unwrap().virtual_path,
+            project.virtual_root.join("Pragma.vue.js")
+        );
+        assert_eq!(project.source_artifacts.len(), 1);
+        std::fs::write(&twin, "export {}\n").unwrap();
     }
 }
