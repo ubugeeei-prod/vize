@@ -14,8 +14,7 @@ use std::sync::Arc;
 const PLAIN: &str = "const kept = 1;\nfunction run() {}\nvoid kept;\nvoid run;\n";
 const TAGGED: &str = "/** @deprecated use kept */\nconst gone = 1;\nvoid gone;\n";
 const ESCAPED: &str = "/** @\\u0064eprecated use kept */\nconst first = 1;\nvoid first;\n";
-const ESCAPED_INSIDE: &str =
-    "/** @depr\\u0065cated use kept */\nconst second = 1;\nvoid second;\n";
+const ESCAPED_INSIDE: &str = "/** @depr\\u0065cated use kept */\nconst second = 1;\nvoid second;\n";
 
 fn use_of(source: &str, name: &str) -> DeprecationAsk {
     let start = source.rfind(name).unwrap();
