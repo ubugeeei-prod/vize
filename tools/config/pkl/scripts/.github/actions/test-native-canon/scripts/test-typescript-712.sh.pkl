@@ -36,10 +36,11 @@ commands {
     CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --lib -- \
       batch::executor::tests::nested_generated_config:: --nocapture --color never --test-threads=1 2>&1 | tee "$log"
     grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$log"
-    log="$capture/nested-tsconfig-$version.log"
+    log="$capture/check-cli-$version.log"
     CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize --test integration -- \
-      check_nested_tsconfig_cli:: --nocapture --color never --test-threads=1 2>&1 | tee "$log"
-    grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$log"
+      check_checker_give_ups_cli:: check_nested_tsconfig_cli:: \
+      --nocapture --color never --test-threads=1 2>&1 | tee "$log"
+    grep -Fq 'test result: ok. 2 passed; 0 failed; 0 ignored;' "$log"
     log="$capture/editor-project-$version.log"
     CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --test native_vue_check -- \
       --nocapture --color never --test-threads=1 2>&1 | tee "$log"

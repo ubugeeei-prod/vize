@@ -1,0 +1,6 @@
+<script setup lang="ts" generic="T extends unknown[]">
+defineProps<{ rows: T }>();
+defineEmits<{ change: [rows: [...T, ...T]] }>();
+</script>
+
+<template><p /></template>

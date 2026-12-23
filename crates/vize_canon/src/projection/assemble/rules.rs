@@ -297,10 +297,11 @@ pub fn is_exhaustiveness_elaboration(line: &str) -> bool {
 
 /// Checker codes that mean the checker stopped analyzing part of the program:
 /// TS2563 (control flow analysis limit), TS2589 (instantiation depth),
-/// TS2590 (union too complex) and TS5114 (circular instantiation in TS 7.1).
+/// TS2590 (union too complex), TS2799 (tuple type too large), TS2859
+/// (comparison too complex) and TS5114 (circular instantiation in TS 7.1).
 /// In generated code they have no authored range,
 /// and dropping them hides the cause of degraded types elsewhere.
-const CHECKER_GIVE_UP_CODES: [u32; 4] = [2563, 2589, 2590, 5114];
+const CHECKER_GIVE_UP_CODES: [u32; 6] = [2563, 2589, 2590, 2799, 2859, 5114];
 
 pub(super) fn is_checker_give_up(code: Option<u32>) -> bool {
     code.is_some_and(|code| CHECKER_GIVE_UP_CODES.contains(&code))

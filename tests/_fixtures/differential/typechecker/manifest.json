@@ -63864,6 +63864,55 @@
       }
     },
     {
+      "id": "typechecker/checker-give-ups",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "checker-give-ups/Complexity.vue.txt",
+          "role": "component-props-too-complex-to-compare",
+          "sha256": "e5d855d750ffd23b235167b79643029a30defd461c8b7b07d7d002de5a2a03e1"
+        },
+        {
+          "path": "checker-give-ups/Listener.vue.txt",
+          "role": "component-with-a-large-union-prop",
+          "sha256": "e726dc4b574d403a49970bb482c9fcefe6f9c80d04a7ffec005c04f67d6bdddd"
+        },
+        {
+          "path": "checker-give-ups/Table.vue.txt",
+          "role": "generic-component-with-a-derived-event-type",
+          "sha256": "5db56084b572fe9b8e785292d197b61d65b137c063fe810c8204e03fe95b7c64"
+        },
+        {
+          "path": "checker-give-ups/TooLarge.vue.txt",
+          "role": "event-type-too-large-to-represent",
+          "sha256": "d5e622b35c36bdc07d077d7ccfb6e0e694e4e6086e0c8abb8337a32454b99002"
+        },
+        {
+          "path": "checker-give-ups/types.ts.txt",
+          "role": "large-types",
+          "sha256": "5457ebe3cef365c24f1768631be5cb4d7aa8945d1ca5953f967da8fea05db4a6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_checker_give_ups_cli; a file on whose generated code the checker reports TS2799 or TS2859 is not reported clean, with TypeScript 7.0.2 and 7.1.2. Input-only registration; no native parity is claimed."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/closed-generic-slots-14770/closed-generic-slot-map-preserves-both-reported-payloads",
       "state": "active",
       "targets": [
