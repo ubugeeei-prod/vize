@@ -64,21 +64,49 @@ pub(super) fn walk_with_claims(
             }
             continue;
         }
-        if !visited.insert(physical.clone()) {
+        if visited.contains(&physical) {
             continue;
         }
-        let Ok(entries) = std::fs::read_dir(&physical) else {
-            continue;
+        let entries = match std::fs::read_dir(&physical) {
+            Ok(entries) => entries,
+            Err(error) => {
+                eprintln!(
+                    "warning: cannot read configured input directory {}: {error}",
+                    logical.display()
+                );
+                continue;
+            }
         };
-        let mut entries: Vec<_> = entries.flatten().collect();
+        // An unsuccessful read must not reserve a directory for the rest of
+        // the walk; another eligible spelling can still be tried.
+        visited.insert(physical.clone());
+        let mut entries: Vec<_> = entries
+            .filter_map(|entry| match entry {
+                Ok(entry) => Some(entry),
+                Err(error) => {
+                    eprintln!(
+                        "warning: cannot read configured input entry in {}: {error}",
+                        logical.display()
+                    );
+                    None
+                }
+            })
+            .collect();
         // Reverse insertion of child directories produces a sorted DFS.
         entries.sort_unstable_by_key(|entry| std::cmp::Reverse(entry.file_name()));
         for entry in entries {
             let name = entry.file_name();
             let path = logical.join(&name);
             let entry_path = physical.join(&name);
-            let Ok(kind) = entry.file_type() else {
-                continue;
+            let kind = match entry.file_type() {
+                Ok(kind) => kind,
+                Err(error) => {
+                    eprintln!(
+                        "warning: cannot inspect configured input {}: {error}",
+                        path.display()
+                    );
+                    continue;
+                }
             };
             if is_git_metadata_path(&path) || (skip_generated && is_generated_path(&path)) {
                 continue;
