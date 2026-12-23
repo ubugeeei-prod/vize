@@ -15,6 +15,7 @@ use super::super::tsx_syntax::rewrite::{Part, Splice};
 mod declarations;
 mod documentation;
 mod scopes;
+mod templates;
 mod visit;
 pub(super) use declarations::export_private_types;
 use scopes::Scopes;
@@ -71,6 +72,7 @@ impl<'s> Collector<'s> {
         }
         self.visit_program(program);
         self.hoist_imports(&program.body);
+        self.unsupported |= self.moves_multiline_template(program);
         (!self.unsupported).then_some((self.splices, self.comments))
     }
 

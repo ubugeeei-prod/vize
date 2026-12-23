@@ -120,16 +120,22 @@ fn import_tags(code: &str, comment: &Range<usize>) -> Vec<Range<usize>> {
     else {
         return Vec::new();
     };
-    let leads = |at: usize| {
+    // Like TypeScript, a tag starts its line or follows a space. The `@` of a
+    // scoped package follows a quote.
+    let starts_tag = |at: usize| {
         text.get(..at).is_some_and(|before| {
             let line = before.rsplit('\n').next().unwrap_or_default();
             line.trim_start_matches(['/', '*', ' ', '\t']).is_empty()
+                || line.ends_with([' ', '\t'])
+                    && text
+                        .get(at + 1..)
+                        .is_some_and(|rest| !rest.starts_with(char::is_whitespace))
         })
     };
     let tags = text
         .match_indices('@')
         .map(|(at, _)| at)
-        .filter(|at| leads(*at))
+        .filter(|at| starts_tag(*at))
         .collect::<Vec<_>>();
     tags.iter()
         .enumerate()

@@ -78,6 +78,10 @@ fn every_generated_type_moves_into_a_comment() {
             "/** @typedef {{   a: B;         }} A */ void 0;",
         ),
         (
+            "export type A = {\n  a: `b${C}`;\n};",
+            "/** @typedef {{   a: `b${C}`; }} A */ void 0;",
+        ),
+        (
             "export type A = {\n  /** First\n   * line.\n   * @default 1 */\n  a?: B;\n  \"b\": C;\n};",
             "/** @typedef {object} A\n * @property {B} [a] First\n * line.\n * @property {C} b \n */ void 0;",
         ),
@@ -139,6 +143,8 @@ fn syntax_without_a_comment_form_keeps_the_module_typescript() {
         "f().g!;",
         "f()<A>(b);",
         "export type A = '*/';",
+        "export type A = `a\nb`;",
+        "export type A = {\n  a: `${B}\r\n`;\n};",
         "const a = ;",
     ] {
         assert_eq!(generated_text(typescript), None, "{typescript}");
@@ -148,7 +154,7 @@ fn syntax_without_a_comment_form_keeps_the_module_typescript() {
 /// Setup code sits inside a function, where TypeScript rejects `@import`.
 #[test]
 fn authored_import_tags_move_to_module_scope() {
-    let source = "/** @import { A } from 'a' */\n/**\n * @import {\n *   B\n * } from 'b'\n * @type {B}\n */\nlet b\n";
+    let source = "/** @import { A } from 'a' */\n/**\n * @import {\n *   B\n * } from 'b'\n * @type {B}\n */\nlet b\n/** @import { C } from '@scope/c' @type {C} */\nlet c\n";
     let mut code = String::from("/// <reference lib=\"dom\" />\nf();\nfunction __setup() {\n");
     let start = code.len();
     code.push_str(source);
@@ -175,7 +181,7 @@ fn authored_import_tags_move_to_module_scope() {
     );
     assert_eq!(
         code,
-        "/// <reference lib=\"dom\" />\n/** @import { A } from 'a' */ void 0;\n/** @import {      B    } from 'b' */ void 0;\nf();\nfunction __setup() {\n/**  */\n/**\n * \n * @type {B}\n */\nlet b\n}\n"
+        "/// <reference lib=\"dom\" />\n/** @import { A } from 'a' */ void 0;\n/** @import {      B    } from 'b' */ void 0;\n/** @import { C } from '@scope/c' */ void 0;\nf();\nfunction __setup() {\n/**  */\n/**\n * \n * @type {B}\n */\nlet b\n/**  @type {C} */\nlet c\n}\n"
     );
     let specifiers = mappings
         .iter()
@@ -184,7 +190,11 @@ fn authored_import_tags_move_to_module_scope() {
         .collect::<Vec<_>>();
     assert_eq!(
         specifiers,
-        ["@import { A } from 'a'", "@import {\n *   B\n * } from 'b'",]
+        [
+            "@import { A } from 'a'",
+            "@import {\n *   B\n * } from 'b'",
+            "@import { C } from '@scope/c'",
+        ]
     );
 }
 

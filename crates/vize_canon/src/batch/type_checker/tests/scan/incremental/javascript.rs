@@ -223,3 +223,49 @@ fn replace_with_same_mtime(path: &std::path::Path, content: &str) {
         .set_modified(modified)
         .unwrap();
 }
+
+#[test]
+fn an_authored_twin_of_a_javascript_sfc_can_come_and_go() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let project_root = create_project_case(
+        "incremental-javascript-sfc-twin",
+        &[(
+            "src/App.vue",
+            "<script setup>\nconst count = 1\ncount = 2\n</script>\n",
+        )],
+    );
+    std::fs::write(
+        project_root.join("tsconfig.json"),
+        r#"{"compilerOptions":{"strict":true,"module":"ESNext","moduleResolution":"bundler","allowJs":true,"checkJs":true,"noEmit":true},"include":["src/**/*"]}"#,
+    )
+    .unwrap();
+    let app = project_root.join("src/App.vue");
+    let twin = project_root.join("src/App.vue.js");
+    let mut checker = BatchTypeChecker::new(&project_root).unwrap();
+    checker.scan_project().unwrap();
+    let initial = checker.check_project().unwrap();
+    diagnostic(&initial.diagnostics, &app, 2588);
+
+    std::fs::write(&twin, "export const owned = 1;\n").unwrap();
+    let created = checker
+        .check_incremental(std::slice::from_ref(&twin))
+        .unwrap();
+    diagnostic(&created.diagnostics, &app, 2588);
+
+    std::fs::remove_file(&twin).unwrap();
+    let deleted = checker
+        .check_incremental(std::slice::from_ref(&twin))
+        .unwrap();
+    diagnostic(&deleted.diagnostics, &app, 2588);
+    assert!(
+        deleted
+            .diagnostics
+            .iter()
+            .all(|diagnostic| diagnostic.file != twin),
+        "{:#?}",
+        deleted.diagnostics
+    );
+    let _ = std::fs::remove_dir_all(&project_root);
+}

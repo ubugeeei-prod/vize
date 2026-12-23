@@ -6,6 +6,7 @@ use crate::batch::error::{CorsaError, CorsaResult};
 
 use super::super::art_usage::apply_musea_art_globals;
 use super::super::build::RegisteredFile;
+use super::super::javascript_sfc::javascript_twin_sfc;
 use super::super::{SourceArtifacts, VirtualFile, VirtualProject};
 
 impl VirtualProject {
@@ -23,12 +24,10 @@ impl VirtualProject {
         registered: RegisteredFile,
         canonical: Option<PathBuf>,
     ) -> CorsaResult<()> {
-        if super::super::module_projection::is_javascript_projection_path(
-            &registered.file.virtual_path,
-        ) && self
+        if self
             .virtual_files
             .get(&registered.file.virtual_path)
-            .is_some_and(|existing| existing.original_path != registered.file.original_path)
+            .is_some_and(|existing| is_owner_collision(existing, &registered.file))
         {
             // Refuse the real collision before changing either source owner,
             // counters, diagnostics, mappings or retirement candidates.
@@ -249,6 +248,20 @@ impl VirtualProject {
         }
         removed
     }
+}
+
+/// Whether `file` would take a JavaScript SFC's path from another source, or
+/// the SFC would take it from an authored `App.vue.js` or `App.vue.jsx`.
+fn is_owner_collision(existing: &VirtualFile, file: &VirtualFile) -> bool {
+    let is_vue = |file: &VirtualFile| {
+        file.original_path
+            .extension()
+            .is_some_and(|extension| extension == "vue")
+    };
+    existing.original_path != file.original_path
+        && (super::super::module_projection::is_javascript_projection_path(&file.virtual_path)
+            || javascript_twin_sfc(&file.virtual_path).is_some()
+                && is_vue(existing) != is_vue(file))
 }
 
 #[cfg(test)]

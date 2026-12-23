@@ -79,6 +79,7 @@ pub use identity::{
     project_virtual_root,
 };
 mod javascript_sfc;
+pub(in crate::batch) use javascript_sfc::javascript_twin_sfc;
 mod jsx_build;
 mod jsx_codegen;
 pub use jsx_codegen::{
