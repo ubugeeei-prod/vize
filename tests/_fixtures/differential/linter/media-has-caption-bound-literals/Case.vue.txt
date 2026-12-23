@@ -1,0 +1,7 @@
+<template>
+  <video src="/a.mp4" :muted="true" />
+  <video src="/b.mp4"><track :kind="'captions'" src="/b.vtt" /></video>
+  <video src="/c.mp4" :muted="false" />
+  <video src="/d.mp4" :muted="isMuted" />
+  <video src="/e.mp4"><track :kind="kind" src="/e.vtt" /></video>
+</template>
