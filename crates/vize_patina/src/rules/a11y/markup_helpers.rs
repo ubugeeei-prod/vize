@@ -5,7 +5,7 @@ use crate::markup::{MarkupBindingKind, MarkupElement, MarkupElementKind};
 /// Static Boolean presence, excluding bindings that can override the value.
 fn has_static_boolean(element: &MarkupElement<'_>, name: &str) -> bool {
     let mut present = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if binding.kind() == MarkupBindingKind::Attribute && binding.is_unqualified_arg_exact(name)
         {
             present = true;
@@ -43,7 +43,7 @@ pub(crate) fn has_static_hidden(element: &MarkupElement<'_>) -> bool {
         return false;
     }
     let mut hidden = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named("hidden", &mut |binding| {
         if binding.kind() == MarkupBindingKind::Attribute
             && binding.is_unqualified_arg_exact("hidden")
             && binding
@@ -129,7 +129,7 @@ pub fn is_focusable_markup_element(element: &MarkupElement<'_>) -> bool {
 
 fn has_named_markup_prop(element: &MarkupElement<'_>, name: &str) -> bool {
     let mut found = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if matches!(
             binding.kind(),
             MarkupBindingKind::Attribute | MarkupBindingKind::Bind
@@ -151,7 +151,7 @@ pub fn get_static_markup_attribute_value<'a>(
 ) -> Option<&'a str> {
     let mut seen = false;
     let mut value = None;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if !seen
             && binding.kind() == MarkupBindingKind::Attribute
             && binding.is_unqualified_arg_exact(name)
@@ -195,7 +195,7 @@ fn literal_markup_value<'a>(
 ) -> Option<&'a str> {
     let mut seen = false;
     let mut value = None;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         let matches_name = if ignore_ascii_case {
             binding.is_unqualified_arg_eq_ignore_ascii_case(name)
         } else {
@@ -251,7 +251,7 @@ pub(crate) fn is_aria_hidden_true_markup(element: &MarkupElement<'_>) -> bool {
         return true;
     }
     let mut hidden = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named("aria-hidden", &mut |binding| {
         hidden |= binding.kind() == MarkupBindingKind::Bind
             && binding.is_static_unqualified_arg_exact("aria-hidden")
             && binding.expression() == Some("true");
@@ -261,6 +261,9 @@ pub(crate) fn is_aria_hidden_true_markup(element: &MarkupElement<'_>) -> bool {
 
 /// Whether a static-argument `v-on` handler for one of `events` is present.
 pub(crate) fn has_static_markup_event(element: &MarkupElement<'_>, events: &[&str]) -> bool {
+    if !element.may_have_handlers() {
+        return false;
+    }
     let mut found = false;
     element.walk_bindings(&mut |binding| {
         found |= binding.kind() == MarkupBindingKind::On

@@ -48,7 +48,7 @@ impl NoTemplateKey {
 
         // Plain `key` and `v-bind` with the static argument `key`, in source
         // order. `:[key]` and differently cased names are not reported.
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("key", &mut |binding| {
             if binding.arg_name() == Some("key")
                 && (binding.kind() == MarkupBindingKind::Attribute
                     || (binding.kind() == MarkupBindingKind::Bind && binding.argument_is_static()))

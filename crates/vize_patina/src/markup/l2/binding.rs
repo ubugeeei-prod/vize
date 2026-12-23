@@ -4,7 +4,7 @@
 use super::L2Markup;
 use super::bound::L2Bound;
 use super::surface::{SurfaceDirective, attr_span, attr_value};
-use crate::markup::MarkupBindingKind;
+use crate::markup::{MarkupBinding, MarkupBindingKind, MarkupElementKind};
 use vize_l0::{SmallVec, Span};
 use vize_l2::op::{Attribute, BindingOp};
 
@@ -73,24 +73,73 @@ impl<'a> L2Item<'a> {
     }
 }
 
+/// What every rule reads off one element's opening tag, matched once.
+pub(in crate::markup) struct OpeningTag<'a> {
+    pub(in crate::markup) items: &'a [L2Item<'a>],
+    pub(in crate::markup) kind: MarkupElementKind,
+    /// Whether an item is an event handler.
+    pub(in crate::markup) has_handlers: bool,
+    /// The [`name_bit`] of every name a rule can look an item up by.
+    names: u64,
+}
+
+impl OpeningTag<'_> {
+    /// Whether an item can be named `name`, ignoring ASCII case.
+    #[inline]
+    pub(in crate::markup) fn may_name(&self, name: &str) -> bool {
+        self.names & name_bit(name) != 0
+    }
+}
+
+/// One of 64 classes of attribute names, the same for every ASCII case.
+#[inline]
+fn name_bit(name: &str) -> u64 {
+    let bytes = name.as_bytes();
+    let first = bytes.first().map_or(0, |byte| byte | 0x20);
+    let last = bytes.last().map_or(0, |byte| byte | 0x20);
+    let class = first.wrapping_mul(7) ^ last.wrapping_mul(13) ^ bytes.len() as u8;
+    1 << (class & 63)
+}
+
 /// Run [`walk_items`] once per element and keep its items in the compile arena.
 ///
 /// Every rule that reads an element's opening tag walks the same items, and
 /// matching each authored attribute back to the op L2 kept for it is the walk's
 /// cost. The element is matched once and each rule replays the result. `None`
 /// without an arena (hand-built documents), where callers walk directly.
-pub(in crate::markup) fn arena_items<'a>(
+pub(in crate::markup) fn opening_tag<'a>(
     doc: &'a L2Markup<'a>,
     attributes: &'a [Attribute<'a>],
     bindings: &'a [BindingOp<'a>],
     surface: Option<&'a vize_l1::markup::Element<'a>>,
-) -> Option<&'a [L2Item<'a>]> {
+    kind: MarkupElementKind,
+) -> Option<&'a OpeningTag<'a>> {
     let allocator = doc.allocator?;
     let mut items = SmallVec::<[L2Item<'a>; 8]>::new();
+    let mut names = 0;
+    let mut has_handlers = false;
     walk_items(doc, attributes, bindings, surface, &mut |item| {
-        items.push(item)
+        let binding = MarkupBinding::from_l2_item(item);
+        if let Some(name) = binding.arg_name() {
+            names |= name_bit(name);
+        }
+        // A legacy `slot-scope` attribute is a binding op and an attribute.
+        if let L2Item::Binding(L2Bound {
+            surface: Some(attr),
+            ..
+        }) = item
+        {
+            names |= name_bit(attr.name.text);
+        }
+        has_handlers |= binding.kind() == MarkupBindingKind::On;
+        items.push(item);
     });
-    Some(allocator.as_oxc().alloc_slice_copy(&items))
+    Some(allocator.as_oxc().alloc(OpeningTag {
+        items: allocator.as_oxc().alloc_slice_copy(&items),
+        kind,
+        has_handlers,
+        names,
+    }))
 }
 
 /// Visit the authored items of an L2 element in authored order.
