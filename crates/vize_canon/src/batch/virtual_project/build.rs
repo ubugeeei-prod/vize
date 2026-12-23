@@ -157,7 +157,7 @@ pub(super) fn build_vue_registered_file(
                 vize_carton::config::VueVersion::V2 | vize_carton::config::VueVersion::V2_7
             ));
     let denied_javascript = context.editor_document_options.is_none()
-        && !context.source_policy.allows_javascript()
+        && !context.source_policy.resolves_javascript_imports()
         && !typed_options_projection
         && descriptor_is_javascript(&descriptor)
         && (context.source_policy.explicitly_denies_javascript()

@@ -2,6 +2,7 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 use crate::support::corsa_requirement;
+mod denied_vue_imports;
 mod imported_diagnostics;
 mod referenced_compiler_options;
 mod referenced_projects;

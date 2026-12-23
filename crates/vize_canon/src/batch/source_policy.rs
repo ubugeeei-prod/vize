@@ -17,6 +17,7 @@ pub(crate) struct SourceFilePolicy {
     allow_javascript: bool,
     check_javascript: bool,
     javascript_explicitly_denied: bool,
+    implicit_any_allowed: bool,
 }
 
 impl SourceFilePolicy {
@@ -31,6 +32,11 @@ impl SourceFilePolicy {
             check_javascript: option_enabled(compiler_options, "checkJs"),
             javascript_explicitly_denied: compiler_options.get("allowJs")
                 == Some(&Value::Bool(false)),
+            // `strict` stands in for an undeclared `noImplicitAny`; both default on.
+            implicit_any_allowed: ["noImplicitAny", "strict"]
+                .iter()
+                .find_map(|name| compiler_options.get(*name).and_then(Value::as_bool))
+                == Some(false),
         }
     }
 
@@ -45,6 +51,14 @@ impl SourceFilePolicy {
     /// A per-file pragma may opt in only when the project did not deny JS.
     pub(crate) fn explicitly_denies_javascript(self) -> bool {
         self.javascript_explicitly_denied
+    }
+
+    /// Whether an import may load a JavaScript module the project did not list.
+    /// Without `allowJs`, TypeScript still reads an imported JavaScript module
+    /// for its types when `noImplicitAny` is off, and refuses it (TS7016) when
+    /// it is on.
+    pub(crate) fn resolves_javascript_imports(self) -> bool {
+        self.allow_javascript || self.implicit_any_allowed
     }
 
     pub(crate) fn accepts_project_source(self, path: &Path) -> bool {
@@ -119,6 +133,26 @@ mod tests {
         assert!(typescript_only.checks_javascript());
         assert!(allow_js.allows_javascript());
         assert!(!allow_js.checks_javascript());
+    }
+
+    #[test]
+    fn javascript_imports_load_unless_an_implicit_any_is_an_error() {
+        for (options, resolves) in [
+            (json!({}), false),
+            (json!({ "strict": true }), false),
+            (json!({ "strict": false }), true),
+            (json!({ "noImplicitAny": false }), true),
+            (json!({ "strict": true, "noImplicitAny": false }), true),
+            (json!({ "strict": false, "noImplicitAny": true }), false),
+            (json!({ "allowJs": false, "strict": false }), true),
+            (json!({ "allowJs": true, "strict": true }), true),
+        ] {
+            assert_eq!(
+                policy(options.clone()).resolves_javascript_imports(),
+                resolves,
+                "{options}"
+            );
+        }
     }
 
     #[test]

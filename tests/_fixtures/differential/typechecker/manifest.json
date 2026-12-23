@@ -67007,6 +67007,56 @@
       }
     },
     {
+      "id": "typechecker/javascript-sfc-imports/denied-without-allowjs",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "javascript-sfc-imports/src/App.vue.txt",
+          "role": "sfc-importer-reading-slot-props",
+          "sha256": "d49f7fe6105f664367033bf5037d7d19fd1ec9f86af85dbcb0e41ec934c85662"
+        },
+        {
+          "path": "javascript-sfc-imports/src/Child.vue.txt",
+          "role": "javascript-sfc-with-unchecked-script-error",
+          "sha256": "9cb6d372246e6d616e16abab60210e2456817c6c52c6731686e4fc82503c6cc1"
+        },
+        {
+          "path": "javascript-sfc-imports/src/main.ts.txt",
+          "role": "relative-alias-side-effect-star-and-missing-imports",
+          "sha256": "7226cf814ae64c0aa1d038f525b27ccff6055d671c6afba62834e23788ba85fa"
+        },
+        {
+          "path": "javascript-sfc-imports/src/shims.d.ts.txt",
+          "role": "authored-vue-module-declaration",
+          "sha256": "87d7adaa73b046fd5638ba12f1a2971482f8ac47cafa5d9a3474f40513803889"
+        },
+        {
+          "path": "javascript-sfc-imports/src/uses-shim.ts.txt",
+          "role": "importer-typed-by-the-declaration",
+          "sha256": "8d45705b431de3bd855a9a3b8971c908b4f5912546d70a760dcbe168ef3e175c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js",
+              "ts"
+            ],
+            "selector": "check_allowjs_imports_cli::denied_vue_imports; without allowJs, an import of a JavaScript SFC keeps its component types when noImplicitAny is off and reports TS7016 when it is on, unless the project declares *.vue. Input-only registration; no native parity is claimed."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/jsx-child-expression-control-6890",
       "state": "active",
       "targets": [
