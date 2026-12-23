@@ -32,7 +32,7 @@ impl NoRedundantRoles {
     ) -> Option<&'a str> {
         let mut found = false;
         let mut value = None;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named(name, &mut |binding| {
             if found {
                 return;
             }
@@ -77,7 +77,7 @@ impl NoRedundantRoles {
     ) -> Option<crate::ir::ByteRange> {
         let mut seen = false;
         let mut range = None;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("role", &mut |binding| {
             if seen {
                 return;
             }
@@ -136,7 +136,7 @@ impl NoRedundantRoles {
 
 fn markup_authored_attr<'a>(element: &MarkupElement<'a>, name: &str) -> AuthoredAttr<'a> {
     let mut found = AuthoredAttr::Missing;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if found != AuthoredAttr::Missing {
             return;
         }

@@ -154,6 +154,44 @@ impl<'a> MarkupElement<'a> {
         }
     }
 
+    /// [`Self::walk_bindings`] for a visitor that only acts on bindings whose
+    /// [`MarkupBinding::arg_name`] is `name` in some ASCII case.
+    pub(crate) fn walk_bindings_named(
+        &self,
+        name: &str,
+        visitor: &mut impl FnMut(MarkupBinding<'a>),
+    ) {
+        if self.may_name(name) {
+            self.walk_bindings(visitor);
+        }
+    }
+
+    /// Whether something on the opening tag can be named `name`, ignoring
+    /// ASCII case. `true` when the tag was not matched ahead of the rules.
+    #[inline]
+    pub(in crate::markup) fn may_name(&self, name: &str) -> bool {
+        match self.inner {
+            MarkupElementInner::L2 {
+                opening: Some(opening),
+                ..
+            } => opening.may_name(name),
+            _ => true,
+        }
+    }
+
+    /// Whether the opening tag can hold an event handler. `true` when the tag
+    /// was not matched ahead of the rules.
+    #[inline]
+    pub(crate) fn may_have_handlers(&self) -> bool {
+        match self.inner {
+            MarkupElementInner::L2 {
+                opening: Some(opening),
+                ..
+            } => opening.has_handlers,
+            _ => true,
+        }
+    }
+
     /// Visit the structural directives (`v-if`, `v-else-if`, `v-else`,
     /// `v-for`) written on this Vue element, in source order.
     ///
@@ -200,9 +238,10 @@ impl<'a> MarkupElement<'a> {
     pub(in crate::markup) fn walk_l2_items(&self, visitor: &mut impl FnMut(L2Item<'a>)) {
         match self.inner {
             MarkupElementInner::L2 {
-                items: Some(items), ..
+                opening: Some(opening),
+                ..
             } => {
-                for &item in items {
+                for &item in opening.items {
                     visitor(item);
                 }
             }

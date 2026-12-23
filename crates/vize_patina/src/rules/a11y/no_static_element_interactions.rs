@@ -112,7 +112,7 @@ impl NoStaticElementInteractions {
 /// JSX keeps its exact static attribute and handler lookups.
 fn legacy_jsx_reports(element: &MarkupElement<'_>) -> bool {
     let mut bound_role = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named("role", &mut |binding| {
         bound_role |= binding.kind() == MarkupBindingKind::Bind
             && binding.is_static_unqualified_arg_exact("role");
     });

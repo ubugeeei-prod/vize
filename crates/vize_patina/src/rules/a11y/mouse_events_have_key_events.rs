@@ -72,7 +72,7 @@ impl MouseEventsHaveKeyEvents {
             return true;
         }
         let mut hidden = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("aria-hidden", &mut |binding| {
             if !hidden
                 && binding.kind() == MarkupBindingKind::Bind
                 && binding.is_static_unqualified_arg_exact("aria-hidden")

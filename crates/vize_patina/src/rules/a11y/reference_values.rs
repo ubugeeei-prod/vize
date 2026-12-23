@@ -133,7 +133,7 @@ pub(crate) fn has_attribute_text(
 ) -> bool {
     let mut seen = false;
     let mut valid = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if seen
             || !matches!(
                 binding.kind(),
@@ -163,7 +163,7 @@ pub(crate) fn has_aria_label(element: &MarkupElement<'_>) -> bool {
 pub(crate) fn is_hidden_from_screen_reader(element: &MarkupElement<'_>) -> bool {
     let mut seen = false;
     let mut hidden = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named("aria-hidden", &mut |binding| {
         if seen
             || !matches!(
                 binding.kind(),
