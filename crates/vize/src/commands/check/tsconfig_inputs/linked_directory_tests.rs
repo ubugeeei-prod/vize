@@ -7,7 +7,7 @@ use super::{TsconfigInputCache, collect_default_check_files};
 fn selected(root: &Path, config: &str) -> Vec<PathBuf> {
     let path = root.join("tsconfig.json");
     fs::write(&path, config).unwrap();
-    collect_default_check_files(root, Some(&path), false, &mut TsconfigInputCache::default())
+    collect_default_check_files(root, Some(&path), &mut TsconfigInputCache::default())
 }
 
 #[test]
@@ -197,7 +197,6 @@ fn a_linked_hidden_include_keeps_declarations_available_to_ambient_collection() 
             &config,
             super::ProgramInputOptions {
                 include_hidden_tsconfig_roots: true,
-                include_jsx: false,
                 selection: super::InputSelection::Declarations,
                 include_walk: shared,
             },
@@ -253,7 +252,6 @@ fn a_linked_walk_preserves_distinct_file_symlinks_and_declaration_names() {
         &config,
         super::ProgramInputOptions {
             include_hidden_tsconfig_roots: false,
-            include_jsx: false,
             selection: super::InputSelection::Declarations,
             include_walk: Some(&walk),
         },
@@ -393,7 +391,6 @@ fn ambient_collection_does_not_reopen_a_hidden_root_claimed_by_an_alias() {
             &config,
             super::ProgramInputOptions {
                 include_hidden_tsconfig_roots: true,
-                include_jsx: false,
                 selection: super::InputSelection::Declarations,
                 include_walk: shared,
             },
@@ -480,7 +477,6 @@ fn linked_source_uses_the_config_that_selected_its_authored_path() {
         super::resolve_tsconfig_for_files(
             Some(&root.join("tsconfig.json")),
             &[file],
-            false,
             &mut TsconfigInputCache::default(),
         )
         .unwrap()
