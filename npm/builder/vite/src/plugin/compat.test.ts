@@ -114,10 +114,10 @@ const oxContentFixture = readFileSync(
     /document\.createElement/,
     "SSR post-transforms should stay free of document-based side effects",
   );
-  assert.equal(
+  assert.deepEqual(
     result.map,
-    null,
-    "SSR post-transforms should not allocate discarded OXC sourcemaps",
+    { mappings: "" },
+    "SSR post-transforms end the source map chain without allocating a discarded OXC map",
   );
 }
 
