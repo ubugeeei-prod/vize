@@ -1,11 +1,15 @@
 //! JSX diagnostics use the same native document and mapping as navigation.
 
-use super::{position::virtual_range_to_source, service::JsxService};
+use super::{position::virtual_range_to_source, service::JsxService, virtual_ts::JsxVirtualTs};
 use crate::ide::{IdeContext, diagnostics::sources};
 use std::{ops::Range as ByteRange, sync::Arc};
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, Position, Range};
+use vize_atelier_jsx::{
+    JsxLang, lower_source_for_typecheck,
+    parse::{parse_module, prepare_source_for_parse},
+};
 use vize_canon::CorsaBridge;
-use vize_l0::line_index::LineBreaks;
+use vize_l0::{cstr, line_index::LineBreaks};
 
 impl JsxService {
     /// Type diagnostics surfaced from JSX virtual TS through Corsa. Diagnostics
@@ -83,19 +87,70 @@ impl JsxService {
                         3 => DiagnosticSeverity::INFORMATION,
                         _ => DiagnosticSeverity::HINT,
                     }),
+                    message: authored_message(&virtual_ts, &diag, &ctx.content),
                     code: diag
                         .code
                         .map(crate::ide::diagnostics::corsa::corsa_diagnostic_code),
                     source: Some(sources::TYPE_CHECKER.to_string()),
-                    message: crate::ide::diagnostics::corsa::rewrite_corsa_message(
-                        &diag.message,
-                        &ctx.content,
-                    ),
                     ..Default::default()
                 })
             })
             .collect()
     }
+}
+
+/// Name a missing component prop the way `vize check` does. TypeScript prints
+/// the whole generated props type instead.
+fn authored_message(
+    projection: &JsxVirtualTs,
+    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    authored: &str,
+) -> String {
+    if diagnostic_code(diagnostic) == Some(2345)
+        && is_component_props_argument(projection, diagnostic)
+        && let Some(property) =
+            vize_canon::component_check_display::missing_component_prop(&diagnostic.message)
+    {
+        return cstr!("Missing required prop `{property}`.").into();
+    }
+    crate::ide::diagnostics::corsa::rewrite_corsa_message(&diagnostic.message, authored)
+}
+
+/// Whether `diagnostic` covers the props object of a generated component check,
+/// `__vize_jsx_component__(Tag)({ ... })`. That object has a mapping of its own;
+/// an argument of an authored call lies inside a larger one.
+fn is_component_props_argument(
+    projection: &JsxVirtualTs,
+    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+) -> bool {
+    let Some(range) = diagnostic_byte_range(&projection.code, diagnostic) else {
+        return false;
+    };
+    let import_map = &projection.import_source_map;
+    let start = import_map.get_original_offset(range.start as u32) as usize;
+    let end = import_map.get_original_offset(range.end as u32) as usize;
+    projection
+        .code
+        .get(..range.start)
+        .is_some_and(|before| before.ends_with(")("))
+        && projection
+            .mappings
+            .iter()
+            .any(|mapping| mapping.gen_range == (start..end))
+}
+
+/// Whether the JSX compiler gives up on `source`. Its virtual TypeScript is
+/// then the unparsed text, so every type error in it is noise. An error that
+/// the parser or the lowering recovers from keeps the program's type errors.
+#[cold]
+pub(in crate::ide) fn is_unparsed(source: &str, path: &str) -> bool {
+    let allocator = vize_l0::Allocator::new();
+    let lang = JsxLang::from_path(path);
+    let prepared = prepare_source_for_parse(source, lang);
+    parse_module(allocator.as_oxc(), &prepared, lang).panicked
+        && lower_source_for_typecheck(&allocator, allocator.as_oxc(), source, lang)
+            .roots
+            .is_empty()
 }
 
 fn is_generated_project_import_extension(
@@ -227,7 +282,14 @@ fn diagnostic_byte_range(
 
 #[cfg(test)]
 mod tests {
-    use super::{is_generated_project_import_extension, is_rewritten_project_import_extension};
+    use super::{
+        authored_message, is_generated_project_import_extension,
+        is_rewritten_project_import_extension, is_unparsed, parse_module,
+    };
+    use crate::ide::jsx::{
+        position::source_offset_to_position, virtual_ts::generate_jsx_virtual_ts,
+    };
+    use vize_atelier_jsx::JsxLang;
     use vize_canon::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
 
     const MESSAGE: &str = "An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.";
@@ -250,6 +312,58 @@ mod tests {
             source: Some("ts".into()),
             message: MESSAGE.into(),
             related_information: None,
+        }
+    }
+
+    #[test]
+    fn only_component_checks_name_a_missing_prop() {
+        let message = "Argument of type '{}' is not assignable to parameter of type '{ size: number; } & { tone?: string; }'.\n  Property 'size' is missing in type '{}' but required in type '{ size: number; }'.";
+        let source = "declare function request(options: { size: number } & { tone?: string }): void;\ndeclare function Card(props: { size: number } & { tone?: string }): any;\nrequest({});\nexport const view = <Card />;\n";
+        let projection = generate_jsx_virtual_ts(source, JsxLang::Tsx).unwrap();
+        let reported = |call: &str| {
+            let start = projection.code.find(call).unwrap() + call.len();
+            let position = |offset| {
+                let (line, character) = source_offset_to_position(&projection.code, offset);
+                LspPosition { line, character }
+            };
+            let diagnostic = LspDiagnostic {
+                range: LspRange {
+                    start: position(start),
+                    end: position(start + "{}".len()),
+                },
+                severity: Some(1),
+                code: Some(serde_json::json!(2345)),
+                source: Some("ts".into()),
+                message: message.into(),
+                related_information: None,
+            };
+            authored_message(&projection, &diagnostic, source)
+        };
+        assert_eq!(
+            reported("__vize_jsx_component__(Card)("),
+            "Missing required prop `size`."
+        );
+        assert_eq!(reported("\nrequest("), message);
+    }
+
+    #[test]
+    fn vue_listener_names_do_not_make_source_unparsed() {
+        let source = "const view = <Steps onUpdate:current-step-index={h} />;";
+        assert!(!is_unparsed(source, "/App.tsx"));
+        assert!(is_unparsed("const view = <p>text</p;", "/App.tsx"));
+    }
+
+    #[test]
+    fn recoverable_errors_do_not_make_source_unparsed() {
+        for source in [
+            "const target = new.target;\nconst view = <p>text</p>;",
+            "const size = label.;\nconst view = <p>text</p>;",
+            "const target = new.target;",
+        ] {
+            let allocator = vize_l0::Allocator::new();
+            let parsed = parse_module(allocator.as_oxc(), source, JsxLang::Tsx);
+            assert!(parsed.has_errors(), "{source}");
+            assert!(!is_unparsed(source, "/App.tsx"), "{source}");
         }
     }
 
