@@ -330,6 +330,7 @@ export const LINT_RULE_NAMES = [
   "vue/no-v-for-template-key",
   "vue/no-v-for-template-key-on-child",
   "vue/no-v-html",
+  "vue/no-v-model-on-scope-variable",
   "vue/no-v-text",
   "vue/no-v-text-v-html-on-component",
   "vue/object-shorthand",

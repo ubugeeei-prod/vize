@@ -965,6 +965,7 @@
   "vue/jsx-uses-vars.description": "JSX 要素名で参照する変数を使用済みとして扱う",
   "vue/match-component-file-name.description": "コンポーネント名をファイル名と一致させることを必須にする",
   "vue/no-custom-modifiers-on-v-model.description": "コンポーネントで使う `v-model` の独自修飾子を禁止する",
+  "vue/no-v-model-on-scope-variable.description": "`v-for` や `v-slot` の変数への `v-model` を禁止する",
   "vue/no-ref-object-reactivity-loss.description": "同じスコープで ref の値をコピーすることを禁止する",
   "vue/no-setup-props-reactivity-loss.description": "リアクティビティを失う setup の props 参照を禁止する",
   "vue/no-this-in-before-route-enter.description": "`beforeRouteEnter` 内の `this` を禁止する",

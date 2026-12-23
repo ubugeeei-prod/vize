@@ -3,7 +3,7 @@
 //! High-performance visitor with minimal allocations.
 
 use crate::context::{CallbackSite, ElementContext, LintContext, TemplateCommentDirectives};
-use crate::rule::{IndexedRulePlans, Rule};
+use crate::rule::{IndexedRulePlans, Rule, RuleHooks};
 use std::borrow::Cow;
 use vize_l0::{CompactString, profile};
 use vize_relief::{ElementNode, PropNode, TemplateChildNode};
@@ -37,6 +37,8 @@ pub struct LintVisitor<'a, 'ctx, 'rules> {
     /// Callback masks keyed by registry rank for the legacy subset.
     indexed_plans: Cow<'rules, IndexedRulePlans>,
     track_aria_hidden_inert: bool,
+    /// Record `v-for` and `v-slot` scopes for rules with `RuleHooks::SCOPES`.
+    track_scopes: bool,
     template_directives: Option<&'ctx TemplateCommentDirectives<'ctx, 'a>>,
 }
 
@@ -57,6 +59,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             selection: RuleSelection::All,
             indexed_plans: Cow::Owned(IndexedRulePlans::default()),
             track_aria_hidden_inert: rule_names.contains(&"a11y/no-aria-hidden-on-focusable"),
+            track_scopes: Self::any_scope_rule(rules, RuleSelection::All),
             template_directives: None,
         }
     }
@@ -86,6 +89,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
                 *name == "a11y/no-aria-hidden-on-focusable"
                     && Self::rule_active(RuleSelection::Mask(keep_mask), index)
             }),
+            track_scopes: Self::any_scope_rule(rules, RuleSelection::Mask(keep_mask)),
             template_directives: None,
         }
     }
@@ -106,10 +110,9 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             rule_names,
             run_exit_element_rules,
             selection: RuleSelection::Indices(indices),
+            track_aria_hidden_inert: indexed_plans.aria_hidden_inert,
+            track_scopes: indexed_plans.scopes,
             indexed_plans: Cow::Owned(indexed_plans),
-            track_aria_hidden_inert: indices
-                .iter()
-                .any(|&index| rule_names.get(index) == Some(&"a11y/no-aria-hidden-on-focusable")),
             template_directives: None,
         }
     }
@@ -131,9 +134,8 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             run_exit_element_rules,
             selection: RuleSelection::Indices(indices),
             indexed_plans: Cow::Borrowed(indexed_plans),
-            track_aria_hidden_inert: indices
-                .iter()
-                .any(|&index| rule_names.get(index) == Some(&"a11y/no-aria-hidden-on-focusable")),
+            track_aria_hidden_inert: indexed_plans.aria_hidden_inert,
+            track_scopes: indexed_plans.scopes,
             template_directives: None,
         }
     }
@@ -146,6 +148,13 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
     ) -> Self {
         self.template_directives = Some(directives);
         self
+    }
+
+    #[inline]
+    fn any_scope_rule(rules: &[Box<dyn Rule>], selection: RuleSelection<'_>) -> bool {
+        rules.iter().enumerate().any(|(index, rule)| {
+            rule.template_hooks().contains(RuleHooks::SCOPES) && Self::rule_active(selection, index)
+        })
     }
 
     /// Whether the rule at `index` is active under `selection`.
@@ -247,6 +256,10 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         };
 
         self.ctx.push_element(elem_ctx);
+        let scopes_tracked = self.track_scopes && (has_v_for || has_v_slot);
+        if scopes_tracked {
+            self.enter_template_scopes(el);
+        }
         let previous_inert = self.ctx.aria_hidden_inert;
         if self.track_aria_hidden_inert {
             let element = crate::markup::MarkupElement::new(el);
@@ -311,6 +324,9 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             });
         }
 
+        if scopes_tracked {
+            self.exit_template_scopes();
+        }
         self.ctx.pop_element();
         self.ctx.aria_hidden_inert = previous_inert;
     }

@@ -96,6 +96,7 @@ vize_patina	vue/no-textarea-mustache	1
 vize_patina	vue/no-useless-template-attributes	1
 vize_patina	vue/no-v-for-template-key	1
 vize_patina	vue/no-v-for-template-key-on-child	1
+vize_patina	vue/no-v-model-on-scope-variable	1
 vize_patina	vue/no-v-text-v-html-on-component	1
 vize_patina	vue/permitted-contents	1
 vize_patina	vue/require-component-is	1

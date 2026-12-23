@@ -74,6 +74,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Static attribute options add one extractable literal fixture.
         + 1
         // The dynamic slot template list control adds one literal fixture.
+        + 1
+        // Scope-variable `v-model` tests add one literal fixture.
         + 1,
     // Original 1057/87 census plus non-literal calls in valid_v_slot (3 + 1),
     // require_toggle_inside_transition (3), the v-else-if/v-is/v-pre rules (38
@@ -306,7 +308,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // literal list control call.
         + 2
         // Static and dynamic `is` binding exemptions add one loop-driven call.
-        + 1,
+        + 1
+        // Scope-variable `v-model` tests add two calls.
+        + 2,
     rule_fixture_skipped: 87
         + 4
         + 3
@@ -401,6 +405,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The dynamic slot template loop remains an explicit scanner skip.
         + 1
         // The `is` binding exemption loop remains an explicit scanner skip.
+        + 1
+        // Scope-variable `v-model` tests add one looped scanner skip.
         + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
@@ -475,7 +481,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The static attribute literal contributes seven retained facade lines.
         + 7
         // The dynamic slot template list control retains nine trace lines.
-        + 9,
+        + 9
+        // Scope-variable `v-model` tests add six template lines.
+        + 6,
     restructured: 0,
     jsx: JsxComparison {
         roots: 14,
