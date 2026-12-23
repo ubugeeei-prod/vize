@@ -167,7 +167,6 @@ fn transform_with_shared_sources(
         diagnostics,
         script_syntax_error,
         javascript,
-        module_syntax: _,
         ..
     } = generate_vue_virtual_ts(
         path,
