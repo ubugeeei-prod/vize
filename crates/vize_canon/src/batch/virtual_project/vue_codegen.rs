@@ -32,6 +32,7 @@ use super::{
 
 pub(super) mod generic_attribute;
 mod generic_syntax;
+pub(super) mod javascript_syntax;
 mod style_modules;
 mod template;
 mod template_values;
@@ -112,6 +113,7 @@ pub(super) fn generate_vue_virtual_ts(
                 diagnostic_route,
                 generic_copies: None,
                 script_syntax_error: false,
+                javascript: false,
                 typed_router_import: false,
                 empty_module_exports: false,
                 module_exports: None,
@@ -206,6 +208,7 @@ pub(super) fn generate_vue_virtual_ts(
             diagnostic_route,
             generic_copies: None,
             script_syntax_error: false,
+            javascript: false,
             typed_router_import: false,
             empty_module_exports: false,
             module_exports: None,
@@ -455,9 +458,29 @@ pub(super) fn generate_vue_virtual_ts(
         descriptor,
         codegen_options.check_options.strict_css_modules,
     );
+    let javascript = codegen_options.javascript_module
+        && super::javascript_sfc::descriptor_is_javascript(descriptor)
+        && profile!(
+            "canon.virtual_ts.javascript_syntax",
+            javascript_syntax::rewrite(
+                &mut code,
+                source,
+                !codegen_options.check_javascript
+                    && !super::javascript_sfc::descriptor_is_unchecked_javascript(descriptor),
+                codegen_options.declaration_key,
+                tsx_syntax::Coordinates {
+                    mappings: &mut mappings,
+                    mapping_meta: &mut mapping_meta,
+                    semantic_links: &mut semantic_links,
+                    prop_default_key_links: &mut prop_default_key_links,
+                    diagnostic_ownership: codegen_options.diagnostic_ownership,
+                },
+            )
+        );
     Ok(GeneratedVueFile {
         diagnostic_route,
         generic_copies,
+        javascript,
         code,
         mappings,
         mapping_meta,

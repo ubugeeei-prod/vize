@@ -279,11 +279,12 @@ tsrs --runExternalCode --noEmit -p tsconfig.json
 Content mappers ship in TypeScript 7.1, starting with the 7.1 beta (`typescript@beta`). Keep
 `--runExternalCode` explicit. `vize check` remains available for the checker packaged in `vize`;
 new projects should use the content mapper. Vize negotiates protocol v1 with UTF-8 mappings, resolves its mapper options
-and its declared `checkJs` / `noUnusedLocals` compiler-option dependencies per project through the
+and its declared `allowJs` / `checkJs` / `composite` / `declaration` / `noUnusedLocals` compiler-option dependencies per project through the
 `openProject`/`closeProject` lifecycle (invalid options surface as `optionDiagnostics` in the
 tsconfig), maps `<!-- @vue-expect-error -->` and `<!-- @vue-ignore -->` template comments onto
 the protocol's diagnostic directives, and tags every transform response with the `.tsx` virtual
-extension so both TypeScript and embedded JSX parse correctly. See the
+extension so both TypeScript and embedded JSX parse correctly (`.js` or `.jsx` for a JavaScript
+`<script>` where the project admits JavaScript). See the
 [Content Mapper guide](https://vizejs.dev/guide/content-mapper) for setup and directive semantics.
 
 ## Compiler and Tool Options

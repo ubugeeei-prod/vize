@@ -121,7 +121,10 @@ export function assertInstalledMapperContract(installDir: string): void {
       dynamicConfig: true,
       exec: ["./bin/vize-content-mapper"],
       compilerOptions: [
+        "allowJs",
         "checkJs",
+        "composite",
+        "declaration",
         "noUnusedLocals",
         "rootDir",
         "module",

@@ -59,6 +59,13 @@ impl super::VirtualProject {
         };
         let mirror_dir = importer.virtual_path.parent()?;
         let mirror = super::tsconfig_paths::normalize_path_lexically(&mirror_dir.join(projected));
+        // TypeScript resolves the `.ts` spelling to the JavaScript module.
+        if let Some(extension @ ("js" | "jsx")) =
+            target.virtual_path.extension().and_then(|ext| ext.to_str())
+        {
+            return (target.virtual_path == mirror.with_extension(extension))
+                .then_some(star_target);
+        }
         if !owner.virtual_paths.contains(&mirror) {
             return None;
         }

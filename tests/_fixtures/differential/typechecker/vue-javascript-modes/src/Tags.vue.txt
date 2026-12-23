@@ -1,0 +1,10 @@
+<script setup>
+/** @import { User } from './Types' */
+/** @type {User} */
+const owner = { name: 1 }
+defineProps({
+  /** Shown first. */
+  title: String,
+})
+</script>
+<template><p>{{ owner.name.missing }} {{ title.length }}</p></template>

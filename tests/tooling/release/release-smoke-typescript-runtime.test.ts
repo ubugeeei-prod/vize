@@ -19,7 +19,10 @@ const contract = {
   dynamicConfig: true,
   exec: ["./bin/vize-content-mapper"],
   compilerOptions: [
+    "allowJs",
     "checkJs",
+    "composite",
+    "declaration",
     "noUnusedLocals",
     "rootDir",
     "module",
