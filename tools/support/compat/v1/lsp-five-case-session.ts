@@ -30,6 +30,7 @@ export class LspFiveCaseSession {
     // These select another checker or change what the server logs.
     for (const name of Object.keys(env))
       if (/^(?:CORSA|TSGO|TSRS|VIZE)_|^RUST_LOG$/u.test(name)) delete env[name];
+    env.VIZE_TRACE_EDITOR_PREPARATION = "1";
     this.child = spawn(server, [], { cwd, env, stdio: "pipe" });
     this.exit = new Promise((resolve) => {
       this.child.once("error", (error) => {
@@ -121,13 +122,18 @@ export class LspFiveCaseSession {
     // The answer to a later request follows every queued publication.
     await this.request("textDocument/documentSymbol", { textDocument: { uri } });
     const log = this.stderr.slice(0, this.stderr.indexOf(sent));
-    const pass = log.slice(log.lastIndexOf(`collect_async: ${uri}\n`));
+    // Initial Vue reads bypass collect_async. Only count the latest attempt for this document.
+    const initial = (event: string) =>
+      `phase="initial_api_read" event="${event}" host_uri=${uri} version=${version} `;
+    const prepared = log.lastIndexOf(initial("prepared"));
+    const collected = log.lastIndexOf(`collect_async: ${uri}\n`);
+    const checked =
+      prepared > collected
+        ? log.includes(initial("complete"), prepared)
+        : collected >= 0 && / corsa diagnostics count: \d+\n/u.test(log.slice(collected));
     const publication = this.publications.findLast((p) => p.uri === uri && p.version === version);
     if (!publication) return this.fail(`version ${version} was never published`);
-    return {
-      diagnostics: publication.diagnostics,
-      checked: / corsa diagnostics count: \d+\n/u.test(pass),
-    };
+    return { diagnostics: publication.diagnostics, checked };
   }
 
   async shutdown() {
