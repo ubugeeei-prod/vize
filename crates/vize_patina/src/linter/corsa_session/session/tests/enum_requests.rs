@@ -13,7 +13,9 @@ use crate::linter::corsa_session::{
 };
 use std::sync::Arc;
 
-const SOURCE: &str = "enum Fruit { Apple }
+// A module: in a script, `name` would be the one that the DOM declares.
+const SOURCE: &str = "export {};
+enum Fruit { Apple }
 declare let text: string | undefined;
 declare let fruit: Fruit | undefined;
 declare let ready: boolean;
@@ -61,7 +63,7 @@ fn flows_without_an_enum_ask_no_relation() {
         .unwrap();
     session.open_virtual_projects(&[(SOURCE, file)]).unwrap();
     let ask = |request: &RelationRequest| {
-        requests.take();
+        requests.restart(&session);
         let document = session.document_query(file).unwrap();
         let (_, reply) = document
             .expression_facts(SOURCE, &[], Some(request))
