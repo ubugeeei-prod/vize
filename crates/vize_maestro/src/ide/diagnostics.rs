@@ -43,6 +43,10 @@ mod default_migration_tests;
 #[cfg(all(test, feature = "native"))]
 mod editor_event_partial_diagnostics_tests;
 #[cfg(all(test, feature = "native"))]
+mod editor_jsx_tests;
+#[cfg(all(test, feature = "native"))]
+mod editor_pinned_case_fixture;
+#[cfg(all(test, feature = "native"))]
 mod editor_reference_options_tests;
 #[cfg(all(test, feature = "native"))]
 mod editor_source_action_tests;

@@ -62,6 +62,8 @@ pub use references::JsxReferencesService;
 pub use rename::JsxRenameService;
 #[cfg(feature = "native")]
 pub use service::JsxService;
+#[cfg(feature = "native")]
+pub(in crate::ide) use service_diagnostics::is_unparsed;
 #[cfg(all(test, feature = "native"))]
 pub(in crate::ide) use signature_help_trace::signature_help_traced;
 #[cfg(feature = "native")]
