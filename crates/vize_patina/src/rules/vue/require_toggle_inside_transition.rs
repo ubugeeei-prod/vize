@@ -58,6 +58,44 @@ static META: RuleMeta = RuleMeta {
 pub struct RequireToggleInsideTransition;
 
 impl RequireToggleInsideTransition {
+    /// Kept out of the listener, which every element of a template runs.
+    #[inline(never)]
+    fn check_transition<'a>(ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        if Self::has_appear(element) {
+            return;
+        }
+
+        let Some(child) = Self::sole_element_child(element) else {
+            return;
+        };
+
+        // A custom component may toggle itself internally, and `<slot>` content
+        // is supplied by the parent — neither can be judged here, so both are
+        // left alone (matching eslint-plugin-vue).
+        if child.tag_type == ElementType::Component || child.tag_type == ElementType::Slot {
+            return;
+        }
+
+        // The reference rule treats every tag that is not a well-known HTML, SVG
+        // or MathML element as a custom component, whatever its casing and
+        // whether or not the parser resolved it: `<router-view>`,
+        // `<keep-alive>`, `<el-card>`, and the dynamic `<component>`. An `is`
+        // attribute or binding re-targets a native tag the same way.
+        if !is_platform_tag(child.tag) || Self::has_is(child) {
+            return;
+        }
+
+        if Self::has_toggle(child) {
+            return;
+        }
+
+        ctx.error_with_help(
+            ctx.t("vue/require-toggle-inside-transition.message"),
+            &child.loc,
+            ctx.t("vue/require-toggle-inside-transition.help"),
+        );
+    }
+
     /// A whitespace-only text node or a comment is layout noise between the
     /// transition tags and is ignored when locating the wrapped element.
     fn is_ignorable(child: &TemplateChildNode) -> bool {
@@ -167,40 +205,7 @@ impl Rule for RequireToggleInsideTransition {
         if !element.tag.eq_ignore_ascii_case("transition") {
             return;
         }
-
-        if Self::has_appear(element) {
-            return;
-        }
-
-        let Some(child) = Self::sole_element_child(element) else {
-            return;
-        };
-
-        // A custom component may toggle itself internally, and `<slot>` content
-        // is supplied by the parent — neither can be judged here, so both are
-        // left alone (matching eslint-plugin-vue).
-        if child.tag_type == ElementType::Component || child.tag_type == ElementType::Slot {
-            return;
-        }
-
-        // The reference rule treats every tag that is not a well-known HTML, SVG
-        // or MathML element as a custom component, whatever its casing and
-        // whether or not the parser resolved it: `<router-view>`,
-        // `<keep-alive>`, `<el-card>`, and the dynamic `<component>`. An `is`
-        // attribute or binding re-targets a native tag the same way.
-        if !is_platform_tag(child.tag) || Self::has_is(child) {
-            return;
-        }
-
-        if Self::has_toggle(child) {
-            return;
-        }
-
-        ctx.error_with_help(
-            ctx.t("vue/require-toggle-inside-transition.message"),
-            &child.loc,
-            ctx.t("vue/require-toggle-inside-transition.help"),
-        );
+        Self::check_transition(ctx, element);
     }
 }
 
