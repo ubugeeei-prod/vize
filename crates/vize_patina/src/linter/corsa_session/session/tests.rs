@@ -153,11 +153,15 @@ fn open_session_projects_are_outside_the_authored_vue_corpus() {
     assert_eq!(corpus(), before, "open test project {transient:?}");
 }
 
+fn repo_root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("the crate is two levels below the repository root")
+}
+
 pub(in crate::linter::corsa_session) fn test_corsa_path() -> Option<PathBuf> {
-    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()?
-        .parent()?
-        .to_path_buf();
+    let repo_root = repo_root();
     let stable = repo_root
         .join("node_modules")
         .join("@typescript")
@@ -349,7 +353,8 @@ fn retained_document_corsa_path() -> Option<PathBuf> {
         return None;
     }
     let path = std::env::var_os("VIZE_TEST_TSGO_PATH")
-        .map(PathBuf::from)
+        // The session would resolve a relative path against the test's own project.
+        .map(|path| repo_root().join(path))
         .or_else(test_corsa_path);
     assert!(
         !required || path.is_some(),
