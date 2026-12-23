@@ -82,6 +82,7 @@ const archivedFixtureInputs = new Set([
   "crates/vize_patina/tests/fixtures/issue-7905/original-command.sh",
   "tests/_fixtures/byte-custody/npm/builder/unplugin/package.json",
   "tests/_fixtures/byte-custody/npm/cli/package.json",
+  "tests/_fixtures/byte-custody/package.json",
   "tests/_fixtures/byte-custody/pnpm-workspace.yaml",
   "tests/_fixtures/differential/lint-regressions/router-app-reachability-7932/original/command.sh",
   "tests/_fixtures/differential/lsp/string-literal-completion-original/reproduction.sh",

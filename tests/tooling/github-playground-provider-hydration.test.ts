@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { parse, parseAllDocuments, stringify } from "yaml";
 
-import { runToolCommand } from "./_helpers/tool-commands.ts";
+import { repoRoot, runToolCommand } from "./_helpers/tool-commands.ts";
 import { checkWorkflowJobSources, readRepoFile } from "./support/github-workflows.ts";
 
 const workspacePaths = ["playground", "npm/builder/vite", "npm/cli", "npm/native", "npm/ui"];
@@ -81,10 +81,12 @@ void test("the actual filtered installer reproduces missing UI and resolves the 
       devEngines: rootPackage.devEngines,
     }),
   );
+  const { patchedDependencies } = parse(readRepoFile("pnpm-workspace.yaml"));
   fs.writeFileSync(
     path.join(directory, "pnpm-workspace.yaml"),
-    stringify({ packages: workspacePaths }),
+    stringify({ packages: workspacePaths, patchedDependencies }),
   );
+  fs.cpSync(path.join(repoRoot, "patches"), path.join(directory, "patches"), { recursive: true });
   const importers: Record<string, unknown> = { ".": {} };
   for (const entry of workspacePaths) {
     const actual = JSON.parse(readRepoFile(entry, "package.json"));
@@ -120,6 +122,8 @@ void test("the actual filtered installer reproduces missing UI and resolves the 
       stringify({
         lockfileVersion: locks[1].lockfileVersion,
         settings: locks[1].settings,
+        // The snapshots below name these patches, and pnpm checks that both agree.
+        patchedDependencies: locks[1].patchedDependencies,
         importers,
         packages: locks[1].packages,
         snapshots: locks[1].snapshots,

@@ -21,7 +21,7 @@ fn inputs() -> Inputs {
         predecessor_bytes: fs::read(support::corpus().join(node_forge_security::UPDATE)).unwrap(),
         update: runtime_security_update(),
         lock: picomatch_security::reconstruct_lock_predecessor(&current_lock).unwrap(),
-        package: fs::read(support::repository().join("package.json")).unwrap(),
+        package: fs::read(support::dependency_owner("package.json")).unwrap(),
         workspace: picomatch_security::reconstruct_workspace_predecessor(&current_workspace)
             .unwrap(),
     }

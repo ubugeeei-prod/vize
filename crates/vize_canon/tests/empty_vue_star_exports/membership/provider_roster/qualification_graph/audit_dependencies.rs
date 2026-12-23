@@ -53,7 +53,7 @@ mod tests {
     #[test]
     fn audited_graph_keeps_the_complete_predecessor_without_native_credit() {
         let lock = fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap();
-        let package = fs::read(support::repository().join("package.json")).unwrap();
+        let package = fs::read(support::dependency_owner("package.json")).unwrap();
         let previous = super::super::super::load();
         let update = authorize(&previous, &lock, &package).unwrap().unwrap();
         assert_eq!(
