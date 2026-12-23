@@ -52,7 +52,7 @@ impl VirtualProject {
     ) -> CorsaResult<()> {
         for (source, declaration) in declarations {
             // One `realpath` serves both the mirror path and the ownership set.
-            let canonical = vize_carton::path::canonicalize_non_verbatim(source);
+            let canonical = self.source_identity(source);
             let Some(virtual_path) =
                 foreign_declaration_path(&self.project_root, &self.virtual_root, &canonical)?
             else {

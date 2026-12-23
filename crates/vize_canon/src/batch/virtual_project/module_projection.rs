@@ -137,9 +137,9 @@ impl VirtualProject {
                     }
                     let path =
                         self.resolve_file_dependency(file, specifier, &aliases, authored_vue_ts);
-                    let target = path.as_ref().and_then(|path| {
-                        self.find_by_original(&vize_carton::path::canonicalize_non_verbatim(path))
-                    });
+                    let target = path
+                        .as_ref()
+                        .and_then(|path| self.find_by_original(&self.source_identity(path)));
                     if target.is_some_and(is_denied_javascript_sfc) {
                         // The project owns this edge through its authored declaration;
                         // a generated TypeScript projection cannot admit a denied JS module.
@@ -243,7 +243,7 @@ impl VirtualProject {
         let mirrorable = self
             .original_index
             .keys()
-            .map(|path| vize_carton::path::canonicalize_non_verbatim(path))
+            .map(|path| self.source_identity(path))
             .collect::<FxHashSet<_>>();
         let rewrites = self
             .virtual_files_sorted()

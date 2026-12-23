@@ -39,6 +39,7 @@ impl VirtualProject {
 
         let mut project = Self {
             project_root,
+            linked_sources: Default::default(),
             runtime_root: None,
             virtual_root,
             private_batch_namespace: false,
@@ -148,11 +149,14 @@ impl VirtualProject {
         let content = profile!("canon.file.read", std::fs::read_to_string(path))?;
         #[cfg(test)]
         let content = source_content_tests::record_filesystem_read(path, content);
+        // Linked sources resolve their neighbors through the batch's links.
+        let cache = (!self.linked_sources.is_empty()).then(|| self.runtime_prop_resolve_cache());
         let registered = build_registered_file(
             path,
             Cow::Owned(content),
-            self.path_build_context(path, None),
+            self.path_build_context(path, cache.as_ref()),
         )?;
+        drop(cache);
         self.absorb_registered_file(registered)?;
         Ok(())
     }
@@ -250,7 +254,7 @@ impl VirtualProject {
     /// The context `register_path` builds `path` with.
     fn path_build_context<'a>(
         &'a self,
-        path: &Path,
+        path: &'a Path,
         runtime_prop_resolve_cache: Option<&'a RuntimePropResolveCache>,
     ) -> VirtualBuildContext<'a> {
         let package_route_path = self.is_package_route_path(path);
@@ -279,7 +283,7 @@ impl VirtualProject {
             rewriter: &self.rewriter,
             alias_rewrite_policy: Some(self.alias_rewrite_policy()),
             runtime_prop_resolve_cache,
-            canonical_path: None,
+            canonical_path: self.linked_sources.keeps(path).then_some(path),
         }
     }
 
@@ -301,7 +305,7 @@ impl VirtualProject {
             .collect();
         let canonical_paths: Vec<PathBuf> = valid_paths
             .par_iter()
-            .map(|path| vize_carton::path::canonicalize_non_verbatim(path))
+            .map(|path| self.source_identity(path))
             .collect();
         self.register_prevalidated_paths(valid_paths, &canonical_paths)
     }
@@ -330,7 +334,7 @@ impl VirtualProject {
         }
 
         // Sequential is cheaper for tiny batches than firing up rayon workers.
-        if valid_paths.len() <= 1 {
+        if valid_paths.len() <= 1 && self.linked_sources.is_empty() {
             if let Some((&path, canonical)) = valid_paths.first().zip(canonical_paths.first()) {
                 let content = profile!("canon.file.read", std::fs::read_to_string(path))?;
                 #[cfg(test)]

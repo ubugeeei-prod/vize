@@ -37,7 +37,7 @@ pub(super) fn authored_vue_ts_collides_with_sfc(
         path.to_path_buf()
     } else if relative {
         let source_dir = source_dir?;
-        source_dir.join(path)
+        vize_carton::typescript_ownership::join_specifier(source_dir, specifier)
     } else {
         // Bare and aliased paths need the project resolver. Absence cannot be
         // established from the authored directory alone.
@@ -107,7 +107,7 @@ fn missing_vue_import_is_proven_absent(
         let Some(source_dir) = source_dir else {
             return false;
         };
-        source_dir.join(path)
+        vize_carton::typescript_ownership::join_specifier(source_dir, specifier)
     } else {
         return false;
     };

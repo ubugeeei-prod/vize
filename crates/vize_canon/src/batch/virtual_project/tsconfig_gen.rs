@@ -291,8 +291,7 @@ impl VirtualProject {
             // declarations for those inferred dependencies after emit.
             let has_inferred_source_outside_root = !mirror_layout
                 && self.virtual_files.values().any(|file| {
-                    let original =
-                        vize_carton::path::canonicalize_non_verbatim(&file.original_path);
+                    let original = self.source_identity(&file.original_path);
                     !self.is_declaration_root(&original)
                         && !file.virtual_path.starts_with(&desired_root_dir)
                 });
@@ -363,11 +362,7 @@ impl VirtualProject {
             .get(&file.original_path)
             .filter(|artifacts| !artifacts.canonical_original.as_os_str().is_empty())
             .map_or_else(
-                || {
-                    std::borrow::Cow::Owned(vize_carton::path::canonicalize_non_verbatim(
-                        &file.original_path,
-                    ))
-                },
+                || std::borrow::Cow::Owned(self.source_identity(&file.original_path)),
                 |artifacts| std::borrow::Cow::Borrowed(artifacts.canonical_original.as_path()),
             );
         let declaration = crate::batch::declaration_path::is_declaration_file(&original);

@@ -33,7 +33,8 @@ fn exact_directory_imports_register_both_barrels_and_their_vue_dependency() {
         Some(nested.join("../index.ts"))
     );
     assert_eq!(
-        resolve_dependency("..", &nested, root.path(), &[]).and_then(|path| canonical_key(&path)),
+        resolve_dependency("..", &nested, root.path(), &[])
+            .and_then(|path| canonical_key(&path, &Default::default())),
         Some(parent.clone())
     );
     let mut project = VirtualProject::new(root.path()).unwrap();
