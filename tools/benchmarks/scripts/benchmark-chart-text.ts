@@ -44,8 +44,7 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     typecheckMismatch: "行によって診断結果が異なるため、時間のみを示し比率は出しません。",
     typecheckUnfinished: "完走しなかったツールがあります。エラー数は完走したツールのみ表示します。",
     dev: (files) => `Vite 開発サーバー · ${files} コンポーネント`,
-    devNote:
-      "工程ごとに時間の目盛りが異なります。棒の長さは同じ工程の中だけで比べてください。",
+    devNote: "工程ごとに時間の目盛りが異なります。棒の長さは同じ工程の中だけで比べてください。",
     files: "ファイル",
     unfinished: (kind) =>
       kind === "out-of-memory"
