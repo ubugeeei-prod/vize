@@ -66,6 +66,8 @@ pub fn to_unified(
     let rule = diagnostic.rule_name;
     let (stage, exemption, severity) = match rule {
         "parser/template" => (Stage::Surface, &PARSER_TEMPLATE, unified(diagnostic)),
+        // Both are parser errors without rule evidence, so they share one
+        // exemption. The reader still sees the rule name of the finding.
         "parser/sfc" | "parser/script" => (Stage::Surface, &PARSER_SFC, unified(diagnostic)),
         _ => {
             let entry = contract_for(rule).ok_or(UnifiedError::UnknownRule { rule })?;
