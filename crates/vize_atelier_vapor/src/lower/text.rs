@@ -99,14 +99,16 @@ pub(crate) fn transform_text_children<'a>(
         &mut run_index,
         &mut rendered_index,
     );
-    flush_text_run(
-        ctx,
-        parent_element_id,
-        block,
-        &mut values,
-        &mut has_interpolation,
-        &mut run_index,
-    );
+    if run_index.is_some() {
+        flush_text_run(
+            ctx,
+            parent_element_id,
+            block,
+            &mut values,
+            &mut has_interpolation,
+            &mut run_index,
+        );
+    }
 }
 
 #[expect(clippy::too_many_arguments, reason = "the run's accumulators recurse")]
@@ -158,14 +160,16 @@ fn collect_text_runs<'a>(
             TemplateChildNode::Element(_)
             | TemplateChildNode::If(_)
             | TemplateChildNode::For(_) => {
-                flush_text_run(
-                    ctx,
-                    parent_element_id,
-                    block,
-                    values,
-                    has_interpolation,
-                    run_index,
-                );
+                if run_index.is_some() {
+                    flush_text_run(
+                        ctx,
+                        parent_element_id,
+                        block,
+                        values,
+                        has_interpolation,
+                        run_index,
+                    );
+                }
                 *rendered_index += 1;
             }
             _ => {}
