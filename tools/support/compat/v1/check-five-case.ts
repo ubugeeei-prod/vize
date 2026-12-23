@@ -291,26 +291,10 @@ function report(
 }
 
 /** Everything the command prints on stderr, with the project directory replaced. */
-function progress(kind: SourceKind, files: string[], findings: AuthoredFinding[]) {
-  // Script syntax errors come from the fast CLI pass first. That pass cannot
-  // finish the semantic diagnostics, so the command repeats it on a session.
-  const syntax = findings.flatMap(({ line, column, message }) => {
-    const match = /^\[(TS1\d{3})\] (.+)$/u.exec(message);
-    return match && kind !== "vue" ? [[line, column, match[1], match[2]]] : [];
-  });
+function progress(files: string[]) {
   return [
     `Building Corsa virtual project for ${files.length} files under <project>...`,
     `Running Corsa diagnostics for ${files.length} files...`,
-    ...files.flatMap((file) =>
-      syntax.map(
-        ([line, column, code, text]) => `${file}(${line},${column}): error ${code}: ${text}`,
-      ),
-    ),
-    ...(syntax.length > 0
-      ? [
-          "\u001b[33mwarning:\u001b[0m corsa: Corsa CLI fast path unavailable; degraded to the slower project-session API (check failure: corsa error (exit code 2): Corsa CLI semantic diagnostics are incomplete after a syntax error:). Type checking continues on a slower path.",
-        ]
-      : []),
     "",
   ].join("\n");
 }
@@ -379,11 +363,7 @@ function step(kind: SourceKind, mode: VueMode, { files, edits, findings }: Autho
     files,
     edits,
     status: diagnostics.length > 0 ? 1 : 0,
-    progress: progress(
-      kind,
-      files.map((f) => f.file),
-      findings,
-    ),
+    progress: progress(files.map((f) => f.file)),
     report: report(
       files.map(({ file }) => ({ file, diagnostics })),
       tsconfig(kind, mode).compilerOptions,
