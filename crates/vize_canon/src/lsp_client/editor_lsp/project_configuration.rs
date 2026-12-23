@@ -3,7 +3,7 @@
 use super::{EditorLspSession, attached_snapshot::SnapshotLease};
 use crate::corsa_bridge::DiagnosingSnapshot;
 use corsa::{
-    api::{ApiClient, UpdateSnapshotParams},
+    api::{ApiClient, ApiDialect, UpdateSnapshotParams},
     runtime::block_on,
 };
 #[cfg(unix)]
@@ -75,24 +75,30 @@ impl DiagnosingApi {
         admitted_options: &Value,
     ) -> Result<DiagnosingSnapshot, ConfigurationError> {
         self.observe_with_params(uri, config, admitted_options, None)
+            .map(|(observed, _)| observed)
     }
 
+    /// Observe the options, and list the program's files when `params` refreshes
+    /// disk state that this connection does not share with the editor.
     pub(super) fn observe_with_params(
         &self,
         uri: &str,
         config: &Path,
         admitted_options: &Value,
         params: Option<UpdateSnapshotParams>,
-    ) -> Result<DiagnosingSnapshot, ConfigurationError> {
+    ) -> Result<(DiagnosingSnapshot, Vec<String>), ConfigurationError> {
         let communication = |error| {
             ConfigurationError::Communication(cstr!("cannot observe diagnosing options: {error}"))
         };
+        let mut lists_files = false;
         let mut snapshot = if let Some(params) = params {
+            let refreshes_disk = params.file_changes.is_some();
             // Authored program refreshes explicitly invalidate files. The editor
             // endpoint cannot accept file notifications, so preserve that request.
-            SnapshotLease::Managed(
-                block_on(self.client.update_snapshot(params)).map_err(communication)?,
-            )
+            let managed = block_on(self.client.update_snapshot(params)).map_err(communication)?;
+            lists_files =
+                refreshes_disk && self.client.dialect() == Some(ApiDialect::DerivedSnapshots);
+            SnapshotLease::Managed(managed)
         } else {
             SnapshotLease::attached(&self.client).map_err(communication)?
         };
@@ -111,12 +117,25 @@ impl DiagnosingApi {
             if &project.compiler_options != admitted_options {
                 return Err(ConfigurationError::Changed);
             }
-            Ok(DiagnosingSnapshot {
-                handle: snapshot.handle().clone(),
-                projects: snapshot.projects().to_vec(),
-                changes: snapshot.changes().clone(),
-                project,
-            })
+            let files = if lists_files {
+                let files = block_on(self.client.raw_json_request(
+                    "getSourceFileNames",
+                    serde_json::json!({"snapshot":snapshot.handle(),"project":project.id}),
+                ))
+                .map_err(communication)?;
+                serde_json::from_value(files).map_err(|error| communication(error.into()))?
+            } else {
+                Vec::new()
+            };
+            Ok((
+                DiagnosingSnapshot {
+                    handle: snapshot.handle().clone(),
+                    projects: snapshot.projects().to_vec(),
+                    changes: snapshot.changes().clone(),
+                    project,
+                },
+                files,
+            ))
         })();
         let cleanup = snapshot.release().map_err(communication);
         match (result, cleanup) {
