@@ -4,8 +4,14 @@ use rustc_hash::FxHashMap;
 
 /// Parse JSON and load into message map
 ///
-/// Keys and values are copied and leaked: a catalog lives for the process.
-pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &str) {
+/// `keep` turns a slice of `json` into text that lives for the process: an
+/// embedded catalog already does, a catalog read at runtime copies each
+/// message. Only a value with an escape is always copied.
+pub(super) fn load_json<'a>(
+    map: &mut FxHashMap<&'static str, &'static str>,
+    json: &'a str,
+    keep: impl Fn(&'a str) -> &'static str,
+) {
     // Fast JSON parsing for flat key-value objects
     // Format: { "key": "value", "key2": "value2", ... }
     let json = json.trim();
@@ -15,6 +21,8 @@ pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &
 
     let content = json.get(1..json.len() - 1).unwrap_or_default();
     let bytes = content.as_bytes();
+    // An entry takes about a hundred bytes; growing the map rehashes them all.
+    map.reserve(content.len() / 100);
     let at = |index: usize| bytes.get(index).copied();
     let mut idx = 0;
 
@@ -66,10 +74,14 @@ pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &
 
         // Parse value (handle escaped quotes)
         let value_start = idx;
+        let mut escaped = false;
         while let Some(byte) = at(idx) {
             match byte {
                 b'"' => break,
-                b'\\' => idx += 2,
+                b'\\' => {
+                    escaped = true;
+                    idx += 2;
+                }
                 _ => idx += 1,
             }
         }
@@ -90,12 +102,13 @@ pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &
             continue;
         };
 
-        // Unescape and leak to get 'static lifetime
-        // This is safe because we only load once at startup
-        let key: &'static str = Box::leak(key.to_string().into_boxed_str());
-        let value: &'static str = Box::leak(unescape_json_string(value).into_boxed_str());
+        let value: &'static str = if escaped {
+            Box::leak(unescape_json_string(value).into_boxed_str())
+        } else {
+            keep(value)
+        };
 
-        map.insert(key, value);
+        map.insert(keep(key), value);
     }
 }
 
