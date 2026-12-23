@@ -21,8 +21,9 @@ impl Translator {
         if slot.get().is_some() {
             return false;
         }
+        // Copy message by message, so a rejected `json` leaves nothing behind.
         let mut messages = MessageMap::default();
-        load_json(&mut messages, json);
+        load_json(&mut messages, json, |text| Box::leak(Box::from(text)));
         !messages.is_empty() && slot.set(messages).is_ok()
     }
 

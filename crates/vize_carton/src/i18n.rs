@@ -320,7 +320,7 @@ impl Default for Translator {
 static GLOBAL_TRANSLATOR: Lazy<Translator> = Lazy::new(|| {
     // English: the JSON catalog plus the Rust-side `(key, en)` tables.
     let mut english = MessageMap::default();
-    load_json(&mut english, include_str!("i18n/en.json"));
+    load_json(&mut english, include_str!("i18n/en.json"), |text| text);
     crate::i18n_supplemental::register(&mut english);
     let translator = Translator {
         english,
