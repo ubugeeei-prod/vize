@@ -39,7 +39,7 @@ function attempt(): LspCapture {
     glibc: "2.39",
     binary: context.binary,
     sha256: context.binarySha256,
-    version: "vize-lsp 1.2.3",
+    version: "vize-lsp 1.2.3-dev",
     vue: { ...context.vue },
     rows: expectedLspRows(),
   };
@@ -134,7 +134,8 @@ void test("stale or identically corrupted server captures are refused", () => {
   const mutations: Array<(a: LspCapture) => void> = [
     (a) => (a.sha256 = "0".repeat(64)),
     (a) => (a.binary += ".other"),
-    (a) => (a.version = "vize-lsp 1.2.2"),
+    (a) => (a.version = "vize-lsp 1.2.2-dev"),
+    (a) => (a.version = "vize-lsp 1.2.3"),
     (a) => (a.node = "v22.0.0"),
     (a) => (a.os = "darwin"),
     (a) => (a.glibc = null),
