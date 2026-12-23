@@ -119,7 +119,7 @@ content mapper は `node_modules` にあるプログラムです。そのため 
 | `bun --check --runExternalCode src/main.ts`          | ファイルとその import（実行前）                        |
 | `Bun.build({ …, check: { runExternalCode: true } })` | エントリーポイントとその import（バンドルと同時）      |
 
-テストを型チェックするには、`bun:test` の型が必要です。`bun add -d @types/bun` を実行し、`compilerOptions` に `"types": ["bun"]` を追加してください。これがないと Bun は `TS2307` を報告し、テストを実行しません。
+テストを型チェックするには、`bun:test` の型が必要です。`bun add -d @types/bun` を実行し、`compilerOptions` の `types` に、既存の項目を残したまま `"bun"` を追加してください。`types` がなければ `"types": ["bun"]` と書きます。TypeScript 7 は `types` に書かれていない `@types` パッケージを自動では読み込まないので、これで他の型が外れることはありません。Bun の型がないと Bun は `TS2307` を報告し、テストを実行しません。
 
 content mapper が働くのは型チェックだけです。`.vue` を実行・テスト・バンドルするには、上で説明したプラグインも必要です。
 
