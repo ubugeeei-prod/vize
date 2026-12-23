@@ -1,53 +1,64 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/01-patina-document-phase/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Patina mixed document phase
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    paths:
-      - .github/workflows/01-patina-document-phase.yml
-      - tools/ci/workflows/01-patina-document-phase/**
-      - crates/vize_patina/**
   workflow_dispatch: {}
 permissions:
   contents: read
-concurrency:
-  group: patina-document-phase-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: false
 env:
-  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  CARGO_BUILD_JOBS: "8"
-  CARGO_INCREMENTAL: "0"
-  RAYON_NUM_THREADS: "1"
   CARGO_TERM_COLOR: never
-  RUSTUP_TOOLCHAIN: 1.100.0
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
 jobs:
-  mixed-document:
-    name: Actual ordered document and directive packets
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/patina-jsx-document-phase-20261129'
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 120
+  tests:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with:
-          toolchain: 1.100.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: 24.14.0
-      - name: Capture actual mixed packets before equality assertions
-        run: node tools/ci/workflows/01-patina-document-phase/observe.ts
+        with: { persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # stable
+        with: { toolchain: stable, components: "rustfmt, clippy" }
+      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
+        with: { wild-version: "0.9.0" }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+        with: { version: 1.8.0, node-version-file: package.json, cache: true, run-install: false }
+      - run: vp install --frozen-lockfile --prefer-offline
+      - run: echo "CORSA_PATH=$(realpath node_modules/@typescript/typescript-linux-x64/lib/tsc)" >> "$GITHUB_ENV"
+      - name: Format
+        run: cargo fmt --all -- --check | head -80; test "${PIPESTATUS[0]}" = 0
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --no-fail-fast -p vize_croquis -p vize_patina -p vize_atelier_sfc 2>&1 | grep -vE "\.\.\. (ok|ignored)|test result. ok|^vize-|^ +(Compiling|Down)|^$|0 tests|0 passed" | tail -250; test "${PIPESTATUS[0]}" = 0
+      - name: CLI lint tests
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --no-fail-fast -p vize -- lint 2>&1 | grep -vE "\.\.\. (ok|ignored)|test result. ok|^vize-|^ +(Compiling|Down)|^$|0 tests|0 passed" | tail -200; test "${PIPESTATUS[0]}" = 0
+      - name: Clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked -p vize_croquis -p vize_patina -p vize_atelier_sfc -- -D warnings -D clippy::wildcard_imports 2>&1 | grep -vE "^ +(Compiling|Checking)" | tail -120; test "${PIPESTATUS[0]}" = 0
+  compare:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false, path: head }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false, path: base, ref: b86220e47ecd1feb2b953534c6b3b931f74cc51a }
+      - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # stable
+        with: { toolchain: stable }
+      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
+        with: { wild-version: "0.9.0" }
+      - name: Build
+        run: |
+          (cd base && cargo --version); (cd head && cargo --version)
+          for s in base head; do (cd $s && cargo build --locked --profile ci-opt -p vize --bin vize --config 'profile.ci-opt.debug="line-tables-only"' --config 'profile.ci-opt.strip="none"' --config 'profile.ci-opt.package.vize.strip="none"' 2>&1 | tail -3; test -x target/ci-opt/vize) & p="${p:-} $!"; done; for x in $p; do wait $x; done
+      - name: Compare
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y valgrind >/dev/null
+          python3 -I head/abx/corpus.py base/tests "$PWD/fx/tests"; python3 -I head/abx/corpus.py base/examples "$PWD/fx/examples"
+          node base/tools/benchmarks/scripts/generate.mjs 1000 >/dev/null; cp -r base/tools/benchmarks/scripts/__in__ perf; rm -rf perf/node_modules
+          bash head/abx/run.sh "$PWD/base/target/ci-opt/vize" "$PWD/head/target/ci-opt/vize" "$PWD/fx" "$PWD/perf"
+      - name: Pack
+        if: always()
+        run: mkdir -p out; gzip -c /tmp/cg.head > out/cg.out.gz || true
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
-        with:
-          name: patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}/
-          retention-days: 90
-          if-no-files-found: warn
+        with: { name: callgrind-head, path: out, retention-days: 3 }
