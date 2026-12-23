@@ -33,10 +33,7 @@ jobs:
           cargo test --locked --profile ci -p vize_maestro --lib --no-run 2>&1 | tail -3
           for checker in nuxt-checker historical-checker; do
             tsc="$(realpath tests/node_modules/$checker-linux-x64/lib/tsc)"; "$tsc" --version
-            for i in $(seq 15); do
+            for i in $(seq 2); do
               VIZE_TEST_TSGO_PATH="$tsc" CORSA_PATH="$tsc" cargo test --locked --profile ci -p vize_maestro --lib -- editor_unparsed_art_script_tests:: --nocapture --test-threads=1 2>&1 | grep -E "ART-BENCH|left:|test result" || true
             done
           done
-      - name: Check the malformed roster
-        if: always()
-        run: cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports -- configured_native_refuses_erasure --nocapture 2>&1 | grep -vE "^\s*(Compiling|Downloaded)" | cut -c1-600 | tail -30

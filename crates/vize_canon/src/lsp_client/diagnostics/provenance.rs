@@ -31,6 +31,12 @@ impl CorsaProjectClient {
                     .ok_or_else(|| cstr!("Missing fresh editor diagnostics for {uri}"))?;
                 if !pull.is_empty() && !self.can_use_attached_semantic_api() {
                     let evidence = self.editor_phase_evidence(uri);
+                    eprintln!("ART-BENCH pull {}", serde_json::to_string(&pull).unwrap());
+                    match &evidence {
+                        Ok(Some(rows)) => eprintln!("ART-BENCH rows {}", serde_json::to_string(rows).unwrap()),
+                        Ok(None) => eprintln!("ART-BENCH rows none"),
+                        Err(error) => eprintln!("ART-BENCH rows error {error}"),
+                    }
                     crate::corsa_bridge::native_operation::checkpoint()?;
                     match evidence {
                         Ok(Some(rows)) => attach_matching_phases(&mut pull, &rows),
@@ -68,6 +74,7 @@ impl CorsaProjectClient {
         let document_uri = self.editor_document_uri(uri);
         self.refresh_acknowledged_editor_snapshot(&document_uri)?;
         let Some(session) = self.session.as_ref() else {
+            eprintln!("ART-BENCH no session");
             return Ok(None);
         };
         let Some(text) = self.document_texts.get(uri) else {
@@ -89,9 +96,11 @@ impl CorsaProjectClient {
         ))
         .map_err(|error| cstr!("Cannot verify the editor source: {error}"))?
         else {
+            eprintln!("ART-BENCH no source file {name}");
             return Ok(None);
         };
         if decode_lifetime_project_snapshot_text(&encoded, &name) != Ok(text.as_str()) {
+            eprintln!("ART-BENCH text differs {:?}", decode_lifetime_project_snapshot_text(&encoded, &name).map(str::len));
             return Ok(None);
         }
         let rows = native_diagnostics::read(client, &snapshot, project, &document_uri)?;
