@@ -1,6 +1,7 @@
 //! Owned links to existing authored workspace shadows, never fresh type copies.
 
 mod candidates;
+mod claims;
 #[cfg(test)]
 mod dirty_propagation_tests;
 mod install_roots;
@@ -42,6 +43,8 @@ struct PackageLinkReceiptEntry {
 pub(crate) struct WorkspaceAliasPlan {
     pub(super) links: Vec<PackageNodeModulesLink>,
     pub(super) targets: FxHashMap<PathBuf, PathBuf>,
+    /// Links onto a package's own generated folder, with no file planned below.
+    pub(super) linked_packages: FxHashSet<PathBuf>,
     pub(super) revision: u64,
 }
 
@@ -57,6 +60,13 @@ pub(super) struct WorkspaceAliasCandidate {
 
 impl WorkspaceAliasPlan {
     fn next(candidates: Vec<WorkspaceAliasCandidate>, previous: &Self) -> Self {
+        let linked_packages = candidates
+            .iter()
+            .filter(|candidate| {
+                candidate.insertion_authority == WorkspaceAliasAuthority::LinkedPackage
+            })
+            .map(|candidate| candidate.raw_alias.clone())
+            .collect();
         let mut links = rebase::plan_aliases(candidates);
         links.sort_by(|left, right| {
             (&left.virtual_dir, &left.real_dir).cmp(&(&right.virtual_dir, &right.real_dir))
@@ -86,6 +96,7 @@ impl WorkspaceAliasPlan {
         Self {
             links,
             targets,
+            linked_packages,
             revision,
         }
     }
@@ -233,10 +244,6 @@ impl VirtualProject {
         workspace_alias_targets: &FxHashMap<PathBuf, PathBuf>,
     ) {
         rebase::descendants_with_owned_priority(links, workspace_alias_targets);
-    }
-
-    pub(super) fn workspace_alias_claims(&self, plan: &WorkspaceAliasPlan) -> FxHashSet<PathBuf> {
-        rebase::claims_with_source_coordinates(&plan.targets)
     }
 
     pub(super) fn install_workspace_alias_scopes(

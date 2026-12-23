@@ -28,6 +28,8 @@ pub(super) enum WorkspaceAliasAuthority {
     #[default]
     DuplicateTraversalBridge,
     SelectedWorkspaceDependency,
+    /// The package's own generated folder, reached as TypeScript reaches it.
+    LinkedPackage,
 }
 
 #[derive(Clone, Default)]
@@ -66,6 +68,24 @@ impl PackageShadowTopology {
         self.aliases.insert(alias.clone(), target);
         self.alias_authorities
             .insert(alias, WorkspaceAliasAuthority::SelectedWorkspaceDependency);
+    }
+
+    pub(super) fn link_package(&mut self, install: PathBuf, package: &Path) {
+        if install == package {
+            return;
+        }
+        self.aliases.insert(install.clone(), package.to_path_buf());
+        self.alias_authorities
+            .insert(install, WorkspaceAliasAuthority::LinkedPackage);
+    }
+
+    pub(super) fn linked_targets(&self) -> impl Iterator<Item = &PathBuf> {
+        self.aliases
+            .iter()
+            .filter(|(alias, _)| {
+                self.alias_authority(alias) == WorkspaceAliasAuthority::LinkedPackage
+            })
+            .map(|(_, target)| target)
     }
 
     pub(super) fn alias_authority(&self, alias: &Path) -> WorkspaceAliasAuthority {
@@ -203,9 +223,11 @@ impl VirtualProject {
                     &route.manifest_path,
                 )]
             } else if let Some(root) = plan.selected_install_shadow(self, binding) {
-                topology
-                    .install_roots
-                    .insert(root.clone(), route.manifest_path.clone());
+                if plan.link_target(self, route, &root).is_none() {
+                    topology
+                        .install_roots
+                        .insert(root.clone(), route.manifest_path.clone());
+                }
                 vec![root]
             } else if let (Some(package_name), Some(importer_dir)) = (
                 route.package_name.as_deref(),
@@ -219,6 +241,13 @@ impl VirtualProject {
                 return Some(topology);
             };
             for shadow_root in shadow_roots {
+                // The traversal above already pinned the package's own folder.
+                if !binding.specifier.starts_with('#')
+                    && let Some(linked) = plan.link_target(self, route, &shadow_root)
+                {
+                    topology.link_package(shadow_root, &linked);
+                    continue;
+                }
                 let mut traversal = PackageShadowTraversal::default();
                 #[cfg(test)]
                 {
@@ -304,17 +333,25 @@ impl VirtualProject {
         nested_routes.extend(private_dependencies.iter());
         nested_routes.sort_by(|left, right| left.manifest_path.cmp(&right.manifest_path));
         nested_routes.dedup();
-        for nested in nested_routes {
+        for nested in &nested_routes {
             let Some(package_name) = nested.package_name.as_deref() else {
                 continue;
             };
-            self.collect_route_shadow_topology(
-                nested,
-                &shadow_root.join("node_modules").join(package_name),
-                traversal,
-                topology,
-                plan,
-            );
+            let install = shadow_root.join("node_modules").join(package_name);
+            // Two packages of one name cannot share a link.
+            let linked = nested_routes
+                .iter()
+                .all(|other| {
+                    other.package_name.as_deref() != Some(package_name)
+                        || other.manifest_path == nested.manifest_path
+                })
+                .then(|| plan.link_target(self, nested, &install))
+                .flatten();
+            let root = linked.as_ref().unwrap_or(&install);
+            self.collect_route_shadow_topology(nested, root, traversal, topology, plan);
+            if let Some(linked) = &linked {
+                topology.link_package(install, linked);
+            }
         }
         self.collect_workspace_dependency_shadows(route, shadow_root, traversal, topology, plan);
         self.collect_package_json_module_shadows(

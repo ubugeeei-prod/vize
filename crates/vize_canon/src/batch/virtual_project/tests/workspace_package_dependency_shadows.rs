@@ -5,7 +5,9 @@ use crate::{PackageResolutionContext, PackageRoute, PackageRouteBinding};
 
 use super::{VirtualProject, unique_case_dir};
 
+mod linked_packages;
 mod pnpm_workspace_routes;
+mod routes_support;
 
 #[test]
 fn workspace_build_shadow_mirrors_source_dependency_tree() {

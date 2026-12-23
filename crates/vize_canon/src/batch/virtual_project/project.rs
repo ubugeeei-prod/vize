@@ -76,6 +76,7 @@ impl VirtualProject {
             package_shadow_artifacts: FxHashMap::default(),
             retired_package_shadow_paths: FxHashSet::default(),
             package_shadow_file_owners: FxHashMap::default(),
+            package_placement: Default::default(),
             package_shadow_groups: Default::default(),
             #[cfg(test)]
             package_shadow_listings: 0,

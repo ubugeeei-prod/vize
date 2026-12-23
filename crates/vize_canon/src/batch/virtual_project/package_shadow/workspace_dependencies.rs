@@ -96,6 +96,24 @@ impl WorkspaceShadowPlan {
     }
 }
 
+impl WorkspaceShadowPlan {
+    /// The folder a link at `install` leads to, when every importer that looks
+    /// there means this package.
+    pub(super) fn link_target(
+        &self,
+        project: &VirtualProject,
+        route: &crate::PackageRoute,
+        install: &Path,
+    ) -> Option<PathBuf> {
+        let expected = identity(route);
+        self.incoming
+            .get(install)
+            .is_none_or(|found| found.iter().all(|other| *other == expected))
+            .then(|| project.linked_package_root(route))
+            .flatten()
+    }
+}
+
 impl VirtualProject {
     pub(super) fn workspace_shadow_plan(&self) -> WorkspaceShadowPlan {
         let mut identities = FxHashMap::<String, FxHashSet<_>>::default();
@@ -275,6 +293,15 @@ impl VirtualProject {
             let Some((group, tail)) = remaining.split_at_checked(count) else {
                 break;
             };
+            let one_package = group
+                .iter()
+                .all(|(_, route, _)| identity(route) == identity(dependency));
+            if one_package && let Some(linked) = plan.link_target(self, dependency, shadow) {
+                self.collect_route_shadow_topology(dependency, &linked, traversal, topology, plan);
+                topology.link_package(shadow.clone(), &linked);
+                remaining = tail;
+                continue;
+            }
             let shared_target = target.as_ref().filter(|target| {
                 group.iter().all(|(_, route, candidate)| {
                     identity(route) == identity(dependency) && candidate.as_ref() == Some(*target)

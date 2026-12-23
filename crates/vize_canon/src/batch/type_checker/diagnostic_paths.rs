@@ -12,6 +12,13 @@ impl BatchTypeChecker {
     pub fn set_diagnostic_paths<'a>(&mut self, paths: impl IntoIterator<Item = &'a Path>) {
         self.project.set_diagnostic_paths(paths);
     }
+
+    /// Give each workspace package one generated folder that its importers
+    /// reach through links, as TypeScript does. For a one-shot check without
+    /// declaration output; enable before scanning.
+    pub fn link_workspace_packages(&mut self) {
+        self.project.link_workspace_packages();
+    }
 }
 
 #[cfg(test)]
