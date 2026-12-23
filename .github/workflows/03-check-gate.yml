@@ -6,7 +6,7 @@ permissions:
 jobs:
   speed:
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -24,4 +24,4 @@ jobs:
           npx -y pnpm@10 dev:prepare
           npx -y pnpm@10 exec vue-tsc --version || true
           cd "$GITHUB_WORKSPACE"
-          node tools/bench-712/speed.mjs "$RUNNER_TEMP/bench" "$PWD/tools/bench-712/gen.mjs" "$RUNNER_TEMP/ui"
+          node tools/bench-712/sweep.mjs "$RUNNER_TEMP/bench" "$RUNNER_TEMP/ui"
