@@ -9,7 +9,6 @@ use super::{NODE_MODULES_DIR, TARGET_DIR, VIZE_CACHE_DIR};
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct SupportedFileOptions {
     pub(super) include_js: bool,
-    pub(super) include_jsx: bool,
 }
 
 pub(super) fn path_has_component(path: &Path, component_name: &str) -> bool {
@@ -136,7 +135,6 @@ pub(super) fn is_supported_check_file_with_options(
         path,
         CheckFileOptions {
             include_js: options.include_js,
-            include_jsx: options.include_jsx,
         },
     )
 }

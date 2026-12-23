@@ -6,6 +6,9 @@ pub(in crate::ide) struct JsxVirtualTs {
     pub(in crate::ide) code: String,
     pub(in crate::ide) mappings: Vec<VizeMapping>,
     pub(in crate::ide) import_source_map: vize_canon::batch::ImportSourceMap,
+    /// Whether the project's options admit the file to its program.
+    #[cfg(feature = "native")]
+    pub(in crate::ide) reports_diagnostics: bool,
 }
 
 #[cfg(test)]
@@ -23,5 +26,7 @@ pub(in crate::ide) fn generate_jsx_virtual_ts(
         code: generated.code.into(),
         mappings: generated.mappings,
         import_source_map: Default::default(),
+        #[cfg(feature = "native")]
+        reports_diagnostics: true,
     })
 }

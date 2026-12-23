@@ -25,6 +25,11 @@ impl JsxService {
         else {
             return vec![];
         };
+        // The project's options decide what is reported, not the fact that the
+        // file is open for hover.
+        if !virtual_ts.reports_diagnostics {
+            return vec![];
+        }
 
         let Ok(corsa_diags) = bridge.get_diagnostics(&uri).await else {
             return vec![];

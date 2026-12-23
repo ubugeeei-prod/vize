@@ -82,15 +82,11 @@ pub(crate) fn installed_package_manifest_with_reader(
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct PackageSourceOptions {
     include_javascript: bool,
-    include_jsx: bool,
 }
 
 impl PackageSourceOptions {
-    pub const fn new(include_javascript: bool, include_jsx: bool) -> Self {
-        Self {
-            include_javascript,
-            include_jsx,
-        }
+    pub const fn new(include_javascript: bool) -> Self {
+        Self { include_javascript }
     }
 }
 

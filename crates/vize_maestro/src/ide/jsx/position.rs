@@ -276,7 +276,9 @@ mod tests {
                 &JsxVirtualTs {
                     code: virtual_ts.into(),
                     mappings: mappings.to_vec(),
-                    import_source_map: Default::default()
+                    import_source_map: Default::default(),
+                    #[cfg(feature = "native")]
+                    reports_diagnostics: true,
                 },
                 source,
                 0,

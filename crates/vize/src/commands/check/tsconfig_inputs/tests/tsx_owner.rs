@@ -32,7 +32,6 @@ fn tsconfig_for_files_can_use_referenced_tsx_owner_when_jsx_is_enabled() {
     let owner = super::super::resolve_tsconfig_for_files(
         Some(&root),
         &[widget],
-        true,
         &mut super::TsconfigInputCache::default(),
     );
 

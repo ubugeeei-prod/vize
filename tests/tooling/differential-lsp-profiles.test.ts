@@ -21,6 +21,7 @@ test("authored LSP profiles preserve the historical default and reject unsupport
       ["lsp/regression/jsx-classic-map-scope-control-12477-references", "javascriptreact"],
       ["lsp/regression/jsx-intrinsic-hover-10521-jsx", "javascriptreact"],
       ["lsp/regression/jsx-intrinsic-hover-10521-tsx", "typescriptreact"],
+      ["lsp/regression/jsx-javascript-modes", "javascriptreact"],
       ["lsp/regression/jsx-map-default-parameter-12477", "javascriptreact"],
       ["lsp/regression/jsx-style-opt-out-14488-jsx", "typescriptreact"],
       ["lsp/regression/jsx-style-opt-out-14488-tsx", "typescriptreact"],

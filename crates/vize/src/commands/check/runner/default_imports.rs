@@ -119,12 +119,8 @@ pub(super) fn collect_default_roots(
             resolver,
         );
     }
-    let groups = resolve_tsconfig_program_inputs(
-        context.tsconfig_path,
-        &inputs,
-        context.import_options.include_jsx,
-        tsconfig_input_cache,
-    );
+    let groups =
+        resolve_tsconfig_program_inputs(context.tsconfig_path, &inputs, tsconfig_input_cache);
     if keeps_invocation_program(&groups, context.tsconfig_path, canonical_paths) {
         return complete_default_run_files(
             inputs,
@@ -152,7 +148,6 @@ fn collect_default_run_inputs(
         collect_default_check_files(
             context.project_root,
             context.tsconfig_path,
-            context.import_options.include_jsx,
             tsconfig_input_cache,
         )
     );
@@ -193,12 +188,7 @@ fn complete_default_run_files(
         mut package_routes,
     } = discovered;
     // A referenced project's source is reported by its own program (#11642).
-    retain_program_owned_sources(
-        context.tsconfig_path,
-        &mut authored,
-        context.import_options.include_jsx,
-        tsconfig_input_cache,
-    );
+    retain_program_owned_sources(context.tsconfig_path, &mut authored, tsconfig_input_cache);
     reported_files.extend(canonical_file_set(&authored, canonical_paths));
     let before_ambient_files = files.len();
     vize_l0::profile!(
@@ -304,7 +294,6 @@ pub(super) fn register_explicit_ambient_imports_with_session(
     let explicit_program_files = collect_default_check_files(
         context.project_root,
         Some(context.tsconfig_path),
-        context.import_options.include_jsx,
         tsconfig_input_cache,
     )
     .into_iter()

@@ -111,7 +111,7 @@ fn next_wave(
     canonical_paths: &mut CanonicalPathCache,
     seen: &mut FxHashSet<PathBuf>,
 ) -> Vec<PathBuf> {
-    let source_options = PackageSourceOptions::new(options.include_js, options.include_jsx);
+    let source_options = PackageSourceOptions::new(options.include_js);
     let mut next = Vec::new();
     for path in wave {
         let Some(dir) = path.parent() else {
@@ -369,7 +369,7 @@ fn resolve_package_misses(
     options: ImportFileOptions,
     scope: AliasScope,
 ) {
-    let source_options = PackageSourceOptions::new(options.include_js, options.include_jsx);
+    let source_options = PackageSourceOptions::new(options.include_js);
     let mut seen = FxHashSet::default();
     let mut jobs = Vec::new();
     for import in imports {

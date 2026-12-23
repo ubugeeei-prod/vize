@@ -11,7 +11,6 @@ fn options(selection: InputSelection) -> FileCollectionOptions {
         respect_ignore_files: false,
         include_hidden: false,
         include_js: false,
-        include_jsx: false,
         selection,
     }
 }

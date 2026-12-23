@@ -38,7 +38,6 @@ fn collected(root: &Path) -> Vec<String> {
     super::collect_default_check_files(
         root,
         Some(&root.join("tsconfig.json")),
-        false,
         &mut TsconfigInputCache::default(),
     )
     .iter()
@@ -80,7 +79,6 @@ fn a_bracket_page_belongs_to_the_project_that_names_it() {
         resolve_tsconfig_for_files(
             Some(&root.join("tsconfig.json")),
             &[root.join(file)],
-            false,
             &mut TsconfigInputCache::default(),
         )
         .unwrap()

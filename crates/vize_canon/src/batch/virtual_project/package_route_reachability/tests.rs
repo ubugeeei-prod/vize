@@ -6,7 +6,7 @@ use super::{
     scan_package_route_reachability_with_budget,
 };
 
-const SOURCE_OPTIONS: crate::PackageSourceOptions = crate::PackageSourceOptions::new(true, true);
+const SOURCE_OPTIONS: crate::PackageSourceOptions = crate::PackageSourceOptions::new(true);
 
 #[test]
 fn cycles_and_duplicate_edges_have_exact_unique_work() {

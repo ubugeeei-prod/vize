@@ -136,7 +136,6 @@ impl OwnedDeclarations<'_> {
             project,
             ProgramInputOptions {
                 include_hidden_tsconfig_roots: true,
-                include_jsx: false,
                 selection,
                 include_walk,
             },

@@ -16,7 +16,6 @@ fn owner(root: &Path, file: PathBuf) -> PathBuf {
     resolve_tsconfig_for_files(
         Some(&root.join("tsconfig.json")),
         &[file],
-        false,
         &mut TsconfigInputCache::default(),
     )
     .unwrap()

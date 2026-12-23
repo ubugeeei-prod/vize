@@ -114,7 +114,7 @@ void percent
 }
 
 #[test]
-fn jsx_imports_are_resolved_only_when_jsx_typecheck_is_enabled() {
+fn jsx_imports_are_resolved_only_with_allow_js() {
     let root = std::env::temp_dir().join(cstr!("vize-imports-jsx-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("src")).unwrap();
@@ -126,14 +126,17 @@ fn jsx_imports_are_resolved_only_when_jsx_typecheck_is_enabled() {
         std::slice::from_ref(&entry),
         &root,
         &mut CanonicalPathCache::default(),
-        false,
+        true,
         None,
     );
     let enabled = collect_transitive_local_imports(
         &[entry],
         &root,
         &mut CanonicalPathCache::default(),
-        true,
+        ImportFileOptions {
+            include_js: true,
+            include_jsx: false,
+        },
         None,
     );
 

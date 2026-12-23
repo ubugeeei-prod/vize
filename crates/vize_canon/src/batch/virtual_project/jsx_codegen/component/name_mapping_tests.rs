@@ -19,8 +19,13 @@ fn jsx_and_tsx_preserve_complete_quoted_and_unquoted_prop_name_coordinates() {
                 .lines()
                 .find(|line| line.starts_with("export const view ="))
                 .unwrap();
+            // A `.jsx` module reaches the helpers through their namespace.
+            let expected_statement = match lang {
+                JsxLang::Tsx => STATEMENT.to_owned(),
+                JsxLang::Jsx => STATEMENT.replace("__vize_jsx_", "__vize_jsx.__vize_jsx_"),
+            };
             assert_eq!(
-                statement, STATEMENT,
+                statement, expected_statement,
                 "generated TypeScript bytes stay unchanged"
             );
             let start = generated.code.find("export const view =").unwrap();
@@ -41,7 +46,7 @@ fn jsx_and_tsx_preserve_complete_quoted_and_unquoted_prop_name_coordinates() {
                 ("名称", "名称"),
             ] {
                 let quoted = vize_l0::cstr!("\"{generated_name}\"");
-                let key = STATEMENT.find(quoted.as_str()).unwrap();
+                let key = expected_statement.find(quoted.as_str()).unwrap();
                 let authored = source.find(authored_name).unwrap();
                 expected.push(VizeSubSpan {
                     gen_range: key + 1..key + quoted.len() - 1,

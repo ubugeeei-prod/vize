@@ -53,6 +53,7 @@ pub struct OwnershipSpec {
     out_dir: Option<Option<TsconfigWildcard>>,
     declaration_dir: Option<Option<TsconfigWildcard>>,
     allow_js: Option<bool>,
+    check_js: Option<bool>,
 }
 
 impl OwnershipSpec {
@@ -74,6 +75,7 @@ impl OwnershipSpec {
             out_dir: None,
             declaration_dir: None,
             allow_js: None,
+            check_js: None,
         };
         for parent in extended {
             effective.apply_extended(parent);
@@ -122,6 +124,12 @@ impl OwnershipSpec {
         } else if let Some(allow_js) = own_allow_js.and_then(Value::as_bool) {
             effective.allow_js = Some(allow_js);
         }
+        if let Some(check_js) = compiler_options
+            .and_then(|options| options.get("checkJs"))
+            .and_then(Value::as_bool)
+        {
+            effective.check_js = Some(check_js);
+        }
         for (name, target) in [
             ("outDir", &mut effective.out_dir),
             ("declarationDir", &mut effective.declaration_dir),
@@ -145,8 +153,9 @@ impl OwnershipSpec {
     }
 
     /// The inherited `compilerOptions.allowJs`, when any config declares it.
+    /// `checkJs` stands in for an undeclared one, as it does in `tsc`.
     pub fn allow_js(&self) -> Option<bool> {
-        self.allow_js
+        self.allow_js.or(self.check_js)
     }
 
     /// Membership of a source met under any of its [`source_spellings`].
@@ -175,7 +184,7 @@ impl OwnershipSpec {
         }) {
             return true;
         }
-        if source_kind == TsconfigSourceKind::JavaScript && self.allow_js != Some(true) {
+        if source_kind == TsconfigSourceKind::JavaScript && self.allow_js() != Some(true) {
             return false;
         }
 
@@ -226,6 +235,9 @@ impl OwnershipSpec {
         }
         if extended.allow_js.is_some() {
             self.allow_js = extended.allow_js;
+        }
+        if extended.check_js.is_some() {
+            self.check_js = extended.check_js;
         }
     }
 }

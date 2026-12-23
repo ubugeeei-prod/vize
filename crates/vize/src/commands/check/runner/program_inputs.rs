@@ -22,7 +22,6 @@ pub(super) fn project_graph_allows_js(
 pub(super) struct ProgramInputContext<'a> {
     pub(super) tsconfig_path: Option<&'a Path>,
     pub(super) explicit: bool,
-    pub(super) include_jsx: bool,
     pub(super) files: &'a mut Vec<PathBuf>,
     pub(super) inputs: &'a mut Vec<PathBuf>,
     pub(super) reported: &'a mut FxHashSet<PathBuf>,
@@ -31,12 +30,8 @@ pub(super) struct ProgramInputContext<'a> {
 }
 
 pub(super) fn filter_for_program(context: ProgramInputContext<'_>) -> Option<PathBuf> {
-    let program_tsconfig_path = resolve_tsconfig_for_files(
-        context.tsconfig_path,
-        context.inputs,
-        context.include_jsx,
-        context.cache,
-    );
+    let program_tsconfig_path =
+        resolve_tsconfig_for_files(context.tsconfig_path, context.inputs, context.cache);
     if !context.explicit {
         return program_tsconfig_path;
     }
@@ -48,7 +43,6 @@ pub(super) fn filter_for_program(context: ProgramInputContext<'_>) -> Option<Pat
         include_js: program_tsconfig_path
             .as_deref()
             .is_some_and(|path| tsconfig_allows_js(path, context.cache)),
-        include_jsx: context.include_jsx,
     };
     context
         .files

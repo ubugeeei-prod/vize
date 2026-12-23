@@ -1,0 +1,7 @@
+import Library, { count, greet, shape } from "./Library";
+import { Badge } from "./Library.jsx";
+export const text: string = count;
+export const side: string = shape.side;
+greet(1);
+Badge({ size: "wide" });
+export const view = Library;

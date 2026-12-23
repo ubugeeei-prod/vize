@@ -25,7 +25,9 @@
 //! # Why a textual JSX → plain-TS lowering
 //!
 //! `vize_canon` virtual TypeScript stays plain `.ts` (never JSX-format virtual
-//! documents — standing directive). A `.tsx` Vue component is, syntactically,
+//! documents — standing directive). A `.jsx` source stays plain JavaScript, so
+//! TypeScript itself applies `checkJs`, `@ts-check`, `@ts-nocheck` and JSDoc
+//! types to it. A `.tsx` Vue component is, syntactically,
 //! already valid TypeScript *except* for the JSX elements themselves. So this
 //! pass keeps every non-JSX byte verbatim (component functions, the typed props
 //! parameter, the setup body) and replaces only the JSX render roots with a
@@ -82,6 +84,7 @@ use super::diagnostics::diagnostic_for_offset;
 
 mod collect;
 mod component;
+mod native;
 mod nested;
 mod render;
 mod slot;
@@ -104,6 +107,28 @@ pub struct GeneratedJsxFile {
 /// expression. Declaring it ambient and `any`-returning lets each argument be
 /// type-checked independently while the whole call stays a valid render return.
 const JSX_EXPR_SINK: &str = "__vize_jsx_expr__";
+const JSX_EXPR_SINK_DECLARATION: &str =
+    "declare function __vize_jsx_expr__(...args: unknown[]): any;\n";
+
+/// The ambient namespace a lowered `.jsx` module reaches its helpers through.
+/// Its members cannot collide with a project global.
+const JSX_HELPERS_NAMESPACE_PREFIX: &str = "__vize_jsx.";
+
+/// Whether `path` is the JavaScript module a `.jsx` source is lowered to.
+pub(super) fn is_lowered_javascript_path(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.ends_with(".jsx.js"))
+}
+
+/// The one declaration of the helpers lowered `.jsx` modules call.
+pub(super) fn javascript_helpers_declaration() -> CompactString {
+    // `declare` is implied, and rejected, inside an ambient namespace.
+    let members = [JSX_EXPR_SINK_DECLARATION, component::HELPER, native::HELPER]
+        .concat()
+        .replace("declare function ", "function ");
+    cstr!("declare namespace __vize_jsx {{\n{members}}}\n")
+}
 
 /// Ambient `Ctx<Emits, Slots>` type injected at module scope so the typed
 /// second parameter of a Vize JSX/TSX component (`{ emit, slots }: Ctx<…>`)
@@ -235,7 +260,7 @@ pub(super) fn generate_jsx_virtual_ts_with_native_props(
     }
 
     let unparsed = lowered.roots.is_empty() && !diagnostics.is_empty();
-    let (code, mappings) = render_plain_ts(path, source, &roots);
+    let (code, mappings) = render_plain_ts(path, source, &roots, lang);
 
     Ok(GeneratedJsxFile {
         code,

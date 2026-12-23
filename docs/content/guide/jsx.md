@@ -349,6 +349,7 @@ vize fmt src --write
 
 Project defaults enable Vue JSX checking; configure `vue.typeChecker.jsxTypecheck` in `vite.config.*` to override it.
 In projects that also use React JSX, set `jsxTypecheck: false` so Vize leaves React `.tsx` files to TypeScript; Vue SFC checking stays on.
+TypeScript's own options decide whether a `.jsx` file is checked: `allowJs` admits it, and `checkJs`, `// @ts-check`, and `// @ts-nocheck` turn its diagnostics on or off, as they do for `.js`. JSDoc types apply. The editor shows them on hover even in a file that is not checked.
 
 ```ts
 // vite.config.ts
@@ -363,10 +364,10 @@ export default defineConfig({}).withVue({
 ```
 
 When enabled, `vize check` type-checks `.jsx`/`.tsx` Vue components. The generated
-virtual file is plain TypeScript, not TSX, and it preserves the authored component contract:
+virtual file is plain TypeScript for `.tsx` and plain JavaScript for `.jsx`, and it preserves the authored component contract:
 
 - the typed first parameter remains the props type;
-- `Ctx<Emits, Slots>` remains visible to the setup body and JSX expressions;
+- in `.tsx`, `Ctx<Emits, Slots>` remains visible to the setup body and JSX expressions;
 - event handlers, bound props, `v-if`/`v-show`, custom directives, and scoped-style interpolation
   expressions, when used, are re-emitted as normal TypeScript reads;
 - `v-model` targets are re-emitted as writable self-assignments, so readonly or non-lvalue bindings
@@ -392,7 +393,7 @@ diagnostic lands on `model.value` in the TSX source, not in generated code.
 
 ```bash
 # Type-check a project including its .jsx/.tsx Vue components.
-# .jsx/.tsx files are collected only when typeChecker.jsxTypecheck is enabled.
+# Needs typeChecker.jsxTypecheck; .jsx files also need allowJs or checkJs.
 vize check src
 ```
 

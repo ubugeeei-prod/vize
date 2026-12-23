@@ -214,11 +214,7 @@ pub(super) fn resolve_specifier_with(
     }
 
     package_routes
-        .resolve(
-            current_dir,
-            specifier,
-            PackageSourceOptions::new(true, true),
-        )
+        .resolve(current_dir, specifier, PackageSourceOptions::new(true))
         .and_then(|route| route.unambiguous_source_path().cloned())
         .filter(|path| path.is_file())
 }

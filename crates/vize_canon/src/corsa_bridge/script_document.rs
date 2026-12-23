@@ -42,6 +42,9 @@ pub struct CorsaScriptVirtualDocument {
     /// Authored JSX/TSX coordinates when Canon lowered this document.
     pub mappings: Vec<crate::virtual_ts::VizeMapping>,
     pub import_source_map: crate::batch::ImportSourceMap,
+    /// Whether the project's options admit this file, so that TypeScript would
+    /// report on it. A JavaScript file without `allowJs` still answers hover.
+    pub reports_diagnostics: bool,
     pub resolved_dependencies: Vec<PathBuf>,
 }
 
@@ -202,6 +205,7 @@ fn build_script_virtual_project_with_package_routes(
             code: generated.code,
             mappings,
             import_source_map: generated.source_map,
+            reports_diagnostics: alias_context.reports_diagnostics(request.source_path),
             resolved_dependencies,
         },
         documents,

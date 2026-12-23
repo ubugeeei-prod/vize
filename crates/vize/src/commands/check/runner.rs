@@ -118,10 +118,7 @@ fn collect_roots(
 
     let files = collect_check_files_with_ignores(
         &args.patterns,
-        CheckFileOptions {
-            include_js,
-            include_jsx: jsx_typecheck,
-        },
+        CheckFileOptions { include_js },
         check_ignore_set,
     );
     let reported = canonical_file_set(&files, canonical_paths);
@@ -242,7 +239,6 @@ fn prepare_candidate(
     let program_tsconfig_path = filter_for_program(ProgramInputContext {
         tsconfig_path: discovered_tsconfig_path.as_deref(),
         explicit: !args.patterns.is_empty(),
-        include_jsx: jsx_typecheck,
         files: &mut candidate.files,
         inputs: &mut candidate.inputs,
         reported: &mut candidate.reported,
@@ -257,12 +253,8 @@ fn prepare_candidate(
     }
     // A referenced project's source is reported by its own program (#11642),
     // and enters this one as the declaration that program emitted (#12102).
-    let (authored_imports, foreign_sources) = partition_program_owned_sources(
-        program_tsconfig_path.as_deref(),
-        authored_imports,
-        jsx_typecheck,
-        cache,
-    );
+    let (authored_imports, foreign_sources) =
+        partition_program_owned_sources(program_tsconfig_path.as_deref(), authored_imports, cache);
     candidate.reported.extend(
         authored_imports
             .into_iter()

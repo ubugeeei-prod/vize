@@ -128,7 +128,6 @@ pub(crate) fn run_direct(args: &CheckArgs) {
         invocation_tsconfig_path.as_deref(),
         !args.patterns.is_empty() && effective_tsconfig.is_none(),
         tsconfig_boundary.as_deref(),
-        jsx_typecheck,
         &mut tsconfig_input_cache,
         &mut canonical_paths,
     );

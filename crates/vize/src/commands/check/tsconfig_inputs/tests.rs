@@ -11,17 +11,9 @@ mod tsx_owner;
 // Each call uses a fresh run-scoped cache, mirroring how an actual `vize
 // check` run constructs one `TsconfigInputCache` per invocation.
 fn collect_default_check_files(project_root: &Path, tsconfig_path: Option<&Path>) -> Vec<PathBuf> {
-    collect_default_check_files_with_jsx(project_root, tsconfig_path, false)
-}
-fn collect_default_check_files_with_jsx(
-    project_root: &Path,
-    tsconfig_path: Option<&Path>,
-    include_jsx: bool,
-) -> Vec<PathBuf> {
     super::collect_default_check_files(
         project_root,
         tsconfig_path,
-        include_jsx,
         &mut TsconfigInputCache::default(),
     )
 }
@@ -38,12 +30,7 @@ fn collect_ambient_declaration_files(
 }
 
 fn resolve_tsconfig_for_files(tsconfig_path: Option<&Path>, files: &[PathBuf]) -> Option<PathBuf> {
-    super::resolve_tsconfig_for_files(
-        tsconfig_path,
-        files,
-        false,
-        &mut TsconfigInputCache::default(),
-    )
+    super::resolve_tsconfig_for_files(tsconfig_path, files, &mut TsconfigInputCache::default())
 }
 
 fn unique_case_dir(name: &str) -> PathBuf {
@@ -737,35 +724,34 @@ fn declaration_files_are_always_supported() {
 }
 
 #[test]
-fn jsx_extension_is_collected_only_for_jsx_typecheck() {
+fn jsx_extension_is_collected_only_with_allow_js() {
     let case_dir = unique_case_dir("tsconfig-ext-jsx");
     let _ = fs::remove_dir_all(&case_dir);
     fs::create_dir_all(case_dir.join("src")).unwrap();
     fs::write(case_dir.join("src/App.jsx"), "const App = () => <div />").unwrap();
     fs::write(case_dir.join("src/App.tsx"), "const App = () => <div />").unwrap();
     fs::write(case_dir.join("src/skip.js"), "export const skip = true").unwrap();
-    fs::write(
-        case_dir.join("tsconfig.json"),
-        r#"{ "include": ["src/**/*"] }"#,
-    )
-    .unwrap();
-
-    let without_jsx = collect_default_check_files_with_jsx(
-        &case_dir,
-        Some(&case_dir.join("tsconfig.json")),
-        false,
-    );
-    let with_jsx = collect_default_check_files_with_jsx(
-        &case_dir,
-        Some(&case_dir.join("tsconfig.json")),
-        true,
-    );
-
-    assert_eq!(without_jsx, vec![case_dir.join("src/App.tsx")]);
-    assert_eq!(
-        with_jsx,
-        vec![case_dir.join("src/App.jsx"), case_dir.join("src/App.tsx")]
-    );
+    let tsconfig = case_dir.join("tsconfig.json");
+    for (options, expected) in [
+        ("", vec!["src/App.tsx"]),
+        (r#""allowJs": false"#, vec!["src/App.tsx"]),
+        (
+            r#""allowJs": true"#,
+            vec!["src/App.jsx", "src/App.tsx", "src/skip.js"],
+        ),
+        (
+            r#""checkJs": true"#,
+            vec!["src/App.jsx", "src/App.tsx", "src/skip.js"],
+        ),
+    ] {
+        fs::write(
+            &tsconfig,
+            cstr!(r#"{{ "compilerOptions": {{ {options} }}, "include": ["src/**/*"] }}"#),
+        )
+        .unwrap();
+        let files = collect_default_check_files(&case_dir, Some(&tsconfig));
+        assert_eq!(relative_paths(&case_dir, &files), expected, "{options}");
+    }
 
     let _ = fs::remove_dir_all(&case_dir);
 }
@@ -1084,14 +1070,11 @@ fn shared_run_cache_matches_fresh_cache_results() {
     let owner_shared = super::resolve_tsconfig_for_files(
         Some(&tsconfig),
         &[app.clone(), main.clone()],
-        false,
         &mut cache,
     );
     let apps = slice::from_ref(&app);
-    let owner_shared_again =
-        super::resolve_tsconfig_for_files(Some(&tsconfig), apps, false, &mut cache);
-    let files_shared =
-        super::collect_default_check_files(&case_dir, Some(&tsconfig), false, &mut cache);
+    let owner_shared_again = super::resolve_tsconfig_for_files(Some(&tsconfig), apps, &mut cache);
+    let files_shared = super::collect_default_check_files(&case_dir, Some(&tsconfig), &mut cache);
     let ambient_shared =
         super::collect_ambient_declaration_files(&case_dir, Some(&tsconfig), &mut cache);
 

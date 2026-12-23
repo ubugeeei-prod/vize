@@ -14,9 +14,6 @@ pub(super) struct ResolvedPackageSource {
 const TS_EXTENSIONS: &[&str] = &[
     ".ts", ".tsx", ".vue", ".mts", ".cts", ".d.ts", ".d.mts", ".d.cts",
 ];
-const JSX_EXTENSIONS: &[&str] = &[
-    ".ts", ".tsx", ".vue", ".mts", ".cts", ".d.ts", ".d.mts", ".d.cts", ".jsx",
-];
 const JS_EXTENSIONS: &[&str] = &[
     ".ts", ".tsx", ".vue", ".mts", ".cts", ".d.ts", ".d.mts", ".d.cts", ".js", ".jsx", ".mjs",
     ".cjs",
@@ -205,8 +202,6 @@ fn native_probe_for_source(target: &Path, source: &Path) -> PathBuf {
 fn source_extensions(options: PackageSourceOptions) -> &'static [&'static str] {
     if options.include_javascript {
         JS_EXTENSIONS
-    } else if options.include_jsx {
-        JSX_EXTENSIONS
     } else {
         TS_EXTENSIONS
     }
@@ -223,7 +218,6 @@ fn accepted_source(path: &Path, options: PackageSourceOptions) -> bool {
             && [".js", ".jsx", ".mjs", ".cjs"]
                 .iter()
                 .any(|extension| name.ends_with(extension))
-        || options.include_jsx && name.ends_with(".jsx")
 }
 
 fn declaration_sidecars(path: &Path) -> Vec<PathBuf> {
