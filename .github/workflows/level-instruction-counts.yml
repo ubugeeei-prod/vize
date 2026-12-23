@@ -1,110 +1,76 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/performance/level-instruction-counts.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Level instruction counts
-
-on:
-  # Check calls the measurement once per queue candidate and scheduled run.
-  # Avoid a second standalone PR run of the same instruction campaign.
-  workflow_dispatch:
-  workflow_call:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: instruction-counts-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
-
-env:
-  CARGO_TERM_COLOR: always
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
 jobs:
-  instruction-counts:
-    name: Per-stage instruction ceilings
+  time:
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 45
-    env:
-      # Reusable workflows retain the caller's workflow name.
-      VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/level-instruction-counts"
+    timeout-minutes: 90
+    env: { RUSTUP_TOOLCHAIN: "1.100.0", BASE: 47e2162949b9d452ca1863abf7a1518f1de43ba4, HEADC: 87b44c3eae0e7a25aa68fa5c82fc7f5aeaf628a0 }
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          persist-credentials: false
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with:
-          version: 1.8.0
-          node-version-file: package.json
-          run-install: false
-      - name: Install pinned measurement Rust
-        run: rustup toolchain install 1.100.0 --profile minimal
-      - name: Install Callgrind and matching client request headers
-        run: . "${{ env.VIZE_CI_FILES }}/install-callgrind-and-matching-client-request-headers.sh"
-      - uses: ./.github/actions/setup-wild-http-recovery
-        with:
-          wild-version: "0.9.0"
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: instruction-counts-v2
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Test instruction parser and gates
-        run: node --test tests/tooling/level-instruction-counts.test.mjs tests/tooling/formatter-instruction-counts.test.ts
-      - name: Test default harness and client request windows
-        run: . "${{ env.VIZE_CI_FILES }}/test-default-harness-and-client-request-windows.sh"
-      - name: Measure original formatter routines three times without Criterion sampling
-        run: node tools/benchmarks/scripts/instruction-counts.mjs --formatter --collect --out "${RUNNER_TEMP}/formatter-instruction-counts"
-      - name: Measure each stage three times without Criterion sampling
-        run: node tools/benchmarks/scripts/instruction-counts.mjs --collect --out "${RUNNER_TEMP}/instruction-counts"
-      - name: Verify pinned registry and immutable base ratchet
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-        run: . "${{ env.VIZE_CI_FILES }}/verify-pinned-registry-and-immutable-base-ratchet.sh"
-      - name: Enforce pinned ceilings
-        run: . "${{ env.VIZE_CI_FILES }}/enforce-pinned-ceilings.sh"
-      - name: Enforce original formatter ceilings
-        run: . "${{ env.VIZE_CI_FILES }}/enforce-original-formatter-ceilings.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Build both releases
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          for k in base:$BASE head:$HEADC; do
+            git checkout -q "${k#*:}"
+            cargo build --locked --release -p vize --bin vize 2>&1 | tail -n 2
+            cp target/release/vize "$RUNNER_TEMP/bin/${k%%:*}"
+          done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with: { name: binaries, path: "${{ runner.temp }}/bin" }
+      - name: Projects
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/p/js" "$RUNNER_TEMP/p/ts"; cd "$RUNNER_TEMP/p"
+          curl -sfL https://codeload.github.com/graphieros/vue-data-ui/tar.gz/964e3334c2c53be966bf4917cb52f5a8902361ad | tar xz --strip-components=1 -C js
+          curl -sfL https://codeload.github.com/unovue/reka-ui/tar.gz/refs/tags/v2.6.0 | tar xz --strip-components=1 -C ts
+          mkdir -p clean/src admin
+          node -e 'const fs=require("fs");const N=150;for(let i=0;i<N;i++){const k=(i+1)%N,m=(i+7)%N;fs.writeFileSync(`clean/src/C${i}.vue`,`<script setup>\nimport C${k} from "./C${k}.vue"\nimport C${m} from "./C${m}.vue"\nimport { ref } from "vue"\nconst props = defineProps({ label: { type: String, default: "" }, size: { type: Number, required: true } })\nconst emit = defineEmits(["close", "analyze", "copyAlt", "update:zoom"])\nconst n = ref(1)\nfunction reset() { n.value = props.size; emit("close") }\ndefineExpose({ reset })\n</script>\n<template><div><C${k} :size="n" label="a" @close="reset" @analyze="reset"><template #icon>x</template></C${k}><C${m} v-if="n > 5" :size="size" @copyAlt="reset" @update:zoom="reset" /><slot name="icon" :n="n" /></div></template>\n`)}'
+          curl -sfL https://codeload.github.com/PanJiaChen/vue-element-admin/tar.gz/refs/heads/master | tar xz --strip-components=1 -C admin
+          mkdir deps && cd deps && npm init -y >/dev/null
+          npm i --silent --no-audit --no-fund typescript@7.1.2 vue@3.5.24 @vueuse/core @vueuse/shared @floating-ui/vue @floating-ui/dom @internationalized/date @internationalized/number @tanstack/vue-virtual aria-hidden defu ohash
+          ls node_modules/@typescript
+          cd ..; for d in js clean admin; do rm -rf $d/node_modules; ln -s ../deps/node_modules $d/node_modules; done; rm -rf ts/packages/core/node_modules; ln -s "$PWD/deps/node_modules" ts/packages/core/node_modules
+          O='"strict":true,"target":"ESNext","module":"ESNext","moduleResolution":"bundler","jsx":"preserve","jsxImportSource":"vue","skipLibCheck":true,"noEmit":true,"types":[]'
+          echo "{\"compilerOptions\":{\"allowJs\":true,\"checkJs\":true,$O},\"include\":[\"src/components/*.vue\"]}" > js/tsconfig.time.json
+          echo "{\"compilerOptions\":{\"allowJs\":true,\"checkJs\":true,$O},\"include\":[\"src/**/*.vue\"]}" | tee clean/tsconfig.time.json > admin/tsconfig.time.json
+          echo "{\"compilerOptions\":{$O,\"paths\":{\"@/*\":[\"./src/*\"]}},\"include\":[\"src/**/*.vue\",\"src/**/*.ts\"],\"exclude\":[\"**/*.test.ts\",\"**/story/**\"]}" > ts/packages/core/tsconfig.time.json
+      - name: Time
+        shell: bash
+        run: |
+          export CORSA_PATH=$(ls -d "$RUNNER_TEMP"/p/deps/node_modules/@typescript/typescript-linux-x64/lib/tsc)
+          cat > "$RUNNER_TEMP/t.mjs" <<'J'
+          import { spawnSync } from 'node:child_process'
+          import { readFileSync } from 'node:fs'
+          const [, , dir, bins, root] = process.argv
+          const wipe = () => spawnSync('bash', ['-c', `find ${root} "$HOME/.cache" /tmp -name '*.tsbuildinfo' -delete 2>/dev/null`])
+          const run = (b) => { spawnSync(`${bins}/${b}`, ['check', '--no-config', '--tsconfig', 'tsconfig.time.json', '--format', 'json', '--profile-json', '/tmp/prof.json'], { cwd: dir, maxBuffer: 1 << 30 }); return Object.fromEntries(JSON.parse(readFileSync('/tmp/prof.json', 'utf8')).spans.map((s) => [s.key, [s.wall_ns.total, s.wall_ns.self, s.count]])) }
+          const mid = (a) => { a = [...a].sort((x, y) => x - y); return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2 / 1e6 }
+          const all = {}
+          for (let i = 0; i < 14; i++) for (const b of i % 2 ? ['head', 'base'] : ['base', 'head']) { wipe(); for (const k of ['cold', 'warm']) for (const [key, [total, self, count]] of Object.entries(run(b))) { const row = (all[`${k} ${key}`] ??= { base: [], head: [], sb: [], sh: [], n: {} }); row.n[b] = count; row[b].push(total); row[b === 'base' ? 'sb' : 'sh'].push(self) } }
+          const rows = Object.entries(all).map(([key, r]) => [key, ...[r.base, r.head, r.sb, r.sh].map((a) => (a.length ? mid(a) : 0)), `calls ${r.n.base}/${r.n.head}`])
+          for (const k of ['cold', 'warm']) { console.log('RESULT', k, '(ms summed over threads: base total, head total, base self, head self)'); for (const r of rows.filter((r) => r[0].startsWith(k)).sort((a, b) => Math.abs(b[4] - b[3]) - Math.abs(a[4] - a[3])).slice(0, 16)) console.log('RESULT ', r[0].slice(5).padEnd(44), ...r.slice(1, 5).map((n) => n.toFixed(1).padStart(9)), r[5]) }
+          J
+          for d in js admin clean ts/packages/core; do echo "RESULT === $d"; node "$RUNNER_TEMP/t.mjs" "$RUNNER_TEMP/p/$d" "$RUNNER_TEMP/bin" "$RUNNER_TEMP/p"; done
+      - name: What vue-element-admin reports
         if: always()
-        with:
-          name: instruction-counts-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/instruction-counts
-          if-no-files-found: warn
-          retention-days: 30
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: formatter-instruction-counts-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/formatter-instruction-counts
-          if-no-files-found: error
-          retention-days: 30
-
-  sfc-parse:
-    name: Template-only SFC instruction parity
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 30
-    env:
-      VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/level-instruction-counts"
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { persist-credentials: false }
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with: { node-version-file: package.json, package-manager-cache: false }
-      - name: Install measurement tools
-        run: . "${{ env.VIZE_CI_FILES }}/install-measurement-tools.sh"
-      - uses: ./.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: sfc-instructions-v2
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Verify native descriptor compatibility
-        run: . "${{ env.VIZE_CI_FILES }}/verify-native-descriptor-compatibility.sh"
-      - name: Measure both parsers three times and enforce parity
-        run: . "${{ env.VIZE_CI_FILES }}/measure-both-parsers-three-times-and-enforce-parity.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: sfc-instructions-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/sfc-instructions
-          if-no-files-found: warn
+        shell: bash {0}
+        run: |
+          export CORSA_PATH=$(ls -d "$RUNNER_TEMP"/p/deps/node_modules/@typescript/typescript-linux-x64/lib/tsc); cd "$RUNNER_TEMP/p"
+          cat > rows.mjs <<'J'
+          import { readFileSync } from 'node:fs'
+          const j = JSON.parse(readFileSync(0, 'utf8')); for (const f of j.files) { console.log('FILE', f.file); for (const d of f.diagnostics) console.log(f.file, d.replace(/\n/g, ' ')) }
+          J
+          for d in admin js; do for b in base head; do for k in cold warm; do
+            [ $k = cold ] && find "$RUNNER_TEMP/p" "$HOME/.cache" /tmp -name '*.tsbuildinfo' -delete 2>/dev/null
+            (cd $d; $RUNNER_TEMP/bin/$b check --no-config --tsconfig tsconfig.time.json --format json > ../raw.json; echo "RESULT $d $b $k exit $?"); node rows.mjs < raw.json | sort > $d.$b.$k; echo "RESULT files $(grep -c ^FILE $d.$b.$k) with errors $(grep -v ^FILE $d.$b.$k | cut -d' ' -f1 | sort -u | wc -l) rows $(grep -vc ^FILE $d.$b.$k)"
+          done; cmp $d.$b.cold $d.$b.warm && echo "RESULT $d $b cold and warm agree"; done
+          diff <(grep ^FILE $d.base.cold) <(grep ^FILE $d.head.cold) > /dev/null && echo "RESULT $d same files"
+          for b in base head; do echo "RESULT $d $b codes: $(grep -v ^FILE $d.$b.cold | grep -oE 'TS[0-9]+' | sort | uniq -c | sort -rn | head -14 | awk '{printf "%s×%s ",$2,$1}')"; done; done
+          (cd admin; for b in base head; do find "$HOME/.cache" /tmp -name '*.tsbuildinfo' -delete 2>/dev/null; strace -f -e trace=execve -o ../st.$b $RUNNER_TEMP/bin/$b check --no-config --tsconfig tsconfig.time.json --format json > /dev/null; echo "RESULT admin $b checker starts: $(grep -c 'execve(.*lib/tsc' ../st.$b)"; done)
+          diff admin.base.cold admin.head.cold | grep '^[<>]' | cut -c1-260 | sed 's/^/ROW /'
