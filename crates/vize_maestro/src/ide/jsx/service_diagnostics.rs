@@ -2,10 +2,12 @@
 
 use super::{position::virtual_range_to_source, service::JsxService};
 use crate::ide::{IdeContext, diagnostics::sources};
+use oxc_parser::Parser;
+use oxc_span::SourceType;
 use std::{ops::Range as ByteRange, sync::Arc};
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, Position, Range};
 use vize_canon::CorsaBridge;
-use vize_l0::line_index::LineBreaks;
+use vize_l0::{cstr, line_index::LineBreaks};
 
 impl JsxService {
     /// Type diagnostics surfaced from JSX virtual TS through Corsa. Diagnostics
@@ -83,19 +85,43 @@ impl JsxService {
                         3 => DiagnosticSeverity::INFORMATION,
                         _ => DiagnosticSeverity::HINT,
                     }),
+                    message: authored_message(&diag, &ctx.content),
                     code: diag
                         .code
                         .map(crate::ide::diagnostics::corsa::corsa_diagnostic_code),
                     source: Some(sources::TYPE_CHECKER.to_string()),
-                    message: crate::ide::diagnostics::corsa::rewrite_corsa_message(
-                        &diag.message,
-                        &ctx.content,
-                    ),
                     ..Default::default()
                 })
             })
             .collect()
     }
+}
+
+/// Name a missing component prop the way `vize check` does. TypeScript prints
+/// the whole generated props type instead.
+fn authored_message(
+    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    authored: &str,
+) -> String {
+    if diagnostic_code(diagnostic) == Some(2345)
+        && let Some(property) =
+            vize_canon::component_check_display::missing_component_prop(&diagnostic.message)
+    {
+        return cstr!("Missing required prop `{property}`.").into();
+    }
+    crate::ide::diagnostics::corsa::rewrite_corsa_message(&diagnostic.message, authored)
+}
+
+/// Whether the parser rejects `source`. Its virtual TypeScript is then the
+/// unparsed text, so every type error in it is noise.
+#[cold]
+pub(in crate::ide) fn is_unparsed(source: &str, path: &str) -> bool {
+    let Ok(source_type) = SourceType::from_path(path) else {
+        return false;
+    };
+    let allocator = vize_l0::Allocator::new();
+    let parsed = Parser::new(allocator.as_oxc(), source, source_type).parse();
+    parsed.panicked || !parsed.diagnostics.is_empty()
 }
 
 fn is_generated_project_import_extension(

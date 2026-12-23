@@ -263,13 +263,13 @@ impl MaestroServer {
     }
 
     #[cfg(feature = "native")]
-    async fn publish_typecheck_unavailable_notice(&self) {
+    async fn publish_typecheck_unavailable_notice(&self, uri: &Url) {
         // Surface a one-shot UI notification when type checking is requested
         // but Corsa never came up. The hint diagnostic emitted by
         // collect_async (see #708) shows up in the Problems panel; this
         // adds a window/showMessage so users with the Problems panel
         // collapsed also notice. See #681.
-        if self.state.is_lsp_typecheck_enabled()
+        if self.state.requests_type_diagnostics(uri)
             && !self.state.has_corsa_bridge()
             && self.state.claim_typecheck_unavailable_notice()
         {

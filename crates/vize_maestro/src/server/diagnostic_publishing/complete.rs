@@ -90,7 +90,7 @@ impl MaestroServer {
                         scheduler.complete_if_current(uri, version, stamp, &self.state);
                     }
                     retained.finish();
-                    self.publish_typecheck_unavailable_notice().await;
+                    self.publish_typecheck_unavailable_notice(uri).await;
                     self.log_nuxt_notices().await;
                     return;
                 }
@@ -157,6 +157,6 @@ impl MaestroServer {
         tracing::info!("sent collected diagnostics for {} version {}", uri, version);
 
         #[cfg(feature = "native")]
-        self.publish_typecheck_unavailable_notice().await;
+        self.publish_typecheck_unavailable_notice(uri).await;
     }
 }
