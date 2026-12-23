@@ -51,11 +51,11 @@ impl VirtualProject {
         let known: FxHashSet<PathBuf> = self
             .original_index
             .par_iter()
-            .map(|(path, _)| vize_carton::path::canonicalize_non_verbatim(path))
+            .map(|(path, _)| self.source_identity(path))
             .collect();
         let missing: Vec<PathBuf> = candidates
             .into_par_iter()
-            .map(|path| vize_carton::path::canonicalize_non_verbatim(&path))
+            .map(|path| self.source_identity(&path))
             .collect::<Vec<_>>()
             .into_iter()
             .filter(|path| path.is_file() && !known.contains(path))
@@ -70,7 +70,7 @@ impl VirtualProject {
         let mut roots = self.declaration_roots.clone().unwrap_or_else(|| {
             self.registered_original_paths_sorted()
                 .into_par_iter()
-                .map(|path| vize_carton::path::canonicalize_non_verbatim(&path))
+                .map(|path| self.source_identity(&path))
                 .collect()
         });
         for path in &missing {

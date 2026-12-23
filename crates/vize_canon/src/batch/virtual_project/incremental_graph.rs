@@ -22,10 +22,7 @@ impl VirtualProject {
         importer: &Path,
         targets: FxHashSet<PathBuf>,
     ) -> Vec<PathBuf> {
-        self.replace_canonical_dependency_edges(
-            vize_carton::path::canonicalize_non_verbatim(importer),
-            targets,
-        )
+        self.replace_canonical_dependency_edges(self.source_identity(importer), targets)
     }
 
     /// [`Self::replace_dependency_edges`] for an already canonical importer.
@@ -71,7 +68,7 @@ impl VirtualProject {
         let mut visited = FxHashSet::default();
         let mut removed_artifacts = Vec::new();
         while let Some(path) = queue.pop() {
-            let path = vize_carton::path::canonicalize_non_verbatim(&path);
+            let path = self.source_identity(&path);
             if !visited.insert(path.clone()) || self.source_is_owned(&path) {
                 continue;
             }
@@ -88,7 +85,7 @@ impl VirtualProject {
     }
 
     pub(crate) fn remove_source_and_dependencies(&mut self, path: &Path) -> Vec<PathBuf> {
-        let path = vize_carton::path::canonicalize_non_verbatim(path);
+        let path = self.source_identity(path);
         let released = self.replace_dependency_edges(&path, FxHashSet::default());
         self.dependency_edges.remove(&path);
         let mut removed = self.remove_registered_source(&path);

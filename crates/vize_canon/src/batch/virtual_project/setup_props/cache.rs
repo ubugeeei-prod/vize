@@ -35,7 +35,20 @@ impl RuntimePropResolveCache {
     /// plus `references`, as reka-ui ships) declares no `paths`, so imported
     /// prop types behind an alias such as `@/Primitive` resolved to nothing
     /// while TypeScript, driven by the selected tsconfig, resolved them.
-    pub(in crate::batch::virtual_project) fn for_tsconfig(tsconfig: Option<&Path>) -> Self {
+    pub(in crate::batch::virtual_project) fn for_tsconfig(
+        tsconfig: Option<&Path>,
+        linked_sources: &vize_carton::typescript_ownership::LinkedSources,
+    ) -> Self {
+        let mut cache = Self::unlinked_for_tsconfig(tsconfig);
+        if !linked_sources.is_empty() {
+            cache.passthrough_probes = Arc::new(PassthroughProbes::with_linked_sources(
+                linked_sources.clone(),
+            ));
+        }
+        cache
+    }
+
+    fn unlinked_for_tsconfig(tsconfig: Option<&Path>) -> Self {
         let Some(project) = tsconfig.and_then(|path| SfcTypeProject::from_tsconfig(path).ok())
         else {
             return Self::default();

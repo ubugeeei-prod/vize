@@ -122,7 +122,7 @@ impl VirtualProject {
         let canonical_importers = queue
             .par_iter()
             .map(|path| {
-                let canonical = vize_carton::path::canonicalize_non_verbatim(path);
+                let canonical = self.source_identity(path);
                 let is_file = canonical.is_file();
                 (path.clone(), canonical, is_file)
             })
@@ -344,7 +344,13 @@ impl VirtualProject {
                 // The walk's probes answer from the batch's directory listings.
                 let probes = runtime_prop_resolve_cache.passthrough_probes();
                 let native_target = if is_reference {
-                    resolution::probe_candidates_listed(&importer_dir.join(specifier), probes)
+                    resolution::probe_candidates_listed(
+                        &vize_carton::typescript_ownership::join_specifier(
+                            &importer_dir,
+                            specifier,
+                        ),
+                        probes,
+                    )
                 } else {
                     self.resolve_source_dependency_listed(
                         &importer,
@@ -363,7 +369,7 @@ impl VirtualProject {
                 };
                 let Some(key) = canonical_keys
                     .entry(target)
-                    .or_insert_with_key(|target| canonical_key(target))
+                    .or_insert_with_key(|target| canonical_key(target, &self.linked_sources))
                     .clone()
                 else {
                     continue;

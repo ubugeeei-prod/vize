@@ -42,7 +42,10 @@ fn source_needs_virtual_rewrite(path: &Path) -> bool {
         for specifier in collect_import_specifiers(&source) {
             let candidate = Path::new(specifier.as_str());
             let resolved = if is_relative_specifier(&specifier) {
-                resolve_source_path(&dir.join(specifier.as_str()))
+                resolve_source_path(&vize_carton::typescript_ownership::join_specifier(
+                    dir,
+                    specifier.as_str(),
+                ))
             } else if candidate.is_absolute() {
                 resolve_source_path(candidate)
             } else {
@@ -140,7 +143,7 @@ pub(crate) fn rewrite_relative_vue_specifier(specifier: &str, source_dir: &Path)
     if specifier_has_extension(specifier) {
         return None;
     }
-    let target = source_dir.join(specifier);
+    let target = vize_carton::typescript_ownership::join_specifier(source_dir, specifier);
     if !append_extension(&target, ".vue").is_file() || resolves_without_vue(&target) {
         return None;
     }

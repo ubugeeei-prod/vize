@@ -44,8 +44,7 @@ impl VirtualProject {
             self.source_registration_count += 1;
         }
         let original_path = registered.file.original_path.clone();
-        let canonical = canonical
-            .unwrap_or_else(|| vize_carton::path::canonicalize_non_verbatim(&original_path));
+        let canonical = canonical.unwrap_or_else(|| self.source_identity(&original_path));
         let previous_materialized =
             self.remove_registered_source_with_canonical(&original_path, &canonical);
         if registered.typed_router_import {

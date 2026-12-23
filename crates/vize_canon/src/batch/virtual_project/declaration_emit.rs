@@ -115,7 +115,7 @@ impl VirtualProject {
                 continue;
             };
             let emitted = declaration_output_path(out_dir, emit_relative);
-            let original = vize_carton::path::canonicalize_non_verbatim(&file.original_path);
+            let original = self.source_identity(&file.original_path);
             if self.is_declaration_root(&original) {
                 let Ok(layout_relative) = file.virtual_path.strip_prefix(&layout_root_dir) else {
                     continue;

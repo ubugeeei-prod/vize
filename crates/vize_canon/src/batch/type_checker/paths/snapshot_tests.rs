@@ -11,7 +11,8 @@ fn explicit_snapshot_filters_missing_paths_and_pairs_canonical_identities() {
     let missing = root.join("missing.ts");
     let inputs = [source.clone(), missing];
 
-    let (logical, canonical) = collect_explicit_path_snapshot(&inputs).into_parts();
+    let (logical, canonical) =
+        collect_explicit_path_snapshot(&inputs, &Default::default()).into_parts();
 
     assert_eq!(logical, [source.as_path()]);
     assert_eq!(canonical, [source]);

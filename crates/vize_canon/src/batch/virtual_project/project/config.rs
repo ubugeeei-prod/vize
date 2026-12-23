@@ -59,6 +59,7 @@ impl VirtualProject {
     ) -> super::super::setup_props::RuntimePropResolveCache {
         super::super::setup_props::RuntimePropResolveCache::for_tsconfig(
             self.resolved_tsconfig_path().as_deref(),
+            &self.linked_sources,
         )
     }
 
@@ -311,6 +312,24 @@ impl VirtualProject {
 
     pub(crate) fn set_experimental_strict_slot_children(&mut self, enabled: bool) {
         self.experimental_strict_slot_children = enabled;
+    }
+
+    /// Keep the authored path of sources selected through these links.
+    pub(crate) fn set_linked_sources(
+        &mut self,
+        linked: vize_carton::typescript_ownership::LinkedSources,
+    ) {
+        self.linked_sources = linked;
+    }
+
+    pub(crate) fn linked_sources(&self) -> &vize_carton::typescript_ownership::LinkedSources {
+        &self.linked_sources
+    }
+
+    /// The path that identifies `path` in this program.
+    #[inline]
+    pub(in crate::batch) fn source_identity(&self, path: &Path) -> PathBuf {
+        self.linked_sources.identity(path)
     }
 
     /// Get the project root.

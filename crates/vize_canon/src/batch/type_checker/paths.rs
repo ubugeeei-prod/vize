@@ -230,16 +230,14 @@ pub(super) fn collect_project_paths(
     Ok(collect_project_path_snapshot(project, source_policy)?.logical)
 }
 
-pub(super) fn collect_explicit_path_snapshot(paths: &[PathBuf]) -> ExplicitPathSnapshot<'_> {
+pub(super) fn collect_explicit_path_snapshot<'a>(
+    paths: &'a [PathBuf],
+    linked: &vize_carton::typescript_ownership::LinkedSources,
+) -> ExplicitPathSnapshot<'a> {
     let (logical, canonical) = paths
         .par_iter()
         .filter(|path| path.is_file())
-        .map(|path| {
-            (
-                path.as_path(),
-                vize_carton::path::canonicalize_non_verbatim(path),
-            )
-        })
+        .map(|path| (path.as_path(), linked.identity(path)))
         .unzip();
     ExplicitPathSnapshot { logical, canonical }
 }

@@ -9,7 +9,7 @@ use vize_carton::{FxHashSet, String as CompactString, ToCompactString, cstr};
 
 use crate::batch::AUTHORED_VUE_TS_ALIAS_SENTINEL;
 
-use super::{VirtualProject, build::mirrored_virtual_path};
+use super::{VirtualProject, build::mirrored_canonical_virtual_path};
 
 mod external_json;
 mod probes;
@@ -61,7 +61,9 @@ pub(super) fn collect_passthrough_modules(
                 (project_root, virtual_root),
                 probes,
             )
-            .or_else(|| mirrored_virtual_path(project_root, virtual_root, &original_path).ok());
+            .or_else(|| {
+                mirrored_canonical_virtual_path(project_root, virtual_root, &original_path).ok()
+            });
             if let Some(virtual_path) = virtual_path
                 && seen.insert(virtual_path.clone())
             {
@@ -83,9 +85,9 @@ pub(super) fn collect_relative_json_modules(path: &Path, content: &str) -> Vec<P
     let mut files = extract_relative_module_specifiers(content)
         .into_iter()
         .filter(|specifier| is_json_specifier(specifier))
-        .map(|specifier| dir.join(specifier.as_str()))
+        .map(|specifier| vize_carton::typescript_ownership::join_specifier(dir, &specifier))
         .filter(|candidate| candidate.is_file())
-        .map(|candidate| normalize_existing_path(&candidate))
+        .map(|candidate| normalize_existing_path(&candidate, None))
         .collect::<Vec<_>>();
     files.sort();
     files.dedup();
@@ -120,11 +122,11 @@ fn authored_collision_alias(
     } else {
         original.extension()?.to_str()?
     };
-    let base = dir.join(specifier);
-    let parent = normalize_existing_path(base.parent()?);
+    let base = vize_carton::typescript_ownership::join_specifier(dir, specifier);
+    let parent = normalize_existing_path(base.parent()?, probes);
     let name = base.file_name()?.to_str()?;
     let alias = parent.join(cstr!("{name}{AUTHORED_VUE_TS_ALIAS_SENTINEL}.{extension}").as_str());
-    mirrored_virtual_path(project_root, virtual_root, &alias).ok()
+    mirrored_canonical_virtual_path(project_root, virtual_root, &alias).ok()
 }
 
 fn extract_relative_module_specifiers(source: &str) -> Vec<CompactString> {
@@ -202,13 +204,16 @@ fn is_relative_specifier(specifier: &str) -> bool {
     specifier.starts_with("./") || specifier.starts_with("../")
 }
 
-fn normalize_existing_path(path: &Path) -> PathBuf {
-    vize_carton::path::canonicalize_non_verbatim(path)
+fn normalize_existing_path(path: &Path, probes: Option<&PassthroughProbes>) -> PathBuf {
+    probes.map_or_else(
+        || vize_carton::path::canonicalize_non_verbatim(path),
+        |probes| probes.linked_sources.identity(path),
+    )
 }
 
 fn adjacent_declaration_path(path: &Path, probes: Option<&PassthroughProbes>) -> Option<PathBuf> {
     let candidate = declaration_sibling(path)?;
-    is_file(probes, &candidate).then(|| normalize_existing_path(&candidate))
+    is_file(probes, &candidate).then(|| normalize_existing_path(&candidate, probes))
 }
 
 fn declaration_sibling(path: &Path) -> Option<PathBuf> {

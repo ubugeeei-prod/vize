@@ -23,7 +23,7 @@ pub(super) fn alias_reaches_project_source(
     cache: &mut FxHashMap<PathBuf, bool>,
 ) -> bool {
     let Some(target) = super::resolution::probe_candidates(&project.project_root.join(target))
-        .and_then(|path| canonical_key(&path))
+        .and_then(|path| canonical_key(&path, &project.linked_sources))
     else {
         return false;
     };
@@ -70,7 +70,7 @@ pub(super) fn source_backed(
         {
             let Some(target) =
                 super::resolve_dependency(&specifier, directory, &project.project_root, aliases)
-                    .and_then(|path| canonical_key(&path))
+                    .and_then(|path| canonical_key(&path, &project.linked_sources))
             else {
                 continue;
             };
