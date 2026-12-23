@@ -247,6 +247,36 @@ pub(super) fn build_materialized_session_document_uri(`,
       "        &self,\n        documents: &FxHashMap<String, String>,\n    ) -> Result<(), String> {",
     after: "        &self,\n        documents: &DocumentTexts,\n    ) -> Result<(), String> {",
   },
+  {
+    // TypeScript 7.1 answers component types from the editor's own snapshot.
+    path: "crates/vize_canon/src/lsp_client/editor_lsp/component_types.rs",
+    before:
+      "\n// Native 7.0.2 checker/ast flags. These test unavailable type evidence, not names.\nconst ANY_OR_UNKNOWN: u32 = (1 << 0) | (1 << 1);\n",
+    after:
+      "\n// Native checker/ast flags, the same in 7.0.2 and 7.1.2. These test unavailable type evidence, not names.\nconst ANY_OR_UNKNOWN: u32 = (1 << 0) | (1 << 1);\n",
+  },
+  {
+    path: "crates/vize_canon/src/lsp_client/editor_lsp/component_types.rs",
+    before:
+      '        // Move the existing one-time handshake before capability selection;\n        // SourceOwner::create would otherwise perform exactly this handshake.\n        block_on(api.client.initialize()).map_err(communication)?;\n        if api.client.dialect() == Some(corsa::api::ApiDialect::DerivedSnapshots) {\n            capture.record("unsupportedSnapshotView", || {\n                json!("derived API lineage is not the editor overlay graph")\n            });\n',
+    after:
+      '        // Move the existing one-time handshake before capability selection;\n        // SourceOwner::attached would otherwise perform exactly this handshake.\n        block_on(api.client.initialize()).map_err(communication)?;\n        if self.legacy_derived_snapshots {\n            capture.record("unsupportedSnapshotView", || {\n                json!("the 7.1 beta cannot expose the editor\'s own documents")\n            });\n',
+  },
+  {
+    path: "crates/vize_canon/src/lsp_client/editor_lsp/component_types.rs",
+    before:
+      '        }\n        let snapshot = SnapshotSourceOwner::create(&api.client).map_err(communication);\n        capture.record("snapshot", || json!({"error":snapshot.as_ref().err()}));\n',
+    after:
+      '        }\n        let snapshot = SnapshotSourceOwner::attached(&api.client).map_err(communication);\n        capture.record("snapshot", || json!({"error":snapshot.as_ref().err()}));\n',
+  },
+  {
+    // A TypeScript 7.1 session that follows the editor reads it again instead.
+    path: "crates/vize_canon/src/lsp_client/materialized_refresh.rs",
+    before:
+      "        if !self.has_project_session() {\n            return Ok(());\n        }\n        block_on(self.project_session_mut()?.refresh(Some(file_changes)))\n",
+    after:
+      "        if !self.has_project_session() {\n            return Ok(());\n        }\n        if self.project_session_follows_editor() {\n            // The editor already received this change above. A session that\n            // reads the editor's own state refuses a second delivery.\n            if self.document_texts.is_empty() {\n                self.logical_api_reset_pending = true;\n                return Ok(());\n            }\n            return self.refresh_logical_attached_project();\n        }\n        block_on(self.project_session_mut()?.refresh(Some(file_changes)))\n",
+  },
 ] as const;
 
 /** Replay the historical tests only after authenticating both whole source directions.

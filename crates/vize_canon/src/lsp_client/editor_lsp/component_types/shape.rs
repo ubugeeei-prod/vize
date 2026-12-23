@@ -9,7 +9,7 @@ use serde_json::json;
 use std::collections::BTreeSet;
 use vize_l0::cstr;
 
-// Pinned native7.0.2 internal/checker/types.go TypeFlagsUnion.
+// TypeFlagsUnion in internal/checker/types.go, the same in 7.0.2 and 7.1.2.
 const UNION: u32 = 1 << 27;
 
 pub(super) fn has_component_evidence(

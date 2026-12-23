@@ -9,6 +9,20 @@ use std::path::Path;
 use vize_l0::{String, cstr};
 
 impl CorsaProjectClient {
+    /// Whether the project session reads the editor's own current state, as
+    /// TypeScript 7.1 sessions do once the editor holds unsaved documents.
+    pub(in crate::lsp_client) fn project_session_follows_editor(&self) -> bool {
+        self.project_session_attached_to_editor
+            && self.logical_workspace_overlays
+            && self
+                .editor_lsp
+                .as_ref()
+                .is_some_and(|editor| !editor.legacy_derived_snapshots)
+            && self.session.as_ref().is_some_and(|session| {
+                session.client().dialect() == Some(ApiDialect::DerivedSnapshots)
+            })
+    }
+
     pub(in crate::lsp_client) fn refresh_logical_attached_project(&mut self) -> Result<(), String> {
         if !self.project_session_attached_to_editor {
             return Ok(());
