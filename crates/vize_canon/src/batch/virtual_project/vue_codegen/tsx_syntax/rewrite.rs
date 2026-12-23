@@ -1,4 +1,4 @@
-//! Text and coordinate movement for one TSX syntax rewrite.
+//! Text and coordinate movement for one syntax rewrite.
 //!
 //! The new text is a list of copied old runs and inserted bytes. A range inside
 //! one run moves exactly; a range across an edit covers the rewritten region.
@@ -32,7 +32,25 @@ struct Region {
     new: Range<usize>,
 }
 
-pub(super) struct Rewrite {
+/// Replaces one run of old text. Splices are disjoint; one may be empty.
+pub(in super::super) struct Splice {
+    pub(in super::super) old: Range<usize>,
+    pub(in super::super) parts: Vec<Part>,
+}
+
+pub(in super::super) enum Part {
+    Text(CompactString),
+    /// An old run moved into a one-line comment, as the only copy of it.
+    Type(Range<usize>),
+}
+
+impl Part {
+    pub(in super::super) fn text(text: &str) -> Self {
+        Self::Text(text.into())
+    }
+}
+
+pub(in super::super) struct Rewrite {
     text: CompactString,
     /// Disjoint, sorted by old start.
     pieces: Vec<Piece>,
@@ -60,6 +78,36 @@ impl Builder<'_> {
             });
             self.text.push_str(text);
         }
+        Some(())
+    }
+
+    /// Copy a type with its comments and line breaks blanked, so it keeps its
+    /// length and can neither end the comment nor the statement around it.
+    fn copy_type(&mut self, old: Range<usize>, comments: &[Range<usize>]) -> Option<()> {
+        let first = comments.partition_point(|comment| comment.end <= old.start);
+        let mut inside = comments
+            .iter()
+            .skip(first)
+            .take_while(|comment| comment.start < old.end)
+            .peekable();
+        let new_start = self.text.len();
+        for (index, character) in self.code.get(old.clone())?.char_indices() {
+            let at = old.start + index;
+            while inside.next_if(|comment| comment.end <= at).is_some() {}
+            if matches!(character, '\n' | '\r')
+                || inside.peek().is_some_and(|comment| comment.start <= at)
+            {
+                for _ in 0..character.len_utf8() {
+                    self.text.push(' ');
+                }
+            } else {
+                self.text.push(character);
+            }
+        }
+        if self.text.get(new_start..)?.contains("*/") {
+            return None;
+        }
+        self.pieces.push(Piece { old, new_start });
         Some(())
     }
 
@@ -160,7 +208,58 @@ impl Rewrite {
         })
     }
 
-    pub(super) fn apply(self, code: &mut CompactString, coordinates: Coordinates<'_>) {
+    /// `splices` in the order an outer one precedes the ones inside it.
+    /// `comments` are the old comments, sorted. `None` when a moved type
+    /// cannot stand in a comment.
+    pub(in super::super) fn from_splices(
+        code: &str,
+        mut splices: Vec<Splice>,
+        comments: &[Range<usize>],
+    ) -> Option<Self> {
+        splices.sort_by_key(|splice| (splice.old.start, !splice.old.is_empty()));
+        let mut builder = Builder {
+            code,
+            text: CompactString::with_capacity(code.len() + splices.len() * 16),
+            pieces: Vec::with_capacity(splices.len() * 2 + 1),
+            regions: Vec::with_capacity(splices.len()),
+            anchors: Vec::new(),
+        };
+        let mut cursor = 0;
+        for Splice { old, parts } in splices {
+            builder.copy(cursor..old.start)?;
+            cursor = old.end;
+            let new_start = builder.text.len();
+            for part in parts {
+                match part {
+                    Part::Text(text) => builder.text.push_str(&text),
+                    Part::Type(moved) => builder.copy_type(moved, comments)?,
+                }
+            }
+            let new = new_start..builder.text.len();
+            builder.regions.push(Region { old, new });
+        }
+        builder.copy(cursor..code.len())?;
+        let Builder {
+            text,
+            mut pieces,
+            regions,
+            anchors,
+            ..
+        } = builder;
+        pieces.sort_by_key(|piece| piece.old.start);
+        Some(Self {
+            text,
+            pieces,
+            regions,
+            anchors,
+        })
+    }
+
+    pub(in super::super) fn into_text(self) -> CompactString {
+        self.text
+    }
+
+    pub(in super::super) fn apply(self, code: &mut CompactString, coordinates: Coordinates<'_>) {
         let Coordinates {
             mappings,
             mapping_meta,

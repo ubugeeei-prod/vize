@@ -166,6 +166,7 @@ fn transform_with_shared_sources(
         mut prop_default_key_links,
         diagnostics,
         script_syntax_error,
+        javascript,
         ..
     } = generate_vue_virtual_ts(
         path,
@@ -208,6 +209,7 @@ fn transform_with_shared_sources(
             inline_auto_import_stubs: true,
             omit_vite_client_reference: true,
             tsx_module: true,
+            javascript_module: transform_options.allow_javascript,
             runtime_prop_resolve_cache: type_sources,
         },
     )?;
@@ -227,6 +229,7 @@ fn transform_with_shared_sources(
         &mut code,
         diagnostic_ownership.as_ref(),
         transform_options.shared_virtual_module(),
+        javascript,
     );
 
     let unprefixed_len = code.len();
@@ -292,7 +295,11 @@ fn transform_with_shared_sources(
         loose_unknown_props,
     );
     Ok(ContentMapperTransform {
-        extension: CONTENT_MAPPER_VIRTUAL_EXTENSION,
+        extension: match (javascript, use_tsx) {
+            (true, true) => ".jsx",
+            (true, false) => ".js",
+            (false, _) => CONTENT_MAPPER_VIRTUAL_EXTENSION,
+        },
         diagnostic_directives: with_owned_input_echoes(directives, &diagnostic_echoes),
         mappings: spans,
         semantic_links: protocol_semantic_links(&semantic_links),

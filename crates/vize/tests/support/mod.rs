@@ -16,4 +16,5 @@ pub(crate) mod project_oracle;
 pub(crate) mod rename_application;
 pub(crate) mod terminal_rule_references;
 pub(crate) mod vite_config;
+pub(crate) mod vue_javascript_modes;
 pub(crate) mod vue_stub;

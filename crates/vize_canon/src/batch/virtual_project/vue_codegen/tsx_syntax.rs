@@ -19,7 +19,7 @@ use vize_carton::String as CompactString;
 use crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector;
 use crate::virtual_ts::{ProjectionMeta, VizeMapping, VizeSemanticLink};
 
-mod rewrite;
+pub(super) mod rewrite;
 use rewrite::Rewrite;
 
 /// Every generated coordinate family that must follow the rewritten text.

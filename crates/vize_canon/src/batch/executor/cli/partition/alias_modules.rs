@@ -267,7 +267,7 @@ fn probe(candidate: &Path, index: &FxHashMap<&Path, usize>) -> Option<usize> {
             return Some(found);
         }
     }
-    for suffix in [".vue.ts", ".vue.tsx"] {
+    for suffix in [".vue.ts", ".vue.tsx", ".vue.js", ".vue.jsx"] {
         let path = PathBuf::from(cstr!("{target_str}{suffix}").as_str());
         if let Some(&found) = index.get(path.as_path()) {
             return Some(found);

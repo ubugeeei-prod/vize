@@ -214,6 +214,7 @@ fn resolve_in_scope(
     let mut options_api = true;
     let mut no_unused_locals = false;
     let mut check_javascript = false;
+    let mut allow_javascript = false;
     let mut diagnostics = Vec::new();
     match &params.options {
         Value::Null => {}
@@ -245,6 +246,11 @@ fn resolve_in_scope(
     if let Value::Object(compiler_options) = &params.compiler_options {
         no_unused_locals = compiler_options.get("noUnusedLocals") == Some(&Value::Bool(true));
         check_javascript = compiler_options.get("checkJs") == Some(&Value::Bool(true));
+        // `checkJs` admits JavaScript unless `allowJs` says otherwise.
+        allow_javascript = compiler_options
+            .get("allowJs")
+            .and_then(Value::as_bool)
+            .unwrap_or(check_javascript);
     }
     let shared_helpers = super::helper_abi::installed_helpers(
         Path::new(params.config_file_name.as_str()),
@@ -307,6 +313,7 @@ fn resolve_in_scope(
                 .transform_options
                 .with_options_api(options_api)
                 .with_preserve_unused_diagnostics(no_unused_locals)
+                .with_allow_javascript(allow_javascript)
                 .with_check_javascript(check_javascript)
                 .with_external_component_attrs_module(shared_helpers.core_types)
                 .with_external_component_type_helpers(shared_helpers.core_types)

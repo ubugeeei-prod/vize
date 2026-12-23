@@ -114,9 +114,17 @@ fn javascript_sfc_language_and_configuration_refresh_retire_only_the_old_project
     project
         .register_path_with_content(&path, javascript)
         .unwrap();
-    assert_eq!(project.find_by_original(&path).unwrap().virtual_path, typed);
+    let javascript = typed.with_extension("js");
+    assert_eq!(
+        project.find_by_original(&path).unwrap().virtual_path,
+        javascript
+    );
     assert!(!project.virtual_files.contains_key(&denied));
-    assert_eq!(project.unchecked_javascript_files.get(&typed), Some(&typed));
+    assert!(!project.virtual_files.contains_key(&typed));
+    assert_eq!(
+        project.unchecked_javascript_files.get(&javascript),
+        Some(&javascript)
+    );
     assert_eq!(project.original_index.len(), 1);
     assert_eq!(project.source_artifacts.len(), 1);
 }

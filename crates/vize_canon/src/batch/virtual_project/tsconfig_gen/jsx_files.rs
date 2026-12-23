@@ -8,7 +8,10 @@ pub(super) fn needs_vue_jsx_compiler_options(project: &VirtualProject) -> bool {
             .file_name()
             .and_then(|name| name.to_str())
             .is_some_and(|name| {
-                name.ends_with(".vue.tsx") || name.ends_with(".tsx.ts") || name.ends_with(".jsx.js")
+                name.ends_with(".vue.tsx")
+                    || name.ends_with(".vue.jsx")
+                    || name.ends_with(".tsx.ts")
+                    || name.ends_with(".jsx.js")
             })
     })
 }

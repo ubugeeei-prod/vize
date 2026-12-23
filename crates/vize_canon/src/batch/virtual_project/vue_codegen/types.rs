@@ -25,6 +25,8 @@ pub(in crate::batch::virtual_project) struct GeneratedVueFile {
     pub(in crate::batch::virtual_project) diagnostics: Vec<Diagnostic>,
     /// Whether a projected script block has a syntax error.
     pub(in crate::batch::virtual_project) script_syntax_error: bool,
+    /// The module is JavaScript, with its types in JSDoc.
+    pub(in crate::batch::virtual_project) javascript: bool,
     pub(in crate::batch::virtual_project) typed_router_import: bool,
     pub(in crate::batch::virtual_project) empty_module_exports: bool,
     /// Every authored named export when the SFC's export set is provable.
@@ -76,6 +78,9 @@ pub(in crate::batch::virtual_project) struct VueCodegenOptions<'a> {
     pub(in crate::batch::virtual_project) omit_vite_client_reference: bool,
     /// The module is parsed as TSX; authored `.ts` syntax is kept valid there.
     pub(in crate::batch::virtual_project) tsx_module: bool,
+    /// Generate a JavaScript SFC as a JavaScript module: the project's options
+    /// admit one.
+    pub(in crate::batch::virtual_project) javascript_module: bool,
     /// Batch generation can share imported runtime prop/default resolution
     /// across rayon workers. Document/content-mapper callers use a per-file
     /// cache to avoid keeping stale source-derived state.
