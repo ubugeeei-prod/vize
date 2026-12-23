@@ -139,13 +139,16 @@ export function vize(
       async handler(code, id, transformOptions) {
         const sfc = getSfcModuleRequest(state, id);
         if (!sfc) return null;
-        return transformSfcModule(state, code, sfc, {
+        const result = await transformSfcModule(state, code, sfc, {
           ssr: resolveHookSsr(this, transformOptions),
           addWatchFile: this.addWatchFile.bind(this),
           buildWatchScope: buildWatchScope(this),
           resolve: (request, importer) => this.resolve(request, importer, { skipSelf: true }),
           environment: this.environment,
         });
+        // `null` would apply the map of an earlier transform, or of the SFC text,
+        // to the generated module. Empty mappings say nothing here was authored.
+        return { ...result, map: result.map ?? { mappings: "" } };
       },
     },
   };

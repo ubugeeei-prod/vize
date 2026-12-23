@@ -223,10 +223,7 @@ export function createPostTransformPlugin(state: VizePluginState): Plugin {
           if (Object.keys(defines).length > 0) {
             transformed = applyDefineReplacements(transformed, defines);
           }
-          return {
-            code: transformed,
-            map: null,
-          };
+          return { code: transformed, map: { mappings: "" } };
         } catch (e: unknown) {
           state.logger.error(`Virtual SFC compilation failed for ${id}:`, e);
         }
