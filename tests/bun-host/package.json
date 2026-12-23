@@ -1,6 +1,7 @@
 {
   "name": "vize-bun-host-packages",
   "private": true,
+  "type": "module",
   "dependencies": {
     "@tailwindcss/node": "4.3.5",
     "sass": "1.108.1",
