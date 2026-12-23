@@ -1,0 +1,2 @@
+import Comp from './a/Comp.vue';
+export const p: InstanceType<typeof Comp>['$props'] = { title: 1 };
