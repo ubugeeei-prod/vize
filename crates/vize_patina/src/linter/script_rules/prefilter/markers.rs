@@ -108,27 +108,30 @@ mod tests {
     use super::BlockMarkers;
 
     #[test]
-    fn answers_like_a_plain_search() {
-        let source = "import { ref } from 'vue'\nconst total = computed(() => a.b)";
-        let markers = BlockMarkers::new(source);
-        for needle in [
-            "ref",
-            "computed",
-            "vue",
-            "vuex",
-            "defineProps",
-            "$",
-            "=",
-            "x",
+    fn finds_exactly_the_needles_the_block_spells() {
+        let markers =
+            BlockMarkers::new("import { ref } from 'vue'\nconst total = computed(() => a.b)");
+        for (needle, expected) in [
+            ("ref", true),
+            ("computed", true),
+            ("vue", true),
+            ("vuex", false),
+            ("defineProps", false),
+            ("$", false),
+            ("=", true),
+            ("x", false),
         ] {
+            // The second search answers from the cache.
             for _ in 0..2 {
-                assert_eq!(
-                    markers.contains(needle.as_bytes()),
-                    source.contains(needle),
-                    "{needle}"
-                );
+                let found = markers.contains(needle.as_bytes());
+                assert_eq!(found, expected, "{needle}");
             }
         }
-        assert!(!BlockMarkers::new("").contains(b"ref"));
+    }
+
+    #[test]
+    fn an_empty_block_spells_nothing() {
+        let found = BlockMarkers::new("").contains(b"ref");
+        assert!(!found);
     }
 }
