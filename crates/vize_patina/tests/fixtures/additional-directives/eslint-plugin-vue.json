@@ -1,0 +1,143 @@
+{
+  "provider": {
+    "eslint-plugin-vue": "10.12.0",
+    "eslint": "10.4.1",
+    "vue-eslint-parser": "10.4.1"
+  },
+  "rows": [
+    {
+      "id": "no-child-content/default",
+      "rule": "vue/no-child-content",
+      "options": null,
+      "starts": [
+        140
+      ],
+      "messages": [
+        "Child content is disallowed because it will be overwritten by the v-html directive."
+      ]
+    },
+    {
+      "id": "no-child-content/safe-html",
+      "rule": "vue/no-child-content",
+      "options": {
+        "additionalDirectives": [
+          "safe-html"
+        ]
+      },
+      "starts": [
+        140,
+        179,
+        247
+      ],
+      "messages": [
+        "Child content is disallowed because it will be overwritten by the v-html directive.",
+        "Child content is disallowed because it will be overwritten by the v-safe-html directive.",
+        "Child content is disallowed because it will be overwritten by the v-safe-html directive."
+      ]
+    },
+    {
+      "id": "no-child-content/several",
+      "rule": "vue/no-child-content",
+      "options": {
+        "additionalDirectives": [
+          "safe-html",
+          "markdown"
+        ]
+      },
+      "starts": [
+        140,
+        179,
+        247,
+        298
+      ],
+      "messages": [
+        "Child content is disallowed because it will be overwritten by the v-html directive.",
+        "Child content is disallowed because it will be overwritten by the v-safe-html directive.",
+        "Child content is disallowed because it will be overwritten by the v-safe-html directive.",
+        "Child content is disallowed because it will be overwritten by the v-markdown directive."
+      ]
+    },
+    {
+      "id": "no-child-content/unused-name",
+      "rule": "vue/no-child-content",
+      "options": {
+        "additionalDirectives": [
+          "v-safe-html"
+        ]
+      },
+      "starts": [
+        140
+      ],
+      "messages": [
+        "Child content is disallowed because it will be overwritten by the v-html directive."
+      ]
+    },
+    {
+      "id": "require-toggle/default",
+      "rule": "vue/require-toggle-inside-transition",
+      "options": null,
+      "starts": [
+        367,
+        428,
+        533,
+        599
+      ],
+      "messages": [
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive."
+      ]
+    },
+    {
+      "id": "require-toggle/empty",
+      "rule": "vue/require-toggle-inside-transition",
+      "options": {},
+      "starts": [
+        367,
+        428,
+        533,
+        599
+      ],
+      "messages": [
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive."
+      ]
+    },
+    {
+      "id": "require-toggle/dialog",
+      "rule": "vue/require-toggle-inside-transition",
+      "options": {
+        "additionalDirectives": [
+          "dialog"
+        ]
+      },
+      "starts": [
+        428,
+        599
+      ],
+      "messages": [
+        "The element inside `<transition>` is expected to have a `v-if`, `v-show` or `v-dialog` directive.",
+        "The element inside `<transition>` is expected to have a `v-if`, `v-show` or `v-dialog` directive."
+      ]
+    },
+    {
+      "id": "require-toggle/several",
+      "rule": "vue/require-toggle-inside-transition",
+      "options": {
+        "additionalDirectives": [
+          "dialog",
+          "focus"
+        ]
+      },
+      "starts": [
+        599
+      ],
+      "messages": [
+        "The element inside `<transition>` is expected to have a `v-if`, `v-show`, `v-dialog` or `v-focus` directive."
+      ]
+    }
+  ]
+}

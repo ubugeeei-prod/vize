@@ -1024,6 +1024,9 @@ export interface LintRuleOptions {
     sortLineLength?: boolean;
     ignoreVBindObject?: boolean;
   };
+  "vue/no-child-content"?: {
+    additionalDirectives?: string[];
+  };
   "vue/no-duplicate-attributes"?: {
     allowCoexistClass?: boolean;
     allowCoexistStyle?: boolean;
@@ -1045,6 +1048,9 @@ export interface LintRuleOptions {
   };
   "vue/no-v-html"?: {
     ignorePattern?: string;
+  };
+  "vue/require-toggle-inside-transition"?: {
+    additionalDirectives?: string[];
   };
   "ecosystem/tailwind-no-restricted-classes"?: {
     /**

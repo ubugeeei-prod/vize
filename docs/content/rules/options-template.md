@@ -57,6 +57,38 @@ Good with this config:
 </template>
 ```
 
+## `vue/no-child-content`
+
+`additionalDirectives` defaults to an empty list, so only `v-html` and `v-text` are checked. Each
+entry names another directive that overwrites the element's content, without the `v-` prefix.
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/no-child-content": "error" },
+    ruleOptions: { "vue/no-child-content": { additionalDirectives: ["safe-html"] } },
+  },
+});
+```
+
+Bad with this config:
+
+```vue
+<template>
+  <p v-safe-html="article.body">Loading</p>
+</template>
+```
+
+Good with this config:
+
+```vue
+<template>
+  <p v-safe-html="article.body" />
+</template>
+```
+
 ## `vue/no-duplicate-attributes`
 
 `allowCoexistClass` and `allowCoexistStyle` both default to `true`, so `class` may sit next to
@@ -362,3 +394,35 @@ export default defineConfig({}).withVue({
 ```
 
 With Oxlint, put the same object under `settings.vize.tailwind`.
+
+## `vue/require-toggle-inside-transition`
+
+`additionalDirectives` defaults to an empty list. Each entry names another directive, without the
+`v-` prefix, that shows and hides the element inside `<Transition>`, as `v-if` and `v-show` do.
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: { "vue/require-toggle-inside-transition": "error" },
+    ruleOptions: { "vue/require-toggle-inside-transition": { additionalDirectives: ["dialog"] } },
+  },
+});
+```
+
+Bad with this config:
+
+```vue
+<template>
+  <Transition><div>Saved</div></Transition>
+</template>
+```
+
+Good with this config:
+
+```vue
+<template>
+  <Transition><div v-dialog="open">Saved</div></Transition>
+</template>
+```

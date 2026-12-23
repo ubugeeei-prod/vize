@@ -1,8 +1,9 @@
 use super::super::ConfigLintRuleOptions;
 use super::{
-    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
-    NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
-    NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoChildContentOptions,
+    NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
+    NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions,
+    RequireToggleInsideTransitionOptions, TemplateRuleOptions,
 };
 
 fn parse(source: &str) -> ConfigLintRuleOptions {
@@ -27,7 +28,9 @@ fn upstream_option_names_parse_into_typed_fields() {
             "vue/no-static-inline-styles": { "allowBinding": true },
             "vue/no-unused-components": { "ignoreWhenBindingPresent": false },
             "vue/no-unused-vars": { "ignorePattern": "^_" },
-            "vue/no-v-html": { "ignorePattern": "^html" }
+            "vue/no-v-html": { "ignorePattern": "^html" },
+            "vue/no-child-content": { "additionalDirectives": ["safe-html"] },
+            "vue/require-toggle-inside-transition": { "additionalDirectives": ["dialog"] }
         }"#,
     );
     assert!(!options.is_empty());
@@ -67,6 +70,12 @@ fn upstream_option_names_parse_into_typed_fields() {
             }),
             no_v_html: Some(NoVHtmlOptions {
                 ignore_pattern: Some("^html".into()),
+            }),
+            no_child_content: Some(NoChildContentOptions {
+                additional_directives: vec!["safe-html".into()],
+            }),
+            require_toggle_inside_transition: Some(RequireToggleInsideTransitionOptions {
+                additional_directives: vec!["dialog".into()],
             }),
         }
     );
@@ -164,6 +173,9 @@ fn unknown_fields_and_wrong_types_are_rejected() {
         r#"{"vue/no-v-html":{"ignorePattern":["^html"]}}"#,
         r#"{"vue/no-v-html":"^html"}"#,
         r#"{"vue/no-unused-vars":{"ignorePattern":["^_"]}}"#,
+        r#"{"vue/no-child-content":{"additionalDirectives":"safe-html"}}"#,
+        r#"{"vue/no-child-content":{"directives":["safe-html"]}}"#,
+        r#"{"vue/require-toggle-inside-transition":{"additionalDirectives":[1]}}"#,
         r#"{"vue/attribute-order":{"order":["EVENTS","EVENTS"]}}"#,
         r#"{"vue/attribute-order":{"order":[["OTHER_ATTR","ATTR_STATIC"]]}}"#,
         r#"{"vue/attribute-order":{"order":["events"]}}"#,

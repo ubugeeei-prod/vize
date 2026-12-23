@@ -1,0 +1,19 @@
+<script setup lang="ts">
+import { ref } from "vue";
+const html = ref("");
+const open = ref(false);
+</script>
+
+<template>
+  <p v-html="html">html child</p>
+  <p v-safe-html="html">safe child</p>
+  <p v-safe-html="html"></p>
+  <p v-safe-html="html"><!-- comment --></p>
+  <p v-markdown.inline="html"><b>markdown child</b></p>
+  <p v-focus>focus child</p>
+  <Transition><div v-dialog="open">dialog</div></Transition>
+  <Transition><div v-focus>focus</div></Transition>
+  <Transition><div v-if="open">if</div></Transition>
+  <transition><div v-dialog:modal="open">modal</div></transition>
+  <Transition><div>plain</div></Transition>
+</template>

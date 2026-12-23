@@ -32,9 +32,7 @@ export default defineConfig({}).withVue({
             name: "process",
             message: "Read env via a typed helper.",
           },
-          {
-            name: "alert",
-          },
+          { name: "alert" },
         ],
       },
       "vue/html-self-closing": {
@@ -114,6 +112,8 @@ export default defineConfig({}).withVue({
 | `vue/no-unused-components` | `{ ignoreWhenBindingPresent?: boolean }` | Defaults to `true`: a dynamic `is` binding suppresses the file's reports. `false` still checks the registrations. |
 | `vue/no-v-html` | `{ ignorePattern?: string }` | No default. A `v-html` whose expression matches the Rust regex is not reported. See [template options](./options-template.md#vue-no-v-html). |
 | `vue/no-unused-vars` | `{ ignorePattern?: string }` | No default, as in eslint-plugin-vue, so underscore-prefixed aliases are reported too. An unused `v-for` or slot alias whose name matches the Rust regex is not reported. See [template options](./options-template.md#vue-no-unused-vars). |
+| `vue/no-child-content` | `{ additionalDirectives?: string[] }` | Defaults to `[]`. Directives, without `v-`, that overwrite child content like `v-html` and `v-text`. See [template options](./options-template.md#vue-no-child-content). |
+| `vue/require-toggle-inside-transition` | `{ additionalDirectives?: string[] }` | Defaults to `[]`. Directives, without `v-`, that toggle the element like `v-if` and `v-show`. See [template options](./options-template.md#vue-require-toggle-inside-transition). |
 | `musea/prefer-design-tokens` | `{ tokens?: Array<{ path: string; value: string; tier?: string }> }` | Off unless token data is configured and the rule is enabled or implicitly selected by a non-empty token list. `tier` defaults to `primitive`. |
 | `type/strict-boolean-expressions` | `{ allowString?: boolean; allowNumber?: boolean; allowNullableObject?: boolean; allowNullableBoolean?: boolean; allowNullableString?: boolean; allowNullableNumber?: boolean; allowNullableEnum?: boolean; allowAny?: boolean }` | `allowString`, `allowNumber`, and `allowNullableObject` default to `true`; the other options default to `false`. Explicit rule enablement is required. |
 | `type/no-confusing-void-expression` | `{ ignoreArrowShorthand?: boolean; ignoreVoidOperator?: boolean; ignoreVoidReturningFunctions?: boolean }` | All three default to `false`, as in typescript-eslint. `ignoreArrowShorthand` allows `() => voidCall()`. |
