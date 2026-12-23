@@ -6,179 +6,122 @@
 //! - Render function locals (_ctx, _cache, $event, etc.)
 //! - Built-in components (Transition, KeepAlive, etc.)
 //!
-//! Uses compile-time perfect hash functions (phf) for O(1) lookup
-//! with zero runtime initialization cost.
+//! Each lookup is a string match, which compares nothing for a length no name
+//! has: these run several times per element and per identifier.
 //!
 //! Note: For directive checking, use `vize_carton::is_builtin_directive` which
 //! provides the complete list for compilation purposes.
-
-use phf::phf_set;
-
-// =============================================================================
-// Compile-time Perfect Hash Sets
-// =============================================================================
-
-/// JavaScript global objects and built-in constructors.
-/// These should never be prefixed with _ctx in templates.
-static JS_GLOBALS_SET: phf::Set<&'static str> = phf_set! {
-    // ES primitives/values
-    "Infinity",
-    "undefined",
-    "NaN",
-    // Built-in constructors
-    "Array",
-    "Boolean",
-    "Date",
-    "Error",
-    "Function",
-    "JSON",
-    "Math",
-    "Number",
-    "Object",
-    "Promise",
-    "Proxy",
-    "Reflect",
-    "RegExp",
-    "Set",
-    "String",
-    "Symbol",
-    "Map",
-    "WeakMap",
-    "WeakSet",
-    "BigInt",
-    // Global functions
-    "parseInt",
-    "parseFloat",
-    "isNaN",
-    "isFinite",
-    "decodeURI",
-    "decodeURIComponent",
-    "encodeURI",
-    "encodeURIComponent",
-    // Browser/Node globals
-    "arguments",
-    "console",
-    "window",
-    "document",
-    "navigator",
-    "globalThis",
-    // Module system
-    "require",
-    "import",
-    "exports",
-    "module",
-};
-
-/// Local parameters in render function scope.
-/// These are always available without _ctx prefix.
-static RENDER_LOCALS_SET: phf::Set<&'static str> = phf_set! {
-    "_ctx",    // Component context
-    "_cache",  // Cache array for handlers/memoized values
-    "_push",   // SSR push function
-    "_parent", // SSR parent
-};
-
-/// Event handler implicit arguments.
-/// $event is automatically available in v-on handlers.
-static EVENT_LOCALS_SET: phf::Set<&'static str> = phf_set! {
-    "$event",
-};
-
-/// Template built-in variables available on component instance.
-/// These are accessed via _ctx in compiled code but available
-/// directly in template expressions.
-static VUE_BUILTINS_SET: phf::Set<&'static str> = phf_set! {
-    "$slots",
-    "$refs",
-    "$parent",
-    "$root",
-    "$emit",
-    "$attrs",
-    "$data",
-    "$props",
-    "$el",
-    "$options",
-    "$forceUpdate",
-    "$nextTick",
-    "$watch",
-};
-
-/// Vue built-in components that don't need resolution.
-/// These are imported directly from Vue runtime.
-/// Includes both PascalCase and kebab-case variants.
-static BUILTIN_COMPONENTS_SET: phf::Set<&'static str> = phf_set! {
-    // PascalCase (as used in JSX and imports)
-    "Transition",
-    "TransitionGroup",
-    "KeepAlive",
-    "Suspense",
-    "Teleport",
-    "BaseTransition",
-    // kebab-case (as commonly used in templates)
-    "transition",
-    "transition-group",
-    "keep-alive",
-    "suspense",
-    "teleport",
-    "base-transition",
-    // Special template elements
-    "component",
-    "slot",
-    "template",
-};
-
-/// Combined set of all identifiers that should not be prefixed with _ctx.
-/// Includes: JS globals + render locals + event locals.
-static GLOBAL_ALLOWLIST_SET: phf::Set<&'static str> = phf_set! {
-    // JS globals
-    "Infinity", "undefined", "NaN",
-    "Array", "Boolean", "Date", "Error", "Function", "JSON", "Math",
-    "Number", "Object", "Promise", "Proxy", "Reflect", "RegExp",
-    "Set", "String", "Symbol", "Map", "WeakMap", "WeakSet", "BigInt",
-    "parseInt", "parseFloat", "isNaN", "isFinite",
-    "decodeURI", "decodeURIComponent", "encodeURI", "encodeURIComponent",
-    "arguments", "console", "window", "document", "navigator", "globalThis",
-    "require", "import", "exports", "module",
-    // Render locals
-    "_ctx", "_cache", "_push", "_parent",
-    // Event locals
-    "$event",
-    // Helper functions injected by compiler/runtime
-    "_toNumber",
-};
 
 // =============================================================================
 // Lookup Functions
 // =============================================================================
 
-/// Check if a name is a JavaScript global.
-#[inline]
+/// Check if a name is a JavaScript global object or built-in constructor, a
+/// host object or a module-system name. Never prefixed with _ctx in templates.
 pub fn is_js_global(name: &str) -> bool {
-    JS_GLOBALS_SET.contains(name)
+    matches!(
+        name,
+        "Infinity"
+            | "undefined"
+            | "NaN"
+            | "Array"
+            | "Boolean"
+            | "Date"
+            | "Error"
+            | "Function"
+            | "JSON"
+            | "Math"
+            | "Number"
+            | "Object"
+            | "Promise"
+            | "Proxy"
+            | "Reflect"
+            | "RegExp"
+            | "Set"
+            | "String"
+            | "Symbol"
+            | "Map"
+            | "WeakMap"
+            | "WeakSet"
+            | "BigInt"
+            | "parseInt"
+            | "parseFloat"
+            | "isNaN"
+            | "isFinite"
+            | "decodeURI"
+            | "decodeURIComponent"
+            | "encodeURI"
+            | "encodeURIComponent"
+            | "arguments"
+            | "console"
+            | "window"
+            | "document"
+            | "navigator"
+            | "globalThis"
+            | "require"
+            | "import"
+            | "exports"
+            | "module"
+    )
 }
 
-/// Check if a name is a render function local (_ctx, _cache, etc.)
+/// Check if a name is a render function local (_ctx, _cache, or the SSR _push
+/// and _parent), always available without the _ctx prefix.
 #[inline]
 pub fn is_render_local(name: &str) -> bool {
-    RENDER_LOCALS_SET.contains(name)
+    matches!(name, "_ctx" | "_cache" | "_push" | "_parent")
 }
 
-/// Check if a name is an event handler local ($event)
+/// Check if a name is an event handler local ($event), available in v-on.
 #[inline]
 pub fn is_event_local(name: &str) -> bool {
-    EVENT_LOCALS_SET.contains(name)
+    matches!(name, "$event")
 }
 
-/// Check if a name is a Vue template builtin ($slots, $emit, etc.)
+/// Check if a name is a Vue template builtin ($slots, $emit, etc.): accessed
+/// via _ctx in compiled code, but directly in template expressions.
 #[inline]
 pub fn is_vue_builtin(name: &str) -> bool {
-    VUE_BUILTINS_SET.contains(name)
+    matches!(
+        name,
+        "$slots"
+            | "$refs"
+            | "$parent"
+            | "$root"
+            | "$emit"
+            | "$attrs"
+            | "$data"
+            | "$props"
+            | "$el"
+            | "$options"
+            | "$forceUpdate"
+            | "$nextTick"
+            | "$watch"
+    )
 }
 
-/// Check if a name is a built-in component (Transition, KeepAlive, etc.)
+/// Check if a name is a built-in component (Transition, KeepAlive, etc.) in its
+/// PascalCase or kebab-case spelling, or a special template element.
 #[inline]
 pub fn is_builtin_component(name: &str) -> bool {
-    BUILTIN_COMPONENTS_SET.contains(name)
+    matches!(
+        name,
+        "Transition"
+            | "TransitionGroup"
+            | "KeepAlive"
+            | "Suspense"
+            | "Teleport"
+            | "BaseTransition"
+            | "transition"
+            | "transition-group"
+            | "keep-alive"
+            | "suspense"
+            | "teleport"
+            | "base-transition"
+            | "component"
+            | "slot"
+            | "template"
+    )
 }
 
 /// Built-in runtime components with Vue prop types, excluding template syntax.
@@ -187,10 +130,59 @@ pub fn is_runtime_builtin_component(name: &str) -> bool {
 }
 
 /// Check if a name should NOT be prefixed with _ctx.
-/// Returns true for: JS globals, render locals, event locals.
-#[inline]
+/// Returns true for: JS globals, render locals, event locals, and the
+/// `_toNumber` helper the compiler injects.
 pub fn is_global_allowed(name: &str) -> bool {
-    GLOBAL_ALLOWLIST_SET.contains(name)
+    matches!(
+        name,
+        "Infinity"
+            | "undefined"
+            | "NaN"
+            | "Array"
+            | "Boolean"
+            | "Date"
+            | "Error"
+            | "Function"
+            | "JSON"
+            | "Math"
+            | "Number"
+            | "Object"
+            | "Promise"
+            | "Proxy"
+            | "Reflect"
+            | "RegExp"
+            | "Set"
+            | "String"
+            | "Symbol"
+            | "Map"
+            | "WeakMap"
+            | "WeakSet"
+            | "BigInt"
+            | "parseInt"
+            | "parseFloat"
+            | "isNaN"
+            | "isFinite"
+            | "decodeURI"
+            | "decodeURIComponent"
+            | "encodeURI"
+            | "encodeURIComponent"
+            | "arguments"
+            | "console"
+            | "window"
+            | "document"
+            | "navigator"
+            | "globalThis"
+            | "require"
+            | "import"
+            | "exports"
+            | "module"
+            | "_ctx"
+            | "_cache"
+            | "_push"
+            | "_parent"
+            | "$event"
+            | "_toNumber"
+    )
 }
 
 /// Host-provided globals (browser/Node module environment). They may be
