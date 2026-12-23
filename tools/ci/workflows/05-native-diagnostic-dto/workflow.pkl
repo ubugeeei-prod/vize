@@ -9,8 +9,8 @@ on {
       "tests/tooling/support/native-beta-dto/**"
       ".github/workflows/05-native-diagnostic-dto.yml"
       "tools/ci/workflows/05-native-diagnostic-dto/scripts/**"
+      // Holds the corsa version pin; Cargo.lock changes for unrelated dependencies.
       "Cargo.toml"
-      "Cargo.lock"
     }
   }
   workflow_dispatch {}
