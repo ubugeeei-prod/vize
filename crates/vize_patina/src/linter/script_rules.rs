@@ -308,7 +308,7 @@ pub(crate) fn append_builtin_script_rules_for_source(
     offset: usize,
     result: &mut LintResult,
 ) {
-    append_script_rules_for_source(linter, source, offset, false, result);
+    append_script_rules_for_source(linter, source, offset, Source::Inline, result);
 }
 
 /// Run configured module callbacks beside built-ins over the same source parse.
@@ -318,7 +318,26 @@ pub(crate) fn append_module_script_rules_for_source(
     offset: usize,
     result: &mut LintResult,
 ) {
-    append_script_rules_for_source(linter, source, offset, true, result);
+    append_script_rules_for_source(linter, source, offset, Source::Module, result);
+}
+
+/// The same for a module that is linted as JSX, which reports `parser/jsx` itself.
+pub(crate) fn append_jsx_script_rules_for_source(
+    linter: &Linter,
+    source: &str,
+    offset: usize,
+    result: &mut LintResult,
+) {
+    append_script_rules_for_source(linter, source, offset, Source::Jsx, result);
+}
+
+/// Where a script comes from.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Source {
+    /// An inline HTML script, which can be a template.
+    Inline,
+    Module,
+    Jsx,
 }
 
 pub(crate) fn parse_module<'a>(
@@ -333,7 +352,7 @@ fn append_script_rules_for_source(
     linter: &Linter,
     source: &str,
     offset: usize,
-    module: bool,
+    from: Source,
     result: &mut LintResult,
 ) {
     // Resolve the byte prefilters once. The previous three-pass flow scanned
@@ -344,20 +363,23 @@ fn append_script_rules_for_source(
     let matching: Vec<_> = active_builtin_script_rule_entries(linter, linter.vapor_mode)
         .filter(|entry| entry_may_match(linter, entry, &markers, result.filename.as_str()))
         .collect();
-    let module_rules: Vec<_> = if module {
+    let module_rules: Vec<_> = if from != Source::Inline {
         registered_modules::active(linter, source).collect()
     } else {
         Vec::new()
     };
-    if matching.is_empty() && module_rules.is_empty() {
+    // A `.jsx` / `.tsx` module needs the JSX dialect: parsed without it, its
+    // first element is a syntax error and every AST rule loses the file.
+    let jsx_file = is_jsx_filename(result.filename.as_str());
+    // A broken module is an error whichever rules are enabled.
+    let reports_syntax = from == Source::Module && !jsx_file;
+    if matching.is_empty() && module_rules.is_empty() && !reports_syntax {
         return;
     }
 
     let allocator = Allocator::default();
-    // A `.jsx` / `.tsx` module needs the JSX dialect: parsed without it, its
-    // first element is a syntax error and every AST rule loses the file.
-    let jsx_file = is_jsx_filename(result.filename.as_str());
-    let needs_ast = !module_rules.is_empty()
+    let needs_ast = reports_syntax
+        || !module_rules.is_empty()
         || matching
             .iter()
             .any(|entry| resolved_rule(linter, entry).uses_ast());
@@ -367,10 +389,8 @@ fn append_script_rules_for_source(
             parse_module(&allocator, source, script_source_type().with_jsx(jsx_file))
         )
     });
-    // JSX modules report `parser/jsx`, and inline HTML scripts can be templates.
     if let Some(parsed) = parsed.as_ref()
-        && module
-        && !jsx_file
+        && reports_syntax
     {
         result.append_broken_module(parsed, source, offset);
     }
