@@ -19,7 +19,7 @@ impl CorsaProjectClient {
             // Read the full pull first, before the public batch conversion
             // strips related information and tags.
             if !self.can_use_attached_semantic_api()
-                && uri.ends_with(".vue.ts")
+                && is_component_document(uri)
                 && self.document_texts.contains_key(uri)
                 && let Some(batch) = self.request_diagnostics_batch_via_lsp(&[uri.into()])?
                 && matches!(batch.as_slice(), [(returned, _)] if returned.as_str() == uri)
@@ -99,6 +99,14 @@ impl CorsaProjectClient {
     }
 }
 
+/// Whether `uri` is the generated TypeScript of a component: `App.vue.ts`, or
+/// a name derived from it, as art files and their variants have.
+fn is_component_document(uri: &str) -> bool {
+    uri.rsplit('/').next().is_some_and(|name| {
+        name.contains(".vue.ts") || (name.contains(".vue.art_variant_") && name.ends_with(".ts"))
+    })
+}
+
 // Never add, remove, reorder or replace a diagnostic from the editor. A
 // different packet (including related information) has no phase evidence.
 fn attach_matching_phases(pull: &mut [PhasedDiagnostic], rows: &[PhasedDiagnostic]) {
@@ -139,4 +147,18 @@ fn phase_evidence_requires_the_complete_unchanged_editor_packet() {
     assert_eq!(pull[1].diagnostic, second.diagnostic);
     assert_eq!(pull[0].phase, DiagnosticPhase::Syntactic);
     assert_eq!(pull[1].phase, DiagnosticPhase::Semantic);
+}
+
+#[test]
+fn every_generated_component_document_asks_for_phases() {
+    for (name, expected) in [
+        ("App.vue.ts", true),
+        ("Leaf.art.vue.ts.__vize_authored_vue_ts_alias__.ts", true),
+        ("Leaf.art.vue.art_variant_1.ts", true),
+        ("App.vue", false),
+        ("store.ts", false),
+    ] {
+        let uri = cstr!("file:///app.vue.ts/{name}");
+        assert_eq!(is_component_document(&uri), expected, "{name}");
+    }
 }
