@@ -176,6 +176,13 @@ fn match_pattern_at(content: &str, index: usize) -> Option<(&'static str, &'stat
     // are ASCII, so byte comparison is equivalent.
     let bytes = content.as_bytes();
     let rest = bytes.get(index..)?;
+    // The first bytes of the patterns below.
+    if !matches!(
+        rest.first(),
+        Some(b'M' | b'c' | b'D' | b'p' | b'i' | b'u' | b'n' | b'.')
+    ) {
+        return None;
+    }
 
     for pattern in [
         "Math.random",

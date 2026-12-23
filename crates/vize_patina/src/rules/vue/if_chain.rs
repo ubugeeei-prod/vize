@@ -56,7 +56,8 @@ pub(super) fn for_each_orphan_branch(
                 }
                 can_follow_if = false;
             }
-            TemplateChildNode::Text(text) if text.content.trim().is_empty() => {}
+            // Text only matters where a chain can still continue.
+            TemplateChildNode::Text(text) if !can_follow_if || text.content.trim().is_empty() => {}
             TemplateChildNode::Comment(_) => {}
             _ => {
                 can_follow_if = false;

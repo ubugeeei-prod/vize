@@ -23,6 +23,8 @@
 //! <button @click="handle">Click</button>
 //! ```
 
+use std::cell::OnceCell;
+
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::ir::TemplateSyntax;
@@ -59,7 +61,7 @@ impl InteractiveSupportsFocus {
     fn check_element(
         ctx: &mut LintContext<'_>,
         element: &MarkupElement<'_>,
-        exempt: &FxHashSet<u32>,
+        exempt: impl FnOnce(u32) -> bool,
         template: bool,
     ) {
         let role = if template {
@@ -74,7 +76,7 @@ impl InteractiveSupportsFocus {
         // APG combobox: focus stays on the combobox, which points at the active
         // option with `aria-activedescendant`, so its listbox and options need
         // no focus of their own (#5941, #9750).
-        if matches!(role, "listbox" | "option") && exempt.contains(&element.range().start) {
+        if matches!(role, "listbox" | "option") && exempt(element.range().start) {
             return;
         }
 
@@ -171,9 +173,15 @@ impl InteractiveSupportsFocus {
 
     fn check_document(ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
         let template = !is_jsx_filename(ctx.filename);
-        let exempt = Self::activedescendant_listboxes(document);
+        // Read for the few elements reported with an exemptible role.
+        let listboxes = OnceCell::new();
+        let exempt = |start: u32| {
+            listboxes
+                .get_or_init(|| Self::activedescendant_listboxes(document))
+                .contains(&start)
+        };
         document.walk_elements(&mut |element| {
-            Self::check_element(ctx, &element, &exempt, template);
+            Self::check_element(ctx, &element, exempt, template);
         });
     }
 
@@ -314,7 +322,7 @@ impl MarkupRule for InteractiveSupportsFocus {
 
     fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
         if ctx.is_jsx() {
-            Self::check_element(ctx.lint(), element, &FxHashSet::default(), false);
+            Self::check_element(ctx.lint(), element, |_| false, false);
         }
     }
 }
