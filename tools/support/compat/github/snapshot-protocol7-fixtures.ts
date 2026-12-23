@@ -70,7 +70,7 @@ function editorComponentSources(
   if (!entry) return sources;
   assert.equal(
     hash(JSON.stringify(entry)),
-    "2b74ea94e0f4559b28e2936069a5235debba6441f5dea4f226ce86c5761b2b25",
+    "f53385d91bb2e14da6a97cb413e75ce8926fab6d73a51b20b33487aa1a9744d8",
   );
   const snapshot = `${prefix}editor_lsp/snapshot_source.rs`;
   pinned(
