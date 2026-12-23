@@ -83,6 +83,7 @@ mod check_monorepo_tsconfig_cli;
 mod check_multistatement_v_on_cli;
 mod check_native_lsp_jsx_classic_map_scope;
 mod check_native_lsp_jsx_javascript_modes;
+mod check_nested_tsconfig_cli;
 mod check_nuxt2_classic_plugin_bindings_cli;
 mod check_nuxt2_fallback_guidance_cli;
 mod check_nuxt2_plugin_injections_cli;

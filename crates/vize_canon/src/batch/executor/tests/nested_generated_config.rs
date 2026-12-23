@@ -238,7 +238,14 @@ fn native_oracle(native: &Path, project: &crate::batch::VirtualProject, case_ind
         )
         .unwrap();
     }
-    assert_eq!(observations[0]["status"], 1, "{observations:#?}");
+    // With `--noEmit`, 7.0 exits with 1 for reported errors and 7.1 with 2.
+    let version = std::process::Command::new(native)
+        .arg("--version")
+        .output()
+        .unwrap();
+    let old = version.stdout.starts_with(b"Version 7.0.");
+    let reported = if old { 1 } else { 2 };
+    assert_eq!(observations[0]["status"], reported, "{observations:#?}");
     assert_eq!(observations[0]["stderr"], "", "{observations:#?}");
     let app = project
         .virtual_files_sorted()

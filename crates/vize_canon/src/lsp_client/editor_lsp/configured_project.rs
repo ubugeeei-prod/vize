@@ -1,8 +1,16 @@
 //! Explicit Batch config ownership in the diagnosing LSP's shared session.
 
 use super::{EditorLspSession, project_configuration::ConfigurationError};
-use corsa::{api::UpdateSnapshotParams, runtime::block_on};
-use std::path::Path;
+use corsa::{
+    api::{ApiDialect, UpdateSnapshotParams},
+    runtime::block_on,
+};
+use lsp_types::{
+    DidCloseTextDocumentParams, DidOpenTextDocumentParams, TextDocumentIdentifier,
+    TextDocumentItem, Uri,
+    notification::{DidCloseTextDocument, DidOpenTextDocument},
+};
+use std::{path::Path, str::FromStr};
 use vize_l0::{String, cstr};
 
 mod shared_transport;
@@ -62,7 +70,8 @@ impl EditorLspSession {
                 error,
             })?;
         if let Some(config) = config
-            && let Err(error) = session.open_explicit_project(config, apply_startup_configuration)
+            && let Err(error) =
+                session.open_explicit_project(config, project_root, apply_startup_configuration)
         {
             // Startup errors use the same owner-before-attachment cleanup.
             let retired = session.shutdown();
@@ -74,8 +83,10 @@ impl EditorLspSession {
     fn open_explicit_project(
         &mut self,
         config: &Path,
+        project_root: &Path,
         apply_startup_configuration: bool,
     ) -> Result<(), String> {
+        let config_path = config;
         let config = config
             .to_str()
             .ok_or_else(|| cstr!("Explicit Corsa project path is not UTF-8"))?;
@@ -96,7 +107,41 @@ impl EditorLspSession {
         }))
         .map_err(|error| cstr!("Cannot open explicit diagnosing project: {error}"))?;
         block_on(snapshot.release())
-            .map_err(|error| cstr!("Cannot release diagnosing startup snapshot: {error}"))
+            .map_err(|error| cstr!("Cannot release diagnosing startup snapshot: {error}"))?;
+        // The editor finds a configuration at the root of the project by itself.
+        if api.client.dialect() == Some(ApiDialect::DerivedSnapshots)
+            && config_path.parent() != Some(project_root)
+            && config_path.file_name() == Some("tsconfig.json".as_ref())
+        {
+            self.load_nested_project(config_path)?;
+        }
+        Ok(())
+    }
+
+    /// TypeScript 7.1 opens a project of the API in the API's own graph. Its
+    /// editor looks for a configuration in the directories above a document
+    /// and among the projects it has loaded. A document beside `config` makes
+    /// it load that project, which then answers for each file it contains.
+    fn load_nested_project(&self, config: &Path) -> Result<(), String> {
+        let uri = crate::file_uri::path_to_file_uri(&config.with_file_name(".vize-project.ts"));
+        let uri = Uri::from_str(uri.as_str())
+            .map_err(|error| cstr!("Invalid diagnosing project URI: {error}"))?;
+        self.client
+            .notify::<DidOpenTextDocument>(DidOpenTextDocumentParams {
+                text_document: TextDocumentItem::new(
+                    uri.clone(),
+                    "typescript".into(),
+                    1,
+                    "export {};\n".into(),
+                ),
+            })
+            .and_then(|()| {
+                self.client
+                    .notify::<DidCloseTextDocument>(DidCloseTextDocumentParams {
+                        text_document: TextDocumentIdentifier::new(uri),
+                    })
+            })
+            .map_err(|error| cstr!("Cannot load explicit diagnosing project: {error}"))
     }
 
     #[cfg(test)]
