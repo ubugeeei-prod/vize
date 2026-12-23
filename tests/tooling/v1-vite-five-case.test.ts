@@ -55,7 +55,7 @@ void test("Vite seals five cases for every source kind", () => {
       .map((selector) => selector.id)
       .toSorted(),
   );
-  assert.equal(new Set(receipts.map((receipt) => receipt.combinationId)).size, 16);
+  assert.equal(new Set(receipts.map((receipt) => receipt.combinationId)).size, 18);
   for (const project of viteProduct.projects()) {
     assert.ok(VITE_VUE_FIXTURES[project.vue], project.combination);
     for (const { rows } of project.cases)

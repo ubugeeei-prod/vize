@@ -53,6 +53,8 @@ void test("Nuxt seals five cases for every source kind it runs", () => {
       .toSorted(),
   );
   assert.deepEqual([...new Set(receipts.map((receipt) => receipt.combinationId))].toSorted(), [
+    "nuxt-vapor-vue36/sfc-js",
+    "nuxt-vapor-vue36/sfc-ts",
     "nuxt-vdom-vue3/sfc-js",
     "nuxt-vdom-vue3/sfc-ts",
   ]);

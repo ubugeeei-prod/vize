@@ -28,12 +28,16 @@ export function codeFrame(source: string, offset: number, length: number) {
   return { line, column, frame: frame.join("\n") };
 }
 
-/** The mistake is `text`, whose one place in the source is right after `before`. */
+/**
+ * The mistake is `text`, whose one place in the source is right after `before`.
+ * Without a text it is the place itself, which a frame marks with one caret.
+ */
 export function mistake(source: string, before: string, text: string, message: string): Mistake {
   const offset = replaceOnce(source, before + text, "").start + before.length;
-  const { line, column, frame } = codeFrame(source, offset, text.length);
+  const length = Math.max(1, text.length);
+  const { line, column, frame } = codeFrame(source, offset, length);
   const placed = `${message} (${line}:${column + 1})`;
-  return { message: placed, line, column, offset, length: text.length, frame };
+  return { message: placed, line, column, offset, length, frame };
 }
 
 /** Babel's code frame: two lines above, three below, one caret. */

@@ -42,7 +42,7 @@ export interface ViteCase {
   topology: ViteTopology;
   source: string;
   edit: ViteEdit | null;
-  /** Where the authored mistake is, as `line:column`, for a failing case. */
+  /** Where the compiler places the authored mistake, as `line:column`, for a failing case. */
   range: string | null;
   observed: ViteBuild | ViteMalformed | ViteRepaired;
 }
@@ -59,13 +59,21 @@ const plugin = ({ extension }: ViteCombination) =>
 const compileFailure = (file: string, { message }: Mistake) =>
   `[vize] Compilation failed in ${file}:\n  - ${message}`;
 
-function servedError(plugin: string, file: string, at: Mistake): ViteServedError {
+/**
+ * The dev server maps a position back through the source map of the module.
+ * That map has no entry for the end of a line, so such a position lands on the
+ * last character.
+ */
+const servedColumn = (source: string, { line, column }: Mistake) =>
+  Math.min(column, source.split(/\r?\n/u)[line - 1]!.length - 1);
+
+function servedError(plugin: string, file: string, source: string, at: Mistake): ViteServedError {
   return {
     plugin,
     message: compileFailure(file, at),
     id: file,
     frame: at.frame,
-    loc: { file, line: at.line, column: at.column },
+    loc: { file, line: at.line, column: servedColumn(source, at) },
   };
 }
 
@@ -114,29 +122,39 @@ function build(combination: ViteCombination, topology: ViteTopology, boundary: b
   };
 }
 
-/** What Vize says of the two mistakes in a component that it compiles. */
+/** What Vize says of the two mistakes, and where it places them. */
+function vizeMistakes(combination: ViteCombination, { negative, malformed }: ViteSources) {
+  if (isJsxComponent(combination)) {
+    const closing = `Expected corresponding JSX closing tag for '${jsxTag(combination)}'.`;
+    return {
+      negative: mistake(negative, "</", "i", closing),
+      malformed: mistake(malformed, "{count.value + ", "}", "Unexpected token"),
+    };
+  }
+  const branch = "v-else/v-else-if has no adjacent v-if.";
+  const expression = "Error parsing JavaScript expression:";
+  if (combination.vapor) {
+    // Vapor lists what is wrong with a template and places it where the template starts.
+    const listed = (source: string, message: string) =>
+      mistake(source, "<template>", "", `Vapor template compilation errors: ["${message}"]`);
+    return {
+      negative: listed(negative, branch),
+      malformed: listed(malformed, `${expression} invalid expression`),
+    };
+  }
+  return {
+    negative: mistake(negative, "<button ", "v-else", branch),
+    malformed: mistake(malformed, "{{ ", "count +", `${expression} Unexpected token`),
+  };
+}
+
+/** How a build and the dev server pass those mistakes on. */
 export function vizeFailures(
   combination: ViteCombination,
   sources: ViteSources,
   file: string,
 ): HostFailures {
-  const jsx = isJsxComponent(combination);
-  const negative = jsx
-    ? mistake(
-        sources.negative,
-        "</",
-        "i",
-        `Expected corresponding JSX closing tag for '${jsxTag(combination)}'.`,
-      )
-    : mistake(sources.negative, "<button ", "v-else", "v-else/v-else-if has no adjacent v-if.");
-  const malformed = jsx
-    ? mistake(sources.malformed, "{count.value + ", "}", "Unexpected token")
-    : mistake(
-        sources.malformed,
-        "{{ ",
-        "count +",
-        "Error parsing JavaScript expression: Unexpected token",
-      );
+  const { negative, malformed } = vizeMistakes(combination, sources);
   const refused = [
     "Build failed with 1 error:",
     "",
@@ -148,7 +166,7 @@ export function vizeFailures(
     negative,
     refused,
     malformed,
-    served: servedError(plugin(combination), file, malformed),
+    served: servedError(plugin(combination), file, sources.malformed, malformed),
   };
 }
 

@@ -42,8 +42,6 @@ export function viteCombinations(matrix: Matrix): ViteCombination[] {
     const module = VITE_MODULE_KINDS.find((value) => value === sourceKind);
     const kind = sfc ?? module;
     if (product !== "vite" || !kind) return [];
-    // Vapor templates are not among them yet.
-    if (sfc && backend === "vapor" && !kind.endsWith("sx")) return [];
     const vapor = backend === "vapor";
     const extension = module ? (module.startsWith("tsx") ? "tsx" : "jsx") : "vue";
     const typed = extension === "tsx" || kind === "sfc-ts" || kind === "sfc-tsx";

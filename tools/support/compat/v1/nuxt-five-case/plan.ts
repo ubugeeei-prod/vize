@@ -2,7 +2,10 @@ import type { buildV1SupportMatrix } from "../support-matrix.ts";
 import type { ViteCombination } from "../vite-five-case/plan.ts";
 
 /** The frozen fixture of each Vue mode, which installs that Vue and its Nuxt. */
-export const NUXT_VUE_FIXTURES: Readonly<Record<string, string>> = { "3.x": "vue-3.x" };
+export const NUXT_VUE_FIXTURES: Readonly<Record<string, string>> = {
+  "3.x": "vue-3.x",
+  "3.6+-vapor": "vue-3.6",
+};
 
 type Matrix = Pick<ReturnType<typeof buildV1SupportMatrix>, "combinations">;
 
@@ -15,7 +18,7 @@ export function nuxtCombinations({ combinations }: Matrix): ViteCombination[] {
       kind: sourceKind === "sfc-ts" ? "sfc-ts" : "sfc-js",
       vue,
       backend,
-      vapor: false,
+      vapor: backend === "vapor",
       extension: "vue",
       typed: sourceKind === "sfc-ts",
       host: null,

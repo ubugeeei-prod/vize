@@ -43,17 +43,24 @@ export interface NuxtObservation {
 }
 
 /** The component's markup; the server writes a scope id without a value. */
-function markup(count: number, boundary: boolean, server: boolean): string {
+function markup(
+  { vapor }: ViteCombination,
+  count: number,
+  boundary: boolean,
+  server: boolean,
+): string {
   const scope = server ? VITE_SCOPE : `${VITE_SCOPE}=""`;
   const label = boundary ? "default" : "hit";
   const text = `雪🌸 ${label} ${count}</button>`;
+  // The app's root is a Vapor component then too, and marks the range of its page.
+  const page = (html: string) => (vapor ? `<!--[-->${html}<!--]-->` : html);
   // The server merges what the parent passes into a single root.
-  if (!boundary) return `<button title="雪🌸" class="probe" ${scope}>${text}`;
+  if (!boundary) return page(`<button title="雪🌸" class="probe" ${scope}>${text}`);
   const list = "<!--[--><!--]-->";
   const last =
     count > 1 ? `<p ${scope} class="probe">&lt;/div&gt; {{ raw }}</p>` : `<p ${scope}>idle</p>`;
   const button = `<button class="probe" title="雪🌸" ${scope}>`;
-  return `<!--[-->${button}${text}${list}${last}<!--]-->`;
+  return page(`${vapor ? "<!--[$-->" : "<!--[-->"}${button}${text}${list}${last}<!--]-->`);
 }
 
 function build(combination: ViteCombination, topology: ViteTopology, boundary: boolean): NuxtBuild {
@@ -64,11 +71,12 @@ function build(combination: ViteCombination, topology: ViteTopology, boundary: b
     output: {
       bundles: ["client", "ssr"].map((name) => ({ name, modules })),
       page: {
-        server: markup(1, boundary, true),
+        server: markup(combination, 1, boundary, true),
         css: `.probe[${VITE_SCOPE}]{color:#010203}`,
-        mounted: markup(1, boundary, false),
-        clicked: markup(2, boundary, false),
-        unmounted: "",
+        mounted: markup(combination, 1, boundary, false),
+        clicked: markup(combination, 2, boundary, false),
+        // Vapor leaves the opening marks of hydrated ranges, whichever compiler wrote the page.
+        unmounted: combination.vapor && boundary ? "<!--[$--><!--[-->" : "",
         warnings: [],
       },
     },
@@ -117,7 +125,7 @@ export function nuxtExpectation(combination: ViteCombination): NuxtObservation {
     });
     rows.repair.push({
       ...row(sources.positive, {
-        page: { status: 200, html: markup(1, false, true), error: null },
+        page: { status: 200, html: markup(combination, 1, false, true), error: null },
         status: 200,
         restored: true,
       }),

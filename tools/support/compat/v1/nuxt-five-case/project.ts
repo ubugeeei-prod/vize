@@ -10,7 +10,7 @@ import {
 } from "../vite-five-case/project.ts";
 
 /** Minifiers and hashes are Nuxt's own; without them the output names its source. */
-const config = (workspaceDir: string) => `import { appendFileSync } from "node:fs";
+const config = (workspaceDir: string, vapor: boolean) => `import { appendFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -37,7 +37,7 @@ export default {
   // Some layouts keep the component beside the app.
   workspaceDir: path.resolve(import.meta.dirname, ${JSON.stringify(workspaceDir)}),
   modules: ["@vizejs/nuxt"],
-  devtools: { enabled: false },
+${vapor ? "  vue: { vapor: true },\n  vize: { compiler: { vapor: true } },\n" : ""}  devtools: { enabled: false },
   telemetry: false,
   sourcemap: false,
   experimental: { appManifest: false },
@@ -58,7 +58,7 @@ export function writeNuxtProject(
   for (const file of ["vite.config.mjs", "index.html", "src/main.js", "src/main.ts"])
     rmSync(path.join(project.root, file), { force: true });
   const up = `${path.relative(project.root, project.workspace).replaceAll("\\", "/")}/`;
-  write(path.join(project.root, "nuxt.config.mjs"), config(up));
+  write(path.join(project.root, "nuxt.config.mjs"), config(up, combination.vapor));
   // Nuxt's generated code imports its dependencies from the app, as in a flat install.
   const modules = path.join(project.root, "node_modules");
   link(toolchain.plugin, path.join(modules, "@vizejs/nuxt"));
