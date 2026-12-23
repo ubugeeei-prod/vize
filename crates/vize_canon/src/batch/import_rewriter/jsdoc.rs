@@ -5,6 +5,8 @@
 //! as comment text, so a lowered or mirrored module stays unreachable from them
 //! unless their literals are collected here.
 
+use std::ops::Range;
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Comment;
 use oxc_ast_visit::Visit;
@@ -23,7 +25,7 @@ pub(super) fn collect(source: &str, comments: &[Comment], out: &mut Vec<SpanOccu
             continue;
         };
         if text.starts_with("/**") && text.contains("import") {
-            collect_comment(text, start, out);
+            collect_types(text, 0..text.len(), false, start, out);
         }
     }
     if out.len() > before {
@@ -31,13 +33,22 @@ pub(super) fn collect(source: &str, comments: &[Comment], out: &mut Vec<SpanOccu
     }
 }
 
-fn collect_comment(text: &str, base: usize, out: &mut Vec<SpanOccurrence>) {
+/// Collect from `range` of `text`, which is itself a type when `in_type`.
+fn collect_types(
+    text: &str,
+    range: Range<usize>,
+    in_type: bool,
+    base: usize,
+    out: &mut Vec<SpanOccurrence>,
+) {
     let bytes = text.as_bytes();
-    // `import(...)` is a type only inside a `{...}` type expression; the same
-    // words in a description are prose.
-    let mut depth = 0usize;
-    let mut at = 0usize;
-    while let Some(&byte) = bytes.get(at) {
+    // `import(...)` is a type only inside a `{...}` type expression or a
+    // `@template` default; the same words in a description are prose.
+    let mut depth = usize::from(in_type);
+    let mut at = range.start;
+    while at < range.end
+        && let Some(&byte) = bytes.get(at)
+    {
         match byte {
             b'{' => depth += 1,
             b'}' => depth = depth.saturating_sub(1),
@@ -54,6 +65,13 @@ fn collect_comment(text: &str, base: usize, out: &mut Vec<SpanOccurrence>) {
                     continue;
                 };
                 at = end;
+                continue;
+            }
+            b'@' if text
+                .get(at..)
+                .is_some_and(|rest| is_word(rest, "@template")) =>
+            {
+                at = collect_template_tag(text, at + "@template".len(), base, out);
                 continue;
             }
             b'i' if depth > 0
@@ -75,6 +93,43 @@ fn collect_comment(text: &str, base: usize, out: &mut Vec<SpanOccurrence>) {
             _ => {}
         }
         at += 1;
+    }
+}
+
+/// `@template {Constraint} A, [B=Default]`: the constraint and each default.
+/// Returns where the description starts.
+fn collect_template_tag(
+    text: &str,
+    start: usize,
+    base: usize,
+    out: &mut Vec<SpanOccurrence>,
+) -> usize {
+    let bytes = text.as_bytes();
+    let mut at = skip_space(bytes, start);
+    if bytes.get(at) == Some(&b'{') {
+        let Some(end) = group_end(bytes, at) else {
+            return at;
+        };
+        collect_types(text, at..end, true, base, out);
+        at = skip_space(bytes, end);
+    }
+    loop {
+        if bytes.get(at) == Some(&b'[') {
+            let Some(end) = group_end(bytes, at) else {
+                return at;
+            };
+            collect_types(text, at..end, true, base, out);
+            at = end;
+        } else {
+            while bytes.get(at).is_some_and(|byte| is_identifier(*byte)) {
+                at += 1;
+            }
+        }
+        let comma = skip_space(bytes, at);
+        if bytes.get(comma) != Some(&b',') {
+            return at;
+        }
+        at = skip_space(bytes, comma + 1);
     }
 }
 
@@ -220,6 +275,26 @@ mod tests {
             ["./a", "./b", "./c.vue", "./d"]
         );
         assert_eq!(specifiers(source, SourceType::ts()), ["./b"]);
+    }
+
+    #[test]
+    fn a_template_tag_reads_its_constraint_and_defaults() {
+        for (tag, expected) in [
+            ("@template [T=import('./a').A]", &["./a"][..]),
+            (
+                "@template {import('./a').A} T @template [U=Pick<import('./b').B, 'b'>]",
+                &["./a", "./b"],
+            ),
+            (
+                "@template T, [U={ a: import('./a').A[] }], [V=import('./b').B]",
+                &["./a", "./b"],
+            ),
+            ("@template T see [import('./prose')]", &[]),
+            ("@template [T=import('./a').A", &[]),
+        ] {
+            let source = ["/** ", tag, " @typedef {T} X */ void 0;"].concat();
+            assert_eq!(specifiers(&source, SourceType::mjs()), expected, "{source}");
+        }
     }
 
     #[test]
