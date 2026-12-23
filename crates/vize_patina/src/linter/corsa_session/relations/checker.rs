@@ -1,5 +1,6 @@
 //! Cached checker queries shared by the relation replies.
 mod lookups;
+use super::super::boolean::checker_node_text;
 use super::super::checker_memo::CheckerMemo;
 use super::super::snapshot_answers::SharedSource;
 use corsa::api::{
@@ -62,6 +63,8 @@ pub(super) struct Checker<'a> {
     session: &'a CheckerMemo<'a>,
     properties: FxHashMap<TypeHandle, Vec<SymbolResponse>>,
     deprecations: FxHashMap<SymbolHandle, Option<CompactString>>,
+    /// Whether this document's text has no `@deprecated` tag anywhere.
+    document_is_untagged: Option<bool>,
     pub(super) enum_mismatches: FxHashMap<(TypeHandle, TypeHandle), bool>,
     pub(super) enum_names: FxHashMap<TypeHandle, Vec<CompactString>>,
     pub(super) enum_constituents: FxHashMap<TypeHandle, Vec<TypeResponse>>,
@@ -76,6 +79,7 @@ impl<'a> Checker<'a> {
             session,
             properties: FxHashMap::default(),
             deprecations: FxHashMap::default(),
+            document_is_untagged: None,
             enum_mismatches: FxHashMap::default(),
             enum_names: FxHashMap::default(),
             enum_constituents: FxHashMap::default(),
@@ -138,6 +142,9 @@ impl<'a> Checker<'a> {
         if let Some(known) = self.deprecations.get(&symbol.id) {
             return known.clone();
         }
+        if self.is_untagged_local(symbol) {
+            return None;
+        }
         let found = self
             .session
             .client()
@@ -153,6 +160,39 @@ impl<'a> Checker<'a> {
             .map(|tag| CompactString::from(tag.text.trim()));
         self.deprecations.insert(symbol.id.clone(), found.clone());
         found
+    }
+
+    /// Whether `symbol` is a variable, function or import declared only in
+    /// this document, whose text has no `@deprecated`. An import has its own
+    /// tags, not its target's. Members are left out: they inherit the tags of
+    /// the members they implement.
+    fn is_untagged_local(&mut self, symbol: &SymbolResponse) -> bool {
+        const BLOCK_SCOPED_VARIABLE: u32 = 1 << 1;
+        const FUNCTION: u32 = 1 << 4;
+        const ALIAS: u32 = 1 << 21;
+        const LOCAL: u32 = BLOCK_SCOPED_VARIABLE | FUNCTION | ALIAS;
+        if symbol.flags & LOCAL == 0 || symbol.flags & !LOCAL != 0 || symbol.declarations.is_empty()
+        {
+            return false;
+        }
+        let session = self.session;
+        let mut document = None;
+        for declaration in &symbol.declarations {
+            let Some(path) = declaration.declaring_path() else {
+                return false;
+            };
+            document = session.own_source(path.as_str());
+            if document.is_none() {
+                return false;
+            }
+        }
+        let untagged = &mut self.document_is_untagged;
+        document.is_some_and(|source| {
+            *untagged.get_or_insert_with(|| {
+                checker_node_text(source.as_bytes(), 1)
+                    .is_ok_and(|(text, _, _)| !text.contains("@deprecated"))
+            })
+        })
     }
 
     pub(super) async fn aliased_symbol(
