@@ -573,6 +573,49 @@
       }
     },
     {
+      "id": "linter/broken-scripts",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "broken-scripts",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "authored-broken-scripts",
+            "sha256": "bb13cd310332cdd71dc628fbfe7e6cdf1af175c3e3557cc43a041b5986f94fb5"
+          },
+          {
+            "path": "Button.art.vue.txt",
+            "role": "authored-broken-scripts",
+            "sha256": "9c94b27863b14d35189571f8f53da105d4111ddb39753b1b9e5f17f060cd6aac"
+          },
+          {
+            "path": "Coffee.vue.txt",
+            "role": "authored-broken-scripts",
+            "sha256": "6fb08e3f53733b50b059fd2ad6400bd0d0ba64d52bf411f2a153ea345252b1ed"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/checker-declaration-kinds-14520",
       "state": "active",
       "targets": [

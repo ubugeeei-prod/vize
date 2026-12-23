@@ -1,0 +1,7 @@
+<script lang="coffee">
+module.exports = name: "Coffee"
+</script>
+
+<template>
+  <p>Coffee</p>
+</template>

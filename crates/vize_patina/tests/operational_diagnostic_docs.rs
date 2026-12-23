@@ -38,6 +38,7 @@ fn operational_diagnostic_paths_resolve_to_their_own_bilingual_authority() {
     for (id, slug) in [
         ("parser/template", "parser-template"),
         ("parser/sfc", "parser-sfc"),
+        ("parser/script", "parser-script"),
         ("parser/jsx", "parser-jsx"),
         ("parser/tsrx", "parser-tsrx"),
         ("type/project-configuration", "type-project-configuration"),

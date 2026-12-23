@@ -11,6 +11,7 @@ const TEMPLATE_PARSE_RULE: &str = "parser/template";
 const SFC_PARSE_RULE: &str = "parser/sfc";
 
 mod compatibility;
+mod script;
 
 fn sfc_parse_span(parse_error: &SfcError, source_len: usize) -> (u32, u32) {
     if source_len == 0 {

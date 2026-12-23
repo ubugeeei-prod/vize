@@ -60,6 +60,7 @@
       "/guide/lint-execution": "Exécution du lint",
       "/rules/reference/parser-template": "Erreurs de syntaxe des templates",
       "/rules/reference/parser-sfc": "Erreurs de syntaxe SFC",
+      "/rules/reference/parser-script": "Erreurs de syntaxe des scripts",
       "/rules/reference/parser-jsx": "Erreurs de syntaxe JSX",
       "/rules/reference/parser-tsrx": "Erreurs de syntaxe TSRX",
       "/rules/reference/type-project-configuration": "Erreurs de configuration du projet",
