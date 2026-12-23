@@ -30306,6 +30306,43 @@
       }
     },
     {
+      "id": "linter/unfinished-template-expressions",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "unfinished-template-expressions",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "authored-unfinished-expressions",
+            "sha256": "5799e3efde0813041f5f04ee705b6bfed0c6dd4cf3313ca450a006db5d934c4a"
+          },
+          {
+            "path": "Button.art.vue.txt",
+            "role": "authored-unfinished-expressions",
+            "sha256": "530330ad72290f6167554662152236e317997d43e1ed12ce5f605f28c3f058ce"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/unsafe-template-binding-unicode-comment-10898",
       "state": "active",
       "targets": [

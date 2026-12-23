@@ -94,10 +94,12 @@ fn component_casing_builtins_unknown_and_qualified_lookalikes_stay_clean() {
 
 #[test]
 fn opaque_controls_and_values_do_not_grant_runtime_component_or_expression_meaning() {
+    // Too deep to parse, so it stays opaque without being a syntax error.
+    let opaque = cstr!("{}view{}", "(".repeat(40), ")".repeat(40));
     for control in [
         "data-is='Foo' :title='view'",
-        ":title.prop.camel='child(' .id='x'",
-        "@click.stop='value' v-show='unknown(' v-cloak",
+        cstr!(":title.prop.camel='{opaque}' .id='x'").as_str(),
+        cstr!("@click.stop='value' v-show='{opaque}' v-cloak").as_str(),
         "data-label='名&amp;前' title=unquoted",
     ] {
         let opening = cstr!("<center {control}>");

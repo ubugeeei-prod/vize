@@ -29,7 +29,9 @@
 use oxc_ast::ast::Program;
 use oxc_parser::ParseOptions;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::{expression_is_safe_to_parse, is_expression_trailing_trivia};
+use vize_l0::expression_guard::{
+    expression_is_only_unfinished, expression_is_safe_to_parse, is_expression_trailing_trivia,
+};
 use vize_l0::{Allocator, Span};
 
 use super::opaque::OpaqueReason;
@@ -179,6 +181,27 @@ impl<'a> JsExpr<'a> {
             return Err(OpaqueReason::ParseRejected);
         }
         Ok(parsed)
+    }
+
+    /// Whether a [`OpaqueReason::NestingRefused`] text is one the author has not
+    /// finished, such as `count.toFixed(1`. The parser confirms the error, so
+    /// text beyond the recursion budgets is never called unfinished.
+    #[cold]
+    #[inline(never)]
+    #[must_use]
+    pub fn is_unfinished(source: &str) -> bool {
+        if !expression_is_only_unfinished(source) {
+            return false;
+        }
+        let allocator = Allocator::new();
+        let parsed = oxc_parser::Parser::new(allocator.as_oxc(), source, EXPR_SOURCE_TYPE)
+            .parse_expression();
+        // A stray closing delimiter follows a complete expression.
+        parsed.map_or(true, |expression| {
+            !source
+                .get(expression.span().end as usize..)
+                .is_some_and(is_expression_trailing_trivia)
+        })
     }
 
     /// Parse one complete inline-handler body into the shared compile arena.

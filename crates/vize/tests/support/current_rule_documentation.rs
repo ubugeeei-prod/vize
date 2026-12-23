@@ -102,6 +102,10 @@ fn reference(rule: &str, before: &str) -> &'static str {
             "docs/content/rules/vue.md",
             "docs/content/rules/reference/vue-no-duplicate-attributes.md",
         ),
+        "parser/template" => (
+            "docs/content/rules/reference/parser-template.md",
+            "docs/content/rules/reference/parser-template.md",
+        ),
         "script/no-deprecated-dollar-listeners-api" => (
             "docs/content/rules/type-and-script.md",
             "docs/content/rules/reference/script-no-deprecated-dollar-listeners-api.md",

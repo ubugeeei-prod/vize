@@ -97,12 +97,28 @@ pub fn expression_is_safe_to_parse(content: &str) -> bool {
 fn analysis_admits(content: &str) -> bool {
     let analysis = analyze_expression_nesting(content);
     analysis.delimiters_balanced
-        && analysis.max_depth <= MAX_EXPRESSION_NESTING_DEPTH
+        && !analysis.unterminated_template
+        && within_recursion_budgets(&analysis, content)
+}
+
+/// Whether [`expression_is_safe_to_parse`] refuses `content` only because a
+/// delimiter or template literal is unfinished. Such text is within every
+/// recursion budget, so a parser can still be asked to confirm the error.
+#[cold]
+#[inline(never)]
+pub fn expression_is_only_unfinished(content: &str) -> bool {
+    let analysis = analyze_expression_nesting(content);
+    (!analysis.delimiters_balanced || analysis.unterminated_template)
+        && within_recursion_budgets(&analysis, content)
+}
+
+#[inline(always)]
+fn within_recursion_budgets(analysis: &ExpressionNestingAnalysis, content: &str) -> bool {
+    analysis.max_depth <= MAX_EXPRESSION_NESTING_DEPTH
         && analysis.cumulative_speculative_type_angle_depth <= MAX_EXPRESSION_NESTING_DEPTH
         && !analysis.excessive_speculative_type_angle_opens
         && !analysis.excessive_arrow_default_speculation
         && !analysis.oversized_numeric_token
-        && !analysis.unterminated_template
         && !operators::has_excessive_operator_recursion(content)
 }
 

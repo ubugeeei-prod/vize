@@ -93,6 +93,7 @@ impl Linter {
             .filter(|_| !fatal)
             .map(|script| analysis::variant(&l2, script, self.has_unused_bindings_demand()));
         let mut parsed = self.l1_template_parse_lint_result(filename, source, &l2);
+        self.append_compatibility_template_parse_diagnostics(&mut parsed, source, &l2);
         offset_result(&mut parsed, offset);
         let linted = l2.lint_template().with_compatibility_root(|root| {
             self.lint_template_root(
