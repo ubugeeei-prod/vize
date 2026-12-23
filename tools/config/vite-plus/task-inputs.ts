@@ -246,6 +246,14 @@ export const cacheInputs = {
   // Canon contracts and the upstream authored-error oracle that run the
   // source-built `vize check` (tooling-test-scopes.ts).
   toolingCanonCheckOracle: canonCheckInputs,
+  // The pinned editor sessions run the source-built language server, which links
+  // the checker, linter, formatter and compilers. Any product source can change
+  // a response, so no crate list is kept here.
+  toolingLanguageServerSessions: [
+    ...canonCheckInputs,
+    "crates/*/{Cargo.toml,build.rs}",
+    "crates/*/src/**",
+  ],
   toolingPlans: ["docs/**", "tests/tooling/**"],
   toolingLedgers: ["docs/**", "tests/**", "tools/support/compat/fixtures/**"],
   toolingFixtureUnits: ["tools/support/compat/fixtures/**", "tests/_fixtures/**", "npm/**"],

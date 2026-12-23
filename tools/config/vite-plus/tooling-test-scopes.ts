@@ -177,6 +177,10 @@ export const toolingTestScopes = [
     ],
   },
   {
+    input: "toolingLanguageServerSessions",
+    tests: ["tests/tooling/differential-lsp-history.test.ts"],
+  },
+  {
     input: "toolingTypeScriptProjects",
     tests: [
       "tests/tooling/typescript-tooling-project.test.ts",
