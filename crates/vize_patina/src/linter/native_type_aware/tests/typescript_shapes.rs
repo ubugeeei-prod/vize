@@ -1,4 +1,6 @@
 //! #12875: every typescript-eslint type-aware check fires on TypedShapes.vue.
+mod deprecated;
+
 use super::{corsa_available, lint_sfc_with_corsa};
 use crate::{LintPreset, Linter};
 

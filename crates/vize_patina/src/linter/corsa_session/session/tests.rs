@@ -338,6 +338,7 @@ fn revisiting_rewritten_source_restores_its_probe_coordinates() {
 
 mod batch;
 mod component_isolation;
+mod deprecation_requests;
 mod enum_requests;
 mod retained_documents;
 mod shared_answers;

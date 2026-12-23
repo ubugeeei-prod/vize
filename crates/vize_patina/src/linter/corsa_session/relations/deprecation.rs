@@ -164,30 +164,30 @@ async fn alias_chain(
             None
         };
     }
-    let target = checker.aliased_symbol(&symbol).await;
+    let start = symbol.clone();
     // An unresolvable or circular alias (`export { a as b, b as a }`) can
     // lead back to itself; the checker's own walk stops there too.
     let mut seen = Vec::new();
     while symbol.flags & SYMBOL_ALIAS != 0 && seen.len() < MAX_ALIAS_CHAIN {
         if seen.contains(&symbol.id) {
-            break;
+            return None;
         }
         seen.push(symbol.id.clone());
         if let Some(found) = tags(checker, &symbol).await {
             return Some(found);
         }
         if symbol.declarations.is_empty() {
-            break;
+            return None;
         }
-        let Some(next) = checker.immediate_aliased_symbol(&symbol).await else {
-            break;
-        };
-        symbol = next;
-        if check_target && target.as_ref().is_some_and(|target| target.id == symbol.id) {
-            return tags(checker, &symbol).await;
-        }
+        symbol = checker.immediate_aliased_symbol(&symbol).await?;
     }
-    None
+    if !check_target || symbol.flags & SYMBOL_ALIAS != 0 {
+        return None;
+    }
+    // Only a tag makes it matter whether the chain ended at the target.
+    let found = tags(checker, &symbol).await?;
+    let target = checker.aliased_symbol(&start).await?;
+    (target.id == symbol.id).then_some(found)
 }
 
 /// `getJsDocDeprecation(checker.getResolvedSignature(call))`.
