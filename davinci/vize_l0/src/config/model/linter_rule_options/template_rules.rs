@@ -75,6 +75,24 @@ pub struct NoUnusedVarsOptions {
     pub ignore_pattern: Option<String>,
 }
 
+/// `vue/no-child-content`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub struct NoChildContentOptions {
+    /// Directives, without `v-`, that also overwrite child content.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub additional_directives: Vec<String>,
+}
+
+/// `vue/require-toggle-inside-transition`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub struct RequireToggleInsideTransitionOptions {
+    /// Directives, without `v-`, that also toggle the wrapped element.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub additional_directives: Vec<String>,
+}
+
 /// Flattened options for the configurable eslint-plugin-vue template rules.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -85,6 +103,12 @@ pub struct TemplateRuleOptions {
         skip_serializing_if = "Option::is_none"
     )]
     pub attribute_order: Option<AttributeOrderOptions>,
+    /// `vue/no-child-content`.
+    #[serde(
+        rename = "vue/no-child-content",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub no_child_content: Option<NoChildContentOptions>,
     /// `vue/no-duplicate-attributes`.
     #[serde(
         rename = "vue/no-duplicate-attributes",
@@ -121,12 +145,19 @@ pub struct TemplateRuleOptions {
     /// `vue/no-v-html`.
     #[serde(rename = "vue/no-v-html", skip_serializing_if = "Option::is_none")]
     pub no_v_html: Option<NoVHtmlOptions>,
+    /// `vue/require-toggle-inside-transition`.
+    #[serde(
+        rename = "vue/require-toggle-inside-transition",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub require_toggle_inside_transition: Option<RequireToggleInsideTransitionOptions>,
 }
 
 impl TemplateRuleOptions {
     /// Whether no template rule has options.
     pub fn is_empty(&self) -> bool {
         self.attribute_order.is_none()
+            && self.no_child_content.is_none()
             && self.no_duplicate_attributes.is_none()
             && self.no_multiple_template_root.is_none()
             && self.no_lone_template.is_none()
@@ -134,12 +165,16 @@ impl TemplateRuleOptions {
             && self.no_unused_components.is_none()
             && self.no_unused_vars.is_none()
             && self.no_v_html.is_none()
+            && self.require_toggle_inside_transition.is_none()
     }
 
     /// Apply a later config layer. Each authored object replaces the earlier one.
     pub fn merge_from(&mut self, overlay: &Self) {
         if overlay.attribute_order.is_some() {
             self.attribute_order = overlay.attribute_order.clone();
+        }
+        if overlay.no_child_content.is_some() {
+            self.no_child_content = overlay.no_child_content.clone();
         }
         if overlay.no_duplicate_attributes.is_some() {
             self.no_duplicate_attributes = overlay.no_duplicate_attributes;
@@ -161,6 +196,10 @@ impl TemplateRuleOptions {
         }
         if overlay.no_v_html.is_some() {
             self.no_v_html = overlay.no_v_html.clone();
+        }
+        if overlay.require_toggle_inside_transition.is_some() {
+            self.require_toggle_inside_transition =
+                overlay.require_toggle_inside_transition.clone();
         }
     }
 }

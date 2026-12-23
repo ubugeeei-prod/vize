@@ -2990,6 +2990,18 @@
           },
           "additionalProperties": false
         },
+        "vue/no-child-content": {
+          "type": "object",
+          "properties": {
+            "additionalDirectives": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "vue/no-duplicate-attributes": {
           "type": "object",
           "properties": {
@@ -3058,6 +3070,18 @@
           "properties": {
             "ignorePattern": {
               "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "vue/require-toggle-inside-transition": {
+          "type": "object",
+          "properties": {
+            "additionalDirectives": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false

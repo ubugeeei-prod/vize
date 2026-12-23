@@ -20,6 +20,17 @@ local function flags(entries: Mapping<String, Boolean>): JsonSchema = new JsonSc
   additionalProperties = false
 }
 
+local additionalDirectives: JsonSchema = new JsonSchema {
+  type = "object"
+  properties {
+    ["additionalDirectives"] = new JsonSchema {
+      type = "array"
+      items = new JsonSchema { type = "string" }
+    }
+  }
+  additionalProperties = false
+}
+
 local attributeOrderGroups: Listing<String> = new {
   "DEFINITION"
   "LIST_RENDERING"
@@ -67,6 +78,7 @@ properties: Mapping<String, JsonSchema> = new {
     }
     additionalProperties = false
   }
+  ["vue/no-child-content"] = additionalDirectives
   ["vue/no-duplicate-attributes"] = flags(new Mapping {
     ["allowCoexistClass"] = true
     ["allowCoexistStyle"] = true
@@ -89,4 +101,5 @@ properties: Mapping<String, JsonSchema> = new {
     }
     additionalProperties = false
   }
+  ["vue/require-toggle-inside-transition"] = additionalDirectives
 }
