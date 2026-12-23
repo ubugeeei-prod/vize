@@ -120,3 +120,49 @@ fn same_line_import_growth_maps_across_unicode_and_crlf_without_losing_the_file(
         .unwrap();
     assert_eq!((original.line, original.column), (1, column));
 }
+
+/// A package names `built/index.d.ts`, which only its build writes. Its source
+/// answers for it, with the default export that `export *` alone leaves out.
+#[test]
+fn unbuilt_package_keeps_its_default_export() {
+    const UNBUILT: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/unbuilt-package-default-export/input.json"
+    ));
+    let directory = tempfile::tempdir().unwrap();
+    let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
+    let input: serde_json::Value = serde_json::from_str(UNBUILT).unwrap();
+    for file in input["files"].as_array().unwrap() {
+        let path = root.join(file["path"].as_str().unwrap());
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, file["source"].as_str().unwrap()).unwrap();
+    }
+    for link in input["links"].as_array().unwrap() {
+        let path = root.join(link["path"].as_str().unwrap());
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let target = root.join(link["target"].as_str().unwrap());
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(target, path).unwrap();
+        #[cfg(windows)]
+        junction::create(target, path).unwrap();
+    }
+    let importers = [root.join("app/src/main.ts"), root.join("app/src/App.vue")];
+    let mut project = VirtualProject::new(&root).unwrap();
+    project
+        .register_paths(&[importers[0].clone(), importers[1].clone()])
+        .unwrap();
+    project.reconcile_package_routes_for_importers(&importers);
+    project.register_package_route_targets().unwrap();
+    project.finalize_package_routes().unwrap();
+    project.materialize().unwrap();
+    let declarations = project
+        .package_shadow_files
+        .keys()
+        .filter(|path| path.ends_with("built/index.d.ts"))
+        .map(|path| fs::read_to_string(path).unwrap())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(
+        declarations.into_iter().collect::<Vec<_>>(),
+        ["export * from \"./index.js\";\nexport { default } from \"./index.js\";\n"]
+    );
+}
