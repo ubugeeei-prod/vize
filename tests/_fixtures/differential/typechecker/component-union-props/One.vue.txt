@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ type: 'start' | 'end'; size?: number }>()
+defineSlots<{ default(props: { value: string }): any }>()
+defineEmits<{ pick: [value: string] }>()
+</script>
+
+<template><slot value="a" /></template>

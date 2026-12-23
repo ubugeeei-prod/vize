@@ -345,6 +345,7 @@ pub(super) fn append_per_prop_aliases(
     component_type_name: &str,
     idx: usize,
     (hoist_shared_preamble, shared): (bool, Option<(usize, &ComponentUsage)>),
+    may_be_union: bool,
 ) {
     let mut declared_aliases = FxHashSet::default();
     for prop in &usage.props {
@@ -380,17 +381,26 @@ pub(super) fn append_per_prop_aliases(
             }
         }
         let camel_prop_name = to_camel_case(prop.name.as_str());
-        append!(
-            *ts,
-            "  type __{component_type_name}_{idx}_prop_{safe_prop_name} = {};\n",
-            prop_alias_type(
-                prop,
-                component_type_name,
-                shared.map_or(idx, |(shared_idx, _)| shared_idx),
+        let contract_idx = shared.map_or(idx, |(shared_idx, _)| shared_idx);
+        let mut alias = prop_alias_type(
+            prop,
+            component_type_name,
+            contract_idx,
+            &camel_prop_name,
+            prop.name.as_str(),
+            hoist_shared_preamble,
+        );
+        if may_be_union && prop.name.as_str() != "ref" && !is_inline_callback_prop(prop) {
+            alias = super::component_props::union_props::accept_undeclared(
+                alias.as_str(),
+                cstr!("__{component_type_name}_ValueProps_{contract_idx}").as_str(),
                 &camel_prop_name,
                 prop.name.as_str(),
-                hoist_shared_preamble,
-            ),
+            );
+        }
+        append!(
+            *ts,
+            "  type __{component_type_name}_{idx}_prop_{safe_prop_name} = {alias};\n",
         );
     }
 }

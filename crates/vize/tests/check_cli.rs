@@ -3,6 +3,7 @@
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 use crate::support::{corsa_path, corsa_requirement, vite_config};
+mod component_union_props;
 mod empty_inputs;
 mod global_component_value_imports;
 mod instance_globals;
@@ -11,11 +12,8 @@ mod spread_instantiation_depth;
 mod stubs;
 use stubs::{write_test_vite_stub, write_test_vue_runtime_dom_stub, write_test_vue_stub};
 
-use std::{
-    io::{BufRead, Write},
-    path::Path,
-    process::Command,
-};
+use std::io::{BufRead, Write};
+use std::{path::Path, process::Command};
 use vize_carton::corsa_resolver::platform_suffix;
 use {vize_carton::path::canonicalize_non_verbatim, vize_l0::cstr};
 
