@@ -262,7 +262,7 @@ expression: template
   type ____vize_dynamic_is_35_CheckTail_0 = $ComponentCheckTail<____vize_dynamic_is_35_Component_0>;
   type ____vize_dynamic_is_35_ValueProps_0 = $IsLibraryGenericExport<____vize_dynamic_is_35_Component_0> extends true ? Record<string, any> : ____vize_dynamic_is_35_Props_0 & $EmitListeners<____vize_dynamic_is_35_Component_0> & $PublicComponentAttrs;
   type ____vize_dynamic_is_35_Check_0 = $PropChecker<____vize_dynamic_is_35_Component_0, ____vize_dynamic_is_35_CheckProps_0, ____vize_dynamic_is_35_CheckTail_0>;
-  type ____vize_dynamic_is_35_0_prop_x = $PropValueOr<____vize_dynamic_is_35_ValueProps_0, 'x', ____vize_dynamic_is_35_Component_0>;
+  type ____vize_dynamic_is_35_0_prop_x = [$PropValueOr<____vize_dynamic_is_35_ValueProps_0, 'x', ____vize_dynamic_is_35_Component_0>, ____vize_dynamic_is_35_ValueProps_0 extends infer __P ? __P extends unknown ? ['x' & keyof __P] extends [never] ? false : true : never : never] extends [infer __V, infer __D] ? __V | ([boolean] extends [__D] ? undefined : never) : never;
   void __vize_dynamic_is_35;
   const { } = undefined as unknown as $ComponentNavigationProps<____vize_dynamic_is_35_Props_0>;
   const __vize_props_nav_0 = undefined as unknown as ____vize_dynamic_is_35_Props_0 & globalThis.Record<string, unknown>;

@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import One from './One.vue'
+import Many from './Many.vue'
+const props = defineProps<{ many?: boolean; type?: 'start' | 'end'; count?: number; size?: string }>()
+const single = computed(() => ({ Root: One }))
+const either = computed(() => props.many ? { Root: Many } : { Root: One })
+const picked = props.many ? Many : One
+</script>
+
+<template>
+  <either.Root :type="props.type" :max-count="1" />
+  <picked :type="props.type" :max-count="1" />
+  <component :is="props.many ? Many : One" :type="props.type" :max-count="1" />
+  <either.Root type="start" :max-count="props.count" />
+  <either.Root :type="5" :max-count="1" />
+  <picked :type="5" :max-count="1" />
+  <component :is="props.many ? Many : One" :type="5" :max-count="1" />
+  <either.Root type="start" :max-count="1" :size="props.size" :id="props.many" />
+  <single.Root :type="props.type" />
+</template>

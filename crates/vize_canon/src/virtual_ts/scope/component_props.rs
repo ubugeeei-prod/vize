@@ -8,6 +8,7 @@ mod dynamic_reference;
 mod guarded_member;
 mod legacy_scalars;
 mod shared_contracts;
+pub(super) mod union_props;
 pub(super) use bindings::{
     collect_checkable_usages, component_name_matches_external_template_binding,
     component_usage_has_checkable_binding, has_script_binding,
@@ -361,6 +362,7 @@ fn generate_usage_declarations(
             )
         }),
     );
+    let may_be_union = union_props::may_be_union(summary, usage, component_ref.as_str());
     let component_ref = guarded_member::capture(ts, usage, idx, component_ref);
     let component_type_name = to_safe_identifier_fragment(usage.name.as_str());
 
@@ -431,6 +433,7 @@ fn generate_usage_declarations(
         component_type_name.as_str(),
         idx,
         prop_alias_share(summary, idx, ctx.hoist_shared_preamble, shared),
+        may_be_union,
     );
     append_duplicate_listener_checks(ts, mappings, ctx, usage);
 }
