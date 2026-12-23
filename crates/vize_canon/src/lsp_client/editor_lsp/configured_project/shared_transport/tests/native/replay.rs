@@ -124,11 +124,11 @@ fn sibling_type(client: &mut CorsaProjectClient, uri: &str, source: &str) -> viz
         .into()
 }
 
-/// Exercise production preparation before the subsequent diagnostic readiness
-/// query. A memberless authored Vue project must retain its owner's attachment
+/// Exercise production preparation and its diagnostic route before a direct
+/// editor pull. A memberless authored Vue project must retain its owner's attachment
 /// intent until Canon replaces it with the complete materialized exports world.
 #[test]
-#[ignore = "requires native 7.0.2 and installed Vue; Actions qualification only"]
+#[ignore = "requires native 7.1.2 and installed Vue; Actions qualification only"]
 fn actual_memberless_vue_preparation_reattaches_same_editor_owner() {
     use crate::corsa_bridge::{
         CorsaProjectEnvironment, EditorMirrorSession,
@@ -155,7 +155,7 @@ fn actual_memberless_vue_preparation_reattaches_same_editor_owner() {
             .output()
             .unwrap();
         assert!(version.status.success());
-        assert_eq!(version.stdout, b"Version 7.0.2\n");
+        assert_eq!(version.stdout, b"Version 7.1.2\n");
         assert_eq!(version.stderr, b"");
         let corpus =
             repo.join("tests/_fixtures/differential/lsp/symlink-workspace-staging-original");
@@ -324,39 +324,14 @@ fn actual_memberless_vue_preparation_reattaches_same_editor_owner() {
         );
         capture_prepared_world(&capture, &project, &client);
         // The retained CLI trace constructs Other then App, then reads Other
-        // and App from the same final snapshot before the diagnostic ACK.
-        let prior_prepared = prior_request.as_ref().map(|uri| {
-            let read = client
-                .prepare_initial_diagnostics_read(uri)
-                .unwrap()
-                .unwrap();
-            let result = read
-                .run_with_provenance()
-                .unwrap()
-                .expect("all Other compiler kinds must complete")
-                .into_iter()
-                .map(|row| row.diagnostic)
-                .collect::<Vec<_>>();
-            assert!(client.initial_diagnostics_read_is_current(&read));
-            result
-        });
+        // and App from the same final editor world.
+        let prior_prepared = prior_request
+            .as_ref()
+            .map(|uri| production_diagnostics(&mut client, uri));
         let uri = &project.host.request_uri;
-        // This is the exact production preparation/run route, before an editor
-        // query can acknowledge/reload a different program or repair the answer.
-        let read = client
-            .prepare_initial_diagnostics_read(uri)
-            .unwrap()
-            .unwrap();
+        let prepared = production_diagnostics(&mut client, uri);
         let prepared_project = client.project_session().unwrap().project().clone();
         let snapshot = client.project_session().unwrap().snapshot_lease();
-        let prepared = read
-            .run_with_provenance()
-            .unwrap()
-            .expect("all compiler kinds must complete")
-            .into_iter()
-            .map(|row| row.diagnostic)
-            .collect::<Vec<_>>();
-        assert!(client.initial_diagnostics_read_is_current(&read));
         let texts = project
             .documents
             .iter()
@@ -423,7 +398,6 @@ fn actual_memberless_vue_preparation_reattaches_same_editor_owner() {
                 .iter()
                 .all(|diagnostic| diagnostic.severity == Some(lsp_types::DiagnosticSeverity::HINT))
         );
-        drop(read);
         drop(snapshot);
         client.shutdown().unwrap();
         control::assert_reaped(&owner);
@@ -437,6 +411,30 @@ fn actual_memberless_vue_preparation_reattaches_same_editor_owner() {
         assert!(!root.join("ui/UiButton.vue.ts").exists());
         assert!(!root.join("ui/UiButton.d.vue.ts").exists());
     }
+}
+
+/// An attached TypeScript 7.1 API does not own the editor's unsaved graph, so
+/// the initial API read declines and production answers from the editor pull.
+fn production_diagnostics(
+    client: &mut CorsaProjectClient,
+    uri: &str,
+) -> Vec<lsp_types::Diagnostic> {
+    assert!(!client.can_use_attached_semantic_api());
+    assert!(
+        client
+            .prepare_initial_diagnostics_read(uri)
+            .unwrap()
+            .is_none()
+    );
+    let fetch = client
+        .request_diagnostics_full_with_provenance(uri)
+        .unwrap();
+    assert!(!fetch.used_cache);
+    fetch
+        .diagnostics
+        .into_iter()
+        .map(|row| row.diagnostic)
+        .collect()
 }
 
 /// Retain the actual admitted graph/delta; disk observations are made after

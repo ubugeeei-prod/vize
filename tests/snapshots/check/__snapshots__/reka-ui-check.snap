@@ -158,7 +158,9 @@
     },
     {
       "file": "packages/core/src/Avatar/utils.ts",
-      "diagnostics": []
+      "diagnostics": [
+        "error:59:9 [TS2322] Type '\"\" | \"anonymous\" | \"use-credentials\"' is not assignable to type '\"anonymous\" | \"use-credentials\" | null'.\nType '\"\"' is not assignable to type '\"anonymous\" | \"use-credentials\" | null'."
+      ]
     },
     {
       "file": "packages/core/src/Calendar/CalendarCell.vue",
@@ -3749,7 +3751,7 @@
       "diagnostics": []
     }
   ],
-  "errorCount": 19,
+  "errorCount": 20,
   "warningCount": 0,
   "fileCount": 928
 }

@@ -56,7 +56,7 @@
       },
       "current": {
         "snapshotName": "vue2-elm-js-mixin-current-display-names-check",
-        "sha256": "aaf1bb31341ce57120bc9779f4ceecdca3b3e3a19d1aa28ec3cb0ac652587afd"
+        "sha256": "ec34484c0d5a81e2cb0d1f1eb4eeea84ea86ca40f0ebb59e18b27432ddf9e81f"
       },
       "edits": [],
       "messages": [
@@ -989,6 +989,42 @@
           "index": 5,
           "before": "error:103:22 [TS2339] Property '$router' does not exist on type '$This'.",
           "after": "error:103:22 [TS2339] Property '$router' does not exist on the component instance."
+        },
+        {
+          "file": "src/plugins/swiper.min.js",
+          "index": 29,
+          "before": "error:17:25814 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to type 'string'.",
+          "after": "error:17:25814 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/plugins/swiper.min.js",
+          "index": 30,
+          "before": "error:17:25916 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to type 'string'.",
+          "after": "error:17:25916 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/plugins/swiper.min.js",
+          "index": 31,
+          "before": "error:17:25953 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to type 'string'.",
+          "after": "error:17:25953 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/plugins/swiper.min.js",
+          "index": 32,
+          "before": "error:17:26090 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to type 'string'.",
+          "after": "error:17:26090 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/plugins/swiper.min.js",
+          "index": 33,
+          "before": "error:17:26195 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to type 'string'.",
+          "after": "error:17:26195 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/plugins/swiper.min.js",
+          "index": 34,
+          "before": "error:17:26230 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: () => ...; }' is not assignable to type 'string'.",
+          "after": "error:17:26230 [TS2345] Argument of type 'string | { addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to parameter of type 'string'.\nType '{ addClass: (e: any) => ...; removeClass: (e: any) => ...; hasClass: (e: any) => any; toggleClass: (e: any) => ...; attr: (e: any, a: any) => any; removeAttr: (e: any) => ...; data: (e: any, a: any) => any; ... 32 more ...; add: ...; }' is not assignable to type 'string'."
         }
       ]
     }

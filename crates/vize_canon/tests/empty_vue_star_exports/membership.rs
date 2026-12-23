@@ -18,6 +18,7 @@ mod fallthrough_source_generated;
 mod integrated_generated_constructor;
 mod jsx_union_spread_generated;
 mod lazy_constructor_return_generated;
+mod native_library;
 mod provider_roster;
 mod public_instance_props_generated;
 mod public_slot_instance_generated;
@@ -265,6 +266,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     static_slot_name_generated::apply(&mut manifest, &mut members);
     component_display_names_generated::apply(&mut manifest, &mut members);
     public_slot_instance_generated::apply(&mut manifest, &mut members);
+    native_library::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 

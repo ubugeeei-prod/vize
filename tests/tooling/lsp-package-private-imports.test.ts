@@ -46,7 +46,7 @@ test(
     const runtime = requireTypecheckDependency(
       t,
       resolveTypecheckRuntime(root),
-      "native 7.0.2",
+      "native 7.1.2",
       "native runtime unavailable",
       required,
     );
@@ -61,7 +61,7 @@ test(
     });
     const nativeVersion = spawnSync(runtime, ["--version"]);
     assert.equal(nativeVersion.status, 0);
-    assert.equal(nativeVersion.stdout.toString().trim(), "Version 7.0.2");
+    assert.equal(nativeVersion.stdout.toString().trim(), "Version 7.1.2");
     save("runtime", {
       sourceSha: process.env.SOURCE_SHA,
       binary,

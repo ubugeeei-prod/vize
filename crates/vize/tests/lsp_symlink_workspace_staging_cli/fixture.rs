@@ -71,7 +71,7 @@ impl Fixture {
         let native_manifest: Value =
             serde_json::from_slice(&fs::read(native_package.join("package.json")).unwrap())
                 .unwrap();
-        assert_eq!(native_manifest["version"], "7.0.2");
+        assert_eq!(native_manifest["version"], "7.1.2");
         let vue = workspace
             .join("playground/node_modules/vue")
             .canonicalize()

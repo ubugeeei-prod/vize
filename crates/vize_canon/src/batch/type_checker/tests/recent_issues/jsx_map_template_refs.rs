@@ -39,7 +39,7 @@ fn jsx_map_refs_type_use_template_ref_as_an_element_array() {
             (
                 "src/App.vue",
                 Some(2322),
-                "12:11:error Type 'HTMLLIElement[] | null' is not assignable to type 'HTMLLIElement | null'.\nType 'HTMLLIElement[]' is missing the following properties from type 'HTMLLIElement': type, value, addEventListener, removeEventListener, and 320 more.",
+                "12:11:error Type 'HTMLLIElement[] | null' is not assignable to type 'HTMLLIElement | null'.\nType 'HTMLLIElement[]' is missing the following properties from type 'HTMLLIElement': type, value, addEventListener, removeEventListener, and 321 more.",
             ),
             (
                 "src/App.vue",

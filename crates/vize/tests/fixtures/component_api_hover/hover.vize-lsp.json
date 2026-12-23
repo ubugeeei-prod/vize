@@ -50,7 +50,7 @@
   "event": {
     "contents": {
       "kind": "markdown",
-      "value": "**@change**\n\n_Component event_\n\n```typescript\n(property) change: (value: string) => any\n```\n\nFired on change.\n\n**Payload**\n\n`[value: string]`\n\n**Example**\n\n```vue\n@change=\"handler\"\n```\n\n**Docs**\n\n[Vue Component Events](https://vuejs.org/guide/components/events.html)"
+      "value": "**@change**\n\n_Component event_\n\n```typescript\n(property) change: (value: string) => any\n```\nFired on change.\n\n**Payload**\n\n`[value: string]`\n\n**Example**\n\n```vue\n@change=\"handler\"\n```\n\n**Docs**\n\n[Vue Component Events](https://vuejs.org/guide/components/events.html)"
     },
     "range": {
       "end": {
@@ -66,7 +66,7 @@
   "interface aliased event": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) change: (value: string) => any\n```\n\nFired on change."
+      "value": "```typescript\n(property) change: (value: string) => any\n```\nFired on change."
     },
     "range": {
       "end": {
@@ -162,7 +162,7 @@
   "interface script prop": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) itemCount: number | undefined\n```\n\nHow many rows."
+      "value": "```typescript\n(property) itemCount: number | undefined\n```\nHow many rows."
     },
     "range": {
       "end": {
@@ -178,7 +178,7 @@
   "interface slot name": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) item?: ((props: {\n    row: number;\n}) => any) | undefined\n```\n\nRow slot."
+      "value": "```typescript\n(property) item?: ((props: {\n    row: number;\n}) => any) | undefined\n```\nRow slot."
     },
     "range": {
       "end": {
@@ -226,7 +226,7 @@
   "options prop": {
     "contents": {
       "kind": "markdown",
-      "value": "**title**\n\n_Component prop_\n\n```typescript\n(property) title: string\n```\n\nThe title shown above.\n\n**Requirement**\n\nRequired\n\n**Example**\n\n```vue\n<OptionsChild title=\"...\" />\n<OptionsChild :title=\"value\" />\n```\n\n**Docs**\n\n[Vue Component Props](https://vuejs.org/guide/components/props.html)"
+      "value": "**title**\n\n_Component prop_\n\n```typescript\n(property) title: string\n```\nThe title shown above.\n\n**Requirement**\n\nRequired\n\n**Example**\n\n```vue\n<OptionsChild title=\"...\" />\n<OptionsChild :title=\"value\" />\n```\n\n**Docs**\n\n[Vue Component Props](https://vuejs.org/guide/components/props.html)"
     },
     "range": {
       "end": {
@@ -242,7 +242,7 @@
   "options slot name": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) item?: ((props: {\n    row: number;\n}) => any) | undefined\n```\n\nRow slot."
+      "value": "```typescript\n(property) item?: ((props: {\n    row: number;\n}) => any) | undefined\n```\nRow slot."
     },
     "range": {
       "end": {
@@ -290,7 +290,7 @@
   "runtime script prop": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) title: string\n```\n\nThe title shown above."
+      "value": "```typescript\n(property) title: string\n```\nThe title shown above."
     },
     "range": {
       "end": {
@@ -306,7 +306,7 @@
   "script emit": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) change: (value: string) => any\n```\n\nFired on change."
+      "value": "```typescript\n(property) change: (value: string) => any\n```\nFired on change."
     },
     "range": {
       "end": {
@@ -322,7 +322,7 @@
   "script prop": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) title: string\n```\n\nThe title shown above."
+      "value": "```typescript\n(property) title: string\n```\nThe title shown above."
     },
     "range": {
       "end": {
@@ -338,7 +338,7 @@
   "slot name": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) item?: ((props: {\n    row: number;\n}) => any) | undefined\n```\n\nRow slot."
+      "value": "```typescript\n(property) item?: ((props: {\n    row: number;\n}) => any) | undefined\n```\nRow slot."
     },
     "range": {
       "end": {
@@ -466,7 +466,7 @@
   "withDefaults script prop": {
     "contents": {
       "kind": "markdown",
-      "value": "```typescript\n(property) title: string\n```\n\nThe title shown above."
+      "value": "```typescript\n(property) title: string\n```\nThe title shown above."
     },
     "range": {
       "end": {
