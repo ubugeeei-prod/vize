@@ -1,53 +1,53 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/01-patina-document-phase/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Patina mixed document phase
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    paths:
-      - .github/workflows/01-patina-document-phase.yml
-      - tools/ci/workflows/01-patina-document-phase/**
-      - crates/vize_patina/**
   workflow_dispatch: {}
 permissions:
   contents: read
-concurrency:
-  group: patina-document-phase-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: false
 env:
-  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  CARGO_BUILD_JOBS: "8"
-  CARGO_INCREMENTAL: "0"
-  RAYON_NUM_THREADS: "1"
   CARGO_TERM_COLOR: never
-  RUSTUP_TOOLCHAIN: 1.100.0
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: "0"
 jobs:
-  mixed-document:
-    name: Actual ordered document and directive packets
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/patina-jsx-document-phase-20261129'
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 120
+  ab:
+    name: cost
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with:
-          toolchain: 1.100.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: 24.14.0
-      - name: Capture actual mixed packets before equality assertions
-        run: node tools/ci/workflows/01-patina-document-phase/observe.ts
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # stable
+        with: { toolchain: stable }
+      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
+        with: { wild-version: "0.9.0" }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+        with: { version: 1.8.0, node-version-file: package.json, cache: true, run-install: false }
+      - run: vp install --frozen-lockfile --prefer-offline
+      - name: Build both
+        run: |
+          X="$RUNNER_TEMP/x"; mkdir -p "$X/w" "$X/cg" "$X/real"; H=$(git rev-parse HEAD^); B=f7a150f4b8228f9af1f13fbd06d750c8f7db57e4
+          git log --oneline -1 "$H"; git merge-base --is-ancestor "$B" "$H"; git log --oneline -1 "$B"
+          cargo build --locked --profile ci-opt -p vize --bin vize 2>&1 | tail -2; cp target/ci-opt/vize "$X/bin-head"
+          git diff --name-only "$B" "$H" -- crates davinci upstream Cargo.lock Cargo.toml | wc -l
+          git checkout -q "$B" -- crates davinci Cargo.lock Cargo.toml
+          for f in $(git diff --name-only --diff-filter=A "$B" "$H" -- crates davinci); do rm -f "$f"; done
+          cargo build --locked --profile ci-opt -p vize --bin vize 2>&1 | tail -2; cp target/ci-opt/vize "$X/bin-base"
+          git checkout -q HEAD -- crates davinci Cargo.lock Cargo.toml; git status --short | head -5
+          sha256sum "$X"/bin-*
+      - name: Real workspaces
+        run: |
+          for p in vue-vben-admin reka-ui element-plus misskey nuxt-ui npmx.dev shadcn-vue scalar varlet vant hoppscotch motion-vue; do
+            git submodule update --init --checkout --depth 1 -q "tests/_fixtures/_git/$p" || { echo "no $p"; continue; }
+            mv "tests/_fixtures/_git/$p" "$RUNNER_TEMP/x/real/$p"; cd "$RUNNER_TEMP/x/real/$p"; rm -f .git
+            (timeout 400 npx --yes pnpm@10 install --ignore-scripts --no-frozen-lockfile --config.manage-package-manager-versions=false --config.engine-strict=false > "$RUNNER_TEMP/i.log" 2>&1 && echo "installed $p") || { echo "install failed $p"; tail -3 "$RUNNER_TEMP/i.log"; }
+            cd "$GITHUB_WORKSPACE"
+          done
+      - name: Tests
+        run: |
+          export CORSA_PATH=$(realpath node_modules/@typescript/typescript-linux-x64/lib/tsc)
+          cargo clippy --locked -p vize_canon --all-targets -- -D warnings -D clippy::wildcard_imports 2>&1 | tail -60
+          cargo test --locked -p vize_canon --lib 2>&1 | grep -vE "\.\.\. (ok|ignored)|^ +(Compiling|Down)" | tail -150
+      - name: Compare
+        if: always()
+        run: sudo apt-get update -qq && sudo apt-get install -qq -y valgrind >/dev/null; python3 abx/cmp.py "$PWD" "$RUNNER_TEMP/x" "$(realpath node_modules/@typescript/typescript-linux-x64/lib/tsc)"; r=$?; gzip "$RUNNER_TEMP"/x/cg/* ; exit $r
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
-        with:
-          name: patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}/
-          retention-days: 90
-          if-no-files-found: warn
+        with: { name: cg, path: "${{ runner.temp }}/x/cg" }
