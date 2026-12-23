@@ -55,7 +55,7 @@ fn names_of_a_document_without_tags_ask_for_none() {
         ])
         .unwrap();
     let ask = |source: &str, file: &str, names: &[&str]| {
-        requests.take();
+        requests.restart(&session);
         let request = RelationRequest {
             deprecations: names.iter().map(|name| use_of(source, name)).collect(),
             ..RelationRequest::default()

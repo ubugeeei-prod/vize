@@ -9,7 +9,10 @@ use super::retained_document_corsa_path;
 use crate::linter::corsa_session::{
     CorsaTypeAwareSession, ExpressionFact, ExpressionQuery, Facets, detail,
 };
-use corsa::api::{ApiProfileEvent, ApiProfilePhase, ApiProfiler};
+use corsa::{
+    api::{ApiProfileEvent, ApiProfilePhase, ApiProfiler},
+    runtime::block_on,
+};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 
@@ -25,6 +28,13 @@ impl ApiProfiler for Requests {
 }
 
 impl Requests {
+    /// Forgets the requests so far. The checker releases a replaced snapshot in
+    /// the background, so that request must arrive before any are counted.
+    pub(super) fn restart(&self, session: &CorsaTypeAwareSession) {
+        block_on(session.session.client().drain_snapshot_releases()).unwrap();
+        self.take();
+    }
+
     pub(super) fn take(&self) -> Vec<String> {
         let mut methods = std::mem::take(&mut *self.0.lock().unwrap());
         methods.sort();
@@ -109,7 +119,7 @@ fn documents_of_one_snapshot_ask_about_a_shared_type_once() {
         .open_virtual_projects(&[(source, first), (source, second)])
         .unwrap();
     let ask = |session: &CorsaTypeAwareSession, name: &str| {
-        requests.take();
+        requests.restart(session);
         let document = session.document_query(name).unwrap();
         let (facts, _) = document
             .expression_facts(source, &queries(source), None)
