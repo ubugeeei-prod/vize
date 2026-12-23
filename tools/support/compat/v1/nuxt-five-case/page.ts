@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { isEntrypoint } from "../../../command-runtime.ts";
+import { ownServer } from "../owned-server.ts";
 import type { VitePage } from "../vite-five-case/page.ts";
 import { rendered } from "./dev.ts";
 
@@ -61,6 +62,7 @@ async function serve(root: string): Promise<string> {
     stdio: ["ignore", "pipe", "pipe"],
   });
   let log = "";
+  ownServer(server, () => log);
   const closed = new Promise((resolve) => server.once("close", resolve));
   const listening = new Promise<void>((resolve, reject) => {
     for (const stream of [server.stdout, server.stderr])
