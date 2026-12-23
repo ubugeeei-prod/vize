@@ -99,7 +99,6 @@ fn split_program_inputs_keep_the_authored_linked_source() {
     let groups = super::super::resolve_tsconfig_program_inputs(
         Some(&solution),
         std::slice::from_ref(&source),
-        false,
         &mut super::super::TsconfigInputCache::default(),
     );
     assert_eq!(groups.len(), 1);
