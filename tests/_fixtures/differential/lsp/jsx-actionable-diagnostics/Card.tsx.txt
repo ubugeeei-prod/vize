@@ -1,0 +1,8 @@
+import { defineComponent } from "vue";
+
+const Card = defineComponent({
+  props: { size: { type: Number, required: true } },
+  setup: (props) => () => <p>{props.size}</p>,
+});
+
+export default defineComponent(() => () => <Card />);
