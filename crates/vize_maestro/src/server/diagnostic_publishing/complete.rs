@@ -35,6 +35,8 @@ impl MaestroServer {
             native,
         } = collected;
         #[cfg(feature = "native")]
+        let asked_checker = native.is_some();
+        #[cfg(feature = "native")]
         if self.state.project_context_retired()
             || stamp.is_some_and(|stamp| !stamp.is_current(&self.state))
         {
@@ -90,7 +92,8 @@ impl MaestroServer {
                         scheduler.complete_if_current(uri, version, stamp, &self.state);
                     }
                     retained.finish();
-                    self.publish_typecheck_unavailable_notice(uri).await;
+                    self.publish_typecheck_unavailable_notice(asked_checker)
+                        .await;
                     self.log_nuxt_notices().await;
                     return;
                 }
@@ -157,6 +160,7 @@ impl MaestroServer {
         tracing::info!("sent collected diagnostics for {} version {}", uri, version);
 
         #[cfg(feature = "native")]
-        self.publish_typecheck_unavailable_notice(uri).await;
+        self.publish_typecheck_unavailable_notice(asked_checker)
+            .await;
     }
 }

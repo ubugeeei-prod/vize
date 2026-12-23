@@ -39,15 +39,6 @@ impl ServerState {
                 .is_some_and(|snapshot| snapshot.typed_router_enabled())
     }
 
-    /// Whether publishing `uri` asks the type checker. A JSX file with
-    /// `jsxTypecheck` off and a standalone HTML page never do, so a checker
-    /// that is not running is no problem for them.
-    pub(crate) fn requests_type_diagnostics(&self, uri: &tower_lsp::lsp_types::Url) -> bool {
-        self.is_lsp_typecheck_enabled()
-            && !crate::utils::is_standalone_html_path(uri.path())
-            && (self.jsx_typecheck_enabled() || !crate::utils::is_jsx_path(uri.path()))
-    }
-
     /// Try to claim the right to fire the "type checking unavailable"
     /// message. Returns true the first time it is called, false thereafter
     /// for the lifetime of the server. The caller is responsible for

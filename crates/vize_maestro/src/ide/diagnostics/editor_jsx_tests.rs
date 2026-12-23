@@ -65,26 +65,45 @@ fn a_component_without_its_required_prop_names_the_prop() {
 }
 
 /// The checker starts on demand, so a file that never asks it must not be
-/// told that it is unavailable.
+/// told that it is unavailable. A checker that fails to start was asked.
 #[test]
 fn only_checked_files_ask_the_type_checker() {
-    let dir = tempfile::tempdir().expect("workspace");
     let asks = |jsx_typecheck: bool| {
+        let dir = tempfile::tempdir().expect("workspace");
+        let config = json!({
+            "typeChecker": {
+                "jsxTypecheck": jsx_typecheck,
+                "corsaPath": dir.path().join("missing-corsa"),
+            },
+            "languageServer": { "typecheck": true, "lint": false, "ecosystem": false },
+        });
         std::fs::write(
             dir.path().join("vite.config.mjs"),
-            vize_l0::cstr!(
-                "export default {{ vue: {{ typeChecker: {{ jsxTypecheck: {jsx_typecheck} }}, languageServer: {{ typecheck: true }} }} }};"
-            )
-            .as_bytes(),
+            vize_l0::cstr!("export default {{ vue: {config} }};").as_bytes(),
         )
         .expect("config");
         let state = ServerState::new();
+        state.set_workspace_root(dir.path().to_path_buf());
         state.load_workspace_config(dir.path());
-        ["App.vue", "main.ts", "Card.tsx", "Card.jsx", "index.html"].map(|file| {
+        [
+            ("App.vue", "vue", "<template><p>text</p></template>"),
+            ("Card.tsx", "typescriptreact", "const view = <p>text</p>;"),
+            ("Broken.tsx", "typescriptreact", "const view = <p>text</p;"),
+            ("index.html", "html", "<p>text</p>"),
+        ]
+        .map(|(file, language, source)| {
             let uri = Url::from_file_path(dir.path().join(file)).expect("URI");
-            state.requests_type_diagnostics(&uri)
+            state
+                .documents
+                .open(uri.clone(), source.into(), 1, language.into());
+            let sync = DiagnosticService::collect(&state, &uri);
+            crate::runtime::block_on(DiagnosticService::collect_async_from_sync(
+                &state, &uri, sync,
+            ))
+            .native
+            .is_some()
         })
     };
-    assert_eq!(asks(true), [true, true, true, true, false]);
-    assert_eq!(asks(false), [true, true, false, false, false]);
+    assert_eq!(asks(true), [true, true, false, false]);
+    assert_eq!(asks(false), [true, false, false, false]);
 }
