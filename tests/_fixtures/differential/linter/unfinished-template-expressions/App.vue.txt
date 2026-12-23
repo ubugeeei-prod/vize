@@ -1,0 +1,13 @@
+<script setup lang="ts">
+const count = 1;
+</script>
+
+<template>
+  <p>{{ count.toFixed(1 }}</p>
+  <p :title="count.toFixed(1">title</p>
+  <p v-if="[count">condition</p>
+  <button type="button" @click="count.toFixed(1">click</button>
+  <p>{{ `${count} }}</p>
+  <p>{{ count) }}</p>
+  <p>{{ count.toFixed(1) }}</p>
+</template>

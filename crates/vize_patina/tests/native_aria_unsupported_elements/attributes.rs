@@ -95,8 +95,12 @@ fn uppercase_components_and_custom_names_are_exempt() {
 
 #[test]
 fn empty_prefix_attributes_and_opaque_values_are_preserved_exactly() {
-    let source =
-        "<template><meta aria-='{{not-an-expression}}' :aria-='malformed(' role='' /></template>";
+    // Too deep to parse, so it stays opaque without being a syntax error.
+    let opaque = cstr!("{}view{}", "(".repeat(40), ")".repeat(40));
+    let source = cstr!(
+        "<template><meta aria-='{{{{not-an-expression}}}}' :aria-='{opaque}' role='' /></template>"
+    );
+    let source = source.as_str();
     for locale in LOCALES {
         assert_eq!(
             parity(source, locale),
@@ -107,7 +111,12 @@ fn empty_prefix_attributes_and_opaque_values_are_preserved_exactly() {
                     "meta",
                     "aria-"
                 ),
-                error(locale, span(source, ":aria-='malformed('"), "meta", "aria-"),
+                error(
+                    locale,
+                    span(source, &cstr!(":aria-='{opaque}'")),
+                    "meta",
+                    "aria-"
+                ),
                 error(locale, span(source, "role=''"), "meta", "role"),
             ])
         );

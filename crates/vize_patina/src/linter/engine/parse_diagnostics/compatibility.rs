@@ -8,13 +8,15 @@ use vize_atelier_sfc::SfcStyleBlock;
 use vize_l0::{Allocator, ErrorCode, FxHashSet, Span};
 use vize_l1::markup::entity::{EntityContext, decode_one};
 use vize_l1_to_l2::lower_style_block;
-use vize_l2::expr::{ExprRef, OpaqueReason};
+use vize_l2::expr::{ExprRef, JsExpr, OpaqueReason};
 use vize_l2::op::{BindingOp, Op};
 
 mod expressions;
 mod input_stream;
 mod markup;
 mod references;
+#[cfg(test)]
+mod unfinished_tests;
 
 fn append_entity_diagnostics(
     diagnostics: &mut Vec<LintDiagnostic>,
@@ -119,19 +121,39 @@ fn append_entity_diagnostics(
 }
 
 fn invalid_expression_spans(template: &LintInput<'_>) -> Vec<Span> {
+    let mut refused = Vec::new();
+    template.for_each_invalid_expression(|span, reason| refused.push((span, reason)));
+    if refused.is_empty() {
+        return Vec::new();
+    }
+    rejected_by_vue(template, refused)
+}
+
+/// The refused expressions that Vue rejects too. Most templates have none, so
+/// this stays out of line.
+#[cold]
+#[inline(never)]
+fn rejected_by_vue(template: &LintInput<'_>, refused: Vec<(Span, OpaqueReason)>) -> Vec<Span> {
+    let surface = template.surface();
+    let is_syntax_error = |span: Span, reason| {
+        reason == OpaqueReason::ParseRejected
+            || surface
+                .source
+                .get(span.start as usize..span.end as usize)
+                .is_some_and(JsExpr::is_unfinished)
+    };
     let mut seen = FxHashSet::default();
-    let mut rejected = Vec::new();
-    template.for_each_invalid_expression(|span, reason| {
-        if reason == OpaqueReason::ParseRejected
-            && !template.is_vue_binding_pattern_span(span)
-            && !expressions::is_accepted_by_vue(template.surface(), span)
-            && seen.insert((span.start, span.end))
-        {
-            rejected.push(span);
-        }
-    });
-    rejected.retain(|span| !expressions::reads_as_identifier(template.surface(), *span));
-    rejected
+    refused
+        .into_iter()
+        .filter(|&(span, reason)| {
+            is_syntax_error(span, reason)
+                && !template.is_vue_binding_pattern_span(span)
+                && !expressions::is_accepted_by_vue(surface, span)
+                && seen.insert((span.start, span.end))
+        })
+        .map(|(span, _)| span)
+        .filter(|&span| !expressions::reads_as_identifier(surface, span))
+        .collect()
 }
 
 fn is_quoted_style_expression(style: &SfcStyleBlock<'_>, span: Span) -> bool {

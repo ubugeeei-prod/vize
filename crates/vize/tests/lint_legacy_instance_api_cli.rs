@@ -208,6 +208,18 @@ fn all_template_authority_boundaries_use_the_actual_cli_and_complete_json_format
         case["nativeMessageIndices"] =
             json!((0..correction["nativeMessages"].as_array().unwrap().len()).collect::<Vec<_>>());
     }
+    let overlay: Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/lint/legacy-instance-apis-9217/template-parse-corrections.json"
+    )).unwrap();
+    for correction in overlay["corrections"].as_array().unwrap() {
+        let mut cases = manifest["cases"].as_array_mut().unwrap().iter_mut();
+        let case = cases.find(|row| row["id"] == correction["id"]).unwrap();
+        assert_eq!(case["sourceSha256"], correction["sourceSha256"]);
+        case["historicalExpected"] = case["expected"].clone();
+        case["expectationAuthority"] = json!("vue-compiler-parse-error-overlay");
+        case["expected"] = correction["cliExpected"].clone();
+        case["status"] = correction["expectedStatus"].clone();
+    }
     run_cli_cases(&manifest, sources, 42);
 }
 

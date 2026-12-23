@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "contract": "Vue rejects these templates, so the linter reports the parse error. The frozen packets predate that finding and stay unchanged.",
+  "corrections": [
+    {
+      "id": "malformed-expression",
+      "sourceSha256": "a83e6a51913557463ba2cef0fe05b8a6f1de07a348c5073b7417d999bc2f848d",
+      "cliExpected": [
+        {
+          "file": "Component.vue",
+          "messages": [
+            {
+              "ruleId": "parser/template",
+              "ruleDocsPath": "docs/content/rules/reference/parser-template.md",
+              "severity": 2,
+              "message": "[vize:parser/template] Error parsing JavaScript expression.",
+              "line": 1,
+              "column": 14,
+              "endLine": 1,
+              "endColumn": 28
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      ],
+      "expectedStatus": 1
+    }
+  ]
+}

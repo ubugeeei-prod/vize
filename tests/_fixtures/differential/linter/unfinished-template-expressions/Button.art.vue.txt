@@ -1,0 +1,13 @@
+<script setup lang="ts">
+const count = 1;
+</script>
+
+<art title="Button" component="./Button.vue">
+  <variant name="Primary" default>
+    <p>{{ count.toFixed(1 }}</p>
+    <p>{{ count + }}</p>
+  </variant>
+  <variant name="Finished">
+    <p>{{ count.toFixed(1) }}</p>
+  </variant>
+</art>
