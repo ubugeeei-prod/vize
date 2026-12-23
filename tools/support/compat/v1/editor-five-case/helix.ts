@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { userLanguages } from "../../../../../tests/editor-conformance/drivers/helix.ts";
@@ -100,7 +100,10 @@ async function playWithKeys(
     version: () => version(hx),
     // Before Helix draws, the terminal still turns Enter into another key.
     ready: async (waitFor) => {
-      await waitFor("the first screen", () => existsSync(screen) && statSync(screen).size > 1000);
+      await waitFor(
+        "the first screen",
+        () => existsSync(screen) && readFileSync(screen).includes("NOR"),
+      );
       await sleep(500);
     },
     open: (_, name) => keys(`:open "${name}"${ENTER}`),
