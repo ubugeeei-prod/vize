@@ -40,16 +40,22 @@ static META: RuleMeta = RuleMeta {
 pub struct MediaHasCaption;
 
 impl MediaHasCaption {
-    fn has_exact_static_attribute(element: &MarkupElement<'_>, name: &str) -> bool {
-        let mut found = false;
+    /// Whether the media is always muted: `muted` or `:muted="true"`.
+    fn is_muted(element: &MarkupElement<'_>) -> bool {
+        let mut muted = false;
         element.walk_bindings(&mut |binding| {
-            if binding.kind() == MarkupBindingKind::Attribute
-                && binding.is_unqualified_arg_exact(name)
-            {
-                found = true;
+            if !binding.is_static_unqualified_arg_exact("muted") {
+                return;
             }
+            muted |= match binding.kind() {
+                MarkupBindingKind::Attribute => true,
+                MarkupBindingKind::Bind => binding
+                    .expression()
+                    .is_some_and(|expression| expression.trim() == "true"),
+                _ => false,
+            };
         });
-        found
+        muted
     }
 
     fn has_exact_named_prop(element: &MarkupElement<'_>, name: &str) -> bool {
@@ -66,19 +72,20 @@ impl MediaHasCaption {
         found
     }
 
-    fn first_exact_static_attribute_value<'a>(
-        element: &MarkupElement<'a>,
-        name: &str,
-    ) -> Option<&'a str> {
+    /// The value of the first `name` attribute or bind, when it is a string literal.
+    fn first_exact_literal_value<'a>(element: &MarkupElement<'a>, name: &str) -> Option<&'a str> {
         let mut seen = false;
         let mut value = None;
         element.walk_bindings(&mut |binding| {
             if !seen
-                && binding.kind() == MarkupBindingKind::Attribute
-                && binding.is_unqualified_arg_exact(name)
+                && matches!(
+                    binding.kind(),
+                    MarkupBindingKind::Attribute | MarkupBindingKind::Bind
+                )
+                && binding.is_static_unqualified_arg_exact(name)
             {
                 seen = true;
-                value = binding.static_value();
+                value = binding.literal_string_value();
             }
         });
         value
@@ -89,7 +96,7 @@ impl MediaHasCaption {
         element.walk_children(&mut |child| {
             if let MarkupNode::Element(child_element) = child
                 && child_element.is_unqualified_tag_exact("track")
-                && let Some(kind) = Self::first_exact_static_attribute_value(&child_element, "kind")
+                && let Some(kind) = Self::first_exact_literal_value(&child_element, "kind")
                 && (kind == "captions" || kind == "descriptions")
             {
                 found = true;
@@ -121,7 +128,7 @@ impl MediaHasCaption {
             return;
         }
 
-        if Self::has_exact_static_attribute(element, "muted") {
+        if Self::is_muted(element) {
             return;
         }
 
