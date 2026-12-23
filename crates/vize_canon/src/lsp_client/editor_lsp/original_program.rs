@@ -15,6 +15,7 @@ use corsa::{
 use lsp_types::DocumentDiagnosticReportResult;
 use sha2::{Digest, Sha256};
 use std::{
+    collections::BTreeSet,
     io::Read,
     path::{Path, PathBuf},
 };
@@ -31,6 +32,9 @@ pub(in crate::lsp_client) struct OriginalDiagnosingSession {
     key: Option<CorsaSessionKey>,
     editor: EditorLspSession,
     project_opened: bool,
+    /// Files of the program behind the previous answer, on a checker whose
+    /// editor does not see an API refresh.
+    disk_files: BTreeSet<PathBuf>,
 }
 
 impl CorsaProjectClient {
@@ -132,6 +136,7 @@ impl CorsaProjectClient {
                 )
                 .map_err(backend)?,
                 project_opened: false,
+                disk_files: BTreeSet::new(),
             });
         }
         let owner = self
@@ -199,7 +204,7 @@ impl OriginalDiagnosingSession {
         };
         // Refresh the actual diagnosing graph in the existing before-observation
         // RPC. Keep its project ref; releasing a snapshot does not release it.
-        let before = self
+        let (before, files) = self
             .editor
             .configured_api
             .as_ref()
@@ -207,6 +212,7 @@ impl OriginalDiagnosingSession {
             .observe_with_params(uri, config, &effective.options, Some(params))
             .map_err(custody_error)?;
         self.project_opened = true;
+        self.forward_disk_files(&crate::file_uri::file_uri_to_path(uri), files)?;
         let report = self.editor.diagnostics(uri).map_err(backend)?;
         if self
             .editor
@@ -221,7 +227,7 @@ impl OriginalDiagnosingSession {
             .configured_api
             .as_ref()
             .ok_or_else(|| backend(cstr!("authored diagnosing attachment is missing")))?;
-        let after = api
+        let (after, _) = api
             .observe_with_params(uri, config, &effective.options, Some(Default::default()))
             .map_err(custody_error)?;
         let receipt = DiagnosingConfiguration {
@@ -235,6 +241,42 @@ impl OriginalDiagnosingSession {
             .synchronize(&Default::default())
             .map_err(backend)?;
         Ok((report, configuration, receipt))
+    }
+
+    /// TypeScript 7.1 refreshes the API's own graph and leaves the editor on
+    /// the disk contents it read before. Name every file of either program, so
+    /// that a retained editor answers from the current disk.
+    fn forward_disk_files(
+        &mut self,
+        authored: &Option<PathBuf>,
+        files: Vec<String>,
+    ) -> Result<(), OriginalProgramError> {
+        if files.is_empty() {
+            return Ok(());
+        }
+        let current: BTreeSet<_> = files
+            .iter()
+            .map(|file| PathBuf::from(file.as_str()))
+            .filter(|file| file.is_absolute() && Some(file) != authored.as_ref())
+            .collect();
+        let previous = std::mem::replace(&mut self.disk_files, current);
+        // The first program was read from the same disk state just now.
+        if previous.is_empty() {
+            return Ok(());
+        }
+        let (kept, created): (Vec<_>, Vec<_>) = self
+            .disk_files
+            .iter()
+            .cloned()
+            .partition(|file| previous.contains(file));
+        let (left, deleted): (Vec<_>, Vec<_>) = previous
+            .difference(&self.disk_files)
+            .cloned()
+            .partition(|file| file.is_file());
+        let changed = [kept, left].concat();
+        self.editor
+            .refresh_materialized_files(&changed, &created, &deleted)
+            .map_err(backend)
     }
 }
 
