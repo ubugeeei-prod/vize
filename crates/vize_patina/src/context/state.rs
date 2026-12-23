@@ -38,10 +38,6 @@ pub struct ElementContext {
     pub has_v_if: bool,
     /// Variables defined by v-for on this element.
     pub v_for_vars: Vec<CompactString>,
-    /// Byte range of the `v-for` value, and how many leading `v_for_vars` it declares.
-    pub v_for_scope: Option<((u32, u32), usize)>,
-    /// Byte range of the `v-slot` value, which declares the remaining `v_for_vars`.
-    pub v_slot_scope: Option<(u32, u32)>,
     /// `is="vue:name"` renders a component in place of this tag.
     pub vue_is_component: bool,
 }
@@ -55,8 +51,6 @@ impl ElementContext {
             has_v_for: false,
             has_v_if: false,
             v_for_vars: Vec::new(),
-            v_for_scope: None,
-            v_slot_scope: None,
             vue_is_component: false,
         }
     }
@@ -69,9 +63,21 @@ impl ElementContext {
             has_v_for: true,
             has_v_if: false,
             v_for_vars: vars,
-            v_for_scope: None,
-            v_slot_scope: None,
             vue_is_component: false,
         }
     }
+}
+
+/// One `v-for` or `v-slot` whose variables are in scope, kept only while a rule
+/// asks for [`RuleHooks::SCOPES`](crate::rule::RuleHooks::SCOPES).
+#[derive(Debug, Clone)]
+pub(crate) struct TemplateScope {
+    /// `"v-for"` or `"v-slot"`.
+    pub(crate) kind: &'static str,
+    /// Byte range of the directive's value.
+    pub(crate) range: (u32, u32),
+    /// Names the directive declares.
+    pub(crate) names: Vec<CompactString>,
+    /// Element stack length once the declaring element is entered.
+    pub(crate) depth: usize,
 }

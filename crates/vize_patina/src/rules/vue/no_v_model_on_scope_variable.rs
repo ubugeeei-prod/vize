@@ -94,7 +94,7 @@ impl Rule for NoVModelOnScopeVariable {
     }
 
     fn template_hooks(&self) -> crate::rule::RuleHooks {
-        crate::rule::RuleHooks::DIRECTIVE
+        crate::rule::RuleHooks::DIRECTIVE.union(crate::rule::RuleHooks::SCOPES)
     }
 
     fn check_directive<'a>(

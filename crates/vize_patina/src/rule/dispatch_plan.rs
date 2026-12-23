@@ -3,6 +3,9 @@
 use super::{Rule, RuleHooks};
 use vize_l0::SmallVec;
 
+/// The one rule that needs inert ancestors tracked during the walk.
+pub(crate) const ARIA_HIDDEN_RULE: &str = "a11y/no-aria-hidden-on-focusable";
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct IndexedHookMask {
     pub(crate) words: SmallVec<[u64; 2]>,
@@ -29,6 +32,10 @@ pub(crate) struct IndexedRulePlans {
     pub(crate) for_node: IndexedHookMask,
     pub(crate) if_node: IndexedHookMask,
     pub(crate) interpolation: IndexedHookMask,
+    /// A rule asks for [`RuleHooks::SCOPES`].
+    pub(crate) scopes: bool,
+    /// `a11y/no-aria-hidden-on-focusable` runs, so inertness is tracked.
+    pub(crate) aria_hidden_inert: bool,
 }
 
 impl IndexedRulePlans {
@@ -38,7 +45,9 @@ impl IndexedRulePlans {
             let Some(rule) = rules.get(rank) else {
                 continue;
             };
+            plans.aria_hidden_inert |= rule.meta().name == ARIA_HIDDEN_RULE;
             let hooks = rule.template_hooks();
+            plans.scopes |= hooks.contains(RuleHooks::SCOPES);
             if hooks == RuleHooks::NONE {
                 continue;
             }

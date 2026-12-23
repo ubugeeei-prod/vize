@@ -75,6 +75,9 @@ impl RuleHooks {
     pub const IF: Self = Self(1 << 5);
     /// Interpolation callback.
     pub const INTERPOLATION: Self = Self(1 << 6);
+    /// Not a callback: keep the source range of each open `v-for` and `v-slot`
+    /// for `LintContext::template_scope_of`.
+    pub(crate) const SCOPES: Self = Self(1 << 7);
     /// Every legacy template callback.
     pub const ALL: Self = Self((1 << 7) - 1);
 
