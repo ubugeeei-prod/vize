@@ -53,6 +53,7 @@ fn media_has_caption_preserves_legacy_jsx_boundaries() {
     let linter = linter_with(Box::new(MediaHasCaption));
     for source in [
         r#"const A = () => <video muted />;"#,
+        r#"const A = () => <video muted={true} />;"#,
         r#"const A = () => <video aria-label={label} />;"#,
         r#"const A = () => <audio aria-labelledby={labelId} />;"#,
         r#"const A = () => <video><track kind="captions" /></video>;"#,
@@ -71,7 +72,7 @@ fn media_has_caption_preserves_legacy_jsx_boundaries() {
     }
 
     for source in [
-        r#"const A = () => <video muted={true} />;"#,
+        r#"const A = () => <video muted={isMuted} />;"#,
         r#"const A = () => <video><track kind={kind} /></video>;"#,
         r#"const A = () => <video><track KIND="captions" /></video>;"#,
         r#"const A = () => <video><track kind="Captions" /></video>;"#,
