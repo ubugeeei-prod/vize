@@ -1,0 +1,40 @@
+{
+  "schema": "vize.unbuilt-package-default-export",
+  "id": "typechecker/regression/unbuilt-package-default-export",
+  "links": [
+    {
+      "path": "app/node_modules/locales",
+      "target": "packages/locales"
+    }
+  ],
+  "files": [
+    {
+      "path": "package.json",
+      "source": "{\n  \"name\": \"unbuilt-package\",\n  \"private\": true,\n  \"type\": \"module\"\n}\n"
+    },
+    {
+      "path": "tsconfig.json",
+      "source": "{\n  \"compilerOptions\": {\n    \"target\": \"ESNext\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"allowSyntheticDefaultImports\": true\n  },\n  \"include\": [\n    \"app/src/**/*.ts\",\n    \"app/src/**/*.vue\"\n  ]\n}\n"
+    },
+    {
+      "path": "app/package.json",
+      "source": "{\n  \"name\": \"app\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"locales\": \"workspace:*\"\n  }\n}\n"
+    },
+    {
+      "path": "app/src/main.ts",
+      "source": "import locales, { languages } from \"locales\";\n\nexport const label: string = locales[languages[0]].label;\n"
+    },
+    {
+      "path": "app/src/App.vue",
+      "source": "<script setup lang=\"ts\">\nimport locales from \"locales\";\n</script>\n\n<template>\n  <p>{{ locales.en.label }}</p>\n</template>\n"
+    },
+    {
+      "path": "packages/locales/package.json",
+      "source": "{\n  \"name\": \"locales\",\n  \"type\": \"module\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./built/index.d.ts\",\n      \"import\": \"./built/index.js\"\n    }\n  }\n}\n"
+    },
+    {
+      "path": "packages/locales/src/index.ts",
+      "source": "export const languages = [\"en\"] as const;\n\nconst locales = { en: { label: \"English\" } };\nexport default locales;\n"
+    }
+  ]
+}

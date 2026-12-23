@@ -28142,7 +28142,6 @@
         }
       ]
     },
-
     {
       "id": "typechecker/listener-attribute-parity-9852/class-style-and-spread-listeners",
       "state": "active",
@@ -67545,7 +67544,8 @@
           }
         ]
       }
-    },    {
+    },
+    {
       "id": "typechecker/listener-shadow-guard-11749",
       "state": "active",
       "targets": [
@@ -87874,6 +87874,35 @@
               "ts"
             ],
             "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/unbuilt-package-default-export",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "unbuilt-package-default-export/input.json",
+          "sha256": "9ff52153116d0cc2f55fde9961c20be17be6a7b02a71deac40bf7a4cf1ea088c",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "unbuilt_package_keeps_its_default_export; a workspace package whose declared types are not built yet. Input-only registration, no diagnostic pack."
           }
         ]
       }

@@ -35,7 +35,7 @@ impl VirtualProject {
             .is_none_or(|extension| extension != "vue")
         {
             if !is_declaration_file(&file.original_path)
-                && let Some(forwarder) = declaration_shadow_forwarder(shadow_path)
+                && let Some(forwarder) = declaration_shadow_forwarder(shadow_path, &file.content)
             {
                 return Ok(forwarder);
             }
@@ -273,7 +273,8 @@ fn has_default_export(content: &str) -> bool {
     content.contains("export default") || content.contains(" as default")
 }
 
-fn declaration_shadow_forwarder(shadow_path: &Path) -> Option<CompactString> {
+/// The declaration a package names but has not built, answered by its source.
+fn declaration_shadow_forwarder(shadow_path: &Path, source: &str) -> Option<CompactString> {
     let name = shadow_path.file_name()?.to_str()?;
     let target = if let Some(stem) = name.strip_suffix(".d.mts") {
         cstr!("{stem}.mjs")
@@ -283,7 +284,11 @@ fn declaration_shadow_forwarder(shadow_path: &Path) -> Option<CompactString> {
         let stem = name.strip_suffix(".d.ts")?;
         cstr!("{stem}.js")
     };
-    Some(cstr!("export * from \"./{target}\";\n"))
+    let mut forwarder = cstr!("export * from \"./{target}\";\n");
+    if has_default_export(source) {
+        forwarder.push_str(&cstr!("export {{ default }} from \"./{target}\";\n"));
+    }
+    Some(forwarder)
 }
 
 #[cfg(test)]
