@@ -1,7 +1,7 @@
 //! Original branch callbacks and child traversal.
 
 use super::{LintVisitor, parse_slot_scope_variables, parse_v_for_variables};
-use crate::context::CallbackSite;
+use crate::context::{CallbackSite, TemplateScope};
 use vize_l0::{CompactString, profile};
 use vize_relief::{ElementNode, PropNode};
 
@@ -65,7 +65,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         Vec::new()
     }
 
-    #[inline]
+    #[inline(always)]
     pub(super) fn extract_slot_scope_vars(&self, el: &ElementNode<'a>) -> Vec<CompactString> {
         for prop in el.props.iter() {
             if let PropNode::Directive(dir) = prop
@@ -76,5 +76,38 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
             }
         }
         Vec::new()
+    }
+
+    /// Record the scopes `el` opens. Its `v-for` encloses its `v-slot`.
+    #[cold]
+    #[inline(never)]
+    pub(super) fn enter_template_scopes(&mut self, el: &ElementNode<'a>) {
+        let depth = self.ctx.element_stack.len();
+        for (kind, directive, names) in [
+            ("v-for", "for", self.extract_v_for_vars(el)),
+            ("v-slot", "slot", self.extract_slot_scope_vars(el)),
+        ] {
+            let value = el.props.iter().find_map(|prop| match prop {
+                PropNode::Directive(dir) if dir.name == directive => dir.exp.as_ref(),
+                _ => None,
+            });
+            if let Some(value) = value {
+                let span = value.loc().span;
+                self.ctx.template_scopes.push(TemplateScope {
+                    kind,
+                    range: (span.start, span.end),
+                    names,
+                    depth,
+                });
+            }
+        }
+    }
+
+    /// Drop the scopes the current element opened.
+    #[cold]
+    #[inline(never)]
+    pub(super) fn exit_template_scopes(&mut self) {
+        let depth = self.ctx.element_stack.len();
+        self.ctx.template_scopes.retain(|scope| scope.depth < depth);
     }
 }

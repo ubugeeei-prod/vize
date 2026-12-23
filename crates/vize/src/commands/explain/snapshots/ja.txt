@@ -6439,6 +6439,24 @@ XSS攻撃を防ぐためにv-htmlの使用を禁止する
 
 ヒント:
   テキスト補間{{ }}またはサニタイゼーションライブラリの使用を検討してください
+=== vue/no-v-model-on-scope-variable
+vue/no-v-model-on-scope-variable · lint ルール
+`v-for` や `v-slot` の変数への `v-model` を禁止する
+
+精度: exact
+対象: elements and Vue directive syntax of SFC templates as parsed: names, arguments, modifiers, expressions and placement
+重大度: エラー
+カテゴリー: essential
+自動修正: なし
+ドキュメント: docs/content/rules/reference/vue-no-v-model-on-scope-variable.md
+
+不正な例:
+  <input v-for="item in items" v-model="item">
+  <Field v-slot="{ value }"><input v-model="value"></Field>
+
+正しい例:
+  <input v-for="(item, index) in items" v-model="items[index]">
+  <input v-for="item in items" v-model="item.name">
 === vue/no-v-text
 vue/no-v-text · lint ルール
 v-textディレクティブを禁止し、マスタッシュ補間を推奨する

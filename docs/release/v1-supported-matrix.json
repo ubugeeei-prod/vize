@@ -29877,13 +29877,13 @@
   },
   "patinaRules": {
     "source": "tools/support/compat/v1/patina-rule-registry.ts",
-    "registrySha256": "8de71c66f8b6154111dfe2d36a48437aca69be5aacdd9b6643aebca809baeb77",
-    "ruleCount": 384,
+    "registrySha256": "af59a2bfe4ebf9ccfe22450e8d8e60c9dcbe2fb500951ba1de242255b509fe3f",
+    "ruleCount": 385,
     "declarations": [
       {
         "plainScripts": false,
         "fixable": false,
-        "count": 264
+        "count": 265
       },
       {
         "plainScripts": false,

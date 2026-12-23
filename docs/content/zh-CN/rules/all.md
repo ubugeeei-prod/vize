@@ -5,7 +5,7 @@ description: "Vize linter 提供的全部规则，按类别分组。打开规则
 
 # 全部 lint 规则
 
-## Vue 规则 (171)
+## Vue 规则 (172)
 
 | 规则 | 检查内容 | 预设 | 自动修复 |
 | --- | --- | --- | --- |
@@ -122,6 +122,7 @@ description: "Vize linter 提供的全部规则，按类别分组。打开规则
 | <span id="vue-no-v-for-template-key"></span>[`vue/no-v-for-template-key`](./reference/vue-no-v-for-template-key.md) | 为兼容 Vue 2，要求将 `template v-for` 的 key 放在实际子元素上。 | — |  |
 | <span id="vue-no-v-for-template-key-on-child"></span>[`vue/no-v-for-template-key-on-child`](./reference/vue-no-v-for-template-key-on-child.md) | 禁止在 `<template v-for>` 的子节点上使用 `key`。 | `essential` |  |
 | <span id="vue-no-v-html"></span>[`vue/no-v-html`](./reference/vue-no-v-html.md) | 警告使用 v-html，以避免 XSS 漏洞。 | `essential` |  |
+| <span id="vue-no-v-model-on-scope-variable"></span>[`vue/no-v-model-on-scope-variable`](./reference/vue-no-v-model-on-scope-variable.md) | 禁止在 `v-for` 或 `v-slot` 变量上使用 `v-model`。 | — |  |
 | <span id="vue-no-v-text"></span>[`vue/no-v-text`](./reference/vue-no-v-text.md) | 禁止 v-text 指令，优先使用双花括号插值。 | `nuxt`, `opinionated` |  |
 | <span id="vue-no-v-text-v-html-on-component"></span>[`vue/no-v-text-v-html-on-component`](./reference/vue-no-v-text-v-html-on-component.md) | 禁止在组件元素上使用 v-text / v-html。 | `essential` |  |
 | <span id="vue-object-shorthand"></span>[`vue/object-shorthand`](./reference/vue-object-shorthand.md) | 要求模板对象使用属性简写。 | — |  |

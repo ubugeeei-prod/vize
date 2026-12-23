@@ -5,7 +5,7 @@ description: "Todas as regras do linter do Vize, agrupadas por categoria. Abra u
 
 # Todas as regras de lint
 
-## Regras Vue (171)
+## Regras Vue (172)
 
 | Regra | O que verifica | Predefinição | Correção automática |
 | --- | --- | --- | --- |
@@ -122,6 +122,7 @@ description: "Todas as regras do linter do Vize, agrupadas por categoria. Abra u
 | <span id="vue-no-v-for-template-key"></span>[`vue/no-v-for-template-key`](./reference/vue-no-v-for-template-key.md) | Exige que a key de `template v-for` fique em um filho real para manter compatibilidade com Vue 2. | — |  |
 | <span id="vue-no-v-for-template-key-on-child"></span>[`vue/no-v-for-template-key-on-child`](./reference/vue-no-v-for-template-key-on-child.md) | Proibir `key` no filho de um `<template v-for>`. | `essential` |  |
 | <span id="vue-no-v-html"></span>[`vue/no-v-html`](./reference/vue-no-v-html.md) | Alertar sobre v-html para prevenir vulnerabilidades XSS. | `essential` |  |
+| <span id="vue-no-v-model-on-scope-variable"></span>[`vue/no-v-model-on-scope-variable`](./reference/vue-no-v-model-on-scope-variable.md) | Proibir `v-model` em uma variável de `v-for` ou `v-slot`. | — |  |
 | <span id="vue-no-v-text"></span>[`vue/no-v-text`](./reference/vue-no-v-text.md) | Proibir a diretiva v-text; preferir interpolação com chaves duplas. | `nuxt`, `opinionated` |  |
 | <span id="vue-no-v-text-v-html-on-component"></span>[`vue/no-v-text-v-html-on-component`](./reference/vue-no-v-text-v-html-on-component.md) | Proibir v-text / v-html em elementos de componente. | `essential` |  |
 | <span id="vue-object-shorthand"></span>[`vue/object-shorthand`](./reference/vue-object-shorthand.md) | Exige propriedades abreviadas nos objetos do template. | — |  |

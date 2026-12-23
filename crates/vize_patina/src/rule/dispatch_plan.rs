@@ -29,33 +29,37 @@ pub(crate) struct IndexedRulePlans {
     pub(crate) for_node: IndexedHookMask,
     pub(crate) if_node: IndexedHookMask,
     pub(crate) interpolation: IndexedHookMask,
+    /// A rule asks for [`RuleHooks::SCOPES`].
+    pub(crate) scopes: bool,
 }
 
 impl IndexedRulePlans {
     pub(crate) fn new(rules: &[Box<dyn Rule>], indices: &[usize]) -> Self {
         let mut plans = Self::default();
+        // In the bit order of `RuleHooks`, so a rule visits only its own hooks.
+        let mut masks = [
+            &mut plans.template,
+            &mut plans.element,
+            &mut plans.exit,
+            &mut plans.directive,
+            &mut plans.for_node,
+            &mut plans.if_node,
+            &mut plans.interpolation,
+        ];
+        let mut every_hook = RuleHooks::NONE;
         for &rank in indices {
             let Some(rule) = rules.get(rank) else {
                 continue;
             };
             let hooks = rule.template_hooks();
-            if hooks == RuleHooks::NONE {
-                continue;
-            }
-            for (hook, mask) in [
-                (RuleHooks::TEMPLATE, &mut plans.template),
-                (RuleHooks::ELEMENT, &mut plans.element),
-                (RuleHooks::EXIT, &mut plans.exit),
-                (RuleHooks::DIRECTIVE, &mut plans.directive),
-                (RuleHooks::FOR, &mut plans.for_node),
-                (RuleHooks::IF, &mut plans.if_node),
-                (RuleHooks::INTERPOLATION, &mut plans.interpolation),
-            ] {
-                if hooks.contains(hook) {
+            every_hook = every_hook.union(hooks);
+            for bit in hooks.callback_bits() {
+                if let Some(mask) = masks.get_mut(bit) {
                     mask.insert(rank);
                 }
             }
         }
+        plans.scopes = every_hook.contains(RuleHooks::SCOPES);
         plans
     }
 }

@@ -965,6 +965,7 @@
   "vue/jsx-uses-vars.description": "将 JSX 元素名称中引用的变量视为已使用",
   "vue/match-component-file-name.description": "要求组件名称与文件名一致",
   "vue/no-custom-modifiers-on-v-model.description": "禁止在组件的 `v-model` 上使用自定义修饰符",
+  "vue/no-v-model-on-scope-variable.description": "禁止在 `v-for` 或 `v-slot` 变量上使用 `v-model`",
   "vue/no-ref-object-reactivity-loss.description": "禁止在同一作用域中复制 ref 的值",
   "vue/no-setup-props-reactivity-loss.description": "禁止导致响应性丢失的 setup prop 读取",
   "vue/no-this-in-before-route-enter.description": "禁止在 `beforeRouteEnter` 中使用 `this`",

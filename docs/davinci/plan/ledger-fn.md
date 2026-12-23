@@ -321,6 +321,7 @@ This is triage of a class-registration gap, not a zero-FN claim.
 - `vue/no-v-for-template-key`
 - `vue/no-v-for-template-key-on-child`
 - `vue/no-v-text`
+- `vue/no-v-model-on-scope-variable`
 - `vue/no-v-text-v-html-on-component`
 - `vue/prefer-const`
 - `vue/prefer-prop-type-boolean-first`

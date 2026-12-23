@@ -6705,6 +6705,24 @@ vue/no-v-html · lint 规则
   如果必须使用v-html:
   - 永远不要用于用户提供的内容
   - 只用于可信的静态内容
+=== vue/no-v-model-on-scope-variable
+vue/no-v-model-on-scope-variable · lint 规则
+禁止在 `v-for` 或 `v-slot` 变量上使用 `v-model`
+
+精度层级: exact
+适用范围: elements and Vue directive syntax of SFC templates as parsed: names, arguments, modifiers, expressions and placement
+严重级别: 错误
+类别: essential
+自动修复: 不支持
+文档: docs/content/rules/reference/vue-no-v-model-on-scope-variable.md
+
+错误示例:
+  <input v-for="item in items" v-model="item">
+  <Field v-slot="{ value }"><input v-model="value"></Field>
+
+正确示例:
+  <input v-for="(item, index) in items" v-model="items[index]">
+  <input v-for="item in items" v-model="item.name">
 === vue/no-v-text
 vue/no-v-text · lint 规则
 禁止使用v-text指令；推荐使用胡子插值
