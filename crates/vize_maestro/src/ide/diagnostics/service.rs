@@ -51,6 +51,16 @@ impl DiagnosticService {
 
         let path = uri.path();
         if path.ends_with(".art.vue") {
+            // A broken script leaves the type checker without known bindings,
+            // so its syntax errors gate the native findings as in any SFC.
+            if let Ok(descriptor) = Self::descriptor_for_collect(state, uri, &content) {
+                diagnostics.extend(Self::collect_script_diagnostics(
+                    uri,
+                    &content,
+                    &descriptor,
+                    &line_index,
+                ));
+            }
             if features.lint {
                 diagnostics.extend(Self::collect_art_lint_diagnostics(
                     state,
