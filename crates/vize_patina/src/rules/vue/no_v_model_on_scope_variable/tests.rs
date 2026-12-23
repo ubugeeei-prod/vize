@@ -184,8 +184,9 @@ fn renders_the_complete_diagnostic() {
 
 #[test]
 fn labels_the_whole_value_when_it_is_written_with_character_references() {
-    let source =
-        r#"<Field v-slot="{ kind = &quot;a&quot;, value }"><input v-model="value"></Field>"#;
+    let source = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/no-v-model-on-scope-variable-character-references-15103/template.html.txt"
+    );
     let declared = "{ kind = &quot;a&quot;, value }";
     let findings = lint(source);
     assert_eq!(findings.len(), 1, "{source}");

@@ -24626,6 +24626,36 @@
       }
     },
     {
+      "id": "linter/no-v-model-on-scope-variable-character-references-15103",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-v-model-on-scope-variable-character-references-15103",
+        "files": [
+          {
+            "path": "template.html.txt",
+            "role": "regression-input",
+            "sha256": "70dd82ec338e4505f9ea102caf84013f022db5788276c7ea86f5f5bf64283980"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/nuxtjs-composition-api-12336",
       "state": "active",
       "targets": [
