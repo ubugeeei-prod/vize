@@ -18,6 +18,7 @@
 //! parse diagnostics are unaffected because they never pass through the
 //! TypeScript diagnostic mapper.
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use crate::script_parse::is_typescript_lang;
@@ -79,7 +80,7 @@ fn with_external_script_source(mut descriptor: SfcDescriptor<'_>) -> SfcDescript
         return descriptor;
     };
     let content = cstr!("import __vize_src from {specifier};\nexport default __vize_src;\n");
-    script.content = std::borrow::Cow::Owned(content.as_str().into());
+    script.content = Cow::Owned(content.as_str().into());
     descriptor
 }
 
@@ -128,8 +129,13 @@ pub(super) fn descriptor_is_javascript(descriptor: &SfcDescriptor) -> bool {
 }
 
 /// Whether an authored `App.vue.js` or `App.vue.jsx` already owns the path the
-/// JavaScript module of `App.vue` would take.
-pub(super) fn has_authored_javascript_twin(path: &Path) -> bool {
+/// JavaScript module of `App.vue` would take. That path follows `canonical`,
+/// or the real file of `path` when the caller has not resolved it.
+pub(super) fn has_authored_javascript_twin(path: &Path, canonical: Option<&Path>) -> bool {
+    let path = canonical.map_or_else(
+        || Cow::Owned(vize_carton::path::canonicalize_non_verbatim(path)),
+        Cow::Borrowed,
+    );
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
         return false;
     };
