@@ -214,10 +214,10 @@ pub(crate) fn set_text_call(
     ctx: &mut GenerateContext,
     set_text: &SetTextIRNode<'_>,
 ) -> EmitDocument {
-    let helper = if set_text.is_element {
-        "setElementText"
+    let (helper, open) = if set_text.is_element {
+        ("setElementText", "_setElementText(")
     } else {
-        "setText"
+        ("setText", "_setText(")
     };
     ctx.use_helper(helper);
 
@@ -230,9 +230,17 @@ pub(crate) fn set_text_call(
         cstr!("n{}", set_text.element)
     };
 
-    let mut line = EmitDocument::plain("_");
-    line.push_str(helper);
-    line.push_str("(");
+    let mut line = if set_text.values.len() > 1 {
+        // A value is written as `_toDisplayString(_ctx.value) + ` at the longest
+        // usual, so a joined call is assembled without growing its buffer.
+        let values = (set_text.values.iter()).map(|value| value.content.len() + 28);
+        let capacity = values.sum::<usize>() + text_ref.len() + 24;
+        let mut line = EmitDocument::with_capacity(capacity, true);
+        line.push_str(open);
+        line
+    } else {
+        EmitDocument::plain(open)
+    };
     line.push_str(&text_ref);
     line.push_str(", ");
     for (index, v) in set_text.values.iter().enumerate() {

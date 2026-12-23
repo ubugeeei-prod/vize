@@ -82,14 +82,18 @@ pub(super) fn generate_set_event(ctx: &mut GenerateContext, set_event: &SetEvent
         ctx.add_delegate_event(event_name);
         // Assigning the slot again would drop the earlier listener, so a
         // second `@click` on the element joins it through `delegate`.
-        let mut line = if ctx.claim_delegated_listener(set_event.element, event_name) {
-            EmitDocument::plain(&cstr!("{}.$evt{} = _createInvoker(", element, event_name))
+        let line = if ctx.claim_delegated_listener(set_event.element, event_name) {
+            listener_line(
+                [&element, ".$evt", event_name, " = _createInvoker("],
+                &wrapped_handler,
+            )
         } else {
             ctx.use_helper("delegate");
-            EmitDocument::plain(&cstr!("_delegate({}, \"{}\", ", element, event_name))
+            listener_line(
+                ["_delegate(", &element, ", \"", event_name, "\", "],
+                &wrapped_handler,
+            )
         };
-        line.push_spanned(&wrapped_handler);
-        line.push_str(")");
         ctx.push_line_spanned(&line);
     } else if set_event.effect {
         // A dynamic event name rebinds inside a render effect. Vue 3.6's
@@ -142,12 +146,25 @@ pub(super) fn generate_set_event(ctx: &mut GenerateContext, set_event: &SetEvent
             ctx.deindent();
             ctx.push_line("})");
         } else {
-            let mut line = EmitDocument::plain(&cstr!("_on({}, \"{}\", ", element, quoted_name));
-            line.push_spanned(&wrapped_handler);
-            line.push_str(")");
+            let line = listener_line(
+                ["_on(", &element, ", \"", &quoted_name, "\", "],
+                &wrapped_handler,
+            );
             ctx.push_line_spanned(&line);
         }
     }
+}
+
+/// `open` + handler + `)`, written into one buffer of the final size.
+fn listener_line<const N: usize>(open: [&str; N], handler: &EmitDocument) -> EmitDocument {
+    let capacity = open.iter().map(|part| part.len()).sum::<usize>() + handler.len() + 1;
+    let mut line = EmitDocument::with_capacity(capacity, true);
+    for part in open {
+        line.push_str(part);
+    }
+    line.push_spanned(handler);
+    line.push_str(")");
+    line
 }
 
 /// Emit one dynamic listener attachment, either directly for `v-once` or as

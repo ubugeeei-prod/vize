@@ -20,6 +20,11 @@ use vize_l3::verify::verify;
 use benchmark::bridge_profile;
 use native::NativeArtifact;
 
+/// The diagnostic for an authored expression that does not parse, whichever
+/// stage meets it first.
+pub(crate) const INVALID_EXPRESSION: &str =
+    "Error parsing JavaScript expression: invalid expression";
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct VaporL3BridgeOptions {
     pub(crate) ssr: bool,
@@ -249,9 +254,7 @@ pub(crate) fn lower_source_for_vapor_captured<'a, C: CaptureSink>(
             retained::Retained::collect(allocator, &s2.artifact.root)
         );
         if retained.has_invalid_parse_rejection() {
-            return VaporL3BridgeStatus::SourceError(std::vec![String::from(
-                "Error parsing JavaScript expression: invalid expression",
-            )]);
+            return VaporL3BridgeStatus::SourceError(std::vec![String::from(INVALID_EXPRESSION)]);
         }
         // Template carriers keep their wrapper facts in L2 side tables.
         let loops = match bridge_profile!(
