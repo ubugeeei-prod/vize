@@ -1,153 +1,88 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-canon-scaling/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Davinci Canon distinct-host scaling
-
+name: VS Code five-case trial
 on:
   workflow_dispatch:
-    inputs:
-      original_control_sha:
-        description: "Literal published v0.433 control commit for the original400 pair"
-        required: false
-        type: string
-      original_after_sha:
-        description: "Root-frozen literal release-cut commit; never a branch or tag"
-        required: false
-        type: string
-      original_after_tree:
-        description: "Root-frozen literal release-cut Git tree"
-        required: false
-        type: string
-      original_manifest_sha256:
-        description: "SHA256 of the complete canonical changed Git-entry manifest"
-        required: false
-        type: string
-      original_public_authority:
-        description: "Frozen published Linux CLI/tag/cut/source-artifact authority JSON; requires all four cut inputs"
-        required: false
-        type: string
-      original_public_authority_sha256:
-        description: "SHA256 of the exact published authority input JSON; no source rebuild in this mode"
-        required: false
-        type: string
-
-concurrency:
-  group: davinci-canon-scaling-${{ github.sha }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
-  actions: read
-
-env:
-  CARGO_TERM_COLOR: always
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
-  compare:
-    name: ${{ matrix.case }} / ${{ matrix.files }} open and warmed providers
+  trial:
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
-      VIZE_TRACE_EDITOR_PREPARATION: "1"
-      WARM_REQUEST_BUILD_PROFILE: release
-      VIZE_LSP_BUILD_RECIPE: "cargo build --release -p vize"
-      ORIGINAL_CUT_REQUESTED: ${{ inputs.original_control_sha != '' || inputs.original_after_sha != '' || inputs.original_after_tree != '' || inputs.original_manifest_sha256 != '' || inputs.original_public_authority != '' || inputs.original_public_authority_sha256 != '' }}
-      ORIGINAL_PUBLIC_REQUESTED: ${{ inputs.original_public_authority != '' || inputs.original_public_authority_sha256 != '' }}
-      ORIGINAL_PUBLIC_AUTHORITY: ${{ inputs.original_public_authority }}
-      ORIGINAL_PUBLIC_AUTHORITY_SHA256: ${{ inputs.original_public_authority_sha256 }}
-      ORIGINAL_CONTROL_SHA: ${{ inputs.original_control_sha }}
-      ORIGINAL_AFTER_SHA: ${{ inputs.original_after_sha }}
-      ORIGINAL_AFTER_TREE: ${{ inputs.original_after_tree }}
-      ORIGINAL_MANIFEST_SHA256: ${{ inputs.original_manifest_sha256 }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON((github.event_name == 'pull_request' || inputs.original_control_sha != '' || inputs.original_after_sha != '' || inputs.original_after_tree != '' || inputs.original_manifest_sha256 != '' || inputs.original_public_authority != '' || inputs.original_public_authority_sha256 != '') && '{"include":[{"case":"paired-original","files":400}]}' || '{"include":[{"case":"before","files":32,"source":"18a105fd5fa7ebbe385881dc6052ed44f12b498b"},{"case":"before","files":512,"source":"18a105fd5fa7ebbe385881dc6052ed44f12b498b"},{"case":"after","files":32,"source":"fba75ade0ca66d9b1bfbdafb22251878f9c15de1"},{"case":"after","files":512,"source":"fba75ade0ca66d9b1bfbdafb22251878f9c15de1"}]}') }}
+      GH_TOKEN: ""
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-canon-scaling/scripts/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
-          ref: ${{ github.event.pull_request.head.sha || (env.ORIGINAL_CUT_REQUESTED == 'true' && github.sha) || matrix.source }}
-          fetch-depth: 0
+          persist-credentials: false
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
         with:
           version: 1.8.0
           node-version-file: package.json
           cache: true
           run-install: false
-      - name: Install JS dependencies
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Install the repository Rust toolchain
-        if: ${{ env.ORIGINAL_PUBLIC_REQUESTED != 'true' }}
-        run: . "${{ env.VIZE_CI_FILES }}/install-the-repository-rust-toolchain.sh"
-      - if: ${{ env.ORIGINAL_PUBLIC_REQUESTED != 'true' }}
-        uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203 # v0.9.0
-        with:
-          wild-version: "0.9.0"
-      - if: ${{ env.ORIGINAL_PUBLIC_REQUESTED != 'true' }}
-        uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: davinci-canon-scaling
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.case }}-${{ matrix.files }}
-      - name: Save exact source and protocol provenance
-        if: ${{ github.event_name == 'workflow_dispatch' && env.ORIGINAL_CUT_REQUESTED != 'true' }}
+      - run: vp install --frozen-lockfile --prefer-offline
+      - run: rustup toolchain install || rustup show active-toolchain
+      - uses: ./.github/actions/setup-rust-script
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-2.7
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-3.x
+      - run: cargo build --profile ci -p vize --bin vize --bin vize-lsp
+      - run: vp run --workspace-root package:vscode-extension
+      - run: bash .github/scripts/workflows/v1-supported-matrix/stage-vs-code.sh
+      - name: Install pinned Neovim
         env:
-          SOURCE_SHA: ${{ matrix.source }}
-          CASE: ${{ matrix.case }}
-          FILES: ${{ matrix.files }}
-        run: node tools/benchmarks/scripts/davinci-canon-scaling-receipt.ts methodology
-      - name: Build the measured production server
-        if: ${{ github.event_name == 'workflow_dispatch' && env.ORIGINAL_CUT_REQUESTED != 'true' }}
-        run: >-
-          cargo build --profile ci-opt -p vize
-          --config 'profile.ci-opt.inherits="release"'
-          --config 'profile.ci-opt.lto="thin"'
-          --config 'profile.ci-opt.codegen-units=16'
-      - name: Measure the identical bounded distinct-host protocol
-        if: ${{ github.event_name == 'workflow_dispatch' && env.ORIGINAL_CUT_REQUESTED != 'true' }}
+          NVIM_SHA256: a74740047e73b2b380d63a474282814063d10650cd6cc95efa16d1713c7e616c
+          NVIM_VERSION: v0.11.4
+        run: bash tools/ci/workflows/05-editor-conformance/scripts/install-pinned-neovim.sh
+      - name: Install pinned Helix
         env:
-          FILES: ${{ matrix.files }}
-        run: >-
-          timeout --signal=TERM --kill-after=30s 15m
-          vp exec node tools/support/compat/davinci/lsp-resources.ts
-          --server target/ci-opt/vize --files "$FILES" --warm-providers "$FILES"
-          --runs 1 --idle-seconds 10 --out "$RUNNER_TEMP/lsp-resource.json"
-      - name: Save binary identity and exact command with every result
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && env.ORIGINAL_CUT_REQUESTED != 'true' }}
-        run: node tools/benchmarks/scripts/davinci-canon-scaling-receipt.ts attach
-      - name: Bind the original warm-request pair to its actual source baseline
-        if: ${{ github.event_name == 'pull_request' || env.ORIGINAL_CUT_REQUESTED == 'true' }}
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GH_TOKEN: ${{ github.token }}
-        run: . "${{ env.VIZE_CI_FILES }}/bind-the-original-warm-request-pair-to-its-actual-source-baseline.sh"
-      - name: Build the original baseline with the identical shipping release recipe
-        if: ${{ (github.event_name == 'pull_request' || env.ORIGINAL_CUT_REQUESTED == 'true') && env.ORIGINAL_PUBLIC_REQUESTED != 'true' }}
-        run: vp exec node tests/performance/support/warm-type-backed-build.ts before
-      - name: Build the original warm-request successor with the identical shipping release recipe
-        if: ${{ (github.event_name == 'pull_request' || env.ORIGINAL_CUT_REQUESTED == 'true') && env.ORIGINAL_PUBLIC_REQUESTED != 'true' }}
-        run: vp exec node tests/performance/support/warm-type-backed-build.ts after
-      - name: Compare every original400 warm packet and invalidation control on this worker
-        if: ${{ github.event_name == 'pull_request' || env.ORIGINAL_CUT_REQUESTED == 'true' }}
-        run: . "${{ env.VIZE_CI_FILES }}/compare-every-original400-warm-packet-and-invalidation-control-on-this-w.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        if: ${{ always() }}
+          HELIX_VERSION: 25.07.1
+          HELIX_SHA256: 3f08e63ecd388fff657ad39722f88bb03dcf326f1f2da2700d99e1dc40ab2e8b
+        run: bash tools/ci/workflows/05-editor-conformance/scripts/install-pinned-helix.sh
+      - name: Art tests
+        continue-on-error: true
+        run: |
+          node tools/support/github/vp-install.ts --filter './playground'
+          r=0
+          for c in historical-checker-linux-x64 nuxt-checker-linux-x64; do
+            p="$(realpath tests/node_modules/$c/lib/tsc)"; "$p" --version
+            VIZE_TEST_TSGO_PATH="$p" VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$p" cargo test --locked --profile ci -p vize_maestro --lib -- editor_unparsed_ --nocapture --test-threads 1 --color never || r=1
+          done
+          cargo test --locked --profile ci -p vize_canon --lib -- lsp_client::diagnostics --color never || r=1
+          cargo clippy -p vize_canon -p vize_maestro --profile ci -- -D warnings -D clippy::wildcard_imports || r=1
+          cargo clippy -p vize_maestro --tests -- -D warnings || r=1
+          exit $r
+        shell: bash {0}
+      - name: Play
+        run: |
+          F="$GITHUB_WORKSPACE/tests/fixtures/qualification/v1-check-five-case"
+          for product in shipped-editors; do
+            mkdir -p "/tmp/play/$product" && cd "/tmp/play/$product"
+            time node "$GITHUB_WORKSPACE/tools/support/compat/v1/editor-five-case/worker.ts" "$product" "$GITHUB_WORKSPACE/target/ci/vize-lsp" "$F" "$GITHUB_WORKSPACE/editors/vscode/dist/vize.vsix" || echo "worker failed: $product"
+          done
+      - name: Compare
+        if: always()
+        run: |
+          cat > /tmp/compare.mts <<'T'
+          import { existsSync, readFileSync } from "node:fs";
+          import assert from "node:assert/strict";
+          const root = process.env.GITHUB_WORKSPACE + "/tools/support/compat/v1/";
+          const { expectedLspRows } = await import(root + "lsp-five-case-receipts.ts");
+          const { EDITOR_PRODUCTS } = await import(root + "editor-five-case/product.ts");
+          for (const [name, product] of Object.entries(EDITOR_PRODUCTS).slice(1)) {
+            const file = `/tmp/play/${name}/lsp.json`;
+            if (!existsSync(file)) { console.log(name, "NO CAPTURE"); process.exitCode = 1; continue; }
+            const rows = JSON.parse(readFileSync(file, "utf8")).rows;
+            let bad = 0;
+            for (const [i, want] of expectedLspRows(product).entries())
+              try { assert.deepEqual(rows[i], JSON.parse(JSON.stringify(want))); } catch (e) { bad++; console.log(name, want.host, want.vue, want.case, want.filename, (e as Error).message.slice(0, 1500)); }
+            console.log(name, "rows", rows.length, "different", bad);
+            if (bad) process.exitCode = 1;
+          }
+          T
+          node /tmp/compare.mts
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: canon-distinct-host-${{ matrix.case }}-${{ matrix.files }}
+          name: vscode-trial
           path: |
-            ${{ runner.temp }}/lsp-resource.json
-            ${{ runner.temp }}/source-methodology.json
-            ${{ runner.temp }}/warm-pair/**
-          if-no-files-found: warn
+            /tmp/play/*/lsp.json
+            /tmp/play/*/sessions
