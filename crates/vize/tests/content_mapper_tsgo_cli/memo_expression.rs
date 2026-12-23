@@ -55,7 +55,7 @@ fn install_observed_mapper_manifest(project: &Path, receipt: &Path) {
         "typescript": {
             "contentMapper": {
                 "exec": [node, proxy, receipt, env!("CARGO_BIN_EXE_vize"), "content-mapper"],
-                "compilerOptions": ["checkJs", "noUnusedLocals", "rootDir"],
+                "compilerOptions": ["allowJs", "checkJs", "noUnusedLocals", "rootDir"],
                 "dynamicConfig": true,
             },
         },

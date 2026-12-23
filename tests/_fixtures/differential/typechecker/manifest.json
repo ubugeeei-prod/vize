@@ -79847,6 +79847,55 @@
       }
     },
     {
+      "id": "typechecker/vue-javascript-modes/options-and-pragmas",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "vue-javascript-modes/src/Setup.vue.txt",
+          "role": "javascript-setup-sfc-with-jsdoc-types",
+          "sha256": "c8636d149b52b058436e8ed38b447c34ffb4700cedc9d7eb79ee1e42443ddfb3"
+        },
+        {
+          "path": "vue-javascript-modes/src/Options.vue.txt",
+          "role": "javascript-options-sfc-with-jsdoc-types",
+          "sha256": "22a2c11256451c3bf4927841a0c748472366c445d614ce0741c5629f34e2c34b"
+        },
+        {
+          "path": "vue-javascript-modes/src/Tags.vue.txt",
+          "role": "javascript-setup-sfc-with-import-tag",
+          "sha256": "bb2967e0709a400be0bf3e47a5c7f8942a5b36ffa93254ecfeccbf2af21c0a9e"
+        },
+        {
+          "path": "vue-javascript-modes/src/Types.ts.txt",
+          "role": "type-named-only-by-jsdoc",
+          "sha256": "6f91e8c5271567c75d1b7087036548bb8b1f88b4a4d1450045c327b142faaeeb"
+        },
+        {
+          "path": "vue-javascript-modes/src/script.ts.txt",
+          "role": "typescript-importer",
+          "sha256": "c19c6d1c500425e1b675199b74d73603dcf4db0becc898c1d379f393bd4ec72a"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "js",
+              "ts",
+              "vue"
+            ],
+            "selector": "check_vue_javascript_modes_cli::every_mode_reports_what_vue_tsc_reports; allowJs, checkJs, @ts-check and @ts-nocheck decide what a JavaScript SFC reports, and its importer reads its JSDoc types in each mode. Rows recorded from vue-tsc 3.3.9. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/with-defaults-display-name/with-defaults-props-print-vue-mapped-omit",
       "state": "active",
       "targets": [

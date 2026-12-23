@@ -293,7 +293,10 @@ test(
             contentMapper: {
               exec: [binary, "content-mapper"],
               compilerOptions: [
+                "allowJs",
                 "checkJs",
+                "composite",
+                "declaration",
                 "noUnusedLocals",
                 "rootDir",
                 "module",

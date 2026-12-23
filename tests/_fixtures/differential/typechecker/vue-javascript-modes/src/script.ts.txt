@@ -1,0 +1,6 @@
+import Options, { greet, limit } from './Options.vue'
+import Setup from './Setup.vue'
+
+export const text: string = limit
+export const upper: number = greet('a')
+export const component = [Options, Setup]

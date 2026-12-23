@@ -18,7 +18,7 @@ use vize_carton::{String, ToCompactString, cstr};
 pub(super) fn is_script_path(path: &Path) -> bool {
     path.extension()
         .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| matches!(extension, "ts" | "tsx" | "mts" | "cts"))
+        .is_some_and(|extension| matches!(extension, "ts" | "tsx" | "mts" | "cts" | "js" | "jsx"))
 }
 
 pub(super) fn rewrite_tsx_vue_shim_specifiers(

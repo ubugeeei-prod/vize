@@ -158,6 +158,7 @@ mod check_unknown_template_options_cli;
 mod check_vendored_vue_declaration_cli;
 mod check_vue2_vuetify_props_cli;
 mod check_vue_helper_scope_cli;
+mod check_vue_javascript_modes_cli;
 mod check_vue_reexports_cli;
 mod check_with_defaults_boolean_casting_cli;
 mod check_workspace_package_boundary_cli;
