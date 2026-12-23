@@ -91,9 +91,11 @@ fn checker(root: &Path, native: &Path) -> BatchTypeChecker {
         Some(native),
     )
     .unwrap();
-    // Two checkers give each heavy file a checker of its own.
+    // Enough checkers that each heavy file gets one of its own. With two,
+    // TypeScript 7.1.2 puts both files on one checker, and plain `tsc` then
+    // reports TS2859 as well.
     checker.set_server_count(Some(1));
-    checker.set_checker_count(Some(2));
+    checker.set_checker_count(Some(4));
     checker.scan_project().unwrap();
     checker
 }
@@ -147,7 +149,7 @@ fn refusal(error: &vize_canon::CorsaError) -> Option<String> {
 fn every_session_route_reports_the_clean_cli_result_or_fails() {
     let Some(native) = native() else { return };
 
-    // The clean CLI run spreads the two heavy files over two checkers.
+    // The clean CLI run gives the two heavy files different checkers.
     let temp = project(false);
     let root = temp.path();
     let clean = checker(root, &native).check_project().unwrap();

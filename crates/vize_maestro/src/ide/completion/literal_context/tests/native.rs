@@ -189,7 +189,7 @@ fn every_template_expression_position_offers_literals_with_authored_edits() {
             ("\"雪 al|\"", &["alpha|alpha|雪 al", "beta|beta|雪 al"]),
             (
                 "'/pa|'",
-                &["/path/one|/path/one|/pa", r#"a\"b|a\&quot;b|/pa"#],
+                &["/path/one|/path/one|/pa", r#"a"b|a&quot;b|/pa"#],
             ),
             // An unconstrained string has no candidates, not identifiers.
             ("'free|'", &[]),

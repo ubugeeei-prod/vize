@@ -197,7 +197,8 @@ pub(super) fn assert_native(calls: &Value, geometry: &Value, kind: &str) {
             .as_str(),
         );
     }
-    assert_eq!(call["status"]["status"], 1, "{calls}");
+    // TypeScript 7.1 exits with 2 when it reports an error.
+    assert_eq!(call["status"]["status"], 2, "{calls}");
     assert_eq!(call["status"]["signal"], Value::Null, "{calls}");
     assert_eq!(call["status"]["error"], Value::Null, "{calls}");
     assert_eq!(bytes(&call["stdout"]), expected.as_bytes(), "{calls}");

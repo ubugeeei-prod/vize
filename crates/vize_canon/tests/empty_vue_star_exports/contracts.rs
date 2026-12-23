@@ -190,8 +190,13 @@ pub(super) fn production(runtime: &support::Runtime, kind: &str) {
             };
             let success = expected.as_array().unwrap().is_empty();
             assert_eq!(packet["success"], success);
-            assert_eq!(packet["exitCode"], if success { 0 } else { 1 });
-            assert_eq!(cli["exitCode"], if success { 0 } else { 1 });
+            let exit_code = if success {
+                json!(0)
+            } else {
+                runtime.native_custody["errorExitCode"].clone()
+            };
+            assert_eq!(packet["exitCode"], exit_code);
+            assert_eq!(cli["exitCode"], exit_code);
             packet["wholeRawGeneratedCoordinateDiagnosticVector"] = raw;
             packet["nativeRawOracleStatus"] = json!(raw_status);
             packet["nativeAcceptance"] = json!(

@@ -201,7 +201,10 @@ fn partition_listing<'a>(packet: &Value, listing: &'a Value) -> (&'a str, Value)
     );
     assert_eq!(native["project"], packet["generatedConfig"]["path"]);
     assert_eq!(listing["exitCode"], 1);
-    assert_eq!(native["exitCode"], 1);
+    assert_eq!(
+        native["exitCode"],
+        packet["officialNativeCustody"]["errorExitCode"]
+    );
     for response in [native, listing] {
         assert_eq!(response["wholeStderrBytes"], json!([]));
         assert_eq!(response["stderrSha256"], support::hash(&[]));

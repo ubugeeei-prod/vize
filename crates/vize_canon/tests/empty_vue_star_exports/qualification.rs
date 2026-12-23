@@ -47,7 +47,14 @@ pub(super) fn native(executable: &Path) -> Value {
         manifest["name"],
         format!("@typescript/typescript-{platform}-{architecture}")
     );
-    assert_eq!(manifest["version"], "7.0.2");
+    // The historical CI step runs 7.0.2, and the shared runtime is 7.1.2.
+    // TypeScript 7.1 exits with 2 instead of 1 when a check reports an error.
+    let version_number = manifest["version"].as_str().unwrap();
+    receipt["errorExitCode"] = match version_number {
+        "7.0.2" => json!(1),
+        "7.1.2" => json!(2),
+        other => panic!("unqualified native version: {other}"),
+    };
     assert_eq!(manifest["author"], "Microsoft Corp.");
     assert_eq!(
         manifest["repository"]["url"],
@@ -62,10 +69,13 @@ pub(super) fn native(executable: &Path) -> Value {
     );
     assert_eq!(version.status.code(), Some(0));
     assert_eq!(version.stderr, Vec::<u8>::new());
-    assert_eq!(version.stdout, b"Version 7.0.2\n");
-    receipt["nativeAcceptance"] = json!(
-        "official installed native7.0.2 package and actual version0/stderr0 accepted; no LSP/API/PID authority credit"
+    assert_eq!(
+        version.stdout,
+        format!("Version {version_number}\n").as_bytes()
     );
+    receipt["nativeAcceptance"] = json!(format!(
+        "official installed native{version_number} package and actual version0/stderr0 accepted; no LSP/API/PID authority credit"
+    ));
     receipt["phase"] = json!("OFFICIAL_NATIVE_RUNTIME_VALIDATED");
     support::capture(&id, &receipt);
     receipt

@@ -78,7 +78,7 @@ const pick = (_value: string, _index: number) => {}
     // instantiation inside the checker's limits, and the display elides the
     // middle members instead of overflowing.
     let authored = "{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }";
-    let flattened = "{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; }";
+    let flattened = "{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: ... | undefined; ... 118 more ...; readonly onClose?: ... | undefined; }";
     // The checked parameter leads with those props; its tail (Vue's public
     // attrs, then the closed fallthrough surface) is elided after them.
     assert_eq!(
@@ -87,7 +87,7 @@ const pick = (_value: string, _index: number) => {}
             String::from("src/Parent.vue"),
             Some(2345),
             cstr!(
-                "7:4:error Argument of type '{authored}' is not assignable to parameter of type '{flattened} & ... 4 more ... & {{ ...; }}'.\nProperty 'title' is missing in type '{authored}' but required in type '{flattened}'."
+                "7:4:error Argument of type '{authored}' is not assignable to parameter of type '{flattened} & ... 4 more ... & ...'.\nProperty 'title' is missing in type '{authored}' but required in type '{flattened}'."
             ),
         )],
         "a 121-prop child reports exactly its missing required prop, with no complexity error"

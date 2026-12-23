@@ -154,7 +154,7 @@ fn plain_options_module_augmentations_keep_modern_this_typed() {
                     "column": 27,
                     "file": "src/App.vue",
                     "line": 6,
-                    "message": "Property '$unregistered' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, {}, {}, {}, { valid(): number; invalid(): number; missing(): void; opaque(): void; dynamic(): void; }, ComponentOptionsMixin, ... 19 more ..., {}>'.",
+                    "message": "Property '$unregistered' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, {}, {}, {}, { valid(): number; invalid(): number; missing(): void; opaque(): void; dynamic(): void; }, ComponentOptionsMixin, ... 19 more ..., ...>'.",
                     "severity": 1
                 },
                 {
