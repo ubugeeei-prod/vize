@@ -248,9 +248,18 @@ fn transform_with_shared_sources(
                 .note_generated_insertion(0, code.len() - previous_length);
         }
     }
-    if suppress_typescript_diagnostics {
+    let writes_declarations =
+        transform_options.declaration_key.is_some() && transform_options.shared_virtual_module();
+    for line in [
+        writes_declarations.then_some(publish::HELPER_REFERENCE),
+        suppress_typescript_diagnostics.then_some(publish::TYPESCRIPT_NOCHECK_DIRECTIVE),
+    ]
+    .into_iter()
+    .flatten()
+    {
         let previous_length = code.len();
-        publish::prepend_typescript_nocheck(
+        publish::prepend_line(
+            line,
             &mut code,
             &mut mappings,
             &mut semantic_links,

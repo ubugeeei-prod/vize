@@ -9,6 +9,10 @@ use crate::virtual_ts::{VizeMapping, VizeSemanticLink};
 const PRIVATE_MODULE: &str = "vize:virtual-ts";
 const PUBLISHED_MODULE: &str = "vize/virtual-ts";
 pub(super) const TYPESCRIPT_NOCHECK_DIRECTIVE: &str = "// @ts-nocheck\n";
+/// Declaration emit drops the type-only import that loads the helper types and
+/// keeps this reference, so a written declaration finds them on its own.
+pub(super) const HELPER_REFERENCE: &str =
+    "/// <reference types=\"vize/virtual-ts\" preserve=\"true\" />\n";
 
 pub(super) fn publish_content_mapper_text(
     code: &mut CompactString,
@@ -62,15 +66,16 @@ fn append_attr_value_helper(
     }
 }
 
-pub(super) fn prepend_typescript_nocheck(
+pub(super) fn prepend_line(
+    line: &str,
     code: &mut CompactString,
     mappings: &mut [VizeMapping],
     semantic_links: &mut [VizeSemanticLink],
     prop_default_key_links: &mut [VizeSemanticLink],
 ) {
-    let offset = TYPESCRIPT_NOCHECK_DIRECTIVE.len();
+    let offset = line.len();
     let mut prefixed = CompactString::with_capacity(offset + code.len());
-    prefixed.push_str(TYPESCRIPT_NOCHECK_DIRECTIVE);
+    prefixed.push_str(line);
     prefixed.push_str(code.as_str());
     *code = prefixed;
     for mapping in mappings {
