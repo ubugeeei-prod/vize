@@ -393,6 +393,8 @@ export const purposeJa: Readonly<Record<string, string>> = {
   "vue/match-component-file-name": "宣言したコンポーネント名をファイル名と一致させます。",
   "vue/no-custom-modifiers-on-v-model":
     "Vue 2 の互換性のため、コンポーネントの v-model に独自の修飾子を使う箇所を検出します。",
+  "vue/no-v-model-on-scope-variable":
+    "`v-for` や `v-slot` の変数を直接 v-model の対象にしている箇所を検出します。",
   "vue/no-ref-object-reactivity-loss":
     "同じスコープで ref の値をコピーし、更新に追従しなくなる箇所を検出します。",
   "vue/no-setup-props-reactivity-loss":

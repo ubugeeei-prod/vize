@@ -19,6 +19,7 @@ pub(crate) use callback_order::CallbackSite;
 pub(crate) use compatibility_parses::RetainedVFor;
 pub use project_directives::ProjectLintDirectives;
 pub(crate) use reporting::{ScriptSuppression, SfcSuppression, offset_diagnostic};
+pub(crate) use state::TemplateScope;
 pub use state::{DisabledRange, ElementContext, SsrMode};
 pub(crate) use template_directives::TemplateCommentDirectives;
 
@@ -75,6 +76,8 @@ pub struct LintContext<'a> {
     /// Variables in current template scope, counted so a nested slot or
     /// `v-for` binding cannot remove an outer binding with the same name.
     pub(crate) scope_variables: FxHashMap<CompactString, u32>,
+    /// Open `v-for` and `v-slot` scopes, for rules with `RuleHooks::SCOPES`.
+    pub(crate) template_scopes: Vec<state::TemplateScope>,
     /// Cached error count for fast access.
     pub(crate) error_count: usize,
     /// Cached warning count for fast access.
@@ -169,6 +172,7 @@ impl<'a> LintContext<'a> {
             element_stack: SmallVec::new(),
             aria_hidden_inert: false,
             scope_variables: FxHashMap::default(),
+            template_scopes: Vec::new(),
             error_count: 0,
             warning_count: 0,
             compatibility_parses: compatibility_parses::CompatibilityParses::default(),
@@ -228,6 +232,7 @@ impl<'a> LintContext<'a> {
             element_stack: SmallVec::new(),
             aria_hidden_inert: false,
             scope_variables: FxHashMap::default(),
+            template_scopes: Vec::new(),
             error_count: 0,
             warning_count: 0,
             compatibility_parses: compatibility_parses::CompatibilityParses::default(),

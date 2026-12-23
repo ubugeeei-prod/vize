@@ -412,6 +412,7 @@ pub static RULE_CONTRACTS: &[RuleEntry] = &[
     row!("vue/no-v-for-template-key", Exact, DIRECTIVES, Error),
     row!("vue/no-v-for-template-key-on-child", Exact, DIRECTIVES, Error),
     row!("vue/no-v-html", Exact, DIRECTIVES, Warning),
+    row!("vue/no-v-model-on-scope-variable", Exact, DIRECTIVES, Error),
     row!("vue/no-v-text", Exact, DIRECTIVES, Warning),
     row!("vue/no-v-text-v-html-on-component", Exact, DIRECTIVES, Error),
     row!("vue/object-shorthand", Complete, TEMPLATE_EXPRESSION_SYNTAX, Warning),

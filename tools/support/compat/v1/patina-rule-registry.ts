@@ -258,6 +258,7 @@ export const PATINA_RULES: readonly RuleIdentity[] = [
   ["vue/no-literals-in-template", "Recommended", false, false],
   ["vue/no-restricted-v-bind", "Recommended", false, false],
   ["vue/prefer-v-model", "Recommended", false, false],
+  ["vue/no-v-model-on-scope-variable", "Essential", false, false],
   ["vue/v-if-else-key", "Recommended", false, false],
   ["vue/a11y-img-alt", "Recommended", false, false],
   ["vue/no-multiple-template-root", "Essential", false, false],
