@@ -78,7 +78,7 @@ function scenarios(
                 filename +
                 ': unknown vue.version "' +
                 vueVersion +
-                '": expected "3" (default), "2.7", "2", "1", "0.11", or "0.10"',
+                '": expected "4", "3" (default), "2.7", "2", "1", "0.11", or "0.10"',
             },
           },
         ]

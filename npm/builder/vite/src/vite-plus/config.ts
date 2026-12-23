@@ -221,6 +221,7 @@ function vueCompiler(
     "2": 2,
     "2.7": "2.7",
     "3": 3,
+    "4": 4,
   };
   const previous = legacy;
   return {

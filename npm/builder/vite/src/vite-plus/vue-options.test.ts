@@ -330,6 +330,7 @@ void test("canonical version chooses the exact existing native dialect vocabular
     ["2", 2],
     ["2.7", "2.7"],
     ["3", 3],
+    ["4", 4],
   ] as const) {
     const result = normalizeConfig(
       { compiler: { vueVersion: 3 }, vue: { version, compiler: { sourceMap: false } } },

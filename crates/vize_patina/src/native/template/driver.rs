@@ -1,7 +1,7 @@
 //! Actual configured registry dispatch and once-parsed bare ownership.
 
 use crate::{LintResult, Linter};
-use vize_l0::{Allocator, SmallVec, SourceRoot, String, config::VueVersion};
+use vize_l0::{Allocator, SmallVec, SourceRoot, String};
 use vize_l1::markup::ComponentTagAnalysis;
 
 use super::super::admission;
@@ -96,7 +96,7 @@ impl Linter {
         &self,
     ) -> Result<Vec<(&'static str, &dyn NativeTemplateRule)>, NativeTemplateLintRefusal> {
         if let Some(requested) = self.requested_vue_version
-            && requested != VueVersion::V3
+            && !requested.uses_vue3_behavior()
         {
             return Err(NativeTemplateLintRefusal::UnsupportedVueVersion { requested });
         }

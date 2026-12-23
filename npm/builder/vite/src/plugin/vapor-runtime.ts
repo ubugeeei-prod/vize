@@ -14,6 +14,7 @@ export function resolveVaporIndexedIf(root: string): boolean {
 }
 
 export function usesIndexedIf(version: string): boolean {
+  if (/^[4-9]\.\d/.test(version)) return true;
   const match = /^3\.(\d+)\.(\d+)(?:-([^+]+))?(?:\+.*)?$/.exec(version);
   if (!match) return false;
   const [, minor, patch, pre] = match;

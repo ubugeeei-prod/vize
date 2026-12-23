@@ -4,7 +4,7 @@ use super::{
     NativeSfcLintContext, NativeSfcLintOwner, NativeSfcLintRefusal as Refusal, NativeSfcSetupRule,
 };
 use crate::{LintResult, Linter, Severity};
-use vize_l0::{Allocator, String, config::VueVersion};
+use vize_l0::{Allocator, String};
 
 impl Linter {
     /// Explicit native original-SFC entry. Every enabled unprovided instance
@@ -53,7 +53,7 @@ impl Linter {
 
     fn native_sfc_callbacks(&self) -> Result<Vec<Callback<'_>>, Refusal> {
         if let Some(requested) = self.requested_vue_version
-            && requested != VueVersion::V3
+            && !requested.uses_vue3_behavior()
         {
             return Err(Refusal::UnsupportedVueVersion { requested });
         }

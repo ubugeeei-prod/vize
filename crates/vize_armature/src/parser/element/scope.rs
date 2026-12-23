@@ -172,7 +172,7 @@ impl<'a> Parser<'a> {
     pub(in crate::parser) fn html_tree_construction(&self) -> bool {
         self.document
             || self.options.html_tree_construction
-            || self.options.dialect != vize_l0::config::VueVersion::V3
+            || !self.options.dialect.uses_vue3_behavior()
     }
 
     pub(in crate::parser) fn can_omit_end_tag(tag: &str) -> bool {

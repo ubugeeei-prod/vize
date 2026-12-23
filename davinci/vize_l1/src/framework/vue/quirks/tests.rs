@@ -101,7 +101,7 @@ fn lowering_compatibility_name_is_the_shared_descriptor() {
         let parser_caps = LegacyDialectCapabilities::for_dialect(version);
         let lowering_caps: LegacyCaps = LegacyCaps::for_version(version);
         assert_eq!(parser_caps, lowering_caps, "{}", version.as_str());
-        assert_eq!(parser_caps.needs_sugar(), version != VueVersion::V3);
+        assert_eq!(parser_caps.needs_sugar(), version.is_legacy());
     }
 }
 

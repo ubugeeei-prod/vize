@@ -216,6 +216,7 @@ fn vue_target_uses_inheritance_and_remains_distinct_from_typescript_target() {
         (2.7, VueVersion::V2_7),
         (3.0, VueVersion::V3),
         (3.5, VueVersion::V3),
+        (4.0, VueVersion::V4),
         (99.0, VueVersion::V3),
     ] {
         fs::write(
@@ -231,7 +232,7 @@ fn vue_target_uses_inheritance_and_remains_distinct_from_typescript_target() {
     }
     for target in [
         serde_json::json!(2.8),
-        serde_json::json!(4),
+        serde_json::json!(5),
         serde_json::json!("2.7"),
         Value::Null,
     ] {
@@ -269,6 +270,7 @@ fn auto_target_uses_the_project_local_vue_manifest_and_reports_unresolved_versio
         ("2.6.14", VueVersion::V2),
         ("2.7.16", VueVersion::V2_7),
         ("3.6.0-beta.1", VueVersion::V3),
+        ("4.0.0", VueVersion::V4),
     ] {
         fs::write(
             &manifest,
@@ -280,7 +282,7 @@ fn auto_target_uses_the_project_local_vue_manifest_and_reports_unresolved_versio
             Some(expected)
         );
     }
-    fs::write(&manifest, r#"{"version":"4.0.0"}"#).unwrap();
+    fs::write(&manifest, r#"{"version":"5.0.0"}"#).unwrap();
     assert!(
         super::snapshot_tsconfig_vue_target(root.path(), &config)
             .unwrap_err()

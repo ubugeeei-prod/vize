@@ -76,7 +76,7 @@ const observe = <T>(name: string, options: unknown, operation: () => T): T => {
 };
 const options = { skip: !selected };
 const legacy = ["2", "2.7", "v2", " V2.7 ", "1", "0.11", "0.10"];
-const invalid = ["", "2.6", "2.6.14", "2.7.16", "3.5", "4", "0", "Vue2", "2.7-beta"];
+const invalid = ["", "2.6", "2.6.14", "2.7.16", "3.5", "4.0", "5", "0", "Vue2", "2.7-beta"];
 const source =
   '<template><div id="雪">Hello {{ count }}</div></template><script>export default { data() { return { count: 1 } } }</script>';
 
