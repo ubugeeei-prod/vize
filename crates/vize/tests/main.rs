@@ -42,6 +42,7 @@ mod check_canon_remapped_key_cli;
 mod check_canon_selected_alias_cli;
 mod check_canon_slot_contracts_cli;
 mod check_checker_count_cli;
+mod check_checker_give_ups_cli;
 mod check_cli;
 mod check_config_change_invalidation_cli;
 mod check_config_recovery_cli;

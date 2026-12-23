@@ -60,6 +60,16 @@ fn control_flow_give_up_in_generated_code_is_an_internal_error_on_the_template()
 }
 
 #[test]
+fn every_give_up_code_in_generated_code_is_reported() {
+    for code in [2563, 2589, 2590, 2799, 2859, 5114] {
+        let assembled = assemble(vec![diagnostic("__vize_render", code)]);
+        assert_eq!(assembled.len(), 1, "TS{code}");
+        assert_eq!(assembled[0].origin, AssembledOrigin::GeneratedGiveUp(code));
+        assert_eq!(assembled[0].code, Some(code));
+    }
+}
+
+#[test]
 fn repeated_give_ups_in_one_file_are_reported_once() {
     let assembled = assemble(vec![
         diagnostic("__vize_render", 2563),

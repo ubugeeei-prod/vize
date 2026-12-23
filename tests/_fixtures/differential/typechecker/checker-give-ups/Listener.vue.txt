@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import type { Expected } from "./types";
+defineProps<{ listener?: Expected }>();
+</script>
+
+<template><p /></template>
