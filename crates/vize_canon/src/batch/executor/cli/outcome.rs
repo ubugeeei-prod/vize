@@ -24,7 +24,9 @@ impl CliCheckFailure {
 /// Only the ordinary complete parser packet is a required semantic handoff.
 /// A crash, extra output or undecodable byte remains observable degradation.
 pub(super) fn classify_parser_abort(error: CorsaError, output: &Output) -> CliCheckFailure {
-    let expected = output.status.code() == Some(1)
+    // TypeScript documents 1 as errors with skipped outputs and 2 as errors
+    // with generated ones. With `--noEmit`, 7.0 exits with 1 and 7.1 with 2.
+    let expected = matches!(output.status.code(), Some(1 | 2))
         && output.stderr.is_empty()
         && std::str::from_utf8(&output.stdout).is_ok_and(|text| {
             text.lines()
@@ -94,23 +96,25 @@ mod tests {
 
     #[test]
     fn parser_abort_is_typed_completion_without_changing_the_whole_refusal() {
-        let (_temp, project, runtime) = fixture(
-            "const value = ;\n",
-            "source.ts(1,15): error TS1109: Expression expected.",
-            1,
-        );
-        let error = check_with_cli_classified(&runtime, &project, 1).unwrap_err();
-        let CliCheckFailure::SemanticCompletionRequired(error) = error else {
-            panic!("parser abort must require same-config semantics: {error:?}");
-        };
-        let CorsaError::CorsaExecution { exit_code, message } = error else {
-            panic!("the complete execution refusal must remain unchanged");
-        };
-        assert_eq!(exit_code, 1);
-        assert_eq!(
-            message,
-            "Corsa CLI semantic diagnostics are incomplete after a syntax error:\nsource.ts(1,15): error TS1109: Expression expected."
-        );
+        for exit in [1, 2] {
+            let (_temp, project, runtime) = fixture(
+                "const value = ;\n",
+                "source.ts(1,15): error TS1109: Expression expected.",
+                exit,
+            );
+            let error = check_with_cli_classified(&runtime, &project, 1).unwrap_err();
+            let CliCheckFailure::SemanticCompletionRequired(error) = error else {
+                panic!("parser abort must require same-config semantics: {error:?}");
+            };
+            let CorsaError::CorsaExecution { exit_code, message } = error else {
+                panic!("the complete execution refusal must remain unchanged");
+            };
+            assert_eq!(exit_code, exit);
+            assert_eq!(
+                message,
+                "Corsa CLI semantic diagnostics are incomplete after a syntax error:\nsource.ts(1,15): error TS1109: Expression expected."
+            );
+        }
     }
 
     #[test]
