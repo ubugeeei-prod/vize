@@ -1,4 +1,4 @@
-import type { LspProduct } from "../lsp-five-case-receipts.ts";
+import { serverVersion, type LspProduct } from "../lsp-five-case-receipts.ts";
 import { playInVsCode } from "./vscode.ts";
 import type { EditorFile, EditorWindow } from "./window.ts";
 
@@ -30,7 +30,7 @@ function product(id: string, kinds: LspProduct["kinds"], hosts: EditorProduct["h
     id,
     kinds,
     hosts,
-    version: ({ version }: { version: string }) => inEditors(`vize-lsp ${version}`, hosts),
+    version: ({ version }: { version: string }) => inEditors(serverVersion(version), hosts),
     exit: { editor: 0, signal: null, servers: [0] },
   } satisfies EditorProduct;
 }

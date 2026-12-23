@@ -30,12 +30,15 @@ export interface LspProduct {
   /** The editors that each show every document, in replay order. */
   hosts?: Record<string, { name: string; version: string }>;
 }
+/** What a build without a release stamp says about itself. */
+export const serverVersion = (version: string) => `vize-lsp ${version}-dev`;
+
 export const LSP_SERVER: LspProduct = {
   id: "lsp-server",
   kinds: Object.fromEntries(
     (Object.keys(LSP_LANGUAGES) as LspSourceKind[]).map((kind) => [kind, kind]),
   ),
-  version: ({ version }) => `vize-lsp ${version}`,
+  version: ({ version }) => serverVersion(version),
   exit: { answer: null, code: 0, signal: null, trailingBytes: 0 },
 };
 
@@ -45,7 +48,7 @@ export interface LspReceiptContext extends V1QualificationIdentity {
   binary: string;
   binarySha256: string;
   dependencySha256: string;
-  /** The version the candidate's manifest declares, which its server must report. */
+  /** The version the candidate's manifest declares. */
   version: string;
   /** The Vue release each lockfile installs, by Vue line. */
   vue: Record<string, string>;

@@ -34,7 +34,7 @@ function attempt(): LspCapture {
     glibc: "2.39",
     binary: context.binary,
     sha256: context.binarySha256,
-    version: `vize-lsp 1.2.3 in VS Code 1.107.1`,
+    version: `vize-lsp 1.2.3-dev in VS Code 1.107.1`,
     vue: { ...context.vue },
     rows: expectedLspRows(VSCODE_JSX),
   };
@@ -123,7 +123,7 @@ void test("a window's rows are what it showed", () => {
 
 void test("identically wrong VS Code replays are refused", () => {
   const mutations: Array<(capture: LspCapture) => void> = [
-    (capture) => (capture.version = "vize-lsp 1.2.3"),
+    (capture) => (capture.version = "vize-lsp 1.2.3-dev"),
     (capture) => void capture.rows.pop(),
     (capture) => void capture.rows[0]!.published.pop(),
     (capture) => (capture.rows[0]!.checked[0] = false),
