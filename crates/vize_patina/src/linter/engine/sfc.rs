@@ -89,10 +89,12 @@ impl Linter {
             .then(|| profiler.global_span("patina.sfc.descriptor.template_lint"));
         let allocator =
             Allocator::with_capacity((template.content.len() * 4).max(self.initial_capacity));
-        let l2 = profile!(
+        let mut l2 = profile!(
             "patina.sfc.descriptor.template_l1_parse_lower",
             LintInput::lower(&allocator, &template.content)
         );
+        // Semantic analysis, the template rules and the script rules read it.
+        l2.build_compatibility_view();
         let has_fatal_parse_errors = self.has_fatal_template_parse_errors(&l2);
         let analysis = if !has_fatal_parse_errors
             && (self.has_active_semantic_template_rules()

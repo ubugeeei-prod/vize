@@ -1,4 +1,4 @@
-use super::{CompatibilityRoot, LintTemplate};
+use super::{CompatibilityView, LintTemplate};
 use crate::Drawer;
 use oxc_span::GetSpan;
 use vize_armature::Parser;
@@ -82,7 +82,7 @@ fn l1_l2_static_attribute_entities_are_decoded() {
     let (surface, errors) = vize_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
-    let root = CompatibilityRoot::new(lint_template(&surface, &lowered)).build();
+    let root = CompatibilityView::new(lint_template(&surface, &lowered)).root;
     let TemplateChildNode::Element(element) = &root.children[0] else {
         panic!("element root")
     };
@@ -106,7 +106,7 @@ fn l1_l2_entity_decoding_respects_attribute_and_text_contexts() {
         vize_l4::targets::dom::artifact::decode_html_attribute_entities("&copy=1");
     let expected_text = vize_l4::targets::dom::artifact::decode_html_entities("&amp");
 
-    let root = CompatibilityRoot::new(lint_template(&surface, &lowered)).build();
+    let root = CompatibilityView::new(lint_template(&surface, &lowered)).root;
     let TemplateChildNode::Element(element) = &root.children[0] else {
         panic!("compatibility element")
     };
@@ -133,7 +133,7 @@ fn l1_l2_text_decoding_preserves_escaped_numeric_parentheses() {
     let (surface, errors) = vize_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
-    let root = CompatibilityRoot::new(lint_template(&surface, &lowered)).build();
+    let root = CompatibilityView::new(lint_template(&surface, &lowered)).root;
     let TemplateChildNode::Element(element) = &root.children[0] else {
         panic!("compatibility element")
     };
@@ -158,7 +158,7 @@ fn l1_l2_slot_props_retain_decoded_authored_text() {
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
     let template = lint_template(&surface, &lowered);
-    let root = CompatibilityRoot::new(template).build();
+    let root = CompatibilityView::new(template).root;
     let TemplateChildNode::Element(element) = &root.children[0] else {
         panic!("component root")
     };
@@ -206,13 +206,13 @@ fn l1_l2_compatibility_retains_whitespace_wrapped_expression() {
     let allocator = Allocator::default();
     let (surface, errors) = vize_l1::markup::parse(&allocator, source);
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
-    let projection = CompatibilityRoot::new(lint_template(&surface, &lowered));
-    let indexed = projection
+    let CompatibilityView { index, root } =
+        CompatibilityView::new(lint_template(&surface, &lowered));
+    let indexed = index
         .expressions
         .iter()
         .map(|(span, expression)| (*span, expression.source()))
         .collect::<Vec<_>>();
-    let root = projection.build();
     let TemplateChildNode::Element(element) = &root.children[0] else {
         panic!("element root")
     };
