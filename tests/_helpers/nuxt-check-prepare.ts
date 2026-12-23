@@ -147,6 +147,9 @@ export function prepareNuxtCheckFixture(options: PrepareOptions): string {
     // Retain the actual unlocked result; do not describe this as a frozen install.
     // Lifecycle scripts can rewrite authored app sources. The explicit Nuxt
     // preparation below invokes the real modules without those unrelated scripts.
+    // A project without its own workspace file would resolve to this repository's
+    // workspace, and pnpm would switch to the version pinned here.
+    const ownWorkspace = fs.existsSync(path.join(cwd, "pnpm-workspace.yaml"));
     const install = [
       "-y",
       "pnpm@10",
@@ -155,7 +158,7 @@ export function prepareNuxtCheckFixture(options: PrepareOptions): string {
       "--ignore-scripts",
       "--prefer-offline",
     ];
-    if (!fs.existsSync(path.join(cwd, "pnpm-workspace.yaml"))) install.push("--ignore-workspace");
+    if (!ownWorkspace) install.push("--ignore-workspace");
     command(install, options.installTimeoutMs ?? 600_000);
     for (const entry of authored.filter((entry) => lockName.test(entry.file))) {
       retain(path.join(cwd, entry.file), "resolved-install-lock");
@@ -174,7 +177,14 @@ export function prepareNuxtCheckFixture(options: PrepareOptions): string {
       assertNoSourceMutation(authored, cwd);
     });
     command(
-      options.prepareArgs ?? ["-y", "pnpm@10", "exec", "nuxt", "prepare"],
+      options.prepareArgs ?? [
+        "-y",
+        "pnpm@10",
+        ...(ownWorkspace ? [] : ["--ignore-workspace"]),
+        "exec",
+        "nuxt",
+        "prepare",
+      ],
       options.prepareTimeoutMs ?? 180_000,
     );
     assertNoSourceMutation(authored, cwd);

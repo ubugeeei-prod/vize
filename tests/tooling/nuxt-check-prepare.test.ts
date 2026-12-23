@@ -108,7 +108,10 @@ test("Nuxt preparation uses the literal checked root and retains unlocked resolu
         ],
         cwd: checkedRoot,
       },
-      { args: ["-y", "pnpm@10", "exec", "nuxt", "prepare"], cwd: checkedRoot },
+      {
+        args: ["-y", "pnpm@10", "--ignore-workspace", "exec", "nuxt", "prepare"],
+        cwd: checkedRoot,
+      },
     ]);
     assert.equal(
       fs.readFileSync(path.join(checkedRoot, "pnpm-lock.yaml"), "utf8"),
