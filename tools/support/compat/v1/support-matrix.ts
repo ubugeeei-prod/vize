@@ -434,14 +434,14 @@ export function buildV1SupportMatrix(root = process.cwd()) {
         "The generated manifest consumes the complete Patina registry and rejects missing or duplicate rule obligations.",
     },
     {
-      id: "vue-baseline-and-maturity",
+      id: "vue-version-modes-and-maturity",
       owner: "release/channels",
       issues: [13016],
       state: "blocking",
       summary:
-        "Vue 3.6 has no canonical pin: compiler parity and Vapor references run 3.6.0-beta.10, the Babel plugin and UI Vapor runtime need rc.11, frozen oracles and the playground hold rc.6, rc.9 and rc.10, and release lanes install vue@3.5.34 instead of the shipping 3.5.42 baseline. Stability tiers do not yet carry the v1 channel.",
+        "Vize depends on no single Vue version: a project selects its Vue line and every product follows that mode. docs/release/vue-version-modes.md still lists modes that a product follows only in part or ignores without a warning. Stability tiers do not yet carry the v1 channel.",
       exitCondition:
-        "One canonical Vue baseline and #13016 channel metadata agree across package peers, docs and release workflows.",
+        "Every v1 product follows each Vue mode it accepts and rejects the others with a clear error, each checked against a reference release of that line, and #13016 channel metadata agrees across package peers, docs and release workflows.",
     },
     {
       id: "editor-depth",
