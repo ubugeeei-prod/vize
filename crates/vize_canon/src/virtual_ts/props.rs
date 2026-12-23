@@ -108,8 +108,7 @@ pub(crate) fn generate_props_type(
 
     ts.push_str("// ========== Exported Types ==========\n");
     let resolved = names::declared("$ResolvedProps");
-    let props_head = names::export_type("Props");
-    let mut exports_props = false;
+    let props_head = names::local_type("Props");
 
     if emission.is_deferred_to_setup() && define_props_type_args.is_some() {
     } else if imported_props_would_collide {
@@ -135,13 +134,7 @@ pub(crate) fn generate_props_type(
             append_unextracted_options_tail(ts, emission);
             ts.push_str(";\n");
         } else if let Some(options_api_props) = options_api_props {
-            emit_options_api_props_type(
-                ts,
-                &generic_decl,
-                options_api_props,
-                "$ResolvedProps",
-                false,
-            );
+            emit_options_api_props_type(ts, "", options_api_props, "$ResolvedProps");
         } else if emission.has_unextracted_options_props() {
             let record = names::lib("Record");
             append!(
@@ -170,7 +163,6 @@ pub(crate) fn generate_props_type(
             ts.push_str(";\n");
         }
     } else if let Some(inner_type) = define_props_inner_type {
-        exports_props = true;
         ts.push_str(unused_generic_comment(generic_param, inner_type));
         if has_models {
             append!(*ts, "{props_head}{generic_decl} = ");
@@ -181,7 +173,6 @@ pub(crate) fn generate_props_type(
             append!(*ts, "{props_head}{generic_decl} = {inner_type};\n");
         }
     } else if let Some(binding) = opaque_runtime_props_binding(summary) {
-        exports_props = true;
         let props_type = opaque_runtime_public_props_type(binding);
         ts.push_str(unused_generic_comment(generic_param, props_type.as_str()));
         append!(*ts, "{props_head}{generic_decl} = {props_type}");
@@ -191,7 +182,6 @@ pub(crate) fn generate_props_type(
         }
         ts.push_str(";\n");
     } else if has_props || has_models {
-        exports_props = true;
         append!(*ts, "{props_head}{generic_decl} = ");
         append_macro_props_type_literal(
             ts,
@@ -204,23 +194,17 @@ pub(crate) fn generate_props_type(
         append_unextracted_options_tail(ts, emission);
         ts.push_str(";\n");
     } else if let Some(options_api_props) = options_api_props {
-        exports_props = true;
-        emit_options_api_props_type(ts, &generic_decl, options_api_props, "Props", true);
+        emit_options_api_props_type(ts, &generic_decl, options_api_props, "Props");
     } else if emission.has_unextracted_options_props() {
         // Declared props this projection does not read are unknown, not
         // absent: keep the contract open so no declared prop is reported.
-        exports_props = true;
         let record = names::lib("Record");
         append!(
             *ts,
             "{props_head}{generic_decl} = {record}<string, unknown>;\n"
         );
     } else {
-        exports_props = true;
         append!(*ts, "{props_head}{generic_decl} = {{}};\n");
-    }
-    if exports_props {
-        names::reexport(ts, "Props");
     }
 
     ts.push('\n');

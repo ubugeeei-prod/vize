@@ -67,7 +67,7 @@ impl<'a> MacroTypeMappings<'a> {
         };
         let declaration = cstr!(
             "{}",
-            crate::virtual_ts::generated_names::export_type(export_name)
+            crate::virtual_ts::generated_names::local_type(export_name)
         );
         let Some(generated_type_start) = generated
             .find(declaration.as_str())

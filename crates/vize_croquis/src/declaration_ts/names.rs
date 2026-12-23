@@ -2,7 +2,7 @@
 
 use super::type_exists;
 use crate::Croquis;
-use vize_carton::{String, append, cstr};
+use vize_carton::{String, cstr};
 
 /// Every name written inside the SFC's type parameter scopes takes a spelling
 /// no parameter binds, or `generic="Props"` would capture it (#11485). A type
@@ -24,20 +24,8 @@ impl Names<'_> {
             .unwrap_or_else(|| base.into())
     }
 
-    /// `export type Props`, or `type Props_1` re-exported by [`Self::reexport`].
-    pub(super) fn export_head(&self, public: &str) -> String {
-        let local = self.local(public);
-        if local == public {
-            cstr!("export type {local}")
-        } else {
-            cstr!("type {local}")
-        }
-    }
-
-    pub(super) fn reexport(&self, ts: &mut String, public: &str) {
-        let local = self.local(public);
-        if local != public {
-            append!(*ts, "export type {{ {local} as {public} }};\n");
-        }
+    /// `type Props`: a declaration exports only what the author exported.
+    pub(super) fn head(&self, base: &str) -> String {
+        cstr!("type {}", self.local(base))
     }
 }

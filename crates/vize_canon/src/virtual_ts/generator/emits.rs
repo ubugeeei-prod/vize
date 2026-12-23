@@ -221,7 +221,7 @@ pub(super) fn emit_emits_type(
         .unwrap_or_default();
 
     if !emits_already_defined {
-        let head = names::export_type("Emits");
+        let head = names::local_type("Emits");
         let emit_fn = names::helper("__EmitFn", &[""]);
         if let Some(type_args) = define_emits_type_args {
             let inner_type = if define_emits_type_requires_setup_scope(summary) {
@@ -299,7 +299,6 @@ pub(super) fn emit_emits_type(
         } else {
             ts! { &mut *ts => #head = {}; }
         }
-        names::reexport(ts, "Emits");
     }
 
     // The `Emits` alias lives at module scope, so mapping it back onto the

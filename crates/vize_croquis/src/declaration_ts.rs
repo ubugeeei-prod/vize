@@ -143,8 +143,7 @@ fn emit_props_type(ts: &mut String, names: &Names<'_>, generic_decl: &str) {
     if type_exists(names.summary, "Props") {
         return;
     }
-    emit_props_alias(ts, names.summary, &names.export_head("Props"), generic_decl);
-    names.reexport(ts, "Props");
+    emit_props_alias(ts, names.summary, &names.head("Props"), generic_decl);
 }
 
 fn emit_props_alias(ts: &mut String, summary: &Croquis, head: &str, generic_decl: &str) {
@@ -178,8 +177,7 @@ fn emit_emits_type(ts: &mut String, names: &Names<'_>, generic_decl: &str) {
     if type_exists(names.summary, "Emits") {
         return;
     }
-    emit_emits_alias(ts, names.summary, &names.export_head("Emits"), generic_decl);
-    names.reexport(ts, "Emits");
+    emit_emits_alias(ts, names.summary, &names.head("Emits"), generic_decl);
 }
 
 fn emit_emits_alias(ts: &mut String, summary: &Croquis, head: &str, generic_decl: &str) {
@@ -211,8 +209,7 @@ fn emit_slots_type(ts: &mut String, names: &Names<'_>, generic_decl: &str) {
     if type_exists(names.summary, "Slots") {
         return;
     }
-    emit_slots_alias(ts, names.summary, &names.export_head("Slots"), generic_decl);
-    names.reexport(ts, "Slots");
+    emit_slots_alias(ts, names.summary, &names.head("Slots"), generic_decl);
 }
 
 fn emit_slots_alias(ts: &mut String, summary: &Croquis, head: &str, generic_decl: &str) {

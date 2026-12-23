@@ -22,15 +22,12 @@ impl SetupPropsPlan {
             let head = if self.module_scope_declares_props {
                 names::local_type("$ResolvedProps")
             } else {
-                names::export_type("Props")
+                names::local_type("Props")
             };
             let setup = names::setup_return(&arguments);
             append!(*ts, "{head}{declaration} = {setup}[\"__vize_setup_props\"]");
             forwarded_roots.push_props_tail(ts, &setup);
             ts.push_str(";\n");
-            if !self.module_scope_declares_props {
-                names::reexport(ts, "Props");
-            }
             ts.push('\n');
         } else if self.defer_options_api_props {
             let Some(source) =
@@ -41,16 +38,13 @@ impl SetupPropsPlan {
             let head = if self.module_scope_declares_props {
                 names::local_type("$ResolvedProps")
             } else {
-                names::export_type("Props")
+                names::local_type("Props")
             };
             let setup = names::setup_return("");
             let shape = names::program_helper("$OptionsPropShape", &["Record<string, any>"]);
             append!(*ts, "{head} = {shape}<{setup}[\"__vize_options_props\"]>");
             append_default_props(ts, source);
             ts.push_str(";\n");
-            if !self.module_scope_declares_props {
-                names::reexport(ts, "Props");
-            }
             ts.push('\n');
         }
     }

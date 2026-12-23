@@ -60,7 +60,6 @@ pub(super) fn emit_options_api_props_type(
     generic_decl: &str,
     source: &OptionsApiPropsSource,
     type_name: &'static str,
-    exported: bool,
 ) {
     if source.captures_default {
         append!(
@@ -69,12 +68,8 @@ pub(super) fn emit_options_api_props_type(
             names::declared("$DefaultProps")
         );
     }
-    let head = if exported {
-        names::export_type(type_name)
-    } else {
-        names::local_type(type_name)
-    };
-    let declared = match source.direct.as_ref() {
+    let head = names::local_type(type_name);
+    match source.direct.as_ref() {
         // A `default` makes the prop optional for the parent even beside
         // `required: true` (Vue's `$props` is `Partial<Defaults> & …`), except
         // on a plain `Boolean` prop, whose `required: true` wins; this is the
@@ -87,14 +82,9 @@ pub(super) fn emit_options_api_props_type(
                     "type $OptionsPropRequired<T> = T extends { required: true } ? T extends { default: any } ? T extends { type: BooleanConstructor } ? true : false : true : false;\ntype $OptionsPropShape<T extends Record<string, any>> = { [K in keyof T as $OptionsPropRequired<T[K]> extends true ? K : never]-?: __RuntimePropCtor<T[K]>; } & { [K in keyof T as $OptionsPropRequired<T[K]> extends true ? never : K]?: __RuntimePropCtor<T[K]>; };\n",
                 );
             }
-            false
         }
         Some(DirectOptionsApiPropsSource::Names(names)) => {
-            if exported {
-                ts! { &mut *ts => #head #generic_decl #(" = ") }
-            } else {
-                ts! { &mut *ts => #head #(" = ") }
-            }
+            append!(*ts, "{head}{generic_decl} = ");
             ts! { &mut *ts =>
                 {
                     #("\n")
@@ -107,21 +97,12 @@ pub(super) fn emit_options_api_props_type(
             }
             append_default_props(ts, source);
             ts.push_str(";\n");
-            true
         }
         None => {
-            if exported {
-                append!(*ts, "{head}{generic_decl} = ");
-            } else {
-                append!(*ts, "{head} = ");
-            }
+            append!(*ts, "{head}{generic_decl} = ");
             push_default_props(ts);
             ts.push_str(";\n");
-            true
         }
-    };
-    if exported && declared {
-        names::reexport(ts, type_name);
     }
 }
 

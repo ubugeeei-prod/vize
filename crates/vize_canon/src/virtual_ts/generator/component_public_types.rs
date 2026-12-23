@@ -4,22 +4,19 @@ use super::options_api_support::find_options_api_slots_type;
 use super::{emits::inner_type_of, generics::module_alias_generic_suffix};
 use crate::virtual_ts::generated_names as names;
 use crate::virtual_ts::macro_type_mappings::MacroTypeMappings;
-use vize_carton::{String, append, cstr};
+use vize_carton::{String, cstr};
 use vize_croquis::Croquis;
 use vize_l0::ts;
 
 pub(super) struct SlotsTypeOptions<'a> {
     pub generic_injection: Option<&'a (String, Vec<String>)>,
-    pub export_slots: bool,
-    pub authored_slots_binding: bool,
     /// Keep an Options API `SlotsType<T>` contract (editor projections only).
     pub options_api_slots: bool,
     pub inferred_slots: bool,
     pub untyped_script_slots: bool,
 }
 
-/// Emit the private slot contract and preserve the public `Slots` export. When the slots type from
-/// `defineSlots` references an SFC generic parameter, the alias re-declares
+/// Emit the slot contract. When the slots type from `defineSlots` references an SFC generic parameter, the alias re-declares
 /// the parameters (with safe defaults) so declaration emit resolves them
 /// (#3065).
 /// Returns whether the alias re-declared the SFC's type parameters, so the
@@ -33,8 +30,6 @@ pub(super) fn emit_slots_type(
 ) -> bool {
     let SlotsTypeOptions {
         generic_injection,
-        export_slots,
-        authored_slots_binding,
         options_api_slots,
         inferred_slots,
         untyped_script_slots,
@@ -102,39 +97,10 @@ pub(super) fn emit_slots_type(
         ts! { &mut *ts => #("type ") #slots = {}; }
         false
     };
-    if export_slots {
-        if authored_slots_binding {
-            // The authored binding is already the public contract named by
-            // `defineSlots<Slots>()`. Export that binding instead of declaring
-            // a second `Slots` alias in the same type namespace.
-            ts! { &mut *ts => export type { Slots }; }
-        } else {
-            // Re-export without introducing a module-local `Slots` binding.
-            // The component marker consumes `$Slots` directly, so an unrelated
-            // authored alias or value-only import named `Slots` cannot collide
-            // with or replace the generated contract.
-            append!(*ts, "export type {{ {slots} as Slots }};\n");
-        }
-    }
     is_generic
 }
 
-/// Whether a module-level authored `Slots` binding is the actual
-/// `defineSlots` contract. A same-named declaration is not sufficient: inline
-/// slot contracts and setup-local aliases that depend on setup values must use
-/// the generated `$Slots` alias.
-pub(super) fn uses_module_scoped_authored_slots_binding(summary: &Croquis) -> bool {
-    summary
-        .macros
-        .define_slots()
-        .and_then(|call| call.type_args.as_deref())
-        .is_some_and(|args| {
-            inner_type_of(args).trim() == "Slots"
-                && !super::setup_scope::define_slots_type_requires_setup_scope(summary)
-        })
-}
-
-/// Emit the module-scope `export type Exposed` alias (for `InstanceType` and
+/// Emit the module-scope `Exposed` alias (for `InstanceType` and
 /// `useTemplateRef`); returns whether the component exposes anything. A typed
 /// `defineExpose` referencing an SFC generic parameter re-declares the
 /// parameters just like `Slots` (#3065).
@@ -146,22 +112,10 @@ pub(super) fn emit_exposed_type(
     summary: &Croquis,
     generic_injection: Option<&(String, Vec<String>)>,
 ) -> (bool, bool) {
-    let exposed = emit_exposed_alias(ts, summary, generic_injection);
-    if exposed.0 {
-        names::reexport(ts, "Exposed");
-    }
-    exposed
-}
-
-fn emit_exposed_alias(
-    ts: &mut crate::virtual_ts::TextBuf,
-    summary: &Croquis,
-    generic_injection: Option<&(String, Vec<String>)>,
-) -> (bool, bool) {
     let Some(expose) = summary.macros.define_expose() else {
         return (false, false);
     };
-    let head = names::export_type("Exposed");
+    let head = names::local_type("Exposed");
     if expose.type_args.is_some()
         && super::setup_scope::define_expose_type_requires_setup_scope(summary)
     {

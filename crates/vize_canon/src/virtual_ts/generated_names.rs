@@ -6,8 +6,8 @@
 //! name an authored parameter binds:
 //!
 //! - a module declaration it owns takes the first `{name}_{n}` no parameter
-//!   binds, and public names are re-exported from it (an authored type of the
-//!   same name is the SFC's own declaration and keeps its spelling);
+//!   binds (an authored type of the same name is the SFC's own declaration
+//!   and keeps its spelling);
 //! - a lib type is reached through `globalThis`, which no parameter or
 //!   authored declaration can bind;
 //! - a shared helper is reached through a module alias with a fresh name.
@@ -192,67 +192,34 @@ pub(crate) fn declared_dynamic(base: &str) -> String {
         .unwrap_or_else(|| String::from(base))
 }
 
-/// Head of an exported generated declaration: `export type Props` or, when a
-/// parameter binds the public name, `type Props_1`. Close the declaration
-/// with [`reexport`].
-pub(crate) fn export_type(public: &'static str) -> ExportHead {
-    let local = declared(public);
-    ExportHead {
-        exported: local == public,
-        local,
-    }
+/// Head of a generated declaration: `type Props`. A module exports only what
+/// its author exported, so `export *` and named imports of the component see
+/// the names that they see in the source.
+pub(crate) struct TypeHead(String);
+
+pub(crate) fn local_type(base: &'static str) -> TypeHead {
+    TypeHead(declared(base))
 }
 
-pub(crate) struct ExportHead {
-    exported: bool,
-    local: String,
-}
+const TYPE_KEYWORD: &str = "type ";
 
-/// Head of a module-local generated declaration: `type $ResolvedProps`.
-pub(crate) fn local_type(base: &'static str) -> ExportHead {
-    ExportHead {
-        exported: false,
-        local: declared(base),
-    }
-}
-
-impl ExportHead {
-    fn keyword(&self) -> &'static str {
-        if self.exported {
-            "export type "
-        } else {
-            "type "
-        }
-    }
-}
-
-impl fmt::Display for ExportHead {
+impl fmt::Display for TypeHead {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.keyword())?;
-        formatter.write_str(&self.local)
+        formatter.write_str(TYPE_KEYWORD)?;
+        formatter.write_str(&self.0)
     }
 }
 
-impl EmitLen for ExportHead {
+impl EmitLen for TypeHead {
     fn hole_len(&self) -> usize {
-        self.keyword().len() + self.local.len()
+        TYPE_KEYWORD.len() + self.0.len()
     }
 }
 
-impl<B: TsBuf> EmitHole<B> for ExportHead {
+impl<B: TsBuf> EmitHole<B> for TypeHead {
     fn emit_hole(&self, buffer: &mut B) {
-        buffer.push_ts_str(self.keyword());
-        buffer.push_ts_str(&self.local);
-    }
-}
-
-/// Re-export a renamed public declaration under its public name, unless a
-/// module binding of the SFC owns that name.
-pub(crate) fn reexport(ts: &mut crate::virtual_ts::TextBuf, public: &'static str) {
-    let local = declared(public);
-    let owned = CURRENT.with_borrow(|projection| projection.owned(public) == public);
-    if local != public && owned {
-        append!(*ts, "export type {{ {local} as {public} }};\n");
+        buffer.push_ts_str(TYPE_KEYWORD);
+        buffer.push_ts_str(&self.0);
     }
 }
 

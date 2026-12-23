@@ -5,7 +5,7 @@ fn unbound_names_keep_their_spelling() {
     let parameters = GenericParameters::parse("T extends string");
     let _binding = bind_names(Some(&parameters), []);
     assert_eq!(declared("Props"), "Props");
-    assert_eq!(cstr!("{}", export_type("Props")), "export type Props");
+    assert_eq!(cstr!("{}", local_type("Props")), "type Props");
     assert_eq!(
         cstr!("{}", setup_return("<T>")),
         "Awaited<ReturnType<typeof __setup<T>>>"
@@ -13,7 +13,6 @@ fn unbound_names_keep_their_spelling() {
     assert_eq!(lib("Record"), "Record");
     assert_eq!(helper("$PublicEmit", &[""]), "$PublicEmit");
     let mut ts = crate::virtual_ts::TextBuf::default();
-    reexport(&mut ts, "Props");
     emit_forwarded_helpers(&mut ts);
     assert_eq!(ts, "");
 }
@@ -24,7 +23,7 @@ fn bound_names_take_fresh_spellings() {
         GenericParameters::parse("Props, Props_1, Record, $PublicEmit, $NativeElement");
     let _binding = bind_names(Some(&parameters), ["Props_3"]);
     assert_eq!(declared("Props"), "Props_2");
-    assert_eq!(cstr!("{}", export_type("Props")), "type Props_2");
+    assert_eq!(cstr!("{}", local_type("Props")), "type Props_2");
     assert_eq!(lib("Record"), "globalThis.Record");
     assert_eq!(helper("$PublicEmit", &[""]), "$PublicEmit_1");
     assert_eq!(
@@ -32,11 +31,10 @@ fn bound_names_take_fresh_spellings() {
         "$NativeElement_1"
     );
     let mut ts = crate::virtual_ts::TextBuf::default();
-    reexport(&mut ts, "Props");
     emit_forwarded_helpers(&mut ts);
     assert_eq!(
         ts,
-        "export type { Props_2 as Props };\ntype $PublicEmit_1<__A0> = $PublicEmit<__A0>;\ntype $NativeElement_1<__A0 extends PropertyKey> = $NativeElement<__A0>;\n"
+        "type $PublicEmit_1<__A0> = $PublicEmit<__A0>;\ntype $NativeElement_1<__A0 extends PropertyKey> = $NativeElement<__A0>;\n"
     );
 }
 
@@ -79,7 +77,7 @@ fn authored_types_keep_their_spelling() {
 }
 
 #[test]
-fn a_shadowed_emits_contract_takes_its_resolved_name_without_a_reexport() {
+fn a_shadowed_emits_contract_takes_its_resolved_name() {
     use vize_croquis::{Analyzer, AnalyzerOptions};
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
@@ -87,11 +85,8 @@ fn a_shadowed_emits_contract_takes_its_resolved_name_without_a_reexport() {
     let summary = analyzer.finish();
     let _binding = bind(None, &summary);
     assert_eq!(declared("Emits"), "$ResolvedEmits");
-    assert_eq!(cstr!("{}", export_type("Emits")), "type $ResolvedEmits");
+    assert_eq!(cstr!("{}", local_type("Emits")), "type $ResolvedEmits");
     assert_eq!(declared("Props"), "Props");
-    let mut ts = crate::virtual_ts::TextBuf::default();
-    reexport(&mut ts, "Emits");
-    assert_eq!(ts, "");
 }
 
 #[test]

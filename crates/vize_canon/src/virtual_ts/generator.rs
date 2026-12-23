@@ -701,9 +701,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         MacroTypeMappings::new(&mut mappings, script_content, &script_source_offset),
         SlotsTypeOptions {
             generic_injection: generic_injection.as_ref(),
-            export_slots: !module_plan.exported_types.contains("Slots"),
-            authored_slots_binding: module_plan.bound_types.contains("Slots")
-                && component_public_types::uses_module_scoped_authored_slots_binding(summary),
             options_api_slots: options_api && generation_options.projects_editor_component(),
             inferred_slots,
             untyped_script_slots: setup_imports.has_untyped_script_slots(),

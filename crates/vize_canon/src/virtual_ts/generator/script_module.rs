@@ -25,7 +25,6 @@ pub(super) use plain_exports::{
 #[derive(Default)]
 pub(super) struct ScriptModulePlan {
     pub(super) spans: Vec<(u32, u32)>,
-    pub(super) exported_types: FxHashSet<CompactString>,
     pub(super) bound_types: FxHashSet<CompactString>,
     pub(super) identifier_usage: IdentifierUsage,
     pub(super) tsx_arrows: Vec<tsx_arrows::ArrowComma>,
@@ -138,7 +137,6 @@ fn plan_from_parse(
     original_parse_complete: bool,
 ) -> ScriptModulePlan {
     let mut spans = Vec::new();
-    let mut exported_types = FxHashSet::default();
     let mut bound_types = FxHashSet::default();
     if parsed.panicked {
         return ScriptModulePlan::default();
@@ -210,12 +208,6 @@ fn plan_from_parse(
             ) {
                 complete_type_bindings = false;
             }
-            exported_types.extend(
-                export
-                    .specifiers
-                    .iter()
-                    .map(|specifier| CompactString::from(specifier.exported.name().as_str())),
-            );
             let declared = export
                 .declaration
                 .as_ref()
@@ -235,7 +227,6 @@ fn plan_from_parse(
                     _ => None,
                 });
             if let Some(name) = declared {
-                exported_types.insert(name.into());
                 bound_types.insert(name.into());
             }
         }
@@ -255,7 +246,6 @@ fn plan_from_parse(
     }
     ScriptModulePlan {
         spans: include_leading_ts_directive_comments(script, spans),
-        exported_types,
         bound_types,
         identifier_usage: collect_identifier_usage(&parsed.program),
         tsx_arrows,
