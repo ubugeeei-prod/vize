@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "lsp/regression/jsx-actionable-diagnostics",
+  "provenance": {
+    "fixCommit": "b9fe5bed458eae8a155a019692957616a2d3ad3d",
+    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_jsx_tests.rs",
+    "witnessTest": "unparsed_source_reports_only_its_syntax_error",
+    "inputOrigin": "A TSX component whose closing tag misses its `>`, beside a component used without its required prop.",
+    "contractOrigin": "The parser owns source it rejects: type errors read from that text are noise. Folding provides the completed request barrier."
+  },
+  "files": [
+    {
+      "source": "Broken.tsx.txt",
+      "runtimePath": "Broken.tsx",
+      "sha256": "7bf7d8dcdeb2b0e0828c2800577489af02fb579310c0f080d96f039557d38e33"
+    },
+    {
+      "source": "Card.tsx.txt",
+      "runtimePath": "Card.tsx",
+      "sha256": "75dfbc495fb0cc307bb1024b43fd553ef43dabdd39b553851b68e0325e77e416"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "000abf76d72d0501e9108686a4efb2fe7601028b2e0f517e96d6e497eb7ee696"
+    }
+  ],
+  "entry": "Broken.tsx",
+  "languageId": "typescriptreact",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "initialDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 6,
+          "character": 0
+        },
+        "end": {
+          "line": 6,
+          "character": 1
+        }
+      },
+      "severity": 1,
+      "source": "vize/jsx",
+      "message": "Expected `>` but found `)`"
+    }
+  ],
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+  },
+  "scope": "The initial diagnostic packet is the regression contract. The native editor test also checks the missing prop message in Card.tsx."
+}
