@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::fs;
 
 const RECORD: &str = "tests/_fixtures/tooling/shared-usage-contracts.json";
-const RECORD_SHA: &str = "555dfeb753f60f9fc440e61adec578c2efdad056d336c1a50406d4583749e7bc";
+const RECORD_SHA: &str = "4857f386815f15dc148f6137adc62c13261527958c98d6331681709c7a2e43ea";
 
 fn record() -> Value {
     let bytes = fs::read(support::repository().join(RECORD)).unwrap();
