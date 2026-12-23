@@ -84,6 +84,13 @@ impl DiagnosticService {
                 Some(failure) => Err(failure),
                 None => Self::try_collect_corsa_diagnostics(state, uri).await,
             };
+            match &result {
+                Ok(found) => eprintln!("ART-BENCH attempt {attempt} ok {}", found.len()),
+                Err(CollectFailure::Unavailable) => eprintln!("ART-BENCH attempt {attempt} unavailable"),
+                Err(CollectFailure::Superseded) => eprintln!("ART-BENCH attempt {attempt} superseded"),
+                Err(CollectFailure::Request(error)) => eprintln!("ART-BENCH attempt {attempt} request {error}"),
+                Err(CollectFailure::DeadBridge(_, error)) => eprintln!("ART-BENCH attempt {attempt} dead {error}"),
+            }
             match result {
                 Ok(diagnostics) => return CorsaDiagnostics::Complete(diagnostics),
                 Err(CollectFailure::Unavailable) => return CorsaDiagnostics::Unavailable(vec![]),
