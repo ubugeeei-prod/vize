@@ -88,9 +88,11 @@ pub struct JsFormatOptions {
     /// Enable JSDoc comment formatting.
     /// When enabled, JSDoc comments will be normalized and reformatted.
     /// Defaults to None (disabled).
+    #[cfg(any(test, feature = "jsdoc"))]
     pub jsdoc: Option<JsdocOptions>,
 }
 
+#[cfg(any(test, feature = "jsdoc"))]
 /// How to format JSDoc comment blocks: single-line, multi-line, or preserve original.
 ///
 /// Maps to upstream's `jsdocCommentLineStrategy`.
@@ -105,6 +107,7 @@ pub enum CommentLineStrategy {
     Keep,
 }
 
+#[cfg(any(test, feature = "jsdoc"))]
 /// Strategy for wrapping description lines at print width.
 ///
 /// Maps to upstream's `jsdocLineWrappingStyle`.
@@ -117,6 +120,7 @@ pub enum LineWrappingStyle {
     Balance,
 }
 
+#[cfg(any(test, feature = "jsdoc"))]
 /// Options for JSDoc comment formatting.
 #[derive(Debug, Clone)]
 pub struct JsdocOptions {
@@ -155,6 +159,7 @@ pub struct JsdocOptions {
     pub keep_unparsable_example_indent: bool,
 }
 
+#[cfg(any(test, feature = "jsdoc"))]
 impl Default for JsdocOptions {
     fn default() -> Self {
         Self {
@@ -222,6 +227,7 @@ impl JsFormatOptions {
             embedded_language_formatting: EmbeddedLanguageFormatting::default(),
             sort_imports: None,
             sort_tailwindcss: None,
+            #[cfg(any(test, feature = "jsdoc"))]
             jsdoc: None,
         }
     }
@@ -273,7 +279,9 @@ impl fmt::Display for JsFormatOptions {
         writeln!(f, "Embedded language formatting: {}", self.embedded_language_formatting)?;
         writeln!(f, "Sort imports: {:?}", self.sort_imports)?;
         writeln!(f, "Sort tailwindcss: {:?}", self.sort_tailwindcss)?;
-        writeln!(f, "JSDoc: {:?}", self.jsdoc)
+        #[cfg(any(test, feature = "jsdoc"))]
+        writeln!(f, "JSDoc: {:?}", self.jsdoc)?;
+        Ok(())
     }
 }
 

@@ -21,6 +21,7 @@ mod builders;
 pub mod comments;
 mod context;
 pub mod formatter_js;
+#[cfg(any(test, feature = "jsdoc"))]
 pub mod jsdoc;
 pub mod prelude;
 pub mod separated;

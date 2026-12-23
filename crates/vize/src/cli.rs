@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 mod companion;
 #[cfg(feature = "glyph")]
 mod fmt_bool_args;
+mod language_server;
 #[cfg(feature = "maestro")]
 mod lsp_server;
 mod process_allocator;
@@ -104,6 +105,7 @@ enum Commands {
     Ready(crate::commands::ready::ReadyArgs),
 }
 
+pub use language_server::{LanguageServer, ServeResult};
 #[cfg(feature = "maestro")]
 pub use lsp_server::run_lsp_from_env;
 
@@ -125,20 +127,34 @@ pub fn run_from_env() {
     );
 }
 
-/// The companion executable: the same command line, with every command linked.
+/// The `vize-tools` executable: the same command line, with the tool commands
+/// linked.
 #[doc(hidden)]
 pub fn run_tools_from_env() {
     // Usage lines name `vize`, whichever executable path started the process.
     let args = std::iter::once(std::ffi::OsString::from("vize")).chain(std::env::args_os().skip(1));
-    run(parse_from(args), Linked::ALL);
+    run(
+        parse_from(args),
+        Linked {
+            tool: run_tool,
+            lsp: companion::forward_lsp,
+        },
+    );
 }
 
-/// In-process CLI (the Node binding), with every command linked.
+/// In-process CLI (the Node binding), with every command linked and `S` as the
+/// language server.
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-pub fn run_from_args(args: Vec<String>) {
+pub fn run_from_args<S: LanguageServer>(args: Vec<String>) {
     let args = std::iter::once(std::ffi::OsString::from("vize"))
         .chain(args.into_iter().map(std::ffi::OsString::from));
-    run(parse_from(args), Linked::ALL);
+    run(
+        parse_from(args),
+        Linked {
+            tool: run_tool,
+            lsp: run_lsp::<S>,
+        },
+    );
 }
 
 /// Commands whose code lives only in the companion executable. The `vize`
@@ -157,7 +173,7 @@ enum ToolCommand {
 }
 
 /// The language server commands, linked only into `vize-lsp` (and the
-/// in-process CLI). The `vize` executable hands them to `vize-lsp`.
+/// in-process CLI). `vize` and `vize-tools` hand them to `vize-lsp`.
 pub(crate) enum LspCommand {
     #[cfg(feature = "maestro")]
     Lsp(crate::commands::lsp::LspArgs),
@@ -171,20 +187,12 @@ struct Linked {
     lsp: fn(LspCommand),
 }
 
-impl Linked {
-    /// Every command runs in this process.
-    const ALL: Self = Self {
-        tool: run_tool,
-        lsp: run_lsp,
-    };
-}
-
-fn run_lsp(command: LspCommand) {
+fn run_lsp<S: LanguageServer>(command: LspCommand) {
     match command {
         #[cfg(feature = "maestro")]
-        LspCommand::Lsp(args) => crate::commands::lsp::run(args),
+        LspCommand::Lsp(args) => crate::commands::lsp::run::<S>(args),
         #[cfg(feature = "maestro")]
-        LspCommand::Ide(args) => crate::commands::ide::run_lsp(args),
+        LspCommand::Ide(args) => crate::commands::ide::run_lsp::<S>(args),
     }
 }
 

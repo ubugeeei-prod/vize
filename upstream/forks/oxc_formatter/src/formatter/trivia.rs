@@ -436,6 +436,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for Comment {
         }
 
         // JSDoc formatting: if enabled, try to format JSDoc comments
+        #[cfg(any(test, feature = "jsdoc"))]
         let formatted_jsdoc = if self.is_jsdoc()
             && !self.is_legal()
             && let Some(jsdoc_options) = &f.options().jsdoc
@@ -468,6 +469,9 @@ impl<'a> Format<'a, JsFormatContext<'a>> for Comment {
         } else {
             None
         };
+
+        #[cfg(not(any(test, feature = "jsdoc")))]
+        let formatted_jsdoc: Option<&'static str> = None;
 
         if let Some(formatted) = formatted_jsdoc {
             write!(f, [formatted]);

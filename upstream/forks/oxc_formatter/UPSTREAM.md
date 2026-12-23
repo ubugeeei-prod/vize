@@ -89,3 +89,20 @@ comments). The generated node dispatch is unchanged. `format_parse_options`
 exposes the options `parse_for_format` uses, so a caller that registers a
 markup grammar on the parser (#6858, TSRX) builds the same AST. With no spans
 listed the check is one length test; every other formatter path is unchanged.
+
+## Optional JSDoc reformatting
+
+The `jsdoc` feature, off by default, gates upstream's JSDoc comment
+reformatter (`formatter/jsdoc`, the `jsdoc` option and the `markdown` and
+`oxc_jsdoc` dependencies). Upstream also leaves the option off by default, and
+Vize never sets it, so JSDoc comments print exactly as before; without the
+feature the unused reformatter no longer adds its code and tables to every
+Vize binary. Unit-test builds always compile it, so its upstream tests keep
+running.
+
+## Newline search by byte
+
+`contains_newline_between` in `source_text.rs` compares bytes instead of
+decoding every character. The line terminators and the answer are the same.
+The list iterators in `ast_nodes/iterator.rs` are marked `#[inline]`, so their
+cost does not depend on how much other code the crate contains.
