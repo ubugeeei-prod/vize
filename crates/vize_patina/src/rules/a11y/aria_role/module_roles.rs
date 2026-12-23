@@ -57,6 +57,24 @@ const GRAPHICS_ARIA_ROLES: &[&str] = &["graphics-document", "graphics-object", "
 #[cfg(test)]
 mod tests {
     use super::super::AriaRole;
+    use crate::linter::Linter;
+    use crate::rule::RuleRegistry;
+
+    #[test]
+    fn only_the_unknown_role_is_reported() {
+        let source = include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/aria-role-module-roles/Case.vue.txt"
+        );
+        let mut registry = RuleRegistry::new();
+        registry.register(Box::new(AriaRole::default()));
+        let result = Linter::with_registry(registry).lint_sfc(source, "Case.vue");
+        let reported: Vec<&str> = result
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| source.get(diagnostic.start as usize..diagnostic.end as usize))
+            .collect();
+        assert_eq!(reported, [r#"role="doc-unknown""#]);
+    }
 
     #[test]
     fn module_roles_are_valid_roles() {
