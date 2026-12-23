@@ -61,29 +61,26 @@ const configEvaluationTimings = new WeakMap();
 export function configModuleEvaluationTimings(value) {
   return configEvaluationTimings.get(value)?.map((row) => ({ ...row }));
 }
+/** Only objects and functions can key the private host metadata. */
+function isWeakKey(value) {
+  return value !== null && (typeof value === "object" || typeof value === "function");
+}
 function beginConfigTiming(rows, phase, boundary) {
+  const record = (name, elapsedMs) => rows.push({ phase: name, elapsedMs, processId: process.pid });
   const start = rows ? performance.now() : undefined;
   let finished = false;
   if (boundary) boundary.active = true;
   return () => {
     if (start !== undefined && !finished) {
       const end = performance.now();
-      rows.push({ phase, elapsedMs: end - start, processId: process.pid });
+      record(phase, end - start);
       if (boundary) {
         boundary.active = false;
         // No observed resolution means UNKNOWN: never fabricate zero or guess
         // an SDK-generated path outside our already-owned private directory.
         if (boundary.resolvedAt !== undefined) {
-          rows.push({
-            phase: "public_load_until_owned_resolve",
-            elapsedMs: boundary.resolvedAt - start,
-            processId: process.pid,
-          });
-          rows.push({
-            phase: "public_load_after_owned_resolve",
-            elapsedMs: end - boundary.resolvedAt,
-            processId: process.pid,
-          });
+          record("public_load_until_owned_resolve", boundary.resolvedAt - start);
+          record("public_load_after_owned_resolve", end - boundary.resolvedAt);
         }
       }
       finished = true;
@@ -194,9 +191,10 @@ function failedConfigModuleObservation(error) {
 // modules included. It cannot show failed or symlinked requests, nor files that
 // were already loaded, so a graph read from it is never called complete.
 const bunModules = process.versions.bun ? createRequire(import.meta.url).cache : undefined;
-/** Whether this runtime can report the files a config loads. */
-function tracksImports(registerModuleHooks) {
-  return typeof registerModuleHooks === "function" || bunModules !== undefined;
+function isInside(directory, path) {
+  if (!directory) return false;
+  const inside = relative(directory, path);
+  return inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside);
 }
 /** Keep runtime imports observable until the optional export evaluator settles. */
 async function captureConfigEvaluation(
@@ -216,11 +214,6 @@ async function captureConfigEvaluation(
   let complete = true;
   let moduleGraphLoaded = false;
   const owners = new Set([pathToFileURL(configPath).href]);
-  const isInside = (directory, path) => {
-    if (!directory) return false;
-    const inside = relative(directory, path);
-    return inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside);
-  };
   const isPrivate = (path) => isInside(privateDirectory, path);
   const loadedBefore =
     typeof registerModuleHooks !== "function" && bunModules
@@ -256,10 +249,7 @@ async function captureConfigEvaluation(
                 // Keep this watch-only: it does not replace Node's resolution.
                 if (
                   owners.has(context.parentURL) &&
-                  (specifier.startsWith("./") ||
-                    specifier.startsWith("../") ||
-                    specifier.startsWith("/") ||
-                    specifier.startsWith("file:"))
+                  ["./", "../", "/", "file:"].some((prefix) => specifier.startsWith(prefix))
                 ) {
                   try {
                     const requested = new URL(specifier, context.parentURL);
@@ -291,18 +281,12 @@ async function captureConfigEvaluation(
     addBunModules();
     return { namespace, value, dependencies: [...files] };
   } catch (error) {
-    if (
-      ownedAdapter &&
-      error !== null &&
-      (typeof error === "object" || typeof error === "function")
-    ) {
+    if (ownedAdapter && isWeakKey(error)) {
+      const directory = moduleConfigDirectory(configPath);
       configFailureArtifacts.set(error, [
         [ownedAdapter, configPath],
         [pathToFileURL(ownedAdapter).href, pathToFileURL(configPath).href],
-        [
-          relative(moduleConfigDirectory(configPath), ownedAdapter),
-          relative(moduleConfigDirectory(configPath), configPath),
-        ],
+        [relative(directory, ownedAdapter), relative(directory, configPath)],
       ]);
     }
     complete = false;
@@ -354,12 +338,8 @@ export async function importConfigModuleWithDependencies(
       for (const directory of searchPaths.filter((path) => {
         if (!globalPaths.includes(path)) return true;
         // NODE_PATH can repeat a real project node_modules (pnpm global store).
-        const route = relative(moduleConfigDirectory(path), configPath);
         return (
-          path.endsWith(`${sep}node_modules`) &&
-          route !== ".." &&
-          !route.startsWith(`..${sep}`) &&
-          !isAbsolute(route)
+          path.endsWith(`${sep}node_modules`) && isInside(moduleConfigDirectory(path), configPath)
         );
       })) {
         const requested = join(directory, engineName);
@@ -380,7 +360,7 @@ export async function importConfigModuleWithDependencies(
     }
     // The public CLI can retain its explicit TypeScript transform fallback. Native
     // editor snapshots always request the complete real import graph instead.
-    if (!tracksImports(registerModuleHooks)) {
+    if (typeof registerModuleHooks !== "function" && !bunModules) {
       if (evaluate) {
         throw new Error(
           "Tracking imports while evaluating a Vite config requires Node.js 22.15 or newer. Upgrade Node.js; an installed config bundler alone cannot track runtime imports.",
@@ -415,8 +395,7 @@ export async function importConfigModuleWithDependencies(
     watchInputs.add(resolvedEntry);
     const engineEntry = realpathSync(resolvedEntry);
     watchInputs.add(engineEntry);
-    const entryPath = relative(engineDirectory, engineEntry);
-    if (entryPath === ".." || entryPath.startsWith(`..${sep}`) || isAbsolute(entryPath)) {
+    if (!isInside(engineDirectory, engineEntry)) {
       const engineLabel = candidate.engineName === "vite" ? "Vite" : "Vite+";
       throw new Error(
         `Resolved loader escapes selected project ${engineLabel}: ${candidate.directory} -> ${engineEntry}`,
@@ -484,10 +463,7 @@ export async function importConfigModuleWithDependencies(
               `${candidate.engineName} did not load the selected config: ${configPath}`,
             );
           }
-          return {
-            namespace: loaded.config.namespace,
-            dependencies: loaded.dependencies,
-          };
+          return { namespace: loaded.config.namespace, dependencies: loaded.dependencies };
         },
         configPath,
         registerModuleHooks,
@@ -512,9 +488,7 @@ export async function importConfigModuleWithDependencies(
       }
     }
   } catch (error) {
-    if (timings && error !== null && (typeof error === "object" || typeof error === "function")) {
-      configEvaluationTimings.set(error, timings);
-    }
+    if (timings && isWeakKey(error)) configEvaluationTimings.set(error, timings);
     throw error;
   } finally {
     if (!selectionFinished) finishSelection();
