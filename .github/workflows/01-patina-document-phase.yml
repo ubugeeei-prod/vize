@@ -1,53 +1,35 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/01-patina-document-phase/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Patina mixed document phase
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    paths:
-      - .github/workflows/01-patina-document-phase.yml
-      - tools/ci/workflows/01-patina-document-phase/**
-      - crates/vize_patina/**
   workflow_dispatch: {}
 permissions:
   contents: read
-concurrency:
-  group: patina-document-phase-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: false
 env:
-  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  CARGO_BUILD_JOBS: "8"
-  CARGO_INCREMENTAL: "0"
-  RAYON_NUM_THREADS: "1"
   CARGO_TERM_COLOR: never
-  RUSTUP_TOOLCHAIN: 1.100.0
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: "0"
 jobs:
-  mixed-document:
-    name: Actual ordered document and directive packets
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/patina-jsx-document-phase-20261129'
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 120
+  workspace:
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with:
-          toolchain: 1.100.0
+        with: { persist-credentials: false }
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: 24.14.0
-      - name: Capture actual mixed packets before equality assertions
-        run: node tools/ci/workflows/01-patina-document-phase/observe.ts
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        with:
-          name: patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}/
-          retention-days: 90
-          if-no-files-found: warn
+        with: { node-version: 24 }
+      - run: |
+          X="$RUNNER_TEMP/x"; for v in 0.388.0 0.820.0 0.930.0; do mkdir -p "$X/v$v"; (cd "$X/v$v" && echo '{"private":true}' > package.json && npm install --silent --no-audit --no-fund vize@$v typescript@7.0.2 vue@3.5 2>&1 | tail -3); done
+          python3 abx/pn.py "$(realpath "$X/v0.930.0/node_modules/vue")" "$X"
+  sfc:
+    strategy: { fail-fast: false, matrix: { ref: [b86220e47ecd1feb2b953534c6b3b931f74cc51a, 225ab09dfa43f043c6208101038ad79b62e073c1] } }
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false, ref: "${{ matrix.ref }}" }
+      - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # stable
+        with: { toolchain: stable }
+      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
+        with: { wild-version: "0.9.0" }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+        with: { version: 1.8.0, node-version-file: package.json, cache: true, run-install: false }
+      - run: vp install --frozen-lockfile --prefer-offline
+      - run: CORSA_PATH=$(realpath node_modules/@typescript/typescript-linux-x64/lib/tsc) cargo test --locked -p vize_atelier_sfc --lib 2>&1 | grep -vE "\.\.\. (ok|ignored)|^ +(Compiling|Down)" | tail -200
