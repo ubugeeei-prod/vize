@@ -10,6 +10,7 @@ mod template_bindings;
 mod template_model;
 mod template_model_modifiers;
 mod template_names;
+mod union_shape;
 mod with_defaults;
 use super::generated_names as names;
 use super::generic_parameters::GenericParameters;
@@ -25,6 +26,7 @@ use setup_scoped::unused_generic_comment;
 pub(crate) use setup_scoped::{PropsTypeEmission, generate_setup_scoped_props_artifact};
 pub(crate) use template_model::{TemplatePropsModel, TemplatePropsScope, generate_props_variables};
 pub(crate) use template_names::collect_template_prop_names;
+pub(crate) use union_shape::props_may_be_union;
 use vize_carton::{CompactString, FxHashSet, String, append, cstr};
 use vize_croquis::Croquis;
 

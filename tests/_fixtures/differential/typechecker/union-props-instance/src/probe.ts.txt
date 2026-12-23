@@ -1,0 +1,34 @@
+import { mount } from './mount'
+import Field from './Field.vue'
+import Generic from './Generic.vue'
+import Unresolved from './Unresolved.vue'
+import Shape from './Shape.vue'
+import Plain from './Plain.vue'
+
+const w = mount(Field, { props: { modelValue: 10 } })
+mount(Field, { props: { modelValue: 'x' } })
+mount(Field, { props: { modelValue: 10, label: 'b' } })
+mount(Generic, { props: { modelValue: 'x' } })
+mount(Generic, { props: { modelValue: true } })
+mount(Unresolved, { props: { anything: 1 } })
+mount(Plain, { props: { count: 1 } })
+mount(Plain, { props: { count: '1' } })
+export const vm1: string = w.vm.modelValue
+
+declare const shape: InstanceType<typeof Shape>
+export const count: string = shape.count
+export const note: string = shape.note
+shape.count = 1
+shape.onPick?.(1)
+shape.onPick(1)
+export const f1: number = shape.format(1)
+export const f2: string = shape.format('x')
+export const data: number = shape['data-x']
+shape.onlyA
+if (shape.kind === 'a') shape.onlyA
+if (shape.$props.kind === 'a') shape.$props.onlyA
+shape.$props.onlyA
+declare const plain: InstanceType<typeof Plain>
+plain.count = 2
+export const pn: string = plain.note
+export const gone: InstanceType<typeof Unresolved>['whatever'] = 1

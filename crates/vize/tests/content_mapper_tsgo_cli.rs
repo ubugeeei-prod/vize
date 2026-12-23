@@ -101,6 +101,7 @@ mod type_only_import_use;
 mod typed_context_undefined;
 mod undeclared_component_listener;
 mod unicode_prop_bindings;
+mod union_props_instance;
 mod unknown_options_10218;
 mod vfor_const_listener_narrowing_11973;
 mod vue27_dialect;

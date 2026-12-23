@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import type { Missing } from './missing'
+defineProps<Missing>()
+</script>
+<template><div /></template>
