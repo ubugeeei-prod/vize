@@ -130,16 +130,17 @@ impl Rule for NoVModelOnScopeVariable {
             (target.loc.span.start, target.loc.span.end)
         };
         let help = if kind == "v-for" { FOR_HELP } else { SLOT_HELP };
-        let mut diagnostic = LintDiagnostic::error(
+        // A value written with character references has no authored pattern to
+        // parse, so its label covers the whole value.
+        let (label_start, label_end) = declaration(ctx.source, kind, scope, name).unwrap_or(scope);
+        let diagnostic = LintDiagnostic::error(
             META.name,
             cstr!("`{name}` is a read-only `{kind}` binding, so `v-model` cannot assign it"),
             start,
             end,
         )
-        .with_help(help);
-        if let Some((start, end)) = declaration(ctx.source, kind, scope, name) {
-            diagnostic = diagnostic.with_label(LABEL, start, end);
-        }
+        .with_help(help)
+        .with_label(LABEL, label_start, label_end);
         ctx.report(diagnostic);
     }
 }

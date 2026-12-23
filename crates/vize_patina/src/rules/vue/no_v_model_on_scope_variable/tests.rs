@@ -181,3 +181,15 @@ fn renders_the_complete_diagnostic() {
         insta::assert_debug_snapshot!(result.diagnostics);
     });
 }
+
+#[test]
+fn labels_the_whole_value_when_it_is_written_with_character_references() {
+    let source =
+        r#"<Field v-slot="{ kind = &quot;a&quot;, value }"><input v-model="value"></Field>"#;
+    let declared = "{ kind = &quot;a&quot;, value }";
+    let findings = lint(source);
+    assert_eq!(findings.len(), 1, "{source}");
+    assert_eq!(findings[0].0, "value");
+    assert_eq!(findings[0].1, declared);
+    assert_eq!(findings[0].2, source.find(declared).unwrap());
+}
