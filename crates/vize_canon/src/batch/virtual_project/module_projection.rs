@@ -337,6 +337,22 @@ impl VirtualProject {
     }
 }
 
+impl VirtualProject {
+    /// The registered JavaScript SFC `specifier` names from `importer`, when
+    /// the project's options keep its module out of the program.
+    pub(crate) fn denied_javascript_import(
+        &self,
+        importer: &Path,
+        specifier: &str,
+    ) -> Option<&Path> {
+        let importer = self.find_by_original(importer)?;
+        let path =
+            self.resolve_file_dependency(importer, specifier, &self.dependency_alias_map(), true)?;
+        let target = self.find_by_original(&vize_carton::path::canonicalize_non_verbatim(&path))?;
+        is_denied_javascript_sfc(target).then_some(target.original_path.as_path())
+    }
+}
+
 fn is_denied_javascript_sfc(file: &VirtualFile) -> bool {
     file.source_map.sfc_map.is_some()
         && file

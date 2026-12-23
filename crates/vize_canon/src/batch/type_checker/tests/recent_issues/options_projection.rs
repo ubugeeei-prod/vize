@@ -51,6 +51,7 @@ fn native_vector(
         "Options JS whole native case={name} config={config} vue={vue} original_diagnostics={:#?}",
         result.diagnostics
     );
+    let root = project.to_string_lossy().replace('\\', "/");
     let whole = result
         .diagnostics
         .into_iter()
@@ -65,7 +66,10 @@ fn native_vector(
                 file,
                 diagnostic.line,
                 diagnostic.column,
-                diagnostic.message,
+                diagnostic
+                    .message
+                    .replace(root.as_str(), "<project>")
+                    .into(),
                 diagnostic.code,
                 diagnostic.severity,
                 diagnostic.block_type,
@@ -109,7 +113,7 @@ fn typed_options_plain_and_mixed_props_reject_wrong_and_accept_repair_while_setu
                 } else {
                     Some(child)
                 };
-                let expected = native_vector(
+                let mut expected = native_vector(
                     reference_name.as_str(),
                     reference_child,
                     parent,
@@ -152,6 +156,12 @@ fn typed_options_plain_and_mixed_props_reject_wrong_and_accept_repair_while_setu
                     );
                 } else {
                     assert_eq!(expected, Vec::<WholeDiagnostic>::new());
+                }
+                if kind == "setup-only" {
+                    // The reference has no child at all. A denied child exists, so
+                    // the same import is untyped rather than missing.
+                    expected[0].3 = "Could not find a declaration file for module './Child.vue'. '<project>/src/Child.vue' implicitly has an 'any' type.".into();
+                    expected[0].4 = Some(7016);
                 }
                 assert_eq!(
                     actual, expected,

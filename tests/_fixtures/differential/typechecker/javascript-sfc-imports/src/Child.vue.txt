@@ -1,0 +1,5 @@
+<script setup>
+const size = 'x';
+size.nope();
+</script>
+<template><slot name="actions" :size="size" /></template>

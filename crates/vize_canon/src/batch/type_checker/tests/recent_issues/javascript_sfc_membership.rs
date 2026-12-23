@@ -76,9 +76,23 @@ fn javascript_sfc_module_membership_preserves_native_diagnostics() {
             CHILD.into(),
             "",
             Some((
-                2307,
-                "2:19:error Cannot find module './Child.vue' or its corresponding type declarations.",
+                7016,
+                "2:19:error Could not find a declaration file for module './Child.vue'. '<project>/src/Child.vue' implicitly has an 'any' type.",
             )),
+        ),
+        (
+            "missing-shim-implicit-any",
+            r#""allowJs":false,"noImplicitAny":false"#,
+            CHILD.into(),
+            "",
+            None,
+        ),
+        (
+            "shim-implicit-any",
+            r#""allowJs":false,"noImplicitAny":false"#,
+            CHILD.into(),
+            SHIM,
+            None,
         ),
         (
             "typed-shim",
@@ -206,7 +220,16 @@ export default component;
             "javascript SFC original provider native={} vue={vue}",
             native.display()
         );
-        let actual = snapshot_project_diagnostics(&project);
+        let root = vize_carton::path::canonicalize_non_verbatim(&project);
+        let root = root.to_string_lossy().replace('\\', "/");
+        let actual = snapshot_project_diagnostics(&project).map(|rows| {
+            rows.into_iter()
+                .map(|(file, code, message)| {
+                    let message = message.replace(root.as_str(), "<project>").into();
+                    (file, code, message)
+                })
+                .collect::<Vec<(String, Option<u32>, String)>>()
+        });
         // Native TypeScript rejects this contradictory pair before semantic
         // diagnostics; policy precedence has a separate pure ownership law.
         let expected = if matches!(name, "checked-denied" | "inherited-denied") {

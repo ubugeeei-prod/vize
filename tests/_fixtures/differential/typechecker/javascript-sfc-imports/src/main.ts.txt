@@ -1,0 +1,6 @@
+import Child from './Child.vue';
+import Alias from '@/Child.vue';
+import './Child.vue';
+export * from './Child.vue';
+import Gone from './Gone.vue';
+export { Alias, Child, Gone };
