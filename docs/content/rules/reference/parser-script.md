@@ -12,7 +12,7 @@ It is an operational diagnostic outside the preset rule catalogue. There is no a
 
 There is one error for each broken script, at the position the parser reports.
 In a Vue SFC, the location points into the original `.vue` file. JavaScript and TypeScript modules
-are covered when an enabled rule reads them.
+are covered too. The error does not depend on which rules are enabled.
 
 When the parser cannot read on, script rules cannot check that script, and the linter does not know
 what it declares. Findings that would only follow from that, such as "variable is not defined" in
