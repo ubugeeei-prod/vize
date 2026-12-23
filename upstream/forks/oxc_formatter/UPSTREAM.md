@@ -99,3 +99,8 @@ Vize never sets it, so JSDoc comments print exactly as before; without the
 feature the unused reformatter no longer adds its code and tables to every
 Vize binary. Unit-test builds always compile it, so its upstream tests keep
 running.
+
+## Newline search by byte
+
+`contains_newline_between` in `source_text.rs` compares bytes instead of
+decoding every character. The line terminators and the answer are the same.

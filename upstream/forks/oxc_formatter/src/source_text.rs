@@ -48,12 +48,20 @@ pub trait SourceTextExt {
 }
 
 impl SourceTextExt for SourceText<'_> {
+    #[inline]
     fn contains_newline(&self, span: Span) -> bool {
         self.contains_newline_between(span.start, span.end)
     }
 
     fn contains_newline_between(&self, start: u32, end: u32) -> bool {
-        self.slice_range(start, end).chars().any(is_line_terminator)
+        // Bytes, not chars: LF and CR are ASCII, and U+2028 and U+2029 are the
+        // only characters encoded as `E2 80 A8` and `E2 80 A9`.
+        let bytes = self.slice_range(start, end).as_bytes();
+        bytes.iter().enumerate().any(|(index, byte)| match byte {
+            b'\n' | b'\r' => true,
+            0xE2 => matches!(bytes.get(index + 1..index + 3), Some([0x80, 0xA8 | 0xA9])),
+            _ => false,
+        })
     }
 
     fn lines_after(&self, end: u32) -> usize {
@@ -309,5 +317,33 @@ const z = 3;
         // No terminator before the next token.
         let st = SourceText::new("{ /* c */ x }");
         assert!(!st.has_line_terminator_after_skipping_comments(1));
+    }
+}
+
+#[cfg(test)]
+mod newline_tests {
+    use super::{SourceText, SourceTextExt, is_line_terminator};
+
+    #[test]
+    fn contains_newline_agrees_with_a_char_scan() {
+        for text in [
+            "",
+            "a b",
+            "a\nb",
+            "a\r",
+            "\u{2028}",
+            "a\u{2029}b",
+            "\u{2027}\u{202a}",
+            "\u{e2}\u{80}\u{a8}",
+            "\u{20a8}",
+            "\u{3042}\u{2028}",
+            "\t\u{b}\u{c}\u{85}",
+        ] {
+            assert_eq!(
+                SourceText::new(text).contains_newline_between(0, text.len() as u32),
+                text.chars().any(is_line_terminator),
+                "{text:?}"
+            );
+        }
     }
 }
