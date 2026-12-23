@@ -12,7 +12,6 @@ import {
   sameDiagnostics,
   speedRatio,
   TYPECHECK_HERO_ID,
-  TYPECHECK_SAME_ENGINE_ID,
   CHART_TEXT,
   typecheckLabel,
   typecheckRows,
@@ -227,7 +226,7 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
     table(
       text.columns,
       rows.map((row) => [
-        row.label.replace(/^tsc \+ /u, "tsgo + "),
+        row.label.replace(/^tsc \+ /u, "tsc 7 + "),
         row.setting ?? "default",
         formatTime(row),
         row.unfinished ? "—" : formatMs(row.cpuMedianMs),
@@ -239,12 +238,14 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
     ),
     "",
     [
-      ["tsgo", data.versions.typescriptMapperHost],
+      ["tsc 7", data.versions.typescriptMapperHost],
+      ["bun", data.versions.bun],
       ["tsrs", data.versions.tsrs],
       ["@vue/content-mapper", data.versions.vueContentMapper],
       ["Vize check backend", data.versions.tsgo],
       ["Vue", data.versions.vue],
     ]
+      .filter(([, version]) => version)
       .map(([name, version]) => name + ": `" + version + "`")
       .join(" · ") + ".",
     "",
@@ -355,25 +356,6 @@ export function showcaseSources(
   return sources;
 }
 
-/** The documented tsrs setup against vue-tsc and the same engine with Vue's mapper. */
-export function typecheckHighlight(data: BenchmarkSnapshot) {
-  const rows = typecheckRows(data);
-  const hero = rows.find((row) => row.id === TYPECHECK_HERO_ID);
-  if (!hero) return null;
-  return {
-    hero,
-    vueTsc: rows.find((row) => row.id === "vue-tsc"),
-    vsVueTsc: speedRatio(
-      rows.find((row) => row.id === "vue-tsc"),
-      hero,
-    ),
-    vsSameEngine: speedRatio(
-      rows.find((row) => row.id === TYPECHECK_SAME_ENGINE_ID),
-      hero,
-    ),
-  };
-}
-
 /** Keep the README's checker matrix on the same snapshot as its tool timings. */
 export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): string {
   const surface = data.surfaces.find((row) => row.id === "check");
@@ -384,27 +366,15 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
   if (readme.split(start).length !== 2 || readme.split(end).length !== 2)
     throw new Error("README checker comparison markers must occur once");
   const files = surface.files.toLocaleString("en-US");
-  const highlight = typecheckHighlight(data);
-  const claims = [
-    highlight?.vsVueTsc != null &&
-      (highlight.vueTsc?.unfinished
-        ? `**${comparisonWith(highlight.vsVueTsc, highlight.vueTsc, "en")} than vue-tsc**, which ${{ "out-of-memory": "ran out of memory", crashed: "crashed" }[highlight.vueTsc.unfinished.kind] ?? "hit the time limit"} after ${formatMs(highlight.vueTsc.medianMs)} without finishing`
-        : `**${comparison(highlight.vsVueTsc, "en")} than vue-tsc**`),
-    highlight?.vsSameEngine != null &&
-      `**${comparison(highlight.vsSameEngine, "en")} than the same \`tsrs --fast\` with \`@vue/content-mapper\`**`,
-  ].filter(Boolean);
-  const lead =
-    highlight && claims.length
-      ? `With \`tsrs --fast\`, Vize's Content Mapper checks **${files} generated Vue SFCs** with strict templates in **${formatMs(highlight.hero.medianMs)}**: ${claims.join(" and ")}. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`
-      : `Type checking on the same **${files} generated Vue SFCs**, with strict templates. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`;
+  const lead = `Type checking the same ${files} generated Vue SFCs with strict templates. Median of ${data.settings.runs} runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`;
   const summary = [
     lead,
     "",
     table(
       ["Command / mapper", "Elapsed p50", "Diagnostics"],
       rows.map((row) => [
-        row.id === TYPECHECK_HERO_ID ? `**${typecheckLabel(row)}**` : typecheckLabel(row),
-        row.id === TYPECHECK_HERO_ID ? `**${formatMs(row.medianMs)}**` : formatTime(row),
+        typecheckLabel(row),
+        formatTime(row),
         row.unfinished
           ? CHART_TEXT.en.unfinished(row.unfinished.kind)
           : String(row.correctness?.diagnosticCount ?? "—"),

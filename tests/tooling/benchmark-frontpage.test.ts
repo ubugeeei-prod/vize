@@ -54,8 +54,8 @@ test("one-thread claims cannot gain speedup from a max-thread measurement", () =
     surface.variants.find((row) => row.id === surface.vizeMaxId)!.medianMs = 0.00001;
     surface.primarySpeedup = 9999999;
   }
-  // Only the separately labelled all-cores claims may change.
-  const oneThread = (text: string) => text.replace(/, \*\*[^*]+\*\* on all \d+ cores/gu, "");
+  // Only the separately labelled all-cores times may change.
+  const oneThread = (text: string) => text.replace(/ With each tool's parallel mode .*/u, "");
   assert.equal(oneThread(shortReadmeBenchmark(changed)), oneThread(shortReadmeBenchmark(data)));
   assert.notEqual(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
   assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));

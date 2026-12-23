@@ -1,45 +1,36 @@
 import type { BenchmarkSnapshot } from "./benchmark-types.ts";
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
 import { publishedRatio } from "./benchmark-comparability.ts";
+import { comparison, showcasePair } from "./benchmark-showcase.ts";
 import {
-  comparison,
-  comparisonWith,
-  showcasePair,
-  typecheckHighlight,
-} from "./benchmark-showcase.ts";
-import { formatMs } from "./compare-tools.mjs";
-import { CHART_TEXT, parallelPair, readmeChart, speedRatio } from "./benchmark-charts.ts";
+  CHART_TEXT,
+  formatTime,
+  parallelPair,
+  readmeChart,
+  type ChartVariant,
+} from "./benchmark-charts.ts";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
 
 /** A short intro whose numbers always come from the same complete snapshot. */
 export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
-  const rows = ["compile", "lint", "fmt", "vite"].map((id) =>
-    data.surfaces.find((surface) => surface.id === id)!,
-  );
-  const highlights = rows
-    .map((surface) => {
-      const parallel = parallelPair(surface, "en");
-      const allCores = parallel ? speedRatio(parallel.baseline, parallel.vize) : null;
-      return `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **${comparison(showcasePair(surface).ratio, "en")}**${allCores == null ? "" : ` on one thread each, **${comparison(allCores, "en")}** on all ${data.runner.cpuCount} cores`}`;
-    })
-    .join("; ");
   const slower = data.surfaces.filter((surface) => {
     const ratio = publishedRatio(surface);
     return ratio != null && ratio < 1;
   });
-  const typecheck = typecheckHighlight(data);
   const checkSurface = data.surfaces.find((surface) => surface.id === "check");
-  const typecheckClaim =
-    typecheck?.vsVueTsc != null && checkSurface
-      ? ` Type check (${checkSurface.files.toLocaleString("en-US")} files) with \`tsrs --fast\` + Vize Content Mapper: **${comparisonWith(typecheck.vsVueTsc, typecheck.vueTsc, "en")}** than vue-tsc${typecheck.vueTsc?.unfinished ? ` (vue-tsc did not finish: ${{ "out-of-memory": "out of memory", crashed: "crashed" }[typecheck.vueTsc.unfinished.kind] ?? "time limit"} after ${formatMs(typecheck.vueTsc.medianMs)})` : ""}${typecheck.vsSameEngine != null ? ` and **${comparison(typecheck.vsSameEngine, "en")}** than the same \`tsrs --fast\` with \`@vue/content-mapper\`` : ""}.`
-      : "";
+  const seconds = (surface: string, pair: { baseline: ChartVariant; vize: ChartVariant }) =>
+    `${surface} ${formatTime(pair.baseline)} → ${formatTime(pair.vize)}`;
+  const allCores = data.surfaces.flatMap((surface) => {
+    const pair = parallelPair(surface);
+    return pair ? [seconds(surfaceLabel(surface, "en"), pair)] : [];
+  });
   return [
     "## Benchmarks",
     "",
     readmeChart("overview", CHART_TEXT.en.overview),
     "",
-    ...(checkSurface && typecheck
+    ...(checkSurface
       ? [
           readmeChart(
             "typecheck",
@@ -48,7 +39,9 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
           "",
         ]
       : []),
-    `${highlights}.${typecheckClaim} Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format compare one thread each and each tool's parallel mode (Prettier has none). Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
+    `Generated Vue components on a ${data.runner.cpuCount}-core Linux machine: medians of ${data.settings.runs} runs, built from [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) on ${data.generatedAt.slice(0, 10)}. Compile, lint and format use one thread each. With each tool's parallel mode on all ${data.runner.cpuCount} cores, from the existing tool to Vize: ${allCores.join(", ")} (Prettier has no parallel mode).`,
+    "",
+    "Your project will differ. The lint rule sets are similar, not equal, and vue-tsc runs the JavaScript version of TypeScript while the other checkers are native.",
     "",
     ...(slower.length
       ? [
@@ -56,7 +49,7 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
           "",
         ]
       : []),
-    "[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check speedup ratios are withheld when diagnostics differ; results depend on the workload.",
+    "[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and how to reproduce them.",
   ].join("\n");
 }
 

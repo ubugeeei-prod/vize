@@ -35,7 +35,7 @@ Compilation, lint et formatage utilisent les configurations monothread enregistr
 | Vérification SFC volumineux                                      | 1        | vue-tsc                | 2.83s    | 424.1ms | 6.7× plus rapide   |
 | Lint                                                             | 15,000   | eslint-plugin-vue (1T) | 94.53s   | 6.19s   | 15.3× plus rapide  |
 | Formatage                                                        | 15,000   | Prettier CLI           | 142.99s  | 4.04s   | 35.4× plus rapide  |
-| Vérification des types (tsrs --fast + Vize Content Mapper)       | 15,000   | vue-tsc                | 259.76s  | 1.86s   | 139.8× plus rapide |
+| Vérification des types (tsc 7 + Vize mapper)                     | 15,000   | vue-tsc                | 259.76s  | 2.52s   | 103.0× plus rapide |
 | Build Vite                                                       | 5,000    | @vitejs/plugin-vue     | 6.79s    | 3.16s   | 2.1× plus rapide   |
 | Vite dev : démarrage du serveur                                  | 1,000    | @vitejs/plugin-vue     | 98.9ms   | 110.8ms | 1.1× plus lent     |
 | Vite dev : premier chargement, client                            | 1,000    | @vitejs/plugin-vue     | 893.4ms  | 466.4ms | 1.9× plus rapide   |
@@ -48,8 +48,8 @@ Compilation, lint et formatage utilisent les configurations monothread enregistr
 | Musea                                                            | 240      | —                      | n/a      | 110.9ms | indisponible       |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-fr-light.svg" alt="Toutes les étapes mesurées, y compris les plus lentes. Chaque ligne est mise à l’échelle de l’outil le plus lent." width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-fr-dark.svg" alt="Toutes les étapes mesurées, y compris les plus lentes. Chaque ligne est mise à l’échelle de l’outil le plus lent." width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-fr-light.svg" alt="Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-fr-dark.svg" alt="Durée : plus court = plus rapide. Toutes les étapes mesurées, y compris les plus lentes." width="720">
 </p>
 
 Chaque rapport est le temps de l’outil existant divisé par celui de Vize. Toutes les tâches mesurées sont affichées, y compris les plus lentes avec Vize. L’instantané complet contient aussi les comparateurs rejetés et les étapes Musea, sans équivalent existant.
@@ -72,14 +72,14 @@ Chaque ligne utilise les mêmes SFC générés, les templates stricts et les con
 | vue-tsc                     | default                          | 259.76s   | 375.11s | 29349 MiB   | 0           |
 | Vize check (1T)             | --servers 1, RAYON_NUM_THREADS=1 | 12.56s    | 87.08s  | 12589 MiB   | 0           |
 | Vize check (max)            | auto servers                     | 7.26s     | 83.51s  | 1685 MiB    | 0           |
-| tsgo + Vize mapper          | default                          | 2.52s     | 44.35s  | 4710 MiB    | 0           |
-| tsgo + Vue mapper           | default                          | 87.21s    | 215.85s | 9845 MiB    | 0           |
+| tsc 7 + Vize mapper         | default                          | 2.52s     | 44.35s  | 4710 MiB    | 0           |
+| tsc 7 + Vue mapper          | default                          | 87.21s    | 215.85s | 9845 MiB    | 0           |
 | tsrs + Vize mapper          | default                          | 1.83s     | 15.82s  | 2503 MiB    | 0           |
 | tsrs + Vize mapper (--fast) | --fast                           | 1.86s     | 15.96s  | 2523 MiB    | 0           |
 | tsrs + Vue mapper           | default                          | 81.01s    | 152.15s | 9417 MiB    | 0           |
 | tsrs + Vue mapper (--fast)  | --fast                           | 78.90s    | 155.15s | 9428 MiB    | 0           |
 
-tsgo: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+tsc 7: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
 [Versions exactes des paquets](https://github.com/ubugeeei-prod/vize/tree/f69a5d5a14e232e424ed53f7dfe470403a3ccbda/tools/benchmarks) · [Méthodologie, variantes et échantillons bruts](./architecture/performance-blacksmith.md)
 
