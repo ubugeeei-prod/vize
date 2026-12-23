@@ -8,8 +8,8 @@ import {
   LSP_VUE_LINES,
   lspExamples,
   offsetAt,
-  type Range,
 } from "../../tools/support/compat/v1/lsp-five-case.ts";
+import type { Range } from "../../tools/support/compat/v1/lsp-five-case-findings.ts";
 import {
   expectedLspRows,
   lspBundles,
@@ -142,8 +142,8 @@ void test("stale or identically corrupted server captures are refused", () => {
     (a) => (a.vue["2.7"] = "3.5.48"),
     (a) => a.rows.pop(),
     (a) => a.rows.reverse(),
-    (a) => (a.rows[0]!.exit.code = 1),
-    (a) => (a.rows[0]!.exit.signal = "SIGKILL"),
+    (a) => (a.rows[0]!.exit = { answer: null, code: 1, signal: null, trailingBytes: 0 }),
+    (a) => (a.rows[0]!.exit = { answer: null, code: 0, signal: "SIGKILL", trailingBytes: 0 }),
     (a) => a.rows.find((row) => row.case === "negative")!.published[0]!.reverse(),
     (a) => a.rows.find((row) => row.case === "negative")!.published[0]![0]!.range.end.character++,
     (a) => a.rows.find((row) => row.case === "repair")!.published.pop(),
