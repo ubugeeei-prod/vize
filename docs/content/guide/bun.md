@@ -130,6 +130,7 @@ Keep these points in mind:
 - **Every run is a full check.** Bun does not save incremental results for projects with content mappers.
 - **`bun lint` does not check `.vue` files with Vize's rules.** Use `vize lint` for them. Bun's formatter supports Vue on its own, so choose either `bun fmt` or `vize fmt` for `.vue` files.
 - **Editors do not use `bun check`.** See [VS Code](../integrations/vscode.md) for the editor setup.
+- **A first run can stop with `TS18069`.** The checker waits five seconds for the mapper to start. On a busy machine, the first start after an install can take longer. Run the command again.
 
 To publish `.d.ts` files, see [Declarations for a library](./type-checking.md#declarations-for-a-library).
 
