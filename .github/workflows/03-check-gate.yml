@@ -24,4 +24,4 @@ jobs:
           npx -y pnpm@10 dev:prepare
           npx -y pnpm@10 exec vue-tsc --version || true
           cd "$GITHUB_WORKSPACE"
-          node tools/bench-712/sweep.mjs "$RUNNER_TEMP/bench" "$RUNNER_TEMP/ui"
+          node tools/bench-712/raw.mjs "$RUNNER_TEMP/bench" "$RUNNER_TEMP/ui"
