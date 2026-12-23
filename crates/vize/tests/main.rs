@@ -109,6 +109,7 @@ mod check_outside_include_runtime_cli;
 mod check_package_cwd_cli;
 mod check_package_declaration_barrel_cli;
 mod check_package_external_import_cli;
+mod check_package_global_program_cli;
 mod check_package_import_redirects_cli;
 mod check_package_paths_authority_cli;
 mod check_package_resolution_modes_cli;

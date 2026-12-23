@@ -26,7 +26,6 @@ use outcome::{CliCheckFailure, CliCheckResult};
 mod partition;
 mod patterns;
 pub(super) mod project_diagnostics;
-mod shard_sizing;
 mod syntax_abort;
 mod union_find;
 
@@ -40,13 +39,10 @@ use file_diagnostics::{Decoded, parse_cli_diagnostic_line};
 use output::parse_cli_diagnostics;
 use output::parse_output_diagnostics;
 use partition::partition_virtual_files;
-use shard_sizing::shard_count;
 
 mod run;
 pub(super) use outcome::CliCheckFailure as CheckFailure;
-pub(super) use run::{
-    auto_server_count, check_with_cli, check_with_cli_classified, check_with_cli_sharded,
-};
+pub(super) use run::{check_with_cli, check_with_cli_classified, check_with_cli_sharded};
 
 struct ShardPlan<'a> {
     /// Virtual paths to include per shard (owned Vue files plus every shared
@@ -55,10 +51,6 @@ struct ShardPlan<'a> {
     /// Registered-file ownership. Absent shared or real-tree diagnostics are
     /// accepted from every shard, then deduplicated in the merged result.
     owners: FxHashMap<PathBuf, usize>,
-}
-
-fn is_vue_original(path: &Path) -> bool {
-    path.extension().is_some_and(|extension| extension == "vue")
 }
 
 fn is_ambient_declaration(path: &Path) -> bool {

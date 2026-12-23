@@ -137,7 +137,7 @@ export default defineConfig({}).withVue({
 
 `vue.typeChecker.optionsApi` 默认启用，解析 Vue 3 Options API 的模板绑定，包括普通 `<script>` 中的 `data`、`computed`、`methods`、`inject`、`setup` 和 `props`。它仅对非 `<script setup>` 组件运行，可设为 `false` 关闭。npm 包已包含 Vue 2.7 / Nuxt 2 支持，通过 `vue.version` 选择。
 
-`vue.typeChecker.tsconfig` 选择其他 TypeScript 项目。只有需要指定已安装的检查器可执行文件时才设置 `vue.typeChecker.corsaPath`；它不会选择 Vue 类型版本。`vue.typeChecker.servers` 限制并行检查器进程数（`1`–`32`），省略时 Vize 会根据项目和可用 CPU 自动调整并发数。
+`vue.typeChecker.tsconfig` 选择其他 TypeScript 项目。只有需要指定已安装的检查器可执行文件时才设置 `vue.typeChecker.corsaPath`；它不会选择 Vue 类型版本。`vue.typeChecker.servers` 把检查拆分为多个程序（`1`–`32`，默认 `1`）。拆分后可能缺少某个包声明的全局类型，从而产生误报。
 
 <span id="博物馆选项"></span>
 

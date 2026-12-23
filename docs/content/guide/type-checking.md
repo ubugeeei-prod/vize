@@ -313,13 +313,9 @@ timings and all virtual files under `node_modules/.vize`. Include the output whe
 These controls apply to `vize check`. A TypeScript 7.1 or tsrs run uses that
 compiler's own project, not these flags.
 
-`vize check` splits independent parts of the import graph across several native TypeScript
-processes and picks the count from your CPU and file count. If memory is tight or you need
-stable ordering, use one process:
-
-```bash
-vize check --servers 1
-```
+`vize check` checks each project as one native TypeScript program with up to eight checker workers.
+`--servers` splits a project across several programs, but they can miss globals that a package
+declares and report false errors, so leave it unset.
 
 [Type-check performance](./check-performance.md) covers profiling and tuning in detail. For fast
 repeated runs during development, keep a server running (Unix only) and point checks at it:

@@ -100,6 +100,35 @@ fn cli_checker_count_overrides_environment_for_single_and_sharded_programs() {
 }
 
 #[test]
+fn a_large_project_is_one_program_unless_servers_are_requested() {
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let case = tempfile::tempdir().unwrap();
+    let root = case.path();
+    write_project(root).unwrap();
+    for index in 0..200 {
+        fs::write(
+            root.join(format!("Page{index:03}.vue")),
+            include_str!("fixtures/import-registration/Child.vue"),
+        )
+        .unwrap();
+    }
+    let log = root.join("checkers.log");
+    let output = Command::new(env!("CARGO_BIN_EXE_vize"))
+        .current_dir(root)
+        .env_remove("VIZE_CHECKERS")
+        .env("VIZE_TEST_CHECKER_LOG", &log)
+        .args(["check", "--no-config", "--quiet", "--corsa-path"])
+        .arg(root.join("corsa.sh"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        fs::read_to_string(log).unwrap().lines().collect::<Vec<_>>(),
+        vec![threads.min(8).to_string()]
+    );
+}
+
+#[test]
 fn invalid_checker_counts_fail_before_starting_corsa() {
     let case = tempfile::tempdir().unwrap();
     let root = case.path();

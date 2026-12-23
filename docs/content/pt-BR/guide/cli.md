@@ -224,7 +224,7 @@ Principais opções:
 | `-q, --quiet`       | Resumo do programa apenas                                       |
 | `--profile`         | Escreva artefatos de perfil em `node_modules/.vize`             |
 | `--corsa-path`      | Sobrescrever o caminho executável Corsa                         |
-| `--servers`         | Contagem reservada de servidores Corsa; somente `1` é suportado |
+| `--servers`         | Número de programas de verificação (`1`–`32`, padrão `1`); acima de `1`, erros falsos são possíveis |
 | `--declaration`     | Emita `.d.ts` saída                                             |
 | `--declaration-dir` | Diretório de saída para declarações emitidas                    |
 

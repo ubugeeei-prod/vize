@@ -1,0 +1,7 @@
+<script setup lang="ts">
+const title: number = fromPackage("home")
+</script>
+
+<template>
+  <p>{{ title }}</p>
+</template>
