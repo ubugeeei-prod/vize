@@ -227,7 +227,7 @@ fn run_official_compiler_for_compare(
     });
     let node = std::env::var_os("VIZE_INSPECTOR_NODE").unwrap_or_else(|| "node".into());
     let (output, write_result) = node_module::run(
-        &node,
+        std::process::Command::new(&node),
         &["--experimental-import-meta-resolve"],
         OFFICIAL_COMPILER_NODE_SCRIPT,
         &input_json,

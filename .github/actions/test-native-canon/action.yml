@@ -282,6 +282,18 @@ runs:
         VIZE_TEST_CONTENT_MAPPER_TSGO: ${{ github.workspace }}/tests/node_modules/nuxt-checker-linux-x64/lib/tsc
         VIZE_TEST_TANSTACK_TABLE_CORE: ${{ runner.temp }}/tanstack-slot-14824/node_modules/@tanstack/table-core
       run: . "$GITHUB_ACTION_PATH/scripts/test-stable-mapper-consumers.sh"
+    - name: Install the pinned Bun host
+      id: bun-host
+      if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (!cancelled()) }}
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      with:
+        bun-version: 1.5.0
+    - name: Run Vize on a machine with Bun and without Node.js
+      if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (!cancelled()) }}
+      shell: bash
+      env:
+        VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun-host.outputs.bun-path }}
+      run: . "$GITHUB_ACTION_PATH/scripts/test-bun-without-node.sh"
     - name: Preserve actual native inputs and responses
       if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (always()) }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

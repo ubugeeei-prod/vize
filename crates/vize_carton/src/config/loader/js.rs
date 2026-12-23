@@ -157,6 +157,18 @@ fn evaluate_js_config_with_dependencies(
     Ok(EvaluatedConfig::new(config_path, evaluation)?)
 }
 
+/// A start error of the operating system does not say which program is missing.
+fn name_missing_runtime(error: IoError) -> IoError {
+    #[cfg(not(target_arch = "wasm32"))]
+    if error.kind() == ErrorKind::NotFound && crate::js_runtime::JsRuntime::find().is_none() {
+        return IoError::new(
+            ErrorKind::NotFound,
+            "Node.js or Bun was not found; install one to read this config",
+        );
+    }
+    error
+}
+
 /// The Node child, run when the config is not a statically readable literal.
 pub(super) fn evaluate_with_node(
     config_path: &Path,
@@ -208,7 +220,8 @@ pub(super) fn evaluate_with_node(
     }
     let evaluation_started = SystemTime::now();
     let started = trace.then(std::time::Instant::now);
-    let child = super::js_observation::evaluate(&mut command, before_read.as_deref_mut())?;
+    let child = super::js_observation::evaluate(&mut command, before_read.as_deref_mut())
+        .map_err(name_missing_runtime)?;
 
     let child_elapsed = started.map(|started| started.elapsed());
 

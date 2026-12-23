@@ -79,6 +79,20 @@ steps = new Listing {
     run = #". "$GITHUB_ACTION_PATH/scripts/test-stable-mapper-consumers.sh""#
   }
   new Dynamic {
+    name = "Install the pinned Bun host"
+    id = "bun-host"
+    `if` = "${{ !cancelled() }}"
+    uses = ci.setupBun
+    with { `bun-version` = "1.5.0" }
+  }
+  new Dynamic {
+    name = "Run Vize on a machine with Bun and without Node.js"
+    `if` = "${{ !cancelled() }}"
+    shell = "bash"
+    env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-host.outputs.bun-path }}" }
+    run = #". "$GITHUB_ACTION_PATH/scripts/test-bun-without-node.sh""#
+  }
+  new Dynamic {
     name = "Preserve actual native inputs and responses"
     `if` = "${{ always() }}"
     uses = ci.uploadArtifact

@@ -1,0 +1,10 @@
+{
+  "name": "vize-bun-host-packages",
+  "private": true,
+  "dependencies": {
+    "@tailwindcss/node": "4.3.5",
+    "sass": "1.108.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.3.7"
+  }
+}

@@ -79,6 +79,9 @@ impl NodeRuntimeFile {
     }
 
     pub(in crate::config::loader) fn command(&self, config_path: &Path) -> Command {
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut command = crate::js_runtime::JsRuntime::find_or_node().command();
+        #[cfg(target_arch = "wasm32")]
         let mut command = Command::new("node");
         #[cfg(windows)]
         {

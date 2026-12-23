@@ -5,10 +5,10 @@
 
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
-use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::time::Duration;
+use vize_carton::js_runtime::JsRuntime;
 use vize_l0::String;
 
 const SCRIPT: &str = include_str!("worker.js");
@@ -26,10 +26,10 @@ pub(super) struct Worker {
 impl Worker {
     /// Start the worker, or say why Node.js is not available.
     pub(super) fn spawn() -> Result<Self, String> {
-        let node = node_binary().ok_or_else(|| {
-            String::from("Node.js was not found; install it or set VIZE_NODE to its path")
+        let mut command = runtime_command().ok_or_else(|| {
+            String::from("Node.js or Bun was not found; install one or set VIZE_NODE to its path")
         })?;
-        let mut child = Command::new(&node)
+        let mut child = command
             .args(["--input-type=module", "-e", SCRIPT])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -98,10 +98,10 @@ impl Drop for Worker {
     }
 }
 
-/// `VIZE_NODE`, or `node` on `PATH`.
-fn node_binary() -> Option<PathBuf> {
+/// `VIZE_NODE`, or the runtime on `PATH`.
+fn runtime_command() -> Option<Command> {
     if let Some(path) = std::env::var_os("VIZE_NODE").filter(|path| !path.is_empty()) {
-        return Some(PathBuf::from(path));
+        return Some(Command::new(path));
     }
-    which::which("node").ok()
+    JsRuntime::find().map(|runtime| runtime.command())
 }

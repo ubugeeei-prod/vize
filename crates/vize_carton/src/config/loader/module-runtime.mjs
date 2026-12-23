@@ -190,6 +190,14 @@ function failedConfigModuleObservation(error) {
   }
   return { paths: [...paths], complete };
 }
+// Bun has no module hooks, but its require cache lists every loaded file, ES
+// modules included. It cannot show failed or symlinked requests, nor files that
+// were already loaded, so a graph read from it is never called complete.
+const bunModules = process.versions.bun ? createRequire(import.meta.url).cache : undefined;
+/** Whether this runtime can report the files a config loads. */
+function tracksImports(registerModuleHooks) {
+  return typeof registerModuleHooks === "function" || bunModules !== undefined;
+}
 /** Keep runtime imports observable until the optional export evaluator settles. */
 async function captureConfigEvaluation(
   load,
@@ -201,16 +209,30 @@ async function captureConfigEvaluation(
   ownedAdapter,
   timings,
   boundary,
+  engineDirectory,
 ) {
   const files = new Set([configPath]);
   const requestedFiles = new Set();
   let complete = true;
   let moduleGraphLoaded = false;
   const owners = new Set([pathToFileURL(configPath).href]);
-  const isPrivate = (path) => {
-    if (!privateDirectory) return false;
-    const inside = relative(privateDirectory, path);
+  const isInside = (directory, path) => {
+    if (!directory) return false;
+    const inside = relative(directory, path);
     return inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside);
+  };
+  const isPrivate = (path) => isInside(privateDirectory, path);
+  const loadedBefore =
+    typeof registerModuleHooks !== "function" && bunModules
+      ? new Set(Object.keys(bunModules))
+      : undefined;
+  const addBunModules = () => {
+    if (!loadedBefore) return;
+    complete = false;
+    for (const path of Object.keys(bunModules)) {
+      if (loadedBefore.has(path) || !isAbsolute(path)) continue;
+      if (!isPrivate(path) && !isInside(engineDirectory, path)) files.add(path);
+    }
   };
   const hooks =
     typeof registerModuleHooks === "function"
@@ -266,6 +288,7 @@ async function captureConfigEvaluation(
     } finally {
       finish();
     }
+    addBunModules();
     return { namespace, value, dependencies: [...files] };
   } catch (error) {
     if (
@@ -293,6 +316,7 @@ async function captureConfigEvaluation(
       complete = observed.complete && (privateDirectory === undefined || moduleGraphLoaded);
       for (const path of observed.paths) if (!isPrivate(path)) files.add(path);
     } catch {}
+    addBunModules();
     throw error;
   } finally {
     hooks?.deregister();
@@ -356,7 +380,7 @@ export async function importConfigModuleWithDependencies(
     }
     // The public CLI can retain its explicit TypeScript transform fallback. Native
     // editor snapshots always request the complete real import graph instead.
-    if (typeof registerModuleHooks !== "function") {
+    if (!tracksImports(registerModuleHooks)) {
       if (evaluate) {
         throw new Error(
           "Tracking imports while evaluating a Vite config requires Node.js 22.15 or newer. Upgrade Node.js; an installed config bundler alone cannot track runtime imports.",
@@ -473,6 +497,7 @@ export async function importConfigModuleWithDependencies(
         adapter,
         timings,
         boundary,
+        engineDirectory,
       );
       return result;
     } catch (error) {
