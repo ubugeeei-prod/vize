@@ -46,8 +46,8 @@ Compiler, lint and format rows use the recorded single-thread configurations. Li
 | Musea                                           | 240    | —                      | n/a      | 110.9ms | unavailable   |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-en-light.svg" alt="Time taken, shorter is faster. Every measured step is shown, including the slower ones." width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-en-dark.svg" alt="Time taken, shorter is faster. Every measured step is shown, including the slower ones." width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-en-light.svg" alt="Each step has its own time scale. Compare bars only within the same step." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-en-dark.svg" alt="Each step has its own time scale. Compare bars only within the same step." width="720">
 </p>
 
 Each comparison is existing-tool time divided by Vize time. Every measured row is shown, including slower rows. The complete snapshot also includes rejected comparators and Musea stages, which have no equivalent incumbent.

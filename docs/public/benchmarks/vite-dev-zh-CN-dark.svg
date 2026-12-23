@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="692" viewBox="0 0 720 692" role="img" aria-labelledby="title desc">
-<title id="title">Vite 开发服务器 · 1,000 个组件</title><desc id="desc">所用时间，越短越快。包括较慢步骤在内的全部实测步骤。</desc>
+<title id="title">Vite 开发服务器 · 1,000 个组件</title><desc id="desc">每个步骤的时间刻度不同。请仅在同一步骤内比较条形长度。</desc>
 <rect width="720" height="692" rx="6" fill="#161616"/>
 <g transform="translate(24 24)">
 <text x="0.0" y="18.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="17" font-weight="600" fill="#e8e4dc">Vite 开发服务器 · 1,000 个组件</text>
-<text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#a19e96">所用时间，越短越快。包括较慢步骤在内的全部实测步骤。</text>
+<text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#a19e96">每个步骤的时间刻度不同。请仅在同一步骤内比较条形长度。</text>
 <text x="0.0" y="78.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#e8e4dc">服务器启动</text>
 <text x="0.0" y="100.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">@vitejs/plugin-vue</text>
 <rect x="200" y="91" width="346.2" height="10" fill="#6d6a63"/>

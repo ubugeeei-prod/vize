@@ -235,10 +235,13 @@ export function typecheckChart(
   const first = finished[0];
   if (!surface || !first) return null;
   const text = CHART_TEXT[locale];
-  const agree = finished.every((row) => sameDiagnostics(row, first));
-  const note = agree
-    ? text.typecheckNote(String(first.correctness?.diagnosticCount ?? 0))
-    : text.typecheckMismatch;
+  const agree = rows.every((row) => sameDiagnostics(row, first));
+  const note =
+    finished.length !== rows.length
+      ? text.typecheckUnfinished
+      : agree
+        ? text.typecheckNote(String(first.correctness?.diagnosticCount ?? 0))
+        : text.typecheckMismatch;
   const title = text.typecheck(surface.files.toLocaleString("en-US"));
   const svg = new Svg(theme);
   let y = header(svg, title, note) + 6;
