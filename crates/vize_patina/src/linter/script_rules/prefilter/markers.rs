@@ -16,6 +16,7 @@ use super::js_source::{imports_from_vue, source_may_define_component_options};
 /// per rule. A block now scans for a needle at most once.
 pub(in crate::linter::script_rules) struct BlockMarkers<'s> {
     source: &'s str,
+    pairs: OnceCell<BytePairs>,
     found: RefCell<FxHashMap<&'static [u8], bool>>,
     component_options: OnceCell<bool>,
     vue_import: OnceCell<bool>,
@@ -25,6 +26,7 @@ impl<'s> BlockMarkers<'s> {
     pub(in crate::linter::script_rules) fn new(source: &'s str) -> Self {
         Self {
             source,
+            pairs: OnceCell::new(),
             found: RefCell::default(),
             component_options: OnceCell::new(),
             vue_import: OnceCell::new(),
@@ -37,6 +39,14 @@ impl<'s> BlockMarkers<'s> {
 
     /// Whether the block contains `needle`.
     pub(super) fn contains(&self, needle: &'static [u8]) -> bool {
+        // Most needles are absent, and nearly all of those have a byte pair
+        // the block never spells.
+        let pairs = self
+            .pairs
+            .get_or_init(|| BytePairs::of(self.source.as_bytes()));
+        if !pairs.may_contain(needle) {
+            return false;
+        }
         if let Some(found) = self.found.borrow().get(needle) {
             return *found;
         }
@@ -57,5 +67,68 @@ impl<'s> BlockMarkers<'s> {
         *self
             .vue_import
             .get_or_init(|| imports_from_vue(self.source.as_bytes()))
+    }
+}
+
+/// A 4,096-bit filter of the adjacent byte pairs a block spells.
+struct BytePairs([u64; 64]);
+
+impl BytePairs {
+    fn of(bytes: &[u8]) -> Self {
+        let mut pairs = [0_u64; 64];
+        for (first, second) in bytes.iter().zip(bytes.iter().skip(1)) {
+            let (word, bit) = Self::slot(*first, *second);
+            if let Some(word) = pairs.get_mut(word) {
+                *word |= bit;
+            }
+        }
+        Self(pairs)
+    }
+
+    /// Letters differ in their low six bits, so letter pairs never collide
+    /// with other letter pairs.
+    #[inline]
+    const fn slot(first: u8, second: u8) -> (usize, u64) {
+        ((first & 63) as usize, 1 << (second & 63))
+    }
+
+    fn may_contain(&self, needle: &[u8]) -> bool {
+        needle
+            .iter()
+            .zip(needle.iter().skip(1))
+            .all(|(first, second)| {
+                let (word, bit) = Self::slot(*first, *second);
+                self.0.get(word).is_some_and(|word| word & bit != 0)
+            })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::BlockMarkers;
+
+    #[test]
+    fn answers_like_a_plain_search() {
+        let source = "import { ref } from 'vue'\nconst total = computed(() => a.b)";
+        let markers = BlockMarkers::new(source);
+        for needle in [
+            "ref",
+            "computed",
+            "vue",
+            "vuex",
+            "defineProps",
+            "$",
+            "=",
+            "x",
+        ] {
+            for _ in 0..2 {
+                assert_eq!(
+                    markers.contains(needle.as_bytes()),
+                    source.contains(needle),
+                    "{needle}"
+                );
+            }
+        }
+        assert!(!BlockMarkers::new("").contains(b"ref"));
     }
 }

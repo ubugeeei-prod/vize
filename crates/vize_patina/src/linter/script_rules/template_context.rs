@@ -41,3 +41,21 @@ fn block_has_active_template_ast_rule(
             && entry_may_match(linter, entry, &markers, filename)
     })
 }
+
+/// Whether an active template check looks for a name `template` can spell.
+///
+/// A name is spelled literally, through a JavaScript escape, or through a
+/// character reference: a numeric one, or `&dollar;`, the only named one that
+/// decodes to a character of these names.
+pub(super) fn template_may_reference(
+    linter: &Linter,
+    template: &crate::markup::LintInput<'_>,
+) -> bool {
+    let source = template.surface().source.as_bytes();
+    let spells = |text: &str| memchr::memmem::find(source, text.as_bytes()).is_some();
+    let mut names = active_builtin_script_rule_entries(linter, true)
+        .filter_map(|entry| resolved_rule(linter, entry).template_check())
+        .map(|rule| rule.reference_name())
+        .peekable();
+    names.peek().is_some() && (names.any(spells) || ["\\", "&#", "&dollar"].into_iter().any(spells))
+}

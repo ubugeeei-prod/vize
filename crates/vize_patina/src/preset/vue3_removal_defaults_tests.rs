@@ -194,3 +194,32 @@ fn define_component_modules_are_components() {
         )
     );
 }
+
+/// The template checks look for a spelling before they read references. A name
+/// written through an escape or a character reference still counts.
+#[test]
+fn removed_template_names_are_found_however_they_are_spelled() {
+    let linter =
+        Linter::with_preset(LintPreset::Opinionated).with_vue_version(Some(VueVersion::V3));
+    let reported = |attribute: &str| {
+        let source = format!("<template>\n  <Child v-bind=\"{attribute}\" />\n</template>\n");
+        linter
+            .lint_sfc(&source, "Names.vue")
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.rule_name.contains("no-deprecated-dollar-"))
+            .count()
+    };
+    assert_eq!(
+        [
+            "$listeners",
+            "$scopedSlots",
+            r"\u0024listeners",
+            "&#36;listeners",
+            "&dollar;scopedSlots",
+            "$attrs",
+        ]
+        .map(reported),
+        [1, 1, 1, 1, 1, 0]
+    );
+}

@@ -59,10 +59,12 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
             })
         })
         .map(|(artifact, offset)| {
-            (
-                vize_croquis::drawer::collect_lint_template_references(artifact.lint_template()),
-                offset,
-            )
+            let references = if template_context::template_may_reference(linter, artifact) {
+                vize_croquis::drawer::collect_lint_template_references(artifact.lint_template())
+            } else {
+                Default::default()
+            };
+            (references, offset)
         });
     // Resolve actual configured capabilities once. Script-bearing SFCs defer
     // emission until the existing clean script parses can positively witness a
