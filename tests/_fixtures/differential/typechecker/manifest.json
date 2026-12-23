@@ -67894,6 +67894,50 @@
       }
     },
     {
+      "id": "typechecker/nested-tsconfig-after-syntax-error",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "nested-batch-config/App.vue.txt",
+          "role": "sfc-importing-through-a-path-alias",
+          "sha256": "c242bac83172c8c8d5f3264a71f40e1ebd0eb8714aa946915fb9bb39671d10fd"
+        },
+        {
+          "path": "nested-batch-config/bad.ts.txt",
+          "role": "module-with-a-syntax-error",
+          "sha256": "08533da56f4cb5c33b9da5a440e38cd8f2bfa21864adefb1a3797c62ab6bc6c0"
+        },
+        {
+          "path": "nested-batch-config/playground.tsconfig.json.txt",
+          "role": "configuration-below-the-project-root",
+          "sha256": "9925053c33cee9b29c8059e083040fb2f51a72dfb25c7cc57de79d0c35141329"
+        },
+        {
+          "path": "nested-batch-config/value.ts.txt",
+          "role": "aliased-module",
+          "sha256": "a11d4f6bfc33bb1897f6d0625c134cbc5d76b547dc09a656cf10a2d68ee4b5ba"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_nested_tsconfig_cli; a syntax error in one file keeps the path aliases and the type errors of a tsconfig below the project root, with TypeScript 7.0.2 and 7.1.2. Input-only registration; no native parity is claimed."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/npm-runtime-props-13238/reported-project",
       "state": "active",
       "targets": [
