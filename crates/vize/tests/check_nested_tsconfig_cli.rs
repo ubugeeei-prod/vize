@@ -15,10 +15,6 @@ macro_rules! fixture {
     };
 }
 
-/// TypeScript prints this when its input closes before it has handled `exit`.
-/// The two race, so the line may or may not appear.
-const TEARDOWN: &str = "error handling method 'exit': EOF\n";
-
 #[test]
 fn a_syntax_error_keeps_the_type_errors_of_a_nested_tsconfig() {
     let Some(corsa_path) = corsa_requirement::required_or_skip(
@@ -56,9 +52,9 @@ fn a_syntax_error_keeps_the_type_errors_of_a_nested_tsconfig() {
             .args(["--tsconfig", "playground/tsconfig.json"])
             .output()
             .unwrap();
-        // The session is the planned route here, so Vize announces nothing.
-        let stderr = String::from_utf8(output.stderr).unwrap();
-        assert!(stderr.is_empty() || stderr == TEARDOWN, "{stderr:?}");
+        // The session is the planned route here and closes cleanly, so
+        // nothing is announced.
+        assert_eq!(String::from_utf8(output.stderr).unwrap(), "");
         assert_eq!(output.status.code(), Some(1));
         let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(
