@@ -22629,6 +22629,37 @@
       }
     },
     {
+      "id": "linter/media-has-caption-bound-literals",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "media-has-caption-bound-literals",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "0a6ed7e54f95896b8260e0215abc6d0b3cd9aad16f39fb3c9b029f01a443adc3"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/mixed-document-phase-13015",
       "state": "active",
       "targets": [
