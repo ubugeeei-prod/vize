@@ -283,6 +283,13 @@ export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { rea
 type $RequiredSlotKeys<__S> = { [__K in keyof __S]-?: undefined extends __S[__K] ? never : __K }[keyof __S];
 type $MissingRequiredSlots<__S, __P> = Exclude<$RequiredSlotKeys<__S>, keyof __P>;
 export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };
+// The slots of a native functional component's call result `N`; every other
+// provider keeps its own slot navigation and stays open here. Declared once so
+// a usage instantiates it instead of spelling it, and a generated component
+// stops at the marker check its props already made.
+export type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;
+// A type the installed `vue` lacks is an error type; it contributes nothing.
+export type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;
 export type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;
 export type $ProvidedSlotChildren<__T extends unknown[]> = __T extends [infer __Only] ? __Only | __T : __T;
 }

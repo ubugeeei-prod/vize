@@ -65,6 +65,8 @@ shared_type_refs! {
     STRUCTURAL_SLOTS => ("$StructuralSlots", "$StructuralSlots"),
     NAVIGATION_SLOTS => ("$NavigationSlots", "$NavigationSlots"),
     REQUIRED_SLOTS => ("$RequiredSlots", "$RequiredSlots"),
+    NATIVE_SLOT_CONTRACT => ("$NativeSlotContract", "$NativeSlotContract"),
+    RESOLVED_VUE_TYPE => ("$ResolvedVueType", "$ResolvedVueType"),
     SLOT_CHILDREN => ("$SlotChildren", "$SlotChildren"),
     PROVIDED_SLOT_CHILDREN => ("$ProvidedSlotChildren", "$ProvidedSlotChildren"),
     SLOT_HOST_SLOTS => ("$SlotHostSlots", "$SlotHostSlots"),
