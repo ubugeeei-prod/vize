@@ -301,14 +301,15 @@ impl ProjectionMapping {
         Some((start + self.authored_base, end + self.authored_base))
     }
 
-    /// The authored range of the widest row lying inside a checker range whose
+    /// The authored range of the first row lying inside a checker range whose
     /// start has no row: a give-up over a whole generated call (`TS2589` on
-    /// `check({ ...props })`) belongs to the construct its literal maps to.
+    /// `check({ ...props })`) belongs to the construct its literal's opening
+    /// brace maps to, not to one of the values inside.
     pub fn enclosed_range_to_authored(&self, start: usize, end: usize) -> Option<(usize, usize)> {
         self.spans
             .iter()
             .filter(|span| start <= span.gen_range.start && span.gen_range.end <= end)
-            .max_by_key(|span| span.gen_range.len())
+            .min_by_key(|span| span.gen_range.start)
             .map(|span| {
                 (
                     span.src_range.start + self.authored_base,

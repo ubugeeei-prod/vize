@@ -151,3 +151,23 @@ fn a_give_up_over_a_mapped_call_lands_on_its_authored_owner() {
         AssembledOrigin::GeneratedGiveUp(2589)
     );
 }
+
+/// The tag owns only the literal's opening brace, and each value has its own,
+/// wider row. No single value is the cause, so the tag still wins.
+#[test]
+fn a_give_up_over_a_call_with_mapped_values_lands_on_the_tag() {
+    let tag = CALL_SFC.find("CountTo").unwrap();
+    let bind = CALL_SFC.find("v-bind").unwrap();
+    let brace = CALL.find('{').unwrap();
+    let spread = CALL.find("props").unwrap();
+    // The generator records the values before the tag.
+    let mapping = ProjectionMapping::from_spans(vec![
+        VizeMapping::new(spread..spread + 5, bind..bind + 14),
+        VizeMapping::new(brace..brace + 1, tag..tag + 7),
+    ]);
+    let end = CALL.find(';').unwrap() + 1;
+    assert_eq!(
+        mapping.enclosed_range_to_authored(0, end),
+        Some((tag, tag + 7))
+    );
+}
