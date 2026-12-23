@@ -1,5 +1,5 @@
 import sys,os,subprocess,json,hashlib,shutil,time,re,glob; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import gen
-W,X,TSC=[os.path.realpath(a) for a in sys.argv[1:]]; H=os.path.join(X,'home'); EXE='.exe' if os.name=='nt' else ''; LINUX=sys.platform=='linux'
+W,X,TSC=[os.path.realpath(a) for a in sys.argv[1:]]; H=os.path.join(X,'home'); EXE='.exe' if os.name=='nt' else ''; LINUX=sys.platform=='linux'; ONLY=os.environ.get('ONLY','')
 ENV=dict(os.environ,CORSA_PATH=TSC,HOME=H,XDG_CACHE_HOME=H,LOCALAPPDATA=H,USERPROFILE=H); VUE=os.path.realpath(W+'/node_modules/vue') if os.path.exists(W+'/node_modules/vue') else os.path.realpath(W+'/tests/node_modules/vue')
 def clear(d): shutil.rmtree(H,True); shutil.rmtree(d+'/node_modules/.vize',True); os.makedirs(H,exist_ok=True)
 def run(v,d,args,keep=False,pre=(),n=None):
@@ -38,7 +38,7 @@ def same(name,d,args,kept=True,profile=False):
         for v in('base','head'):
             clear(d); r=subprocess.run([os.path.join(X,f'bin-{v}{EXE}'),'check',*args,'--quiet','--profile'],cwd=d,env=ENV,capture_output=True,text=True,encoding='utf-8'); o=r.stdout+r.stderr; print('   ',v,re.findall(r'\(collect.*\)',o),[re.sub(r'\s+',' ',l).strip() for l in o.splitlines() if 'package_layout.' in l],flush=True)
 A=['--no-config','--tsconfig','tsconfig.json']; P3=(5,10,20) if LINUX else (10,)
-for kind in ('ordinary','relative','subpath','barrel','dist','cycle','versions','errors','preserve'):
+for kind in () if ONLY=='real' else ('ordinary','relative','subpath','barrel','dist','cycle','versions','errors','preserve'):
     for P in P3 if kind in('ordinary','relative','subpath','barrel','dist') else (5,):
         d=os.path.join(X,'w',f'{kind}{P}'); os.makedirs(d)
         if kind=='ordinary': gen.ordinary(d,P*30,VUE); os.makedirs(d+'/packages')
@@ -59,13 +59,13 @@ def edits(V):
     edit('restore through link',lambda:wr(d+'/packages/p2/node_modules/@w/p1/src/Newer.vue','<script setup lang="ts">defineProps<{ must: number }>()</script><template><i/></template>'))
     edit('exports',lambda:(wr(p1+'/public.ts',"export { default as New } from './S0.vue';\nexport { default as S0 } from './S0.vue';\n"),sub(d+'/packages/p1/package.json','./src/index.ts','./src/public.ts')))
     edit('new import',lambda:(gen.link('../../../p4',d+'/packages/p2/node_modules/@w/p4'),wr(d+'/packages/p2/src/Use2.vue','<script setup lang="ts">import { S3 } from "@w/p4"</script><template><S3 /></template>')))
-edits('base'); edits('head')
+if ONLY!='real': edits('base'); edits('head')
 print('edits base equals head',{n:v[0]==v[1] for n,v in EDITS.items()}); bad+=sum(v[0]!=v[1] for v in EDITS.values())
 if LINUX:
-    for v in('base','head'):
+    for v in () if ONLY=='real' else ('base','head'):
         for k in('ordinary20','subpath10'):
             p,_=run(v,f'{X}/w/{k}',A,n='1',pre=('valgrind','--tool=callgrind',f'--callgrind-out-file={X}/cg/{k}.{v}')); print(k,v,'instructions',re.search(r'Collected : (\d+)',p.stderr)[1],flush=True)
-    for r in sorted(glob.glob(X+'/real/*')):
+    for r in ([] if ONLY=='gen' else sorted(glob.glob(X+'/real/'+os.environ.get('REAL','*')))):
         c=[]
         for q,ds,fs in os.walk(r):
             ds[:]=[x for x in ds if x not in('node_modules','.git','dist')]
