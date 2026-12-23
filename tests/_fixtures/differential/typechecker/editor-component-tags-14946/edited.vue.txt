@@ -2,7 +2,7 @@
 import { defineComponent, ref } from "vue";
 
 const SORT_OPTIONS = ["name", "date"];
-const SortMenu = { name: "menu" };
+const SortMenu = { sortKey: "date" };
 const selected = ref(SORT_OPTIONS[0]);
 </script>
 
