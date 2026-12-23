@@ -227,7 +227,6 @@ originais.
     "vize:check:json": "vize check --format json --quiet",
     "vize:check:virtual-ts": "vize check --show-virtual-ts src/components/App.vue",
     "vize:check:profile": "vize check --profile src",
-    "vize:check:single-server": "vize check --servers 1 src",
     "vize:check:declarations": "vize check --declaration --declaration-dir dist/types"
   }
 }

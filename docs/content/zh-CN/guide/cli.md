@@ -235,7 +235,7 @@ vize check --profile src
 | `-q, --quiet`       | 仅节目摘要                                |
 | `--profile`         | 将配置文件伪影写入`node_modules/.vize`    |
 | `--corsa-path`      | 覆盖 Corsa 可执行路径                     |
-| `--servers`         | 保留的Corsa服务器数量;仅支持`1`           |
+| `--servers`         | 检查程序的数量（`1`–`32`，默认 `1`）；大于 `1` 时可能产生误报 |
 | `--declaration`     | 输出`.d.ts`                               |
 | `--declaration-dir` | Output directory for emitted declarations |
 

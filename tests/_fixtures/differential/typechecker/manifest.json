@@ -68528,6 +68528,65 @@
       }
     },
     {
+      "id": "typechecker/package-global-one-program/default-program",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "package-global-one-program/Page.vue.txt",
+          "role": "package-global-consumer",
+          "sha256": "6542d0b95878cbdfc312b609ea76e85f3adac6efca0c7321322be4c11051ce4a"
+        },
+        {
+          "path": "package-global-one-program/Loader.vue.txt",
+          "role": "package-importer",
+          "sha256": "d0b72d60adcf3ebdab73bf864945581d7c52317e2e46738c7fec643db74ec9b2"
+        },
+        {
+          "path": "package-global-one-program/Wrong.vue.txt",
+          "role": "authored-error-control",
+          "sha256": "1ece5cba3d35f567403e99970405f420457a750473fcfa6224c05dc36ae8778e"
+        },
+        {
+          "path": "package-global-one-program/index.d.mts.txt",
+          "role": "package-entry",
+          "sha256": "4eca2ee035c4d916a99efe4b9ccdc5920352294952b2286d05d43c36b545c9f6"
+        },
+        {
+          "path": "package-global-one-program/chunk.d.mts.txt",
+          "role": "package-global-declaration",
+          "sha256": "69e983439158276bc146d8b43ab4101c1ac9f88ac776081b863e73b5c1836bb2"
+        },
+        {
+          "path": "package-global-one-program/package.json.txt",
+          "role": "package-manifest",
+          "sha256": "62a0de1c987576804ea44ae3566404d02c4309a7c551b0a89254062dcfe4fe49"
+        },
+        {
+          "path": "package-global-one-program/tsconfig.json.txt",
+          "role": "project-config",
+          "sha256": "8da56e85ae9dd91a90d6fa74c847ddb5befb1fd0282f9150b784be5a03083235"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_package_global_program_cli::default_check_sees_a_package_global_from_every_file; 200 SFCs read a global that only one importing SFC loads, and one authored type error stays reported. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/page-route-normalization-11776",
       "state": "active",
       "targets": [

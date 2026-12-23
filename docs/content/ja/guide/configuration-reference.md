@@ -217,7 +217,7 @@ Vue のルールは `vue.linter.rules`、Oxlint のルールは従来どおり `
 
 インストール済みの特定の `lib/tsc` 実行ファイルを指定する必要がなければ、`corsaPath` は省略してください。アンビエント宣言、自動生成された auto-import ファイル、パスエイリアス、Vue の `ComponentCustomProperties` の宣言は、プロジェクトの `tsconfig.json` に残します。`--tsconfig` や `--corsa-path` をコマンドで上書きする場合は、`vize:check:app` などのパッケージスクリプトにまとめます。
 
-`vue.typeChecker.servers` は Corsa プロセス数の上限です。`1`〜`32` を指定でき、`0` と `32` を超える値は設定エラーになります。省略時は、対象プロジェクトと利用可能な CPU に応じて並列度を調整します。
+`vue.typeChecker.servers` は検査を分けるプログラム数です（デフォルト `1`）。`1`〜`32` を指定でき、`0` と `32` を超える値は設定エラーになります。2 以上では、パッケージが宣言するグローバルを見落として誤ったエラーが出ることがあります。
 
 <span id="美術館のオプション"></span>
 

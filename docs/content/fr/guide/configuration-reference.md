@@ -133,7 +133,7 @@ export default defineConfig({}).withVue({
 
 `vue.typeChecker.tsconfig` sélectionne un autre projet TypeScript. Utilisez `vue.typeChecker.corsaPath` uniquement pour sélectionner un exécutable de vérification installé, jamais pour changer les types Vue. `corsaPath` est partagé par `vize check`, le lint sensible aux types et `vize lsp`. Laissez-le absent sauf si vous devez sélectionner un exécutable `lib/tsc` précis.
 
-`vue.typeChecker.servers` limite les processus de vérification parallèles (`1` à `32`). Sans valeur explicite, Vize adapte la concurrence au projet et aux processeurs disponibles.
+`vue.typeChecker.servers` répartit la vérification sur plusieurs programmes (`1` à `32`, `1` par défaut). Avec plusieurs programmes, des globales déclarées par un paquet peuvent manquer et provoquer de fausses erreurs.
 
 ## Options Musea
 

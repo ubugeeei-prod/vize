@@ -205,8 +205,9 @@ complete option objects. Unknown rule option fields are rejected.
 
 `vue.typeChecker.tsconfig` selects another TypeScript project. Use
 `vue.typeChecker.corsaPath` only to select an installed checker executable, not
-Vue types. `vue.typeChecker.servers` limits parallel checker processes (`1`–`32`);
-when omitted, Vize tunes concurrency to the project and available CPUs.
+Vue types. `vue.typeChecker.servers` (`1`–`32`, default `1`) splits a
+project across several checker programs, which can miss globals that a package
+declares and report false errors.
 
 ## Musea Options
 

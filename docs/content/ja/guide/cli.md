@@ -286,8 +286,8 @@ vize check --profile src
 | `--profile`         | `node_modules/.vize` にプロファイルを書き込む                |
 | `--corsa-path`      | ネイティブ TypeScript（Corsa）実行ファイルのパスを指定する   |
 | `--tsrs-path`       | 実験的な tsrs 実行ファイルを使用する                         |
-| `--servers`         | 並列に起動する Corsa CLI サーバー数（`1`〜`32`）。省略時は自動調整 |
-| `--checkers`        | Corsa プロセスごとのチェッカー数（デフォルト `1`）           |
+| `--servers`         | 検査を分けるプログラム数（`1`〜`32`、デフォルト `1`）。2 以上ではパッケージのグローバルを見落とし、誤ったエラーが出ることがある |
+| `--checkers`        | プログラムごとのチェッカー数（デフォルトは最大 `8`、`--servers 2` 以上では `1`） |
 | `--declaration`     | `.d.ts` を出力する                                           |
 | `--declaration-dir` | 宣言ファイルの出力先                                         |
 

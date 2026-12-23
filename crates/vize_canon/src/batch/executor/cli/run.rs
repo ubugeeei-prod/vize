@@ -1,7 +1,6 @@
 use super::{
     CliCheckFailure, CliCheckResult, CorsaError, CorsaResult, Path, TypeCheckResult,
-    VirtualProject, is_vue_original, partition_virtual_files, profile, run_cli_for_config,
-    shard_count,
+    VirtualProject, partition_virtual_files, profile, run_cli_for_config,
 };
 
 pub(in crate::batch::executor) fn check_with_cli(
@@ -21,16 +20,14 @@ pub(in crate::batch::executor) fn check_with_cli_classified(
     run_cli_for_config(corsa_path, project, &config_path, checkers, &|_| true)
 }
 
-/// Run the project check sharded across `servers` concurrent Corsa CLI
-/// processes. Corsa's own checker pool saturates around four cores, so on
-/// wider machines a single process leaves most of the CPU idle; partitioning
-/// the project along the connected components of its import graph restores
-/// the parallelism while keeping each shard's program disjoint.
+/// Run the project check partitioned across `servers` concurrent Corsa CLI
+/// processes. Only an explicit `--servers` asks for this.
 ///
 /// Ambient `.d.ts` files and sources carrying module/global declarations are
-/// included in every shard so augmentations behave exactly as in the single
-/// program. Each diagnostic is reported by the shard that owns its file, so
-/// the merged result matches an unsharded run.
+/// included in every shard, and each diagnostic is reported by the shard that
+/// owns its file. The result can still differ from a single program: a global
+/// that a package declares is known only to the shard whose files load that
+/// package, so another shard can report a false TS2304.
 pub(in crate::batch::executor) fn check_with_cli_sharded(
     corsa_path: &Path,
     project: &VirtualProject,
@@ -115,42 +112,4 @@ pub(in crate::batch::executor) fn check_with_cli_sharded(
         return Err(error);
     }
     Ok(merged)
-}
-
-/// Pick the shard count for a project when the caller did not request one.
-pub(in crate::batch::executor) fn auto_server_count(
-    project: &VirtualProject,
-    checkers: usize,
-    concurrent_programs: usize,
-) -> usize {
-    let vue_files = project
-        .virtual_files_sorted()
-        .iter()
-        .filter(|file| is_vue_original(&file.original_path))
-        .count();
-    let threads = std::thread::available_parallelism()
-        .map(std::num::NonZero::get)
-        .unwrap_or(1);
-    shard_count(
-        threads_per_program(threads, concurrent_programs),
-        checkers,
-        vue_files,
-    )
-}
-
-fn threads_per_program(threads: usize, concurrent_programs: usize) -> usize {
-    (threads.max(1) / concurrent_programs.max(1)).max(1)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::threads_per_program;
-
-    #[test]
-    fn concurrent_programs_share_the_outer_process_budget() {
-        assert_eq!(threads_per_program(32, 1), 32);
-        assert_eq!(threads_per_program(32, 8), 4);
-        assert_eq!(threads_per_program(4, 8), 1);
-        assert_eq!(threads_per_program(0, 0), 1);
-    }
 }

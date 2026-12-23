@@ -1,0 +1,4 @@
+declare global {
+  const fromPackage: (name: string) => string;
+}
+export declare const marker: string;
