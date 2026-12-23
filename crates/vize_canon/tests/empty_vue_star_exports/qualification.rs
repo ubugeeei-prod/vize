@@ -50,6 +50,7 @@ pub(super) fn native(executable: &Path) -> Value {
     // The historical CI step runs 7.0.2, and the shared runtime is 7.1.2.
     // TypeScript 7.1 exits with 2 instead of 1 when a check reports an error.
     let version_number = manifest["version"].as_str().unwrap();
+    receipt["version"] = json!(version_number);
     receipt["errorExitCode"] = match version_number {
         "7.0.2" => json!(1),
         "7.1.2" => json!(2),

@@ -35,7 +35,7 @@ struct Member {
     sha256: String,
 }
 
-fn expected(current_providers: bool) -> (Value, Value) {
+fn expected(current_providers: bool, native_version: &str) -> (Value, Value) {
     let path = support::corpus().join("malformed-membership/manifest.json");
     let bytes = fs::read(path).unwrap();
     assert_eq!(
@@ -266,7 +266,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     static_slot_name_generated::apply(&mut manifest, &mut members);
     component_display_names_generated::apply(&mut manifest, &mut members);
     public_slot_instance_generated::apply(&mut manifest, &mut members);
-    native_library::apply(&mut manifest, &mut members);
+    native_library::apply(&mut manifest, &mut members, native_version);
     (manifest, json!(members))
 }
 
@@ -466,7 +466,8 @@ pub(super) fn validate(packet: &Value, files: &Value) -> Value {
         packet["wholeNativeLoadedFileListingPartition"]["kind"],
         "single-malformed-case-syntax-prefix"
     );
-    let (manifest, expected) = expected(true);
+    let native_version = packet["officialNativeCustody"]["version"].as_str().unwrap();
+    let (manifest, expected) = expected(true, native_version);
     let roots = roots(packet)
         .expect("only actual validated native/project/authenticated shared provider roots");
     provider_roster::validate(

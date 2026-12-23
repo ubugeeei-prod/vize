@@ -3,7 +3,7 @@ use super::*;
 /// Exercise the actual normalizer/comparator with captured triplets and model roots.
 /// This parser control has zero native, provider or actual loaded-file credit.
 pub(crate) fn controls() {
-    let (_, expected) = expected(false);
+    let (_, expected) = expected(false, "7.1.2");
     let temporary = tempfile::tempdir().unwrap();
     let base = temporary.path().canonicalize().unwrap();
     let providers = base.join("node_modules/.pnpm");
