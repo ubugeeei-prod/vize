@@ -150,7 +150,6 @@ fn actual_setup_imports_are_hoisted_and_same_imports_are_deduplicated() {
 #[test]
 fn split_statements_unsupported_setup_exports_and_import_conflicts_are_refused() {
     for source in [
-        "<script>const width =</script><script setup>window.innerWidth;</script><template />",
         "<script>const width = window.innerWidth;</script><script setup>export const local = 0;</script><template />",
         "<script>import { read } from 'first';</script><script setup>import { read } from 'second'; window.innerWidth;</script><template />",
     ] {
@@ -161,6 +160,11 @@ fn split_statements_unsupported_setup_exports_and_import_conflicts_are_refused()
                 .is_empty()
         );
     }
+    let source =
+        "<script>const width =</script><script setup>window.innerWidth;</script><template />";
+    let found = linter().lint_sfc(source, "Unsupported.vue").diagnostics;
+    let rules: Vec<_> = found.iter().map(|found| found.rule_name).collect();
+    assert_eq!(rules, ["parser/script"]);
 }
 
 #[test]

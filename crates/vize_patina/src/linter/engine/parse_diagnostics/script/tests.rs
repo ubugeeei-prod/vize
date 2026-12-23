@@ -1,0 +1,101 @@
+use crate::linter::Linter;
+use crate::preset::LintPreset;
+
+fn rows(linter: &Linter, source: &str, filename: &str) -> Vec<(&'static str, u32, u32)> {
+    let result = if filename.ends_with(".vue") {
+        linter.lint_sfc(source, filename)
+    } else {
+        linter.lint_script(source, filename)
+    };
+    result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| (diagnostic.rule_name, diagnostic.start, diagnostic.end))
+        .collect()
+}
+
+fn at(source: &str, text: &str) -> u32 {
+    source.find(text).unwrap() as u32
+}
+
+const TEMPLATE: &str = "\n<template><p :key=\"count\">{{ label }}</p></template>\n";
+
+#[test]
+fn an_unread_script_is_one_error_and_hides_what_only_follows_from_it() {
+    let linter = Linter::with_preset(LintPreset::Opinionated);
+    for source in [
+        "<script setup lang=\"ts\">\nconst count: number = ;\n</script>",
+        "<script>\nexport default { data() { return { count: } } }\n</script>",
+    ] {
+        let source = [source, TEMPLATE].concat();
+        let start = at(&source, if source.contains("setup") { ";" } else { "} }" });
+        assert_eq!(
+            rows(&linter, &source, "App.vue"),
+            [("parser/script", start, start + 1)],
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn a_block_that_is_not_this_files_javascript_is_not_reported() {
+    let linter = Linter::with_preset(LintPreset::Opinionated);
+    for script in [
+        "<script lang=\"coffee\">\ncount = -> 1 if\n</script>",
+        "<script src=\"./count.js\">const = ;</script>",
+        "<script setup lang=\"ts\">\nconst count = 1;\nconst label = \"\";\n</script>",
+        "<script setup lang=\"ts\">\nfor await (const label of count) use(label);\n</script>",
+    ] {
+        let source = [script, TEMPLATE].concat();
+        let broken: Vec<_> = rows(&linter, &source, "App.vue")
+            .into_iter()
+            .filter(|row| row.0 == "parser/script")
+            .collect();
+        assert_eq!(broken, [], "{source}");
+    }
+}
+
+#[test]
+fn a_module_that_a_rule_reads_reports_its_syntax_error() {
+    let linter = Linter::with_preset(LintPreset::Opinionated);
+    let source = "import { nextTick } from \"vue\";\nexport const count: number = ;\nnextTick();\n";
+    assert_eq!(
+        rows(&linter, source, "count.ts"),
+        [(
+            "parser/script",
+            at(source, ";\nnext"),
+            at(source, ";\nnext") + 1
+        )]
+    );
+}
+
+#[test]
+fn an_art_file_reports_its_script_once() {
+    let linter = Linter::with_preset(LintPreset::Opinionated);
+    let source = "<script setup lang=\"ts\">\nconst count: number = ;\n</script>\n\n<art title=\"Count\" component=\"./Count.vue\">\n  <variant name=\"Primary\" default><p>{{ count }}</p></variant>\n</art>\n";
+    assert_eq!(
+        rows(&linter, source, "Count.art.vue"),
+        [("parser/script", at(source, ";"), at(source, ";") + 1)]
+    );
+}
+
+#[test]
+fn a_module_that_is_valid_in_its_own_language_is_not_reported() {
+    let linter = Linter::with_preset(LintPreset::Opinionated);
+    for (source, filename) in [
+        (
+            "import { nextTick } from \"vue\";\nexport const App = () => <p>{nextTick}</p>;\n",
+            "App.js",
+        ),
+        (
+            "import { nextTick } from \"vue\";\nexport declare const tick: typeof nextTick;\nexport const count: number;\n",
+            "count.d.ts",
+        ),
+    ] {
+        let broken: Vec<_> = rows(&linter, source, filename)
+            .into_iter()
+            .filter(|row| row.0 == "parser/script")
+            .collect();
+        assert_eq!(broken, [], "{filename}");
+    }
+}

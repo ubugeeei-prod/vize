@@ -15,6 +15,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 await test("setup emits validators preserve compiler ownership and complete CLI packets", () => {
   const fixture = path.join(root, "tests/_fixtures/differential/lint/setup-emits-6097");
   const corpus = JSON.parse(fs.readFileSync(path.join(fixture, "cases.json"), "utf8"));
+  const { corrections } = JSON.parse(
+    fs.readFileSync(path.join(fixture, "script-parse-corrections.json"), "utf8"),
+  );
   const projection = JSON.parse(
     fs.readFileSync(path.join(root, "tests/_fixtures/n8n-cli-adoption.json"), "utf8"),
   );
@@ -114,6 +117,13 @@ await test("setup emits validators preserve compiler ownership and complete CLI 
         expected: currentRuleDocumentationPacket(withoutHelp(wholeJson(entry, findings))),
         expectedStatus: findings.some((finding) => finding.severity === "error") ? 1 : 0,
       };
+      const correction = corrections.find((row) => row.id === entry.id);
+      if (correction) {
+        assert.equal(correction.sourceSha256, entry.sourceSha256);
+        assert.deepEqual(observed.expected[0].messages, []);
+        observed.expected[0].messages.push(correction.cliMessage);
+        observed.expected[0].errorCount = observed.expectedStatus = 1;
+      }
       evidence.runs.push(observed);
       persist();
       observed.input = {
