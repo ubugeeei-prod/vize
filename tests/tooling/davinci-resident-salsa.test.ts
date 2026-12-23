@@ -23,6 +23,7 @@ import {
   repoRoot,
   workspacePackage,
 } from "./support/davinci-stage-dependencies.ts";
+import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
 
 /** The crates allowed to depend on salsa: the resident tier. */
 const residentTier = new Set(["vize_incremental"]);
@@ -119,16 +120,36 @@ function sourcesNamingServer(dir: string): string[] {
     .sort();
 }
 
+/** Whether shipped code in `source` names the adapter macro, other than to define it. */
+function usesAdapter(source: string): boolean {
+  return /(?<!\bmacro_rules\s*!\s*)\bmaestro_language_server\b/.test(maskRustSource(source));
+}
+
 test("only the adapter macro names the language server crate in the vize package", () => {
   assert.deepEqual(sourcesNamingServer("crates/vize/src"), [
     "crates/vize/src/cli/language_server.rs",
   ]);
-  // The macro links the crate wherever it is used: `vize-lsp` and unit tests.
+  // The macro links the crate wherever shipped code uses it: only `vize-lsp`.
   const users = fs
     .readdirSync(path.join(repoRoot, "crates/vize/src"), { recursive: true, encoding: "utf8" })
     .filter((name) => name.endsWith(".rs"))
     .map((name) => name.replaceAll(path.sep, "/"))
-    .filter((name) => /maestro_language_server!\(/.test(readRepoFile(`crates/vize/src/${name}`)))
+    .filter((name) => usesAdapter(readRepoFile(`crates/vize/src/${name}`)))
     .sort();
-  assert.deepEqual(users, ["bin/vize-lsp.rs", "commands/lsp.rs"]);
+  assert.deepEqual(users, ["bin/vize-lsp.rs"]);
+});
+
+test("the adapter check sees every shipped invocation and no test-only one", () => {
+  for (const invocation of [
+    "crate::maestro_language_server!(Injected);",
+    "crate::maestro_language_server! { Injected }",
+    "crate::maestro_language_server ! [Injected];",
+    "use crate::maestro_language_server as adapter;\nadapter!(Injected);",
+  ]) {
+    assert.equal(usesAdapter(`#[cfg(feature = "maestro")]\n${invocation}\n`), true, invocation);
+    assert.equal(usesAdapter(`#[cfg(test)]\nmod tests {\n${invocation}\n}\n`), false, invocation);
+  }
+  const lsp = readRepoFile("crates/vize/src/commands/lsp.rs");
+  assert.equal(usesAdapter(`crate::maestro_language_server! { Injected }\n${lsp}`), true);
+  assert.equal(usesAdapter("macro_rules! maestro_language_server { () => {}; }"), false);
 });
