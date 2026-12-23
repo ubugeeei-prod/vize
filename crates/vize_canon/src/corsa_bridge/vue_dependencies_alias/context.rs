@@ -224,6 +224,12 @@ impl AliasContext {
         Some(mirror.virtual_root().to_path_buf())
     }
 
+    pub(in crate::corsa_bridge) fn reports_diagnostics(&self, source: &Path) -> bool {
+        self.mirror
+            .as_ref()
+            .is_none_or(|mirror| mirror.source_file_policy().accepts_diagnostic_input(source))
+    }
+
     pub(in crate::corsa_bridge) fn mirror_project_config_path(&self) -> Option<PathBuf> {
         Some(self.mirror.as_ref()?.generated_tsconfig_path())
     }

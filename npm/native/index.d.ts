@@ -998,6 +998,8 @@ export interface JsxCompileResultNapi {
   map?: string;
   /** Error-severity diagnostic messages. */
   errors: Array<string>;
+  /** The same errors one by one, with their place in the source received. */
+  errorDetails?: Array<JsxErrorDetailNapi>;
   /** Warning-severity diagnostic messages. */
   warnings: Array<string>;
   /**
@@ -1007,6 +1009,20 @@ export interface JsxCompileResultNapi {
    * through the same path SFC styles use (#1533).
    */
   scopedStyles: Array<JsxScopedStyleNapi>;
+}
+
+/**
+ * One compile error on its own, with its place in the source the compile
+ * received.
+ */
+export interface JsxErrorDetailNapi {
+  message: string;
+  /** One-based line. */
+  line?: number;
+  /** Zero-based column, in UTF-16 code units. */
+  column?: number;
+  endLine?: number;
+  endColumn?: number;
 }
 
 /** The scope id a host single-file component gives one of its JSX components. */

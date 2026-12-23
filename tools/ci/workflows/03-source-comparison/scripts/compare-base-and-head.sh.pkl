@@ -10,6 +10,7 @@ commands {
     --head-bin "$GITHUB_WORKSPACE/head/target/ci-opt/vize" \
     --base-label "$BENCHMARK_BASE_SHA" \
     --head-label "$BENCHMARK_HEAD_SHA" \
+    --checker "$GITHUB_WORKSPACE/head/node_modules/@typescript/typescript-linux-x64/lib/tsc" \
     --runs "$VIZE_BENCH_RUNS" \
     --warmups "$VIZE_BENCH_WARMUPS" \
     --threshold "$VIZE_BENCH_REGRESSION_THRESHOLD_PERCENT" \

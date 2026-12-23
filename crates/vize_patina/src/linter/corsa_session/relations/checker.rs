@@ -16,6 +16,7 @@ pub(in crate::linter) mod flags {
     pub const VOID: u32 = 1 << 4;
     pub const STRING: u32 = 1 << 5;
     pub const NUMBER: u32 = 1 << 6;
+    pub const BOOLEAN: u32 = 1 << 8;
     pub const STRING_LITERAL: u32 = 1 << 10;
     pub const NUMBER_LITERAL: u32 = 1 << 11;
     pub const BIGINT_LITERAL: u32 = 1 << 12;
@@ -33,6 +34,8 @@ pub(in crate::linter) mod flags {
     pub const LITERAL: u32 = STRING_LITERAL | NUMBER_LITERAL | BIGINT_LITERAL | BOOLEAN_LITERAL;
     /// `TypeFlags.NumberLike`.
     pub const NUMBER_LIKE: u32 = NUMBER | NUMBER_LITERAL | ENUM;
+    /// `TypeFlags.StringLike`: with template literal and string mapping types.
+    pub const STRING_LIKE: u32 = STRING | STRING_LITERAL | (1 << 22) | (1 << 23);
     /// `TypeFlags.EnumLike`.
     pub const ENUM_LIKE: u32 = ENUM | ENUM_LITERAL;
     /// `TypeFlags.TypeVariable | TypeFlags.Index`.
@@ -101,7 +104,14 @@ impl<'a> Checker<'a> {
         self.session.parameter_type(signature, index).await
     }
 
+    /// `checker.getApparentType(type)`. Among object types only a mapped type
+    /// can have an apparent type other than itself.
     pub(super) async fn apparent(&mut self, ty: &TypeResponse) -> TypeResponse {
+        const MAPPED: u32 = 1 << 5;
+        if ty.flags & flags::OBJECT != 0 && ty.object_flags.is_some_and(|flags| flags & MAPPED == 0)
+        {
+            return ty.clone();
+        }
         self.session
             .client()
             .get_apparent_type(

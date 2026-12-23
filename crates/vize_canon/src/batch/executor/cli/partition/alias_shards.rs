@@ -2,7 +2,7 @@
 
 use std::{fs, path::PathBuf};
 
-use super::super::{partition_virtual_files, shard_count};
+use super::super::partition_virtual_files;
 use crate::batch::VirtualProject;
 
 const REPRO_FILES: usize = 192;
@@ -74,14 +74,11 @@ fn relative_specifier(_index: usize) -> String {
     "./local".to_owned()
 }
 
-fn twelve_core_servers() -> usize {
-    let servers = shard_count(12, 1, REPRO_FILES);
-    assert_eq!(servers, 3, "192 SFCs on 12 cores request 3 shards");
-    servers
-}
+/// An explicit `--servers 3`.
+const SERVERS: usize = 3;
 
 fn assert_repro_splits(built: &Built) {
-    let plan = partition_virtual_files(&built.project, twelve_core_servers());
+    let plan = partition_virtual_files(&built.project, SERVERS);
     assert!(
         plan.shards.len() > 1,
         "distinct modules collapsed onto one checker (shards={})",
@@ -102,7 +99,7 @@ fn assert_repro_splits(built: &Built) {
 }
 
 #[test]
-fn distinct_alias_modules_shard_on_twelve_cores() {
+fn distinct_alias_modules_shard_across_three_servers() {
     let built = build_groups(alias_specifier, r#","paths":{"@/*":["./src/*"]}"#, false);
     let content = &built
         .project
@@ -118,18 +115,18 @@ fn distinct_alias_modules_shard_on_twelve_cores() {
 }
 
 #[test]
-fn relative_imports_still_shard_on_twelve_cores() {
+fn relative_imports_still_shard_across_three_servers() {
     let built = build_groups(relative_specifier, "", false);
     assert_repro_splits(&built);
 }
 
 #[test]
-fn base_url_without_paths_still_shards_on_twelve_cores() {
+fn base_url_without_paths_still_shards_across_three_servers() {
     let relative = build_groups(relative_specifier, r#","baseUrl":"."#, false);
     assert_repro_splits(&relative);
     // A synthesized `"*"` for baseUrl must not couple every bare specifier.
     let bare = build_groups(bare_specifier, r#","baseUrl":"."#, true);
-    let plan = partition_virtual_files(&bare.project, twelve_core_servers());
+    let plan = partition_virtual_files(&bare.project, SERVERS);
     assert!(
         plan.shards.len() > 1,
         "baseUrl collapsed bare imports (shards={})",

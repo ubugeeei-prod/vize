@@ -22,7 +22,6 @@ fn collect_default_check_files(project_root: &Path, tsconfig_path: &Path) -> Vec
     super::collect_default_check_files(
         project_root,
         Some(tsconfig_path),
-        false,
         &mut TsconfigInputCache::default(),
     )
 }

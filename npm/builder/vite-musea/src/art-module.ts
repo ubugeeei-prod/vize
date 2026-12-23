@@ -8,6 +8,8 @@
 import path from "node:path";
 
 import type { ArtFileInfo } from "./types/index.js";
+import type { MuseaVueVersion } from "./types/plugin.js";
+import { isLegacyVueVersion } from "./vue-version.js";
 import { variantComponentNames } from "./variant-bindings.js";
 import { emitLegacyVariant } from "./art-module-vue2.js";
 import { resolveArtComponent } from "./art-component.js";
@@ -429,7 +431,7 @@ function isArtMacroLine(trimmed: string): boolean {
 
 interface GenerateArtModuleOptions {
   /** Legacy galleries keep runtime-compiled templates; see the Vue 2 branch below. */
-  vueVersion?: 2 | 3;
+  vueVersion?: MuseaVueVersion;
   root?: string;
   scanRoots?: string[];
 }
@@ -468,7 +470,7 @@ export function generateArtModule(
   // variant with a setup block is wrapped in `defineComponent`, a Vue 2.7+
   // export that therefore stays unimported otherwise. The alias keeps it from
   // colliding with an art file that imports `defineComponent` itself.
-  if (options.vueVersion === 2 && hasSetup) {
+  if (isLegacyVueVersion(options.vueVersion) && hasSetup) {
     code += `import { defineComponent as __museaDefineComponent } from 'vue';\n`;
   }
 
@@ -515,14 +517,12 @@ ${scriptSetup.setupBody.join("\n")}
   for (const variant of art.variants) {
     const variantComponentName = bindings.get(variant.name)!;
 
-    const template = variant.template;
-
     // Vue 2 keeps the runtime-compiled `template:` string; see art-module-vue2.ts (#3857).
-    if (options.vueVersion === 2) {
+    if (isLegacyVueVersion(options.vueVersion)) {
       code += emitLegacyVariant({
         variantComponentName,
         variantName: variant.name,
-        template,
+        template: variant.template,
         componentTagName,
         componentBindingName,
         scriptSetup,

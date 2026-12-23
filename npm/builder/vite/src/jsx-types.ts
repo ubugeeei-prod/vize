@@ -6,6 +6,8 @@
  * them, so every existing import site is unchanged.
  */
 
+import type { SfcErrorDetail } from "./compile-error.ts";
+
 /** Options for the native `compileJsx` binding. */
 export interface JsxCompileOptionsNapi {
   filename?: string;
@@ -50,6 +52,8 @@ export interface JsxCompileResultNapi {
    */
   map?: string;
   errors: string[];
+  /** The same errors with their place. Older native bindings send none. */
+  errorDetails?: SfcErrorDetail[];
   warnings: string[];
   /**
    * Extracted `<style scoped>` blocks across the module's components, in source

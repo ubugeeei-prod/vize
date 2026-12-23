@@ -4,7 +4,7 @@ use super::super::checker::{Checker, flags};
 use super::deep::mismatch;
 use super::{EnumMismatch, results};
 use crate::linter::corsa_session::boolean::{CheckerSyntax, checker_node_text, syntax_kind};
-use corsa::api::{NodeHandle, TypeResponse};
+use corsa::api::{NodeHandle, SymbolResponse, TypeResponse};
 
 /// `ObjectFlags.Mapped`.
 const MAPPED: u32 = 1 << 5;
@@ -197,7 +197,29 @@ async fn computed_keys(checker: &mut Checker<'_>, object: &TypeResponse) -> Vec<
         .into_iter()
         .map(|info| info.key_type)
         .collect::<Vec<_>>();
-    for property in checker.properties(object).await {
+    // The key of `[Symbol.iterator]` is that symbol. It matters only beside a
+    // key that can hold an enum, so its declaration is read last, or never.
+    let (symbols, named): (Vec<_>, Vec<_>) = checker
+        .properties(object)
+        .await
+        .into_iter()
+        .partition(|property| property.name.starts_with("__@"));
+    declared_keys(checker, &named, &mut receivers).await;
+    if receivers.iter().any(can_hold_enum) {
+        declared_keys(checker, &symbols, &mut receivers).await;
+    }
+    checker
+        .computed_keys
+        .insert(object.id.clone(), receivers.clone());
+    receivers
+}
+
+async fn declared_keys(
+    checker: &mut Checker<'_>,
+    properties: &[SymbolResponse],
+    receivers: &mut Vec<TypeResponse>,
+) {
+    for property in properties {
         for declaration in property
             .declarations
             .iter()
@@ -210,10 +232,6 @@ async fn computed_keys(checker: &mut Checker<'_>, object: &TypeResponse) -> Vec<
             }
         }
     }
-    checker
-        .computed_keys
-        .insert(object.id.clone(), receivers.clone());
-    receivers
 }
 
 async fn computed_declaration_type(

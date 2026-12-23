@@ -14,6 +14,8 @@ pub(super) struct TsconfigInputSpec {
     pub(super) has_excludes: bool,
     /// The merged `compilerOptions.allowJs` value for this project.
     pub(super) allow_js: Option<bool>,
+    /// The merged `compilerOptions.checkJs` value for this project.
+    pub(super) check_js: Option<bool>,
     /// `compilerOptions.outDir`, as a glob over the directory it resolves to.
     pub(super) out_dir_exclude: Option<GlobSpec>,
     /// `compilerOptions.declarationDir`, likewise.
@@ -48,6 +50,14 @@ impl TsconfigInputSpec {
         if extended.allow_js.is_some() {
             self.allow_js = extended.allow_js;
         }
+        if extended.check_js.is_some() {
+            self.check_js = extended.check_js;
+        }
+    }
+
+    /// Whether `tsc` reads JavaScript here: `checkJs` implies `allowJs`.
+    pub(super) fn allows_javascript(&self) -> bool {
+        self.allow_js.or(self.check_js).unwrap_or(false)
     }
 
     /// The `exclude` specs in force for this project.
@@ -190,7 +200,6 @@ pub(super) struct FileCollectionOptions {
     pub(super) include_hidden: bool,
     pub(super) include_hidden_declarations: bool,
     pub(super) include_js: bool,
-    pub(super) include_jsx: bool,
     pub(super) selection: InputSelection,
 }
 
@@ -226,7 +235,6 @@ pub(super) struct ProgramInputOptions<'walk> {
     /// Also collect below hidden directories the tsconfig's location or an
     /// include names, as ambient declaration collection needs.
     pub(super) include_hidden_tsconfig_roots: bool,
-    pub(super) include_jsx: bool,
     pub(super) selection: InputSelection,
     /// The program's include-root walk, when other readers of the same
     /// program share it (see [`super::ProgramInputWalk`]).

@@ -61,10 +61,10 @@ Options:
           [alias: --tsrs-path]
 
       --servers <SERVERS>
-          Number of parallel Corsa servers to use (defaults to an auto-tuned value)
+          Split the check across this many programs (default: 1). Several programs can miss globals that a package declares and report false errors
 
       --checkers <CHECKERS>
-          Corsa checker workers (default: 1 per shard, 8 unsharded; or VIZE_CHECKERS)
+          Corsa checker workers (default: up to 8, or 1 per program with --servers 2+; or VIZE_CHECKERS)
 
       --declaration
           Emit `.d.ts` files using the materialized Corsa project

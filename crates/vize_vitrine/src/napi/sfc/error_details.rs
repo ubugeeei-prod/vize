@@ -10,6 +10,7 @@ use vize_atelier_sfc::{SfcDescriptor, SfcError};
 use vize_l1::container::lang::is_html_template;
 
 use super::types::SfcErrorDetailNapi;
+use crate::napi::source_position::position;
 
 /// `errors` as `errorDetails`, or `None` when there is nothing to report.
 ///
@@ -95,15 +96,6 @@ fn detail(
         end_line: end.map(|(line, _)| line),
         end_column: end.map(|(_, column)| column),
     }
-}
-
-/// One-based line and zero-based UTF-16 column of a byte offset.
-fn position(source: &str, offset: usize) -> Option<(u32, u32)> {
-    let before = source.get(..offset)?;
-    let line_start = before.rfind('\n').map_or(0, |index| index + 1);
-    let line = before.bytes().filter(|byte| *byte == b'\n').count() + 1;
-    let column = before.get(line_start..)?.encode_utf16().count();
-    Some((u32::try_from(line).ok()?, u32::try_from(column).ok()?))
 }
 
 #[cfg(test)]

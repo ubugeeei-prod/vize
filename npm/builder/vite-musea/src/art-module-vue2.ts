@@ -56,14 +56,15 @@ export function emitLegacyVariant(context: LegacyVariantContext): string {
     ? `    const { ${scriptSetup?.returnNames.join(", ") ?? ""} } = __museaSharedSetup;\n    const __museaVariantPlay = (${playExpression});\n    if (typeof window !== "undefined") window.__museaPlay = __museaVariantPlay;\n`
     : "";
   const hasBindings = Boolean(props || attrs);
+  // Vue 2 hides a setup value from the template when its name starts with `_` or `$`.
   const variantBindings = hasBindings
-    ? `    const __museaVariantBindings = ${serializeScriptValue({ ...attrs, ...props })};\n`
+    ? `    const museaVariantBindings = ${serializeScriptValue({ ...attrs, ...props })};\n`
     : "";
   const isolatedReturn = hasBindings
-    ? `Object.assign(${setupReturn}, { __museaVariantBindings })`
+    ? `Object.assign(${setupReturn}, { museaVariantBindings })`
     : setupReturn;
   const sharedReturn = hasBindings
-    ? `{ ...__museaSharedSetup, __museaVariantBindings }`
+    ? `{ ...__museaSharedSetup, museaVariantBindings }`
     : "__museaSharedSetup";
 
   const boundTemplate = injectVariantBindings(template, componentTagName, hasBindings);
@@ -115,7 +116,7 @@ ${variantBindings}${sharedPlay}    return ${sharedReturn};
 export const ${variantComponentName} = {
   name: '${variantComponentName}',
 ${components}  setup() {
-${variantBindings}${isolatedPlay}    return ${hasBindings ? "{ __museaVariantBindings }" : "{}"};
+${variantBindings}${isolatedPlay}    return ${hasBindings ? "{ museaVariantBindings }" : "{}"};
   },
   template: \`${fullTemplate}\`,
 };
@@ -140,6 +141,6 @@ function injectVariantBindings(
   const escaped = componentTagName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return template.replace(
     new RegExp(`<${escaped}(?=[\\s/>])`),
-    `<${componentTagName} v-bind="__museaVariantBindings"`,
+    `<${componentTagName} v-bind="museaVariantBindings"`,
   );
 }

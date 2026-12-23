@@ -283,8 +283,8 @@ Key options:
 | `--profile`         | Write profile artifacts under `node_modules/.vize` |
 | `--corsa-path`      | Override the native TypeScript (Corsa) executable path |
 | `--tsrs-path`       | Use an experimental tsrs executable                 |
-| `--servers`         | Parallel Corsa CLI servers (`1`–`32`); auto-tuned when omitted |
-| `--checkers`        | Checker workers per Corsa process (default `1`)    |
+| `--servers`         | Split the check across this many programs (`1`–`32`, default `1`); several programs can miss package globals and report false errors |
+| `--checkers`        | Checker workers per program (default: up to `8`; `1` with `--servers 2` or more) |
 | `--declaration`     | Emit `.d.ts` output                                |
 | `--declaration-dir` | Output directory for emitted declarations          |
 

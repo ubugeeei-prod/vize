@@ -1,0 +1,29 @@
+import type { ComponentPublicInstance, DefineComponent } from 'vue'
+
+type Props<T> = T extends new (...args: any) => { $props: infer P }
+  ? NonNullable<P>
+  : T extends (props: infer P, ...args: any) => any
+    ? P
+    : {}
+type Exposed<T> = T extends new (...args: any) => infer E
+  ? E
+  : T extends (props: any, ctx: any, expose: (exposed: infer E) => any, ...args: any) => any
+    ? NonNullable<E>
+    : {}
+type RawProps = { __v_isVNode?: never; [Symbol.iterator]?: never } & Record<string, any>
+type Options<P> = { props?: (RawProps & P) | null } & Record<string, unknown>
+
+declare class Wrapper<VM, T extends ComponentPublicInstance = VM & ComponentPublicInstance> {
+  get vm(): T
+  props(): T['$props']
+}
+
+/** The shape of `mount` from `@vue/test-utils`. */
+export declare function mount<
+  T,
+  C = T extends ((...args: any) => any) | (new (...args: any) => any) ? T : DefineComponent,
+  P extends Props<C> = Props<C>,
+>(
+  component: T,
+  options?: Options<P>,
+): Wrapper<Props<C> & Exposed<C>, ComponentPublicInstance<Props<C>, Exposed<C> & Omit<P, keyof Props<C>>>>

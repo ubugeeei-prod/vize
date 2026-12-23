@@ -9,7 +9,6 @@ const JAVASCRIPT_EXTENSIONS: &[&str] = &["js", "jsx", "mjs", "cjs"];
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct CheckFileOptions {
     pub(super) include_js: bool,
-    pub(super) include_jsx: bool,
 }
 
 pub(super) fn is_supported_check_file(path: &Path, options: CheckFileOptions) -> bool {
@@ -20,7 +19,6 @@ pub(super) fn is_supported_check_file(path: &Path, options: CheckFileOptions) ->
             .is_some_and(|extension| {
                 CHECK_EXTENSIONS.contains(&extension)
                     || (options.include_js && JAVASCRIPT_EXTENSIONS.contains(&extension))
-                    || (options.include_jsx && extension == "jsx")
             })
 }
 
@@ -38,7 +36,7 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn supported_check_files_cover_ts_family_and_optional_jsx() {
+    fn supported_check_files_cover_ts_family_and_optional_javascript() {
         for file in [
             "App.vue",
             "main.ts",
@@ -59,22 +57,9 @@ mod tests {
             Path::new("view.jsx"),
             CheckFileOptions::default()
         ));
-        assert!(is_supported_check_file(
-            Path::new("view.jsx"),
-            CheckFileOptions {
-                include_jsx: true,
-                ..Default::default()
-            }
-        ));
         for file in ["main.js", "view.jsx", "module.mjs", "config.cjs"] {
             assert!(
-                is_supported_check_file(
-                    Path::new(file),
-                    CheckFileOptions {
-                        include_js: true,
-                        ..Default::default()
-                    }
-                ),
+                is_supported_check_file(Path::new(file), CheckFileOptions { include_js: true }),
                 "{file}"
             );
         }

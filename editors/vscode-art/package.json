@@ -17,12 +17,6 @@
     "directory": "editors/vscode-art"
   },
   "publisher": "vize",
-  "main": "./out/extension.js",
-  "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsgo -p ./",
-    "watch": "tsgo -watch -p ./"
-  },
   "contributes": {
     "languages": [
       {
@@ -54,9 +48,6 @@
       }
     ]
   },
-  "activationEvents": [
-    "onLanguage:art-vue"
-  ],
   "engines": {
     "vscode": "^1.75.0"
   }

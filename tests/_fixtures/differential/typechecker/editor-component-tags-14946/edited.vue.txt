@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { defineComponent, ref } from "vue";
+
+const SORT_OPTIONS = ["name", "date"];
+const SortMenu = { sortKey: "date" };
+const selected = ref(SORT_OPTIONS[0]);
+</script>
+
+<template>
+  <p>{{ selected }}</p>
+  <SO
+</template>

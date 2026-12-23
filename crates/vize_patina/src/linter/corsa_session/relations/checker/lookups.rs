@@ -1,8 +1,9 @@
 //! Memoized property, signature, index and shape lookups of the relation checker.
 use super::super::super::probe::signature_parameters;
+use super::super::super::snapshot_answers::PropertySummary;
 use super::super::Shape;
 use super::{CALL, Checker, flags};
-use corsa::api::{SignatureResponse, SymbolResponse, TypeResponse};
+use corsa::api::{SignatureResponse, SymbolHandle, SymbolResponse, TypeResponse};
 
 impl Checker<'_> {
     pub(in super::super) async fn properties(&mut self, ty: &TypeResponse) -> Vec<SymbolResponse> {
@@ -17,6 +18,32 @@ impl Checker<'_> {
     pub(in super::super) async fn has_no_properties(&mut self, ty: &TypeResponse) -> bool {
         let properties = self.session.properties(&ty.id).await;
         properties.unwrap_or_default().names.is_empty()
+    }
+
+    pub(in super::super) async fn property_summary(
+        &mut self,
+        ty: &TypeResponse,
+    ) -> PropertySummary {
+        self.session.properties(&ty.id).await.unwrap_or_default()
+    }
+
+    /// Types of `symbols`, in order, in one request. A checker that cannot
+    /// answer the batch is asked for one symbol at a time.
+    pub(in super::super) async fn types_of_symbols(
+        &mut self,
+        symbols: Vec<SymbolHandle>,
+    ) -> Vec<Option<TypeResponse>> {
+        if symbols.is_empty() {
+            return Vec::new();
+        }
+        if let Ok(types) = self.session.get_types_of_symbols(symbols.clone()).await {
+            return types;
+        }
+        let mut types = Vec::with_capacity(symbols.len());
+        for symbol in symbols {
+            types.push(self.session.get_type_of_symbol(symbol).await.ok().flatten());
+        }
+        types
     }
 
     pub(in super::super) async fn property(

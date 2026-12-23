@@ -1,0 +1,13 @@
+<script setup>
+import { ref } from "vue";
+const count = ref(1);
+const items = ["a", "b"];
+</script>
+
+<template>
+  <button :title="`${count}`" @click="count++">hit {{ count + 1 }} times</button>
+  <p v-if="count > 1" :class="{ on: count }">many</p>
+  <ul>
+    <li v-for="item in items" :key="item">{{ item }} of {{ items.length }}</li>
+  </ul>
+</template>

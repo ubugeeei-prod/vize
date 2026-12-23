@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 import { canonical, identity, jsonBytes } from "./lint-preset-source-successors.ts";
 import { inverseRestrictedTailwindClasses } from "./lint-preset-restricted-tailwind-classes.ts";
+import { inverseScopeVariableModel } from "./lint-preset-scope-variable-model.ts";
 
 const membershipPath =
   "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap";
@@ -24,7 +25,7 @@ const rules = [
 // finite successor.
 export function inverseTailwindClassRules(name: string, body: Buffer): Buffer {
   if (name !== membershipPath) return body;
-  body = inverseRestrictedTailwindClasses(name, body);
+  body = inverseRestrictedTailwindClasses(name, inverseScopeVariableModel(name, body));
   identity(body, {
     bytes: 40797,
     sha256: "33f59b25895f2fef1e91f6db2a57c781cf021c1243e40d65113d5bcf1db02cd0",

@@ -8,6 +8,7 @@
 import { createRequire } from "node:module";
 import type * as TypeScript from "typescript";
 
+import type { SfcErrorDetail } from "../../shared/code-frame.ts";
 import { extractWithDefaults } from "./with-defaults.js";
 
 /** JSON defaults proven without evaluating component code. */
@@ -75,6 +76,7 @@ export interface NativeBinding {
     code?: string;
     css?: string;
     errors?: Array<string | { message?: string }>;
+    errorDetails?: SfcErrorDetail[];
   };
   scopeViteCssForPipeline?: (css: string, scopeId: string) => string;
   artToCsf: (

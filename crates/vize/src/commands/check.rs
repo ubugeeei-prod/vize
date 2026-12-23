@@ -109,11 +109,12 @@ pub struct CheckArgs {
     #[arg(long, visible_alias = "tsrs-path")]
     pub corsa_path: Option<String>,
 
-    /// Number of parallel Corsa servers to use (defaults to an auto-tuned value)
+    /// Split the check across this many programs (default: 1). Several programs
+    /// can miss globals that a package declares and report false errors
     #[arg(long)]
     pub servers: Option<usize>,
 
-    /// Corsa checker workers (default: 1 per shard, 8 unsharded; or VIZE_CHECKERS)
+    /// Corsa checker workers (default: up to 8, or 1 per program with --servers 2+; or VIZE_CHECKERS)
     #[arg(long)]
     pub checkers: Option<std::num::NonZeroUsize>,
 

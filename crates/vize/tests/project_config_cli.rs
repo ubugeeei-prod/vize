@@ -18,6 +18,8 @@ mod root;
 mod support;
 mod typecheck;
 mod types_only_vite;
+#[cfg(feature = "glyph")]
+mod vue_version_modes;
 
 use serde_json::{Value, json};
 use std::fs;

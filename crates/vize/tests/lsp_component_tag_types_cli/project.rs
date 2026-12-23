@@ -10,7 +10,8 @@ use crate::support::vite_config;
 use super::lsp_process::{LspProcess, file_uri};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use std::process::{Command, Stdio};
+use vize_carton::corsa_resolver::{discover_corsa_in_ancestors, platform_suffix};
 
 pub struct Project {
     root: tempfile::TempDir,
@@ -44,9 +45,35 @@ fn vue() -> PathBuf {
         .unwrap()
 }
 
+/// TypeScript 7.0, and 7.1 whose editor sessions answer type queries through
+/// a different project API.
+pub fn checkers() -> [PathBuf; 2] {
+    [
+        ("historical-checker", "Version 7.0.2"),
+        ("nuxt-checker", "Version 7.1.2"),
+    ]
+    .map(|(package, expected)| {
+        let checker = workspace()
+            .join("tests/node_modules")
+            .join(format!("{package}-{}", platform_suffix()))
+            .join("lib")
+            .join(if cfg!(windows) { "tsc.exe" } else { "tsc" });
+        let version = Command::new(&checker)
+            .arg("--version")
+            .output()
+            .expect("the installed checker");
+        assert_eq!(version.stdout.trim_ascii(), expected.as_bytes());
+        checker
+    })
+}
+
 impl Project {
     pub fn new(source: &str, typecheck: bool) -> Self {
-        discover_corsa_in_ancestors(workspace()).expect("real native provider");
+        let shared = discover_corsa_in_ancestors(workspace()).expect("real native provider");
+        Self::with_checker(source, typecheck, &shared)
+    }
+
+    pub fn with_checker(source: &str, typecheck: bool, checker: &Path) -> Self {
         let cases = workspace().join("target/vize-tests/tests");
         std::fs::create_dir_all(&cases).unwrap();
         let root = tempfile::Builder::new()
@@ -86,7 +113,12 @@ impl Project {
             );
         }
         let uri = file_uri(&root.path().join("src/App.vue")).to_string();
-        let mut process = LspProcess::spawn(root.path());
+        let mut command = Command::new(env!("CARGO_BIN_EXE_vize"));
+        command
+            .current_dir(root.path())
+            .arg("lsp")
+            .env("CORSA_PATH", checker);
+        let mut process = LspProcess::spawn_command(command, Stdio::piped());
         process.send(
             json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{
                 "processId":null,"rootUri":file_uri(root.path()),"capabilities":{},

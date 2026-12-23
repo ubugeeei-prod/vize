@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  beforeSharedUsageContracts,
+  beforeSharedUsageContractsIn,
+} from "./shared-usage-contracts-transition.ts";
 type Identity = { bytes: number; sha256: string };
 type Entry = {
   path: string;
@@ -39,9 +43,11 @@ function restore(text: string, entry: Entry): string {
   return text;
 }
 export function beforeFallthroughSpreadValues(path: string, text: string): string {
+  text = beforeSharedUsageContracts(path, text);
   const entry = record.files.find((entry) => entry.path === path);
   return entry ? restore(text, entry) : text;
 }
 export function beforeFallthroughSpreadValuesIn(text: string): string {
+  text = beforeSharedUsageContractsIn(text);
   return record.compiledPreambles.reduce((text, entry) => restore(text, entry), text);
 }

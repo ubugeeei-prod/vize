@@ -5,6 +5,7 @@ import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
 import { withProvenComponentListenerKeysAdditionRemoved } from "./component-listener-keys-export-surface.ts";
 import { withProvenExtraFallthroughKeysAdditionRemoved } from "./extra-fallthrough-keys-export-surface.ts";
 import { withProvenInstancePropsAdditionRemoved } from "./instance-props-export-surface.ts";
+import { withProvenSharedUsageContractsRemoved } from "./shared-usage-contracts-export-surface.ts";
 
 export function publicSlotExportSurface(checker: ts.TypeChecker, source: ts.SourceFile) {
   const imported = source.statements.find(ts.isImportDeclaration);
@@ -460,7 +461,10 @@ export function assertPublicSlotExportSurface(
                         withProvenSlotCallbackAdditionRemoved(
                           withProvenInstancePropsAdditionRemoved(
                             withProvenExtraFallthroughKeysAdditionRemoved(
-                              withProvenComponentListenerKeysAdditionRemoved(actual, expected),
+                              withProvenComponentListenerKeysAdditionRemoved(
+                                withProvenSharedUsageContractsRemoved(actual, expected),
+                                expected,
+                              ),
                               expected,
                             ),
                             expected,

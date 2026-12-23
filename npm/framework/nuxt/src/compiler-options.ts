@@ -1,7 +1,7 @@
 import type { VizeOptions } from "@vizejs/vite-plugin";
 
 export type VizeNuxtPattern = string | RegExp;
-export type VizeNuxtVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | "legacy";
+export type VizeNuxtVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | 4 | "legacy";
 
 export interface VizeNuxtCompilerCompatibilityOptions {
   vueVersion?: VizeNuxtVueVersion;

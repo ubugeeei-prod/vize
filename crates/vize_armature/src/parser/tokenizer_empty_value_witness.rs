@@ -6,7 +6,7 @@
 //! projects actual trees, or admits cases outside the declared 66 contexts.
 
 use super::tokenizer_first_newline_witness;
-use vize_l0::{config::VueVersion, cstr, hash::StableHasher128};
+use vize_l0::{cstr, hash::StableHasher128};
 use vize_relief::options::{ParseMode, ParserOptions, WhitespaceStrategy};
 
 const CAPTURE: &[u8] = include_bytes!(concat!(
@@ -145,7 +145,7 @@ fn default_fixture_options(options: &ParserOptions) -> bool {
         && *comments
         && !*experimental_in_tag_comments
         && !*html_tree_construction
-        && *dialect == VueVersion::V3
+        && dialect.uses_vue3_behavior()
 }
 
 pub(super) fn corrected_digest(

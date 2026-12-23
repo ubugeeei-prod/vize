@@ -137,7 +137,7 @@ export default defineConfig({}).withVue({
 
 `vue.typeChecker.optionsApi` resolve os bindings de templates da Options API do Vue 3, incluindo `data`, `computed`, `methods`, `inject`, `setup` e `props` em um `<script>` convencional. Está ativado por padrão e só executa em componentes sem `<script setup>`; use `false` para desativá-lo. Os pacotes npm incluem o suporte a Vue 2.7 / Nuxt 2, selecionado com `vue.version`.
 
-`vue.typeChecker.tsconfig` seleciona outro projeto TypeScript. Use `vue.typeChecker.corsaPath` somente para escolher um executável do verificador instalado, nunca para escolher os tipos Vue. `vue.typeChecker.servers` limita os processos paralelos do verificador (`1`–`32`); quando omitido, o Vize ajusta a concorrência ao projeto e às CPUs disponíveis.
+`vue.typeChecker.tsconfig` seleciona outro projeto TypeScript. Use `vue.typeChecker.corsaPath` somente para escolher um executável do verificador instalado, nunca para escolher os tipos Vue. `vue.typeChecker.servers` divide a verificação em vários programas (`1`–`32`, padrão `1`). Com vários programas, globais declaradas por um pacote podem faltar e gerar erros falsos.
 
 <span id="opções-de-musea"></span>
 

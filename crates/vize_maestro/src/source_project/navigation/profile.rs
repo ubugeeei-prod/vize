@@ -24,7 +24,7 @@ pub(in crate::source_project) struct VueConfiguration {
 
 impl VueConfiguration {
     pub(super) fn supported(self) -> bool {
-        !self.patterned && !(self.legacy && self.version == VueVersion::V3)
+        !self.patterned && !(self.legacy && self.version.uses_vue3_behavior())
     }
 
     pub(super) fn options(self) -> DescriptorOptions {

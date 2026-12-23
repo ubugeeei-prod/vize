@@ -201,7 +201,10 @@ export function compileJsxModule(
   });
 
   if (result.errors.length > 0) {
-    throw new VizeSfcCompileError(filePath, result.errors);
+    throw new VizeSfcCompileError(filePath, result.errors, {
+      details: result.errorDetails,
+      source,
+    });
   }
 
   // Emit the extracted, scope-rewritten `<style scoped>` CSS through the shared

@@ -66,6 +66,15 @@ impl CorsaProjectClient {
         if !self.has_project_session() {
             return Ok(());
         }
+        if self.project_session_follows_editor() {
+            // The editor already received this change above. A session that
+            // reads the editor's own state refuses a second delivery.
+            if self.document_texts.is_empty() {
+                self.logical_api_reset_pending = true;
+                return Ok(());
+            }
+            return self.refresh_logical_attached_project();
+        }
         block_on(self.project_session_mut()?.refresh(Some(file_changes)))
             .map_err(|error| cstr!("Failed to refresh materialized Corsa files: {error}"))
     }

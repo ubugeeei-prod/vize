@@ -1,11 +1,16 @@
+import path from "node:path";
 import type { V1Case } from "../support-matrix.ts";
 import { V1_TOPOLOGIES } from "../support-matrix.ts";
+import { mistake, type Mistake } from "./frames.ts";
+import { hostFailures, vue2Page, type HostFailures } from "./host-expected.ts";
 import type { VitePage } from "./page.ts";
 import {
-  replaceOnce,
+  isJsxComponent,
+  jsxTag,
   viteSources,
   type ViteCombination,
   type ViteEdit,
+  type ViteSources,
   type ViteTopology,
 } from "./plan.ts";
 import { viteLayout } from "./project.ts";
@@ -19,7 +24,7 @@ export const VITE_WORKSPACE = "<workspace>";
 export interface ViteBuild {
   status: number;
   /** Emitted files, and the project's own modules in bundle order. */
-  output: { files: string[]; modules: string[]; css: string; page: VitePage } | null;
+  output: { files: string[]; modules: string[]; css: string | null; page: VitePage } | null;
   error: string | null;
 }
 export interface ViteMalformed {
@@ -47,41 +52,16 @@ export interface ViteObservation {
   cases: { case: V1Case; rows: ViteCase[] }[];
 }
 
-const PLUGIN = "vite-plugin-vize:sfc";
-
-/** Vite's code frame for `length` columns at `offset`: two lines each side. */
-export function codeFrame(source: string, offset: number, length: number) {
-  const before = source.slice(0, offset).split(/\r?\n/u);
-  const line = before.length;
-  const column = before.at(-1)!.length;
-  const text = source.split(/\r?\n/u);
-  const frame: string[] = [];
-  for (let at = Math.max(1, line - 2); at <= Math.min(text.length, line + 2); at++) {
-    frame.push(`${String(at).padEnd(3)}|  ${text[at - 1]}`.trimEnd());
-    if (at === line) frame.push(`   |  ${" ".repeat(column)}${"^".repeat(length)}`);
-  }
-  return { line, column, frame: frame.join("\n") };
-}
-
-interface Mistake {
-  message: string;
-  line: number;
-  column: number;
-  frame: string;
-}
-
-function mistake(source: string, anchor: string, message: string): Mistake {
-  const { start } = replaceOnce(source, anchor, anchor);
-  const { line, column, frame } = codeFrame(source, start, anchor.trimEnd().length);
-  return { message: `${message} (${line}:${column + 1})`, line, column, frame };
-}
+/** SFCs and plain modules belong to different plugins of the package. */
+const plugin = ({ extension }: ViteCombination) =>
+  extension === "vue" ? "vite-plugin-vize:sfc" : "vite-plugin-vize";
 
 const compileFailure = (file: string, { message }: Mistake) =>
   `[vize] Compilation failed in ${file}:\n  - ${message}`;
 
-function servedError(file: string, at: Mistake): ViteServedError {
+function servedError(plugin: string, file: string, at: Mistake): ViteServedError {
   return {
-    plugin: PLUGIN,
+    plugin,
     message: compileFailure(file, at),
     id: file,
     frame: at.frame,
@@ -90,32 +70,85 @@ function servedError(file: string, at: Mistake): ViteServedError {
 }
 
 function page(combination: ViteCombination, boundary: boolean): VitePage {
-  const jsx = combination.kind.endsWith("sx");
-  const label = boundary ? "default" : "hit";
-  const text = jsx ? `<em ${VITE_SCOPE}="">雪🌸 ${label}</em>` : `雪🌸 ${label}`;
+  const { kind, extension, vapor, typed, host } = combination;
+  if (host === "vue2") return vue2Page(VITE_SCOPE, boundary);
+  const module = extension !== "vue";
+  const scope = module ? "" : ` ${VITE_SCOPE}=""`;
+  const jsx = isJsxComponent(combination);
+  // Vapor reads props from an inline type, which only a TSX module can keep.
+  const undeclared = !host && jsx && vapor && !(module && typed);
+  const label = undeclared ? "static" : boundary ? "default" : "hit";
+  const fallthrough = undeclared && !boundary ? ' label="雪🌸 hit"' : "";
+  const text =
+    kind.startsWith("sfc-") && kind.endsWith("sx")
+      ? `<em${scope}>雪🌸 ${label}</em>`
+      : `雪🌸 ${label}`;
   const render = (count: number) => {
-    const button = `<button ${VITE_SCOPE}="" class="probe" title="雪🌸">${text} ${count}</button>`;
+    const button = `<button${scope} class="probe" title="雪🌸"${fallthrough}>${text} ${count}</button>`;
     if (!boundary) return button;
     return count > 1
-      ? `${button}<p ${VITE_SCOPE}="" class="probe">&lt;/div&gt; {{ raw }}</p>`
-      : `${button}<p ${VITE_SCOPE}="">idle</p>`;
+      ? `${button}<p${scope} class="probe">&lt;/div&gt; {{ raw }}</p>`
+      : `${button}<p${scope}>idle</p>`;
   };
   return { mounted: render(1), clicked: render(2), unmounted: "", warnings: [] };
 }
 
 function build(combination: ViteCombination, topology: ViteTopology, boundary: boolean): ViteBuild {
   const { root, probe, entry } = viteLayout(combination, topology);
+  const styled = combination.extension === "vue";
+  const css =
+    combination.host === "vue2"
+      ? `\n.probe[${VITE_SCOPE}] { color: rgb(1, 2, 3);\n}`
+      : `.probe[${VITE_SCOPE}]{color: rgb(1, 2, 3);}`;
   return {
     status: 0,
     output: {
-      files: ["app.js", "index.css", "index.html"],
+      files: ["app.js", ...(styled ? ["index.css"] : []), "index.html"],
       modules: [probe, `${root}/src/App.vue`, `${root}/src/${entry}`, `${root}/index.html`].map(
         (file) => `${VITE_WORKSPACE}/${file}`,
       ),
-      css: `.probe[${VITE_SCOPE}]{color: rgb(1, 2, 3);}`,
+      css: styled ? css : null,
       page: page(combination, boundary),
     },
     error: null,
+  };
+}
+
+/** What Vize says of the two mistakes in a component that it compiles. */
+export function vizeFailures(
+  combination: ViteCombination,
+  sources: ViteSources,
+  file: string,
+): HostFailures {
+  const jsx = isJsxComponent(combination);
+  const negative = jsx
+    ? mistake(
+        sources.negative,
+        "</",
+        "i",
+        `Expected corresponding JSX closing tag for '${jsxTag(combination)}'.`,
+      )
+    : mistake(sources.negative, "<button ", "v-else", "v-else/v-else-if has no adjacent v-if.");
+  const malformed = jsx
+    ? mistake(sources.malformed, "{count.value + ", "}", "Unexpected token")
+    : mistake(
+        sources.malformed,
+        "{{ ",
+        "count +",
+        "Error parsing JavaScript expression: Unexpected token",
+      );
+  const refused = [
+    "Build failed with 1 error:",
+    "",
+    `[plugin ${plugin(combination)}] ${file}:${negative.line}:${negative.column}`,
+    `VizeSfcCompileError: ${compileFailure(file, negative)}`,
+    negative.frame,
+  ].join("\n");
+  return {
+    negative,
+    refused,
+    malformed,
+    served: servedError(plugin(combination), file, malformed),
   };
 }
 
@@ -129,20 +162,22 @@ export function viteExpectation(combination: ViteCombination): ViteObservation {
   ];
   for (const topology of V1_TOPOLOGIES) {
     const sources = viteSources(combination, topology);
-    const { probe, url } = viteLayout(combination, topology);
+    const { root, probe, url } = viteLayout(combination, topology);
     const file = `${VITE_WORKSPACE}/${probe}`;
     const range = ({ line, column }: Mistake) => `${line}:${column + 1}`;
+    // Vize's own JSX modules do not accept their update, so the parent does.
+    const accepted = combination.extension === "vue" || combination.host ? url : "/src/App.vue";
     const message: ViteUpdate = {
       type: "update",
-      updates: [{ type: "js-update", path: url, acceptedPath: url }],
+      updates: [{ type: "js-update", path: accepted, acceptedPath: accepted }],
     };
-    const negative = mistake(sources.negative, "v-else ", "v-else/v-else-if has no adjacent v-if.");
-    const malformed = mistake(
-      sources.malformed,
-      "count + ",
-      "Error parsing JavaScript expression: Unexpected token",
-    );
-    const error = servedError(file, malformed);
+    const failures = combination.host
+      ? hostFailures(combination.host, sources, topology, {
+          file,
+          local: path.posix.relative(root, probe),
+        })
+      : vizeFailures(combination, sources, file);
+    const error = failures.served;
     const [positive, refused, boundary, broken, repaired] = cases;
     positive!.rows.push({
       topology,
@@ -155,17 +190,11 @@ export function viteExpectation(combination: ViteCombination): ViteObservation {
       topology,
       source: sources.negative,
       edit: null,
-      range: range(negative),
+      range: range(failures.negative),
       observed: {
         status: 1,
         output: null,
-        error: [
-          "Build failed with 1 error:",
-          "",
-          `[plugin ${PLUGIN}] ${file}:${negative.line}:${negative.column}`,
-          `VizeSfcCompileError: ${compileFailure(file, negative)}`,
-          negative.frame,
-        ].join("\n"),
+        error: failures.refused,
       },
     });
     boundary!.rows.push({
@@ -179,7 +208,7 @@ export function viteExpectation(combination: ViteCombination): ViteObservation {
       topology,
       source: sources.malformed,
       edit: sources.malformedEdit,
-      range: range(malformed),
+      range: range(failures.malformed),
       observed: {
         message,
         served: { status: 500, code: null, error },

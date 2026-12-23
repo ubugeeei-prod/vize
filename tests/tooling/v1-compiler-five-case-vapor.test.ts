@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { compilerFiveCaseBundles } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
+import { sfcJsxFailureSite } from "../../tools/support/compat/v1/compiler-five-case-sfc-jsx.ts";
 import {
   bunCompilerOracle,
-  bunVaporJsxError,
   type CompilerPacket,
 } from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
 import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
@@ -125,10 +125,22 @@ void test("Bun Vapor host binds every language and both engine and authored diag
       assert.throws(produce);
       error.line--;
       if (failure.jsx) {
-        const native = failure.jsx.nativeFailure as { originalColumn: number };
-        native.originalColumn++;
-        assert.throws(produce);
-        native.originalColumn--;
+        const native = failure.jsx.nativeFailure as Record<
+          "line" | "column" | "originalLine" | "originalColumn",
+          number
+        >;
+        for (const key of ["line", "column", "originalColumn"] as const) {
+          native[key]++;
+          assert.throws(produce);
+          native[key]--;
+        }
+        // Only the transpiled line may move, and never past the source line.
+        const { originalLine } = native;
+        for (const outside of [0, 1.5, native.line + 1]) {
+          native.originalLine = outside;
+          assert.throws(produce);
+        }
+        native.originalLine = originalLine;
         packet.observations[0]!.jsx!.referenceModule!.code += " ";
         assert.throws(produce);
       }
@@ -184,12 +196,9 @@ void test("Vapor binds its active image on macOS and Windows for both CPU target
   }
 });
 
-void test("the pinned Bun position is the plugin's own throw of a JSX error", () => {
-  const { sourceURL, line, column } = bunVaporJsxError(root);
-  const source = readFileSync(sourceURL, "utf8").split("\n");
+void test("the located Bun position is the plugin's own throw of a JSX error", () => {
+  const { sourceURL, line, column } = sfcJsxFailureSite(root);
+  const source = readFileSync(sourceURL, "utf8").split(/\r?\n/u);
   assert.equal(source[line - 1]!.slice(column - 1), "VizeSfcCompileError(");
-  assert.equal(
-    source[line - 2]!.trim(),
-    "if (!(error instanceof VizeSfcCompileError)) throw error;",
-  );
+  assert.equal(source.filter((text) => text.trim() === source[line - 1]!.trim()).length, 1);
 });

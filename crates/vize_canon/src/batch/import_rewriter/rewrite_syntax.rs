@@ -182,8 +182,12 @@ pub(super) fn parse_rewrite_syntax(
         .into_iter()
         .filter_map(|candidate| EmptyVueStar::capture(source, &result.program.comments, candidate))
         .collect();
+    let mut occurrences = collector.specifiers;
+    if source_type.is_javascript() {
+        super::jsdoc::collect(source, &result.program.comments, &mut occurrences);
+    }
     ParsedRewriteSyntax {
-        occurrences: collector.specifiers,
+        occurrences,
         stars,
         recovered: false,
     }

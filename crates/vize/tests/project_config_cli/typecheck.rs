@@ -40,7 +40,7 @@ fn link(source: &Path, target: &Path) {
     std::os::windows::fs::symlink_dir(source, target).unwrap();
 }
 
-fn check(root: &Path, corsa: &str) -> (std::process::Output, Value) {
+pub(super) fn check(root: &Path, corsa: &str) -> (std::process::Output, Value) {
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
         .env("CORSA_PATH", corsa)
@@ -145,7 +145,7 @@ fn inherited_vue_targets_preserve_complete_checker_reports_and_vite_precedence()
         "tsconfig.json",
         r#"{
         "files": [], "references": [{"path":"./tsconfig.app.json"}],
-        "vueCompilerOptions": {"target":4}
+        "vueCompilerOptions": {"target":5}
     }"#,
     );
     let (referenced, referenced_report) = check(root, &corsa);
@@ -163,7 +163,7 @@ fn inherited_vue_targets_preserve_complete_checker_reports_and_vite_precedence()
         root,
         "tsconfig.base.json",
         r#"{
-        "vueCompilerOptions": {"target":4}
+        "vueCompilerOptions": {"target":5}
     }"#,
     );
     let invalid = Command::new(env!("CARGO_BIN_EXE_vize"))
@@ -179,7 +179,7 @@ fn inherited_vue_targets_preserve_complete_checker_reports_and_vite_precedence()
     assert_eq!(
         std::str::from_utf8(&invalid.stderr).unwrap(),
         vize_l0::cstr!(
-            "Error: Configuration error: unsupported vueCompilerOptions.target 4 in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x target, 99, or \"auto\"\n",
+            "Error: Configuration error: unsupported vueCompilerOptions.target 5 in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x or 4.x target, 99, or \"auto\"\n",
             root.canonicalize().unwrap().join("tsconfig.app.json").display()
         ).as_str(),
         "{invalid:?}"
@@ -189,7 +189,7 @@ fn inherited_vue_targets_preserve_complete_checker_reports_and_vite_precedence()
     // unsupported target: explicit Vite Vue 3 wins over the tsconfig fallback.
     let mut invalid_target = authored_config;
     invalid_target.as_object_mut().unwrap().remove("include");
-    invalid_target["vueCompilerOptions"] = serde_json::json!({"target":4});
+    invalid_target["vueCompilerOptions"] = serde_json::json!({"target":5});
     fs::write(
         root.join("tsconfig.base.json"),
         serde_json::to_vec(&invalid_target).unwrap(),

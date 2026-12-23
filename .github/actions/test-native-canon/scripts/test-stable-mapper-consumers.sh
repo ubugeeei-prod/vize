@@ -101,6 +101,18 @@ sha256sum "$VIZE_TEST_CONTENT_MAPPER_TSGO" > "$capture/compiler.sha256"
   grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/authored-cli.log"
   if grep -Fq 'skipping' "$capture/authored-cli.log"; then exit 1; fi
 )
+(
+  export CORSA_PATH="$VIZE_TEST_CONTENT_MAPPER_TSGO"
+  export VIZE_TEST_TSGO_PATH="$CORSA_PATH"
+  export VIZE_TEST_REQUIRE_TSGO=1
+  cargo test --locked --profile ci -p vize --test integration -- \
+    check_jsx_component_contract_cli::javascript_modes:: \
+    check_native_lsp_jsx_javascript_modes:: \
+    content_mapper_tsgo_cli::jsx_javascript_modes:: \
+    --nocapture --color never --test-threads=1 2>&1 | tee "$capture/jsx-modes.log"
+  grep -Fq 'test result: ok. 5 passed; 0 failed; 0 ignored;' "$capture/jsx-modes.log"
+  if grep -Fq 'skipping' "$capture/jsx-modes.log"; then exit 1; fi
+)
 cp "$RUNNER_TEMP/tanstack-slot-14824/package-lock.json" "$capture/"
 cargo test --locked --profile ci -p vize --test integration -- \
   content_mapper_tsgo_editor_accuracy:: \
@@ -108,12 +120,13 @@ cargo test --locked --profile ci -p vize --test integration -- \
   content_mapper_tsgo_cli::imported_ref_slots:: \
   content_mapper_tsgo_cli::tanstack_cell_context_slots:: \
   content_mapper_tsgo_cli::relative_sibling_slots:: \
+  content_mapper_tsgo_cli::union_props_instance:: \
   --nocapture --color never --test-threads=1 2>&1 | tee "$capture/consumers.log"
 grep -Fq 'runtime-null-use-14812-actual-packets 20' "$capture/consumers.log"
 grep -Fq 'imported-ref-slots-14815-actual-packets 22' "$capture/consumers.log"
 grep -Fq 'tanstack-cell-context-slots-14824-actual-packets 24' "$capture/consumers.log"
 grep -Fq 'relative-sibling-slots-14835-actual-packets 20' "$capture/consumers.log"
-grep -Fq 'test result: ok. 7 passed; 0 failed; 0 ignored;' "$capture/consumers.log"
+grep -Fq 'test result: ok. 8 passed; 0 failed; 0 ignored;' "$capture/consumers.log"
 if grep -Fq 'skipping' "$capture/consumers.log"; then exit 1; fi
 for runtime in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
   version="$("$runtime" --version)"

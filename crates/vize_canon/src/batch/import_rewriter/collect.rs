@@ -152,6 +152,9 @@ pub(super) fn collect_specifier_spans(
             break;
         }
     }
+    if source_type.is_javascript() {
+        super::jsdoc::collect(source, &result.program.comments, &mut collector.specifiers);
+    }
     collector.specifiers.sort_by_key(|occurrence| occurrence.0);
     collector.specifiers
 }

@@ -1,5 +1,6 @@
 //! The Patina integration tests, linked as one binary instead of one per file.
 
+mod additional_directives_options;
 mod attribute_hyphenation_ignore;
 mod attribute_order_options;
 mod jade_profile_lint;

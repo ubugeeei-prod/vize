@@ -220,8 +220,12 @@ void test("Vue 2 art modules register inline play expressions", () => {
 
   assert.match(code, /const __museaVariantPlay = \(async \(\{ canvas \}\)/);
   assert.match(code, /window\.__museaPlay = __museaVariantPlay/);
-  assert.match(code, /<Counter v-bind="__museaVariantBindings" \/>/);
+  assert.match(code, /<Counter v-bind="museaVariantBindings" \/>/);
   assert.match(code, /"aria-label":"Counter example","initial":0/);
+
+  // Every version without Vue 3's render functions gets the same module.
+  for (const vueVersion of [0.11, 1, "2.7", "legacy"] as const)
+    assert.equal(generateArtModule(art, art.path, { vueVersion }), code, String(vueVersion));
 });
 
 void test("generatePreviewModule relies on the art module's Vite CSS imports", () => {

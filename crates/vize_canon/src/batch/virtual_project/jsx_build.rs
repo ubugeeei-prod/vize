@@ -9,7 +9,7 @@ use crate::batch::source_map::{CompositeSourceMap, SfcSourceMap};
 
 use super::VirtualFile;
 use super::build::{
-    RegisteredFile, VirtualBuildContext, mirrored_virtual_path, retain_source_content,
+    RegisteredFile, VirtualBuildContext, mirrored_source_path, retain_source_content,
 };
 use super::passthrough::collect_passthrough_modules;
 
@@ -23,7 +23,15 @@ pub(super) fn build_jsx_registered_file(
     let lang = jsx_lang_for_path(path);
     let generated = profile!(
         "canon.jsx.virtual_ts",
-        super::jsx_codegen::generate_jsx_virtual_ts(path, content, lang)
+        super::jsx_codegen::generate_jsx_virtual_ts_with_native_props(
+            path,
+            content,
+            lang,
+            // A registered JSX source participates in the shared preamble
+            // only when this project hoists it. Legacy projects retain the
+            // plain JSX projection instead of calling an undeclared helper.
+            context.virtual_ts_check_options.check_props && context.hoist_shared_preamble,
+        )
     )?;
     let super::jsx_codegen::GeneratedJsxFile {
         code,
@@ -32,13 +40,19 @@ pub(super) fn build_jsx_registered_file(
         unparsed,
     } = generated;
 
+    // A `.jsx` module stays JavaScript: TypeScript decides from the project's
+    // options and the file's own pragma whether it is checked.
+    let (suffix, source_type) = match lang {
+        vize_atelier_jsx::JsxLang::Jsx => ("js", SourceType::unambiguous()),
+        vize_atelier_jsx::JsxLang::Tsx => ("ts", SourceType::ts()),
+    };
     let rewritten = profile!(
         "canon.import.rewrite.jsx",
         context
             .rewriter
             .rewrite_with_missing_vue_policy_and_alias_policy(
                 &code,
-                SourceType::ts(),
+                source_type,
                 path.parent(),
                 true,
                 context.alias_rewrite_policy,
@@ -54,7 +68,7 @@ pub(super) fn build_jsx_registered_file(
         CompositeSourceMap::new_vue(SfcSourceMap::new(mappings, blocks), rewritten.source_map);
     let authored_vue_ts_specifiers = context
         .rewriter
-        .collect_all_specifiers(&rewritten.code, SourceType::ts())
+        .collect_all_specifiers(&rewritten.code, source_type)
         .into_iter()
         .filter_map(|specifier| {
             specifier
@@ -62,7 +76,12 @@ pub(super) fn build_jsx_registered_file(
                 .map(vize_carton::String::from)
         })
         .collect();
-    let virtual_path = virtual_jsx_path(context.project_root, context.virtual_root, path)?;
+    let virtual_path = virtual_jsx_path(
+        (context.project_root, context.virtual_root),
+        path,
+        context.canonical_path,
+        suffix,
+    )?;
 
     Ok(RegisteredFile {
         diagnostic_route: if unparsed {
@@ -89,9 +108,8 @@ pub(super) fn build_jsx_registered_file(
             context.passthrough_probes(),
         ),
         diagnostics,
-        // `.jsx`/`.tsx` routing through this path is the explicit
-        // `typeChecker.jsxTypecheck` opt-in (#1497), so it is never gated on
-        // `checkJs` the way a JavaScript `.vue` script block is (#3322).
+        // TypeScript reads a lowered `.jsx` as JavaScript and applies `checkJs`
+        // itself, unlike a JavaScript `.vue` script block.
         unchecked_javascript: false,
         typed_router_import: false,
         empty_module_exports: false,
@@ -114,12 +132,25 @@ fn jsx_lang_for_path(path: &Path) -> vize_atelier_jsx::JsxLang {
     }
 }
 
-fn virtual_jsx_path(project_root: &Path, virtual_root: &Path, path: &Path) -> CorsaResult<PathBuf> {
-    let mut virtual_path = mirrored_virtual_path(project_root, virtual_root, path)?;
+fn virtual_jsx_path(
+    roots: (&Path, &Path),
+    path: &Path,
+    canonical: Option<&Path>,
+    suffix: &str,
+) -> CorsaResult<PathBuf> {
+    let mut virtual_path = mirrored_source_path(roots, path, canonical)?;
     let file_name = virtual_path
         .file_name()
         .and_then(|name| name.to_str())
-        .map(|name| cstr!("{name}.ts"))
+        .map(|name| {
+            // A `.jsx` symlink mirrors at its target's name, which may end in
+            // another extension. Lowered JavaScript is known by `.jsx.js`.
+            if suffix == "js" && !name.ends_with(".jsx") {
+                cstr!("{name}.jsx.{suffix}")
+            } else {
+                cstr!("{name}.{suffix}")
+            }
+        })
         .ok_or_else(|| CorsaError::PathError {
             path: path.to_path_buf(),
         })?;

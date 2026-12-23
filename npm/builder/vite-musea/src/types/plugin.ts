@@ -29,7 +29,7 @@ export interface MuseaPreviewContext {
   globals: Readonly<Ref<MuseaGlobals>>;
 }
 
-export type MuseaVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | "legacy";
+export type MuseaVueVersion = 0.11 | 1 | 2 | "2.7" | 3 | 4 | "legacy";
 
 /**
  * Theme color definitions for Musea gallery UI.
@@ -212,7 +212,8 @@ export interface MuseaOptions {
 
   /**
    * Vue runtime compiler entry used by the static preview alias for bare `vue`.
-   * Defaults to resolving `vue/dist/vue.esm-bundler.js` from the Vite project root.
+   * Defaults to resolving `vue/dist/vue.esm-bundler.js`, or `vue/dist/vue.esm.js` for Vue 2,
+   * from the Vite project root.
    *
    * Use this when a workspace needs a custom Vue build or a non-standard package
    * manager layout.

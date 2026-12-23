@@ -1,0 +1,17 @@
+<script setup lang="ts">
+import { ref, useTemplateRef } from 'vue'
+import Shape from './Shape.vue'
+import Field from './Field.vue'
+const shape = ref<InstanceType<typeof Shape> | null>(null)
+const field = useTemplateRef('field')
+const bad: string | undefined = shape.value?.count
+const worse: number | undefined = field.value?.id
+defineExpose({ bad, worse })
+const format = (value: string | number): any => value
+</script>
+<template>
+  <Shape ref="shape" :count="1" :format="format" kind="a" only-a="x" />
+  <Shape :count="1" :format="format" kind="a" />
+  <Field ref="field" :model-value="1" label="x" />
+  <Field :model-value="'x'" />
+</template>

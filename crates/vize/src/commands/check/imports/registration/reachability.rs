@@ -49,7 +49,7 @@ pub(super) fn scan_route_reachability<const RECORD_INPUTS: bool>(
                 .lookup_with_context(
                     nested_dir,
                     nested_specifier,
-                    vize_canon::PackageSourceOptions::new(options.include_js, options.include_jsx),
+                    vize_canon::PackageSourceOptions::new(options.include_js),
                     nested_context,
                 )
                 .into_parts();

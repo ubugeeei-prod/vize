@@ -1,11 +1,16 @@
 //! Emit retained native JSX nodes inside plain expression children.
 
+use super::native::NativeProps;
 use super::{JsxEmit, JsxExpr, push_verbatim, render_sink_call};
 use crate::virtual_ts::VizeMapping;
 use vize_carton::String as CompactString;
 
 pub(super) struct RenderContext<'a> {
     pub source: &'a str,
+    pub native_props: NativeProps<'a>,
+    /// Namespace the helper calls are qualified with: empty when the helpers
+    /// are declared in the file itself.
+    pub helpers: &'static str,
     pub roots: &'a [(u32, u32, Vec<JsxEmit>)],
 }
 

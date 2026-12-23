@@ -82,8 +82,20 @@ impl VirtualProject {
         Ok(())
     }
 
-    pub(super) fn write_vue_module_stubs(&self) -> CorsaResult<()> {
-        let content = "// Vue SFC modules resolve through materialized .vue.ts files.\n";
+    /// `mirrored` lists every file the mirror keeps, including those of other
+    /// open editor hosts: they share this one file.
+    pub(super) fn write_vue_module_stubs<'a>(
+        &self,
+        mirrored: impl IntoIterator<Item = &'a std::path::PathBuf>,
+    ) -> CorsaResult<()> {
+        let mut content =
+            CompactString::from("// Vue SFC modules resolve through materialized .vue.ts files.\n");
+        if mirrored
+            .into_iter()
+            .any(|path| super::jsx_codegen::is_lowered_javascript_path(path))
+        {
+            content.push_str(&super::jsx_codegen::javascript_helpers_declaration());
+        }
         write_if_changed(
             &self.virtual_root.join(VUE_MODULE_STUBS_FILE),
             content.as_bytes(),
@@ -217,7 +229,7 @@ impl VirtualProject {
 
     /// `./relative` for an absolute project specifier whose script module is
     /// mirrored at the same relative path, keeping the authored extension form.
-    /// A lowered `.tsx`/`.jsx` module is named by its `.ts` mirror instead,
+    /// A lowered `.tsx`/`.jsx` module is named by its own mirror instead,
     /// the file a direct import of it is rewritten to.
     fn stub_mirror(&self, specifier: &str) -> Option<CompactString> {
         let path = std::path::Path::new(specifier);
@@ -241,7 +253,7 @@ impl VirtualProject {
 
     /// Where the project file `{stem}{extension}` is mirrored, when it is
     /// mirrored under the virtual root at its own path or, lowered, at that
-    /// path with `.ts` appended. Paths compare by component: a Windows
+    /// path with `.ts` (`.js` for `.jsx`) appended. Paths compare by component: a Windows
     /// specifier reaches here with `/` separators, its mirror with `\`.
     fn stub_mirror_target(&self, stem: &str, extension: &str) -> Option<StubMirror<'_>> {
         let relative = std::path::Path::new(stem)
@@ -259,11 +271,13 @@ impl VirtualProject {
         if virtual_path.as_path() == std::path::Path::new(&same_path) {
             return Some(StubMirror::SamePath);
         }
-        let lowered = candidate
-            .extension()
-            .is_some_and(|extension| extension == "tsx" || extension == "jsx");
-        same_path.push(".ts");
-        (lowered && virtual_path.as_path() == std::path::Path::new(&same_path))
+        let suffix = match candidate.extension()?.to_str()? {
+            "tsx" => ".ts",
+            "jsx" => ".js",
+            _ => return None,
+        };
+        same_path.push(suffix);
+        (virtual_path.as_path() == std::path::Path::new(&same_path))
             .then_some(StubMirror::Lowered(virtual_path))
     }
 }
@@ -273,7 +287,7 @@ enum StubMirror<'project> {
     /// The mirror sits at the module's own path, so the authored spelling
     /// resolves to it.
     SamePath,
-    /// The module is lowered to this `.ts` file, which no spelling of the
+    /// The module is lowered to this file, which no spelling of the
     /// original path resolves to.
     Lowered(&'project std::path::Path),
 }

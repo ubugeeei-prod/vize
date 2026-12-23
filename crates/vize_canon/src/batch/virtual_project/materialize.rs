@@ -340,7 +340,7 @@ impl VirtualProject {
 
         profile!(
             "canon.project.write_vue_module_stubs",
-            self.write_vue_module_stubs()
+            self.write_vue_module_stubs(&expected_files)
         )?;
 
         if self.uses_shared_helpers() {
@@ -466,3 +466,6 @@ mod alias_transition_tests;
 
 #[cfg(test)]
 mod editor_configuration_graph_tests;
+
+#[cfg(test)]
+mod jsx_helper_stub_tests;

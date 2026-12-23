@@ -173,10 +173,7 @@ pub(super) fn source_needs_virtual_registration(
                                 computed
                             }
                         };
-                    let source_options = vize_canon::PackageSourceOptions::new(
-                        options.include_js,
-                        options.include_jsx,
-                    );
+                    let source_options = vize_canon::PackageSourceOptions::new(options.include_js);
                     let lookup_key = (
                         dir.to_path_buf(),
                         specifier.clone(),

@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
-struct Requests(Mutex<Vec<String>>);
+pub(super) struct Requests(Mutex<Vec<String>>);
 
 impl ApiProfiler for Requests {
     fn on_profile(&self, event: &ApiProfileEvent) {
@@ -25,7 +25,7 @@ impl ApiProfiler for Requests {
 }
 
 impl Requests {
-    fn take(&self) -> Vec<String> {
+    pub(super) fn take(&self) -> Vec<String> {
         let mut methods = std::mem::take(&mut *self.0.lock().unwrap());
         methods.sort();
         methods

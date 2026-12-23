@@ -67,3 +67,17 @@ impl ElementContext {
         }
     }
 }
+
+/// One `v-for` or `v-slot` whose variables are in scope, kept only while a rule
+/// asks for [`RuleHooks::SCOPES`](crate::rule::RuleHooks::SCOPES).
+#[derive(Debug, Clone)]
+pub(crate) struct TemplateScope {
+    /// `"v-for"` or `"v-slot"`.
+    pub(crate) kind: &'static str,
+    /// Byte range of the directive's value.
+    pub(crate) range: (u32, u32),
+    /// Names the directive declares.
+    pub(crate) names: Vec<CompactString>,
+    /// Element stack length once the declaring element is entered.
+    pub(crate) depth: usize,
+}

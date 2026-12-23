@@ -205,8 +205,7 @@ pub(super) fn collect_transitive_local_imports_with_session(
                                 ),
                             })
                             .clone();
-                        let source_options =
-                            PackageSourceOptions::new(options.include_js, options.include_jsx);
+                        let source_options = PackageSourceOptions::new(options.include_js);
                         let lookup_key = (
                             dir.to_path_buf(),
                             specifier.clone(),

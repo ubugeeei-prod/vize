@@ -52,11 +52,7 @@ pub(super) fn resolve_import_with(
         };
     }
 
-    let lookup = package_routes.lookup(
-        importer_dir,
-        specifier,
-        PackageSourceOptions::new(true, true),
-    );
+    let lookup = package_routes.lookup(importer_dir, specifier, PackageSourceOptions::new(true));
     let (route, dependencies) = lookup.into_parts();
     ImportResolution {
         dependencies,

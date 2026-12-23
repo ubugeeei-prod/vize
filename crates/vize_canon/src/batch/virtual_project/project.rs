@@ -279,6 +279,7 @@ impl VirtualProject {
             rewriter: &self.rewriter,
             alias_rewrite_policy: Some(self.alias_rewrite_policy()),
             runtime_prop_resolve_cache,
+            canonical_path: None,
         }
     }
 
@@ -377,6 +378,7 @@ impl VirtualProject {
             rewriter: &self.rewriter,
             alias_rewrite_policy: Some(self.alias_rewrite_policy()),
             runtime_prop_resolve_cache: Some(&runtime_prop_resolve_cache),
+            canonical_path: None,
         };
         let package_paths = self
             .package_routes
@@ -387,11 +389,13 @@ impl VirtualProject {
 
         let registered: Result<Vec<RegisteredFile>, CorsaError> = valid_paths
             .par_iter()
-            .map(|&path| {
+            .zip(canonical_paths)
+            .map(|(&path, canonical)| {
                 let content = profile!("canon.file.read", std::fs::read_to_string(path))?;
                 #[cfg(test)]
                 let content = source_content_tests::record_filesystem_read(path, content);
                 let mut context = build_context;
+                context.canonical_path = Some(canonical);
                 context.preserve_relative_declarations =
                     package_paths.contains(path) || self.session_scripts;
                 build_registered_file(path, Cow::Owned(content), context)
@@ -415,33 +419,7 @@ impl VirtualProject {
         let registered = build_vue_registered_file(
             path,
             Cow::Borrowed(content),
-            VirtualBuildContext {
-                project_root: &self.project_root,
-                virtual_root: &self.virtual_root,
-                virtual_ts_options: self.virtual_ts_options.sfc(),
-                virtual_ts_check_options: self.virtual_ts_check_options,
-                typed_router: self.typed_router.config(),
-                preserve_unused_diagnostics: self.tsconfig_preserves_unused_diagnostics(),
-                configured_global_template_ref: self.template_ref_ownership(),
-                options_api: self.options_api,
-                legacy_vue2: self.legacy_vue2,
-                jsx_typecheck: self.jsx_typecheck,
-                source_policy: self.source_policy,
-                dialect: self.dialect,
-                template_syntax: self.template_syntax,
-                experimental_in_tag_comments: self.experimental_in_tag_comments,
-                experimental_patterned_template: self.experimental_patterned_template,
-                experimental_strict_slot_children: self.experimental_strict_slot_children,
-                hoist_shared_preamble: self.hoists_shared_preamble(),
-                editor_document_options: self.editor_document_options,
-                preserve_relative_declarations: self.is_package_route_path(path)
-                    || self.session_scripts,
-                preserve_declaration_spelling: self.session_scripts,
-                mirrorable_project_files: None,
-                rewriter: &self.rewriter,
-                alias_rewrite_policy: Some(self.alias_rewrite_policy()),
-                runtime_prop_resolve_cache: None,
-            },
+            self.path_build_context(path, None),
         )?;
         self.absorb_registered_file(registered)?;
         Ok(())
@@ -492,6 +470,7 @@ impl VirtualProject {
                 mirrorable_project_files: None,
                 alias_rewrite_policy: Some(self.alias_rewrite_policy()),
                 passthrough_probes: None,
+                canonical_path: None,
             },
         )?;
         self.absorb_registered_file(registered)?;

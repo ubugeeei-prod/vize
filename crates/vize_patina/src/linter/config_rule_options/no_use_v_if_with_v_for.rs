@@ -22,7 +22,7 @@ fn config_reaches_the_selected_rule() {
             .collect::<Vec<_>>(),
         vec![(
             "vue/no-use-v-if-with-v-for",
-            "Avoid using v-if with v-for on the same element. The v-if condition does not have access to v-for scope variables",
+            "Avoid using v-if with v-for on the same element. Use a computed property to filter the list first",
         )]
     );
 }

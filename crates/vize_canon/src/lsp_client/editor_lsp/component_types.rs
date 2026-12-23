@@ -14,7 +14,7 @@ mod capture;
 mod shape;
 mod target;
 
-// Native 7.0.2 checker/ast flags. These test unavailable type evidence, not names.
+// Native checker/ast flags, the same in 7.0.2 and 7.1.2. These test unavailable type evidence, not names.
 const ANY_OR_UNKNOWN: u32 = (1 << 0) | (1 << 1);
 const MODULE: u32 = (1 << 9) | (1 << 10);
 const ALIAS: u32 = 1 << 21;
@@ -53,15 +53,15 @@ impl EditorLspSession {
         capture.record("retainedAttachment", || json!(api.session));
         let communication = |error| cstr!("Cannot classify component types: {error}");
         // Move the existing one-time handshake before capability selection;
-        // SourceOwner::create would otherwise perform exactly this handshake.
+        // SourceOwner::attached would otherwise perform exactly this handshake.
         block_on(api.client.initialize()).map_err(communication)?;
-        if api.client.dialect() == Some(corsa::api::ApiDialect::DerivedSnapshots) {
+        if self.legacy_derived_snapshots {
             capture.record("unsupportedSnapshotView", || {
-                json!("derived API lineage is not the editor overlay graph")
+                json!("the 7.1 beta cannot expose the editor's own documents")
             });
             return Ok(None);
         }
-        let snapshot = SnapshotSourceOwner::create(&api.client).map_err(communication);
+        let snapshot = SnapshotSourceOwner::attached(&api.client).map_err(communication);
         capture.record("snapshot", || json!({"error":snapshot.as_ref().err()}));
         let mut owner = snapshot?;
         capture.record("snapshotHandle", || json!(owner.handle()));

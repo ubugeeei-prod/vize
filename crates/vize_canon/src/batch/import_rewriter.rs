@@ -48,6 +48,7 @@ pub use source_map::{ImportSourceMap, OffsetAdjustment, RewriteResult};
 mod specifier_span;
 pub(in crate::batch) use specifier_span::{ModuleSpecifierSpan, ModuleSpecifierSpans};
 
+mod jsdoc;
 mod literal_rewrite;
 
 mod rewrite_syntax;

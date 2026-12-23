@@ -277,16 +277,19 @@ fn semantic_component_tags_props_and_spreads_survive_plain_ts_lowering() {
     let source = "import Counter from './Counter.vue';\nconst Library = { Counter };\nconst count = 'wrong';\nconst bag = { enabled: true };\nexport const first = <Counter count={count} is-opened />;\nexport const second = <Library.Counter {...bag} label=\"hello\" />;\n";
     let generated = generate(source);
 
-    assert!(generated.code.contains(component::HELPER));
-    assert!(
-        generated
-            .code
-            .contains("__vize_jsx_component__(Counter)({\"count\": count, \"isOpened\": true})")
-    );
-    assert!(
-        generated.code.contains(
-            "__vize_jsx_component__(Library.Counter)({...__vize_jsx_component_spread__(bag), \"label\": \"hello\"})"
-        )
+    assert_eq!(
+        generated.code.as_str().strip_prefix(&format!(
+            "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}{}",
+            component::HELPER
+        )),
+        Some(concat!(
+            "import Counter from './Counter.vue';\n",
+            "const Library = { Counter };\n",
+            "const count = 'wrong';\n",
+            "const bag = { enabled: true };\n",
+            "export const first = __vize_jsx_expr__(__vize_jsx_component__(Counter)({\"count\": count, \"isOpened\": true}));\n",
+            "export const second = __vize_jsx_expr__(__vize_jsx_component__(Library.Counter)({...__vize_jsx_component_spread__(bag), \"label\": \"hello\"}));\n",
+        ))
     );
 
     for authored in [
@@ -309,4 +312,175 @@ fn semantic_component_tags_props_and_spreads_survive_plain_ts_lowering() {
             generated.code
         );
     }
+}
+
+#[test]
+fn intrinsic_bound_props_keep_tag_context_and_authored_expressions() {
+    let source = r#"export const view = <p title={1} onClick={(event) => event.clientX} v-show={visible}><input disabled title="hint" /></p>;"#;
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    assert_eq!(
+        generated.code.as_str().strip_prefix(&format!(
+            "declare function __vize_jsx_expr__(...args: unknown[]): any;\n{CTX_HELPER}"
+        )),
+        Some(concat!(
+            r#"export const view = __vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "p", "title"
+>(1), "#,
+            r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "p", "onClick"
+>((event) => event.clientX), visible, "#,
+            r#"(null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "input", "disabled"
+>(true), (null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "input", "title"
+>("hint"));"#,
+        ))
+    );
+    let authored = source.find("{1}").unwrap() + 1;
+    let projected = generated.code.find(">(1)").unwrap() + ">(".len();
+    let mapped_numbers: Vec<_> = generated
+        .mappings
+        .iter()
+        .filter(|mapping| mapping.src_range.start == authored)
+        .map(|mapping| (mapping.src_range.clone(), mapping.gen_range.clone()))
+        .collect();
+    assert_eq!(
+        mapped_numbers,
+        vec![(authored..authored + 1, projected..projected + 1)]
+    );
+}
+
+#[test]
+fn intrinsic_bound_props_in_a_jsx_file_stay_javascript() {
+    use sha2::Digest;
+    let source = r#"export const view = <p title={1} onClick={(event) => event.clientX}><input disabled /></p>;"#;
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.jsx"),
+        source,
+        JsxLang::Jsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    let hash = super::super::identity::encode_digest(sha2::Sha256::digest(b"View.jsx"));
+    let table = format!("__vize_jsx_native_{hash}");
+    let check = |target: &str| {
+        format!(
+            "__vize_jsx.__vize_jsx_native_prop__(/** @type {{{table}}} */ (__vize_jsx.__vize_jsx_native_table__()), {target})"
+        )
+    };
+    let expected = format!(
+        "export const view = __vize_jsx.__vize_jsx_expr__({}, {}, {});\n// @ts-ignore Older or absent Vue has no NativeElements.\n/** @import {{ NativeElements as {table} }} from 'vue' */\n",
+        check(r#""p", "title", 1"#),
+        check(r#""p", "onClick", (event) => event.clientX"#),
+        check(r#""input", "disabled", true"#),
+    );
+    assert_eq!(generated.code.as_str(), expected);
+}
+
+#[test]
+fn native_jsx_prop_projection_keeps_authored_suppression_line() {
+    let source = "// @ts-expect-error\nexport const view = <p title={missing} />;";
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("Comp.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    let expected = concat!(
+        "(null as unknown as <M, T extends string, P extends string>(value: ",
+        "[M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<",
+    );
+    let projected = generated
+        .code
+        .lines()
+        .skip_while(|line| *line != "// @ts-expect-error")
+        .collect::<Vec<_>>();
+    use sha2::Digest;
+    let scope_hash = super::super::identity::encode_digest(sha2::Sha256::digest(b"Comp.tsx"));
+    let statement = format!(
+        "export const view = __vize_jsx_expr__({expected}__vize_jsx_native_{scope_hash}.Table, \"p\", \"title\">(missing));"
+    );
+    assert_eq!(projected, vec!["// @ts-expect-error", statement.as_str()]);
+}
+
+#[test]
+fn intrinsic_static_boolean_attributes_accept_html_presence_spellings() {
+    let source = r#"<><input disabled="" checked="checked" /><input disabled="DISABLED" title="" /><input disabled="invalid" /></>"#;
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    assert_eq!(
+        generated
+            .code
+            .matches("\"input\", \"disabled\"\n>(true)")
+            .count(),
+        2
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"input\", \"checked\"\n>(true)")
+            .count(),
+        1
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"input\", \"title\"\n>(\"\")")
+            .count(),
+        1
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"input\", \"disabled\"\n>(\"invalid\")")
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn intrinsic_contenteditable_accepts_empty_and_valueless_attributes() {
+    let source =
+        r#"<><div contenteditable /><div contenteditable="" /><div contenteditable="false" /></>"#;
+    let generated = super::generate_jsx_virtual_ts_with_native_props(
+        Path::new("View.tsx"),
+        source,
+        JsxLang::Tsx,
+        true,
+    )
+    .unwrap();
+    assert!(generated.diagnostics.is_empty());
+    assert_eq!(
+        generated
+            .code
+            .matches("\"div\", \"contenteditable\"\n>(true)")
+            .count(),
+        2
+    );
+    assert_eq!(
+        generated
+            .code
+            .matches("\"div\", \"contenteditable\"\n>(\"false\")")
+            .count(),
+        1
+    );
 }

@@ -12,10 +12,7 @@ fn check_and_vue_discovery_never_select_git_metadata() {
         root.display().to_string(),
         root.join("**/*.vue").display().to_string(),
     ] {
-        assert_eq!(
-            collect_check_files(&[input.clone()], true),
-            vec![source.clone()]
-        );
+        assert_eq!(collect_check_files(&[input.clone()]), vec![source.clone()]);
         assert_eq!(collect_vue_files(&[input]), vec![source.clone()]);
     }
     for input in [
@@ -23,7 +20,7 @@ fn check_and_vue_discovery_never_select_git_metadata() {
         root.join(".git").display().to_string(),
         root.join("**/.git/**/*.vue").display().to_string(),
     ] {
-        assert!(collect_check_files(&[input.clone()], true).is_empty());
+        assert!(collect_check_files(&[input.clone()]).is_empty());
         assert!(collect_vue_files(&[input]).is_empty());
     }
 }

@@ -53,7 +53,11 @@ impl JsxSlotScope {
 /// Returns `None` for anything that is not a `<template>` carrying a `v-slot`
 /// directive with a binding pattern: a *non-scoped* slot introduces no bindings,
 /// so its body is collected in the enclosing scope exactly as before.
-pub(super) fn collect(element: &ElementNode<'_>, host: &JsxExpr) -> Option<JsxSlotScope> {
+pub(super) fn collect(
+    element: &ElementNode<'_>,
+    host: &JsxExpr,
+    check_native_props: bool,
+) -> Option<JsxSlotScope> {
     if element.tag_type != ElementType::Template {
         return None;
     }
@@ -69,9 +73,7 @@ pub(super) fn collect(element: &ElementNode<'_>, host: &JsxExpr) -> Option<JsxSl
         .unwrap_or_else(|| "default".to_compact_string());
 
     let mut body = Vec::new();
-    for child in &element.children {
-        collect::collect_child(child, &mut body, None);
-    }
+    collect::collect_children(&element.children, &mut body, None, check_native_props);
     Some(JsxSlotScope {
         host: host.content.clone(),
         name,
@@ -94,6 +96,7 @@ pub(super) fn render_open(
     scope: &JsxSlotScope,
     context: &RenderContext<'_>,
 ) {
+    out.push_str(context.helpers);
     out.push_str("__vize_jsx_component_slot__(");
     out.push_str(&scope.host);
     out.push_str(", ");

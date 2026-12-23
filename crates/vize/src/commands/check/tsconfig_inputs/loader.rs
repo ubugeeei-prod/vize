@@ -146,10 +146,8 @@ fn load_tsconfig_inputs_inner(
                 .collect();
         }
 
-        let own_allow_js = value
-            .get("compilerOptions")
-            .and_then(Value::as_object)
-            .and_then(|options| options.get("allowJs"));
+        let compiler_options = value.get("compilerOptions").and_then(Value::as_object);
+        let own_allow_js = compiler_options.and_then(|options| options.get("allowJs"));
         if resolved
             .file_name()
             .is_some_and(|name| name == "jsconfig.json")
@@ -160,6 +158,12 @@ fn load_tsconfig_inputs_inner(
             };
         } else if let Some(allow_js) = own_allow_js.and_then(Value::as_bool) {
             merged.allow_js = Some(allow_js);
+        }
+        if let Some(check_js) = compiler_options
+            .and_then(|options| options.get("checkJs"))
+            .and_then(Value::as_bool)
+        {
+            merged.check_js = Some(check_js);
         }
 
         merged.declares_references = value

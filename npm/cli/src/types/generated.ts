@@ -14,7 +14,7 @@ export type RuleCategory = "correctness" | "suspicious" | "style" | "perf" | "a1
 /**
  * Host Vue runtime version for opt-in compatibility modes
  */
-export type VueVersion = "3" | "2.7" | "2" | "1" | "0.11" | "0.10";
+export type VueVersion = "4" | "3" | "2.7" | "2" | "1" | "0.11" | "0.10";
 
 /**
  * Configuration file for vize - High-performance Vue.js toolchain
@@ -1024,6 +1024,9 @@ export interface LintRuleOptions {
     sortLineLength?: boolean;
     ignoreVBindObject?: boolean;
   };
+  "vue/no-child-content"?: {
+    additionalDirectives?: string[];
+  };
   "vue/no-duplicate-attributes"?: {
     allowCoexistClass?: boolean;
     allowCoexistStyle?: boolean;
@@ -1045,6 +1048,9 @@ export interface LintRuleOptions {
   };
   "vue/no-v-html"?: {
     ignorePattern?: string;
+  };
+  "vue/require-toggle-inside-transition"?: {
+    additionalDirectives?: string[];
   };
   "ecosystem/tailwind-no-restricted-classes"?: {
     /**

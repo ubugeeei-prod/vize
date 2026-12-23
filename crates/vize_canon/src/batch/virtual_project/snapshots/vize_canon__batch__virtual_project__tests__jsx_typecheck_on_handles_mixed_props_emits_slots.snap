@@ -13,6 +13,9 @@ const Comp = (
 ) => {
   const next = (props.count ?? 0) + 1;
   return (
-    __vize_jsx_expr__(() => emit('change', next), props.label, slots.default())
+    __vize_jsx_expr__((null as unknown as <M, T extends string, P extends string>(value: [M] extends [{ [K in T]: infer E }] ? P extends keyof E ? E[P] : unknown : unknown) => void)<
+// @ts-ignore Older or absent Vue has no NativeElements.
+import('vue').NativeElements, "button", "onClick"
+>(() => emit('change', next)), props.label, slots.default())
   );
 };

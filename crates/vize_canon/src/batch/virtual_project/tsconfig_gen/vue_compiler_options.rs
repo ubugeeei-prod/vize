@@ -253,6 +253,7 @@ fn vue_target_from_options_with_resolver(
             (Some(2), Some(0..=6)) => Ok((Some(VueVersion::V2), Some(manifest_path))),
             (Some(2), Some(7)) => Ok((Some(VueVersion::V2_7), Some(manifest_path))),
             (Some(3), Some(_)) => Ok((Some(VueVersion::V3), Some(manifest_path))),
+            (Some(4), Some(_)) => Ok((Some(VueVersion::V4), Some(manifest_path))),
             _ => Err(crate::batch::error::CorsaError::Configuration(
                 vize_carton::cstr!(
                     "unsupported installed Vue version {version:?} in {} for vueCompilerOptions.target \"auto\"",
@@ -269,6 +270,8 @@ fn vue_target_from_options_with_resolver(
             Some(VueVersion::V2_7)
         } else if (3.0..4.0).contains(&target) || target == 99.0 {
             Some(VueVersion::V3)
+        } else if (4.0..5.0).contains(&target) {
+            Some(VueVersion::V4)
         } else {
             None
         }
@@ -277,7 +280,7 @@ fn vue_target_from_options_with_resolver(
         .map(|version| (Some(version), None))
         .ok_or_else(|| {
         crate::batch::error::CorsaError::Configuration(vize_carton::cstr!(
-            "unsupported vueCompilerOptions.target {target} in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x target, 99, or \"auto\"",
+            "unsupported vueCompilerOptions.target {target} in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x or 4.x target, 99, or \"auto\"",
             tsconfig_path.display()
         ))
     })

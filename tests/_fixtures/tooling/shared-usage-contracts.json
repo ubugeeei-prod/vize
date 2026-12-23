@@ -1,0 +1,176 @@
+{
+  "schema": "vize.sharedUsageContractsSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 13298,
+        "sha256": "fb6f0bc3a24c88632edf971185e1d6ec52382c5e1db7e61ae952205f052d30ab"
+      },
+      "after": {
+        "bytes": 14225,
+        "sha256": "2ecb9fea981c8950e7300d5b23d36b1369e8a5437a9a548897e872959fcec9ee"
+      },
+      "hunks": [
+        {
+          "before": "export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;\n",
+          "after": "export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// The slots of a native functional component's call result `N`; every other\n// provider keeps its own slot navigation and stays open here. Declared once so\n// a usage instantiates it instead of spelling it, and a generated component\n// stops at the marker check its props already made.\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// A type the installed `vue` lacks is an error type; it contributes nothing.\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+      "before": {
+        "bytes": 5196,
+        "sha256": "e0a0fd5873942828bdf62b673bc1ffc442b592efcd98c5b77ff546b9f4a1bdd5"
+      },
+      "after": {
+        "bytes": 5339,
+        "sha256": "06cf51446307f56a8c0f750c815de42af34952b8a7f2248b0e7cfa98fb74949f"
+      },
+      "hunks": [
+        {
+          "before": "    REQUIRED_SLOTS => (\"$RequiredSlots\", \"$RequiredSlots\"),\n    SLOT_CHILDREN => (\"$SlotChildren\", \"$SlotChildren\"),\n",
+          "after": "    REQUIRED_SLOTS => (\"$RequiredSlots\", \"$RequiredSlots\"),\n    NATIVE_SLOT_CONTRACT => (\"$NativeSlotContract\", \"$NativeSlotContract\"),\n    RESOLVED_VUE_TYPE => (\"$ResolvedVueType\", \"$ResolvedVueType\"),\n    SLOT_CHILDREN => (\"$SlotChildren\", \"$SlotChildren\"),\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "before": {
+        "bytes": 28377,
+        "sha256": "0e0a701b26d2c9754f015b259b24515c59a2dbc95ab76d9a3d726370b3b6659b"
+      },
+      "after": {
+        "bytes": 29077,
+        "sha256": "4f0e2821f9403be1e075124f72c41a62997fad4436b5752023d2f6429ba3e566"
+      },
+      "hunks": [
+        {
+          "before": "use crate::virtual_ts::helpers::is_component_aria_prop_name;\n",
+          "after": "use crate::virtual_ts::helpers::{is_component_aria_prop_name, shared_types::RESOLVED_VUE_TYPE};\n"
+        },
+        {
+          "before": "fn append_vue_public_component_attrs(ts: &mut crate::virtual_ts::TextBuf) {\n",
+          "after": "fn append_vue_public_component_attrs(\n    ts: &mut crate::virtual_ts::TextBuf,\n    hoist_shared_preamble: bool,\n) {\n"
+        },
+        {
+          "before": "    ts.push_str(\"  type $VueComponentCustomProps = import('vue').ComponentCustomProps;\\n\");\n    ts.push_str(\n",
+          "after": "    ts.push_str(\"  type $VueComponentCustomProps = import('vue').ComponentCustomProps;\\n\");\n    if hoist_shared_preamble {\n        // The probe is one shared alias, so its result is reused across files.\n        ts.push_str(\"  type $PublicComponentAttrs = \");\n        for (index, name) in [\n            \"$VueVNodeProps\",\n            \"$VueAllowedComponentProps\",\n            \"$VueComponentCustomProps\",\n        ]\n        .into_iter()\n        .enumerate()\n        {\n            if index > 0 {\n                ts.push_str(\" & \");\n            }\n            ts.push_str(RESOLVED_VUE_TYPE.select(true));\n            vize_l0::emit_ts!(ts, \"<{name}>\");\n        }\n        ts.push_str(\";\\n\");\n        return;\n    }\n    ts.push_str(\n"
+        },
+        {
+          "before": "        append_vue_public_component_attrs(ts);\n",
+          "after": "        append_vue_public_component_attrs(ts, true);\n"
+        },
+        {
+          "before": "    );\n    append_vue_public_component_attrs(ts);\n    if check_unknown_props {\n",
+          "after": "    );\n    append_vue_public_component_attrs(ts, false);\n    if check_unknown_props {\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 19458,
+        "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+      },
+      "after": {
+        "bytes": 20057,
+        "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
+      },
+      "hunks": [
+        {
+          "before": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n\n// Component usage helpers",
+          "after": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n// Component usage helpers"
+        },
+        {
+          "before": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n",
+          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// prettier-ignore\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// prettier-ignore\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 19458,
+        "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+      },
+      "after": {
+        "bytes": 20057,
+        "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
+      },
+      "hunks": [
+        {
+          "before": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n\n// Component usage helpers",
+          "after": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n// Component usage helpers"
+        },
+        {
+          "before": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n",
+          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// prettier-ignore\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// prettier-ignore\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 19458,
+        "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+      },
+      "after": {
+        "bytes": 20057,
+        "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
+      },
+      "hunks": [
+        {
+          "before": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n\n// Component usage helpers",
+          "after": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n// Component usage helpers"
+        },
+        {
+          "before": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n",
+          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// prettier-ignore\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// prettier-ignore\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 65481,
+        "sha256": "d793ac9badba0bc8b4e807cc82dfb6d27ce51d312428ac29cc871518176dc065"
+      },
+      "after": {
+        "bytes": 66408,
+        "sha256": "8a62a21a13e088edeb0bb078bf7166315fc9540a28f397971bae264313a60772"
+      },
+      "hunks": [
+        {
+          "before": "export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;\n",
+          "after": "export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// The slots of a native functional component's call result `N`; every other\n// provider keeps its own slot navigation and stays open here. Declared once so\n// a usage instantiates it instead of spelling it, and a generated component\n// stops at the marker check its props already made.\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// A type the installed `vue` lacks is an error type; it contributes nothing.\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 65272,
+        "sha256": "68f7bcbe98183d0085510a502b92c28a211e5cb5e688a9d94e9a9141888b6fc2"
+      },
+      "after": {
+        "bytes": 66199,
+        "sha256": "58915646b5e3c035b3a63a9410685278696c2e85527c817db5e87330f1279b19"
+      },
+      "hunks": [
+        {
+          "before": "export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;\n",
+          "after": "export type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// The slots of a native functional component's call result `N`; every other\n// provider keeps its own slot navigation and stays open here. Declared once so\n// a usage instantiates it instead of spelling it, and a generated component\n// stops at the marker check its props already made.\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// A type the installed `vue` lacks is an error type; it contributes nothing.\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> = $IsAny<__S> extends true ? any : string extends keyof __S ? any : __K extends keyof __S ? ReturnType<Extract<NonNullable<__S[__K]>, (...args: any[]) => any>> : any;\n"
+        }
+      ]
+    }
+  ]
+}

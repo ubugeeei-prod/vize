@@ -5,9 +5,13 @@
 // resident tier may name `salsa` (proven to fail on an injected edge), salsa is
 // pinned exactly with its `rayon` default off, and the `vize` binary's build
 // graph without default features contains neither salsa nor the resident crate.
+// The shipped `vize` keeps the default features, so its library must not name
+// the server crate either: only executables that name it link it.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { parse as parseToml } from "@iarna/toml";
 
@@ -19,6 +23,7 @@ import {
   repoRoot,
   workspacePackage,
 } from "./support/davinci-stage-dependencies.ts";
+import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
 
 /** The crates allowed to depend on salsa: the resident tier. */
 const residentTier = new Set(["vize_incremental"]);
@@ -103,4 +108,48 @@ test("the one-shot vize binary has no salsa in its build graph", () => {
     [...packages].filter((name) => name.startsWith("salsa") || residentTier.has(name)),
     [],
   );
+});
+
+/** Rust sources below `dir` that name the server crate, repo-relative and sorted. */
+function sourcesNamingServer(dir: string): string[] {
+  return fs
+    .readdirSync(path.join(repoRoot, dir), { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".rs"))
+    .map((name) => `${dir}/${name.replaceAll(path.sep, "/")}`)
+    .filter((name) => /\bvize_maestro\b/.test(readRepoFile(name)))
+    .sort();
+}
+
+/** Whether shipped code in `source` names the adapter macro, other than to define it. */
+function usesAdapter(source: string): boolean {
+  return /(?<!\bmacro_rules\s*!\s*)\bmaestro_language_server\b/.test(maskRustSource(source));
+}
+
+test("only the adapter macro names the language server crate in the vize package", () => {
+  assert.deepEqual(sourcesNamingServer("crates/vize/src"), [
+    "crates/vize/src/cli/language_server.rs",
+  ]);
+  // The macro links the crate wherever shipped code uses it: only `vize-lsp`.
+  const users = fs
+    .readdirSync(path.join(repoRoot, "crates/vize/src"), { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".rs"))
+    .map((name) => name.replaceAll(path.sep, "/"))
+    .filter((name) => usesAdapter(readRepoFile(`crates/vize/src/${name}`)))
+    .sort();
+  assert.deepEqual(users, ["bin/vize-lsp.rs"]);
+});
+
+test("the adapter check sees every shipped invocation and no test-only one", () => {
+  for (const invocation of [
+    "crate::maestro_language_server!(Injected);",
+    "crate::maestro_language_server! { Injected }",
+    "crate::maestro_language_server ! [Injected];",
+    "use crate::maestro_language_server as adapter;\nadapter!(Injected);",
+  ]) {
+    assert.equal(usesAdapter(`#[cfg(feature = "maestro")]\n${invocation}\n`), true, invocation);
+    assert.equal(usesAdapter(`#[cfg(test)]\nmod tests {\n${invocation}\n}\n`), false, invocation);
+  }
+  const lsp = readRepoFile("crates/vize/src/commands/lsp.rs");
+  assert.equal(usesAdapter(`crate::maestro_language_server! { Injected }\n${lsp}`), true);
+  assert.equal(usesAdapter("macro_rules! maestro_language_server { () => {}; }"), false);
 });

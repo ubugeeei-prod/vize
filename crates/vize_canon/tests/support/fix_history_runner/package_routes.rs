@@ -34,7 +34,7 @@ pub(super) fn install_package_routes(
                 .lookup_with_context(
                     importer.parent().expect("the importer must have a parent"),
                     specifier,
-                    PackageSourceOptions::new(false, false),
+                    PackageSourceOptions::new(false),
                     context.clone(),
                 )
                 .into_parts();

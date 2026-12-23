@@ -1,68 +1,31 @@
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { createHash } from "node:crypto";
-import { availableParallelism, tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isEntrypoint } from "../../../command-runtime.ts";
-import { nativeLibc } from "../native-libc.ts";
-import type { ProjectCapture } from "../project-five-case-receipts.ts";
-import {
-  assertSourcesUnchanged,
-  nativeImage,
-  runProjectCommand,
-} from "../project-five-case-worker.ts";
+import { assertSourcesUnchanged, runProjectCommand } from "../project-five-case-worker.ts";
 import { buildV1SupportMatrix, V1_TOPOLOGIES } from "../support-matrix.ts";
 import {
-  VITE_SCOPE,
-  VITE_WORKSPACE,
   viteExpectation,
   type ViteBuild,
   type ViteMalformed,
   type ViteObservation,
   type ViteRepaired,
 } from "./expected.ts";
+import type { ViteHost } from "./hosts.ts";
 import type { VitePage } from "./page.ts";
 import {
   applyViteEdit,
-  VITE_VUE_PACKAGES,
+  VITE_VUE_FIXTURES,
   viteCombinations,
   type ViteCombination,
   type ViteTopology,
 } from "./plan.ts";
 import { writeViteProject, type ViteProject, type ViteToolchain } from "./project.ts";
+import { capture, installPackage, PLAIN, portable, withoutStack } from "./run.ts";
 import type { ViteSession } from "./session.ts";
 
 const module = (name: string) => path.join(import.meta.dirname, name);
 const read = <Value>(file: string) => JSON.parse(readFileSync(file, "utf8")) as Value;
-
-/**
- * Drops what differs between two correct runs: the project's directory and the
- * scope id hashed from it. A run must use one scope id throughout.
- */
-function portable<Value>(project: ViteProject, value: Value): Value {
-  const text = JSON.stringify(value)
-    .replaceAll(JSON.stringify(project.workspace).slice(1, -1), VITE_WORKSPACE)
-    .replaceAll("/@fs/<workspace>", "/@fs<workspace>");
-  const scopes = new Set(text.match(/data-v-[0-9a-f]{8}/gu));
-  assert.ok(scopes.size <= 1, `one component, one scope: ${[...scopes].join(", ")}`);
-  return JSON.parse(text.replaceAll(/data-v-[0-9a-f]{8}/gu, VITE_SCOPE)) as Value;
-}
-
-const withoutStack = (message: string) =>
-  message
-    .split("\n")
-    .filter((line) => !/^ {4}at /u.test(line))
-    .join("\n");
 
 /** One `vite build`, then the built page itself in a DOM. */
 async function build(project: ViteProject, runtime: string, token: string): Promise<ViteBuild> {
@@ -70,7 +33,7 @@ async function build(project: ViteProject, runtime: string, token: string): Prom
   const { status, signal } = await runProjectCommand(
     [path.join(project.root, "node_modules/vite/bin/vite.js"), "build"],
     project.root,
-    { V1_VITE_REPORT: report },
+    { ...PLAIN, V1_VITE_REPORT: report },
   );
   assert.equal(signal, null);
   const seen = read<{ token: string; error?: string; files: string[]; modules: string[] }>(report);
@@ -96,20 +59,33 @@ async function build(project: ViteProject, runtime: string, token: string): Prom
     output: {
       files: seen.files,
       modules: owned,
-      css: readFileSync(path.join(dist, "index.css"), "utf8").trimEnd(),
+      css: seen.files.includes("index.css")
+        ? readFileSync(path.join(dist, "index.css"), "utf8").trimEnd()
+        : null,
       page: read<VitePage>(page),
     },
     error: null,
   });
 }
 
-/** Everything but the HMR kind, which the repair rightly changes. */
-const served = (code: string | null) =>
-  code?.replace(/__hmrUpdateType = "[a-z-]+"/u, '__hmrUpdateType = "<kind>"');
+/**
+ * Everything but the HMR kind, which the repair rightly changes. Vue 2.7 says it
+ * with one more export, which also renames a local and moves the source map.
+ */
+const served = (code: string | null, host: ViteHost | null) =>
+  host === "vue2"
+    ? code
+        ?.replace(/^export const _rerender_only = true;?\n/mu, "")
+        .replace("_rerender_only: _rerender_only2", "_rerender_only")
+        .replace("(_rerender_only2)", "(_rerender_only)")
+        .replace(/\n\/\/# sourceMappingURL=data:\S+\s*$/u, "")
+        .trimEnd()
+    : code?.replace(/__hmrUpdateType = "[a-z-]+"/u, '__hmrUpdateType = "<kind>"');
 
 async function session(
   project: ViteProject,
   malformed: string,
+  host: ViteHost | null,
 ): Promise<{ malformed: ViteMalformed; repaired: ViteRepaired }> {
   const broken = path.join(project.workspace, "malformed.vue");
   const output = path.join(project.workspace, "session.json");
@@ -117,6 +93,7 @@ async function session(
   const run = await runProjectCommand(
     [module("session.ts"), project.root, project.probe, broken, output],
     project.root,
+    PLAIN,
   );
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const observed = read<ViteSession>(output);
@@ -126,7 +103,8 @@ async function session(
     repaired: {
       message: observed.repaired.message,
       status: observed.repaired.served.status,
-      restored: served(observed.repaired.served.code) === served(observed.positive.code),
+      restored:
+        served(observed.repaired.served.code, host) === served(observed.positive.code, host),
     },
   });
 }
@@ -167,7 +145,7 @@ async function observe(
         const target = project("live", topology);
         const authored = readFileSync(target.probe, "utf8");
         const malformed = applyViteEdit(authored, row("malformed-edit").edit!);
-        const observed = await session(target, malformed);
+        const observed = await session(target, malformed, combination.host);
         // The repair is the inverse edit, so the author's file is back.
         assert.equal(applyViteEdit(malformed, row("repair").edit!), authored);
         assert.equal(readFileSync(target.probe, "utf8"), authored);
@@ -180,78 +158,26 @@ async function observe(
   return expected;
 }
 
-/**
- * Installs the packed plugin where a project would have it, so its `vite` peer
- * is the pinned one and not the checkout's. Its own dependencies, the native
- * image among them, stay the checkout's.
- */
-function installPlugin(plugin: string, runtime: string): string {
-  const installed = path.join(runtime, "node_modules/@vizejs/vite-plugin");
-  if (existsSync(installed)) return realpathSync(installed);
-  const manifest = read<{ dependencies: Record<string, string> }>(
-    path.join(plugin, "package.json"),
-  );
-  mkdirSync(installed, { recursive: true });
-  for (const entry of ["package.json", "dist"])
-    cpSync(path.join(plugin, entry), path.join(installed, entry), { recursive: true });
-  for (const name of Object.keys(manifest.dependencies)) {
-    const link = path.join(installed, "node_modules", name);
-    mkdirSync(path.dirname(link), { recursive: true });
-    const target = realpathSync(path.join(plugin, "node_modules", name));
-    symlinkSync(target, link, process.platform === "win32" ? "junction" : "dir");
-  }
-  return installed;
-}
-
-/** Runs at most `limit` child processes at once, in the order they were asked. */
-function slots(limit: number) {
-  const waiting: (() => void)[] = [];
-  let running = 0;
-  return async <Value>(work: () => Promise<Value>): Promise<Value> => {
-    if (running >= limit) await new Promise<void>((resolve) => waiting.push(resolve));
-    else running += 1;
-    try {
-      return await work();
-    } finally {
-      const next = waiting.shift();
-      if (next) next();
-      else running -= 1;
-    }
-  };
-}
-
 /** argv: <plugin package> <installed workspace> <output> [platform package] [combination] */
 async function main(): Promise<void> {
   const [plugin, workspace, output, platformPackage, only] = process.argv.slice(2);
   assert.ok(plugin && workspace && output);
-  const runtime = path.join(workspace, "runtime");
-  const installed = installPlugin(plugin, runtime);
-  const { binary, token } = nativeImage(path.join(installed, "package.json"), platformPackage);
-  assert.ok(token);
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "vize-vite-")));
-  const toolchain = { runtime, vue: VITE_VUE_PACKAGES, plugin: installed };
-  const slot = slots(Math.max(2, Math.min(8, availableParallelism())));
-  try {
-    const projects = await Promise.all(
+  const toolchains = new Map(
+    Object.entries(VITE_VUE_FIXTURES).map(([vue, fixture]) => {
+      const runtime = path.join(workspace, fixture);
+      const installed = installPackage(plugin, "@vizejs/vite-plugin", runtime);
+      return [vue, { runtime, plugin: installed }];
+    }),
+  );
+  await capture("vite", output, toolchains.values(), platformPackage, (token, directory, slot) =>
+    Promise.all(
       viteCombinations(buildV1SupportMatrix())
         .filter(({ id }) => !only || id === only)
-        .map((combination) => observe(combination, toolchain, token, directory, slot)),
-    );
-    const capture: ProjectCapture<ViteObservation> = {
-      node: process.version,
-      ...(process.versions.bun ? { bun: process.versions.bun } : {}),
-      os: process.platform,
-      architecture: process.arch,
-      ...nativeLibc(),
-      binary,
-      sha256: createHash("sha256").update(readFileSync(binary)).digest("hex"),
-      token,
-      projects,
-    };
-    writeFileSync(output, JSON.stringify(capture, null, 2), { flag: "wx" });
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
+        .map((combination) =>
+          observe(combination, toolchains.get(combination.vue)!, token, directory, slot),
+        ),
+    ),
+  );
 }
 
 if (isEntrypoint(import.meta.url)) await main();

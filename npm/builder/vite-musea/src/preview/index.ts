@@ -1,6 +1,7 @@
 import type { ArtFileInfo } from "../types/index.js";
 import type { MuseaVueVersion } from "../types/plugin.js";
 import type { ResolvedMuseaToolbarControl } from "../toolbar.js";
+import { isLegacyVueVersion } from "../vue-version.js";
 import { generatePreviewGlobals } from "./globals.js";
 import { MUSEA_ADDONS_INIT_CODE, MUSEA_PLAY_INIT_CODE } from "./addons.js";
 import { MUSEA_PLAY_RUNTIME_CODE } from "./play.js";
@@ -204,12 +205,6 @@ function __museaRenderedProps(component, record) {
   ));
 }
 `;
-
-function isLegacyVueVersion(version: MuseaVueVersion | undefined): boolean {
-  return (
-    version === 0.11 || version === 1 || version === 2 || version === "2.7" || version === "legacy"
-  );
-}
 
 function vue2MountHelperSnippet(): string {
   return `function mountVue2App(app) {

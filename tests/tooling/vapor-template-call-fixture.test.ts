@@ -11,9 +11,19 @@ import {
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const approved = [VAPOR_TEMPLATE_CALL_CASE];
 const sources = VAPOR_TEMPLATE_CALL_CASE.sources.map((source) => source.path);
+// Admitted producers that changed later; their admitted bytes are frozen under
+// the byte-custody fixtures.
+const frozenProducers = new Set([
+  "crates/vize_atelier_vapor/src/generate/expression.rs",
+  "crates/vize_atelier_vapor/src/generate/expression_retained.rs",
+  "crates/vize_atelier_vapor/src/generate/operations/events.rs",
+]);
 function read(side: "base" | "head", filename: string): Buffer | null {
   const source = VAPOR_TEMPLATE_CALL_CASE.sources.find((source) => source.path === filename);
-  const file = side === "base" ? source?.beforeFixture : filename;
+  const admitted = frozenProducers.has(filename)
+    ? `tests/_fixtures/byte-custody/${filename}`
+    : filename;
+  const file = side === "base" ? source?.beforeFixture : admitted;
   if (!file) return null;
   try {
     return fs.readFileSync(path.join(root, file));

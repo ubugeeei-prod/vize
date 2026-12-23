@@ -28,6 +28,7 @@ mod inspector;
 mod jsx;
 #[cfg(feature = "napi")]
 mod language_code;
+mod source_position;
 #[cfg(feature = "napi")]
 pub use language_code::*;
 #[cfg(feature = "napi")]

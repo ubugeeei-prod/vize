@@ -44,7 +44,6 @@ fn collect(root: &Path, selection: InputSelection, respect: bool, budget: usize)
         include_hidden: false,
         include_hidden_declarations: false,
         include_js: false,
-        include_jsx: false,
         selection,
     };
     collect_with_serial_budget(root, &includes, &[], options, budget)

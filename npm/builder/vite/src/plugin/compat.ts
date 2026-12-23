@@ -216,16 +216,14 @@ export function createPostTransformPlugin(state: VizePluginState): Plugin {
             transformed = lowerSfcJsx(state, id, jsxScript, emitted, {
               ssr: isSsr,
               compiled,
+              source,
             }).code;
           }
           const defines = transformOptions?.ssr ? state.serverViteDefine : state.clientViteDefine;
           if (Object.keys(defines).length > 0) {
             transformed = applyDefineReplacements(transformed, defines);
           }
-          return {
-            code: transformed,
-            map: null,
-          };
+          return { code: transformed, map: { mappings: "" } };
         } catch (e: unknown) {
           state.logger.error(`Virtual SFC compilation failed for ${id}:`, e);
         }

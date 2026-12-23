@@ -66,7 +66,7 @@ const tarballDirectory = argument("--tarball-directory", null);
 if (tarballDirectory === null) {
   const pack = run(
     "npx",
-    ["--yes", "pnpm@12.9.0", "pack", "--pack-destination", output],
+    ["--yes", "pnpm@12.10.1", "pack", "--pack-destination", output],
     packageRoot,
   );
   assert.equal(pack.status, 0, pack.stderr);

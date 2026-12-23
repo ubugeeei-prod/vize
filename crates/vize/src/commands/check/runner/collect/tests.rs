@@ -57,7 +57,7 @@ fn collect_check_files_includes_ts_vue_and_declarations() {
     fs::write(case_dir.join("src/env.d.cts"), "").unwrap();
     fs::write(case_dir.join("src/skip.js"), "").unwrap();
 
-    let files = collect_check_files(&[case_dir.display().to_string()], false);
+    let files = collect_check_files(&[case_dir.display().to_string()]);
 
     assert_eq!(
         files,
@@ -74,25 +74,6 @@ fn collect_check_files_includes_ts_vue_and_declarations() {
 }
 
 #[test]
-fn collect_check_files_includes_jsx_only_when_enabled() {
-    let case_dir = unique_case_dir("collect-check-jsx");
-    let _ = fs::remove_dir_all(&case_dir);
-    fs::create_dir_all(case_dir.join("src")).unwrap();
-    fs::write(case_dir.join("src/App.jsx"), "").unwrap();
-    fs::write(case_dir.join("src/App.tsx"), "").unwrap();
-    fs::write(case_dir.join("src/skip.js"), "").unwrap();
-
-    let files = collect_check_files(&[case_dir.display().to_string()], true);
-
-    assert_eq!(
-        files,
-        vec![case_dir.join("src/App.jsx"), case_dir.join("src/App.tsx")]
-    );
-
-    let _ = fs::remove_dir_all(&case_dir);
-}
-
-#[test]
 fn collect_check_files_includes_javascript_only_when_enabled() {
     let case_dir = unique_case_dir("collect-check-javascript");
     let _ = fs::remove_dir_all(&case_dir);
@@ -103,14 +84,8 @@ fn collect_check_files_includes_javascript_only_when_enabled() {
 
     let patterns = vec![case_dir.display().to_string()];
     let excluded = collect_check_files_with_ignores(&patterns, CheckFileOptions::default(), None);
-    let included = collect_check_files_with_ignores(
-        &patterns,
-        CheckFileOptions {
-            include_js: true,
-            include_jsx: false,
-        },
-        None,
-    );
+    let included =
+        collect_check_files_with_ignores(&patterns, CheckFileOptions { include_js: true }, None);
 
     assert!(excluded.is_empty());
     assert_eq!(
@@ -136,10 +111,7 @@ fn collect_check_files_filters_quoted_globs() {
     fs::write(case_dir.join("src/nested/View.vue"), "").unwrap();
     fs::write(case_dir.join("src/nested/model.ts"), "").unwrap();
 
-    let files = collect_check_files(
-        &[case_dir.join("src/**/*.vue").display().to_string()],
-        false,
-    );
+    let files = collect_check_files(&[case_dir.join("src/**/*.vue").display().to_string()]);
 
     assert_eq!(
         files,
@@ -159,7 +131,7 @@ fn collect_check_files_recursive_globs_include_dot_directories() {
     fs::create_dir_all(case_dir.join("docs/.vitepress/components")).unwrap();
     let download_page = write_file(&case_dir, "docs/.vitepress/components/DownloadPage.vue", "");
 
-    let files = collect_check_files(&[case_dir.join("**/*.vue").display().to_string()], false);
+    let files = collect_check_files(&[case_dir.join("**/*.vue").display().to_string()]);
 
     assert_eq!(files, vec![download_page]);
 

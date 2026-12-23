@@ -46,7 +46,6 @@ pub(super) struct WalkKey {
     /// The normalized tsconfig whose `include` and `exclude` are matched.
     pub(super) tsconfig: PathBuf,
     pub(super) include_js: bool,
-    pub(super) include_jsx: bool,
 }
 
 impl ProgramInputWalk {

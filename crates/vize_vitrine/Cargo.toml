@@ -24,6 +24,7 @@ napi = [
   "dep:napi",
   "dep:napi-derive",
   "dep:vize",
+  "dep:vize_maestro",
   "dep:glob",
   "dep:rayon",
   "dep:ignore",
@@ -63,6 +64,8 @@ vize = { path = "../vize", default-features = false, features = [
   "glyph",
   "maestro",
 ], optional = true }
+# The in-process CLI serves `vize lsp` itself; the `vize` library names no server.
+vize_maestro = { workspace = true, optional = true }
 
 serde = { workspace = true }
 serde_json = { workspace = true }

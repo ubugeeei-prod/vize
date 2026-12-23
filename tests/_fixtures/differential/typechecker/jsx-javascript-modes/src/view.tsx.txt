@@ -1,0 +1,8 @@
+import Library, { Badge, count } from "./Library";
+export const text: string = count;
+export const view = () => (
+  <div>
+    <Library size="wide" />
+    <Badge size="wide" />
+  </div>
+);

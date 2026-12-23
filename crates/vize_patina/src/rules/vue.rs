@@ -47,6 +47,7 @@ mod no_use_v_if_with_v_for;
 mod no_useless_template_attributes;
 mod no_v_for_template_key;
 mod no_v_for_template_key_on_child;
+mod no_v_model_on_scope_variable;
 mod no_v_text_v_html_on_component;
 mod prop_name_casing;
 mod require_component_is;
@@ -126,7 +127,7 @@ mod single_style_block;
 pub use crate::rules::opinionated::vue::MultiWordComponentNames;
 pub use crate::rules::opinionated::vue::UseVOnExact;
 pub use no_bare_strings_in_template::NoBareStringsInTemplate;
-pub use no_child_content::NoChildContent;
+pub use no_child_content::{ConfiguredNoChildContent, NoChildContent};
 pub use no_custom_modifiers_on_v_model::NoCustomModifiersOnVModel;
 pub use no_deprecated_filter::NoDeprecatedFilter;
 pub use no_deprecated_functional_template::NoDeprecatedFunctionalTemplate;
@@ -152,9 +153,12 @@ pub use no_use_v_if_with_v_for::NoUseVIfWithVFor;
 pub use no_useless_template_attributes::NoUselessTemplateAttributes;
 pub use no_v_for_template_key::NoVForTemplateKey;
 pub use no_v_for_template_key_on_child::NoVForTemplateKeyOnChild;
+pub use no_v_model_on_scope_variable::NoVModelOnScopeVariable;
 pub use no_v_text_v_html_on_component::NoVTextVHtmlOnComponent;
 pub use require_component_is::RequireComponentIs;
-pub use require_toggle_inside_transition::RequireToggleInsideTransition;
+pub use require_toggle_inside_transition::{
+    ConfiguredRequireToggleInsideTransition, RequireToggleInsideTransition,
+};
 pub use require_v_for_key::RequireVForKey;
 pub use valid_attribute_name::ValidAttributeName;
 pub use valid_template_root::ValidTemplateRoot;
@@ -346,6 +350,7 @@ pub(crate) fn register_opt_in(registry: &mut crate::rule::RuleRegistry) {
     register_if_missing(registry, Box::new(NoLiteralsInTemplate));
     register_if_missing(registry, Box::new(NoRestrictedVBind));
     register_if_missing(registry, Box::new(PreferVModel));
+    register_if_missing(registry, Box::new(NoVModelOnScopeVariable));
     register_if_missing(registry, Box::new(VIfElseKey));
     if !registry.has_rule("vue/a11y-img-alt") {
         registry.register(Box::new(A11yImgAlt));

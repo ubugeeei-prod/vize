@@ -275,7 +275,7 @@ fn walk_with_resolver(
             let lookup = resolver.lookup_with_context(
                 importer.parent().unwrap(),
                 specifier,
-                crate::PackageSourceOptions::new(true, true),
+                crate::PackageSourceOptions::new(true),
                 context.clone(),
             );
             let watchable_negative = lookup.is_watchable_negative();

@@ -59,6 +59,24 @@ void test("one project registers its shared configuration inputs once per revisi
   assert.equal(reads, 3, "a new build must register watches again");
 });
 
+void test("servers sharing a cache each watch the same project revision once", () => {
+  const cache = new Map();
+  const context = { root: "/app/tsconfig.json", revision: "1" };
+  const input = "/shared/tsconfig.json";
+  const api = {
+    typeProjectInputs: () => [input],
+    typeProjectOwners: () => [context.root],
+  };
+  const client: string[] = [];
+  const ssr: string[] = [];
+  for (const watcher of [client, ssr, client, ssr]) {
+    watchTypeProject(cache, context, (file) => watcher.push(file), api, watcher);
+  }
+  assert.deepEqual(client, [input]);
+  assert.deepEqual(ssr, [input]);
+  assert.deepEqual(typeProjectDependencyRoots(cache, input, api), [context.root]);
+});
+
 void test("a known cached revision is still rejected after its authority changes", () => {
   const cache = new Map();
   let current = "1";

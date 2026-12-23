@@ -197,7 +197,6 @@ fn a_linked_hidden_include_keeps_declarations_available_to_ambient_collection() 
             &config,
             super::ProgramInputOptions {
                 include_hidden_tsconfig_roots: true,
-                include_jsx: false,
                 selection: super::InputSelection::Declarations,
                 include_walk: shared,
             },
@@ -253,7 +252,6 @@ fn a_linked_walk_preserves_distinct_file_symlinks_and_declaration_names() {
         &config,
         super::ProgramInputOptions {
             include_hidden_tsconfig_roots: false,
-            include_jsx: false,
             selection: super::InputSelection::Declarations,
             include_walk: Some(&walk),
         },
@@ -393,7 +391,6 @@ fn ambient_collection_does_not_reopen_a_hidden_root_claimed_by_an_alias() {
             &config,
             super::ProgramInputOptions {
                 include_hidden_tsconfig_roots: true,
-                include_jsx: false,
                 selection: super::InputSelection::Declarations,
                 include_walk: shared,
             },

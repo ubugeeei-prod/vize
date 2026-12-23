@@ -16,10 +16,7 @@ fn collect_check_files_honors_allowjs_for_files_directories_and_globs() {
         fs::write(case_dir.join("src").join(name), "").unwrap();
     }
     fs::write(case_dir.join("src/nested/worker.mjs"), "").unwrap();
-    let options = CheckFileOptions {
-        include_js: true,
-        include_jsx: false,
-    };
+    let options = CheckFileOptions { include_js: true };
 
     let direct = collect_check_files_with_ignores(
         &[case_dir.join("src/entry.js").display().to_string()],

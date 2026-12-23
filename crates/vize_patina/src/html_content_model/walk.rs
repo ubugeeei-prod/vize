@@ -124,6 +124,8 @@ pub(super) fn frame_step<'a, F, I: Roles, R: Fn(&'a F) -> I>(
 /// A frame with no possible namespace passes. A frame whose role differs
 /// across its possible namespaces makes the scan unknown.
 #[cfg_attr(creusot, ensures(classifies(roles, result)))]
+// Every scan has its own `roles`, so no two calls share this body.
+#[inline(always)]
 pub(super) fn classify<I: Roles>(mut roles: I) -> Step {
     #[cfg(creusot)]
     let start = snapshot!(roles);
@@ -198,6 +200,8 @@ pub(super) fn walked<'a, F, I: Roles, R: Fn(&'a F) -> I>(
 /// frame.
 #[cfg_attr(creusot, requires(forall<frame: &'a F> roles.precondition((frame,))))]
 #[cfg_attr(creusot, ensures(exists<stop: Int> walked(roles, frames, exhausted, stop, result)))]
+// Every scan has its own `roles`, so no two calls share this body.
+#[inline(always)]
 pub(super) fn walk<'a, F, I, R>(frames: &'a [F], exhausted: Tri, roles: R) -> (Tri, Option<usize>)
 where
     I: Roles,

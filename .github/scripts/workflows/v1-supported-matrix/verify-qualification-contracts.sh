@@ -6,6 +6,12 @@ node --test \
   tests/tooling/v1-patina-five-case.test.ts \
   tests/tooling/v1-check-five-case.test.ts \
   tests/tooling/v1-vite-five-case.test.ts \
+  tests/tooling/v1-musea-five-case.test.ts \
+  tests/tooling/v1-musea-mcp-five-case.test.ts \
+  tests/tooling/v1-musea-nuxt-five-case.test.ts \
+  tests/tooling/v1-musea-editor-five-case.test.ts \
+  tests/tooling/v1-nuxt-five-case.test.ts \
+  tests/tooling/v1-nuxt2-five-case.test.ts \
   tests/tooling/v1-supported-matrix.test.ts \
   tests/tooling/v1-exact-candidate.test.ts \
   tests/tooling/v1-five-case-receipts.test.ts \

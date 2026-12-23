@@ -1,0 +1,15 @@
+{
+  "name": "vize-v1-nuxt-five-case-vue-2.7",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nuxt/types": "2.18.1",
+    "@nuxt/typescript-build": "3.0.2",
+    "happy-dom": "21.0.4",
+    "nuxt": "2.18.1",
+    "oxlint": "1.78.0",
+    "typescript": "5.9.3",
+    "vue": "2.7.16",
+    "webpack": "4.47.0"
+  }
+}

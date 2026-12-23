@@ -156,12 +156,14 @@ const aliasRefusal =
 assert.deepEqual(compileJsx(callableAlias, { lang: "jsx", vapor: true }), {
   code: "",
   errors: [aliasRefusal],
+  // The `App` that `alias` is bound to.
+  errorDetails: [{ message: aliasRefusal, line: 1, column: 40, endLine: 1, endColumn: 43 }],
   warnings: [],
   scopedStyles: [],
 });
 assert.throws(() => compileJsxModule("/src/Alias.jsx", callableAlias, { vapor: true }), {
   name: "VizeSfcCompileError",
-  message: `[vize] Compilation failed in /src/Alias.jsx:\n  - ${aliasRefusal}`,
+  message: `[vize] Compilation failed in /src/Alias.jsx:\n  - ${aliasRefusal} (1:41)`,
 });
 
 const tsxCompiled = compileJsxModule(

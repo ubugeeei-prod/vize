@@ -21,7 +21,6 @@ pub(crate) struct TsconfigProgramInputs {
 pub(crate) fn resolve_tsconfig_program_inputs(
     tsconfig_path: Option<&Path>,
     files: &[PathBuf],
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
 ) -> Vec<TsconfigProgramInputs> {
     let Some(tsconfig_path) = tsconfig_path else {
@@ -54,7 +53,6 @@ pub(crate) fn resolve_tsconfig_program_inputs(
                     // JavaScript reaches Canon so the exact owning config's
                     // inherited allowJs value decides membership.
                     include_js: true,
-                    include_jsx,
                 },
             )
     }) {
@@ -66,7 +64,7 @@ pub(crate) fn resolve_tsconfig_program_inputs(
                 tsconfig_path,
                 file,
                 &normalized,
-                source_kind(file, include_jsx),
+                source_kind(file),
             );
             projects
                 .iter()
@@ -91,7 +89,6 @@ pub(crate) fn resolve_tsconfig_program_inputs(
 pub(crate) fn resolve_tsconfig_for_files(
     tsconfig_path: Option<&Path>,
     files: &[PathBuf],
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
 ) -> Option<PathBuf> {
     let tsconfig_path = tsconfig_path?;
@@ -100,7 +97,7 @@ pub(crate) fn resolve_tsconfig_for_files(
         .first()
         .cloned()
         .unwrap_or_else(|| normalize_input_path(tsconfig_path));
-    let groups = resolve_tsconfig_program_inputs(Some(tsconfig_path), files, include_jsx, cache);
+    let groups = resolve_tsconfig_program_inputs(Some(tsconfig_path), files, cache);
     match groups.as_slice() {
         [] => Some(root_project),
         [group] => Some(group.tsconfig_path.clone()),
@@ -123,7 +120,6 @@ pub(crate) struct ForeignSource {
 pub(crate) fn partition_program_owned_sources(
     tsconfig_path: Option<&Path>,
     files: Vec<PathBuf>,
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
 ) -> (Vec<PathBuf>, Vec<ForeignSource>) {
     let Some(tsconfig_path) = tsconfig_path else {
@@ -146,7 +142,7 @@ pub(crate) fn partition_program_owned_sources(
             tsconfig_path,
             &file,
             &normalized,
-            source_kind(&file, include_jsx),
+            source_kind(&file),
         );
         if effective == root_project {
             owned.push(file);
@@ -165,11 +161,9 @@ pub(crate) fn partition_program_owned_sources(
 pub(crate) fn retain_program_owned_sources(
     tsconfig_path: Option<&Path>,
     files: &mut Vec<PathBuf>,
-    include_jsx: bool,
     cache: &mut TsconfigInputCache,
 ) {
-    let (owned, _) =
-        partition_program_owned_sources(tsconfig_path, std::mem::take(files), include_jsx, cache);
+    let (owned, _) = partition_program_owned_sources(tsconfig_path, std::mem::take(files), cache);
     *files = owned;
 }
 
@@ -185,10 +179,9 @@ pub(crate) fn referenced_projects(
     projects
 }
 
-fn source_kind(path: &Path, include_jsx: bool) -> TsconfigSourceKind {
+fn source_kind(path: &Path) -> TsconfigSourceKind {
     match path.extension().and_then(|extension| extension.to_str()) {
-        Some("js" | "mjs" | "cjs") => TsconfigSourceKind::JavaScript,
-        Some("jsx") if !include_jsx => TsconfigSourceKind::JavaScript,
+        Some("js" | "jsx" | "mjs" | "cjs") => TsconfigSourceKind::JavaScript,
         _ => TsconfigSourceKind::Typed,
     }
 }

@@ -106,6 +106,7 @@ pub(super) fn render(
     component: &JsxComponent,
     context: &RenderContext<'_>,
 ) {
+    out.push_str(context.helpers);
     out.push_str("__vize_jsx_component__(");
     push_mapped_expr(out, mappings, &component.tag, context);
     // Preserve the function itself so generic props infer from this literal.
@@ -167,7 +168,9 @@ fn render_prop(
             source_end,
         } => {
             let entry_start = out.len();
-            out.push_str("...__vize_jsx_component_spread__(");
+            out.push_str("...");
+            out.push_str(context.helpers);
+            out.push_str("__vize_jsx_component_spread__(");
             push_mapped_expr(out, mappings, value, context);
             out.push(')');
             let entry_end = out.len();

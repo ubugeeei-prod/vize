@@ -290,7 +290,6 @@ fn selects_input_path(
         path,
         SupportedFileOptions {
             include_js: options.include_js,
-            include_jsx: options.include_jsx,
         },
     ) && (!skip_generated || !is_generated_path(path))
         && !is_nuxt_import_manifest_path(path)

@@ -63,19 +63,18 @@ project, and `vize check --profile` otherwise. Include:
 
 | Symptom                              | Try                                                                         |
 | ------------------------------------ | --------------------------------------------------------------------------- |
-| Uses too much memory                 | `--servers 1` runs a single TypeScript process                              |
-| Large project, idle CPU cores        | Leave `--servers` unset; it is sized from CPU count and file count          |
-| `corsa` dominates on one big project | `--checkers 4` adds checker workers inside each process (see below)         |
+| `corsa` dominates on one big project | `--checkers 16` adds checker workers if the machine has the cores            |
 | Many short runs while editing        | Keep a [`check-server`](./type-checking.md#speed-on-large-projects) running |
 
 ```sh
-vpx vize check --checkers 4 --servers 1
+vpx vize check --checkers 16
 ```
 
-> [!WARNING]
-> More than one checker worker per process can drop or change diagnostics, so the default is one.
-> Compare the output with the default before you use `--checkers` in CI.
+`vize check` runs one TypeScript program with up to eight checker workers. `--checkers` accepts a
+positive integer and overrides the `VIZE_CHECKERS` environment variable.
 
-`--checkers` accepts a positive integer and overrides the `VIZE_CHECKERS` environment variable.
-`--servers` (`1`–`32`) sets how many separate TypeScript processes run; automatic sizing accounts for
-the checker workers in each process. Set the server count for every run with `vue.typeChecker.servers`.
+> [!WARNING]
+> `--servers` (`1`–`32`) splits the project across several TypeScript programs. A program that does
+> not load a package does not know the globals it declares, so valid code can get a false TS2304
+> error. Keep the default of `1` unless you have compared the output with it. The
+> `vue.typeChecker.servers` config key has the same effect.

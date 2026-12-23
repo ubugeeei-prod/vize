@@ -4,7 +4,7 @@
     "VueVersion": {
       "description": "Host Vue runtime version for opt-in compatibility modes",
       "type": "string",
-      "enum": ["3", "2.7", "2", "1", "0.11", "0.10"]
+      "enum": ["4", "3", "2.7", "2", "1", "0.11", "0.10"]
     },
     "CompilerCompatibilityConfig": {
       "description": "Opt-in compatibility features for unsupported host/runtime combinations",
@@ -2990,6 +2990,18 @@
           },
           "additionalProperties": false
         },
+        "vue/no-child-content": {
+          "type": "object",
+          "properties": {
+            "additionalDirectives": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "vue/no-duplicate-attributes": {
           "type": "object",
           "properties": {
@@ -3058,6 +3070,18 @@
           "properties": {
             "ignorePattern": {
               "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "vue/require-toggle-inside-transition": {
+          "type": "object",
+          "properties": {
+            "additionalDirectives": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false

@@ -9,6 +9,7 @@ pub(super) fn finish_registered_result(
         .diagnostics
         .extend(project.diagnostics().iter().cloned());
     let had_errors = result.has_errors();
+    super::denied_javascript::apply(&mut result.diagnostics, project);
     super::generic_private_names::apply(&mut result.diagnostics, project);
     if result.has_errors() {
         result.success = false;

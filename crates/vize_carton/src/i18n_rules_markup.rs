@@ -52,6 +52,10 @@ static ENTRIES: &[(&str, &str)] = &[
         "Disallow custom modifiers on `v-model` used on a component",
     ),
     (
+        "vue/no-v-model-on-scope-variable.description",
+        "Disallow `v-model` on a `v-for` or `v-slot` variable",
+    ),
+    (
         "vue/no-ref-object-reactivity-loss.description",
         "Disallow copying a ref value in the same scope",
     ),

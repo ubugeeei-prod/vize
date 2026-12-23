@@ -224,7 +224,7 @@ Options clés :
 | `-q, --quiet`       | Résumé de l’émission uniquement                                |
 | `--profile`         | Écrivez les artefacts de profil sous `node_modules/.vize`      |
 | `--corsa-path`      | Écraser le chemin exécutable Corsa                             |
-| `--servers`         | Nombre réservé de serveurs Corsa ; Seul `1` est pris en charge |
+| `--servers`         | Nombre de programmes de vérification (`1` à `32`, `1` par défaut) ; au-delà de `1`, de fausses erreurs sont possibles |
 | `--declaration`     | Émettre `.d.ts` sortie                                         |
 | `--declaration-dir` | Répertoire de sortie pour les déclarations émises              |
 

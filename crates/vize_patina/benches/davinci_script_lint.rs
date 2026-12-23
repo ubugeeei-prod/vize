@@ -12,8 +12,18 @@ use vize_l0::cstr;
 use vize_patina::{LintPreset, Linter};
 
 const FIXTURE: &str = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue";
-const SOURCE: &str =
-    include_str!("../../../tools/benchmarks/crates/davinci_harness/fixtures/large.vue");
+const SOURCE: &str = match std::str::from_utf8(&LARGE.0) {
+    Ok(source) => source,
+    Err(_) => panic!("the fixture is UTF-8"),
+};
+const LARGE: &AlignedFixture<[u8]> = &AlignedFixture(*include_bytes!(
+    "../../../tools/benchmarks/crates/davinci_harness/fixtures/large.vue"
+));
+
+/// Vector text searches cost more or less by where the text starts. A fixed
+/// alignment keeps unrelated binary layout changes out of the counts.
+#[repr(C, align(64))]
+struct AlignedFixture<T: ?Sized>(T);
 
 fn lint_large(criterion: &mut Criterion, id: &str, preset: LintPreset) {
     let linter = Linter::with_preset(preset);

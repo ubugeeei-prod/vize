@@ -1,0 +1,11 @@
+{
+  "name": "vize-v1-vite-five-case-vue-2.7",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vitejs/plugin-vue2": "2.3.4",
+    "happy-dom": "21.0.4",
+    "vite": "7.3.8",
+    "vue": "2.7.16"
+  }
+}

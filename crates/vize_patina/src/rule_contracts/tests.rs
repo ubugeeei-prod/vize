@@ -65,7 +65,7 @@ fn the_table_names_exactly_the_registered_rules_in_order() {
     let names: Vec<&str> = RULE_CONTRACTS.iter().map(|entry| entry.name).collect();
     let registered: Vec<&str> = registered().into_keys().collect();
     assert_eq!(names, registered);
-    assert_eq!(names.len(), 384);
+    assert_eq!(names.len(), 385);
 }
 
 #[test]
@@ -109,7 +109,7 @@ fn every_error_row_and_only_those_reports_under_its_own_exemption() {
             ),
         }
     }
-    assert_eq!(exempt.len(), 119);
+    assert_eq!(exempt.len(), 120);
 }
 
 #[test]
@@ -128,7 +128,7 @@ fn the_tier_census_is_pinned() {
         [
             (("complete", "error"), 12),
             (("complete", "warning"), 94),
-            (("exact", "error"), 107),
+            (("exact", "error"), 108),
             (("exact", "warning"), 150),
             (("heuristic", "warning"), 20),
             (("sound", "warning"), 1),

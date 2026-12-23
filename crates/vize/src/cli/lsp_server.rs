@@ -17,9 +17,9 @@ struct LspCli {
     lsp: crate::commands::lsp::LspArgs,
 }
 
-/// The `vize-lsp` executable.
-pub fn run_lsp_from_env() {
-    crate::commands::lsp::run(LspCli::parse().lsp);
+/// The `vize-lsp` executable, serving `S`.
+pub fn run_lsp_from_env<S: super::LanguageServer>() {
+    crate::commands::lsp::run::<S>(LspCli::parse().lsp);
 }
 
 #[cfg(test)]

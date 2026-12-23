@@ -1,0 +1,10 @@
+<script setup lang="ts">
+type WithoutLabel = { id?: string; label?: never }
+type WithLabel = { id: string; label: string }
+
+defineProps<{ modelValue: number } & (WithoutLabel | WithLabel)>()
+</script>
+
+<template>
+  <div />
+</template>

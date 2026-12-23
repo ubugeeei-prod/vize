@@ -7,6 +7,7 @@
 use super::component_props::ComponentPropSource;
 use crate::virtual_ts::{
     TextBuf,
+    helpers::shared_types::NATIVE_SLOT_CONTRACT,
     scope::{push_ts_single_quoted_literal, slot_navigation_source_range},
     template_binding_access::TemplateBindingAccess,
     types::{VizeMapping, VizeSubSpan},
@@ -68,7 +69,7 @@ pub(crate) fn append_native_slot_name_checks(
             ctx.mappings,
             usage,
             (component, result.as_str()),
-            ctx.source_context,
+            (ctx.source_context, ctx.hoist_shared_preamble),
             indent,
         );
     }
@@ -79,15 +80,21 @@ fn append_checks(
     mappings: &mut Vec<VizeMapping>,
     usage: &ComponentUsage,
     (component, result): (&str, &str),
-    source: ComponentPropSource<'_>,
+    (source, hoist_shared_preamble): (ComponentPropSource<'_>, bool),
     indent: &str,
 ) {
     // Generated SFCs and native constructors keep their existing navigation
     // authority. Only a real functional return's known __ctx.slots closes the
     // extra check; void, never, any, unknown and missing providers remain open.
-    let contract = cstr!(
-        "0 extends (1 & typeof {component}) ? any : typeof {component} extends {{ readonly __vizeComponentMarker: true }} ? any : typeof {component} extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof {result}) ? any : (typeof {result} extends infer R ? R extends {{ __ctx?: {{ slots: unknown }} }} ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends {{ __ctx?: {{ slots: infer S }} }} ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any"
-    );
+    // Batch modules instantiate the shared copy of this contract.
+    let contract = if hoist_shared_preamble {
+        let shared = NATIVE_SLOT_CONTRACT.select(true);
+        cstr!("{shared}<typeof {component}, typeof {result}>")
+    } else {
+        cstr!(
+            "0 extends (1 & typeof {component}) ? any : typeof {component} extends {{ readonly __vizeComponentMarker: true }} ? any : typeof {component} extends abstract new (...args: never[]) => unknown ? any : 0 extends (1 & typeof {result}) ? any : (typeof {result} extends infer R ? R extends {{ __ctx?: {{ slots: unknown }} }} ? R : never : never) extends infer N ? [N] extends [never] ? any : N extends {{ __ctx?: {{ slots: infer S }} }} ? 0 extends (1 & S) ? any : unknown extends S ? any : [S] extends [never] ? any : S : any : any"
+        )
+    };
     // One alias per usage, declared before its first slot: TypeScript checks
     // every conditional in a spelled contract, so each slot name indexes the
     // same alias instead of re-spelling and re-checking the whole contract.

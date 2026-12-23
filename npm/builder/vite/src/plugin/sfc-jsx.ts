@@ -8,8 +8,9 @@
  * here instead, with the options standalone `.jsx`/`.tsx` modules use.
  */
 
-import { countNewlines } from "../../../shared/source-map.ts";
-import { compileJsxModule, VizeSfcCompileError } from "../compiler.ts";
+import { parseSfc } from "@vizejs/native";
+import { LINE_BREAK, type SfcErrorDetail } from "../compile-error.ts";
+import { compileJsxModule, VizeSfcCompileError, type JsxCompileFileOptions } from "../compiler.ts";
 import { composeSourceMaps, parseSourceMap, type SourceMapV3 } from "../utils/source-map.ts";
 import type { CompiledModule } from "../types.ts";
 import type { VizePluginState } from "./state.ts";
@@ -51,7 +52,7 @@ export function findSfcJsxScript(source: string): SfcJsxScript | null {
   for (const tag of source.matchAll(SCRIPT_OPEN)) {
     const lang = openingTagLang(source, tag.index + "<script".length);
     if (lang === "jsx" || lang === "tsx") {
-      return { lang, line: countNewlines(source.slice(0, tag.index)) + 1 };
+      return { lang, line: source.slice(0, tag.index).split(LINE_BREAK).length };
     }
   }
   return null;
@@ -76,6 +77,39 @@ function helperSpecifiers(list: string): [specifier: string, local: string][] | 
   return specifiers;
 }
 
+const blank = (text: string) => text.replace(/[^\r\n\u2028\u2029]/g, " ");
+
+/**
+ * The errors of the authored scripts, at their place in the SFC.
+ *
+ * An error met while lowering the assembled module sits in code its author
+ * never saw. Only then is each script compiled again as it is written, with the
+ * file before it blanked out so that every line and column stays. The SFC
+ * parser finds them, so a script inside a comment is not one.
+ */
+function authoredErrors(
+  filePath: string,
+  source: string,
+  options: JsxCompileFileOptions,
+): SfcErrorDetail[] {
+  const { script, scriptSetup } = parseSfc(source, { filename: filePath });
+  // The parser's offsets are UTF-8 bytes.
+  const bytes = Buffer.from(source);
+  const errors: SfcErrorDetail[] = [];
+  for (const block of [script, scriptSetup]) {
+    if (!block) continue;
+    const { start, end } = block.loc;
+    const authored = blank(bytes.toString("utf8", 0, start)) + bytes.toString("utf8", start, end);
+    try {
+      compileJsxModule(filePath, authored, options);
+    } catch (error) {
+      if (!(error instanceof VizeSfcCompileError)) throw error;
+      errors.push(...(error.details ?? []));
+    }
+  }
+  return errors;
+}
+
 /**
  * Lower the JSX in an assembled SFC module, keeping its map pointed at the
  * `.vue` file. JSX diagnostics fail the compile like SFC diagnostics do.
@@ -89,10 +123,13 @@ export function lowerSfcJsx(
     ssr,
     logWarnings = true,
     compiled,
+    source,
   }: {
     ssr: boolean;
     logWarnings?: boolean;
     compiled: Pick<CompiledModule, "code" | "scopeId" | "hasScoped">;
+    /** The SFC as its author wrote it, where an error is shown. */
+    source: string;
   },
 ): { code: string; map: SourceMapV3 | null } {
   const setAside: [string, string][][] = [];
@@ -115,15 +152,16 @@ export function lowerSfcJsx(
     return `/*vize-sfc-helpers:${setAside.length - 1}*/`;
   });
 
-  // The binding reports no spans, so point at the block the JSX came from.
+  // A problem that has no place in the authored script points at its block.
   const where = `in <script lang="${script.lang}"> (line ${script.line})`;
   let lowered: ReturnType<typeof compileJsxModule>;
+  let options: JsxCompileFileOptions | undefined;
   try {
     // Client builds use the same options, in the same precedence, as a
     // standalone `.tsx` module. The SFC's server render renders VNodes, and
     // Vapor JSX output needs the DOM, so SSR always takes the VDOM output.
     const fileOptions = state.fileCompilerOptions?.(filePath) ?? state.mergedOptions;
-    lowered = compileJsxModule(filePath, masked, {
+    options = {
       jsxMode: ssr ? "vdom" : fileOptions.jsxMode,
       jsxCompat: fileOptions.jsxCompat,
       vapor: ssr ? false : (fileOptions.vapor ?? false),
@@ -134,12 +172,23 @@ export function lowerSfcJsx(
         generated && compiled.hasScoped
           ? { component: "_sfc_main", scopeId: `data-v-${compiled.scopeId}` }
           : undefined,
-    });
+    };
+    lowered = compileJsxModule(filePath, masked, options);
   } catch (error) {
     if (!(error instanceof VizeSfcCompileError)) throw error;
+    const authored = authoredErrors(filePath, source, {
+      ...options,
+      sourceMap: false,
+      hostScope: undefined,
+    });
+    const details = error.diagnostics.map((diagnostic) => {
+      const index = authored.findIndex(({ message }) => message === diagnostic);
+      return authored.splice(index, index < 0 ? 0 : 1)[0] ?? { message: `${diagnostic} ${where}` };
+    });
     throw new VizeSfcCompileError(
       filePath,
-      error.diagnostics.map((diagnostic) => `${diagnostic} ${where}`),
+      details.map(({ message }) => message),
+      { details, source },
     );
   }
 

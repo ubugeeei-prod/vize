@@ -1,0 +1,40 @@
+export function guarded(value: string | null, branch: "skip" | "text") {
+    return <div>{value === null ? null : branch === "skip" ? null : <p title={value} />}</div>;
+}
+
+export function guardedByAnd(value: string | null) {
+    return <div>{value !== null && <p title={value} />}</div>;
+}
+
+export function unguarded(value: string | null) {
+    return <p title={value} />;
+}
+
+export function guardedByDirective(value: string | null) {
+    return <p v-if={value !== null} title={value} />;
+}
+
+export function guardedByAncestor(value: string | null) {
+    return <div v-if={value !== null}><p title={value} /></div>;
+}
+
+export function guardedByChain(value: string | null, branch: "skip" | "text") {
+    return <>
+        <p v-if={value === null} />
+        {/* branch separator */}
+        <p v-else-if={branch === "text"} title={value} />
+        <p v-else title={value} />
+    </>;
+}
+
+export function unrelatedSibling(value: string | null) {
+    return <div><p v-if={value === null} /><hr /><p v-else title={value} /></div>;
+}
+
+export function guardedByTruthyValue(value: string | null, item: { title: string } | null) {
+    return <div>{value && <p title={value} />}{item && <p title={item.title} />}</div>;
+}
+
+export function wrongTypeAfterGuard(value: number | null) {
+    return <div>{value && <p title={value} />}</div>;
+}

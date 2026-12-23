@@ -88,7 +88,7 @@ Supported Vue options include `target`, `strictTemplates`, `checkUnknownProps`,
 `checkRequiredFallthroughAttributes`, `resolveStyleImports`, `resolveStyleClassNames`
 and `vapor`, plus the Vize option `checkSlotOutletProps`. This does not imply support for every `vue-tsc` option.
 
-`target` accepts Vue 2.x through 2.7, Vue 3.x, `99` and `"auto"`. Automatic target
+`target` accepts Vue 2.x through 2.7, Vue 3.x, Vue 4.x, `99` and `"auto"`. Automatic target
 selection follows the installed project Vue package; explicit `vue.version` in
 Vite takes precedence. Unsupported target values produce a configuration error.
 TypeScript strictness remains in `compilerOptions`; explicit Vize typechecker
@@ -149,6 +149,12 @@ can still differ between TypeScript engines; this setting addresses which
 attribute names are accepted, rather than promising whole-checker parity.
 
 
+### Vue version mode
+
+`vue.version` selects the Vue line the project is written for: `"4"`, `"3"` (the default), `"2.7"`, `"2"`, `"1"`, `"0.11"` or `"0.10"`. Vize does not read it from the installed package. [Vue version modes](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/vue-version-modes.md) lists what each product does with each mode.
+
+Vue 4 has no release yet. Mode `"4"` currently behaves exactly as `"3"`; it does not predict Vue 4 changes.
+
 ### Options API and legacy Vue
 
 `vue.typeChecker.optionsApi` resolves Vue 3 Options API template bindings from `data`, `computed`, `methods`, `inject`, `setup`, and `props` in ordinary `<script> export default { ... }` components. It is enabled by default in the standard build, matching `vue-tsc`. Script-setup components skip this path. Set `optionsApi: false` to disable it.
@@ -205,8 +211,9 @@ complete option objects. Unknown rule option fields are rejected.
 
 `vue.typeChecker.tsconfig` selects another TypeScript project. Use
 `vue.typeChecker.corsaPath` only to select an installed checker executable, not
-Vue types. `vue.typeChecker.servers` limits parallel checker processes (`1`–`32`);
-when omitted, Vize tunes concurrency to the project and available CPUs.
+Vue types. `vue.typeChecker.servers` (`1`–`32`, default `1`) splits a
+project across several checker programs, which can miss globals that a package
+declares and report false errors.
 
 ## Musea Options
 

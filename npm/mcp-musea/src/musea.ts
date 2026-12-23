@@ -566,7 +566,7 @@ export async function buildPalette(
       controls: generated.controls.map((control) => ({
         name: control.name,
         control: control.control,
-        defaultValue: control.default_value,
+        defaultValue: control.defaultValue,
         description: control.description,
         required: control.required,
         options: control.options,
@@ -608,9 +608,9 @@ export async function buildDocumentation(
     source,
     { filename: resolved.absolutePath },
     {
-      include_source: options?.includeSource,
-      include_templates: options?.includeTemplates,
-      include_metadata: true,
+      includeSource: options?.includeSource,
+      includeTemplates: options?.includeTemplates,
+      includeMetadata: true,
     },
   );
 
@@ -618,7 +618,7 @@ export async function buildDocumentation(
     markdown: formatGeneratedMarkdown(doc.markdown, resolved.info.title || "Component"),
     title: doc.title,
     category: doc.category,
-    variantCount: doc.variant_count,
+    variantCount: doc.variantCount,
   };
 }
 
@@ -660,14 +660,14 @@ export async function buildComponentDetails(
     variants: parsed.variants.map((variant) => ({
       name: variant.name,
       template: variant.template,
-      isDefault: variant.is_default,
-      skipVrt: variant.skip_vrt,
+      isDefault: variant.isDefault,
+      skipVrt: variant.skipVrt,
     })),
-    defaultVariant: parsed.variants.find((variant) => variant.is_default)?.name,
+    defaultVariant: parsed.variants.find((variant) => variant.isDefault)?.name,
     variantNames: parsed.variants.map((variant) => variant.name),
-    hasScriptSetup: parsed.has_script_setup,
-    hasScript: parsed.has_script,
-    styleCount: parsed.style_count,
+    hasScriptSetup: parsed.hasScriptSetup,
+    hasScript: parsed.hasScript,
+    styleCount: parsed.styleCount,
     componentSource: componentState.source,
     componentAnalysis:
       options?.includeAnalysis === false

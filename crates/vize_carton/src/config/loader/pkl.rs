@@ -212,6 +212,59 @@ mod tests {
     }
 
     #[test]
+    fn pkl_additional_directives_load_from_both_schema_entries() {
+        for (schema, option_schema) in [
+            ("VizeConfig.pkl", "LinterConfig.pkl"),
+            ("vize.pkl", "vize.pkl"),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            copy_pkl(
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/pkl"),
+                &dir.path().join("node_modules/vize/pkl"),
+            );
+            let path = dir.path().join("serialized-config.pkl");
+            std::fs::write(
+                &path,
+                crate::cstr!(
+                    r#"amends "node_modules/vize/pkl/{schema}"
+import "node_modules/vize/pkl/{option_schema}" as Options
+import "node_modules/vize/pkl/LintRuleOptionTypes.pkl" as Types
+linter {{ ruleOptions = new Options.LintRuleOptions {{
+  `vue/no-child-content` = new Types.NoChildContentOptions {{
+    additionalDirectives = new Listing {{ "safe-html" }}
+  }}
+  `vue/require-toggle-inside-transition` = new Types.RequireToggleInsideTransitionOptions {{
+    additionalDirectives = new Listing {{ "dialog" }}
+  }}
+}} }}
+"#
+                )
+                .as_str(),
+            )
+            .unwrap();
+            let document = super::parse_pkl_config(&path).unwrap();
+            let options = document.lint_rule_options();
+            let rules = options.template_rules();
+            assert_eq!(
+                rules
+                    .no_child_content
+                    .as_ref()
+                    .unwrap()
+                    .additional_directives,
+                ["safe-html"]
+            );
+            assert_eq!(
+                rules
+                    .require_toggle_inside_transition
+                    .as_ref()
+                    .unwrap()
+                    .additional_directives,
+                ["dialog"]
+            );
+        }
+    }
+
+    #[test]
     fn pkl_static_attribute_options_load_from_both_schema_entries() {
         for schema in ["VizeConfig.pkl", "vize.pkl"] {
             let option_schema = if schema == "VizeConfig.pkl" {

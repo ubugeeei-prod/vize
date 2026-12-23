@@ -66,8 +66,9 @@ pub(in crate::linter) struct EnumCallArgument {
     /// The spread operand, otherwise the same span as `node`.
     pub expression: Span,
     pub spread: bool,
-    /// An array or object literal argument: it takes its parameter, but
-    /// typescript-eslint reports its elements and properties instead.
+    /// An array, object or function literal argument: it takes its parameter,
+    /// but typescript-eslint reports the elements and properties of the first
+    /// two instead, and a function holds no value to compare.
     pub literal: bool,
     /// Bit-flag leaves of a non-spread argument, as for `Pair`.
     pub safe_operands: Vec<Span>,

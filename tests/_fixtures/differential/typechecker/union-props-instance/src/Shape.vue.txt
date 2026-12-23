@@ -1,0 +1,5 @@
+<script setup lang="ts">
+type Shared = { count: number; note?: string; onPick?: (value: number) => void; format: { (value: number): string; (value: string): number }; [key: `data-${string}`]: string | undefined }
+defineProps<Shared & ({ kind: 'a'; onlyA: string } | { kind: 'b'; onlyB: number })>()
+</script>
+<template><div /></template>

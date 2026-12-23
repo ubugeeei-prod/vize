@@ -61,8 +61,7 @@ pub(crate) fn collect_ambient_declaration_files(
     cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
     let project_root = normalize_input_path(project_root);
-    let mut files =
-        collect_default_check_files_inner(&project_root, tsconfig_path, true, false, cache);
+    let mut files = collect_default_check_files_inner(&project_root, tsconfig_path, true, cache);
     let mut contents = DeclarationContents::default();
     let explicit_type_declarations = collect_tsconfig_type_declaration_files_reading(
         &project_root,
@@ -86,11 +85,10 @@ pub(crate) fn collect_hidden_ambient_declaration_files(
     cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
     let project_root = normalize_input_path(project_root);
-    let visible =
-        collect_default_check_files_inner(&project_root, tsconfig_path, false, false, cache)
-            .into_iter()
-            .collect::<FxHashSet<_>>();
-    let files = collect_default_check_files_inner(&project_root, tsconfig_path, true, false, cache);
+    let visible = collect_default_check_files_inner(&project_root, tsconfig_path, false, cache)
+        .into_iter()
+        .collect::<FxHashSet<_>>();
+    let files = collect_default_check_files_inner(&project_root, tsconfig_path, true, cache);
     let mut contents = DeclarationContents::default();
     let explicit_type_declarations = collect_tsconfig_type_declaration_files_reading(
         &project_root,

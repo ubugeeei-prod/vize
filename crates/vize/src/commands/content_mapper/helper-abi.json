@@ -20,6 +20,7 @@
     "$IsLibraryGenericExport",
     "$ListenerArgs",
     "$ListenerContract",
+    "$NativeSlotContract",
     "$NavigationSlots",
     "$PropChecker",
     "$PropValue",
@@ -32,6 +33,7 @@
     "$RequiredSlots",
     "$ResolvedContextProps",
     "$ResolvedProp",
+    "$ResolvedVueType",
     "$SlotChildren",
     "$SlotConstructor",
     "$SlotConstructorArgs",
@@ -142,15 +144,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         }
       ]
     },
@@ -210,7 +212,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         }
       ]
     },
@@ -266,7 +268,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         }
       ]
     }

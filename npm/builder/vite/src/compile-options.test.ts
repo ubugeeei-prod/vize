@@ -120,6 +120,6 @@ for (const vaporIndexedIf of [false, true]) {
 for (const version of ["3.5.99", "3.6.0-beta.20", "3.6.0-rc.9", "3.6.0-rc.19", "unknown"]) {
   assert.equal(usesIndexedIf(version), false, version);
 }
-for (const version of ["3.6.0-rc.20", "3.6.0-rc.21", "3.6.0", "3.6.1", "3.7.0"]) {
+for (const version of ["3.6.0-rc.20", "3.6.0-rc.21", "3.6.0", "3.6.1", "3.7.0", "4.0.0"]) {
   assert.equal(usesIndexedIf(version), true, version);
 }

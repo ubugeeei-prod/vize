@@ -12,7 +12,6 @@ fn options(selection: InputSelection) -> FileCollectionOptions {
         include_hidden: false,
         include_hidden_declarations: false,
         include_js: false,
-        include_jsx: false,
         selection,
     }
 }

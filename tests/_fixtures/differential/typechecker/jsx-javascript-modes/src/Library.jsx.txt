@@ -1,0 +1,19 @@
+import { defineComponent } from "vue";
+/** @import { Shape } from "./Types" */
+/** @type {number} */
+export const count = "one";
+/** @param {string} name */
+export const greet = (name) => <p>{name.missing}</p>;
+export const loose = (value) => value;
+const once = 1;
+once = 2;
+/** @param {{ size: number }} props */
+export const Badge = (props) => <i>{props.size}</i>;
+/** @type {import("./Types").Shape} */
+export const shape = { side: "long" };
+/** @type {Shape} */
+export const other = { side: "short" };
+export default defineComponent({
+  props: { size: { type: Number, required: true } },
+  setup: () => () => <Badge size="wide" />,
+});

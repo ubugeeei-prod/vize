@@ -8,15 +8,9 @@
  * line and column, and the code around them.
  */
 
-/** One compile error. Lines count from 1, columns from 0 in UTF-16 code units. */
-export interface SfcErrorDetail {
-  message: string;
-  code?: string;
-  line?: number;
-  column?: number;
-  endLine?: number;
-  endColumn?: number;
-}
+import { codeFrame, errorLines, located, type SfcErrorDetail } from "../../shared/code-frame.ts";
+
+export { codeFrame, LINE_BREAK, type SfcErrorDetail } from "../../shared/code-frame.ts";
 
 export interface CompileErrorPlace {
   /** What the diagnostics report, error by error. Older native bindings send none. */
@@ -40,51 +34,19 @@ export function fileErrorDetails(
   return details.map(({ message, code }) => ({ message, ...(code === undefined ? {} : { code }) }));
 }
 
-function located(detail: SfcErrorDetail): detail is SfcErrorDetail & { line: number } {
-  return detail.line !== undefined;
-}
-
 export function formatCompileErrorMessage(
   filePath: string,
   diagnostics: readonly string[],
   details?: readonly SfcErrorDetail[],
 ): string {
-  const lines = details?.length
-    ? details.map((detail) =>
-        located(detail)
-          ? `${detail.message} (${detail.line}:${(detail.column ?? 0) + 1})`
-          : detail.message,
-      )
-    : diagnostics;
+  const lines = details?.length ? errorLines(details) : diagnostics;
   return `[vize] Compilation failed in ${filePath}:\n${lines.map((line) => `  - ${line}`).join("\n")}`;
-}
-
-/** The lines around an error, with its span underlined, in Vite's frame layout. */
-export function codeFrame(source: string, detail: SfcErrorDetail): string | undefined {
-  if (!located(detail)) return undefined;
-  const lines = source.split(/\r?\n/);
-  const index = detail.line - 1;
-  const text = lines[index];
-  if (text === undefined) return undefined;
-  const column = Math.min(detail.column ?? 0, text.length);
-  const end =
-    detail.endLine === detail.line && detail.endColumn !== undefined
-      ? Math.min(detail.endColumn, text.length)
-      : text.length;
-  const frame: string[] = [];
-  for (let line = Math.max(index - 2, 0); line <= Math.min(index + 2, lines.length - 1); line++) {
-    const label = String(line + 1);
-    frame.push(`${label}${" ".repeat(Math.max(3 - label.length, 0))}|  ${lines[line]}`);
-    if (line === index) {
-      frame.push(`   |  ${" ".repeat(column)}${"^".repeat(Math.max(end - column, 1))}`);
-    }
-  }
-  return frame.join("\n");
 }
 
 export class VizeSfcCompileError extends Error {
   readonly filePath: string;
   readonly diagnostics: readonly string[];
+  readonly details?: readonly SfcErrorDetail[];
   /** Vite and Rollup read `id`, `loc` and `frame` off a plugin's error. */
   readonly id: string;
   readonly loc?: { file: string; line: number; column: number };
@@ -95,6 +57,7 @@ export class VizeSfcCompileError extends Error {
     this.name = "VizeSfcCompileError";
     this.filePath = filePath;
     this.diagnostics = diagnostics;
+    if (place.details) this.details = place.details;
     this.id = filePath;
     const first = place.details?.find(located);
     if (first) {

@@ -11,6 +11,7 @@ use super::virtual_project::VirtualProject;
 use crate::virtual_ts::{VirtualTsCheckOptions, VirtualTsOptions};
 
 mod declarations;
+mod denied_javascript;
 mod diagnostic_paths;
 mod generic_private_names;
 mod incremental;

@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import { marker } from "globals-pkg"
+const text: string = marker
+</script>
+
+<template>
+  <p>{{ text }}</p>
+</template>

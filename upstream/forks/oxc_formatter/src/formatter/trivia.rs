@@ -101,7 +101,11 @@ pub enum FormatLeadingComments<'a> {
 }
 
 impl<'a> Format<'a, JsFormatContext<'a>> for FormatLeadingComments<'a> {
+    // Every node prints its comments, and most have none: keep that check in
+    // the caller.
+    #[inline]
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        #[inline(never)]
         fn format_leading_comments_impl<'a>(
             comments: impl IntoIterator<Item = &'a Comment>,
             f: &mut JsFormatter<'_, 'a>,
@@ -358,7 +362,9 @@ impl FormatDanglingComments<'_> {
 }
 
 impl<'a> Format<'a, JsFormatContext<'a>> for FormatDanglingComments<'a> {
+    #[inline(always)]
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        #[inline(never)]
         fn format_dangling_comments_impl<'a>(
             comments: impl IntoIterator<Item = &'a Comment>,
             indent: DanglingIndentMode,
@@ -436,6 +442,7 @@ impl<'a> Format<'a, JsFormatContext<'a>> for Comment {
         }
 
         // JSDoc formatting: if enabled, try to format JSDoc comments
+        #[cfg(any(test, feature = "jsdoc"))]
         let formatted_jsdoc = if self.is_jsdoc()
             && !self.is_legal()
             && let Some(jsdoc_options) = &f.options().jsdoc
@@ -468,6 +475,9 @@ impl<'a> Format<'a, JsFormatContext<'a>> for Comment {
         } else {
             None
         };
+
+        #[cfg(not(any(test, feature = "jsdoc")))]
+        let formatted_jsdoc: Option<&'static str> = None;
 
         if let Some(formatted) = formatted_jsdoc {
             write!(f, [formatted]);

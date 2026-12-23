@@ -12,7 +12,9 @@ mod props;
 pub mod world;
 
 pub use builtin_reactive::BuiltinReactiveType;
-pub use world::{ResolvedTypeWorld, TypeDeclaration, TypeDeclarationId, TypeLookup};
+pub use world::{
+    ResolvedTypeWorld, TypeDeclaration, TypeDeclarationId, TypeDeclarationKind, TypeLookup,
+};
 
 use vize_carton::{CompactString, FxHashMap, cstr};
 

@@ -45,7 +45,6 @@ fn collect(
         &config,
         ProgramInputOptions {
             include_hidden_tsconfig_roots,
-            include_jsx: false,
             selection,
             include_walk,
         },

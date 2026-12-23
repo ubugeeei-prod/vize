@@ -1,0 +1,11 @@
+{
+  "name": "vize-v1-vite-five-case-vue-3.x",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vitejs/plugin-vue-jsx": "5.1.8",
+    "happy-dom": "21.0.4",
+    "vite": "8.4.5",
+    "vue": "3.5.42"
+  }
+}

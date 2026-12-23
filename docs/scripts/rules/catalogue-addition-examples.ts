@@ -53,6 +53,16 @@ export const catalogueAdditionExamples: Record<string, RuleExample> = {
     noteJa:
       "コンポーネントの `v-model` に Vue 2 の互換性制約を適用する、個別に有効化するルールです。修飾子は `lazy`・`number`・`trim` のみ許可します。Vue 3 のコンポーネントは独自の修飾子を実装できるため、Vue 3 のプリセットでは有効になりません。ネイティブ要素はこの検査の対象外です。",
   },
+  "vue/no-v-model-on-scope-variable": {
+    bad: vue('<template><input v-for="item in items" :key="item" v-model="item" /></template>'),
+    good: vue(
+      '<template><input v-for="(item, index) in items" :key="index" v-model="items[index]" /></template>',
+    ),
+    evidence: "crates/vize_patina/src/rules/vue/no_v_model_on_scope_variable/tests.rs",
+    note: "This opt-in rule reports a `v-model` whose whole target is a `v-for` alias or a slot prop, also through parentheses or a TypeScript assertion. The Vue compiler rejects the same template. A member such as `item.name` is writable and is left alone. There is no automatic fix.",
+    noteJa:
+      "`v-model` の対象全体が `v-for` の変数かスロットの props である場合に報告する、個別に有効化するルールです。括弧や TypeScript の型アサーションで包んだ場合も対象です。Vue コンパイラも同じテンプレートを拒否します。`item.name` のようなメンバーは書き込めるため対象外です。自動修正はありません。",
+  },
   "vue/no-ref-object-reactivity-loss": {
     bad: script('import { ref } from "vue";\nconst count = ref(0);\nconst snapshot = count.value;'),
     good: script(

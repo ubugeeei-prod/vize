@@ -137,7 +137,7 @@ impl VirtualProject {
             self.write_module_augmentation_stubs()?;
         }
         if candidates.contains(&self.virtual_root.join(VUE_MODULE_STUBS_FILE)) {
-            self.write_vue_module_stubs()?;
+            self.write_vue_module_stubs(self.virtual_files.keys())?;
         }
         if candidates.contains(&self.shared_helpers_path()) && self.uses_shared_helpers() {
             self.write_shared_helpers()?;
@@ -318,6 +318,10 @@ impl MaterializedFileSnapshot {
     #[cfg(feature = "native")]
     pub(crate) fn contains_file(&self, path: &Path) -> bool {
         self.revisions.contains_key(path)
+    }
+
+    pub(super) fn files(&self) -> impl Iterator<Item = &PathBuf> {
+        self.revisions.keys()
     }
 
     pub(crate) fn package_links(&self) -> &FxHashMap<PathBuf, PathBuf> {

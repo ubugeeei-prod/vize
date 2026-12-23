@@ -1,0 +1,1 @@
+<Field v-slot="{ kind = &quot;a&quot;, value }"><input v-model="value"></Field>

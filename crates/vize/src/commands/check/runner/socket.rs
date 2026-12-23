@@ -51,21 +51,9 @@ pub(crate) fn run_with_socket(args: &CheckArgs, socket_path: &str) {
         .as_deref()
         .is_some_and(|path| tsconfig_allows_js(path, &mut tsconfig_cache));
     let files = if args.patterns.is_empty() {
-        collect_default_check_files(
-            &project_root,
-            tsconfig.as_deref(),
-            false,
-            &mut tsconfig_cache,
-        )
+        collect_default_check_files(&project_root, tsconfig.as_deref(), &mut tsconfig_cache)
     } else {
-        collect_check_files_with_ignores(
-            &args.patterns,
-            CheckFileOptions {
-                include_js,
-                include_jsx: false,
-            },
-            None,
-        )
+        collect_check_files_with_ignores(&args.patterns, CheckFileOptions { include_js }, None)
     };
     if files.is_empty() {
         super::report_no_inputs(args, tsconfig.as_deref());

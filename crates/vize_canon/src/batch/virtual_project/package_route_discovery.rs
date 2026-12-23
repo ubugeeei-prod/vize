@@ -66,10 +66,8 @@ impl VirtualProject {
             .collect::<Vec<_>>();
         let aliases = self.dependency_alias_map();
         let resolution = self.package_resolution_settings();
-        let source_options = crate::PackageSourceOptions::new(
-            self.source_policy.allows_javascript(),
-            self.jsx_typecheck,
-        );
+        let source_options =
+            crate::PackageSourceOptions::new(self.source_policy.allows_javascript());
         let mut discovered = Vec::new();
         let mut resolver = self
             .package_route_resolver

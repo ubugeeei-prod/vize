@@ -39,8 +39,8 @@
     "mapped": 88,
     "unimplemented": 23,
     "intentionalDivergence": 1,
-    "mappedWithTypedOptions": 52,
-    "mappedWithoutTypedOptions": 36
+    "mappedWithTypedOptions": 54,
+    "mappedWithoutTypedOptions": 34
   },
   "mappedWithTypedOptions": [
     ["vue/attribute-hyphenation", "vue/attribute-hyphenation"],
@@ -64,6 +64,7 @@
     ["vue/next-tick-style", "vue/next-tick-style"],
     ["vue/no-bare-strings-in-template", "vue/no-bare-strings-in-template"],
     ["vue/no-boolean-default", "script/no-boolean-default"],
+    ["vue/no-child-content", "vue/no-child-content"],
     ["vue/no-duplicate-attributes", "vue/no-duplicate-attributes"],
     ["vue/no-lone-template", "vue/no-lone-template"],
     ["vue/no-multiple-template-root", "vue/no-multiple-template-root"],
@@ -86,6 +87,7 @@
     ["vue/no-use-v-if-with-v-for", "vue/no-use-v-if-with-v-for"],
     ["vue/no-v-html", "vue/no-v-html"],
     ["vue/prop-name-casing", "vue/prop-name-casing"],
+    ["vue/require-toggle-inside-transition", "vue/require-toggle-inside-transition"],
     ["vue/slot-name-casing", "vue/slot-name-casing"],
     ["vue/sort-keys", "vue/sort-keys"],
     ["vue/v-bind-style", "vue/v-bind-style"],

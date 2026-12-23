@@ -24,7 +24,7 @@ experimentalsConfigDef: JsonSchema = new JsonSchema {
 vueVersionDef: JsonSchema = new JsonSchema {
   type = "string"
   description = "Host Vue runtime version for opt-in compatibility modes"
-  enum = new Listing { "3"; "2.7"; "2"; "1"; "0.11"; "0.10" }
+  enum = new Listing { "4"; "3"; "2.7"; "2"; "1"; "0.11"; "0.10" }
 }
 
 compilerCompatibilityConfigDef: JsonSchema = new JsonSchema {

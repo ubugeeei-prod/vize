@@ -178,6 +178,19 @@ void test("an error without details reads as before", () => {
     codeFrame("ab\ncdef\ngh", { message: "m", line: 2, column: 1, endLine: 3, endColumn: 1 }),
     ["1  |  ab", "2  |  cdef", "   |   ^^^", "3  |  gh"].join("\n"),
   );
+  // The frame splits lines where the native positions do.
+  for (const terminator of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
+    assert.equal(
+      codeFrame(["ab", "cdef"].join(terminator), {
+        message: "m",
+        line: 2,
+        column: 1,
+        endLine: 2,
+        endColumn: 2,
+      }),
+      ["1  |  ab", "2  |  cdef", "   |   ^"].join("\n"),
+    );
+  }
 });
 
 void test("vite dev: the overlay gets the file, the place and the frame", async () => {

@@ -36,10 +36,7 @@ mod mirror_emit;
 mod option_probe;
 mod session;
 
-use cli::{
-    CheckFailure, auto_server_count, check_with_cli, check_with_cli_classified,
-    check_with_cli_sharded,
-};
+use cli::{CheckFailure, check_with_cli, check_with_cli_classified, check_with_cli_sharded};
 use diagnostics::dedup_diagnostics;
 use fallback::{FallbackStep, warn_fallback};
 use session::IncrementalSessionState;
@@ -129,7 +126,7 @@ impl CorsaExecutor {
 
     /// Run type checking on the virtual project. `servers` is the number of
     /// parallel Corsa CLI processes the project is partitioned across
-    /// (`None` auto-tunes from the machine width and project size).
+    /// (`None` checks it as one program).
     pub fn check_with_servers(
         &self,
         project: &VirtualProject,
@@ -181,10 +178,10 @@ impl CorsaExecutor {
         ) {
             return self.check_with_project_session(project);
         }
-        let servers = servers.unwrap_or_else(|| {
-            auto_server_count(project, self.checkers(), self.program_concurrency)
-        });
-        if servers > 1 {
+        // Globals belong to a whole program, so only a single program sees
+        // every declaration the project loads. Splitting needs an explicit
+        // server count; the default parallelism is the checker width.
+        if let Some(servers) = servers.filter(|&servers| servers > 1) {
             match profile!(
                 "canon.corsa.cli",
                 check_with_cli_sharded(

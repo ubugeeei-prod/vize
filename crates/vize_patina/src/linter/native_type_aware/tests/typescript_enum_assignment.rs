@@ -1,4 +1,6 @@
 //! #12994, #13070: enum flows match typescript-eslint without changing safe flows.
+mod receivers;
+
 use super::{corsa_available, lint_sfc_with_corsa};
 use crate::diagnostic::Severity;
 use crate::{LintPreset, Linter};

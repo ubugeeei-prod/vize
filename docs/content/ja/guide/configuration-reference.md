@@ -91,7 +91,7 @@ TypeScript 標準の `extends`（パッケージと配列の形式を含む）�
 `checkRequiredFallthroughAttributes`、`resolveStyleImports`、`resolveStyleClassNames`、
 `vapor` です。`vue-tsc` の全オプションに対応するという意味ではありません。
 
-`target` は 2.7 までの Vue 2.x、Vue 3.x、`99`、`"auto"` を受け付けます。
+`target` は 2.7 までの Vue 2.x、Vue 3.x、Vue 4.x、`99`、`"auto"` を受け付けます。
 自動選択はプロジェクトにインストールされた Vue に従い、Vite の明示的な `vue.version`
 を優先します。未対応の値は設定エラーになります。TypeScript の厳密さは
 `compilerOptions` で指定し、Vize の明示的な型チェック設定は対応する既定値を上書きします。
@@ -146,6 +146,12 @@ Vize の `strictTemplates` は、コンポーネントに実在する HTML 属�
 診断の提案コードや文面は TypeScript エンジン間で異なる場合があります。この設定は
 許可される属性名の差を扱うもので、型チェッカー全体の診断一致を保証するものではありません。
 
+
+### Vue のバージョンモード
+
+`vue.version` は、プロジェクトが対象とする Vue の系列を選びます。指定できる値は `"4"`、`"3"`（既定）、`"2.7"`、`"2"`、`"1"`、`"0.11"`、`"0.10"` です。インストール済みのパッケージからは読み取りません。各モードでの各製品の動作は [Vue version modes](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/vue-version-modes.md)（英語）にまとめています。
+
+Vue 4 はまだリリースされていません。モード `"4"` は現在 `"3"` とまったく同じ動作をします。Vue 4 の変更を予測するものではありません。
 
 ### Options API と旧 Vue の互換性
 
@@ -217,7 +223,7 @@ Vue のルールは `vue.linter.rules`、Oxlint のルールは従来どおり `
 
 インストール済みの特定の `lib/tsc` 実行ファイルを指定する必要がなければ、`corsaPath` は省略してください。アンビエント宣言、自動生成された auto-import ファイル、パスエイリアス、Vue の `ComponentCustomProperties` の宣言は、プロジェクトの `tsconfig.json` に残します。`--tsconfig` や `--corsa-path` をコマンドで上書きする場合は、`vize:check:app` などのパッケージスクリプトにまとめます。
 
-`vue.typeChecker.servers` は Corsa プロセス数の上限です。`1`〜`32` を指定でき、`0` と `32` を超える値は設定エラーになります。省略時は、対象プロジェクトと利用可能な CPU に応じて並列度を調整します。
+`vue.typeChecker.servers` は検査を分けるプログラム数です（デフォルト `1`）。`1`〜`32` を指定でき、`0` と `32` を超える値は設定エラーになります。2 以上では、パッケージが宣言するグローバルを見落として誤ったエラーが出ることがあります。
 
 <span id="美術館のオプション"></span>
 
