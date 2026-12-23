@@ -21,6 +21,7 @@ pub(super) struct WorkspaceShadowPlan {
     incoming: FxHashMap<PathBuf, FxHashSet<PackageIdentity>>,
     divergent: FxHashSet<String>,
     pub(super) json_modules: super::json_modules::PackageJsonModules,
+    pub(super) shared_files: super::shared_files::SharedFilesMemo,
     /// Dependency installs per `(package root, shadow root)`. They read only
     /// this plan and route state that installing shadow owners never changes,
     /// so one rebuild finds them once for every binding of the package.
@@ -116,6 +117,7 @@ impl VirtualProject {
                 .filter_map(|(name, roots)| (roots.len() > 1).then_some(name))
                 .collect(),
             json_modules: Default::default(),
+            shared_files: Default::default(),
             dependencies: Default::default(),
         };
         for binding in self.package_routes.values() {

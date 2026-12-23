@@ -259,6 +259,17 @@ fn the_program_does_not_grow_when_more_directories_import_the_same_package() {
     );
 }
 
+#[test]
+fn package_listings_do_not_grow_with_the_number_of_imports() {
+    let narrow = scanned_project(&build_monorepo("shadow-listings-narrow", 2));
+    let wide = scanned_project(&build_monorepo("shadow-listings-wide", 10 * IMPORTER_DIRS));
+
+    // The package root and the shared importer scope each list the package's
+    // sources once and the probes of its manifest targets once.
+    assert_eq!(narrow.package_shadow_listings, 4);
+    assert_eq!(wide.package_shadow_listings, 4);
+}
+
 mod identity_scopes;
 
 #[test]

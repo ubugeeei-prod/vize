@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use crate::package_route::PackageRouteKey;
 
 use super::package_shadow::PackageShadowTopology;
+use super::package_shadow_groups::ShadowRebuild;
 use super::{PackageShadowOwners, VirtualProject};
 
 pub(super) type PackageShadowArtifacts =
@@ -40,7 +41,9 @@ impl VirtualProject {
         &mut self,
         key: PackageRouteKey,
         topology: PackageShadowTopology,
+        rebuild: &mut ShadowRebuild,
     ) {
+        self.own_shared_shadow_files(&key, &topology.shared, rebuild);
         let new_files = topology
             .files
             .keys()
@@ -91,10 +94,15 @@ impl VirtualProject {
         self.package_shadow_artifacts.insert(key, topology);
     }
 
-    pub(super) fn remove_package_shadow_owner(&mut self, key: &PackageRouteKey) {
+    pub(super) fn remove_package_shadow_owner(
+        &mut self,
+        key: &PackageRouteKey,
+        rebuild: &mut ShadowRebuild,
+    ) {
         let Some(topology) = self.package_shadow_artifacts.remove(key) else {
             return;
         };
+        self.disown_shared_shadow_files(key, &topology.shared, rebuild);
         // Preserve actual owner artifacts until their physical cleanup succeeds.
         // Alias package.json claims are never owned files or cleanup authority.
         self.retired_package_shadow_paths.extend(
@@ -154,7 +162,7 @@ impl VirtualProject {
         }
     }
 
-    fn refresh_shadow_file(&mut self, path: &PathBuf) {
+    pub(super) fn refresh_shadow_file(&mut self, path: &PathBuf) {
         let was_present = self.package_shadow_files.contains_key(path);
         if let Some(previous) = self.package_shadow_files.get(path) {
             let remove = self
@@ -168,11 +176,14 @@ impl VirtualProject {
                 self.package_shadow_source_paths.remove(previous);
             }
         }
-        match self
+        let winner = self
             .package_shadow_file_owners
             .get(path)
             .and_then(PackageShadowOwners::first_key_value)
-        {
+            .into_iter()
+            .chain(self.package_shadow_groups.winner(path))
+            .min_by_key(|(owner, _)| *owner);
+        match winner {
             Some((_, source)) => {
                 self.package_shadow_files
                     .insert(path.clone(), source.clone());

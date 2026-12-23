@@ -11,6 +11,8 @@ mod filesystem;
 
 mod cleanup;
 
+mod shared_lists;
+
 pub(super) fn begin_warm(project: &mut VirtualProject) {
     project.capture_materialized_package_links();
     project.discard_incremental_materialization();
