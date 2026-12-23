@@ -132,6 +132,21 @@ const CHECKED: &[Row] = &[
         18048,
         "'row.label' is possibly 'undefined'.",
     ),
+    (
+        "Tags",
+        4,
+        17,
+        2322,
+        "Type 'number' is not assignable to type 'string'.",
+    ),
+    (
+        "Tags",
+        10,
+        28,
+        2339,
+        "Property 'missing' does not exist on type 'string'.",
+    ),
+    ("Tags", 10, 42, 18048, "'title' is possibly 'undefined'."),
 ];
 
 /// An importer reads the JSDoc types whether or not the SFC is checked.
@@ -163,6 +178,7 @@ pub fn write(root: &Path, mode: &Mode, extra: &str) {
     for (name, text) in [
         ("Setup.vue", fixture!("Setup.vue.txt")),
         ("Options.vue", fixture!("Options.vue.txt")),
+        ("Tags.vue", fixture!("Tags.vue.txt")),
     ] {
         let (tag, script) = text.split_once('\n').unwrap();
         let text = [tag, "\n", mode.pragma, script].concat();
@@ -176,4 +192,16 @@ pub fn write(root: &Path, mode: &Mode, extra: &str) {
         mode.options
     );
     std::fs::write(root.join("tsconfig.json"), config).unwrap();
+}
+
+/// Link the Vue 3 that the fixture packages install.
+pub fn link_vue(root: &Path, workspace: &Path) {
+    let source = workspace.join("tests/node_modules/vue");
+    assert!(source.join("package.json").is_file(), "{source:?}");
+    let packages = root.join("node_modules");
+    std::fs::create_dir_all(&packages).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(source, packages.join("vue")).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(source, packages.join("vue")).unwrap();
 }

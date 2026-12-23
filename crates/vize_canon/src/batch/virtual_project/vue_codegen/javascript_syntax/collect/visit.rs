@@ -367,7 +367,17 @@ impl<'a> Visit<'a> for Collector<'_> {
     }
 
     fn visit_ts_global_declaration(&mut self, it: &TSGlobalDeclaration<'a>) {
-        self.refuse(it.span);
+        // Without the shared helper types a module declares the build flags of
+        // `import.meta` itself. A JavaScript module cannot, as in `vue-tsc`.
+        let import_meta = matches!(
+            it.body.body.as_slice(),
+            [Statement::TSInterfaceDeclaration(interface)] if interface.id.name == "ImportMeta"
+        );
+        if import_meta && !self.is_authored(it.span) {
+            self.replace(it.span.start, it.span.end, Vec::new());
+        } else {
+            self.refuse(it.span);
+        }
     }
 
     fn visit_ts_import_equals_declaration(&mut self, it: &TSImportEqualsDeclaration<'a>) {

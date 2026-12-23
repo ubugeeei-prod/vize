@@ -74,6 +74,14 @@ fn every_generated_type_moves_into_a_comment() {
             "type A = {\n  a: B; // note\n};",
             "/** @typedef {{   a: B;         }} A */ void 0;",
         ),
+        (
+            "type A = {\n  /** First\n   * line.\n   * @default 1 */\n  a?: B;\n  \"b\": C;\n};",
+            "/** @typedef {object} A\n * @property {B} [a] First\n * line.\n * @property {C} b \n */ void 0;",
+        ),
+        (
+            "declare global {\n  interface ImportMeta { a: A }\n}\nf();",
+            "\nf();",
+        ),
         ("export type { A as A };", ""),
         ("export type { A as B };", "\n/** @typedef {A} B */ void 0;"),
     ] {
@@ -96,6 +104,48 @@ fn syntax_without_a_comment_form_keeps_the_module_typescript() {
     ] {
         assert_eq!(generated_text(typescript), None, "{typescript}");
     }
+}
+
+/// Setup code sits inside a function, where TypeScript rejects `@import`.
+#[test]
+fn authored_import_tags_move_to_module_scope() {
+    let source = "/** @import { A } from 'a' */\n/**\n * @import {\n *   B\n * } from 'b'\n * @type {B}\n */\nlet b\n";
+    let mut code = String::from("/// <reference lib=\"dom\" />\nf();\nfunction __setup() {\n");
+    let start = code.len();
+    code.push_str(source);
+    code.push_str("}\n");
+    let mut mappings = vec![VizeMapping::new(
+        start..start + source.len(),
+        0..source.len(),
+    )];
+    assert!(rewrite(
+        &mut code,
+        source,
+        false,
+        super::Coordinates {
+            mappings: &mut mappings,
+            mapping_meta: &mut Vec::new(),
+            semantic_links: &mut [],
+            prop_default_key_links: &mut [],
+            diagnostic_ownership: None,
+        },
+    ));
+    assert_eq!(
+        code,
+        "/// <reference lib=\"dom\" />\n/** @import { A } from 'a' */ void 0;\n/** @import {      B    } from 'b' */ void 0;\nf();\nfunction __setup() {\n/**  */\n/**\n * \n * @type {B}\n */\nlet b\n}\n"
+    );
+    let specifiers = mappings
+        .iter()
+        .filter(|row| code[row.gen_range.clone()].starts_with("@import"))
+        .map(|row| (&source[row.src_range.clone()], row.src_range.len()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        specifiers,
+        [
+            ("@import { A } from 'a'", 22),
+            ("@import {\n *   B\n * } from 'b'", 32),
+        ]
+    );
 }
 
 /// The author's own script and template text stays as written, TypeScript

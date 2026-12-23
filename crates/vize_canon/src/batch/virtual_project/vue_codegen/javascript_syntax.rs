@@ -64,13 +64,14 @@ fn build(code: &str, authored: Vec<Range<usize>>, opts_into_checking: bool) -> O
             parts: vec![Part::Text("// @ts-check\n".into())],
         });
     }
-    splices.extend(Collector::new(code, authored).collect(&parsed.program)?);
     let comments = parsed
         .program
         .comments
         .iter()
         .map(|comment| comment.span.start as usize..comment.span.end as usize)
-        .collect::<Vec<_>>();
+        .collect();
+    let (edits, comments) = Collector::new(code, authored, comments).collect(&parsed.program)?;
+    splices.extend(edits);
     Rewrite::from_splices(code, splices, &comments)
 }
 

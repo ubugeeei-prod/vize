@@ -42,6 +42,8 @@ pub(in super::super) enum Part {
     Text(CompactString),
     /// An old run moved into a one-line comment, as the only copy of it.
     Type(Range<usize>),
+    /// An old run of a comment moved into another one, as its only copy.
+    Tag(Range<usize>),
 }
 
 impl Part {
@@ -106,6 +108,20 @@ impl Builder<'_> {
         }
         if self.text.get(new_start..)?.contains("*/") {
             return None;
+        }
+        self.pieces.push(Piece { old, new_start });
+        Some(())
+    }
+
+    /// Copy comment text on one line, with its line margins blanked.
+    fn copy_tag(&mut self, old: Range<usize>) -> Option<()> {
+        let new_start = self.text.len();
+        let mut margin = false;
+        for character in self.code.get(old.clone())?.chars() {
+            let blank = matches!(character, '\n' | '\r') || (margin && character == '*');
+            margin =
+                matches!(character, '\n' | '\r') || (margin && character.is_ascii_whitespace());
+            self.text.push(if blank { ' ' } else { character });
         }
         self.pieces.push(Piece { old, new_start });
         Some(())
@@ -233,6 +249,7 @@ impl Rewrite {
                 match part {
                     Part::Text(text) => builder.text.push_str(&text),
                     Part::Type(moved) => builder.copy_type(moved, comments)?,
+                    Part::Tag(moved) => builder.copy_tag(moved)?,
                 }
             }
             let new = new_start..builder.text.len();

@@ -8,7 +8,7 @@ use std::process::Command;
 use serde_json::Value;
 use vize_l0::{String, cstr};
 
-use crate::support::vue_javascript_modes::{MODES, expected, write};
+use crate::support::vue_javascript_modes::{MODES, expected, link_vue, write};
 use crate::support::{corsa_path, corsa_requirement};
 
 /// One `path:line:column TScode: message` row per diagnostic.
@@ -30,6 +30,7 @@ fn checked(root: &Path, corsa: &str) -> Vec<String> {
                 .and_then(|text| text.split_once(" ["))
                 .unwrap_or_else(|| panic!("{text}"));
             let (code, message) = rest.split_once("] ").unwrap();
+            let message = message.split(" (source: ").next().unwrap();
             let path = file["file"].as_str().unwrap();
             rows.push(cstr!("{path}:{position} {code}: {message}"));
         }
@@ -53,13 +54,7 @@ fn every_mode_reports_what_vue_tsc_reports() {
         .prefix("check-vue-javascript-modes-")
         .tempdir_in(cases)
         .unwrap();
-    let packages = project.path().join("node_modules");
-    std::fs::create_dir_all(&packages).unwrap();
-    #[cfg(unix)]
-    std::os::unix::fs::symlink(workspace.join("node_modules/vue"), packages.join("vue")).unwrap();
-    #[cfg(windows)]
-    std::os::windows::fs::symlink_dir(workspace.join("node_modules/vue"), packages.join("vue"))
-        .unwrap();
+    link_vue(project.path(), workspace);
 
     for mode in MODES {
         write(project.path(), mode, "");

@@ -79532,6 +79532,11 @@
           "sha256": "22a2c11256451c3bf4927841a0c748472366c445d614ce0741c5629f34e2c34b"
         },
         {
+          "path": "vue-javascript-modes/src/Tags.vue.txt",
+          "role": "javascript-setup-sfc-with-import-tag",
+          "sha256": "bb2967e0709a400be0bf3e47a5c7f8942a5b36ffa93254ecfeccbf2af21c0a9e"
+        },
+        {
           "path": "vue-javascript-modes/src/Types.ts.txt",
           "role": "type-named-only-by-jsdoc",
           "sha256": "6f91e8c5271567c75d1b7087036548bb8b1f88b4a4d1450045c327b142faaeeb"

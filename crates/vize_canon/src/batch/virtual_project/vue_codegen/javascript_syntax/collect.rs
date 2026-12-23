@@ -12,6 +12,7 @@ use vize_carton::cstr;
 
 use super::super::tsx_syntax::rewrite::{Part, Splice};
 
+mod documentation;
 mod visit;
 
 const ANY_VALUE: &str = " = /** @type {any} */ (null)";
@@ -20,6 +21,8 @@ pub(super) struct Collector<'s> {
     code: &'s str,
     /// Sorted and disjoint.
     authored: Vec<Range<usize>>,
+    /// Sorted.
+    comments: Vec<Range<usize>>,
     splices: Vec<Splice>,
     /// A method's comment belongs before its key, not before its parameters.
     method_start: Option<u32>,
@@ -27,19 +30,29 @@ pub(super) struct Collector<'s> {
 }
 
 impl<'s> Collector<'s> {
-    pub(super) const fn new(code: &'s str, authored: Vec<Range<usize>>) -> Self {
+    pub(super) const fn new(
+        code: &'s str,
+        authored: Vec<Range<usize>>,
+        comments: Vec<Range<usize>>,
+    ) -> Self {
         Self {
             code,
             authored,
+            comments,
             splices: Vec::new(),
             method_start: None,
             unsupported: false,
         }
     }
 
-    pub(super) fn collect(mut self, program: &Program<'_>) -> Option<Vec<Splice>> {
+    /// The edits and the old comments.
+    pub(super) fn collect(
+        mut self,
+        program: &Program<'_>,
+    ) -> Option<(Vec<Splice>, Vec<Range<usize>>)> {
         self.visit_program(program);
-        (!self.unsupported).then_some(self.splices)
+        self.hoist_imports(&program.body);
+        (!self.unsupported).then_some((self.splices, self.comments))
     }
 
     fn is_authored(&self, span: Span) -> bool {
@@ -161,9 +174,15 @@ impl<'s> Collector<'s> {
             "\n/** "
         })];
         self.templates(alias.type_parameters.as_deref(), &mut parts);
-        parts.push(Part::text("@typedef {"));
-        parts.push(Part::Type(range(alias.type_annotation.span())));
-        parts.push(Part::Text(cstr!("}} {} */ void 0;", alias.id.name)));
+        if let Some(properties) = self.documented_properties(&alias.type_annotation) {
+            parts.push(Part::Text(cstr!("@typedef {{object}} {}", alias.id.name)));
+            parts.extend(properties);
+            parts.push(Part::text("\n */ void 0;"));
+        } else {
+            parts.push(Part::text("@typedef {"));
+            parts.push(Part::Type(range(alias.type_annotation.span())));
+            parts.push(Part::Text(cstr!("}} {} */ void 0;", alias.id.name)));
+        }
         self.replace(whole.start, whole.end, parts);
     }
 

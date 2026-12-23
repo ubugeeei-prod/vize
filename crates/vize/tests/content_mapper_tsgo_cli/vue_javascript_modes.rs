@@ -4,11 +4,8 @@ use std::path::PathBuf;
 
 use vize_l0::{String, cstr};
 
-use super::{
-    TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text,
-    workspace_root,
-};
-use crate::support::vue_javascript_modes::{MODES, expected, write};
+use super::{TSGO_ENV, check_project, install_mapper_manifest, output_text, workspace_root};
+use crate::support::vue_javascript_modes::{MODES, expected, link_vue, write};
 
 #[test]
 fn every_mode_reports_what_vue_tsc_reports() {
@@ -23,7 +20,7 @@ fn every_mode_reports_what_vue_tsc_reports() {
         .tempdir_in(cases)
         .unwrap();
     install_mapper_manifest(project.path());
-    install_vue_package(project.path());
+    link_vue(project.path(), &workspace_root());
     for mode in MODES {
         write(
             project.path(),
