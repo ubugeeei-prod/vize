@@ -58,10 +58,13 @@ function frameReader(direction) {
 
 // The recorder outlives the tap when an editor kills its LSP child after shutdown.
 const recorder = fileURLToPath(new URL("./record-server-exit.sh", import.meta.url));
+const serverLog = process.env.V1_EDITOR_LOG;
+const stderr = serverLog ? fs.openSync(serverLog, "a") : "inherit";
 const child = spawn("/bin/sh", [recorder, server, ...serverArgs], {
   env: { ...process.env, VIZE_TAP_SESSION: String(session) },
-  stdio: ["pipe", "pipe", "inherit"],
+  stdio: ["pipe", "pipe", stderr],
 });
+if (typeof stderr === "number") fs.closeSync(stderr);
 record({ event: "spawn", argv: [server, ...serverArgs], cwd: process.cwd() });
 
 const clientToServer = frameReader("c2s");

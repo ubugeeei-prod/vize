@@ -65,13 +65,12 @@ export function run(
 function installServer(directory: string, server: string) {
   mkdirSync(directory);
   const tap = path.join(checkout, "tests/editor-conformance/lsp-tap.mjs");
-  const logged = ["/bin/sh", "-c", 'exec "$@" 2>>"$V1_EDITOR_LOG"', "sh"];
   const launcher = (name: string, command: string[]) =>
     writeFileSync(path.join(directory, name), shellLauncher("exec", { COMMAND: command }), {
       mode: 0o755,
     });
   launcher("vize", [path.join(path.dirname(server), "vize")]);
-  launcher("vize-lsp", [...logged, process.execPath, tap, server]);
+  launcher("vize-lsp", [process.execPath, tap, server]);
 }
 
 /** Runs one editor over the files in its own profile, and reads what it left behind. */
