@@ -1,0 +1,7 @@
+<template>
+  <p>Text<a role="doc-noteref" href="#note-1">1</a></p>
+  <aside id="note-1" role="doc-footnote">Note</aside>
+  <svg role="graphics-document" aria-label="Chart"><g role="graphics-symbol" aria-label="Bar" /></svg>
+  <div role="image" aria-label="Photo"></div>
+  <div role="doc-unknown"></div>
+</template>
