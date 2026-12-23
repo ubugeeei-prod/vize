@@ -237,4 +237,11 @@ async function run(context: DriverContext): Promise<void> {
   }
 }
 
-export const driver: Driver = { client: "Helix", version, mode: "editor", run };
+export const driver: Driver = {
+  client: "Helix",
+  version,
+  mode: "editor",
+  // Usually it arrives within a millisecond of the answer, but not in every run.
+  unreliableExit: "Helix can quit before it is written",
+  run,
+};

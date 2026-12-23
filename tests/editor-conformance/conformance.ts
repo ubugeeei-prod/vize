@@ -43,7 +43,14 @@ export type Scenario = {
   steps: Step[];
 };
 
-export type StepResult = { id: string; label: string; pass: boolean; detail: string };
+export type StepResult = {
+  id: string;
+  label: string;
+  pass: boolean;
+  detail: string;
+  /** What a passing step saw but did not require. */
+  note?: string;
+};
 export type Evaluation = { session: number | null; messages: number; steps: StepResult[] };
 
 export const WORKSPACE = "${workspace}";
@@ -238,7 +245,17 @@ function isMutation(line: Timeline, index: number, uri: string): boolean {
 }
 
 /** Judges one transcript. `roots` are the workspace paths as the client may spell them. */
-export function evaluate(scenario: Scenario, entries: Entry[], roots: string[]): Evaluation {
+/**
+ * `unreliableExit` is why this client's `exit` notification may never arrive.
+ * It is then recorded, not required: the answered `shutdown` and the server's
+ * exit code still are.
+ */
+export function evaluate(
+  scenario: Scenario,
+  entries: Entry[],
+  roots: string[],
+  unreliableExit?: string,
+): Evaluation {
   const uri = `${WORKSPACE}/${scenario.document}`;
   const openers = [
     ...new Set(
@@ -273,7 +290,9 @@ export function evaluate(scenario: Scenario, entries: Entry[], roots: string[]):
   const fromClient = (i: number, method: string) =>
     line.directions[i] === "c2s" && line.messages[i].method === method;
 
-  const judge = (step: Step): { pass: boolean; detail: string; at?: number; state?: number } => {
+  const judge = (
+    step: Step,
+  ): { pass: boolean; detail: string; at?: number; state?: number; note?: string } => {
     switch (step.kind) {
       case "initialize": {
         const at = line.messages.findIndex((_, i) => fromClient(i, "initialize"));
@@ -407,9 +426,15 @@ export function evaluate(scenario: Scenario, entries: Entry[], roots: string[]):
           exitNotification: line.messages.some((_, i) => i > at && fromClient(i, "exit")),
           exitCode: exit?.code ?? null,
         };
-        const expected = { answered: true, exitNotification: true, exitCode: step.expect.exitCode };
+        const seen = actual.exitNotification;
+        const expected = {
+          answered: true,
+          exitNotification: unreliableExit === undefined || seen,
+          exitCode: step.expect.exitCode,
+        };
+        const note = seen ? "`exit` seen" : `\`exit\` not seen: ${unreliableExit}`;
         return isDeepStrictEqual(actual, expected)
-          ? { pass: true, detail: "", at }
+          ? { pass: true, detail: "", at, ...(unreliableExit === undefined ? {} : { note }) }
           : { pass: false, detail: mismatch("shutdown", expected, actual) };
       }
     }
@@ -421,7 +446,13 @@ export function evaluate(scenario: Scenario, entries: Entry[], roots: string[]):
       cursor = verdict.at;
       floor = verdict.state ?? -1;
     }
-    results.push({ id: step.id, label: step.label, pass: verdict.pass, detail: verdict.detail });
+    results.push({
+      id: step.id,
+      label: step.label,
+      pass: verdict.pass,
+      detail: verdict.detail,
+      ...(verdict.note === undefined ? {} : { note: verdict.note }),
+    });
   }
   return { session, messages: line.messages.length, steps: results };
 }

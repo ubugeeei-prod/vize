@@ -33,7 +33,11 @@ export function renderTable(scenario: Scenario, results: ClientResult[]): string
   const rows = scenario.steps.map((step) => {
     const cells = results.map((result) => {
       const verdict = result.evaluation.steps.find((candidate) => candidate.id === step.id);
-      return verdict == null ? "missing" : verdict.pass ? "pass" : "**FAIL**";
+      return verdict == null
+        ? "missing"
+        : verdict.pass
+          ? `pass${verdict.note === undefined ? "" : ` (${verdict.note})`}`
+          : "**FAIL**";
     });
     return `| ${step.label} | ${cells.join(" | ")} |`;
   });
