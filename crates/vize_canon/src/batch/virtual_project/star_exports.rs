@@ -37,7 +37,8 @@ impl super::VirtualProject {
             return None;
         }
         let source_dir = importer.original_path.parent()?;
-        let original = vize_carton::path::canonicalize_non_verbatim(&source_dir.join(specifier));
+        let original =
+            self.source_identity(&vize_carton::path::join_specifier(source_dir, specifier));
         let owner = self.source_artifacts.get(&original)?;
         let mut mapped = owner
             .virtual_paths

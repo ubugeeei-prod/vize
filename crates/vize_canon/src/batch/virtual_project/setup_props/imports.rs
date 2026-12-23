@@ -163,7 +163,10 @@ pub(super) fn resolve_runtime_import_path(
         return None;
     }
     if specifier.starts_with('.') {
-        return resolve_runtime_candidate(current_file.parent()?.join(specifier));
+        return resolve_runtime_candidate(vize_carton::path::join_specifier(
+            current_file.parent()?,
+            specifier,
+        ));
     }
     if specifier.starts_with('/') {
         return resolve_runtime_candidate(PathBuf::from(specifier));

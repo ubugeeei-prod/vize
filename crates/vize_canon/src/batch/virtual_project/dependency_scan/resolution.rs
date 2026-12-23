@@ -5,11 +5,13 @@ use std::path::{Component, Path, PathBuf};
 use vize_carton::{String as CompactString, cstr};
 
 use crate::batch::AUTHORED_VUE_TS_ALIAS_SENTINEL;
+use vize_carton::path::LinkedSources;
+
 use crate::batch::virtual_project::passthrough::PassthroughProbes;
 
 /// First-party classification key: workspace symlinks use physical identity.
-pub(super) fn canonical_key(path: &Path) -> Option<PathBuf> {
-    let canonical = vize_carton::path::canonicalize_non_verbatim(path);
+pub(super) fn canonical_key(path: &Path, linked: &LinkedSources) -> Option<PathBuf> {
+    let canonical = linked.identity(path);
     canonical.is_file().then_some(canonical)
 }
 
@@ -42,7 +44,7 @@ pub(super) fn alias_may_reach_first_party(
     let Some(resolved) = probe_candidates(&absolute) else {
         return false;
     };
-    let Some(key) = canonical_key(&resolved) else {
+    let Some(key) = canonical_key(&resolved, &LinkedSources::default()) else {
         return false;
     };
     !inside_node_modules(&key) && !is_declaration_file(&key)
@@ -162,7 +164,10 @@ fn resolve_dependency_inner<const RECORD_INPUTS: bool, const GENERATED_VUE: bool
         || specifier.starts_with("../")
         || Path::new(specifier).is_absolute()
     {
-        return probe_candidates_inner::<RECORD_INPUTS>(&importer_dir.join(specifier), probes);
+        return probe_candidates_inner::<RECORD_INPUTS>(
+            &vize_carton::path::join_specifier(importer_dir, specifier),
+            probes,
+        );
     }
 
     // Select the authored pattern before probing its targets. An exact key
@@ -272,7 +277,8 @@ fn probe_candidates_inner<const RECORD_INPUTS: bool>(
                     inputs.push(declaration.clone());
                 }
                 if is_file(probes, &declaration)
-                    && canonical_key(base).is_some_and(|path| inside_node_modules(&path))
+                    && canonical_key(base, &LinkedSources::default())
+                        .is_some_and(|path| inside_node_modules(&path))
                 {
                     return (Some(declaration), inputs);
                 }

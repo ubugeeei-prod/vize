@@ -21,11 +21,11 @@ pub(in crate::batch) fn rewrite_external_json_import(
     if !dir.starts_with(project_root) {
         return None;
     }
-    let target = dir.join(specifier);
+    let target = vize_carton::path::join_specifier(dir, specifier);
     if !target.is_file() {
         return None;
     }
-    let original = normalize_existing_path(&target);
+    let original = normalize_existing_path(&target, None);
     if original.starts_with(project_root) {
         return None;
     }

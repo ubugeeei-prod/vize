@@ -128,7 +128,10 @@ fn bare_specifiers_follow_workspace_links_manifests_and_paths() {
 
     let importer = root.join("src/App.vue");
     for cache in [
-        RuntimePropResolveCache::for_tsconfig(Some(&root.join("tsconfig.json"))),
+        RuntimePropResolveCache::for_tsconfig(
+            Some(&root.join("tsconfig.json")),
+            &Default::default(),
+        ),
         RuntimePropResolveCache::default(),
     ] {
         for (specifier, expected) in [
@@ -169,7 +172,10 @@ fn at_alias_without_paths_keeps_the_src_convention() {
 
     let importer = root.join("src/components/App.vue");
     for cache in [
-        RuntimePropResolveCache::for_tsconfig(Some(&root.join("tsconfig.json"))),
+        RuntimePropResolveCache::for_tsconfig(
+            Some(&root.join("tsconfig.json")),
+            &Default::default(),
+        ),
         RuntimePropResolveCache::default(),
     ] {
         assert_eq!(prop_names(&importer, "@/props", &cache), ["label"]);

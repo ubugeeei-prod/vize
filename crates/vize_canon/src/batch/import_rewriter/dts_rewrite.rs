@@ -28,7 +28,13 @@ pub(super) fn rewrite_relative_dts_specifier(
     if !is_declaration_path(&resolved) {
         return None;
     }
-    let resolved = vize_carton::path::canonicalize_non_verbatim(&resolved);
+    // A registered path is already the identity of its source.
+    let resolved = if mirrorable_project_files.is_some_and(|paths| paths.contains(&resolved)) {
+        // Drop the `.` a joined `./` specifier leaves behind.
+        resolved.components().collect()
+    } else {
+        vize_carton::path::canonicalize_non_verbatim(&resolved)
+    };
     // A declaration already materialized in the virtual project must retain
     // that single identity. Importing the authored absolute path as well loads
     // ambient modules twice and produces duplicate-identifier diagnostics.
@@ -39,7 +45,7 @@ pub(super) fn rewrite_relative_dts_specifier(
                 script_virtual_path(
                     (project_root, virtual_root),
                     &resolved,
-                    None,
+                    Some(&resolved),
                     &content,
                     false,
                 )

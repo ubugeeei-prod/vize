@@ -15,7 +15,7 @@ pub(super) fn resolve_relative_passthrough_module(
     specifier: &str,
     probes: Option<&PassthroughProbes>,
 ) -> Option<PathBuf> {
-    let base = dir.join(specifier);
+    let base = vize_carton::path::join_specifier(dir, specifier);
     // Without its SFC, a .vue import names a declaration; it keeps its
     // authored identity so its own relative imports still resolve.
     if specifier.ends_with(".vue") && !is_file(probes, &base) {
@@ -34,7 +34,7 @@ pub(super) fn resolve_relative_passthrough_module(
         return first_existing_directory_module(&base, TYPESCRIPT_EXTENSIONS, probes);
     }
     if specifier_has_passthrough_extension(specifier) && is_file(probes, &base) {
-        return Some(normalize_existing_path(&base));
+        return Some(normalize_existing_path(&base, probes));
     }
     first_existing_with_extensions(&base, PASSTHROUGH_EXTENSIONS, probes)
         .or_else(|| first_existing_directory_module(&base, PASSTHROUGH_EXTENSIONS, probes))
@@ -77,7 +77,7 @@ fn first_existing_with_extensions(
         .iter()
         .map(|extension| append_extension(base, extension))
         .find(|candidate| is_file(probes, candidate))
-        .map(|candidate| normalize_existing_path(&candidate))
+        .map(|candidate| normalize_existing_path(&candidate, probes))
 }
 
 fn first_existing_index(
@@ -89,7 +89,7 @@ fn first_existing_index(
         .iter()
         .map(|extension| base.join(cstr!("index.{extension}").as_str()))
         .find(|candidate| is_file(probes, candidate))
-        .map(|candidate| normalize_existing_path(&candidate))
+        .map(|candidate| normalize_existing_path(&candidate, probes))
 }
 
 fn first_existing_directory_module(
@@ -140,7 +140,7 @@ fn resolve_package_target(
         .map(|name| target.with_file_name(name))
         .and_then(|base| first_existing_with_extensions(&base, extensions, probes));
     substituted
-        .or_else(|| is_file(probes, target).then(|| normalize_existing_path(target)))
+        .or_else(|| is_file(probes, target).then(|| normalize_existing_path(target, probes)))
         .or_else(|| first_existing_with_extensions(target, extensions, probes))
         .or_else(|| first_existing_index(target, extensions, probes))
 }
@@ -158,8 +158,11 @@ fn specifier_has_passthrough_extension(specifier: &str) -> bool {
         .any(|extension| specifier.ends_with(cstr!(".{extension}").as_str()))
 }
 
-fn normalize_existing_path(path: &Path) -> PathBuf {
-    vize_carton::path::canonicalize_non_verbatim(path)
+fn normalize_existing_path(path: &Path, probes: Option<&PassthroughProbes>) -> PathBuf {
+    match probes {
+        Some(probes) => probes.linked_sources.identity(path),
+        None => vize_carton::path::canonicalize_non_verbatim(path),
+    }
 }
 
 #[cfg(test)]

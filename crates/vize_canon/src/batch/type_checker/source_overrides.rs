@@ -12,7 +12,8 @@ impl BatchTypeChecker {
         paths: &[PathBuf],
         overrides: &FxHashMap<PathBuf, CompactString>,
     ) -> CorsaResult<()> {
-        let (valid, canonical) = collect_explicit_path_snapshot(paths).into_parts();
+        let (valid, canonical) =
+            collect_explicit_path_snapshot(paths, self.project.linked_sources()).into_parts();
         self.scan_explicit_snapshot(valid, canonical, false, overrides)
     }
 

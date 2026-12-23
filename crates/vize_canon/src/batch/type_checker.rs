@@ -270,7 +270,8 @@ impl BatchTypeChecker {
     /// one filesystem validation and realpath pass per source instead of
     /// rediscovering both identities when it installs the diagnostic filter.
     pub(crate) fn scan_paths_with_diagnostics(&mut self, paths: &[PathBuf]) -> CorsaResult<()> {
-        let (valid_paths, canonical_paths) = collect_explicit_path_snapshot(paths).into_parts();
+        let (valid_paths, canonical_paths) =
+            collect_explicit_path_snapshot(paths, self.project.linked_sources()).into_parts();
         self.scan_explicit_snapshot(valid_paths, canonical_paths, true, &FxHashMap::default())
     }
 
@@ -348,6 +349,12 @@ impl BatchTypeChecker {
         paths: impl IntoIterator<Item = PathBuf>,
     ) -> CorsaResult<()> {
         self.project.adopt_diagnostic_sources(paths)
+    }
+
+    /// Keep the authored path of sources the program selects through a link,
+    /// as TypeScript does. Set before the scan.
+    pub fn set_linked_sources(&mut self, linked: vize_carton::path::LinkedSources) {
+        self.project.set_linked_sources(linked);
     }
 
     /// Mirror another program's emitted declarations in place of the sources

@@ -20,6 +20,8 @@ const MAX_LISTED_ENTRIES: usize = 4_096;
 #[derive(Default)]
 pub(in crate::batch::virtual_project) struct PassthroughProbes {
     directories: Mutex<FxHashMap<PathBuf, Listing>>,
+    /// Links the program's sources cross; see [`vize_carton::path::LinkedSources`].
+    pub(super) linked_sources: vize_carton::path::LinkedSources,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,6 +88,15 @@ fn is_listable(name: &str) -> bool {
 }
 
 impl PassthroughProbes {
+    pub(in crate::batch::virtual_project) fn with_linked_sources(
+        linked_sources: vize_carton::path::LinkedSources,
+    ) -> Self {
+        Self {
+            linked_sources,
+            ..Self::default()
+        }
+    }
+
     /// `path.is_file()`, answered from its directory's listing when possible.
     pub(in crate::batch::virtual_project) fn is_file(&self, path: &Path) -> bool {
         match self.lookup(path) {

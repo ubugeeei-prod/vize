@@ -33,7 +33,7 @@ impl VirtualProject {
         &self,
         original_path: &Path,
     ) -> Option<PathBuf> {
-        let canonical_original = vize_carton::path::canonicalize_non_verbatim(original_path);
+        let canonical_original = self.source_identity(original_path);
         let canonical_virtual = self
             .find_by_original(&canonical_original)
             .or_else(|| self.find_by_original(original_path))?
@@ -64,12 +64,13 @@ impl VirtualProject {
 
     pub(crate) fn set_diagnostic_paths<'a>(&mut self, paths: impl IntoIterator<Item = &'a Path>) {
         // One `stat` and `realpath` per reported file; spread them over the pool.
+        let linked = self.linked_sources.clone();
         self.diagnostic_paths = paths
             .into_iter()
             .collect::<Vec<_>>()
             .into_par_iter()
             .filter(|path| path.is_file())
-            .map(vize_carton::path::canonicalize_non_verbatim)
+            .map(|path| linked.identity(path))
             .collect();
     }
 
@@ -78,11 +79,9 @@ impl VirtualProject {
     }
 
     pub(crate) fn diagnostic_path(&self, path: &Path) -> Option<&Path> {
-        find_diagnostic_path(
-            &self.diagnostic_paths,
-            path,
-            vize_carton::path::canonicalize_non_verbatim,
-        )
+        find_diagnostic_path(&self.diagnostic_paths, path, |path| {
+            self.source_identity(path)
+        })
     }
 
     pub(crate) fn diagnostic_position(

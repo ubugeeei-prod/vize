@@ -236,6 +236,8 @@ pub type ModuleAugmentationCheck = dyn Fn(&std::path::Path, &str) -> bool + Send
 pub struct VirtualProject {
     /// Project root directory.
     project_root: PathBuf,
+    /// Links the selected sources cross; they keep their authored path.
+    linked_sources: vize_carton::path::LinkedSources,
     /// Package that owns the program when the root widened past it; Canon's
     /// runtime `vue`/`vite` links resolve from here. `None`: the project root.
     runtime_root: Option<PathBuf>,
