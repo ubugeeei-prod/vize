@@ -17,9 +17,11 @@ use crate::typescript_project::normalize_path_lexically;
 
 mod directory_spellings;
 mod graph;
+mod linked;
 mod wildcard;
 pub use directory_spellings::DirectorySpellings;
 pub use graph::ProjectReferenceGraph;
+pub use linked::{LinkedSources, join_specifier};
 pub use wildcard::{TsconfigWildcard, TsconfigWildcardUsage};
 
 /// Whether membership also requires the owning project to enable `allowJs`.
