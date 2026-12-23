@@ -1,0 +1,10 @@
+// Exact instructions of `vize lint` for modules no rule reads, and for a whole set of source files.
+import { spawnSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path";
+const root = process.cwd(), stage = "/tmp/cost"; const files = [];
+(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!/^(node_modules|\.git|target|dist)$/.test(e.name)) walk(p); } else if (e.isFile() && /\.(vue|ts|js)$/.test(e.name)) files.push(p); } })(path.join(root, "tests/_fixtures/_git"));
+files.sort(); const every = Math.max(1, Math.floor(files.length / 1500)); const picked = files.filter((_, i) => i % every === 0);
+const rel = picked.map((f) => { const r = path.relative(root, f); fs.mkdirSync(path.dirname(path.join(stage, r)), { recursive: true }); fs.copyFileSync(f, path.join(stage, r)); return r; });
+const count = (bin, preset, list) => { let n = 0; for (let i = 0; i < list.length; i += 300) { const r = spawnSync("valgrind", ["--tool=callgrind", "--callgrind-out-file=/dev/null", bin, "lint", "--format", "json", "--preset", preset, ...list.slice(i, i + 300)], { cwd: stage, encoding: "utf8", maxBuffer: 2 ** 30, env: { ...process.env, RAYON_NUM_THREADS: "1" } }); const m = /Collected : (\d+)/.exec(r.stderr); if (!m) throw new Error(r.stderr.slice(-2000)); n += +m[1]; } return n; };
+const sets = { "all sampled files": rel, "only .ts and .js": rel.filter((f) => !f.endsWith(".vue")), "only .vue": rel.filter((f) => f.endsWith(".vue")) };
+console.log("found", files.length, "sampled", rel.length); if (files.length < 10000) throw new Error("the real projects are missing");
+for (const preset of ["opinionated", "happy-path"]) for (const [name, list] of Object.entries(sets)) { const a = count("/tmp/vize-new", preset, list), b = count("/tmp/vize-always", preset, list); console.log(`COST ${preset} | ${name} | files ${list.length} | now ${a} | always ${b} | +${((b / a - 1) * 100).toFixed(3)}%`); }
