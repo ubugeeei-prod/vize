@@ -27,6 +27,8 @@ use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupNode,
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::ElementNode;
 
+use super::helpers::string_literal_value;
+
 static META: RuleMeta = RuleMeta {
     name: "a11y/media-has-caption",
     description: "Require media elements to have captions",
@@ -40,22 +42,16 @@ static META: RuleMeta = RuleMeta {
 pub struct MediaHasCaption;
 
 impl MediaHasCaption {
-    /// Whether the media is always muted: `muted` or `:muted="true"`.
-    fn is_muted(element: &MarkupElement<'_>) -> bool {
-        let mut muted = false;
+    fn has_exact_static_attribute(element: &MarkupElement<'_>, name: &str) -> bool {
+        let mut found = false;
         element.walk_bindings(&mut |binding| {
-            if !binding.is_static_unqualified_arg_exact("muted") {
-                return;
+            if binding.kind() == MarkupBindingKind::Attribute
+                && binding.is_unqualified_arg_exact(name)
+            {
+                found = true;
             }
-            muted |= match binding.kind() {
-                MarkupBindingKind::Attribute => true,
-                MarkupBindingKind::Bind => binding
-                    .expression()
-                    .is_some_and(|expression| expression.trim() == "true"),
-                _ => false,
-            };
         });
-        muted
+        found
     }
 
     fn has_exact_named_prop(element: &MarkupElement<'_>, name: &str) -> bool {
@@ -72,23 +68,58 @@ impl MediaHasCaption {
         found
     }
 
-    /// The value of the first `name` attribute or bind, when it is a string literal.
-    fn first_exact_literal_value<'a>(element: &MarkupElement<'a>, name: &str) -> Option<&'a str> {
+    fn first_exact_static_attribute_value<'a>(
+        element: &MarkupElement<'a>,
+        name: &str,
+    ) -> Option<&'a str> {
         let mut seen = false;
         let mut value = None;
         element.walk_bindings(&mut |binding| {
             if !seen
-                && matches!(
-                    binding.kind(),
-                    MarkupBindingKind::Attribute | MarkupBindingKind::Bind
-                )
-                && binding.is_static_unqualified_arg_exact(name)
+                && binding.kind() == MarkupBindingKind::Attribute
+                && binding.is_unqualified_arg_exact(name)
             {
                 seen = true;
-                value = binding.literal_string_value();
+                value = binding.static_value();
             }
         });
         value
+    }
+
+    /// The expression bound to `name`, unless a later bind may override it.
+    ///
+    /// An object `v-bind`, a JSX spread and a dynamic argument can each set any prop.
+    fn settled_bind<'a>(element: &MarkupElement<'a>, name: &str) -> Option<&'a str> {
+        let mut settled = None;
+        element.walk_bindings(&mut |binding| {
+            if binding.kind() != MarkupBindingKind::Bind {
+                return;
+            }
+            if binding.is_static_unqualified_arg_exact(name) {
+                settled = binding.expression();
+            } else if binding
+                .arg_name()
+                .is_none_or(|arg| !binding.is_static_unqualified_arg_exact(arg))
+            {
+                settled = None;
+            }
+        });
+        settled
+    }
+
+    /// Whether the media is always muted: `muted` or `:muted="true"`.
+    fn is_muted(element: &MarkupElement<'_>) -> bool {
+        Self::has_exact_static_attribute(element, "muted")
+            || Self::settled_bind(element, "muted")
+                .is_some_and(|expression| expression.trim() == "true")
+    }
+
+    /// The track kind, authored as an attribute or bound to a string literal.
+    fn track_kind<'a>(track: &MarkupElement<'a>) -> Option<&'a str> {
+        if Self::has_exact_static_attribute(track, "kind") {
+            return Self::first_exact_static_attribute_value(track, "kind");
+        }
+        Self::settled_bind(track, "kind").and_then(string_literal_value)
     }
 
     fn has_caption_track(element: &MarkupElement<'_>, transparent_fragments: bool) -> bool {
@@ -96,7 +127,7 @@ impl MediaHasCaption {
         element.walk_children(&mut |child| {
             if let MarkupNode::Element(child_element) = child
                 && child_element.is_unqualified_tag_exact("track")
-                && let Some(kind) = Self::first_exact_literal_value(&child_element, "kind")
+                && let Some(kind) = Self::track_kind(&child_element)
                 && (kind == "captions" || kind == "descriptions")
             {
                 found = true;
@@ -227,6 +258,9 @@ mod tests {
                 r#"<video src="/c.mp4""#,
                 r#"<video src="/d.mp4""#,
                 r#"<video src="/e.mp4""#,
+                r#"<video src="/f.mp4""#,
+                r#"<video src="/g.mp4""#,
+                r#"<video src="/i.mp4""#,
             ]
         );
     }
