@@ -11,6 +11,8 @@
 //!
 //! Based on eslint-plugin-jsx-a11y aria-role rule.
 
+mod module_roles;
+
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
@@ -19,6 +21,7 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::{ElementNode, PropNode, SourceLocation};
 
 use super::helpers::string_literal_value;
+use module_roles::is_module_role;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/aria-role",
@@ -127,6 +130,7 @@ const VALID_ARIA_ROLES: &[&str] = &[
     // (alertdialog, dialog already listed above)
     // === ARIA 1.3 Additions ===
     "comment",
+    "image", // Synonym of "img"
     "mark",
     "suggestion",
 ];
@@ -162,7 +166,7 @@ impl AriaRole {
     /// Check if a role is a valid ARIA role
     #[inline]
     fn is_valid_role(role: &str) -> bool {
-        VALID_ARIA_ROLES.contains(&role)
+        VALID_ARIA_ROLES.contains(&role) || is_module_role(role)
     }
 
     /// Check if a role is an abstract ARIA role
@@ -455,6 +459,7 @@ mod tests {
         assert!(AriaRole::is_valid_role("button"));
         assert!(AriaRole::is_valid_role("dialog"));
         assert!(AriaRole::is_valid_role("navigation"));
+        assert!(AriaRole::is_valid_role("image"));
         assert!(!AriaRole::is_valid_role("datepicker"));
         assert!(!AriaRole::is_valid_role("range")); // Abstract role
     }
