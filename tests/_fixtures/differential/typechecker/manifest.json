@@ -75739,6 +75739,48 @@
       }
     },
     {
+      "id": "typechecker/regression/spread-generic-instantiation",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "file": "src/types.ts",
+          "path": "spread-generic-instantiation/types.ts.txt",
+          "sha256": "28bf37230b1ffca288f16820abcad698354250bb22ce5e865c11f79d8de7364d",
+          "role": "regression-reproduction"
+        },
+        {
+          "file": "src/CountTo.vue",
+          "path": "spread-generic-instantiation/CountTo.vue.txt",
+          "sha256": "53cebc0276e6a2d620cec9faa93aec0f90051d7f9d42c1cecbe459e7b6cad736",
+          "role": "regression-reproduction"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "spread-generic-instantiation/App.vue.txt",
+          "sha256": "66fb8e80a0255433a155a7c91361b11a5eb3133350c1a3ac0e86dd520ea2fefc",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_cli::spread_instantiation_depth::a_spread_onto_a_generic_component_reports_only_its_wrong_value reports TS2345 at 11:4 and nothing on the valid spread, as vue-tsc 3.3.9 does."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/strict-v-model-mapper-11643",
       "state": "active",
       "targets": [

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeInstanceSpreadProbe } from "./instance-spread-probe-transition.ts";
 
 export const genericConstructorBoundInstanceRecord =
   "tests/_fixtures/tooling/generic-constructor-bound-instance.json";
@@ -45,6 +46,7 @@ function load(): Transition {
 
 /** The exact pre-bound-instance bytes of a recorded producer's current image; older images pass through. */
 export function beforeGenericConstructorBoundInstance(path: string, current: string): string {
+  current = beforeInstanceSpreadProbe(path, current);
   const file = load().files.find((entry) => entry.path === path);
   if (!file || identity(current).sha256 !== file.after.sha256) return current;
   assert.equal(

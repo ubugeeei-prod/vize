@@ -1,0 +1,7 @@
+<script setup lang="ts" generic="T extends string">
+import type { CountToProps } from './types'
+const props = defineProps<CountToProps & { tag?: T }>()
+defineEmits(['started'])
+</script>
+
+<template><div>{{ props.endVal }}</div></template>

@@ -44,6 +44,7 @@ mod input_channels;
 mod installed_wrapper_props;
 mod instance_input_keys;
 mod instance_props;
+mod instance_spread_probe;
 mod integrated_source;
 mod island_raw_props;
 mod jsx_exact_keys;
