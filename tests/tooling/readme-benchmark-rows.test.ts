@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { formatMs } from "../../tools/benchmarks/scripts/compare-tools.mjs";
 import { surfaceLabel } from "../../tools/benchmarks/scripts/published-snapshot-locales.mjs";
 
 type Surface = {
@@ -24,7 +25,15 @@ const block =
   readme.split("<!-- benchmark:readme:start -->")[1]?.split("<!-- benchmark:readme:end -->")[0] ??
   "";
 
-test("the intro's four facts use the recorded single-thread and build durations", () => {
+test("the README overview shows the recorded single-thread and build durations", () => {
+  const charts = ["light", "dark"].map((theme) => {
+    const path = `./docs/public/benchmarks/overview-en-${theme}.svg`;
+    assert.ok(block.includes(path));
+    const svg = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+    return Array.from(svg.matchAll(/<text\b[^>]*>(.*?)<\/text>/gu), ([, text]) =>
+      text.replace(/<[^>]+>/gu, " ").trim(),
+    );
+  });
   for (const [id, vizeId] of Object.entries({
     compile: "vize-native-1t",
     lint: "vize-lint-1t",
@@ -38,20 +47,12 @@ test("the intro's four facts use the recorded single-thread and build durations"
     const baseline = surface.variants.find((row) => row.id === surface.baselineId);
     const vize = surface.variants.find((row) => row.id === vizeId);
     assert.ok(baseline && vize && baseline.medianMs > 0 && vize.medianMs > 0);
-    const ratio = baseline.medianMs / vize.medianMs;
-    const prefix = `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **`;
-    assert.ok(block.includes(prefix), `${id}: exact per-workload corpus size`);
-    const text = block.split(prefix)[1]?.split("**")[0];
-    if (ratio === 1) assert.equal(text, "about even");
-    else {
-      const match = /^([\d.]+)× (faster|slower)$/.exec(text ?? "");
-      assert.ok(match, `${id}: a measured factor and direction`);
-      assert.equal(match[2], ratio > 1 ? "faster" : "slower");
-      const factor = ratio > 1 ? ratio : 1 / ratio;
-      assert.ok(
-        Math.abs(Number(match[1]) - factor) <= 0.051,
-        `${id}: rounded factor matches raw JSON`,
-      );
+    const heading = `${surfaceLabel(surface, "en")} ${surface.files.toLocaleString("en-US")} files`;
+    for (const chart of charts) {
+      const index = chart.indexOf(heading);
+      assert.ok(index >= 0, `${id}: exact per-workload corpus size`);
+      assert.equal(chart[index + 2], formatMs(baseline.medianMs), `${id}: baseline median`);
+      assert.equal(chart[index + 4], formatMs(vize.medianMs), `${id}: Vize median`);
     }
   }
 });
