@@ -12,6 +12,7 @@ import { protocolPartition } from "./native-beta-logical-workspace-fixtures.ts";
 
 type Read = (side: "base" | "head", path: string) => Buffer | null;
 type Manifest = {
+  cases?: { id?: string }[];
   protocolCases?: unknown;
   snapshotSourceCases?: unknown;
   projectLifetimeCases?: unknown;
@@ -52,6 +53,66 @@ function pinned(read: Read, side: "base" | "head", path: string, expected: strin
   return bytes;
 }
 
+// The editor changes snapshot selection, not the beta DTO. Bind this transition
+// to the new, input-validated case and the CLI test that consumes both documents.
+function editorComponentSources(
+  previous: Manifest | null,
+  current: Manifest,
+  read: Read,
+  paths: readonly string[],
+) {
+  const id = "typechecker/regression/editor-component-tags-14946";
+  const sources = new Set<string>();
+  const component = `${prefix}editor_lsp/component_types.rs`;
+  if (!paths.includes(component)) return sources;
+  if (previous?.cases?.some((entry) => entry.id === id)) return sources;
+  const entry = current.cases?.find((entry) => entry.id === id);
+  if (!entry) return sources;
+  assert.equal(
+    hash(JSON.stringify(entry)),
+    "2b74ea94e0f4559b28e2936069a5235debba6441f5dea4f226ce86c5761b2b25",
+  );
+  const snapshot = `${prefix}editor_lsp/snapshot_source.rs`;
+  pinned(
+    read,
+    "base",
+    component,
+    "d192fbf60d57a589eb14d2e9c166339f1203b13ae91411e2b27fe06e60cb0f8a",
+  );
+  pinned(
+    read,
+    "head",
+    component,
+    "60b23e856c14c15263383f0578b7d66e7d9369203b05d11f5a4fea9889f80c4b",
+  );
+  pinned(
+    read,
+    "base",
+    snapshot,
+    "de8b6fdc1b3243b22ea42f8df463a6d1d68dfc119a4a94a2a0c9f82a40bc787f",
+  );
+  pinned(
+    read,
+    "head",
+    snapshot,
+    "108812be432594b259aeab3a83571f738a66d2db7e447f086273255e28961243",
+  );
+  const test = "crates/vize/tests/lsp_component_tag_types_cli";
+  pinned(
+    read,
+    "head",
+    `${test}.rs`,
+    "80ef3fe9ee50c70bdbe7f244d48910261a7140c22a9b018f785c2e1465c8dc68",
+  );
+  pinned(
+    read,
+    "head",
+    `${test}/project.rs`,
+    "d07a254712b2e4066cf6dc85d71327a906d607eb5dd484e224d83fcae7df7a2b",
+  );
+  return sources.add(component);
+}
+
 /** Preserve the observer's separate authority while selecting a new ABI correction. */
 export function nativeDtoCorrections(
   product: string,
@@ -89,6 +150,7 @@ export function nativeDtoCorrections(
   );
   const allowed = [
     ...otherSources,
+    editorComponentSources(previous, current, read, paths),
     currentObserver.sources,
     snapshot7.sources,
     projectLifetime.sources,

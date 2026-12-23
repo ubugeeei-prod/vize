@@ -70722,6 +70722,38 @@
       }
     },
     {
+      "id": "typechecker/regression/editor-component-tags-14946",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "editor-component-tags-14946/App.vue.txt",
+          "sha256": "26a2f20b2794df684fd09d162d4dc598b0890cca0d2ecad3d5a7b50d445267b9",
+          "role": "project-input"
+        },
+        {
+          "path": "editor-component-tags-14946/edited.vue.txt",
+          "sha256": "ad621a40295ff9b72de656bf56caef094c8766f99aa36471ceaebe4e39e0c48d",
+          "role": "unsaved-edit"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "Tag completion separates a constant from a component by its type, before and after an unsaved edit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/editor-mirror-hash-sampling",
       "state": "active",
       "targets": [

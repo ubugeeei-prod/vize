@@ -26,8 +26,9 @@ for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-ch
       batch::type_checker::tests::recent_issues::lexical_dollar_slots:: \
       absent_call_generic_argument_and_wrong_receiver_keep_their_complete_errors \
       attached_project_tracks_an_unsaved_return_type_and_its_repair \
+    native_first_materialized_editor_matches_existing_activation_and_delta \
       --color never --test-threads=1 2>&1 | tee "$log"
-  grep -Fq 'test result: ok. 8 passed; 0 failed; 0 ignored;' "$log"
+  grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$log"
   log="$capture/editor-project-$version.log"
   CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --test native_vue_check -- \
     --nocapture --color never --test-threads=1 2>&1 | tee "$log"

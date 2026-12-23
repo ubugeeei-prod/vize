@@ -121,21 +121,23 @@ fn item(label: &str, detail: &str, source: &str, prefix: &str, tail: &str) -> Va
 #[test]
 fn original_capitalized_data_has_whole_component_and_native_tag_responses() {
     original_pins();
-    let expected: Vec<Value> = serde_json::from_str(EXPECTED).unwrap();
-    for newline in ["\n", "\r\n"] {
-        let original = ORIGINAL.replace('\n', newline);
-        let mut project = Project::new(&original, true);
-        project.open(&original);
-        for (index, row) in expected.iter().enumerate() {
-            let prefix = row["prefix"].as_str().unwrap();
-            let source = original
-                .replace("  <\r\n", &format!("  {prefix}\r\n"))
-                .replace("  <\n", &format!("  {prefix}\n"));
-            project.change(&source, index as i64 + 2);
-            project.completion(&source, caret(&source, prefix), row["result"].clone());
-            project.unchanged_disk(&original);
+    for checker in project::checkers() {
+        let expected: Vec<Value> = serde_json::from_str(EXPECTED).unwrap();
+        for newline in ["\n", "\r\n"] {
+            let original = ORIGINAL.replace('\n', newline);
+            let mut project = Project::with_checker(&original, true, &checker);
+            project.open(&original);
+            for (index, row) in expected.iter().enumerate() {
+                let prefix = row["prefix"].as_str().unwrap();
+                let source = original
+                    .replace("  <\r\n", &format!("  {prefix}\r\n"))
+                    .replace("  <\n", &format!("  {prefix}\n"));
+                project.change(&source, index as i64 + 2);
+                project.completion(&source, caret(&source, prefix), row["result"].clone());
+                project.unchanged_disk(&original);
+            }
+            project.shutdown();
         }
-        project.shutdown();
     }
 }
 
@@ -169,96 +171,133 @@ fn disabled_typecheck_retains_exact_original_name_guessing() {
 #[test]
 fn genuine_factories_functional_types_and_imports_survive_known_data_and_shadows() {
     original_pins();
-    for newline in ["\n", "\r\n"] {
-        let original = CONTROLS.replace('\n', newline);
-        let mut project = Project::new(&original, true);
-        project.open(&original);
-        let queries = [
-            ("<Loc", Some("LocalCard")),
-            ("<Asy", Some("AsyncCard")),
-            ("<Func", Some("FunctionalCard")),
-            ("<Typ", Some("TypedCard")),
-            ("<Dyn", Some("DynamicCard")),
-            ("<chi", Some("child")),
-            ("<Unk", Some("UnknownCard")),
-            ("<Any", Some("AnyCard")),
-            ("<SO", None),
-            ("<Di", None),
-            ("<RefD", None),
-            ("<Shad", None),
-            ("<VoidF", Some("VoidFunction")),
-            ("<NumberF", Some("NumberFunction")),
-            ("<Imp", None),
-        ];
-        for (index, (prefix, label)) in queries.into_iter().enumerate() {
-            let source = original.replace("😀 <", &format!("😀 {prefix}"));
-            project.change(&source, index as i64 + 2);
-            let expected = label
-                .map(|label| {
-                    vec![item(
-                        label,
-                        "Component in script setup",
-                        &source,
-                        prefix,
-                        "",
-                    )]
-                })
-                .unwrap_or_default();
-            project.completion(&source, caret(&source, prefix), json!(expected));
-            project.unchanged_disk(&original);
-        }
-        let source = original.replace("😀 <", "😀 <LocalSuffix");
-        project.change(&source, 17);
-        project.completion(
-            &source,
-            caret(&source, "<Loc"),
-            json!([item(
-                "LocalCard",
-                "Component in script setup",
+    for checker in project::checkers() {
+        for newline in ["\n", "\r\n"] {
+            let original = CONTROLS.replace('\n', newline);
+            let mut project = Project::with_checker(&original, true, &checker);
+            project.open(&original);
+            let queries = [
+                ("<Loc", Some("LocalCard")),
+                ("<Asy", Some("AsyncCard")),
+                ("<Func", Some("FunctionalCard")),
+                ("<Typ", Some("TypedCard")),
+                ("<Dyn", Some("DynamicCard")),
+                ("<chi", Some("child")),
+                ("<Unk", Some("UnknownCard")),
+                ("<Any", Some("AnyCard")),
+                ("<SO", None),
+                ("<Di", None),
+                ("<RefD", None),
+                ("<Shad", None),
+                ("<VoidF", Some("VoidFunction")),
+                ("<NumberF", Some("NumberFunction")),
+                ("<Imp", None),
+            ];
+            for (index, (prefix, label)) in queries.into_iter().enumerate() {
+                let source = original.replace("😀 <", &format!("😀 {prefix}"));
+                project.change(&source, index as i64 + 2);
+                let expected = label
+                    .map(|label| {
+                        vec![item(
+                            label,
+                            "Component in script setup",
+                            &source,
+                            prefix,
+                            "",
+                        )]
+                    })
+                    .unwrap_or_default();
+                project.completion(&source, caret(&source, prefix), json!(expected));
+                project.unchanged_disk(&original);
+            }
+            let source = original.replace("😀 <", "😀 <LocalSuffix");
+            project.change(&source, 17);
+            project.completion(
                 &source,
-                "<Loc",
-                "alSuffix"
-            )]),
-        );
-        project.shutdown();
+                caret(&source, "<Loc"),
+                json!([item(
+                    "LocalCard",
+                    "Component in script setup",
+                    &source,
+                    "<Loc",
+                    "alSuffix"
+                )]),
+            );
+            project.shutdown();
+        }
     }
 }
 
 #[test]
 fn unsaved_same_name_component_data_and_restore_rebind_native_type() {
     original_pins();
-    let original = CONTROLS.replace("😀 <", "😀 <Loc");
-    let data = original.replace(
-        "const LocalCard = build({ render: () => h(\"div\") });",
-        "const LocalCard = { None: \"None\" } as const;",
-    );
-    let mut project = Project::new(&original, true);
-    project.open(&original);
-    project.completion(
-        &original,
-        caret(&original, "<Loc"),
-        json!([item(
-            "LocalCard",
-            "Component in script setup",
+    for checker in project::checkers() {
+        let original = CONTROLS.replace("😀 <", "😀 <Loc");
+        let data = original.replace(
+            "const LocalCard = build({ render: () => h(\"div\") });",
+            "const LocalCard = { None: \"None\" } as const;",
+        );
+        let mut project = Project::with_checker(&original, true, &checker);
+        project.open(&original);
+        project.completion(
             &original,
-            "<Loc",
-            ""
-        )]),
-    );
-    project.change(&data, 2);
-    project.completion(&data, caret(&data, "<Loc"), json!([]));
-    project.change(&original, 3);
-    project.completion(
-        &original,
-        caret(&original, "<Loc"),
-        json!([item(
-            "LocalCard",
-            "Component in script setup",
+            caret(&original, "<Loc"),
+            json!([item(
+                "LocalCard",
+                "Component in script setup",
+                &original,
+                "<Loc",
+                ""
+            )]),
+        );
+        project.change(&data, 2);
+        project.completion(&data, caret(&data, "<Loc"), json!([]));
+        project.change(&original, 3);
+        project.completion(
             &original,
-            "<Loc",
-            ""
-        )]),
+            caret(&original, "<Loc"),
+            json!([item(
+                "LocalCard",
+                "Component in script setup",
+                &original,
+                "<Loc",
+                ""
+            )]),
+        );
+        project.unchanged_disk(&original);
+        project.shutdown();
+    }
+}
+
+#[test]
+fn constants_stay_out_of_tag_completion_through_an_unsaved_edit() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/typechecker/editor-component-tags-14946/App.vue.txt"
     );
-    project.unchanged_disk(&original);
-    project.shutdown();
+    let edited = include_str!(
+        "../../../tests/_fixtures/differential/typechecker/editor-component-tags-14946/edited.vue.txt"
+    );
+    for checker in project::checkers() {
+        let mut project = Project::with_checker(source, true, &checker);
+        project.open(source);
+        project.completion(source, caret(source, "<SO"), json!([]));
+        let menu = source.replace("  <SO\n", "  <Sort\n");
+        project.change(&menu, 2);
+        project.completion(
+            &menu,
+            caret(&menu, "<Sort"),
+            json!([item(
+                "SortMenu",
+                "Component in script setup",
+                &menu,
+                "<Sort",
+                ""
+            )]),
+        );
+        let constant = edited.replace("  <SO\n", "  <Sort\n");
+        project.change(&constant, 3);
+        project.completion(&constant, caret(&constant, "<Sort"), json!([]));
+        project.unchanged_disk(source);
+        project.shutdown();
+    }
 }
