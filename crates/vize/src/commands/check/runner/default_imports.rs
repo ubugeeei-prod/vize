@@ -91,6 +91,7 @@ pub(super) fn collect_default_run_files(
     resolver: &mut vize_canon::PackageRouteResolver,
 ) -> CollectedRoots {
     let inputs = collect_default_run_inputs(context, tsconfig_input_cache);
+    canonical_paths.record_linked_sources(context.project_root, &inputs);
     complete_default_run_files(
         inputs,
         context,
@@ -110,6 +111,7 @@ pub(super) fn collect_default_roots(
     resolver: &mut vize_canon::PackageRouteResolver,
 ) -> CollectedRoots {
     let inputs = collect_default_run_inputs(context, tsconfig_input_cache);
+    canonical_paths.record_linked_sources(context.project_root, &inputs);
     if inputs.is_empty() || default_run_scope_counts_files(context.cwd, context.project_root) {
         return complete_default_run_files(
             inputs,

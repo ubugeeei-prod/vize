@@ -121,6 +121,7 @@ fn collect_roots(
         CheckFileOptions { include_js },
         check_ignore_set,
     );
+    canonical_paths.record_linked_sources(invocation_project_root, &files);
     let reported = canonical_file_set(&files, canonical_paths);
     CollectedRoots {
         files: files.clone(),
@@ -359,6 +360,7 @@ fn prepare_candidate(
             ensure_included_sources: args.patterns.is_empty(),
             foreign_declarations,
             emits_declarations,
+            linked_sources: canonical_paths.linked_sources().clone(),
         },
         settings,
     )?;

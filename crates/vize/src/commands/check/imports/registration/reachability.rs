@@ -78,7 +78,7 @@ fn resolve_local<const RECORD_INPUTS: bool>(
         }
     };
     if is_relative_specifier(specifier) {
-        return resolve_base(&dir.join(specifier));
+        return resolve_base(&vize_l0::path::join_specifier(dir, specifier));
     }
     let candidate = Path::new(specifier);
     if candidate.is_absolute() {

@@ -130,7 +130,7 @@ fn next_wave(
             let specifier = occurrence.specifier.as_str();
             if is_relative_specifier(specifier) {
                 if let Some(target) = session.local_resolutions.resolve(
-                    &dir.join(specifier),
+                    &vize_l0::path::join_specifier(dir, specifier),
                     canonical_paths,
                     options,
                 ) {

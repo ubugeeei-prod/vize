@@ -157,7 +157,7 @@ pub(super) fn walk_with_claims(
                 && !is_generated_codegen_declaration_path(&entry_path)
                 && !is_nuxt_import_manifest_path(&entry_path)
                 && (kind.is_file() || (kind.is_symlink() && entry_path.is_file()))
-                && (logical == physical || matches_approved_file(&path, &entry_path, physical_root))
+                && (logical == physical || matches_approved_file(&path, &entry_path))
             {
                 noted = true;
                 if !options.selection.declarations_only() || declaration {
@@ -179,10 +179,8 @@ fn canonical(path: &Path) -> Option<PathBuf> {
         .map(normalize_windows_verbatim_path)
 }
 
-fn matches_approved_file(path: &Path, entry_path: &Path, physical_root: &Path) -> bool {
+fn matches_approved_file(path: &Path, entry_path: &Path) -> bool {
     canonical(entry_path).is_some_and(|target| {
-        target.starts_with(physical_root)
-            && !is_git_metadata_path(&target)
-            && canonical(path).as_ref() == Some(&target)
+        !is_git_metadata_path(&target) && canonical(path).as_ref() == Some(&target)
     })
 }
