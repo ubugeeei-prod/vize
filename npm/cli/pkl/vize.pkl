@@ -81,13 +81,11 @@ class RestrictedGlobal {
   name: String
   message: String? = null
 }
-
 class RestrictedMember {
   object: String
   property: String
   message: String? = null
 }
-
 class NoRestrictedGlobalsOptions {
   globals: Listing<RestrictedGlobal>? = null
 }
@@ -305,6 +303,8 @@ class LintRuleOptions {
   `vue/attribute-hyphenation`: (HyphenationStyle | AttributeHyphenationOptions)? = null
   `vue/valid-v-on`: LintRuleOptionTypes.ValidVOnOptions? = null
   `vue/valid-v-slot`: LintRuleOptionTypes.ValidVSlotOptions? = null
+  `vue/no-child-content`: LintRuleOptionTypes.NoChildContentOptions? = null
+  `vue/require-toggle-inside-transition`: LintRuleOptionTypes.RequireToggleInsideTransitionOptions? = null
   `musea/prefer-design-tokens`: MuseaPreferDesignTokensOptions? = null
 }
 

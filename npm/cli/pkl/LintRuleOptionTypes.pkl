@@ -342,6 +342,14 @@ class NoVHtmlOptions {
   ignorePattern: String? = null
 }
 
+class NoChildContentOptions {
+  additionalDirectives: Listing<String>? = null
+}
+
+class RequireToggleInsideTransitionOptions {
+  additionalDirectives: Listing<String>? = null
+}
+
 class NoUnusedVarsOptions {
   ignorePattern: String? = null
 }

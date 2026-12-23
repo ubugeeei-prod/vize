@@ -39,12 +39,21 @@
 //!   <component :is="view" />
 //! </transition>
 //! ```
+//!
+//! ## Options
+//!
+//! `additionalDirectives` names further directives, without the `v-` prefix,
+//! that toggle the wrapped element.
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_l0::dom_tag_config::is_platform_tag;
 use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+
+mod configured;
+
+pub use configured::ConfiguredRequireToggleInsideTransition;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/require-toggle-inside-transition",
@@ -98,12 +107,16 @@ impl RequireToggleInsideTransition {
     }
 
     /// Whether `element` carries something that makes it enter/leave: a
-    /// conditional-render directive, a `v-show`, or a bound `:key`.
-    fn has_toggle(element: &ElementNode) -> bool {
+    /// conditional-render directive, a `v-show`, a configured directive, or a
+    /// bound `:key`.
+    fn has_toggle(element: &ElementNode, is_additional: impl Fn(&str) -> bool) -> bool {
         for prop in &element.props {
             let PropNode::Directive(dir) = prop else {
                 continue;
             };
+            if is_additional(dir.name) {
+                return true;
+            }
             match dir.name {
                 // Conditional rendering toggles the element's presence.
                 "if" | "else" | "else-if" | "show" => return true,
@@ -150,18 +163,14 @@ impl RequireToggleInsideTransition {
             }
         })
     }
-}
 
-impl Rule for RequireToggleInsideTransition {
-    fn meta(&self) -> &'static RuleMeta {
-        &META
-    }
-
-    fn template_hooks(&self) -> crate::rule::RuleHooks {
-        crate::rule::RuleHooks::ELEMENT
-    }
-
-    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+    /// Generic, so the rule without options compiles to the fixed names.
+    #[inline]
+    fn check<'a>(
+        ctx: &mut LintContext<'a>,
+        element: &ElementNode<'a>,
+        is_additional: impl Fn(&str) -> bool,
+    ) {
         // Built-in `<transition>` / `<Transition>` wrapper (case-insensitive,
         // matching how Vue resolves the built-in component name).
         if !element.tag.eq_ignore_ascii_case("transition") {
@@ -192,7 +201,7 @@ impl Rule for RequireToggleInsideTransition {
             return;
         }
 
-        if Self::has_toggle(child) {
+        if Self::has_toggle(child, is_additional) {
             return;
         }
 
@@ -201,6 +210,38 @@ impl Rule for RequireToggleInsideTransition {
             &child.loc,
             ctx.t("vue/require-toggle-inside-transition.help"),
         );
+    }
+}
+
+impl Rule for RequireToggleInsideTransition {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn template_hooks(&self) -> crate::rule::RuleHooks {
+        crate::rule::RuleHooks::ELEMENT
+    }
+
+    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        Self::check(ctx, element, |_| false);
+    }
+}
+
+impl Rule for ConfiguredRequireToggleInsideTransition {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn template_hooks(&self) -> crate::rule::RuleHooks {
+        crate::rule::RuleHooks::ELEMENT
+    }
+
+    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        RequireToggleInsideTransition::check(ctx, element, |name| {
+            self.additional_directives
+                .iter()
+                .any(|directive| directive == name)
+        });
     }
 }
 

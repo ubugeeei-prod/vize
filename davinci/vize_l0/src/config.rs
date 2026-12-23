@@ -60,9 +60,10 @@ pub use model::{
     VueVersion, WarnCustomDirectiveOptions, esquery,
 };
 pub use model::{
-    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoDuplicateAttributesOptions,
-    NoLoneTemplateOptions, NoMultipleTemplateRootOptions, NoStaticInlineStylesOptions,
-    NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions, TemplateRuleOptions,
+    AttributeOrderEntry, AttributeOrderGroup, AttributeOrderOptions, NoChildContentOptions,
+    NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
+    NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoUnusedVarsOptions, NoVHtmlOptions,
+    RequireToggleInsideTransitionOptions, TemplateRuleOptions,
 };
 pub use model::{TailwindClassPattern, TailwindClassRestriction, TailwindRestrictedClassesOptions};
 pub use model::{

@@ -349,6 +349,8 @@ class LintRuleOptions {
   `vue/no-unused-components`: LintRuleOptionTypes.NoUnusedComponentsOptions? = null
   `vue/no-v-html`: LintRuleOptionTypes.NoVHtmlOptions? = null
   `vue/no-unused-vars`: LintRuleOptionTypes.NoUnusedVarsOptions? = null
+  `vue/no-child-content`: LintRuleOptionTypes.NoChildContentOptions? = null
+  `vue/require-toggle-inside-transition`: LintRuleOptionTypes.RequireToggleInsideTransitionOptions? = null
   `vue/attribute-order`: LintRuleOptionTypes.AttributeOrderOptions? = null
   `ecosystem/tailwind-no-restricted-classes`: LintRuleOptionTypes.TailwindRestrictedClassesOptions? = null
   `ecosystem/tailwind-no-unknown-classes`: LintRuleOptionTypes.TailwindUnknownClassesOptions? = null
