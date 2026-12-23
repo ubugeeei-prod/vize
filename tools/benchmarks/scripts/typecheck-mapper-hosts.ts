@@ -1,5 +1,5 @@
 /**
- * TypeScript 7.1 content-mapper lanes: the hosts (`tsc`, `tsrs`) and the
+ * TypeScript 7.1 content-mapper lanes: the hosts (`tsc`, `bun check`, `tsrs`) and the
  * mappers they load (Vize's `vize` package, Vue's `@vue/content-mapper`).
  *
  * Hosts and Vue's mapper come from the pinned npm lockfile in
@@ -26,13 +26,18 @@ type ContentMapper = { id: string; label: string; package: string };
 /** A checker setting: lane id suffix (empty for the host default) and its flags on a runner with `cpus` vCPUs. */
 type Setting = { id: string; args: (cpus: number) => string[] };
 type MapperHost = {
-  id: "tsc" | "tsrs";
+  id: "tsc" | "bun" | "tsrs";
   label: string;
-  engineClass: "tsgo-native" | "tsrs-native";
+  engineClass: "tsgo-native" | "bun-native" | "tsrs-native";
+  /** The subcommand and the flag for one plain line per diagnostic. */
+  command: string[];
+  plain: string[];
   settings: Setting[];
 };
 export type MapperHosts = {
   tsc: string;
+  /** Absent in the older host set of tools/benchmarks/typecheck-hosts. */
+  bun?: string | null;
   tsrs: string;
   typescriptDir: string;
   vueMapperDir: string;
@@ -62,12 +67,25 @@ export const MAPPER_HOSTS: MapperHost[] = [
     id: "tsc",
     label: "tsc",
     engineClass: "tsgo-native",
+    command: [],
+    plain: ["--pretty", "false"],
     settings: [DEFAULT_SETTING, ...CHECKER_SETTINGS],
+  },
+  {
+    id: "bun",
+    label: "bun check",
+    engineClass: "bun-native",
+    // `--no-script` keeps a project's own `check` script out of the measurement.
+    command: ["check", "--no-script"],
+    plain: ["--no-pretty", "--all"],
+    settings: [DEFAULT_SETTING],
   },
   {
     id: "tsrs",
     label: "tsrs",
     engineClass: "tsrs-native",
+    command: [],
+    plain: ["--pretty", "false"],
     settings: [DEFAULT_SETTING, { id: "fast", args: () => ["--fast"] }],
   },
 ];
@@ -78,9 +96,10 @@ export const vizeCheckerLaneId = (setting: Setting): string => `vize-check-${set
 export const mapperTsconfigName = (mapper: ContentMapper): string =>
   `tsconfig.${mapper.id}-mapper.json`;
 
-/** The check gate's engine classes plus the tsrs host it does not run. */
+/** The check gate's engine classes plus the hosts it does not run. */
 export const ENGINE_CLASS_LABELS: Record<string, string> = {
   ...ENGINE_CLASSES,
+  "bun-native": "native TypeScript port (Bun)",
   "tsrs-native": "native TypeScript port (tsrs)",
 };
 
@@ -98,6 +117,19 @@ export const SETTING_LANE_ENGINE_CLASSES: Record<string, MapperHost["engineClass
   ),
 };
 
+/** The npm package's own launcher needs an install script; its platform package does not. */
+function bunBinary(modules: string): string | null {
+  const name = `bun-${process.platform === "win32" ? "windows" : process.platform}-${process.arch === "arm64" ? "aarch64" : process.arch}`;
+  const file = join(
+    modules,
+    "@oven",
+    name,
+    "bin",
+    process.platform === "win32" ? "bun.exe" : "bun",
+  );
+  return existsSync(file) ? file : null;
+}
+
 function hostPaths(hostsDir: string): { tsc: string; tsrs: string; vueMapper: string } {
   const modules = join(hostsDir, "node_modules");
   return {
@@ -110,12 +142,14 @@ function hostPaths(hostsDir: string): { tsc: string; tsrs: string; vueMapper: st
 /** Host binaries for provenance; null entries when the hosts are not installed. */
 export function mapperHostBins(hostsDir = TYPECHECK_HOSTS_DIR): {
   tscMapperHostBin: string | null;
+  bunBin: string | null;
   tsrsBin: string | null;
   vueContentMapperDir: string | null;
 } {
   const paths = hostPaths(hostsDir);
   return {
     tscMapperHostBin: existsSync(paths.tsc) ? paths.tsc : null,
+    bunBin: bunBinary(join(hostsDir, "node_modules")),
     tsrsBin: existsSync(paths.tsrs) ? paths.tsrs : null,
     vueContentMapperDir: existsSync(paths.vueMapper) ? realpathSync(paths.vueMapper) : null,
   };
@@ -134,8 +168,13 @@ export function resolveMapperHosts(
       );
     }
   }
+  const bun = bunBinary(join(hostsDir, "node_modules"));
+  const pinned = JSON.parse(readFileSync(join(hostsDir, "package.json"), "utf8")).dependencies;
+  if (pinned?.bun && !bun)
+    throw new Error(`type-check mapper lanes: bun is pinned in ${hostsDir} but not installed`);
   return {
     tsc: paths.tsc,
+    bun,
     tsrs: paths.tsrs,
     typescriptDir: realpathSync(join(hostsDir, "node_modules", "typescript")),
     vueMapperDir: realpathSync(paths.vueMapper),
@@ -205,12 +244,20 @@ export function createMapperLanes<Result>({
   cpus: number;
   runCommand: RunCommand<Result>;
 }): Lane<Result>[] {
-  return MAPPER_HOSTS.flatMap((host) =>
-    CONTENT_MAPPERS.flatMap((mapper) =>
-      host.settings.map((setting) => laneFor(host, mapper, setting)),
-    ),
-  );
-  function laneFor(host: MapperHost, mapper: ContentMapper, setting: Setting): Lane<Result> {
+  return MAPPER_HOSTS.flatMap((host) => {
+    const binary = hosts[host.id];
+    return binary
+      ? CONTENT_MAPPERS.flatMap((mapper) =>
+          host.settings.map((setting) => laneFor(host, binary, mapper, setting)),
+        )
+      : [];
+  });
+  function laneFor(
+    host: MapperHost,
+    binary: string,
+    mapper: ContentMapper,
+    setting: Setting,
+  ): Lane<Result> {
     const tool = `${host.label} + ${mapper.label}`;
     const label = settingLabel(setting, cpus);
     return {
@@ -221,13 +268,13 @@ export function createMapperLanes<Result>({
       files: fileCount,
       run: (cwd: string) =>
         runCommand(
-          hosts[host.id],
+          binary,
           [
+            ...host.command,
             "--noEmit",
             ...setting.args(cpus),
             "--runExternalCode",
-            "--pretty",
-            "false",
+            ...host.plain,
             "-p",
             join(cwd, mapperTsconfigName(mapper)),
           ],

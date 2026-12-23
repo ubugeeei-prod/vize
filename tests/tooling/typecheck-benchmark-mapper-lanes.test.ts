@@ -39,6 +39,7 @@ void test("each host checks the project through each mapper's tsconfig", () => {
   const calls: { bin: string; args: string[]; cwd: string }[] = [];
   const hosts = {
     tsc: "/hosts/tsc",
+    bun: "/hosts/bun",
     tsrs: "/hosts/tsrs",
     typescriptDir: "/typescript",
     vueMapperDir: "/vue",
@@ -79,6 +80,8 @@ void test("each host checks the project through each mapper's tsconfig", () => {
         "tsc + Vue mapper",
         `--checkers ${n === "max" ? 32 : n}`,
       ]),
+      ["bun-vize-mapper", "bun check + Vize mapper", "bun check + Vize mapper", "default"],
+      ["bun-vue-mapper", "bun check + Vue mapper", "bun check + Vue mapper", "default"],
       ["tsrs-vize-mapper", "tsrs + Vize mapper", "tsrs + Vize mapper", "default"],
       ["tsrs-vize-mapper-fast", "tsrs + Vize mapper (--fast)", "tsrs + Vize mapper", "--fast"],
       ["tsrs-vue-mapper", "tsrs + Vue mapper", "tsrs + Vue mapper", "default"],
@@ -106,6 +109,18 @@ void test("each host checks the project through each mapper's tsconfig", () => {
           ...tail(mapper),
         ]),
       ),
+      ...["vize", "vue"].map((mapper) => [
+        "/hosts/bun",
+        "/project",
+        "check",
+        "--no-script",
+        "--noEmit",
+        "--runExternalCode",
+        "--no-pretty",
+        "--all",
+        "-p",
+        `/project/tsconfig.${mapper}-mapper.json`,
+      ]),
       ...["vize", "vue"].flatMap((mapper) =>
         [[], ["--fast"]].map((flags) => [
           "/hosts/tsrs",
