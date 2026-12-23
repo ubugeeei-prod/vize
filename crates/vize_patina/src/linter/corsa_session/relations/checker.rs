@@ -59,11 +59,22 @@ pub(in crate::linter) mod flags {
 pub(super) const CALL: i32 = 0;
 pub(super) const CONSTRUCT: i32 = 1;
 
+/// Whether `text` has `@deprecated`, or a tag name with an escape in it: the
+/// checker reads `@\u0064eprecated` as the same tag.
+fn may_have_deprecated_tag(text: &str) -> bool {
+    text.split('@').skip(1).any(|tag| {
+        tag.starts_with("deprecated")
+            || tag
+                .trim_start_matches(|c: char| c.is_ascii_alphanumeric())
+                .starts_with('\\')
+    })
+}
+
 pub(super) struct Checker<'a> {
     session: &'a CheckerMemo<'a>,
     properties: FxHashMap<TypeHandle, Vec<SymbolResponse>>,
     deprecations: FxHashMap<SymbolHandle, Option<CompactString>>,
-    /// Whether this document's text has no `@deprecated` tag anywhere.
+    /// Whether this document's text rules out a `@deprecated` tag.
     document_is_untagged: Option<bool>,
     pub(super) enum_mismatches: FxHashMap<(TypeHandle, TypeHandle), bool>,
     pub(super) enum_names: FxHashMap<TypeHandle, Vec<CompactString>>,
@@ -190,7 +201,7 @@ impl<'a> Checker<'a> {
         document.is_some_and(|source| {
             *untagged.get_or_insert_with(|| {
                 checker_node_text(source.as_bytes(), 1)
-                    .is_ok_and(|(text, _, _)| !text.contains("@deprecated"))
+                    .is_ok_and(|(text, _, _)| !may_have_deprecated_tag(&text))
             })
         })
     }
