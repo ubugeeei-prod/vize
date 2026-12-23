@@ -159,7 +159,7 @@ npx tsc --runExternalCode --noEmit -p tsconfig.json
 It also works with `bun check` in Bun 1.5 or newer, without installing TypeScript:
 
 ```bash
-bun check --runExternalCode
+bun check --no-script --runExternalCode
 ```
 
 Details are in the [type checking guide](https://vizejs.dev/guide/type-checking) and the

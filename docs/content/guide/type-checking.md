@@ -63,15 +63,17 @@ Bun 1.5 has its own TypeScript 7.1 checker, which runs the same mapper with the 
 `tsconfig.json`:
 
 ```bash
-bun check --runExternalCode
+bun check --no-script --runExternalCode
 ```
 
-See the [Bun guide](./bun.md#type-checking-with-bun-check).
+`--no-script` makes Bun run its checker even if `package.json` has a `check` script. See the
+[Bun guide](./bun.md#type-checking-with-bun-check).
 
 ### Project references
 
 If `tsconfig.json` is a solution-style root with `"files": []` and `references`, as in
-`create-vue` projects, the command above checks nothing and still exits successfully. Declare
+`create-vue` projects, `tsc --runExternalCode --noEmit -p tsconfig.json` checks nothing and
+still exits successfully. `bun check` checks the referenced projects. Declare
 `contentMappers` in each referenced project that includes `.vue` files, such as
 `tsconfig.app.json`, and run `tsc -b --runExternalCode` or
 `tsc --runExternalCode --noEmit -p tsconfig.app.json`. See

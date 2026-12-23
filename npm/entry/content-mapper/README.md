@@ -6,7 +6,7 @@ The Vize TypeScript content mapper on its own. Declare it in `tsconfig.json` and
 vp install -D @vizejs/content-mapper
 ```
 
-Requires TypeScript 7.1 or later, or Bun 1.5 or later. Check `tsc --version` before configuring a content mapper.
+Requires TypeScript 7.1 or later, or Bun 1.5 or later. Check `tsc --version` or `bun --version` before configuring a content mapper.
 
 ```json
 {
@@ -23,7 +23,13 @@ Requires TypeScript 7.1 or later, or Bun 1.5 or later. Check `tsc --version` bef
 tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
-TypeScript starts `vize-content-mapper`, the same server as `vize content-mapper`, which reads the same
+With Bun, TypeScript does not need to be installed:
+
+```bash
+bun check --no-script --runExternalCode
+```
+
+The checker starts `vize-content-mapper`, the same server as `vize content-mapper`, which reads the same
 `vite.config.*` and `tsconfig.json`.
 
 Generated code inlines Vize's helper declarations. When `vize` is also a direct dependency of the

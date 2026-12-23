@@ -279,7 +279,7 @@ tsrs --runExternalCode --noEmit -p tsconfig.json
 So does `bun check` in Bun 1.5 or newer:
 
 ```bash
-bun check --runExternalCode
+bun check --no-script --runExternalCode
 ```
 
 Content mappers need TypeScript 7.1 or newer. Keep
