@@ -9,7 +9,7 @@ import { LSP_VUE_LINES } from "../../support/compat/v1/lsp-five-case.ts";
 import { lspBundles } from "../../support/compat/v1/lsp-five-case-receipts.ts";
 import type { LspCapture } from "../../support/compat/v1/lsp-five-case-worker.ts";
 
-const FIXTURE = "tests/fixtures/qualification/v1-lsp-five-case";
+const FIXTURE = "tests/fixtures/qualification/v1-check-five-case";
 
 function positiveEnvironment(name: string): number {
   const value = process.env[name] ?? "";

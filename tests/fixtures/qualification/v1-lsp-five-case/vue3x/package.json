@@ -1,9 +1,0 @@
-{
-  "name": "vize-v1-lsp-five-case-vue3x",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "typescript": "7.1.2",
-    "vue": "3.5.48"
-  }
-}

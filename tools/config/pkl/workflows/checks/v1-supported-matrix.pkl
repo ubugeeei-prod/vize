@@ -506,8 +506,8 @@ jobs {
         }
       }
       ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Install the Vue 2.7 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-lsp-five-case/vue27")
-      ci.command("Install the Vue 3 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-lsp-five-case/vue3x")
+      ci.command("Install the Vue 2.7 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-2.7")
+      ci.command("Install the Vue 3 runtime", "npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-3.x")
       ci.command("Build the server and replay every selector twice", "node tools/commands/release/v1-lsp-five-case.ts")
       new Dynamic {
         name = "Publish only verified five-case bundles"

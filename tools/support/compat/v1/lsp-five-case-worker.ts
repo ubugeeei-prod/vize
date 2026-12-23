@@ -11,7 +11,6 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isDeepStrictEqual } from "node:util";
 import { isEntrypoint } from "../../command-runtime.ts";
 import {
   LSP_LAYOUTS,
@@ -30,6 +29,8 @@ export interface LspRow {
   case: string;
   filename: string;
   published: Diagnostic[][];
+  /** Whether the type checker answered for each published version. */
+  checked: boolean[];
   exit: { answer: unknown; code: number | null; signal: string | null; trailingBytes: number };
 }
 export interface LspCapture {
@@ -61,6 +62,8 @@ export function workspace(root: string, line: LspVueLine, runtimes: string) {
     private: true,
     type: "module",
     workspaces: ["packages/*"],
+    // The server only starts a TypeScript that the project declares.
+    dependencies: { typescript: "*", vue: "*" },
   });
   json(path.join(app, "package.json"), { name: "app", private: true, type: "module" });
   json(path.join(shared, "package.json"), { name: "shared", private: true, type: "module" });
@@ -122,7 +125,7 @@ export async function observeLsp(
 ): Promise<LspRow[]> {
   const session = new LspFiveCaseSession(server, app);
   const rootUri = pathToFileURL(app).href;
-  const open: { example: LspExample; published: Diagnostic[][] }[] = [];
+  const open: Pick<LspRow, "published" | "checked">[] = [];
   try {
     const { capabilities } = (await session.request("initialize", {
       processId: process.pid,
@@ -140,6 +143,7 @@ export async function observeLsp(
       const saved = example.steps[0]!.text;
       writeFileSync(file, saved);
       const published: Diagnostic[][] = [];
+      const checked: boolean[] = [];
       for (const [index, step] of example.steps.entries()) {
         const version = index + 1;
         if (step.edit)
@@ -151,29 +155,25 @@ export async function observeLsp(
           session.notify("textDocument/didOpen", {
             textDocument: { uri, languageId: example.languageId, version, text: step.text },
           });
-        const publication = await session.settled(uri, version, ({ diagnostics }) =>
-          isDeepStrictEqual(diagnostics, step.diagnostics),
-        );
-        assert.ok(publication, `${example.filename} version ${version} was never published`);
-        published.push(publication.diagnostics);
-        assert.deepEqual(
-          publication.diagnostics,
-          step.diagnostics,
-          `${example.vue} ${example.sourceKind} ${example.case} ${example.filename} step ${index}`,
-        );
+        const result = await session.complete(uri, version);
+        const label = `${example.vue} ${example.sourceKind} ${example.case} ${example.filename} step ${index}`;
+        assert.ok(result.checked, `${label}: the type checker did not answer`);
+        assert.deepEqual(result.diagnostics, step.diagnostics, label);
+        published.push(result.diagnostics);
+        checked.push(result.checked);
         assert.equal(readFileSync(file, "utf8"), saved, "unsaved edits never reach the disk");
       }
       session.notify("textDocument/didClose", { textDocument: { uri } });
-      open.push({ example, published });
+      open.push({ published, checked });
     }
     const exit = await session.shutdown();
     assert.deepEqual(exit, { answer: null, code: 0, signal: null, trailingBytes: 0 });
-    return open.map(({ example, published }) => ({
+    return examples.map((example, index) => ({
       vue: example.vue,
       sourceKind: example.sourceKind,
       case: example.case,
       filename: example.filename,
-      published,
+      ...open[index]!,
       exit,
     }));
   } finally {

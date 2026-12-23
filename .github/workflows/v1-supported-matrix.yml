@@ -458,9 +458,9 @@ jobs:
       - name: Install the frozen source graph
         run: vp install --frozen-lockfile --prefer-offline
       - name: Install the Vue 2.7 runtime
-        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-lsp-five-case/vue27
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-2.7
       - name: Install the Vue 3 runtime
-        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-lsp-five-case/vue3x
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-3.x
       - name: Build the server and replay every selector twice
         run: node tools/commands/release/v1-lsp-five-case.ts
       - name: Publish only verified five-case bundles
