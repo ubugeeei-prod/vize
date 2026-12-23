@@ -19,7 +19,7 @@ import { beforeComponentDisplayNames } from "./component-display-names-transitio
 export const DISPLAY_NAME_BOOK =
   "tests/_fixtures/check-snapshot-successors-display-names/manifest.json";
 export const DISPLAY_NAME_BOOK_SHA256 =
-  "38ed46ba33b46dff7a9f3fa83a108b35f5010de62e8c797021fc7ff6ce72097f";
+  "e338090f50124dc712da7019d85f856352daa8908560d77697189d80540d083f";
 const sha = (bytes: string | Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
 type Edit = { before: string; after: string };

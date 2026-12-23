@@ -47,7 +47,7 @@ pub(super) fn native(executable: &Path) -> Value {
         manifest["name"],
         format!("@typescript/typescript-{platform}-{architecture}")
     );
-    assert_eq!(manifest["version"], "7.0.2");
+    assert_eq!(manifest["version"], "7.1.2");
     assert_eq!(manifest["author"], "Microsoft Corp.");
     assert_eq!(
         manifest["repository"]["url"],
@@ -62,9 +62,9 @@ pub(super) fn native(executable: &Path) -> Value {
     );
     assert_eq!(version.status.code(), Some(0));
     assert_eq!(version.stderr, Vec::<u8>::new());
-    assert_eq!(version.stdout, b"Version 7.0.2\n");
+    assert_eq!(version.stdout, b"Version 7.1.2\n");
     receipt["nativeAcceptance"] = json!(
-        "official installed native7.0.2 package and actual version0/stderr0 accepted; no LSP/API/PID authority credit"
+        "official installed native7.1.2 package and actual version0/stderr0 accepted; no LSP/API/PID authority credit"
     );
     receipt["phase"] = json!("OFFICIAL_NATIVE_RUNTIME_VALIDATED");
     support::capture(&id, &receipt);

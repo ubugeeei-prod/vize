@@ -8,7 +8,7 @@ use std::{
 use tracing::{Event, Metadata, Subscriber, field::Visit, span};
 
 const OBSERVED_NATIVE_SHA256: &str =
-    "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4";
+    "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f";
 const OBSERVED_EXIT_WARNINGS: &str =
     "error handling method 'exit': EOF\nerror handling method 'exit': EOF\n";
 
@@ -194,8 +194,8 @@ fn observe_shutdown(
 ) -> Result<ShutdownObservation, &'static str> {
     match (stderr, native_sha256) {
         ("", _) => Ok(ShutdownObservation::Clean),
-        // Precisely the physical Linux x64 native 7.0.2 image observed in run
-        // 38925869757. These two Batch exits are a known current limitation,
+        // Precisely the physical Linux x64 native 7.1.2 image observed in run
+        // 51253033634. These two Batch exits are a known current limitation,
         // NOT desired clean shutdown. #9239 owns ACK -> EOF without filtering.
         (OBSERVED_EXIT_WARNINGS, OBSERVED_NATIVE_SHA256) => {
             Ok(ShutdownObservation::KnownObservedExitWarnings)

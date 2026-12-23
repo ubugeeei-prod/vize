@@ -201,7 +201,8 @@ fn partition_listing<'a>(packet: &Value, listing: &'a Value) -> (&'a str, Value)
     );
     assert_eq!(native["project"], packet["generatedConfig"]["path"]);
     assert_eq!(listing["exitCode"], 1);
-    assert_eq!(native["exitCode"], 1);
+    // TypeScript 7.1 exits with 2 when a check reports an error.
+    assert_eq!(native["exitCode"], 2);
     for response in [native, listing] {
         assert_eq!(response["wholeStderrBytes"], json!([]));
         assert_eq!(response["stderrSha256"], support::hash(&[]));

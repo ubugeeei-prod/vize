@@ -25,7 +25,7 @@ export async function createVueStockInlay(
   assert.equal(version.error, undefined);
   assert.equal(version.signal, null);
   assert.equal(version.status, 0);
-  assert.equal(version.stdout, "Version 7.0.2\n");
+  assert.equal(version.stdout, "Version 7.1.2\n");
   assert.equal(version.stderr, "");
   const root = path.join(repoRoot, "target/vize-tests/create-vue-stock-inlay");
   fs.mkdirSync(root, { recursive: true });

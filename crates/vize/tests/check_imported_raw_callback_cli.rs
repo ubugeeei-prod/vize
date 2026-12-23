@@ -1,4 +1,4 @@
-//! Derived callback isolation on the independently observed Linux7.0.2 workspace role.
+//! Derived callback isolation on the independently observed Linux7.1.2 workspace role.
 #![cfg(all(target_os = "linux", target_arch = "x86_64"))]
 use crate::support::{corsa_path, corsa_requirement};
 use serde_json::{Value, json};
@@ -31,7 +31,7 @@ const PACKAGE: &str = include_str!(concat!(
     "/../../tests/_fixtures/differential/typechecker/imported-mark-raw-callback/package.json.txt"
 ));
 
-const NATIVE_IMAGE: &str = "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4";
+const NATIVE_IMAGE: &str = "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f";
 
 #[test]
 fn imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_controls() {
@@ -139,7 +139,7 @@ fn imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_contro
     capture::save(
         &evidence.join("scope.json"),
         &json!({"derivedFixture":true,"historical118Resolved":false,"timingUsable":false,
-        "workspaceRole":"Linux x64 observed image4f2de/7.0.2, tests Vuebeta10/TS6/vue-tsc3.3.14",
+        "workspaceRole":"Linux x64 observed imagef7682/7.1.2, tests Vuebeta10/TS6/vue-tsc3.3.14",
         "historicalRole":"Rc13/provider3.3.13 plus MisskeyVue3.5.28 is separate","phases":7,"compilerOuterCommands":14,"metadataAstNodeHelpers":2,
         "nativeClean":false,"nativeKnownDebt":{"code":5097,"status":1,"file":"src/Parent.vue.ts","line":11,"column":23,"sourceReceipt":"f45/41346587952/artifact13099392298"},
         "debtPolicy":"assert the whole current buffer; removal is a future correctness change, not a permanent public contract or an error filter",
@@ -154,7 +154,7 @@ fn imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_contro
     assert_eq!(providers["native"]["sha256"], NATIVE_IMAGE);
     assert_eq!(
         providers["native"]["manifest"]["package"]["version"],
-        "7.0.2"
+        "7.1.2"
     );
     assert_eq!(geometry["typescript"], "6.0.3");
     assert_eq!(geometry["rows"].as_array().unwrap().len(), 7);

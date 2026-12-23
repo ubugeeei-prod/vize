@@ -190,8 +190,9 @@ pub(super) fn production(runtime: &support::Runtime, kind: &str) {
             };
             let success = expected.as_array().unwrap().is_empty();
             assert_eq!(packet["success"], success);
-            assert_eq!(packet["exitCode"], if success { 0 } else { 1 });
-            assert_eq!(cli["exitCode"], if success { 0 } else { 1 });
+            // TypeScript 7.1 exits with 2 when it reports an error.
+            assert_eq!(packet["exitCode"], if success { 0 } else { 2 });
+            assert_eq!(cli["exitCode"], if success { 0 } else { 2 });
             packet["wholeRawGeneratedCoordinateDiagnosticVector"] = raw;
             packet["nativeRawOracleStatus"] = json!(raw_status);
             packet["nativeAcceptance"] = json!(
