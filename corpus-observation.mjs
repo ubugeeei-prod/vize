@@ -1,9 +1,9 @@
 // node corpus.mjs <root> <stage> <out> <base> <new> <always>
 import { execFileSync, spawnSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
-const [root, stage, out, ...bins] = process.argv.slice(2); const require = createRequire(path.join(root, "package.json")); const ts = require("typescript"); fs.mkdirSync(out, { recursive: true });
+const [root, stage, out, ...bins] = process.argv.slice(2); const require = createRequire(path.join(root, "npm/cli/package.json")); const ts = require("typescript"); fs.mkdirSync(out, { recursive: true });
 const ok = /\.(vue|ts|mts|cts|js|mjs|cjs)$/; const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!/^(node_modules|\.git|target)$/.test(e.name)) walk(p); } else if (e.isFile()) { const n = e.name.replace(/\.txt$/, ""); if (ok.test(n)) { const rel = path.join(path.relative(root, d), n); const to = path.join(stage, rel); fs.mkdirSync(path.dirname(to), { recursive: true }); if (!fs.existsSync(to)) { fs.copyFileSync(p, to); files.push(rel); } } } } })(root);
-if (files.filter((f) => f.includes("_fixtures/_git/")).length < 10000) throw new Error("the real projects are missing");
+if (files.filter((f) => f.includes("_fixtures/_git/")).length < Number(process.env.MIN ?? 10000)) throw new Error("the real projects are missing");
 files.sort(); console.log("files", files.length, Object.entries(Object.groupBy(files, (f) => f.split(".").pop())).map(([k, v]) => k + "=" + v.length).join(" "));
 const run = (bin, chunk) => { const r = spawnSync(bin, ["lint", "--format", "json", "--preset", "opinionated", ...chunk], { cwd: stage, encoding: "utf8", maxBuffer: 2 ** 31 - 1 }); try { return JSON.parse(r.stdout); } catch { return null; } };
 const lint = (bin) => { const m = new Map(); let failed = 0; const go = (c) => { const r = run(bin, c); if (r) for (const f of r) m.set(path.normalize(f.file), f.messages); else if (c.length > 1) { go(c.slice(0, c.length >> 1)); go(c.slice(c.length >> 1)); } else { failed++; console.log("NO RESULT", bin, c[0]); } }; for (let i = 0; i < files.length; i += 400) go(files.slice(i, i + 400)); console.log(bin, "reported files", m.size, "failed", failed); return m; };
