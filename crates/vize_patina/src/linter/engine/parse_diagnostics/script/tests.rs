@@ -99,3 +99,22 @@ fn a_module_that_is_valid_in_its_own_language_is_not_reported() {
         assert_eq!(broken, [], "{filename}");
     }
 }
+
+#[test]
+fn a_script_that_no_enabled_rule_reads_reports_its_syntax_error() {
+    let linter = Linter::with_preset(LintPreset::Incremental);
+    let module = "export const count: number = ;\n";
+    assert_eq!(
+        rows(&linter, module, "count.ts"),
+        [("parser/script", at(module, ";"), at(module, ";") + 1)]
+    );
+    let source = [
+        "<script setup lang=\"ts\">\nconst count: number = ;\n</script>",
+        TEMPLATE,
+    ]
+    .concat();
+    assert_eq!(
+        rows(&linter, &source, "App.vue"),
+        [("parser/script", at(&source, ";"), at(&source, ";") + 1)]
+    );
+}
