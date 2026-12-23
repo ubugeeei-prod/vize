@@ -68,12 +68,11 @@ impl NoChildContent {
     /// The name of the first directive that overwrites the element's content.
     fn overwriting_directive<'a>(
         element: &ElementNode<'a>,
-        additional: &[CompactString],
+        is_additional: impl Fn(&str) -> bool,
     ) -> Option<&'a str> {
         element.props.iter().find_map(|prop| match prop {
             PropNode::Directive(dir)
-                if matches!(dir.name, "html" | "text")
-                    || additional.iter().any(|name| name == dir.name) =>
+                if matches!(dir.name, "html" | "text") || is_additional(dir.name) =>
             {
                 Some(dir.name)
             }
@@ -81,12 +80,14 @@ impl NoChildContent {
         })
     }
 
+    /// Generic, so the rule without options compiles to the two fixed names.
+    #[inline]
     fn check<'a>(
         ctx: &mut LintContext<'a>,
         element: &ElementNode<'a>,
-        additional: &[CompactString],
+        is_additional: impl Fn(&str) -> bool,
     ) {
-        if let Some(directive_name) = Self::overwriting_directive(element, additional)
+        if let Some(directive_name) = Self::overwriting_directive(element, is_additional)
             && Self::has_child_content(element)
         {
             let loc = authored_closing::find(ctx.source, element.loc.span.end, element.tag)
@@ -135,7 +136,7 @@ impl Rule for NoChildContent {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        Self::check(ctx, element, &[]);
+        Self::check(ctx, element, |_| false);
     }
 }
 
@@ -149,7 +150,11 @@ impl Rule for ConfiguredNoChildContent {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        NoChildContent::check(ctx, element, &self.additional_directives);
+        NoChildContent::check(ctx, element, |name| {
+            self.additional_directives
+                .iter()
+                .any(|directive| directive == name)
+        });
     }
 }
 

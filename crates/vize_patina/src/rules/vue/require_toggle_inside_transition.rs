@@ -48,7 +48,6 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::CompactString;
 use vize_l0::dom_tag_config::is_platform_tag;
 use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
 
@@ -110,12 +109,12 @@ impl RequireToggleInsideTransition {
     /// Whether `element` carries something that makes it enter/leave: a
     /// conditional-render directive, a `v-show`, a configured directive, or a
     /// bound `:key`.
-    fn has_toggle(element: &ElementNode, additional: &[CompactString]) -> bool {
+    fn has_toggle(element: &ElementNode, is_additional: impl Fn(&str) -> bool) -> bool {
         for prop in &element.props {
             let PropNode::Directive(dir) = prop else {
                 continue;
             };
-            if additional.iter().any(|directive| directive == dir.name) {
+            if is_additional(dir.name) {
                 return true;
             }
             match dir.name {
@@ -165,10 +164,12 @@ impl RequireToggleInsideTransition {
         })
     }
 
+    /// Generic, so the rule without options compiles to the fixed names.
+    #[inline]
     fn check<'a>(
         ctx: &mut LintContext<'a>,
         element: &ElementNode<'a>,
-        additional: &[CompactString],
+        is_additional: impl Fn(&str) -> bool,
     ) {
         // Built-in `<transition>` / `<Transition>` wrapper (case-insensitive,
         // matching how Vue resolves the built-in component name).
@@ -200,7 +201,7 @@ impl RequireToggleInsideTransition {
             return;
         }
 
-        if Self::has_toggle(child, additional) {
+        if Self::has_toggle(child, is_additional) {
             return;
         }
 
@@ -222,7 +223,7 @@ impl Rule for RequireToggleInsideTransition {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        Self::check(ctx, element, &[]);
+        Self::check(ctx, element, |_| false);
     }
 }
 
@@ -236,7 +237,11 @@ impl Rule for ConfiguredRequireToggleInsideTransition {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        RequireToggleInsideTransition::check(ctx, element, &self.additional_directives);
+        RequireToggleInsideTransition::check(ctx, element, |name| {
+            self.additional_directives
+                .iter()
+                .any(|directive| directive == name)
+        });
     }
 }
 
