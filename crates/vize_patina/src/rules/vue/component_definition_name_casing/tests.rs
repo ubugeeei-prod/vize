@@ -185,12 +185,24 @@ fn ignores_names_that_are_not_static_literals_or_definitions() {
         // `export default` and `defineOptions` belong to their own block kind.
         "<script setup>\nexport default { name: 'my_component' }\n</script>\n",
         "<script>\ndefineOptions({ name: 'my_component' })\n</script>\n",
-        // Invalid syntax is the parser's report.
-        "<script>\nexport default { name: 'my_component', }}\n</script>\n",
     ];
     for source in silent {
         assert_eq!(pascal(source), Vec::<String>::new(), "{source}");
     }
+}
+
+#[test]
+fn invalid_syntax_is_the_parsers_report() {
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(ComponentDefinitionNameCasing {
+        casing: ComponentDefinitionNameCasingOption::PascalCase,
+    }));
+    let source = "<script>\nexport default { name: 'my_component', }}\n</script>\n";
+    let found = Linter::with_registry(registry)
+        .lint_sfc(source, "Component.vue")
+        .diagnostics;
+    let rules: Vec<_> = found.iter().map(|found| found.rule_name).collect();
+    assert_eq!(rules, ["parser/script"]);
 }
 
 #[test]

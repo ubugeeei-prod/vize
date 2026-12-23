@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "contract": "This script is a syntax error, so the linter reports it once. The frozen packets predate that finding and stay unchanged.",
+  "corrections": [
+    {
+      "id": "invalid-sibling",
+      "sourceSha256": "8000095a1c00596808a7597873ccc58cae7a93840152c167b6fae0532ccd5872",
+      "finding": {
+        "rule_name": "parser/script",
+        "severity": "error",
+        "message": "Unexpected token",
+        "start": 34,
+        "end": 35,
+        "help": null,
+        "fix": null,
+        "labels": []
+      },
+      "cliMessage": {
+        "ruleId": "parser/script",
+        "ruleDocsPath": "docs/content/rules/reference/parser-script.md",
+        "severity": 2,
+        "message": "[vize:parser/script] Unexpected token",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 17
+      }
+    }
+  ]
+}

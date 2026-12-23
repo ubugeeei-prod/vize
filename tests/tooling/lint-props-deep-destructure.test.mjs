@@ -26,6 +26,16 @@ await test("owned prop destructuring preserves thirty six whole source CLI packe
     expected: currentRuleDocumentationPacket(withoutHelp(entry.afterCli)),
     expectedStatus: entry.afterStatus,
   }));
+  const { corrections } = JSON.parse(
+    fs.readFileSync(path.join(fixture, "script-parse-corrections.json"), "utf8"),
+  );
+  for (const { id, sourceSha256, cliMessage } of corrections) {
+    const vector = vectors.find(({ entry }) => entry.id === id);
+    assert.equal(vector.entry.sourceSha256, sourceSha256);
+    assert.deepEqual(vector.expected[0].messages, []);
+    vector.expected[0].messages.push(cliMessage);
+    vector.expected[0].errorCount = vector.expectedStatus = 1;
+  }
   for (const id of ["vue35-nested-object", "vue35-nested-array", "standalone-local-function"]) {
     const entry = corpus.cases.find((item) => item.id === id);
     assert(entry);

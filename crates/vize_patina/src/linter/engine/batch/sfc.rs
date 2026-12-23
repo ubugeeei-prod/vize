@@ -87,6 +87,7 @@ impl Linter {
                         filename,
                         Self::merge_pending_results(template, level),
                         None,
+                        None,
                     );
                     return PreparedLint::complete(
                         self.apply_diagnostic_policy(result.into_public()),
@@ -109,7 +110,13 @@ impl Linter {
             self, source, filename, &mut musea,
         );
         let mut art: PendingLintResult = empty_lint_result(filename).into();
-        self.append_art_variant_template_diagnostics(source, filename, &mut art, Some(&descriptor));
+        self.append_art_variant_template_diagnostics(
+            source,
+            filename,
+            &mut art,
+            Some(&descriptor),
+            Some(&scripts),
+        );
         let suppressions = (!self.no_inline_config
             && (source.contains("eslint-")
                 || source.contains("oxlint-")

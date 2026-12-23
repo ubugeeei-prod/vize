@@ -91,6 +91,7 @@ void test("operational failures are filed with lint execution in their authored 
   const diagnostics = [
     "/rules/reference/parser-template",
     "/rules/reference/parser-sfc",
+    "/rules/reference/parser-script",
     "/rules/reference/parser-jsx",
     "/rules/reference/parser-tsrx",
     "/rules/reference/type-project-configuration",

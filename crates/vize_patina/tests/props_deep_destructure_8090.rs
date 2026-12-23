@@ -32,10 +32,22 @@ fn lint(linter: &Linter, case: &Value) -> LintResult {
 
 #[test]
 fn sole_inline_top_level_macros_preserve_all_thirty_three_whole_packets() {
-    let corpus: Value = serde_json::from_str(include_str!(
+    let mut corpus: Value = serde_json::from_str(include_str!(
         "../../../tests/_fixtures/differential/lint/props-deep-destructure-8090/cases.json"
     ))
     .unwrap();
+    let overlay: Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/lint/props-deep-destructure-8090/script-parse-corrections.json"
+    ))
+    .unwrap();
+    for correction in overlay["corrections"].as_array().unwrap() {
+        let mut cases = corpus["cases"].as_array_mut().unwrap().iter_mut();
+        let case = cases.find(|case| case["id"] == correction["id"]).unwrap();
+        assert_eq!(case["sourceSha256"], correction["sourceSha256"]);
+        assert_eq!(case["afterApi"]["diagnostics"], json!([]));
+        case["afterApi"]["diagnostics"] = json!([correction["finding"]]);
+        case["afterApi"]["error_count"] = json!(1);
+    }
     let cases = corpus["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 33);
     assert_eq!(

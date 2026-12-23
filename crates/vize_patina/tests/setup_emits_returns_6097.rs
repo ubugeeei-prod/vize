@@ -18,10 +18,24 @@ fn whole(result: &LintResult) -> Value {
 
 #[test]
 fn setup_emits_return_checks_preserve_owned_macros_and_sibling_offsets() {
-    let corpus: Value = serde_json::from_str(include_str!(
+    let mut corpus: Value = serde_json::from_str(include_str!(
         "../../../tests/_fixtures/differential/lint/setup-emits-6097/cases.json"
     ))
     .unwrap();
+    let overlay: Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/lint/setup-emits-6097/script-parse-corrections.json"
+    ))
+    .unwrap();
+    for correction in overlay["corrections"].as_array().unwrap() {
+        let mut cases = corpus["cases"].as_array_mut().unwrap().iter_mut();
+        let case = cases.find(|case| case["id"] == correction["id"]).unwrap();
+        assert_eq!(case["sourceSha256"], correction["sourceSha256"]);
+        case["parserDiagnostics"] = json!([correction["finding"]]);
+        for lane in ["diagnostics", "disabledDiagnostics"] {
+            assert_eq!(case[lane], json!([]));
+            case[lane] = case["parserDiagnostics"].clone();
+        }
+    }
     let cases = corpus["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 51);
     let rules = corpus["rules"].as_array().unwrap();
@@ -63,7 +77,10 @@ fn setup_emits_return_checks_preserve_owned_macros_and_sibling_offsets() {
                 .with_help_level(HelpLevel::None),
                 case["disabledDiagnostics"].clone(),
             ),
-            (Linter::with_preset(LintPreset::Incremental), json!([])),
+            (
+                Linter::with_preset(LintPreset::Incremental),
+                case.get("parserDiagnostics").cloned().unwrap_or(json!([])),
+            ),
         ] {
             let diagnostics = findings.as_array().unwrap();
             assert_eq!(
