@@ -1,0 +1,21 @@
+<script setup>
+import { ref } from 'vue'
+
+/** @type {number} */
+const count = 'one'
+/** @param {string} name */
+const greet = (name) => name.toUpperCase()
+/** @type {import('vue').Ref<import('./Types').User | null>} */
+const user = ref(null)
+/** @typedef {{ id: number, label?: string }} Row */
+/** @type {Row[]} */
+const rows = [{ id: 1 }, { id: 'two' }]
+const extra = {}
+extra.added = count
+greet(1)
+</script>
+
+<template>
+  <p :title="greet(count)">{{ user.name }} {{ user?.missing }}</p>
+  <i v-for="row in rows" :key="row.id">{{ row.label.length }}</i>
+</template>

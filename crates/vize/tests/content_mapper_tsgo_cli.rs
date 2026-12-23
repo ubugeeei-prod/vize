@@ -106,6 +106,7 @@ mod union_props_instance;
 mod unknown_options_10218;
 mod vfor_const_listener_narrowing_11973;
 mod vue27_dialect;
+mod vue_javascript_modes;
 mod with_defaults_undefined_13179;
 mod workspace_runtime_props_13110;
 

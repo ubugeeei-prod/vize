@@ -1,8 +1,10 @@
 //! Script-language classification for `.vue` files, and the `checkJs` gate
 //! that decides whether a JavaScript SFC is type-checked at all.
 //!
-//! Vize always generates a `.vue.ts` virtual module, even when the SFC's script
-//! block is plain JavaScript. TypeScript itself never checks a `.js` file
+//! Where the project admits JavaScript, a JavaScript SFC is generated as a
+//! JavaScript module (see `vue_codegen::javascript_syntax`) and TypeScript
+//! applies its own rules. Elsewhere Vize generates a `.vue.ts` virtual module,
+//! even when the SFC's script block is plain JavaScript. TypeScript itself never checks a `.js` file
 //! unless `checkJs` is on (`@vue/language-core` gives a `lang="js"` SFC a
 //! `.js` virtual extension for exactly that reason), so generating `.ts`
 //! unconditionally made `vize check` report `noImplicitAny` and `never[]`
@@ -15,6 +17,8 @@
 //! contributes its exported types to importers, and Vize's own SFC/template
 //! parse diagnostics are unaffected because they never pass through the
 //! TypeScript diagnostic mapper.
+
+use std::path::Path;
 
 use crate::script_parse::is_typescript_lang;
 use vize_atelier_sfc::SfcDescriptor;
@@ -121,6 +125,18 @@ pub(super) fn descriptor_is_javascript(descriptor: &SfcDescriptor) -> bool {
         }
     }
     has_script
+}
+
+/// Whether an authored `App.vue.js` or `App.vue.jsx` already owns the path the
+/// JavaScript module of `App.vue` would take.
+pub(super) fn has_authored_javascript_twin(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+        return false;
+    };
+    ["js", "jsx"].iter().any(|extension| {
+        path.with_file_name(cstr!("{name}.{extension}").as_str())
+            .is_file()
+    })
 }
 
 /// Whether this SFC's TypeScript diagnostics must be suppressed when the

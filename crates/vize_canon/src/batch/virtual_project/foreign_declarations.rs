@@ -8,15 +8,15 @@ use super::{VirtualProject, build::mirrored_canonical_virtual_path};
 use crate::batch::CorsaResult;
 
 /// The declaration file TypeScript emits for one mirrored source: an SFC
-/// projection `X.vue.ts` becomes `X.vue.d.ts`, a script `X.ts` becomes
+/// projection `X.vue.ts` or `X.vue.js` becomes `X.vue.d.ts`, a script `X.ts` becomes
 /// `X.d.ts`. Declaration inputs have no emitted twin.
 fn emitted_declaration_name(name: &str) -> Option<vize_carton::String> {
     if name.ends_with(".d.ts") || name.ends_with(".d.mts") || name.ends_with(".d.cts") {
         return None;
     }
-    let stem = name
-        .strip_suffix(".tsx")
-        .or_else(|| name.strip_suffix(".ts"))?;
+    let stem = [".tsx", ".ts", ".jsx", ".js"]
+        .into_iter()
+        .find_map(|extension| name.strip_suffix(extension))?;
     Some(vize_carton::cstr!("{stem}.d.ts"))
 }
 
@@ -174,6 +174,10 @@ mod tests {
         assert_eq!(
             emitted_declaration_name("Page.vue.tsx").as_deref(),
             Some("Page.vue.d.ts")
+        );
+        assert_eq!(
+            emitted_declaration_name("Legacy.vue.js").as_deref(),
+            Some("Legacy.vue.d.ts")
         );
         assert_eq!(
             emitted_declaration_name("model.ts").as_deref(),

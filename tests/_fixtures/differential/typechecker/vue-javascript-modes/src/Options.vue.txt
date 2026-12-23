@@ -1,0 +1,20 @@
+<script>
+import { defineComponent } from 'vue'
+
+/** @type {number} */
+export const limit = 'ten'
+/** @param {string} name */
+export const greet = (name) => name
+
+export default defineComponent({
+  props: { size: { type: Number, required: true } },
+  methods: {
+    /** @param {number} amount */
+    grow: (amount) => amount + 1,
+  },
+})
+</script>
+
+<template>
+  <p>{{ grow('x') }} {{ size.missing }}</p>
+</template>

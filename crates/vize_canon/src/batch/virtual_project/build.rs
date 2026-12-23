@@ -32,7 +32,9 @@ pub(super) use source_content::retain_source_content;
 
 use super::VirtualFile;
 use super::diagnostics::collect_sfc_block_ranges;
-use super::javascript_sfc::{descriptor_is_javascript, descriptor_is_unchecked_javascript};
+use super::javascript_sfc::{
+    descriptor_is_javascript, descriptor_is_unchecked_javascript, has_authored_javascript_twin,
+};
 pub(super) use super::javascript_sfc::{descriptor_uses_jsx_script, prepare_script_blocks};
 use super::jsx_build::build_jsx_registered_file;
 use super::passthrough::collect_passthrough_modules;
@@ -167,11 +169,6 @@ pub(super) fn build_vue_registered_file(
         && descriptor_is_javascript(&descriptor)
         && (context.source_policy.explicitly_denies_javascript()
             || descriptor_is_unchecked_javascript(&descriptor));
-    let source_type = if use_tsx_virtual {
-        SourceType::tsx()
-    } else {
-        SourceType::ts()
-    };
     let generated = profile!(
         "canon.vue.virtual_ts",
         generate_vue_virtual_ts(
@@ -211,6 +208,9 @@ pub(super) fn build_vue_registered_file(
                 inline_auto_import_stubs: false,
                 omit_vite_client_reference: false,
                 tsx_module: use_tsx_virtual,
+                javascript_module: context.source_policy.allows_javascript()
+                    && context.editor_document_options.is_none()
+                    && !has_authored_javascript_twin(path),
                 runtime_prop_resolve_cache: context.runtime_prop_resolve_cache,
             },
         )
@@ -219,6 +219,7 @@ pub(super) fn build_vue_registered_file(
         diagnostic_route,
         generic_copies: _,
         script_syntax_error: _,
+        javascript,
         mut code,
         mut mappings,
         mapping_meta,
@@ -229,6 +230,14 @@ pub(super) fn build_vue_registered_file(
         empty_module_exports,
         module_exports,
     } = generated;
+    let (source_type, suffix) = match (denied_javascript, javascript, use_tsx_virtual) {
+        (true, _, true) => (SourceType::tsx(), ".__vize_javascript__.tsx"),
+        (true, _, false) => (SourceType::ts(), ".__vize_javascript__.ts"),
+        (_, true, true) => (SourceType::jsx(), ".jsx"),
+        (_, true, false) => (SourceType::jsx(), ".js"),
+        (_, _, true) => (SourceType::tsx(), ".tsx"),
+        (_, _, false) => (SourceType::ts(), ".ts"),
+    };
     if use_tsx_virtual {
         prepend_vue_jsx_reference(
             &mut code,
@@ -313,10 +322,9 @@ pub(super) fn build_vue_registered_file(
         (context.project_root, context.virtual_root),
         path,
         context.canonical_path,
-        use_tsx_virtual,
-        denied_javascript,
+        suffix,
     )?;
-    let extra_virtual_files = if use_tsx_virtual && !denied_javascript {
+    let extra_virtual_files = if suffix == ".tsx" {
         vec![build_tsx_vue_import_shim(
             context.project_root,
             context.virtual_root,
@@ -447,7 +455,7 @@ pub(super) fn build_tsx_vue_import_shim(
     canonical: Option<&Path>,
     target_path: &Path,
 ) -> CorsaResult<VirtualFile> {
-    let shim_path = virtual_vue_path((project_root, virtual_root), path, canonical, false, false)?;
+    let shim_path = virtual_vue_path((project_root, virtual_root), path, canonical, ".ts")?;
     let target_name = target_path
         .file_name()
         .and_then(|name| name.to_str())
@@ -470,23 +478,13 @@ fn virtual_vue_path(
     roots: (&Path, &Path),
     path: &Path,
     canonical: Option<&Path>,
-    use_tsx_virtual: bool,
-    denied_javascript: bool,
+    suffix: &str,
 ) -> CorsaResult<PathBuf> {
     let mut virtual_path = mirrored_source_path(roots, path, canonical)?;
     let file_name = virtual_path
         .file_name()
         .and_then(|name| name.to_str())
-        .map(|name| {
-            if denied_javascript {
-                let extension = if use_tsx_virtual { "tsx" } else { "ts" };
-                cstr!("{name}.__vize_javascript__.{extension}")
-            } else if use_tsx_virtual {
-                cstr!("{name}.tsx")
-            } else {
-                cstr!("{name}.ts")
-            }
-        })
+        .map(|name| cstr!("{name}{suffix}"))
         .ok_or_else(|| CorsaError::PathError {
             path: path.to_path_buf(),
         })?;

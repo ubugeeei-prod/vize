@@ -147,6 +147,7 @@
   "typescript": {
     "contentMapper": {
       "compilerOptions": [
+        "allowJs",
         "checkJs",
         "noUnusedLocals",
         "rootDir",
