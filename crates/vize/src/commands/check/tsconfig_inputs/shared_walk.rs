@@ -18,6 +18,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+use super::collect::IncludeRootScan;
 use super::matching::is_declaration_name;
 use super::spec::InputSelection;
 
@@ -32,6 +33,9 @@ pub(crate) struct ProgramInputWalk {
 struct Listing {
     key: WalkKey,
     files: Vec<PathBuf>,
+    linked_roots: Vec<PathBuf>,
+    used_linked_walk: bool,
+    include_hidden_declarations: bool,
 }
 
 /// What decides one program's include-root walk besides its selection.
@@ -53,19 +57,31 @@ impl ProgramInputWalk {
         &self,
         key: WalkKey,
         selection: InputSelection,
-        walk_all: impl FnOnce() -> Vec<PathBuf>,
-        walk_selection: impl FnOnce() -> (Vec<PathBuf>, bool),
-    ) -> (Vec<PathBuf>, bool) {
-        let listing = self.listing.get_or_init(|| Listing {
-            key: key.clone(),
-            files: walk_all(),
+        include_hidden_declarations: bool,
+        walk_all: impl FnOnce() -> IncludeRootScan,
+        walk_selection: impl FnOnce() -> IncludeRootScan,
+    ) -> IncludeRootScan {
+        let listing = self.listing.get_or_init(|| {
+            let scan = walk_all();
+            Listing {
+                key: key.clone(),
+                files: scan.files,
+                linked_roots: scan.linked_roots,
+                used_linked_walk: scan.used_linked_walk,
+                include_hidden_declarations,
+            }
         });
-        if listing.key != key {
+        // The regular walk never selects declarations below a hidden
+        // directory; only the linked walk couples that policy to its listing.
+        if listing.key != key
+            || (listing.used_linked_walk
+                && listing.include_hidden_declarations != include_hidden_declarations)
+        {
             return walk_selection();
         }
         let files = &listing.files;
         let any = !files.is_empty();
-        match selection {
+        let (selected, noted) = match selection {
             InputSelection::All => (files.clone(), any),
             InputSelection::Any => (files.iter().take(1).cloned().collect(), any),
             InputSelection::Declarations | InputSelection::DeclarationsNotingAny => {
@@ -83,6 +99,12 @@ impl ProgramInputWalk {
                 };
                 (declarations, noted)
             }
+        };
+        IncludeRootScan {
+            files: selected,
+            noted,
+            linked_roots: listing.linked_roots.clone(),
+            used_linked_walk: listing.used_linked_walk,
         }
     }
 }

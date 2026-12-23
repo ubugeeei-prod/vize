@@ -162,6 +162,26 @@ impl TsconfigWildcard {
             names: &names,
             case_sensitive,
             memo: &mut memo,
+            directory: false,
+        }
+        .matches(0, 0)
+    }
+
+    /// Whether a directory matches this include or can lead to a selected file.
+    pub fn may_include_directory(&self, path: &Path, case_sensitive: bool) -> bool {
+        if names_below(&self.base, path, case_sensitive).is_some() {
+            return true;
+        }
+        let Some(names) = names_below(path, &self.base, case_sensitive) else {
+            return false;
+        };
+        let mut memo = vec![None; (self.segments.len() + 1) * (names.len() + 1)];
+        SegmentMatcher {
+            spec: self,
+            names: &names,
+            case_sensitive,
+            memo: &mut memo,
+            directory: true,
         }
         .matches(0, 0)
     }
@@ -192,6 +212,7 @@ struct SegmentMatcher<'a> {
     names: &'a [Cow<'a, str>],
     case_sensitive: bool,
     memo: &'a mut [Option<bool>],
+    directory: bool,
 }
 
 impl SegmentMatcher<'_> {
@@ -200,15 +221,20 @@ impl SegmentMatcher<'_> {
         let include = spec.usage == TsconfigWildcardUsage::Include;
         let Some(segment) = spec.segments.get(segment_index) else {
             // An exclude also covers everything below what it matched.
+            // A complete directory match still visits that directory, even
+            // if no file below it could match this same pattern.
             return !include || name_index == names.len();
         };
+        if self.directory && name_index == names.len() {
+            return true;
+        }
         let key = segment_index * (names.len() + 1) + name_index;
         if let Some(Some(known)) = self.memo.get(key) {
             return *known;
         }
         let case_sensitive = self.case_sensitive;
         let name = names.get(name_index).map(|name| name.as_ref());
-        let is_last = name_index + 1 == names.len();
+        let is_last = !self.directory && name_index + 1 == names.len();
         let matched = match segment {
             Segment::Recursive => {
                 self.matches(segment_index + 1, name_index)

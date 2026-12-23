@@ -49,6 +49,25 @@ impl TsconfigInputCache {
             .clone()
     }
 
+    /// Preserve a discovered source's authored spelling when it is linked.
+    pub(super) fn effective_config_for_source(
+        &mut self,
+        tsconfig_path: &Path,
+        source_path: &Path,
+        normalized: &Path,
+        source_kind: TsconfigSourceKind,
+    ) -> PathBuf {
+        if source_path == normalized {
+            return self.effective_config_for_normalized_source(
+                tsconfig_path,
+                normalized,
+                source_kind,
+            );
+        }
+        self.ownership
+            .effective_config_for_source(tsconfig_path, source_path, source_kind)
+    }
+
     /// Ownership of a source already spelled by [`Self::normalize`].
     pub(super) fn effective_config_for_normalized_source(
         &mut self,

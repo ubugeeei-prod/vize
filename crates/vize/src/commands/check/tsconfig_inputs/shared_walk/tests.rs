@@ -166,3 +166,27 @@ fn another_program_walks_on_its_own() {
     );
     assert_eq!(shared.0, vec![b.join("src/other.d.ts")]);
 }
+
+#[test]
+fn ordinary_prefetch_and_ambient_requests_reuse_the_same_listing() {
+    let (_directory, root) = tree(&[
+        ("src/main.ts", "export {};"),
+        ("src/env.d.ts", "export {};"),
+        ("tsconfig.json", r#"{"include":["src"]}"#),
+    ]);
+    let config = root.join("tsconfig.json");
+    let walk = ProgramInputWalk::default();
+    let (inputs, _) = collect(&root, &config, InputSelection::All, false, Some(&walk));
+    assert_eq!(inputs.len(), 2);
+    // A second physical walk would see this addition; a reader of the shared
+    // snapshot must not.
+    std::fs::write(root.join("src/new.d.ts"), "export {};").unwrap();
+    let (declarations, _) = collect(
+        &root,
+        &config,
+        InputSelection::Declarations,
+        true,
+        Some(&walk),
+    );
+    assert_eq!(declarations, [root.join("src/env.d.ts")]);
+}

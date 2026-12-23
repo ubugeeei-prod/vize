@@ -10,6 +10,7 @@ fn options(selection: InputSelection) -> FileCollectionOptions {
     FileCollectionOptions {
         respect_ignore_files: false,
         include_hidden: false,
+        include_hidden_declarations: false,
         include_js: false,
         include_jsx: false,
         selection,
@@ -27,7 +28,7 @@ fn noting(root: &Path, excludes: &[&str]) -> (usize, bool) {
     let mut answers = Vec::new();
     for budget in [1, 2, 64] {
         let run = |selection| walk(root, &includes, &excludes, options(selection), budget);
-        let (declarations, noted) = run(InputSelection::DeclarationsNotingAny);
+        let (declarations, noted, _) = run(InputSelection::DeclarationsNotingAny);
         assert_eq!(declarations, run(InputSelection::Declarations).0);
         let any = !run(InputSelection::Any).0.is_empty();
         // A note is proof; only its absence leaves the question open.

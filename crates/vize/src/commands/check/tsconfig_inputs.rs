@@ -34,6 +34,8 @@ mod diamond_tests;
 mod hidden_include_tests;
 #[cfg(test)]
 mod ignore_file_tests;
+#[cfg(all(test, unix))]
+mod linked_directory_tests;
 #[cfg(test)]
 mod literal_bracket_tests;
 #[cfg(test)]
@@ -106,7 +108,7 @@ pub(crate) use type_references::{
 pub(crate) use collect::walk_probe;
 use collect::{
     collect_noting_any_input, collect_supported_files_for_include_roots,
-    collect_supported_files_with_options, explicit_hidden_include_roots,
+    collect_supported_files_with_options, directory_entry_identity, explicit_hidden_include_roots,
     explicit_hidden_pattern_roots,
 };
 pub(super) use glob::normalize_input_path;
@@ -213,6 +215,7 @@ fn collect_default_check_files_inner(
             FileCollectionOptions {
                 respect_ignore_files: true,
                 include_hidden: false,
+                include_hidden_declarations: false,
                 include_js: false,
                 include_jsx,
                 selection: InputSelection::All,
@@ -312,6 +315,7 @@ fn collect_default_check_files_for_tsconfig(
     let selected_enough =
         |files: &Vec<PathBuf>| selection == InputSelection::Any && !files.is_empty();
     let mut noted = false;
+    let explicit_start = files.len();
 
     for file in &spec.files {
         if selected_enough(files) {
@@ -376,13 +380,14 @@ fn collect_default_check_files_for_tsconfig(
                 FileCollectionOptions {
                     respect_ignore_files: false,
                     include_hidden: false,
+                    include_hidden_declarations: include_hidden_tsconfig_roots,
                     include_js,
                     include_jsx,
                     selection,
                 },
             )
         };
-        let (collected, passed_input) = match include_walk {
+        let scan = match include_walk {
             Some(include_walk) => include_walk.select(
                 shared_walk::WalkKey {
                     project_root: normalized_project_root.clone(),
@@ -391,14 +396,27 @@ fn collect_default_check_files_for_tsconfig(
                     include_jsx,
                 },
                 selection,
-                || walk(InputSelection::All).0,
+                include_hidden_tsconfig_roots,
+                || walk(InputSelection::All),
                 || walk(selection),
             ),
             None => walk(selection),
         };
-        noted |= passed_input;
-        for path in collected {
-            if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
+        noted |= scan.noted;
+        let mut collected_entries = scan.used_linked_walk.then(|| {
+            files
+                .iter()
+                .skip(explicit_start)
+                .map(|path| directory_entry_identity(path))
+                .collect::<FxHashSet<_>>()
+        });
+        for path in scan.files {
+            if !is_generated_codegen_declaration_path(&path)
+                && collected_entries
+                    .as_mut()
+                    .is_none_or(|entries| entries.insert(directory_entry_identity(&path)))
+                && seen.insert(path.clone())
+            {
                 files.push(path);
             }
         }
@@ -409,28 +427,52 @@ fn collect_default_check_files_for_tsconfig(
         // `.vitepress`, Storybook `.storybook` — puts those files in the
         // program, so they must be checked, not just scanned for ambient
         // declarations.
-        let hidden_roots = if include_hidden_tsconfig_roots {
+        let mut hidden_roots = if include_hidden_tsconfig_roots {
             explicit_hidden_include_roots(project_root, includes)
         } else {
             explicit_hidden_pattern_roots(includes)
         };
+        hidden_roots.sort_unstable();
+        let mut fallback_claims = FxHashSet::default();
+        let mut linked_roots = scan.linked_roots;
         for root in hidden_roots {
+            if linked_roots.iter().any(|covered| {
+                root.starts_with(covered)
+                    && matching::should_skip_generated_for_root(covered)
+                        == matching::should_skip_generated_for_root(&root)
+            }) {
+                continue;
+            }
             if selected_enough(files) {
                 return noted;
             }
-            let (walked, passed_input) = collect_noting_any_input(
+            let (walked, passed_input, used_linked_walk) = collect_noting_any_input(
                 &root,
                 includes,
                 excludes,
                 FileCollectionOptions {
                     respect_ignore_files: false,
                     include_hidden: true,
+                    include_hidden_declarations: include_hidden_tsconfig_roots,
                     include_js,
                     include_jsx,
                     selection,
                 },
+                &mut fallback_claims,
             );
             noted |= passed_input;
+            if used_linked_walk {
+                linked_roots.push(root);
+            }
+            if used_linked_walk && collected_entries.is_none() {
+                collected_entries = Some(
+                    files
+                        .iter()
+                        .skip(explicit_start)
+                        .map(|path| directory_entry_identity(path))
+                        .collect(),
+                );
+            }
             for path in walked {
                 // Declaration files under a hidden root are ambient program
                 // inputs, not check sources: `collect_hidden_ambient_declaration_files`
@@ -440,7 +482,12 @@ fn collect_default_check_files_for_tsconfig(
                 if !include_hidden_tsconfig_roots && is_declaration_path(&path) {
                     continue;
                 }
-                if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
+                if !is_generated_codegen_declaration_path(&path)
+                    && collected_entries
+                        .as_mut()
+                        .is_none_or(|entries| entries.insert(directory_entry_identity(&path)))
+                    && seen.insert(path.clone())
+                {
                     files.push(path);
                 }
             }
