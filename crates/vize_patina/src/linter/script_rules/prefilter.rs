@@ -38,7 +38,7 @@ use super::registry::{
 };
 use super::{Linter, active_builtin_script_rule_entries};
 pub(super) use markers::BlockMarkers;
-use ref_operand::source_may_contain_ref_operand;
+use ref_operand::may_contain_ref_operand;
 
 const RULE_CONSISTENT_TYPE_IMPORTS: &str = "script/consistent-type-imports";
 const RULE_NO_TEMPLATE_REF_OUTSIDE_INSTANCE: &str = "script/no-template-ref-outside-instance";
@@ -150,7 +150,7 @@ pub(super) fn script_rule_may_match_in(rule_name: &str, markers: &BlockMarkers<'
         }
         RULE_NO_EXPOSE_AFTER_AWAIT => contains(markers, b"await") && contains(markers, b"xpose"),
         RULE_NO_TEMPLATE_REF_OUTSIDE_INSTANCE => contains(markers, b"useTemplateRef"),
-        RULE_NO_REF_AS_OPERAND => source_may_contain_ref_operand(markers.source()),
+        RULE_NO_REF_AS_OPERAND => may_contain_ref_operand(markers),
         RULE_RETURN_IN_COMPUTED_PROPERTY => {
             contains(markers, b"computed") && contains(markers, b"{")
         }
