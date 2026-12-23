@@ -210,6 +210,28 @@ mod tests {
     }
 
     #[test]
+    fn only_media_that_may_lack_captions_is_reported() {
+        let source = include_str!(
+            "../../../../../tests/_fixtures/differential/linter/media-has-caption-bound-literals/Case.vue.txt"
+        );
+        let result = create_linter().lint_sfc(source, "Case.vue");
+        let reported: Vec<&str> = result
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| source.get(diagnostic.start as usize..))
+            .filter_map(|media| media.get(..19))
+            .collect();
+        assert_eq!(
+            reported,
+            [
+                r#"<video src="/c.mp4""#,
+                r#"<video src="/d.mp4""#,
+                r#"<video src="/e.mp4""#,
+            ]
+        );
+    }
+
+    #[test]
     fn test_valid_video_with_aria_label() {
         let linter = create_linter();
         let result = linter.lint_template(
