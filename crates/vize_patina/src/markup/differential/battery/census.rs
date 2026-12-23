@@ -76,7 +76,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The dynamic slot template list control adds one literal fixture.
         + 1
         // Scope-variable `v-model` tests add one literal fixture.
-        + 1,
+        + 1
+        // Bound literal caption tests add five literal fixtures.
+        + 5,
     // Original 1057/87 census plus non-literal calls in valid_v_slot (3 + 1),
     // require_toggle_inside_transition (3), the v-else-if/v-is/v-pre rules (38
     // templates over 42 calls, one `v-pre` helper, #8856) and v_bind_style (one
@@ -310,7 +312,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Static and dynamic `is` binding exemptions add one loop-driven call.
         + 1
         // Scope-variable `v-model` tests add two calls.
-        + 2,
+        + 2
+        // Bound literal caption tests add five literal calls.
+        + 5,
     rule_fixture_skipped: 87
         + 4
         + 3
@@ -483,7 +487,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The dynamic slot template list control retains nine trace lines.
         + 9
         // Scope-variable `v-model` tests add six template lines.
-        + 6,
+        + 6
+        // Bound literal caption tests add thirty-two template lines.
+        + 32,
     restructured: 0,
     jsx: JsxComparison {
         roots: 14,
