@@ -6,7 +6,7 @@ use super::super::component_event_navigation::append_checked_listener_keys;
 use super::super::component_ref_props::append_ref_callback_helper;
 use super::super::context::ComponentPropsContext;
 use super::is_inline_callback_prop;
-use crate::virtual_ts::helpers::is_component_aria_prop_name;
+use crate::virtual_ts::helpers::{is_component_aria_prop_name, shared_types::RESOLVED_VUE_TYPE};
 
 /// Emit only the policy aliases whose shape depends on project options. Every
 /// other component-check helper is ambient in batch projects, so TypeScript can
@@ -67,10 +67,33 @@ fn append_hoisted_component_check_policy(
 /// unresolved base. The probe wraps the member in an object: a conditional
 /// whose check type is itself the error type resolves to the error type, and
 /// a tuple wrapper would resolve every array member for each probe.
-fn append_vue_public_component_attrs(ts: &mut crate::virtual_ts::TextBuf) {
+fn append_vue_public_component_attrs(
+    ts: &mut crate::virtual_ts::TextBuf,
+    hoist_shared_preamble: bool,
+) {
     ts.push_str("  type $VueVNodeProps = import('vue').VNodeProps;\n");
     ts.push_str("  type $VueAllowedComponentProps = import('vue').AllowedComponentProps;\n");
     ts.push_str("  type $VueComponentCustomProps = import('vue').ComponentCustomProps;\n");
+    if hoist_shared_preamble {
+        // The probe is one shared alias, so its result is reused across files.
+        ts.push_str("  type $PublicComponentAttrs = ");
+        for (index, name) in [
+            "$VueVNodeProps",
+            "$VueAllowedComponentProps",
+            "$VueComponentCustomProps",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            if index > 0 {
+                ts.push_str(" & ");
+            }
+            ts.push_str(RESOLVED_VUE_TYPE.select(true));
+            vize_l0::emit_ts!(ts, "<{name}>");
+        }
+        ts.push_str(";\n");
+        return;
+    }
     ts.push_str(
         "  type $PublicComponentAttrs = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);\n",
     );
@@ -154,7 +177,7 @@ fn append_prop_check_helpers_text(
         );
     }
     if hoist_shared_preamble {
-        append_vue_public_component_attrs(ts);
+        append_vue_public_component_attrs(ts, true);
         append_hoisted_component_check_policy(
             ts,
             check_unknown_props,
@@ -217,7 +240,7 @@ fn append_prop_check_helpers_text(
     ts.push_str(
         "  type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
     );
-    append_vue_public_component_attrs(ts);
+    append_vue_public_component_attrs(ts, false);
     if check_unknown_props {
         if strict_component_attrs {
             // Standard strict attrs accept Vue public attrs and only keys the

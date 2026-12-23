@@ -73,6 +73,7 @@ mod public_instance;
 mod required_keys_short_circuit;
 mod runtime_prop_call;
 mod shared_kebab_case;
+mod shared_usage_contracts;
 mod shared_usage_gates;
 mod static_emit_gate;
 mod strict_extra_keys;

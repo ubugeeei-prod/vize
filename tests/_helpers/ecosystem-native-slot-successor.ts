@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 
 import { forwardNativeSlotContractAliases } from "./native-slot-contract-alias-transition.ts";
+import { forwardSharedUsageContracts } from "./shared-usage-contracts-output-transition.ts";
 
 const bytes = fs.readFileSync(
   new URL("../_fixtures/ecosystem-current-packet-463bb/native-slot-names.json", import.meta.url),
@@ -38,7 +39,9 @@ export function forwardEcosystemNativeSlots(file: string, source: string): strin
   return current;
 }
 
-/** The recorded native-slot successor, then the per-usage slot contract alias. */
+/** The recorded native-slot successor, the per-usage alias, then the shared contracts. */
 export function forwardEcosystemSlotChecks(file: string, source: string): string {
-  return forwardNativeSlotContractAliases(forwardEcosystemNativeSlots(file, source));
+  return forwardSharedUsageContracts(
+    forwardNativeSlotContractAliases(forwardEcosystemNativeSlots(file, source)),
+  );
 }
