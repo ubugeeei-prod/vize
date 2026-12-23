@@ -154,6 +154,10 @@ fn union_props_mount_beside_hundreds_of_custom_properties() {
         let mut rows = mapper_rows(stdout);
         rows.sort();
         assert_eq!(rows, expected, "content mapper, {count} members: {stdout}");
+        eprintln!(
+            "union props, content mapper, {count} members: {} rows match",
+            rows.len()
+        );
 
         let output = Command::new(env!("CARGO_BIN_EXE_vize"))
             .current_dir(root)
@@ -166,5 +170,9 @@ fn union_props_mount_beside_hundreds_of_custom_properties() {
         let mut rows = check_rows(&json);
         rows.sort();
         assert_eq!(rows, expected, "vize check, {count} members: {json}");
+        eprintln!(
+            "union props, vize check, {count} members: {} rows match",
+            rows.len()
+        );
     }
 }
