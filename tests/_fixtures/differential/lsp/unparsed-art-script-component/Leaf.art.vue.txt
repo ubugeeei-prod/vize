@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { label } from "./label";
+import Leaf from "./Leaf.vue";
+const count: number = ;
+const hit = () => count;
+</script>
+
+<art title="Leaf" component="./Leaf.vue">
+  <variant name="Primary" default>
+    <Leaf title="Leaf" @click="hit">{{ label }}{{ count.toFixed(1) }}</Leaf>
+  </variant>
+</art>

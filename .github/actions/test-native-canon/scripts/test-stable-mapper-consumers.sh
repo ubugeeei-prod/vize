@@ -55,8 +55,9 @@ test "$("$editor_runtime" --version)" = "Version 7.1.2"
 VIZE_TEST_TSGO_PATH="$editor_runtime" CORSA_PATH="$editor_runtime" VIZE_TEST_REQUIRE_TSGO=1 \
   cargo test --locked --profile ci -p vize_maestro --lib -- \
     ide::diagnostics::editor_unparsed_script_tests:: \
+    ide::diagnostics::editor_unparsed_art_script_tests:: \
     --nocapture --color never --test-threads=1 2>&1 | tee "$capture/unparsed-editor.log"
-grep -Fq 'test result: ok. 6 passed; 0 failed; 0 ignored;' "$capture/unparsed-editor.log"
+grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$capture/unparsed-editor.log"
 test -f "$VIZE_TEST_TANSTACK_TABLE_CORE/package.json"
 sha256sum --check tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
 test "$("$VIZE_TEST_CONTENT_MAPPER_TSGO" --version)" = "Version 7.1.2"
