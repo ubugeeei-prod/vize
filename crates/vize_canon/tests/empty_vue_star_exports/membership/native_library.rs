@@ -3,7 +3,12 @@ use super::support;
 use serde_json::Value;
 use std::fs;
 
-pub(super) fn apply(manifest: &mut Value, members: &mut [Value]) {
+pub(super) fn apply(manifest: &mut Value, members: &mut [Value], native_version: &str) {
+    match native_version {
+        "7.0.2" => return,
+        "7.1.2" => {}
+        other => panic!("unqualified native version: {other}"),
+    }
     let bytes =
         fs::read(support::corpus().join("malformed-membership/native-library-7-1-2.json")).unwrap();
     assert_eq!(
