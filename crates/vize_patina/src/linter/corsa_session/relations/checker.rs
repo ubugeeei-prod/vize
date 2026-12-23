@@ -201,7 +201,7 @@ impl<'a> Checker<'a> {
         document.is_some_and(|source| {
             *untagged.get_or_insert_with(|| {
                 checker_node_text(source.as_bytes(), 1)
-                    .is_ok_and(|(text, _, _)| !may_have_deprecated_tag(&text))
+                    .is_ok_and(|(text, _, _)| !may_have_deprecated_tag(text))
             })
         })
     }
