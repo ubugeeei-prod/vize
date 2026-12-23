@@ -104,3 +104,5 @@ running.
 
 `contains_newline_between` in `source_text.rs` compares bytes instead of
 decoding every character. The line terminators and the answer are the same.
+The list iterators in `ast_nodes/iterator.rs` are marked `#[inline]`, so their
+cost does not depend on how much other code the crate contains.

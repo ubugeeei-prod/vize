@@ -124,6 +124,7 @@ macro_rules! impl_ast_node_vec {
 
         impl<'a> Iterator for AstNodeIterator<'a, $type> {
             type Item = &'a AstNode<'a, $type>;
+            #[inline]
             fn next(&mut self) -> Option<Self::Item> {
                 let allocator = self.allocator;
                 let following = self.following_span_start;
@@ -223,6 +224,7 @@ macro_rules! impl_ast_node_vec_for_option {
 
         impl<'a> Iterator for AstNodeIterator<'a, $type> {
             type Item = &'a AstNode<'a, $type>;
+            #[inline]
             fn next(&mut self) -> Option<Self::Item> {
                 let allocator = self.allocator;
                 let following = self.following_span_start;
