@@ -16,7 +16,6 @@ vize_l0.workspace = true
 vize_l1.workspace = true
 vize_l2.workspace = true
 vize_l3.workspace = true
-phf.workspace = true
 once_cell.workspace = true
 rustc-hash.workspace = true
 serde.workspace = true
