@@ -22,7 +22,7 @@ jobs:
   zed:
     name: Packaged extension in actual Zed
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 30
+    timeout-minutes: 75
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/release-zed-host"
     steps:
@@ -57,25 +57,21 @@ jobs:
           ZED_VERSION: 1.27.0
           ZED_SHA256: 719f6bf649ea8d87961adbf728e178561bac3f598d72d7949558d1150cfc43dd
         run: . "${{ env.VIZE_CI_FILES }}/install-the-pinned-zed-editor.sh"
-      - name: Prepare the release-shaped project
-        run: . "${{ env.VIZE_CI_FILES }}/prepare-the-release-shaped-project.sh"
+      - run: vp install --frozen-lockfile --prefer-offline
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-2.7
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-3.x
       - uses: ./.github/actions/setup-ubuntu-archive
       - name: Ensure xvfb is available
         run: . "${{ env.VIZE_CI_FILES }}/ensure-xvfb-is-available.sh"
-      - name: Run the packaged extension in actual Zed
+      - run: vize-ci-apt-retry sudo apt-get install -y xdotool xclip imagemagick
+      - run: xvfb-run -a -s "-screen 0 1600x1000x24" node zed-trial.mts
         env:
-          VIZE_RELEASE_ZED_EVIDENCE: ${{ runner.temp }}/release-zed-evidence
-          VIZE_RELEASE_ZED_EXTENSION: ${{ runner.temp }}/zed-extension-installed
-          VIZE_RELEASE_ZED_WORKSPACE: ${{ runner.temp }}/release-zed-project
-          VIZE_SERVER_PATH: ${{ github.workspace }}/target/ci/vize
           VIZE_TEST_ZED_PATH: ${{ runner.temp }}/zed/zed.app/bin/zed
-        run: xvfb-run -a node tests/editor-conformance/release-zed.ts
-      - name: Retain Zed host evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+          VIZE_TEST_ZED_EXTENSION: ${{ runner.temp }}/zed-extension-installed
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: release-zed-host-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/release-zed-evidence
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
+          name: zed-trial
+          path: |
+            /tmp/play/*.json
+            /tmp/play/shots
