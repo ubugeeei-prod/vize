@@ -298,19 +298,19 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
     document.push_spanned(&ctx.spanned_at(&signature, spans.map(|s| s.root)));
     document.push_char('\n');
     document.push_spanned(&ctx.out);
-    let map = spans.map(|_| {
-        let filename = experimental_options
-            .source_map_filename
-            .unwrap_or("template.vue");
-        document.source_map(filename, ir.source)
-    });
 
     // JSX was parsed before it reached this stage, so only a template can hold
     // text that is no expression, and no module can hold that text.
-    let code = if ctx.invalid_expression.get() && !ctx.jsx_closure {
-        String::default()
+    let (code, map) = if ctx.invalid_expression.get() && !ctx.jsx_closure {
+        (String::default(), None)
     } else {
-        document.into_string()
+        let map = spans.map(|_| {
+            let filename = experimental_options
+                .source_map_filename
+                .unwrap_or("template.vue");
+            document.source_map(filename, ir.source)
+        });
+        (document.into_string(), map)
     };
     VaporGenerateResult {
         code,
