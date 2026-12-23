@@ -76239,6 +76239,34 @@
       }
     },
     {
+      "id": "typechecker/regression/unparsed-art-script-component",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "unparsed-art-script-component/Leaf.art.vue.txt",
+          "sha256": "9e4bf33155307a261b4b22f1787f6bb67f3b5611d1f8a34ba50325bd38ea2915",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "editor_unparsed_art_script_tests::an_unfinished_art_script_beside_its_component_reports_its_syntax_error_alone checks the TypeScript 7.1.2 editor phase for the exact TS1109 range on an incomplete art script declaration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/v-for-pattern-once-12520",
       "state": "active",
       "targets": [
