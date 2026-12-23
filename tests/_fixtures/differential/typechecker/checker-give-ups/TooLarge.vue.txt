@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import Table from "./Table.vue";
+import { rows } from "./types";
+const log = (value: unknown) => value;
+</script>
+
+<template>
+  <Table :rows="rows" @change="log" />
+</template>

@@ -1,0 +1,16 @@
+type D = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type Names<Half extends 0 | 1> = `${Half}${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7}${D}${D}`;
+type Given0 = { [K in Names<0>]: (given: K) => void }[Names<0>];
+type Given1 = { [K in Names<1>]: (given: K) => void }[Names<1>];
+type Expected1 = { [K in Names<1>]: (expected: K) => void }[Names<1>];
+type Expected0 = { [K in Names<0>]: (expected: K) => void }[Names<0>];
+// Every listener has its match, but half of the union away: finding them all
+// exceeds the checker's limit.
+export type Given = Given0 | Given1;
+export type Expected = Expected1 | Expected0;
+export declare const given: Given;
+
+type Repeat<T extends unknown[]> = [...T, ...T, ...T, ...T, ...T, ...T, ...T, ...T, ...T, ...T];
+// Six thousand rows: a pair of them exceeds the checker's tuple limit.
+export type Rows = Repeat<Repeat<Repeat<[1, 1, 1, 1, 1, 1]>>>;
+export declare const rows: Rows;

@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import Listener from "./Listener.vue";
+import { given } from "./types";
+</script>
+
+<template>
+  <Listener v-bind="{ listener: given }" />
+</template>
