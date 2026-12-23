@@ -19,7 +19,7 @@ fn inputs() -> Inputs {
         predecessor_bytes: fs::read(support::corpus().join(runtime_security::UPDATE)).unwrap(),
         update: picomatch_security_update(),
         lock: current_lock_before_entry_packages(),
-        package: fs::read(support::repository().join("package.json")).unwrap(),
+        package: fs::read(support::dependency_owner("package.json")).unwrap(),
         workspace: current_workspace_before_entry_packages(),
     }
 }

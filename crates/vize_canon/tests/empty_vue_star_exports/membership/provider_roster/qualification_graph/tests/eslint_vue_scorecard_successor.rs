@@ -28,7 +28,7 @@ fn inputs() -> Inputs {
             .unwrap(),
         )
         .unwrap(),
-        package: fs::read(support::repository().join("package.json")).unwrap(),
+        package: fs::read(support::dependency_owner("package.json")).unwrap(),
         workspace: node_forge_security::reconstruct_workspace_predecessor(
             &runtime_security::reconstruct_workspace_predecessor(
                 &picomatch_security::reconstruct_workspace_predecessor(&current_workspace).unwrap(),

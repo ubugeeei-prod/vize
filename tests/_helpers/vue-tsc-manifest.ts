@@ -39,7 +39,8 @@ function readShimTarget(binaryPath: string): string | undefined {
     return undefined;
   }
   const declared = /^#\s*cmd-shim-target=(.+)$/m.exec(content)?.[1]?.trim();
-  if (declared != null && declared !== "") return declared;
+  // pnpm writes the marker either absolute or relative to the bin directory.
+  if (declared != null && declared !== "") return path.resolve(path.dirname(binaryPath), declared);
   // Shims without that marker name the target relative to the bin directory, in
   // their `exec node "$basedir/../<pkg>/bin/<entry>"` line. Requiring the `../`
   // skips the `"$basedir/node"` interpreter argument on the same line.

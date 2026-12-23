@@ -164,9 +164,10 @@ async function capture(role, directory, destination) {
     root,
     prepared.authority.source.revision,
   );
+  const { packageManager } = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
   const manager = run("package-manager", "vp", ["env", "exec", "pnpm", "--version"]);
   assert.equal(manager.status, 0, manager.stderr);
-  assert.equal(manager.stdout.trim(), "12.1.0");
+  assert.equal(`pnpm@${manager.stdout.trim()}`, packageManager);
   const old = process.cwd();
   let filters;
   try {
@@ -238,7 +239,7 @@ async function capture(role, directory, destination) {
     observerActor: actor,
     ...context,
     node: process.version,
-    packageManager: JSON.parse(readFileSync(resolve(root, "package.json"))).packageManager,
+    packageManager,
     installedPackageManager: manager.stdout.trim(),
     inputs: originalInputs,
     filters,

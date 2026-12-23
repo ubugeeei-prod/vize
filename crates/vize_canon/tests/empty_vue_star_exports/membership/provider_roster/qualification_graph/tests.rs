@@ -88,7 +88,7 @@ mod docs_metadata_successor {
             predecessor_bytes: fs::read(support::corpus().join(create_fresco::UPDATE)).unwrap(),
             update: docs_metadata_update(),
             lock: fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap(),
-            package: fs::read(support::repository().join("package.json")).unwrap(),
+            package: fs::read(support::dependency_owner("package.json")).unwrap(),
             workspace: fs::read(support::dependency_owner(WORKSPACE)).unwrap(),
             manifest: crate::package_task_history::read(DOCS_METADATA_MANIFEST)
                 .unwrap()
@@ -255,7 +255,7 @@ mod create_fresco_successor {
             predecessor_bytes: fs::read(support::corpus().join(strict_checker::UPDATE)).unwrap(),
             update: create_fresco_update(),
             lock: fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap(),
-            package: fs::read(support::repository().join("package.json")).unwrap(),
+            package: fs::read(support::dependency_owner("package.json")).unwrap(),
             workspace: fs::read(support::dependency_owner(WORKSPACE)).unwrap(),
             manifest: fs::read(support::repository().join(CREATE_FRESCO_MANIFEST)).unwrap(),
         }
@@ -413,7 +413,7 @@ mod js_tooling_refresh_successor {
             predecessor_bytes: fs::read(support::corpus().join(docs_metadata::UPDATE)).unwrap(),
             update: js_tooling_refresh::update(),
             lock,
-            package: fs::read(support::repository().join("package.json")).unwrap(),
+            package: fs::read(support::dependency_owner("package.json")).unwrap(),
             workspace: node_forge_security::reconstruct_workspace_predecessor(
                 &runtime_security::reconstruct_workspace_predecessor(
                     &picomatch_security::reconstruct_workspace_predecessor(&current_workspace)

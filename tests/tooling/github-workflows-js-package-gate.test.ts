@@ -16,7 +16,7 @@ test("check workflow runs JS package unit tests and production dependency audit"
   const jsPackageGate = workflowJobBody(workflow, "test-js-packages");
   const auditJob = workflowJobBody(workflow, "security-audit");
 
-  assert.equal(packageJson.packageManager, "pnpm@12.1.0");
+  assert.equal(packageJson.packageManager, "pnpm@12.10.1");
   assert.equal(packageJson.pnpm, undefined);
   assert.match(pnpmWorkspace, /^overrides:\n/m);
   const workspace = parse(pnpmWorkspace);

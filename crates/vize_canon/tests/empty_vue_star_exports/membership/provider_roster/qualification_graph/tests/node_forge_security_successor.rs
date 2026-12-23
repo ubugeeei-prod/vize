@@ -24,7 +24,7 @@ fn inputs() -> Inputs {
             &picomatch_security::reconstruct_lock_predecessor(&current_lock).unwrap(),
         )
         .unwrap(),
-        package: fs::read(support::repository().join("package.json")).unwrap(),
+        package: fs::read(support::dependency_owner("package.json")).unwrap(),
         workspace: runtime_security::reconstruct_workspace_predecessor(
             &picomatch_security::reconstruct_workspace_predecessor(&current_workspace).unwrap(),
         )

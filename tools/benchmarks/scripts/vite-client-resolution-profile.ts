@@ -87,7 +87,7 @@ function main() {
   mkdirSync(root);
   writeFileSync(
     path.join(root, "package.json"),
-    JSON.stringify({ private: true, type: "module", packageManager: "pnpm@12.1.0" }),
+    JSON.stringify({ private: true, type: "module", packageManager: "pnpm@12.10.1" }),
   );
   const env = {
     ...process.env,
@@ -131,7 +131,7 @@ function main() {
       "--save-exact",
       "--no-fund",
       "--no-audit",
-      "pnpm@12.1.0",
+      "pnpm@12.10.1",
     ],
     "install-pnpm.log",
   );

@@ -311,6 +311,16 @@ test("vue-tsc version resolution survives every pnpm bin layout", (t) => {
         ),
     ],
     [
+      "cmd-shim naming its target relative to the bin directory",
+      (binPath) =>
+        fs.writeFileSync(
+          binPath,
+          readToolingProgram("commands/compat-ratchet/forward-to-node.sh", {
+            ENTRY: path.relative(binDir, entry),
+          }),
+        ),
+    ],
+    [
       // Shaped like a real marker-less shim: the interpreter is named through
       // `$basedir` too, and it comes first, so the target cannot be taken as
       // simply the first `$basedir`-relative path in the script.
