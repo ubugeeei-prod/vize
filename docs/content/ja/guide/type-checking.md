@@ -65,15 +65,17 @@ tsc --runExternalCode --noEmit -p tsconfig.json
 Bun 1.5 は TypeScript 7.1 に対応した独自の型チェッカーを持ち、同じ `tsconfig.json` で同じマッパーを実行します。
 
 ```bash
-bun check --runExternalCode
+bun check --no-script --runExternalCode
 ```
 
+`--no-script` を付けると、`package.json` に `check` スクリプトがあっても Bun の型チェッカーが動きます。
 詳しくは [Bun のガイド](./bun.md#bun-check-での型チェック)を参照してください。
 
 ### プロジェクト参照
 
 `create-vue` のプロジェクトのように、`tsconfig.json` が `"files": []` と `references` だけを持つ
-ソリューション形式のルートの場合、上のコマンドは何も検査せずに正常終了します。`.vue` ファイルを
+ソリューション形式のルートの場合、`tsc --runExternalCode --noEmit -p tsconfig.json` は何も検査せずに
+正常終了します。`bun check` は参照先のプロジェクトを検査します。`.vue` ファイルを
 含む参照先のプロジェクト（`tsconfig.app.json` など）ごとに `contentMappers` を指定し、
 `tsc -b --runExternalCode` または `tsc --runExternalCode --noEmit -p tsconfig.app.json` を
 実行してください。詳しくは

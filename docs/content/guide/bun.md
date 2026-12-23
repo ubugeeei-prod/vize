@@ -119,6 +119,8 @@ The flag works wherever Bun can check types:
 | `bun --check --runExternalCode src/main.ts`          | The file and its imports, before it runs            |
 | `Bun.build({ …, check: { runExternalCode: true } })` | The entry points and their imports, with the bundle |
 
+Checked tests need the types of `bun:test`. Run `bun add -d @types/bun` and add `"types": ["bun"]` to `compilerOptions`. Without them, Bun reports `TS2307` and does not run the tests.
+
 The mapper only serves the type check. Running, testing or bundling `.vue` files also needs the plugin described above.
 
 Keep these points in mind:

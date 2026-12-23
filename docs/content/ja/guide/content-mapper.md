@@ -76,7 +76,7 @@ tsrs --runExternalCode --noEmit -p tsconfig.json
 Bun 1.5 以降では、Bun 自身の型チェッカーが同じマッパーを実行します。詳しくは [Bun のガイド](./bun.md#bun-check-での型チェック)を参照してください。
 
 ```bash
-bun check --runExternalCode
+bun check --no-script --runExternalCode
 ```
 
 Vize の準拠性検証は、このページで示すリビジョンのネイティブコンパイラー

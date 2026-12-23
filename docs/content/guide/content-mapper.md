@@ -73,7 +73,7 @@ tsrs --runExternalCode --noEmit -p tsconfig.json
 Bun 1.5 or newer runs it with its own checker. See the [Bun guide](./bun.md#type-checking-with-bun-check):
 
 ```bash
-bun check --runExternalCode
+bun check --no-script --runExternalCode
 ```
 
 Vize's conformance workflow builds the native compiler entrypoint, `tsc/cmd/tsc`, at the
