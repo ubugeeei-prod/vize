@@ -1,0 +1,7 @@
+import { defineComponent, ref } from "vue";
+
+const label = ref("ready");
+
+export default defineComponent(() => () => (
+  <p>{label.value}</p
+));

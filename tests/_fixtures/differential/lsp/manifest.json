@@ -4251,6 +4251,53 @@
       }
     },
     {
+      "id": "lsp/regression/jsx-actionable-diagnostics",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-actionable-diagnostics",
+        "files": [
+          {
+            "path": "Broken.tsx.txt",
+            "sha256": "7bf7d8dcdeb2b0e0828c2800577489af02fb579310c0f080d96f039557d38e33"
+          },
+          {
+            "path": "Card.tsx.txt",
+            "sha256": "75dfbc495fb0cc307bb1024b43fd553ef43dabdd39b553851b68e0325e77e416"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "000abf76d72d0501e9108686a4efb2fe7601028b2e0f517e96d6e497eb7ee696"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-actionable-diagnostics/case.json",
+        "sha256": "a68be6078c8db10862e435f5b4a87297014edd823f8080192c5354b2e3d40778"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "tsx"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/jsx-classic-map-scope-control-12477-definition",
       "state": "active",
       "targets": [
