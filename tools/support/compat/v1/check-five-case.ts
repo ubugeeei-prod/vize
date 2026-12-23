@@ -9,6 +9,7 @@ const extensions = {
   "d-ts": "d.ts",
   "js-allow-js": "js",
   tsx: "tsx",
+  "jsx-allow-js-jsx-typecheck": "jsx",
 } as const;
 type SourceKind = keyof typeof extensions;
 
@@ -93,7 +94,7 @@ export declare const label: Ref<string>;
 export type Pair = ["雪🌸", number];
 export declare const count: Pair[1];
 `;
-  if (kind === "tsx") return tsxComponent(mode.value);
+  if (extensions[kind].endsWith("sx")) return tsxComponent(mode.value, kind !== "tsx");
   const script = kind === "js-allow-js";
   return `/* 雪🌸 */
 ${imports}
@@ -163,7 +164,7 @@ function mutations(kind: SourceKind): Record<"negative" | "boundary" | "malforme
         findings: [{ at: "Ref<string;", offset: 10, message: "[TS1005] '>' expected." }],
       },
     };
-  if (kind === "tsx") return tsxMutations(spelling, assignment);
+  if (extensions[kind].endsWith("sx")) return tsxMutations(spelling, assignment, kind !== "tsx");
   return {
     negative: {
       replace: [
@@ -258,8 +259,8 @@ export function checkSelectors() {
 function tsconfig(kind: SourceKind, mode: VueMode) {
   return {
     compilerOptions: {
-      ...(kind === "js-allow-js" ? { allowJs: true, checkJs: true } : {}),
-      ...(kind === "tsx" ? { jsx: "preserve", ...mode.jsx } : {}),
+      ...(extensions[kind].startsWith("js") ? { allowJs: true, checkJs: true } : {}),
+      ...(extensions[kind].endsWith("sx") ? { jsx: "preserve", ...mode.jsx } : {}),
       lib: ["ESNext", "DOM"],
       module: "ESNext",
       moduleResolution: "Bundler",
