@@ -8,8 +8,19 @@ const CASE: &str = "unparsed-art-script-syntax";
 
 #[test]
 fn an_unfinished_art_script_reports_its_syntax_error_alone() {
+    // Not TS2307 on the `./label` import, which exists.
+    assert_syntax_error_alone(CASE, 2);
+}
+
+#[test]
+fn an_unfinished_art_script_beside_its_component_reports_its_syntax_error_alone() {
+    // The file imports the component that its `<art>` block names too.
+    assert_syntax_error_alone("unparsed-art-script-component", 3);
+}
+
+fn assert_syntax_error_alone(case: &str, line: u32) {
     let options = serde_json::json!({ "editor": true, "lint": false, "typecheck": true });
-    let Some((_dir, state, uri)) = open_case(CASE, &options) else {
+    let Some((_dir, state, uri)) = open_case(case, &options) else {
         return;
     };
     let diagnostics = crate::runtime::block_on(DiagnosticService::collect_async(&state, &uri));
@@ -24,14 +35,13 @@ fn an_unfinished_art_script_reports_its_syntax_error_alone() {
             )
         })
         .collect();
-    // Not TS2307 on the `./label` import, which exists.
     assert_eq!(
         rows,
         [(
             Some(sources::TYPE_CHECKER),
             Some(NumberOrString::Number(1109)),
             "Expression expected.",
-            Range::new(Position::new(2, 22), Position::new(2, 23)),
+            Range::new(Position::new(line, 22), Position::new(line, 23)),
         )]
     );
 }
