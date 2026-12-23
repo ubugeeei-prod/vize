@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashMap;
+use vize_l0::{FxHashMap, typescript_ownership::LinkedSources};
 
 /// Run-scoped cache of `Path::canonicalize` results.
 ///
@@ -17,18 +17,40 @@ use vize_l0::FxHashMap;
 #[derive(Default)]
 pub(super) struct CanonicalPathCache {
     cache: FxHashMap<PathBuf, PathBuf>,
+    linked: LinkedSources,
 }
 
 impl CanonicalPathCache {
     /// Canonicalize `path`, falling back to the original spelling when the
-    /// path cannot be resolved on disk.
+    /// path cannot be resolved on disk. A source selected through a link keeps
+    /// its authored path, which is its identity in the TypeScript program.
     pub(super) fn canonicalize(&mut self, path: &Path) -> PathBuf {
+        if !self.linked.is_empty() {
+            return self.linked.identity(path);
+        }
         if let Some(cached) = self.cache.get(path) {
             return cached.clone();
         }
         let canonical = vize_carton::path::canonicalize_non_verbatim(path);
         self.cache.insert(path.to_path_buf(), canonical.clone());
         canonical
+    }
+
+    /// Record the links that `files`, selected by the program at
+    /// `project_root`, cross. Only a file with another physical path costs
+    /// more than the lookup every selected file takes anyway.
+    pub(super) fn record_linked_sources(&mut self, project_root: &Path, files: &[PathBuf]) {
+        let mut linked = std::mem::take(&mut self.linked);
+        for file in files {
+            if self.canonicalize(file) != *file {
+                linked.record(project_root, file);
+            }
+        }
+        self.linked = linked;
+    }
+
+    pub(super) fn linked_sources(&self) -> &LinkedSources {
+        &self.linked
     }
 }
 
