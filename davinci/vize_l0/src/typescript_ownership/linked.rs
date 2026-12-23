@@ -91,9 +91,30 @@ impl LinkedSources {
 pub fn join_specifier(directory: &Path, specifier: &str) -> PathBuf {
     // A final `..` names a directory module, so it keeps its own spelling.
     if !specifier.contains("../") || specifier.ends_with("..") {
-        return directory.join(specifier);
+        // Without `./`, a sibling has the spelling `../` gives it, so caches
+        // keyed by path compare the two byte for byte.
+        let sibling = specifier
+            .strip_prefix("./")
+            .filter(|name| !name.is_empty() && !name.starts_with(['.', '/']));
+        return directory.join(sibling.unwrap_or(specifier));
     }
-    normalize_lexically(&directory.join(specifier))
+    leave_parents(directory, specifier)
+        .unwrap_or_else(|| normalize_lexically(&directory.join(specifier)))
+}
+
+/// `../../name` from a directory spelled without `..`, the usual case,
+/// without rebuilding the path component by component.
+fn leave_parents(directory: &Path, specifier: &str) -> Option<PathBuf> {
+    if directory.to_str()?.contains("..") {
+        return None;
+    }
+    let mut directory = directory;
+    let mut rest = specifier;
+    while let Some(outer) = rest.strip_prefix("../") {
+        directory = directory.parent()?;
+        rest = outer;
+    }
+    (!rest.starts_with('/') && !rest.contains("../")).then(|| directory.join(rest))
 }
 
 fn normalize_lexically(path: &Path) -> PathBuf {
@@ -127,8 +148,12 @@ mod tests {
     fn parent_segments_leave_the_authored_directory() {
         let directory = Path::new("/project/src/a");
         for (specifier, expected) in [
-            ("./value", "/project/src/a/./value"),
+            ("./value", "/project/src/a/value"),
+            ("./.value", "/project/src/a/./.value"),
+            (".//value", "/project/src/a/.//value"),
             ("../value", "/project/src/value"),
+            ("../../lib/value", "/project/lib/value"),
+            ("..//value", "/project/src/value"),
             ("./../b/../value", "/project/src/value"),
             ("../../../../value", "/value"),
             ("..", "/project/src/a/.."),
