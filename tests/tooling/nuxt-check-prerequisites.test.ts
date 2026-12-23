@@ -115,6 +115,8 @@ test("npmX's real generator order supplies Nuxt and retains outputs without auth
         },
       });
       fs.writeFileSync(path.join(sourceDir, "package.json"), manifest);
+      // npmX has its own workspace file, so preparation must not pass --ignore-workspace.
+      fs.writeFileSync(path.join(sourceDir, "pnpm-workspace.yaml"), "packages:\n  - .\n");
       git(sourceDir, ["init", "-q"]);
       commit(sourceDir);
       const revision = git(sourceDir, ["rev-parse", "HEAD"]).trim();
