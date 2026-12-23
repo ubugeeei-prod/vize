@@ -113,6 +113,8 @@ pub use mapping::{
     VizeMapping, VizeSubSpan, virtual_ts_document,
 };
 pub use pattern_diagnostics::is_unreachable_pattern_diagnostic;
+#[cfg(test)]
+pub(crate) use props::props_may_be_union;
 pub use semantic_links::{VizeSemanticLink, VizeSemanticLinkKind};
 pub(crate) use types::RESOLVED_RUNTIME_DEFAULT;
 #[cfg(feature = "native")]

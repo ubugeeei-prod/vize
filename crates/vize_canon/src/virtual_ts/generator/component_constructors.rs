@@ -191,7 +191,20 @@ pub(super) fn emit_component_constructors<'a>(
             .map(|_| setup_props_plan.generic_fallback_component_props_type_ref())
             .unwrap_or_else(|| setup_props_plan.component_props_type_ref().into());
         let readonly = crate::virtual_ts::generated_names::lib("Readonly");
-        append!(base, "{readonly}<{props_ref}> & ");
+        if setup_props_plan.may_be_union() {
+            // One object with the keys every branch shares, as Vue's own
+            // instance type has. `Readonly` alone distributes over the union,
+            // and `keyof` on a union instance crosses every branch's keys,
+            // which TypeScript gives up on once an app adds a few hundred
+            // `ComponentCustomProperties` (TS2590). `$props` keeps the union.
+            let pick = crate::virtual_ts::generated_names::lib("Pick");
+            append!(
+                base,
+                "{pick}<{readonly}<{props_ref}>, keyof {props_ref}> & "
+            );
+        } else {
+            append!(base, "{readonly}<{props_ref}> & ");
+        }
     }
     instance_base(
         &mut base,

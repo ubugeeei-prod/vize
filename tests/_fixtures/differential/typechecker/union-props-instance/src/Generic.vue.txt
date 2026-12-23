@@ -1,0 +1,6 @@
+<script setup lang="ts" generic="T extends string | number = string">
+type WithoutLabel = { id?: string; label?: never }
+type WithLabel = { id: string; label: string }
+defineProps<{ modelValue: T } & (WithoutLabel | WithLabel)>()
+</script>
+<template><div /></template>

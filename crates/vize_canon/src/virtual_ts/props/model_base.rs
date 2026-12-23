@@ -33,6 +33,22 @@ fn binds_looser_than_intersection(type_text: &str) -> bool {
     if !type_text.contains(['\'', '"', '`', '/']) && is_plain_inline_type_literal(type_text) {
         return false;
     }
+    authored_type_is(type_text, |ty| {
+        matches!(
+            ty,
+            TSType::TSUnionType(_)
+                | TSType::TSConditionalType(_)
+                | TSType::TSFunctionType(_)
+                | TSType::TSConstructorType(_)
+        )
+    })
+}
+
+/// Whether `type_text` parses as one type that satisfies `predicate`.
+pub(super) fn authored_type_is(
+    type_text: &str,
+    predicate: impl FnOnce(&TSType<'_>) -> bool,
+) -> bool {
     let source = cstr!("null as {type_text};");
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source.as_str(), SourceType::ts()).parse();
@@ -45,13 +61,7 @@ fn binds_looser_than_intersection(type_text: &str) -> bool {
     let Expression::TSAsExpression(assertion) = &statement.expression else {
         return false;
     };
-    matches!(
-        assertion.type_annotation,
-        TSType::TSUnionType(_)
-            | TSType::TSConditionalType(_)
-            | TSType::TSFunctionType(_)
-            | TSType::TSConstructorType(_)
-    )
+    predicate(&assertion.type_annotation)
 }
 
 #[cfg(test)]

@@ -247,6 +247,42 @@ mod tests {
     }
 
     #[test]
+    fn a_loaded_import_settles_whether_props_may_be_a_union() {
+        let project = tempfile::tempdir().unwrap();
+        std::fs::write(
+            project.path().join("types.ts"),
+            "export interface Plain { a: string }\n\
+             export type Literal = { a: '}' };\n\
+             export type Union = { a: 1 } | { b: 2 };\n\
+             export type Mapped = Partial<Plain>;\n",
+        )
+        .unwrap();
+        std::fs::write(
+            project.path().join("barrel.ts"),
+            "export type { Plain as Renamed } from './types';\n",
+        )
+        .unwrap();
+        for (import, may_be_union) in [
+            ("{ Plain as Props } from './types'", false),
+            ("{ Literal as Props } from './types'", false),
+            ("{ Renamed as Props } from './barrel'", false),
+            ("{ Union as Props } from './types'", true),
+            ("{ Mapped as Props } from './types'", true),
+            ("{ Missing as Props } from './types'", true),
+            ("{ Props } from './absent'", true),
+        ] {
+            let script = vize_carton::cstr!("import type {import};\ndefineProps<Props>();");
+            let source = vize_carton::cstr!("<script setup lang=\"ts\">\n{script}\n</script>");
+            let croquis = augment_at(&source, &project.path().join("Component.vue"));
+            assert_eq!(
+                crate::virtual_ts::props_may_be_union(&croquis, Some(&script)),
+                may_be_union,
+                "{import}"
+            );
+        }
+    }
+
+    #[test]
     fn generic_slot_contracts_without_typed_props_have_a_root_world() {
         let typed = augment(
             "<script setup lang=\"ts\" generic=\"T extends object\">\

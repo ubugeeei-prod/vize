@@ -79068,6 +79068,70 @@
       }
     },
     {
+      "id": "typechecker/union-props-instance/custom-properties",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "union-props-instance/src/Field.vue.txt",
+          "role": "union-props-component",
+          "sha256": "a99e9562183f74febf44b2471c8db1003448d9ab507612fe30cc72e3ccf913d7"
+        },
+        {
+          "path": "union-props-instance/src/Generic.vue.txt",
+          "role": "generic-union-props-component",
+          "sha256": "d0bcb939e4ac225bea375f9f6605b15b2b61a3be4529735c628f26a73021ea2f"
+        },
+        {
+          "path": "union-props-instance/src/Host.vue.txt",
+          "role": "template-and-component-ref-consumer",
+          "sha256": "0c8e86fae093cd50972893fdb8d7afbb37da45899d0b327bb9d5da39d0cf34aa"
+        },
+        {
+          "path": "union-props-instance/src/Plain.vue.txt",
+          "role": "object-props-control",
+          "sha256": "7e644fda3331df03c5e3d32b226ceade311bfd0b683f9b4e6aadd465cb55b086"
+        },
+        {
+          "path": "union-props-instance/src/Shape.vue.txt",
+          "role": "discriminated-props-with-function-optional-and-pattern-members",
+          "sha256": "441202ef6cd23ba02b5f38357c8db7f40ef3acbfcf84938f9ae66e69cd8334a7"
+        },
+        {
+          "path": "union-props-instance/src/Unresolved.vue.txt",
+          "role": "unresolved-props-type-component",
+          "sha256": "0ab398804f87b632cfdb09ded17c14ca34a5b9c25bd2d26d0782ba4044921b2c"
+        },
+        {
+          "path": "union-props-instance/src/mount.ts.txt",
+          "role": "test-utils-mount-types",
+          "sha256": "9f08fa1cf6db76ca81dfd22c1750e3a5d7f8eef6f250b2f80d2f02a316228996"
+        },
+        {
+          "path": "union-props-instance/src/probe.ts.txt",
+          "role": "mount-and-instance-consumer",
+          "sha256": "6e38309c626f126171640678c8863d1ad11d35cb0d72555af28f2decb5e16537"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::union_props_instance; a component with union props has one instance type, so mounting it passes beside 1,000 ComponentCustomProperties, and wrong or missing props are still reported. Input-only registration; no native parity is claimed."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/union-props-model-precedence/model-props-on-every-arm",
       "state": "active",
       "targets": [

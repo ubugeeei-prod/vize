@@ -1,0 +1,23 @@
+{
+  "schema": "vize.unionPropsInstanceSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+  "before": {
+    "bytes": 15734,
+    "sha256": "c38eeb765851c6918a3905663af24af7e28d67b5f75cfaa66e6417bb04ec6303"
+  },
+  "after": {
+    "bytes": 16395,
+    "sha256": "5af78ba00cde6f7c501e6a0b11623d5ff860358b15b73c205303d4a0f32ad58f"
+  },
+  "hunks": [
+    {
+      "before": "        append!(base, \"{readonly}<{props_ref}> & \");\n",
+      "after": "        if setup_props_plan.may_be_union() {\n            // One object with the keys every branch shares, as Vue's own\n            // instance type has. `Readonly` alone distributes over the union,\n            // and `keyof` on a union instance crosses every branch's keys,\n            // which TypeScript gives up on once an app adds a few hundred\n            // `ComponentCustomProperties` (TS2590). `$props` keeps the union.\n            let pick = crate::virtual_ts::generated_names::lib(\"Pick\");\n            append!(\n                base,\n                \"{pick}<{readonly}<{props_ref}>, keyof {props_ref}> & \"\n            );\n        } else {\n            append!(base, \"{readonly}<{props_ref}> & \");\n        }\n"
+    }
+  ]
+}

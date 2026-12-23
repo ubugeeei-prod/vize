@@ -79,7 +79,7 @@ pub(super) fn generate_setup_props(
     prefer_identifier_props: bool,
 ) -> SetupPropsPlan {
     let summary = source.summary;
-    let plan = SetupPropsPlan::new(
+    let mut plan = SetupPropsPlan::new(
         summary,
         options_api_props,
         type_only_imported_names,
@@ -87,6 +87,7 @@ pub(super) fn generate_setup_props(
         generic_param,
         prefer_identifier_props,
     );
+    plan.may_be_union = crate::virtual_ts::props::props_may_be_union(summary, source.script);
     let generated_start = ts.len();
     profile!("canon.virtual_ts.generate_props_type", {
         plan.generate_props_type(
@@ -120,6 +121,7 @@ pub(super) struct SetupPropsPlan {
     generic_fallback: String,
     props_type_ref: String,
     prefer_identifier_props: bool,
+    may_be_union: bool,
 }
 
 impl SetupPropsPlan {
@@ -175,6 +177,7 @@ impl SetupPropsPlan {
                 .is_some_and(OptionsApiPropsSource::captures_default),
             module_scope_declares_props,
             prefer_identifier_props,
+            may_be_union: false,
         }
     }
 
@@ -245,6 +248,10 @@ impl SetupPropsPlan {
             check_props,
             template_props_scope.with_component_contract(self.component_props_type_ref()),
         )
+    }
+
+    pub(super) fn may_be_union(&self) -> bool {
+        self.may_be_union
     }
 
     pub(super) fn component_props_type_ref(&self) -> &str {
