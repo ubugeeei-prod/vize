@@ -214,6 +214,21 @@ fn media_has_caption_jsx_direct_matches_lowered_boundaries() {
             "descriptions track",
         ),
         (
+            r#"const A = () => <video muted={true} {...{ muted: false }} />;"#,
+            1,
+            "a later spread may override muted",
+        ),
+        (
+            r#"const A = () => <video {...attrs} muted={true} />;"#,
+            0,
+            "literal muted after a spread wins",
+        ),
+        (
+            r#"const A = () => <video><track kind={"captions"} {...{ kind: "chapters" }} /></video>;"#,
+            1,
+            "a later spread may override the track kind",
+        ),
+        (
             r#"const A = () => <video><track kind={"captions"} /></video>;"#,
             0,
             "string literal track kind",
