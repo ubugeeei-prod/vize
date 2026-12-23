@@ -301,6 +301,7 @@ fn transform_dynamic_children_in_slice<'a, const SPLIT: bool>(
 
 /// The insertion anchor of the next block child: its template placeholder when
 /// a template-rendered sibling follows, otherwise an append at its unit index.
+#[inline(always)]
 fn insertion_anchor<'a>(
     ctx: &mut TransformContext<'a>,
     block: &mut BlockIRNode<'a>,

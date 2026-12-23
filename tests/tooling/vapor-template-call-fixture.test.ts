@@ -16,6 +16,7 @@ const sources = VAPOR_TEMPLATE_CALL_CASE.sources.map((source) => source.path);
 const frozenProducers = new Set([
   "crates/vize_atelier_vapor/src/generate/expression.rs",
   "crates/vize_atelier_vapor/src/generate/expression_retained.rs",
+  "crates/vize_atelier_vapor/src/generate/operations/events.rs",
 ]);
 function read(side: "base" | "head", filename: string): Buffer | null {
   const source = VAPOR_TEMPLATE_CALL_CASE.sources.find((source) => source.path === filename);
