@@ -33,7 +33,7 @@ Compiler, lint and format rows use the recorded single-thread configurations. Li
 | Large SFC type check                            | 1      | vue-tsc                | 2.83s    | 424.1ms | 6.7× faster   |
 | Lint                                            | 15,000 | eslint-plugin-vue (1T) | 94.53s   | 6.19s   | 15.3× faster  |
 | Format                                          | 15,000 | Prettier CLI           | 142.99s  | 4.04s   | 35.4× faster  |
-| Type check (tsrs --fast + Vize Content Mapper)  | 15,000 | vue-tsc                | 259.76s  | 1.86s   | 139.8× faster |
+| Type check (tsc 7 + Vize mapper)                | 15,000 | vue-tsc                | 259.76s  | 2.52s   | 103.0× faster |
 | Vite build                                      | 5,000  | @vitejs/plugin-vue     | 6.79s    | 3.16s   | 2.1× faster   |
 | Vite dev: server start                          | 1,000  | @vitejs/plugin-vue     | 98.9ms   | 110.8ms | 1.1× slower   |
 | Vite dev: first load, client                    | 1,000  | @vitejs/plugin-vue     | 893.4ms  | 466.4ms | 1.9× faster   |
@@ -46,8 +46,8 @@ Compiler, lint and format rows use the recorded single-thread configurations. Li
 | Musea                                           | 240    | —                      | n/a      | 110.9ms | unavailable   |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-en-light.svg" alt="Every measured step, including slower ones. Each row is scaled to its slower tool." width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-en-dark.svg" alt="Every measured step, including slower ones. Each row is scaled to its slower tool." width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-en-light.svg" alt="Time taken, shorter is faster. Every measured step is shown, including the slower ones." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-en-dark.svg" alt="Time taken, shorter is faster. Every measured step is shown, including the slower ones." width="720">
 </p>
 
 Each comparison is existing-tool time divided by Vize time. Every measured row is shown, including slower rows. The complete snapshot also includes rejected comparators and Musea stages, which have no equivalent incumbent.
@@ -70,14 +70,14 @@ The same generated SFCs, strict templates, and planted-error gates apply to ever
 | vue-tsc                     | default                          | 259.76s     | 375.11s | 29349 MiB    | 0           |
 | Vize check (1T)             | --servers 1, RAYON_NUM_THREADS=1 | 12.56s      | 87.08s  | 12589 MiB    | 0           |
 | Vize check (max)            | auto servers                     | 7.26s       | 83.51s  | 1685 MiB     | 0           |
-| tsgo + Vize mapper          | default                          | 2.52s       | 44.35s  | 4710 MiB     | 0           |
-| tsgo + Vue mapper           | default                          | 87.21s      | 215.85s | 9845 MiB     | 0           |
+| tsc 7 + Vize mapper         | default                          | 2.52s       | 44.35s  | 4710 MiB     | 0           |
+| tsc 7 + Vue mapper          | default                          | 87.21s      | 215.85s | 9845 MiB     | 0           |
 | tsrs + Vize mapper          | default                          | 1.83s       | 15.82s  | 2503 MiB     | 0           |
 | tsrs + Vize mapper (--fast) | --fast                           | 1.86s       | 15.96s  | 2523 MiB     | 0           |
 | tsrs + Vue mapper           | default                          | 81.01s      | 152.15s | 9417 MiB     | 0           |
 | tsrs + Vue mapper (--fast)  | --fast                           | 78.90s      | 155.15s | 9428 MiB     | 0           |
 
-tsgo: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+tsc 7: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
 [Exact package versions](https://github.com/ubugeeei-prod/vize/tree/f69a5d5a14e232e424ed53f7dfe470403a3ccbda/tools/benchmarks) · [Full methodology, variants and raw samples](./architecture/performance-blacksmith.md)
 

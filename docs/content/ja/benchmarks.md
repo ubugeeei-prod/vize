@@ -35,7 +35,7 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 | 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.83s            | 424.1ms     | 6.7× 高速   |
 | Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 94.53s           | 6.19s       | 15.3× 高速  |
 | フォーマット                                          | 15,000     | Prettier CLI           | 142.99s          | 4.04s       | 35.4× 高速  |
-| 型検査 (tsrs --fast + Vize Content Mapper)            | 15,000     | vue-tsc                | 259.76s          | 1.86s       | 139.8× 高速 |
+| 型検査 (tsc 7 + Vize mapper)                          | 15,000     | vue-tsc                | 259.76s          | 2.52s       | 103.0× 高速 |
 | Vite ビルド                                           | 5,000      | @vitejs/plugin-vue     | 6.79s            | 3.16s       | 2.1× 高速   |
 | Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 98.9ms           | 110.8ms     | 1.1× 低速   |
 | Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 893.4ms          | 466.4ms     | 1.9× 高速   |
@@ -48,8 +48,8 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 | Musea                                                 | 240        | —                      | n/a              | 110.9ms     | 比較不可    |
 
 <p class="benchmark-chart">
-<img class="benchmark-chart-light" src="/benchmarks/vite-dev-ja-light.svg" alt="Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。" width="720">
-<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-ja-dark.svg" alt="Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。" width="720">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-ja-light.svg" alt="かかった時間です。短いほど高速です。Vize が遅い工程も含め、計測した全工程を載せています。" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-ja-dark.svg" alt="かかった時間です。短いほど高速です。Vize が遅い工程も含め、計測した全工程を載せています。" width="720">
 </p>
 
 比較値は、既存ツールの時間を Vize の時間で割ったものです。Vize が遅かった処理もすべて掲載しています。詳細スナップショットには、検証を通過しなかった比較ツールや、対応する既存ツールがない Musea の各段階も記録しています。
@@ -72,14 +72,14 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 | vue-tsc                     | default                          | 259.76s      | 375.11s | 29349 MiB      | 0      |
 | Vize check (1T)             | --servers 1, RAYON_NUM_THREADS=1 | 12.56s       | 87.08s  | 12589 MiB      | 0      |
 | Vize check (max)            | auto servers                     | 7.26s        | 83.51s  | 1685 MiB       | 0      |
-| tsgo + Vize mapper          | default                          | 2.52s        | 44.35s  | 4710 MiB       | 0      |
-| tsgo + Vue mapper           | default                          | 87.21s       | 215.85s | 9845 MiB       | 0      |
+| tsc 7 + Vize mapper         | default                          | 2.52s        | 44.35s  | 4710 MiB       | 0      |
+| tsc 7 + Vue mapper          | default                          | 87.21s       | 215.85s | 9845 MiB       | 0      |
 | tsrs + Vize mapper          | default                          | 1.83s        | 15.82s  | 2503 MiB       | 0      |
 | tsrs + Vize mapper (--fast) | --fast                           | 1.86s        | 15.96s  | 2523 MiB       | 0      |
 | tsrs + Vue mapper           | default                          | 81.01s       | 152.15s | 9417 MiB       | 0      |
 | tsrs + Vue mapper (--fast)  | --fast                           | 78.90s       | 155.15s | 9428 MiB       | 0      |
 
-tsgo: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+tsc 7: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
 [パッケージの正確なバージョン](https://github.com/ubugeeei-prod/vize/tree/f69a5d5a14e232e424ed53f7dfe470403a3ccbda/tools/benchmarks) · [計測方法・全バリアント・生のサンプル](./architecture/performance-blacksmith.md)
 
