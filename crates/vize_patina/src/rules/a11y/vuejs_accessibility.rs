@@ -67,7 +67,7 @@ fn is_named(binding: &MarkupBinding<'_>, name: &str) -> bool {
 /// from a missing one (`getElementAttribute` callers need that).
 pub(crate) fn attribute<'a>(element: &MarkupElement<'a>, name: &str) -> Option<AttrValue<'a>> {
     let mut found = None;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if found.is_none() && is_named(&binding, name) {
             found = Some(binding_value(&binding));
         }
@@ -121,7 +121,7 @@ pub(crate) fn bound_branches<'a>(
     visit: &mut impl FnMut(AttrValue<'a>),
 ) -> bool {
     let mut first = None;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if first.is_none() && is_named(&binding, name) {
             first = Some(binding);
         }
@@ -314,7 +314,7 @@ pub(crate) fn is_dom_element(element: &MarkupElement<'_>) -> bool {
 /// identifier or a function/statement body. JSX keeps its exact-name lookup.
 pub(crate) fn has_on_directive(element: &MarkupElement<'_>, name: &str, template: bool) -> bool {
     let mut found = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         if found {
             return;
         }
@@ -341,6 +341,9 @@ pub(crate) fn has_on_directives(
     names: &[&str],
     template: bool,
 ) -> bool {
+    if !element.may_have_handlers() {
+        return false;
+    }
     let mut found = false;
     element.walk_bindings(&mut |binding| {
         if found {

@@ -53,7 +53,7 @@ impl MarkupRule for ImgAlt {
         // JSX `alt={…}`.
         let template = ctx.is_template();
         let mut has_alt = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("alt", &mut |binding| {
             if matches!(
                 binding.kind(),
                 MarkupBindingKind::Attribute | MarkupBindingKind::Bind

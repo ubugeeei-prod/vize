@@ -84,7 +84,7 @@ fn is_focusable_separator(element: &ElementNode) -> bool {
 /// A static attribute, or a bind with a static argument.
 fn has_markup_attribute_or_binding(element: &MarkupElement<'_>, name: &str) -> bool {
     let mut found = false;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named(name, &mut |binding| {
         found |= match binding.kind() {
             MarkupBindingKind::Attribute => binding.is_unqualified_arg_eq_ignore_ascii_case(name),
             MarkupBindingKind::Bind => binding.is_static_unqualified_arg_eq_ignore_ascii_case(name),

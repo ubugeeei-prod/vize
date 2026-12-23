@@ -91,7 +91,7 @@ impl FormControlHasLabel {
 
     fn has_useful_bound_title(element: &MarkupElement<'_>) -> bool {
         let mut found = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("title", &mut |binding| {
             if binding.kind() == MarkupBindingKind::Bind
                 && binding.is_static_unqualified_arg_exact("title")
                 && binding.expression().is_some_and(useful_accessible_name)
@@ -105,7 +105,7 @@ impl FormControlHasLabel {
     /// Boolean `aria-hidden`, and any bind other than literal `false`.
     fn aria_hides(element: &MarkupElement<'_>) -> bool {
         let mut hidden = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("aria-hidden", &mut |binding| {
             let aria = match binding.kind() {
                 MarkupBindingKind::Attribute => binding.is_unqualified_arg_exact("aria-hidden"),
                 MarkupBindingKind::Bind => binding.is_static_unqualified_arg_exact("aria-hidden"),
@@ -121,7 +121,7 @@ impl FormControlHasLabel {
 
     fn has_bound_attribute(element: &MarkupElement<'_>, name: &str) -> bool {
         let mut found = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named(name, &mut |binding| {
             if binding.kind() == MarkupBindingKind::Bind && binding.is_unqualified_arg_exact(name) {
                 found = true;
             }
@@ -131,7 +131,7 @@ impl FormControlHasLabel {
 
     fn has_non_empty_static_attribute(element: &MarkupElement<'_>, name: &str) -> bool {
         let mut found = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named(name, &mut |binding| {
             if binding.kind() == MarkupBindingKind::Attribute
                 && binding.is_unqualified_arg_exact(name)
                 && binding
@@ -149,7 +149,7 @@ impl FormControlHasLabel {
         name: &str,
     ) -> Option<&'a str> {
         let mut result = None;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named(name, &mut |binding| {
             if result.is_some() {
                 return;
             }

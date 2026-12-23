@@ -239,7 +239,7 @@ impl MarkupRule for AriaRole {
         if self.ignore_non_dom && !Self::is_dom_element(element.tag()) {
             return;
         }
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("role", &mut |binding| {
             let role = match binding.kind() {
                 MarkupBindingKind::Attribute if binding.is_unqualified_arg_exact("role") => {
                     binding.static_value()

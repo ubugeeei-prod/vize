@@ -27,7 +27,7 @@ pub struct IframeHasTitle;
 impl IframeHasTitle {
     fn has_title(element: &MarkupElement<'_>) -> bool {
         let mut has_title = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("title", &mut |binding| {
             if !binding.is_unqualified_arg_exact("title") {
                 return;
             }

@@ -39,7 +39,7 @@ pub struct ClickEventsHaveKeyEvents;
 /// JSX keeps its exact static attribute and handler lookups.
 fn legacy_jsx_reports(element: &MarkupElement<'_>) -> bool {
     let mut role = None;
-    element.walk_bindings(&mut |binding| {
+    element.walk_bindings_named("role", &mut |binding| {
         if role.is_none()
             && binding.kind() == MarkupBindingKind::Attribute
             && binding.is_unqualified_arg_exact("role")

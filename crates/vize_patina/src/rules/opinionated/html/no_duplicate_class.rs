@@ -61,7 +61,7 @@ impl NoDuplicateClass {
     ) {
         let vue = ctx.filename.ends_with(".vue");
         let mut static_classes = None::<&str>;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("class", &mut |binding| {
             if binding.kind() != MarkupBindingKind::Attribute
                 || !binding.is_unqualified_arg_exact("class")
             {
@@ -89,7 +89,7 @@ impl NoDuplicateClass {
         let static_classes = static_classes.unwrap_or_default();
         let source = ctx.source;
         let mut open_tag = None;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("class", &mut |binding| {
             if binding.kind() == MarkupBindingKind::Bind
                 && binding.is_unqualified_arg_exact("class")
             {

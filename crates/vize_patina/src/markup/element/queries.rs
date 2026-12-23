@@ -18,7 +18,7 @@ impl<'a> MarkupElement<'a> {
     /// `onClick` (`On` + `"click"`).
     pub fn binding(&self, kind: MarkupBindingKind, arg: &str) -> Option<MarkupBinding<'a>> {
         let mut found = None;
-        self.walk_bindings(&mut |binding| {
+        self.walk_bindings_named(arg, &mut |binding| {
             if found.is_none() && binding.kind() == kind && binding.arg_name_eq(arg) {
                 found = Some(binding);
             }
@@ -30,7 +30,7 @@ impl<'a> MarkupElement<'a> {
     /// the cross-backend version of the `v-for` key check.
     pub fn has_key_binding(&self) -> bool {
         let mut found = false;
-        self.walk_bindings(&mut |binding| {
+        self.walk_bindings_named("key", &mut |binding| {
             if binding.is_key() {
                 found = true;
             }
@@ -45,6 +45,9 @@ impl<'a> MarkupElement<'a> {
 
     /// Get a static attribute by name.
     pub fn static_attribute(&self, name: &str) -> Option<MarkupAttribute<'a>> {
+        if !self.may_name(name) {
+            return None;
+        }
         let mut matched = None;
         self.walk_attributes(&mut |attr| {
             if matched.is_none() && attr.name_eq(name) && !attr.is_dynamic() {
@@ -101,6 +104,9 @@ impl<'a> MarkupElement<'a> {
 
     /// Check if this element contains a bound attribute for the given arg name.
     pub fn has_bound_attribute(&self, name: &str) -> bool {
+        if !self.may_name(name) {
+            return false;
+        }
         let mut found = false;
         self.walk_directives(&mut |directive| {
             if directive.name_eq("bind") && directive.arg_name_eq(name) {

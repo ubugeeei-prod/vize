@@ -78,7 +78,7 @@ impl RequireDatetime {
 
     fn has_datetime_binding(element: &MarkupElement<'_>) -> bool {
         let mut has_datetime = false;
-        element.walk_bindings(&mut |binding| {
+        element.walk_bindings_named("datetime", &mut |binding| {
             if has_datetime {
                 return;
             }

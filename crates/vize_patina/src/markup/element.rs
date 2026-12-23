@@ -1,6 +1,6 @@
 //! [`MarkupElement`]: one element / component / fragment / template / slot.
 
-use super::l2::binding::{L2Item, arena_items};
+use super::l2::binding::{OpeningTag, opening_tag};
 use super::l2::{L2ElementOp, L2Markup};
 use super::node::MarkupNode;
 use super::{MarkupElementKind, relief_scopes};
@@ -31,9 +31,9 @@ pub(super) enum MarkupElementInner<'a> {
         doc: &'a L2Markup<'a>,
         surface: Option<&'a vize_l1::markup::Element<'a>>,
         frozen: bool,
-        /// The opening tag's items, matched once for every rule (`None` for a
-        /// frozen element or a document without an arena).
-        items: Option<&'a [L2Item<'a>]>,
+        /// The opening tag, matched once for every rule (`None` for a frozen
+        /// element or a document without an arena).
+        opening: Option<&'a OpeningTag<'a>>,
     },
     /// An authored `<template>` carrier L2 unwrapped into a `ui.if` branch or
     /// `ui.for` region: its surface comes from L1, its children from the
@@ -91,8 +91,9 @@ impl<'a> MarkupElement<'a> {
         // frozen. Read the literal scope from L1's retained Vue-shaped tree;
         // keep the ordinary surface element because it is the tree L2 lowered.
         let frozen = doc.frozen_at(op.span().start);
-        let items = if match_items && !frozen {
-            arena_items(doc, op.attributes(), op.bindings(), surface)
+        let opening = if match_items && !frozen {
+            let kind = l2_kind(op, surface, doc, frozen);
+            opening_tag(doc, op.attributes(), op.bindings(), surface, kind)
         } else {
             None
         };
@@ -101,7 +102,7 @@ impl<'a> MarkupElement<'a> {
             doc,
             surface,
             frozen,
-            items,
+            opening,
         })
     }
 
@@ -151,41 +152,16 @@ impl<'a> MarkupElement<'a> {
                 ElementType::Template => MarkupElementKind::Template,
             },
             MarkupElementInner::L2 {
-                op: L2ElementOp::Slot(_),
+                opening: Some(opening),
                 ..
-            } => MarkupElementKind::Slot,
+            } => opening.kind,
             MarkupElementInner::L2 {
                 op,
                 surface,
                 doc,
                 frozen,
                 ..
-            } => {
-                let tag = match surface {
-                    Some(element) => element.tag(),
-                    None => op.tag(),
-                };
-                match op {
-                    L2ElementOp::Slot(_) => MarkupElementKind::Slot,
-                    _ if tag == "template" && l2_template_is_special(op, surface, doc) => {
-                        MarkupElementKind::Template
-                    }
-                    // A template classifies the way the lint-mode parse does: a
-                    // component is active Vue syntax or a capitalized tag. L2's
-                    // element/component split is DOM resolution (`is_platform_tag`),
-                    // which the lint lane's rules and snapshots are not written
-                    // against.
-                    _ if surface.is_some() => {
-                        if is_component_tag(tag, !frozen) {
-                            MarkupElementKind::Component
-                        } else {
-                            MarkupElementKind::Element
-                        }
-                    }
-                    L2ElementOp::Component(_) => MarkupElementKind::Component,
-                    L2ElementOp::Element(_) => MarkupElementKind::Element,
-                }
-            }
+            } => l2_kind(op, surface, doc, frozen),
             MarkupElementInner::L2Carrier { .. } => MarkupElementKind::Template,
         }
     }
@@ -266,5 +242,37 @@ impl<'a> MarkupElement<'a> {
                 super::l2::children::walk_nodes(doc, region, visitor);
             }
         }
+    }
+}
+
+fn l2_kind<'a>(
+    op: L2ElementOp<'a>,
+    surface: Option<&'a vize_l1::markup::Element<'a>>,
+    doc: &'a L2Markup<'a>,
+    frozen: bool,
+) -> MarkupElementKind {
+    let tag = match surface {
+        Some(element) => element.tag(),
+        None => op.tag(),
+    };
+    match op {
+        L2ElementOp::Slot(_) => MarkupElementKind::Slot,
+        _ if tag == "template" && l2_template_is_special(op, surface, doc) => {
+            MarkupElementKind::Template
+        }
+        // A template classifies the way the lint-mode parse does: a
+        // component is active Vue syntax or a capitalized tag. L2's
+        // element/component split is DOM resolution (`is_platform_tag`),
+        // which the lint lane's rules and snapshots are not written
+        // against.
+        _ if surface.is_some() => {
+            if is_component_tag(tag, !frozen) {
+                MarkupElementKind::Component
+            } else {
+                MarkupElementKind::Element
+            }
+        }
+        L2ElementOp::Component(_) => MarkupElementKind::Component,
+        L2ElementOp::Element(_) => MarkupElementKind::Element,
     }
 }
