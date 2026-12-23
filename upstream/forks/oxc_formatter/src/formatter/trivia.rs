@@ -101,7 +101,11 @@ pub enum FormatLeadingComments<'a> {
 }
 
 impl<'a> Format<'a, JsFormatContext<'a>> for FormatLeadingComments<'a> {
+    // Every node prints its comments, and most have none: keep that check in
+    // the caller.
+    #[inline]
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        #[inline(never)]
         fn format_leading_comments_impl<'a>(
             comments: impl IntoIterator<Item = &'a Comment>,
             f: &mut JsFormatter<'_, 'a>,
@@ -358,7 +362,9 @@ impl FormatDanglingComments<'_> {
 }
 
 impl<'a> Format<'a, JsFormatContext<'a>> for FormatDanglingComments<'a> {
+    #[inline(always)]
     fn fmt(&self, f: &mut JsFormatter<'_, 'a>) {
+        #[inline(never)]
         fn format_dangling_comments_impl<'a>(
             comments: impl IntoIterator<Item = &'a Comment>,
             indent: DanglingIndentMode,
