@@ -23,7 +23,11 @@ pub(super) fn script_summary(
         .template
         .as_ref()
         .filter(|_| unused)
-        .map(|template| crate::markup::LintInput::lower(&allocator, &template.content));
+        .map(|template| {
+            let mut l2 = crate::markup::LintInput::lower(&allocator, &template.content);
+            l2.build_compatibility_view();
+            l2
+        });
     let admitted = parsed
         .as_ref()
         .filter(|l2| !Linter::has_fatal_l1_template_parse_errors(l2));

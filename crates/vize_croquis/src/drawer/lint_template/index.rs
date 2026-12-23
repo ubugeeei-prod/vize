@@ -1,16 +1,81 @@
 //! L2 indexes consumed while projecting the lossless L1 structure.
 
-use vize_l2::expr::ExprRef;
+use vize_carton::FxHashMap;
+use vize_l0::{Allocator, Span};
+use vize_l2::expr::{ExprRef, JsExpr};
 use vize_l2::op::{BindingOp, DynamicName, Op, Region};
 use vize_relief::Namespace;
 
+use super::LintTemplate;
+
 #[derive(Clone, Copy)]
 pub(super) struct ElementIdentity {
-    pub(super) start: u32,
+    start: u32,
     pub(super) namespace: Namespace,
 }
 
-pub(super) fn collect_region<'a>(
+/// The L2 facts one projection looks up by authored position.
+pub(in crate::drawer) struct ProjectionIndex<'a> {
+    allocator: &'a Allocator,
+    pub(super) expressions: FxHashMap<(u32, u32), ExprRef<'a>>,
+    elements: FxHashMap<u32, ElementIdentity>,
+    legacy_slot_bindings: bool,
+}
+
+impl<'a> ProjectionIndex<'a> {
+    pub(super) fn new(template: LintTemplate<'_, 'a>) -> Self {
+        let mut expressions = std::vec::Vec::new();
+        let mut elements = std::vec::Vec::new();
+        collect_region(template.root, &mut expressions, &mut elements);
+        let mut expression_index = FxHashMap::default();
+        expression_index.reserve(expressions.len());
+        for expression in expressions
+            .into_iter()
+            .chain(template.consumed_expressions.iter().copied())
+        {
+            let span = expression.span();
+            expression_index
+                .entry((span.start, span.end))
+                .or_insert(expression);
+        }
+        let mut element_index = FxHashMap::default();
+        element_index.reserve(elements.len());
+        for identity in elements {
+            element_index.entry(identity.start).or_insert(identity);
+        }
+        Self {
+            allocator: template.allocator,
+            expressions: expression_index,
+            elements: element_index,
+            legacy_slot_bindings: template.legacy_slot_bindings,
+        }
+    }
+
+    pub(super) fn element(&self, start: u32) -> Option<ElementIdentity> {
+        self.elements.get(&start).copied()
+    }
+
+    pub(in crate::drawer) const fn allocator(&self) -> &'a Allocator {
+        self.allocator
+    }
+
+    pub(in crate::drawer) const fn legacy_slot_bindings(&self) -> bool {
+        self.legacy_slot_bindings
+    }
+
+    pub(in crate::drawer) fn js_expression(
+        &self,
+        span: Span,
+        cooked: &str,
+    ) -> Option<&'a JsExpr<'a>> {
+        match self.expressions.get(&(span.start, span.end)).copied() {
+            Some(ExprRef::Js(expression)) if expression.source == cooked => Some(expression),
+            _ => None,
+        }
+    }
+}
+
+fn collect_region<'a>(
     region: &Region<'a>,
     expressions: &mut std::vec::Vec<ExprRef<'a>>,
     elements: &mut std::vec::Vec<ElementIdentity>,

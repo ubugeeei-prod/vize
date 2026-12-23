@@ -441,10 +441,11 @@ impl Linter {
         gate_semantic_on_fatal_parse: bool,
         env: TemplateRuleEnv<'_>,
     ) -> PendingLintResult {
-        let l2 = profile!(
+        let mut l2 = profile!(
             "patina.template.l1_parse_lower",
             crate::markup::LintInput::lower_for(allocator, source, env.document_kind)
         );
+        l2.build_compatibility_view();
         let has_fatal_parse_errors = self.has_fatal_template_parse_errors(&l2);
 
         let mut parse_result = self.l1_template_parse_lint_result(filename, source, &l2);

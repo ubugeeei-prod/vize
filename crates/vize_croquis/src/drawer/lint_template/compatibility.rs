@@ -58,7 +58,7 @@ impl<'t, 'a> CompatibilityRoot<'t, 'a> {
     }
 
     fn retained_expression(&self, fallback: &str, span: Span) -> Option<ExprRef<'a>> {
-        if let Some(expression) = self.expressions.get(&(span.start, span.end)).copied() {
+        if let Some(expression) = self.index.expressions.get(&(span.start, span.end)).copied() {
             return Some(expression);
         }
         let trimmed = fallback.trim();
@@ -71,7 +71,8 @@ impl<'t, 'a> CompatibilityRoot<'t, 'a> {
             span.start.saturating_add(leading),
             span.end.saturating_sub(trailing),
         );
-        self.expressions
+        self.index
+            .expressions
             .get(&(trimmed_span.start, trimmed_span.end))
             .copied()
             .filter(|expression| expression.source() == trimmed)

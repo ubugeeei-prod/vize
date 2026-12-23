@@ -5,11 +5,13 @@ use vize_l0::{ErrorCode, Span};
 /// Each control code point other than ASCII whitespace and U+0000 (which
 /// Vue reports itself), as HTML's `control-character-in-input-stream`.
 pub(super) fn control_characters(source: &str, report: &mut impl FnMut(ErrorCode, Span)) {
-    // Every such code point is in U+0001..=U+009F, so most bytes fail fast.
-    if !source
-        .bytes()
-        .any(|byte| byte < b' ' || byte == 0x7F || byte == 0xC2)
-    {
+    // Every such code point is one of these bytes or starts with 0xC2. The
+    // fold has no early exit, so the compiler can scan whole vectors.
+    let suspect = source.bytes().fold(false, |suspect, byte| {
+        let control = (byte < b' ') & !matches!(byte, b'\t' | b'\n' | 0x0C | b'\r');
+        suspect | control | (byte == 0x7F) | (byte == 0xC2)
+    });
+    if !suspect {
         return;
     }
     for (start, character) in source.char_indices() {
