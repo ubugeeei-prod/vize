@@ -18,7 +18,7 @@
 //! parse diagnostics are unaffected because they never pass through the
 //! TypeScript diagnostic mapper.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::script_parse::is_typescript_lang;
 use vize_atelier_sfc::SfcDescriptor;
@@ -137,6 +137,14 @@ pub(super) fn has_authored_javascript_twin(path: &Path) -> bool {
         path.with_file_name(cstr!("{name}.{extension}").as_str())
             .is_file()
     })
+}
+
+/// The `App.vue` beside an `App.vue.js` or `App.vue.jsx`.
+pub(in crate::batch) fn javascript_twin_sfc(path: &Path) -> Option<PathBuf> {
+    path.extension()
+        .filter(|extension| *extension == "js" || *extension == "jsx")?;
+    let sfc = path.with_extension("");
+    (sfc.extension()? == "vue").then_some(sfc)
 }
 
 /// Whether this SFC's TypeScript diagnostics must be suppressed when the

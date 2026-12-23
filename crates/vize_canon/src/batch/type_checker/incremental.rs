@@ -5,13 +5,14 @@ use std::path::PathBuf;
 use vize_carton::FxHashSet;
 
 use super::{BatchTypeChecker, CorsaResult, TypeCheckResult};
+use crate::batch::virtual_project::javascript_twin_sfc;
 
 impl BatchTypeChecker {
     pub(super) fn check_incremental_snapshot(
         &mut self,
         changed: &[PathBuf],
     ) -> CorsaResult<TypeCheckResult> {
-        let effective_changes = self
+        let mut effective_changes = self
             .incremental_paths
             .effective_changes(self.project.project_root(), changed);
         if effective_changes.is_empty() {
@@ -34,7 +35,7 @@ impl BatchTypeChecker {
         )?;
         self.project.set_declaration_roots(&roots);
 
-        let changed_paths = effective_changes
+        let mut changed_paths = effective_changes
             .iter()
             .map(|path| {
                 let absolute = if path.is_absolute() {
@@ -45,18 +46,38 @@ impl BatchTypeChecker {
                 crate::package_route::stamp::canonicalize_changed_path(&absolute)
             })
             .collect::<FxHashSet<_>>();
+        // An authored `App.vue.js` decides whether `App.vue` is generated as a
+        // JavaScript module, so the SFC follows when one appears or goes away.
+        for path in changed_paths.clone() {
+            if let Some(sfc) = javascript_twin_sfc(&path)
+                && self.project.find_by_original(&sfc).is_some()
+                && changed_paths.insert(sfc.clone())
+            {
+                effective_changes.push(sfc);
+            }
+        }
+        // The previous owner of a module path releases it before the next one
+        // takes it: deleted sources first, then SFCs, then scripts.
+        let mut ordered_paths = changed_paths
+            .iter()
+            .map(|path| {
+                let is_script = path.extension().is_none_or(|extension| extension != "vue");
+                (path.is_file(), is_script, path)
+            })
+            .collect::<Vec<_>>();
+        ordered_paths.sort_unstable();
 
         // Source edits must land before importer route reconciliation so the
         // occurrence kind and spelling come from the new authored bytes.
         let mut rebuilt_sources = Vec::new();
-        for path in &changed_paths {
+        for (is_file, _, path) in ordered_paths {
             let known_source = self.project.find_by_original(path).is_some()
                 || roots.contains(path)
                 || old_route_sources.contains(path);
             if !known_source {
                 continue;
             }
-            if path.is_file() {
+            if is_file {
                 self.project.register_path(path)?;
                 rebuilt_sources.push(path.clone());
             } else {

@@ -128,3 +128,47 @@ fn javascript_sfc_language_and_configuration_refresh_retire_only_the_old_project
     assert_eq!(project.original_index.len(), 1);
     assert_eq!(project.source_artifacts.len(), 1);
 }
+
+#[test]
+fn an_authored_twin_never_replaces_a_registered_javascript_module() {
+    for (language, script, typescript) in [("", "js", "ts"), (" lang=\"jsx\"", "jsx", "tsx")] {
+        let directory = tempfile::tempdir().unwrap();
+        let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
+        std::fs::write(
+            root.join("tsconfig.json"),
+            r#"{"compilerOptions":{"allowJs":true}}"#,
+        )
+        .unwrap();
+        let sfc = root.join("Child.vue");
+        let twin = root.join(vize_carton::cstr!("Child.vue.{script}").as_str());
+        let source = vize_carton::cstr!("<script setup{language}>const index = 1;</script>");
+        std::fs::write(&sfc, source.as_str()).unwrap();
+        let mut project = VirtualProject::new(&root).unwrap();
+        project.register_path(&sfc).unwrap();
+        let module = project
+            .virtual_root
+            .join(vize_carton::cstr!("Child.vue.{script}").as_str());
+        assert_eq!(project.find_by_original(&sfc).unwrap().virtual_path, module);
+
+        std::fs::write(&twin, "export const owned = 1;\n").unwrap();
+        let error = project.register_path(&twin).unwrap_err();
+        assert!(matches!(error, CorsaError::PathError { path } if path == twin));
+        assert_eq!(project.find_by_original(&sfc).unwrap().original_path, sfc);
+        assert!(project.find_by_original(&twin).is_none());
+
+        // The SFC reads the twin on disk and releases the path to it.
+        project.register_path(&sfc).unwrap();
+        project.register_path(&twin).unwrap();
+        assert_eq!(
+            project.find_by_original(&sfc).unwrap().virtual_path,
+            project
+                .virtual_root
+                .join(vize_carton::cstr!("Child.vue.{typescript}").as_str())
+        );
+        let owned = project.find_by_original(&twin).unwrap();
+        assert_eq!(
+            (&owned.original_path, &owned.virtual_path),
+            (&twin, &module)
+        );
+    }
+}
