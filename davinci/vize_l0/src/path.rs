@@ -2,6 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+mod linked;
+pub use linked::{LinkedSources, join_specifier};
+
 /// Git metadata is never a product source tree, even for an explicit glob.
 /// Match whole components so `.github`, `.gitignore` and `foo.git` remain
 /// ordinary paths. This lexical check is safe on every walker entry.
