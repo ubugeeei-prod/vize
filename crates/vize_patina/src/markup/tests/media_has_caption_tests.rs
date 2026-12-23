@@ -57,8 +57,23 @@ fn media_has_caption_template() {
     );
     assert_eq!(
         run_over_template(&rule, r#"<video src="movie.mp4" :muted="true"></video>"#),
+        0,
+        "muted bound to a literal true is always muted"
+    );
+    assert_eq!(
+        run_over_template(&rule, r#"<video src="movie.mp4" :muted="false"></video>"#),
         1,
-        "bound muted does not satisfy the legacy static-attribute exemption"
+        "muted bound to a literal false can play sound"
+    );
+    assert_eq!(
+        run_over_template(&rule, r#"<video src="movie.mp4" :muted="isMuted"></video>"#),
+        1,
+        "muted bound to a variable can play sound"
+    );
+    assert_eq!(
+        run_over_template(&rule, r#"<video src="movie.mp4" :[muted]="true"></video>"#),
+        1,
+        "a dynamic argument does not prove muted"
     );
     assert_eq!(
         run_over_template(&rule, r#"<video src="movie.mp4" MUTED></video>"#),
@@ -101,8 +116,18 @@ fn media_has_caption_template() {
     );
     assert_eq!(
         run_over_template(&rule, r#"<video><track :kind="'captions'" /></video>"#),
+        0,
+        "track kind bound to a string literal equals the static kind"
+    );
+    assert_eq!(
+        run_over_template(&rule, r#"<video><track :kind="'chapters'" /></video>"#),
         1,
-        "bound track kind remains outside the legacy static-value check"
+        "a bound literal of another kind is not a caption track"
+    );
+    assert_eq!(
+        run_over_template(&rule, r#"<video><track :kind="kind" /></video>"#),
+        1,
+        "a track kind bound to a variable stays unknown"
     );
     assert_eq!(
         run_over_template(&rule, r#"<video><track KIND="captions" /></video>"#),
@@ -155,6 +180,11 @@ fn media_has_caption_jsx_direct_matches_lowered_boundaries() {
         ),
         (
             r#"const A = () => <video src="movie.mp4" muted={true} />;"#,
+            0,
+            "literal true muted",
+        ),
+        (
+            r#"const A = () => <video src="movie.mp4" muted={isMuted} />;"#,
             1,
             "dynamic muted",
         ),
@@ -182,6 +212,11 @@ fn media_has_caption_jsx_direct_matches_lowered_boundaries() {
             r#"const A = () => <video><track kind="descriptions" /></video>;"#,
             0,
             "descriptions track",
+        ),
+        (
+            r#"const A = () => <video><track kind={"captions"} /></video>;"#,
+            0,
+            "string literal track kind",
         ),
         (
             r#"const A = () => <video><track kind={kind} /></video>;"#,
