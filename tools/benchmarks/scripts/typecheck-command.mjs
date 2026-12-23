@@ -8,6 +8,10 @@ import { stripVTControlCharacters } from "node:util";
 
 let clockTicksPerSecond;
 
+/** `bun check` ends with `✓ No type errors in 5 files [9ms]` or `Found 2 errors in 1 file, checked 5 files [9ms]`. */
+const BUN_SUMMARY =
+  /^(?:✓ No type errors|Found (\d+) errors? in \d+ files?, checked) (?:in )?\d+ files? \[[\d.]+m?s\]$/u;
+
 /**
  * User+sys CPU of every reaped descendant (cutime + cstime of this process),
  * in ms. spawnSync reaps only its own child, and a child's total includes the
@@ -204,8 +208,13 @@ export function normalizeTypecheckResult(result, cwd, format) {
       } else if (/^Found \d+ error\(s\) in \d+ file\(s\)\.$/u.test(line)) {
         summaryErrorCount = Number(/^Found (\d+)/u.exec(line)[1]);
         continuation = false;
+      } else if (BUN_SUMMARY.test(line)) {
+        summaryErrorCount = Number(BUN_SUMMARY.exec(line)[1] ?? 0);
+        continuation = false;
       } else if (
         !line.trim() ||
+        // `bun check` lists its error count per file after the summary.
+        (summaryErrorCount && /^ +\d+ {2}\S.*:\d+$/u.test(line)) ||
         line === "Using config from ./golar.config.ts..." ||
         /^verter-tsc: checking \d+ \.vue file\(s\)\.\.\.$/u.test(line)
       ) {

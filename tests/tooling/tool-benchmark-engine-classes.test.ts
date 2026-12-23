@@ -21,6 +21,7 @@ const settingRows = (engineClass: string, fastest: number) =>
       relativeToFastest: Number((medianMs / fastest).toFixed(3)),
     }),
   );
+const bunFastest = SETTING_VARIANTS.find(({ id }) => CHECK_ENGINE_CLASSES[id] === "bun-native")!;
 const tsrsFastest = SETTING_VARIANTS.find(({ id }) => CHECK_ENGINE_CLASSES[id] === "tsrs-native")!;
 
 test("a cross-engine surface publishes the ratio against its declared incumbent", () => {
@@ -83,6 +84,11 @@ test("a cross-engine surface publishes the ratio against its declared incumbent"
           },
           ...settingRows("tsgo-native", 500),
         ],
+      },
+      {
+        engineClass: "bun-native",
+        label: "native TypeScript port (Bun)",
+        rows: settingRows("bun-native", bunFastest.medianMs),
       },
       {
         engineClass: "tsrs-native",

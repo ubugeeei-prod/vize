@@ -61,6 +61,15 @@ export function validatePublishedSnapshot(
     );
     requireValue(HASH.test(input.binaries?.[binary] ?? ""), `missing ${binary} binary hash`);
   }
+  // Snapshots measured before Bun had a type checker have no Bun rows.
+  const measuresBun = input.surfaces?.some((s) =>
+    s.variants?.some((v) => v.id?.startsWith("bun-")),
+  );
+  if (measuresBun)
+    requireValue(
+      typeof input.versions?.bun === "string" && HASH.test(input.binaries?.bun ?? ""),
+      "missing bun version or binary hash",
+    );
   requireValue(
     typeof input.versions?.vueContentMapper === "string" && input.versions.vueContentMapper.trim(),
     "missing vueContentMapper version",

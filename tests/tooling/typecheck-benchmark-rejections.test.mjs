@@ -249,3 +249,16 @@ void test("rejected optional comparators are accounted for but cannot affect a r
   }
   assert.throws(() => createSurface({ ...input, rejectedVariants: [] }), /missing required/u);
 });
+test("reads the summary that bun check prints", () => {
+  const clean = { status: 0, stdout: "", stderr: "✓ No type errors in 500 files [142.03ms]\n" };
+  assert.deepEqual(normalizeTypecheckResult(clean, process.cwd(), "tsc").diagnostics, []);
+  const failed = {
+    status: 1,
+    stdout: "a.vue(3,7): error TS2322: Type 'number' is not assignable to type 'string'.\n",
+    stderr: "Found 1 error in 1 file, checked 129 files [1.34s]\n\n  1  a.vue:3\n",
+  };
+  assert.equal(normalizeTypecheckResult(failed, process.cwd(), "tsc").diagnostics.length, 1);
+  const miscounted = { ...failed, stderr: failed.stderr.replace("1 error", "2 errors") };
+  assert.throws(() => normalizeTypecheckResult(miscounted, process.cwd(), "tsc"));
+});
+

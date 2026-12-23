@@ -8,6 +8,7 @@ const TEXT = {
     groups: {
       "typescript-js": "JavaScript TypeScript エンジン (tsc)",
       "tsgo-native": "ネイティブ TypeScript エンジン (tsgo)",
+      "bun-native": "ネイティブ TypeScript ポート (Bun)",
       "tsrs-native": "ネイティブ TypeScript ポート (tsrs)",
     },
     note: "速度比は同じ TypeScript エンジン種別内の比較に限定しています。診断範囲は異なるため、精度の同等性を示すものではありません。JavaScript TypeScript エンジンの vue-tsc は同じ実行の参考値として掲載し、エンジンをまたぐ速度比は算出しません。",
@@ -33,6 +34,7 @@ const TEXT = {
     groups: {
       "typescript-js": "JavaScript TypeScript 引擎 (tsc)",
       "tsgo-native": "原生 TypeScript 引擎 (tsgo)",
+      "bun-native": "原生 TypeScript 移植版 (Bun)",
       "tsrs-native": "原生 TypeScript 移植版 (tsrs)",
     },
     note: "速度比仅比较使用相同 TypeScript 引擎类别的工具。诊断覆盖范围可能不同，因此这不代表准确性相同。使用 JavaScript TypeScript 引擎的 vue-tsc 仅作为同次运行的时间参考，不计算跨引擎速度比。",
@@ -57,6 +59,7 @@ const TEXT = {
     groups: {
       "typescript-js": "Moteur TypeScript JavaScript (tsc)",
       "tsgo-native": "Moteur TypeScript natif (tsgo)",
+      "bun-native": "Portage TypeScript natif (Bun)",
       "tsrs-native": "Portage TypeScript natif (tsrs)",
     },
     note: "Les rapports comparent uniquement les outils d’une même classe de moteur TypeScript. La couverture des diagnostics peut différer : cela ne démontre pas une précision équivalente. vue-tsc, qui utilise le moteur TypeScript JavaScript, figure comme référence chronométrée lors de la même exécution, sans rapport entre moteurs différents.",
@@ -82,6 +85,7 @@ const TEXT = {
     groups: {
       "typescript-js": "Mecanismo TypeScript JavaScript (tsc)",
       "tsgo-native": "Mecanismo TypeScript nativo (tsgo)",
+      "bun-native": "Port nativo de TypeScript (Bun)",
       "tsrs-native": "Port nativo de TypeScript (tsrs)",
     },
     note: "As razões comparam apenas ferramentas da mesma classe de mecanismo TypeScript. A cobertura dos diagnósticos pode diferir; isso não demonstra precisão equivalente. O vue-tsc, que usa o mecanismo TypeScript JavaScript, aparece como referência de tempo da mesma execução, sem razão entre mecanismos diferentes.",
