@@ -142,7 +142,6 @@ export type $ConstructorEmitPropsFactory<F, O extends PropertyKey> = <P, E>(
 import type * as __vizeEmitTypes from "./virtual-ts-emits.js" with { "resolution-mode": "import" };
 type $NativeEmitPropsFactory<C> = __vizeEmitTypes.$NativeEmitPropsFactory<C>;
 export type $EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;
-
 // Component usage helpers shared by every generated module in a batch project.
 export type IsAny<T> = $IsAny<T>;
 export type ComponentGlobalHtmlAttrs = $ComponentGlobalHtmlAttrs;
@@ -459,36 +458,10 @@ export type $RequiredSlots<__S, __P> =
         : [$MissingRequiredSlots<__S, __P>] extends [never]
           ? {}
           : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };
-// The slots of a native functional component's call result `N`; every other
-// provider keeps its own slot navigation and stays open here. Declared once so
-// a usage instantiates it instead of spelling it, and a generated component
-// stops at the marker check its props already made.
-export type $NativeSlotContract<C, N> =
-  $IsGeneratedComponent<C> extends true
-    ? any
-    : 0 extends 1 & C
-      ? any
-      : [C] extends [abstract new (...args: never[]) => unknown]
-        ? any
-        : 0 extends 1 & N
-          ? any
-          : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N
-            ? [__N] extends [never]
-              ? any
-              : __N extends { __ctx?: { slots: infer __S } }
-                ? 0 extends 1 & __S
-                  ? any
-                  : unknown extends __S
-                    ? any
-                    : [__S] extends [never]
-                      ? any
-                      : __S
-                : any
-            : any;
-// A type the installed `vue` lacks is an error type; it contributes nothing.
-export type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } }
-  ? {}
-  : T;
+// prettier-ignore
+export type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;
+// prettier-ignore
+export type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;
 export type $SlotChildren<__S, __K extends PropertyKey> =
   $IsAny<__S> extends true
     ? any

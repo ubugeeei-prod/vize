@@ -80,13 +80,17 @@
         "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
       },
       "after": {
-        "bytes": 20645,
-        "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+        "bytes": 20057,
+        "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
       },
       "hunks": [
         {
+          "before": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n\n// Component usage helpers",
+          "after": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n// Component usage helpers"
+        },
+        {
           "before": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n",
-          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// The slots of a native functional component's call result `N`; every other\n// provider keeps its own slot navigation and stays open here. Declared once so\n// a usage instantiates it instead of spelling it, and a generated component\n// stops at the marker check its props already made.\nexport type $NativeSlotContract<C, N> =\n  $IsGeneratedComponent<C> extends true\n    ? any\n    : 0 extends 1 & C\n      ? any\n      : [C] extends [abstract new (...args: never[]) => unknown]\n        ? any\n        : 0 extends 1 & N\n          ? any\n          : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N\n            ? [__N] extends [never]\n              ? any\n              : __N extends { __ctx?: { slots: infer __S } }\n                ? 0 extends 1 & __S\n                  ? any\n                  : unknown extends __S\n                    ? any\n                    : [__S] extends [never]\n                      ? any\n                      : __S\n                : any\n            : any;\n// A type the installed `vue` lacks is an error type; it contributes nothing.\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } }\n  ? {}\n  : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
+          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// prettier-ignore\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// prettier-ignore\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
         }
       ]
     },
@@ -97,13 +101,17 @@
         "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
       },
       "after": {
-        "bytes": 20645,
-        "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+        "bytes": 20057,
+        "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
       },
       "hunks": [
         {
+          "before": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n\n// Component usage helpers",
+          "after": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n// Component usage helpers"
+        },
+        {
           "before": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n",
-          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// The slots of a native functional component's call result `N`; every other\n// provider keeps its own slot navigation and stays open here. Declared once so\n// a usage instantiates it instead of spelling it, and a generated component\n// stops at the marker check its props already made.\nexport type $NativeSlotContract<C, N> =\n  $IsGeneratedComponent<C> extends true\n    ? any\n    : 0 extends 1 & C\n      ? any\n      : [C] extends [abstract new (...args: never[]) => unknown]\n        ? any\n        : 0 extends 1 & N\n          ? any\n          : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N\n            ? [__N] extends [never]\n              ? any\n              : __N extends { __ctx?: { slots: infer __S } }\n                ? 0 extends 1 & __S\n                  ? any\n                  : unknown extends __S\n                    ? any\n                    : [__S] extends [never]\n                      ? any\n                      : __S\n                : any\n            : any;\n// A type the installed `vue` lacks is an error type; it contributes nothing.\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } }\n  ? {}\n  : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
+          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// prettier-ignore\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// prettier-ignore\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
         }
       ]
     },
@@ -114,13 +122,17 @@
         "sha256": "9e62f81ab0c3f8a2c3c13be6e7a021718b55c224b5325e88ab933e34940c012e"
       },
       "after": {
-        "bytes": 20645,
-        "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+        "bytes": 20057,
+        "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
       },
       "hunks": [
         {
+          "before": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n\n// Component usage helpers",
+          "after": "$EmitPropsFactory<C> = __vizeEmitTypes.$EmitPropsFactory<C>;\n// Component usage helpers"
+        },
+        {
           "before": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n",
-          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// The slots of a native functional component's call result `N`; every other\n// provider keeps its own slot navigation and stays open here. Declared once so\n// a usage instantiates it instead of spelling it, and a generated component\n// stops at the marker check its props already made.\nexport type $NativeSlotContract<C, N> =\n  $IsGeneratedComponent<C> extends true\n    ? any\n    : 0 extends 1 & C\n      ? any\n      : [C] extends [abstract new (...args: never[]) => unknown]\n        ? any\n        : 0 extends 1 & N\n          ? any\n          : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N\n            ? [__N] extends [never]\n              ? any\n              : __N extends { __ctx?: { slots: infer __S } }\n                ? 0 extends 1 & __S\n                  ? any\n                  : unknown extends __S\n                    ? any\n                    : [__S] extends [never]\n                      ? any\n                      : __S\n                : any\n            : any;\n// A type the installed `vue` lacks is an error type; it contributes nothing.\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } }\n  ? {}\n  : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
+          "after": "          : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };\n// prettier-ignore\nexport type $NativeSlotContract<C, N> = $IsGeneratedComponent<C> extends true ? any : 0 extends (1 & C) ? any : [C] extends [abstract new (...args: never[]) => unknown] ? any : 0 extends (1 & N) ? any : (N extends { __ctx?: { slots: unknown } } ? N : never) extends infer __N ? [__N] extends [never] ? any : __N extends { __ctx?: { slots: infer __S } } ? 0 extends (1 & __S) ? any : unknown extends __S ? any : [__S] extends [never] ? any : __S : any : any;\n// prettier-ignore\nexport type $ResolvedVueType<T> = { v: T } extends { v: { readonly __vizeUnresolved: true } } ? {} : T;\nexport type $SlotChildren<__S, __K extends PropertyKey> =\n"
         }
       ]
     }

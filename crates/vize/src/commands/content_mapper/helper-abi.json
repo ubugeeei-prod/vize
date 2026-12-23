@@ -144,15 +144,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         }
       ]
     },
@@ -212,7 +212,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         }
       ]
     },
@@ -268,7 +268,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "24a4328c9a7b8b22fc1f16ece622b8886ecb12c26b2f002c9bfbe99c0034f0b7"
+          "sha256": "e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85"
         }
       ]
     }
