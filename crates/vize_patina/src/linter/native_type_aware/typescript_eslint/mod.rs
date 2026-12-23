@@ -21,7 +21,7 @@ use crate::linter::corsa_session::{
     ComputedMemberQuery, ExpressionFact, ExpressionQuery, PredicateRequest as ShapeCall,
 };
 use corsa::lint::LintNode;
-use facts::{Wants, queries};
+use facts::{Wants, changes_in_place, queries};
 use names::{RULES, corsa_name, static_rule};
 use serde_json::Value;
 
@@ -243,6 +243,12 @@ pub(super) fn evaluate(
                     meta.name == *rule && meta.listeners.iter().any(|kind| kind == &node.kind)
                 });
                 if !listens {
+                    continue;
+                }
+                // The checker relations judge every value that flows into an
+                // enum. Facts loaded for other rules must not make the compact
+                // rule judge those values again without their operands.
+                if *rule == "no-unsafe-enum-assignment" && !changes_in_place(node) {
                     continue;
                 }
                 let Some(vize_name) = static_rule(rule) else {

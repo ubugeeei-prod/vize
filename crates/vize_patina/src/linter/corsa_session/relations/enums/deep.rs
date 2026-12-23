@@ -3,12 +3,11 @@ use super::super::checker::{Checker, flags};
 use corsa::api::{TypeHandle, TypeResponse};
 use std::future::Future;
 use std::pin::Pin;
-use vize_l0::{FxHashSet, String as CompactString};
+use vize_l0::{FxHashMap, FxHashSet, String as CompactString};
 
 type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + 'a>>;
 
 const ENUM_LITERAL: u32 = 1 << 15;
-const STRING_LITERAL: u32 = 1 << 10;
 const NUMBER_LITERAL: u32 = 1 << 11;
 const REFERENCE: u32 = 1 << 2;
 const MAX_DEPTH: u8 = 5;
@@ -18,6 +17,9 @@ pub(super) async fn mismatch(
     sender: &TypeResponse,
     receiver: &TypeResponse,
 ) -> bool {
+    if !may_flow(sender) || !may_hold_enum(receiver) {
+        return false;
+    }
     let key = (sender.id.clone(), receiver.id.clone());
     if let Some(known) = checker.enum_mismatches.get(&key) {
         return *known;
@@ -49,11 +51,11 @@ fn deep_mismatch<'a>(
             return false;
         }
         let receiver = constrained(checker, receiver).await;
-        if !may_hold_enum(&receiver) {
+        if !may_hold_enum(&receiver) || primitive_union(checker, &receiver).await {
             return false;
         }
         let sender = constrained(checker, sender).await;
-        if sender.id == receiver.id {
+        if sender.id == receiver.id || !may_flow(&sender) {
             return false;
         }
         if !visited.insert((sender.id.clone(), receiver.id.clone())) {
@@ -86,73 +88,45 @@ fn deep_mismatch<'a>(
                 }
             }
         }
-        let generic =
-            generic_type(checker, &sender).await || generic_type(checker, &receiver).await;
-        if generic && within_generic_members {
+        // Inside a generic's members another generic ends the comparison, so
+        // its own members are not read.
+        if within_generic_members && either_generic(checker, &sender, &receiver).await {
             return false;
         }
+        let mut inner = Vec::new();
         if let Some(receiver) = number_index(checker, &receiver).await
             && may_hold_enum(&receiver)
             && let Some(sender) = number_index(checker, &sender).await
-            && deep_mismatch(
-                checker,
-                sender,
-                receiver,
-                visited,
-                depth + 1,
-                generic || within_generic_members,
-            )
-            .await
         {
-            return true;
+            inner.push((sender, receiver));
         }
         let receiver_parts = enum_parts(checker, &receiver).await;
-        if !receiver_parts.is_empty()
+        // Members of an enum are its values' own (`toFixed`), not receivers.
+        let enum_only = !receiver_parts.is_empty()
             && receiver_parts
                 .iter()
-                .all(|part| part.flags & ENUM_LITERAL != 0)
-        {
+                .all(|part| part.flags & ENUM_LITERAL != 0);
+        if !enum_only {
+            inner.extend(shared_members(checker, &sender, &receiver).await);
+        }
+        inner.retain(|(sender, receiver)| {
+            sender.id != receiver.id && may_flow(sender) && may_hold_enum(receiver)
+        });
+        if inner.is_empty() {
             return false;
         }
-        let receiver = checker.apparent(&receiver).await;
-        let receiver_properties = checker.properties(&receiver).await;
-        if receiver_properties.is_empty() {
-            return false;
-        }
-        // The sender's members are read once a receiver member can hold an
-        // enum at all.
-        let mut sender_properties = None;
-        for receiver_property in receiver_properties {
-            let Some(receiver) = checker.type_of_symbol(&receiver_property).await else {
-                continue;
-            };
-            if !may_hold_enum(&receiver) {
-                continue;
-            }
-            if sender_properties.is_none() {
-                let apparent = checker.apparent(&sender).await;
-                sender_properties = Some(checker.properties(&apparent).await);
-            }
-            let Some(sender_property) = sender_properties
-                .iter()
-                .flatten()
-                .find(|property| property.name == receiver_property.name)
-            else {
-                continue;
-            };
-            if sender_property.id == receiver_property.id {
-                continue;
-            }
-            let Some(sender) = checker.type_of_symbol(sender_property).await else {
-                continue;
-            };
+        // Reading whether a type is generic walks all its arguments, so it
+        // waits until a member is left to compare.
+        let within_generic_members =
+            within_generic_members || either_generic(checker, &sender, &receiver).await;
+        for (sender, receiver) in inner {
             if deep_mismatch(
                 checker,
                 sender,
                 receiver,
                 visited,
                 depth + 1,
-                generic || within_generic_members,
+                within_generic_members,
             )
             .await
             {
@@ -163,10 +137,71 @@ fn deep_mismatch<'a>(
     })
 }
 
+async fn either_generic(
+    checker: &mut Checker<'_>,
+    sender: &TypeResponse,
+    receiver: &TypeResponse,
+) -> bool {
+    generic_type(checker, sender).await || generic_type(checker, receiver).await
+}
+
+/// The types of the members both sides have, in the receiver's order. A member
+/// both sides inherit from one declaration is the same symbol and never
+/// differs, so only the others are typed, in one request per side.
+async fn shared_members(
+    checker: &mut Checker<'_>,
+    sender: &TypeResponse,
+    receiver: &TypeResponse,
+) -> Vec<(TypeResponse, TypeResponse)> {
+    let receiver = checker.apparent(receiver).await;
+    let receivers = checker.property_summary(&receiver).await;
+    if receivers.names.is_empty() {
+        return Vec::new();
+    }
+    let sender = checker.apparent(sender).await;
+    let senders = checker.property_summary(&sender).await;
+    let mut symbols = FxHashMap::default();
+    for (name, symbol) in senders.names.iter().zip(&senders.symbols) {
+        symbols.entry(name).or_insert(symbol);
+    }
+    let (sender_symbols, receiver_symbols): (Vec<_>, Vec<_>) = receivers
+        .names
+        .iter()
+        .zip(&receivers.symbols)
+        .filter_map(|(name, receiver)| {
+            let sender = *symbols.get(name)?;
+            (sender != receiver).then(|| (sender.clone(), receiver.clone()))
+        })
+        .unzip();
+    let receiver_types = checker.types_of_symbols(receiver_symbols).await;
+    let (sender_symbols, receiver_types): (Vec<_>, Vec<_>) = sender_symbols
+        .into_iter()
+        .zip(receiver_types)
+        .filter_map(|(sender, receiver)| Some((sender, receiver.filter(may_hold_enum)?)))
+        .unzip();
+    checker
+        .types_of_symbols(sender_symbols)
+        .await
+        .into_iter()
+        .zip(receiver_types)
+        .filter_map(|(sender, receiver)| Some((sender?, receiver)))
+        .collect()
+}
+
 /// `getBaseConstraintOfType`, asked only of the types that can have a
 /// constraint other than themselves (type variables and compositions).
 async fn constrained(checker: &mut Checker<'_>, ty: TypeResponse) -> TypeResponse {
     if ty.flags & (flags::INSTANTIABLE | flags::UNION) == 0 {
+        return ty;
+    }
+    // A union of types that are their own constraints is its own constraint.
+    if ty.flags & flags::INSTANTIABLE == 0
+        && checker
+            .union_parts(&ty)
+            .await
+            .iter()
+            .all(|part| part.flags & (flags::INSTANTIABLE | flags::UNION) == 0)
+    {
         return ty;
     }
     checker.base_constraint(&ty).await.unwrap_or(ty)
@@ -178,7 +213,23 @@ async fn constrained(checker: &mut Checker<'_>, ty: TypeResponse) -> TypeRespons
 /// `any`, `unknown`, `never` and `object` hold none, so no value assigned to
 /// them can be an unsafe enum flow.
 fn may_hold_enum(ty: &TypeResponse) -> bool {
-    ty.flags & (flags::ENUM_LIKE | flags::UNION | flags::OBJECT | flags::INSTANTIABLE) != 0
+    ty.flags & flags::BOOLEAN == 0
+        && ty.flags & (flags::ENUM_LIKE | flags::UNION | flags::OBJECT | flags::INSTANTIABLE) != 0
+}
+
+/// Whether a value of this type can lose an enum anywhere the relation reads:
+/// a number, a string, or a type that has parts or members. `boolean`, `null`,
+/// `undefined`, `any` and the like never do, whatever they are assigned to.
+pub(super) fn may_flow(ty: &TypeResponse) -> bool {
+    may_hold_enum(ty) || ty.flags & (flags::NUMBER_LIKE | flags::STRING_LIKE) != 0
+}
+
+/// Whether every part of a union is a type that holds no enum, such as
+/// `string | undefined`.
+async fn primitive_union(checker: &mut Checker<'_>, ty: &TypeResponse) -> bool {
+    ty.flags & flags::UNION != 0
+        && ty.flags & flags::ENUM_LIKE == 0
+        && !checker.union_parts(ty).await.iter().any(may_hold_enum)
 }
 
 async fn direct_mismatch(
@@ -224,8 +275,14 @@ async fn direct_mismatch(
         return false;
     }
     for part in enum_parts(checker, sender).await {
-        let kind_matches = (number_enum && part.flags & flags::NUMBER_LIKE != 0)
-            || (string_enum && part.flags & (flags::STRING | STRING_LITERAL) != 0);
+        // `string & { __brand: 'id' }` is a string.
+        let held = checker
+            .parts(&part)
+            .await
+            .iter()
+            .fold(part.flags, |held, member| held | member.flags);
+        let kind_matches = (number_enum && held & flags::NUMBER_LIKE != 0)
+            || (string_enum && held & flags::STRING_LIKE != 0);
         if !kind_matches {
             continue;
         }
@@ -383,16 +440,24 @@ fn collect_enum_names<'a>(
     // visited set ends recursive types. A bound here could hide the enum of
     // a member the bounded comparison reached by a shorter path.
     Box::pin(async move {
-        let ty = checker.base_constraint(&ty).await.unwrap_or(ty);
-        if !visited.insert(ty.id.clone()) {
+        let ty = constrained(checker, ty).await;
+        if !may_hold_enum(&ty) || !visited.insert(ty.id.clone()) {
             return;
         }
-        for part in enum_parts(checker, &ty).await {
+        let parts = enum_parts(checker, &ty).await;
+        // The members of a number or a string (`toFixed`) name no enum.
+        let only_values = parts
+            .iter()
+            .all(|part| part.flags & flags::ENUM_LIKE != 0 || !may_hold_enum(part));
+        for part in parts {
             if part.flags & flags::ENUM != 0 {
                 names.extend(checker.type_texts(&part).await);
             } else if let Some(base) = enum_base(checker, &part).await {
                 names.extend(checker.type_texts(&base).await);
             }
+        }
+        if only_values {
+            return;
         }
         for argument in reference_arguments(checker, &ty).await {
             collect_enum_names(checker, argument, visited, names).await;
@@ -400,10 +465,14 @@ fn collect_enum_names<'a>(
         if let Some(element) = number_index(checker, &ty).await {
             collect_enum_names(checker, element, visited, names).await;
         }
-        for property in checker.properties(&ty).await {
-            if let Some(property) = checker.type_of_symbol(&property).await {
-                collect_enum_names(checker, property, visited, names).await;
-            }
+        let members = checker.property_summary(&ty).await.symbols;
+        for member in checker
+            .types_of_symbols(members)
+            .await
+            .into_iter()
+            .flatten()
+        {
+            collect_enum_names(checker, member, visited, names).await;
         }
     })
 }

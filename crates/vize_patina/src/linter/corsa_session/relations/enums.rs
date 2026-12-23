@@ -14,9 +14,10 @@ pub(in crate::linter) use types::{
 
 use super::checker::{CALL, CONSTRUCT, Checker};
 use super::{Located, Span};
+use crate::linter::corsa_session::promise_facts::PromiseChecker;
 use computed::computed_receivers;
 use corsa::api::{SignatureResponse, TypeResponse};
-use deep::{enum_names, mismatch, number_index, reference_arguments};
+use deep::{enum_names, may_flow, mismatch, number_index, reference_arguments};
 
 pub(super) async fn check(
     checker: &mut Checker<'_>,
@@ -30,7 +31,7 @@ pub(super) async fn check(
             receiver,
             safe_operands,
         } => {
-            let sender = located.ty(translate(*sender))?.clone();
+            let sender = flowing(located, translate(*sender))?;
             let receiver = match receiver {
                 EnumReceiver::TypeAt(span) => located.ty(translate(*span)).cloned(),
                 EnumReceiver::Contextual(span) => {
@@ -55,13 +56,17 @@ pub(super) async fn check(
             is_async,
             safe_operands,
         } => {
-            let mut sender = located.ty(translate(*returned))?.clone();
+            let mut sender = flowing(located, translate(*returned))?;
             let explicit = receiver
                 .and_then(|receiver| located.ty(translate(receiver)))
                 .cloned();
+            // The contextual type of an async function's return is a union with
+            // `PromiseLike`, which hides a returned promise's own value.
             let contextual = match located.handle(translate(*returned)) {
-                Some(handle) => checker.contextual(handle).await,
-                None => None,
+                Some(handle) if !*is_async || explicit.is_none() => {
+                    checker.contextual(handle).await
+                }
+                _ => None,
             };
             let from_context = contextual.is_some();
             let mut receiver = match contextual.or(explicit) {
@@ -92,7 +97,7 @@ pub(super) async fn check(
             safe_operands,
             sources,
         } => {
-            let sender = located.ty(translate(*sender))?.clone();
+            let sender = flowing(located, translate(*sender))?;
             let mut receivers = Vec::new();
             for source in sources {
                 let span = translate(source.span);
@@ -166,6 +171,11 @@ pub(super) async fn call(
     translate: &dyn Fn(Span) -> Span,
 ) -> Vec<Option<EnumMismatch>> {
     let mut replies = vec![None; ask.arguments.len()];
+    if !ask.arguments.iter().any(|argument| {
+        !argument.literal && flowing(located, translate(argument.expression)).is_some()
+    }) {
+        return replies;
+    }
     let Some(handle) = located.handle(translate(ask.call)).cloned() else {
         return replies;
     };
@@ -259,6 +269,12 @@ pub(super) async fn call(
     replies
 }
 
+/// The type of a sender that can lose an enum at all. Every other sender is
+/// settled here, before the checker is asked what receives it.
+fn flowing(located: &Located, sender: Span) -> Option<TypeResponse> {
+    located.ty(sender).filter(|ty| may_flow(ty)).cloned()
+}
+
 async fn parameter_type(
     checker: &mut Checker<'_>,
     signature: &SignatureResponse,
@@ -323,12 +339,17 @@ async fn spread_value(
     number_index(checker, &expression).await
 }
 
+/// The value of a promise reference; any other type, such as an array, is its
+/// own awaited type.
 async fn awaited(checker: &mut Checker<'_>, ty: &TypeResponse) -> TypeResponse {
-    reference_arguments(checker, ty)
+    let Some(value) = reference_arguments(checker, ty).await.into_iter().next() else {
+        return ty.clone();
+    };
+    let thenable = PromiseChecker::new(checker.session())
+        .is_thenable(ty, 0)
         .await
-        .into_iter()
-        .next()
-        .unwrap_or_else(|| ty.clone())
+        .unwrap_or(false);
+    if thenable { value } else { ty.clone() }
 }
 
 /// One sender expression and the operands that make it a bit flag.

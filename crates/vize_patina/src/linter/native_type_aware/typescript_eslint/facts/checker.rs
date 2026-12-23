@@ -28,8 +28,6 @@ pub(in super::super) struct Needs {
     pub property_keys: bool,
     /// Member types reached by destructuring patterns.
     pub destructuring: bool,
-    /// Contextual types of array elements and object property values.
-    pub literal_members: bool,
     /// The `switch` discriminant of a `case`.
     pub switch_cases: bool,
     /// The extended class of a `super(...)` call.
@@ -72,7 +70,6 @@ impl Needs {
     /// The facts the given corsa rules read.
     pub(in super::super) fn for_rules(rules: &[&str]) -> Self {
         let has = |name: &str| rules.contains(&name);
-        let any = |names: &[&str]| names.iter().any(|name| has(name));
         Self {
             detail: DetailRules {
                 mixed_enums: has("no-mixed-enums"),
@@ -85,11 +82,10 @@ impl Needs {
                 returns: has("no-unsafe-return"),
                 unary_minus: has("no-unsafe-unary-minus"),
             },
-            calls: any(&["no-unsafe-argument", "no-unsafe-enum-assignment"]),
-            returns: any(&["no-unsafe-return", "no-unsafe-enum-assignment"]),
+            calls: has("no-unsafe-argument"),
+            returns: has("no-unsafe-return"),
             property_keys: has("no-unsafe-assignment"),
             destructuring: has("no-unsafe-assignment"),
-            literal_members: has("no-unsafe-enum-assignment"),
             switch_cases: has("no-unsafe-enum-comparison"),
             super_calls: has("no-unsafe-call"),
         }
@@ -112,31 +108,23 @@ pub(super) fn detail_at(needs: Needs, parent: &LintNode, key: &str) -> bool {
             rules.argument || rules.call
         }
         ("CallExpression" | "NewExpression", "arguments") | ("TemplateLiteral", "expressions") => {
-            rules.argument || rules.enum_assignment
+            rules.argument
         }
-        ("SpreadElement", "argument") => {
-            rules.argument || rules.assignment || rules.enum_assignment
+        ("SpreadElement", "argument") => rules.argument || rules.assignment,
+        // `fruit += 1` and `fruit++` change an enum in place. The checker
+        // relations judge every value that flows into one.
+        ("AssignmentExpression", "left") => {
+            rules.assignment || (rules.enum_assignment && changes_in_place(parent))
         }
-        ("AssignmentExpression" | "AssignmentPattern", "left" | "right")
+        ("AssignmentExpression", "right")
+        | ("AssignmentPattern", "left" | "right")
         | ("VariableDeclarator", "id" | "init")
-        | ("PropertyDefinition" | "AccessorProperty", "key" | "value") => {
-            rules.assignment || rules.enum_assignment
-        }
-        ("Property", "key" | "value") => rules.assignment || rules.enum_assignment,
+        | ("PropertyDefinition" | "AccessorProperty", "key" | "value")
+        | ("Property", "key" | "value") => rules.assignment,
         ("UpdateExpression", "argument") => rules.enum_assignment,
-        ("TSAsExpression" | "TSTypeAssertion", "expression") => rules.enum_assignment,
-        ("ArrayExpression", "elements") => rules.enum_assignment,
-        ("ReturnStatement", "argument") | ("ArrowFunctionExpression", "body") => {
-            rules.returns || rules.enum_assignment
-        }
-        ("BinaryExpression", "left" | "right") => {
-            rules.enum_comparison
-                || (rules.enum_assignment && matches!(operator, Some("&" | "|" | "^")))
-        }
-        ("UnaryExpression", "argument") => {
-            (rules.unary_minus && operator == Some("-"))
-                || (rules.enum_assignment && operator == Some("~"))
-        }
+        ("ReturnStatement", "argument") | ("ArrowFunctionExpression", "body") => rules.returns,
+        ("BinaryExpression", "left" | "right") => rules.enum_comparison,
+        ("UnaryExpression", "argument") => rules.unary_minus && operator == Some("-"),
         ("SwitchCase", "test") => rules.enum_comparison,
         ("MemberExpression", "object") => rules.member_access,
         ("MemberExpression", "property") => {
@@ -157,11 +145,17 @@ pub(super) fn promise_any_at(needs: Needs, parent: &LintNode, key: &str) -> bool
         )
 }
 
-/// no-unsafe-enum-assignment reads a type assertion's own type as the
-/// receiver of its expression.
-pub(super) fn detail_on_self(node: &LintNode, needs: Needs) -> bool {
-    needs.detail.enum_assignment
-        && matches!(node.kind.as_str(), "TSAsExpression" | "TSTypeAssertion")
+/// Whether a node changes its target in place (`fruit += 1`, `fruit++`) rather
+/// than replacing its value (typescript-eslint `no-unsafe-enum-assignment`).
+pub(in super::super) fn changes_in_place(node: &LintNode) -> bool {
+    match node.kind.as_str() {
+        "UpdateExpression" => true,
+        "AssignmentExpression" => !matches!(
+            node.field_str("operator"),
+            Some("=" | "&&=" | "&=" | "??=" | "^=" | "|=" | "||=")
+        ),
+        _ => false,
+    }
 }
 
 /// Queries for the listener node itself (call signature, own function returns)
@@ -194,17 +188,6 @@ pub(super) fn listener_queries(node: &LintNode, queries: &mut Planner, needs: Ne
         "Property" if needs.property_keys => {
             if let Some(key) = contextual_key(node) {
                 queries.push(contextual(key.range.start, key.range.end));
-            }
-        }
-        "ArrayExpression" if needs.literal_members => {
-            for element in node.child_list("elements").unwrap_or(&[]) {
-                queries.push(contextual(element.range.start, element.range.end));
-            }
-        }
-        "ObjectExpression" if needs.literal_members => {
-            queries.push(contextual(node.range.start, node.range.end));
-            for value in object_values(node) {
-                queries.push(contextual(value.range.start, value.range.end));
             }
         }
         "CallExpression" | "NewExpression" | "TaggedTemplateExpression" => {
@@ -249,14 +232,6 @@ pub(super) fn listener_queries(node: &LintNode, queries: &mut Planner, needs: Ne
     }
 }
 
-fn object_values(node: &LintNode) -> impl Iterator<Item = &LintNode> {
-    node.child_list("properties")
-        .unwrap_or(&[])
-        .iter()
-        .filter(|property| property.kind == "Property")
-        .filter_map(|property| property.child("value"))
-}
-
 /// Facts by query range. Queries are merged per range, so one fact answers
 /// every family that asked about that range.
 pub(super) type ListenerFacts<'a> = FxHashMap<(u32, u32), &'a ExpressionFact>;
@@ -273,25 +248,6 @@ pub(super) fn stamp_listener(node: &mut LintNode, facts: &ListenerFacts<'_>) {
             if let Some(detail) = detail {
                 node.fields
                     .insert("__switchDiscriminantDetail".into(), detail);
-            }
-        }
-        "ArrayExpression" => {
-            if let Some(elements) = node.child_lists.get_mut("elements") {
-                for element in elements {
-                    stamp_contextual(element, contextuals);
-                }
-            }
-        }
-        "ObjectExpression" => {
-            stamp_contextual(node, contextuals);
-            if let Some(properties) = node.child_lists.get_mut("properties") {
-                for property in properties {
-                    if property.kind == "Property"
-                        && let Some(value) = property.children.get_mut("value")
-                    {
-                        stamp_contextual(value, contextuals);
-                    }
-                }
             }
         }
         "Property" => {
@@ -344,15 +300,6 @@ pub(super) fn stamp_listener(node: &mut LintNode, facts: &ListenerFacts<'_>) {
             }
         }
         _ => {}
-    }
-}
-
-fn stamp_contextual(node: &mut LintNode, contextuals: &ListenerFacts<'_>) {
-    if let Some(contextual) = contextuals
-        .get(&(node.range.start, node.range.end))
-        .and_then(|fact| fact.contextual.clone())
-    {
-        node.fields.insert("__contextualType".into(), contextual);
     }
 }
 
