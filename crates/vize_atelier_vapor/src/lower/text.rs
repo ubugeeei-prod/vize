@@ -130,14 +130,14 @@ fn collect_text_runs<'a>(
                     SourceLocation::STUB
                 };
                 let exp = SimpleExpressionNode::new(text.content, true, loc);
-                push_value(ctx, values, exp, children.len());
+                push_value(ctx, values, exp, children.len(), *run_index);
             }
             TemplateChildNode::Interpolation(interp) => {
                 begin_text_run(run_index, rendered_index);
                 // Dynamic interpolation
                 if let ExpressionNode::Simple(simple) = &interp.content {
                     let exp = SimpleExpressionNode::from_node(simple);
-                    push_value(ctx, values, exp, children.len());
+                    push_value(ctx, values, exp, children.len(), *run_index);
                     *has_interpolation = true;
                 }
             }
@@ -174,16 +174,24 @@ fn collect_text_runs<'a>(
 }
 
 /// Adds a value to the run. Each of the `siblings` adds at most one. A few fit
-/// the first growth step; for more, the first value allocates for all.
+/// the first growth step; for more, a run that opens the element allocates for
+/// all at its first value. Later runs start small: reserving for all siblings
+/// in each would retain memory quadratic in their number.
 #[inline(always)]
 fn push_value<'a>(
     ctx: &TransformContext<'a>,
     values: &mut Vec<'a, Box<'a, SimpleExpressionNode<'a>>>,
     value: SimpleExpressionNode<'a>,
     siblings: usize,
+    run_index: Option<usize>,
 ) {
     if siblings > 4 && values.capacity() == 0 {
-        *values = Vec::with_capacity_in(siblings, &ctx.allocator);
+        let capacity = if run_index == Some(0) {
+            siblings
+        } else {
+            siblings.min(8)
+        };
+        *values = Vec::with_capacity_in(capacity, &ctx.allocator);
     }
     values.push(Box::new_in(value, &ctx.allocator));
 }
