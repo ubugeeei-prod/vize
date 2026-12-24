@@ -38,7 +38,7 @@ const inputs = [
   /^tools\/commands\/davinci\//,
   /^tools\/support\/(?:Cargo\.toml|lib\.rs|editors\/|fixtures\/)/,
   /^tools\/support\/common\.rs$/,
-  /^tools\/support\/(?:command-runtime|json-value)\.ts$/,
+  /^tools\/support\/(?:command-runtime|json-value|repository-layout)\.ts$/,
   /^tools\/support\/compat\/davinci\/lib\/(?:corpus-baseline-contract|corpus-baseline-artifact|ordering|paths)\.ts$/,
   /^tools\/support\/compat\/github\/canonical-corpus-[a-z-]+\.(?:mjs|ts|rs)$/,
   /^tools\/support\/compat\/github\/(?:comparison-base|plan-source-checks|require-needs-success|prepare-vue-benchmarks|release-preflight-github)\.mjs$/,
