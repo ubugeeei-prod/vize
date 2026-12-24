@@ -4,6 +4,10 @@
 //! is not a valid datetime string.
 //! Based on markuplint's `require-datetime` rule.
 //!
+//! Text that is only known at runtime is not checked: an interpolation, a
+//! `v-text` or `v-html`, a slot or a component. A nested HTML element is, since
+//! the standard allows only text in a `<time>` without `datetime`.
+//!
 //! ## Examples
 //!
 //! ### Invalid
@@ -24,7 +28,9 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
-use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupNode, MarkupRule};
+use crate::markup::{
+    MarkupBindingKind, MarkupContext, MarkupElement, MarkupElementKind, MarkupNode, MarkupRule,
+};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::ElementNode;
 
@@ -49,23 +55,12 @@ impl RequireDatetime {
             return;
         }
 
-        if Self::has_datetime_binding(element) {
+        if Self::has_datetime_binding(element) || Self::has_content_directive(element) {
             return;
         }
 
         let mut text_content = String::default();
-        let mut has_dynamic_content = false;
-        element.walk_children(&mut |child| match child {
-            MarkupNode::Text(text) => {
-                text_content.push_str(text.content());
-            }
-            MarkupNode::Interpolation(_) => {
-                has_dynamic_content = true;
-            }
-            _ => {}
-        });
-
-        if has_dynamic_content {
+        if Self::collect_text(element, &mut text_content) {
             return;
         }
 
@@ -74,6 +69,40 @@ impl RequireDatetime {
             let help = ctx.t("html/require-datetime.help");
             ctx.warn_at_with_help(message, element.range(), help);
         }
+    }
+
+    /// Append the static text of `element`. Returns whether some of it is dynamic.
+    fn collect_text(element: &MarkupElement<'_>, text_content: &mut String) -> bool {
+        let mut is_dynamic = false;
+        element.walk_children(&mut |child| match child {
+            MarkupNode::Text(text) => text_content.push_str(text.content()),
+            MarkupNode::Interpolation(_) => is_dynamic = true,
+            MarkupNode::Element(child) => match child.kind() {
+                MarkupElementKind::Component | MarkupElementKind::Slot => is_dynamic = true,
+                MarkupElementKind::Template => {
+                    is_dynamic |= Self::collect_text(&child, text_content);
+                }
+                _ => {}
+            },
+            _ => {}
+        });
+        is_dynamic
+    }
+
+    /// Whether a directive replaces the content of `element`.
+    fn has_content_directive(element: &MarkupElement<'_>) -> bool {
+        let mut found = false;
+        element.walk_directives(&mut |directive| {
+            found |= match directive.name() {
+                "text" | "html" => true,
+                "bind" => {
+                    directive.is_static_arg_exact("textContent")
+                        || directive.is_static_arg_exact("innerHTML")
+                }
+                _ => false,
+            };
+        });
+        found
     }
 
     fn has_datetime_binding(element: &MarkupElement<'_>) -> bool {
@@ -154,6 +183,28 @@ mod tests {
         let linter = create_linter();
         let result = linter.lint_template(r#"<time :datetime="date">some text</time>"#, "test.vue");
         assert_eq!(result.warning_count, 0);
+    }
+
+    #[test]
+    fn only_static_text_and_nested_elements_are_reported() {
+        let source = include_str!(
+            "../../../../../tests/_fixtures/differential/linter/require-datetime-dynamic-text/Case.vue.txt"
+        );
+        let result = create_linter().lint_sfc(source, "Case.vue");
+        let reported: Vec<&str> = result
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| source.get(diagnostic.start as usize..))
+            .filter_map(|element| element.lines().next())
+            .collect();
+        assert_eq!(
+            reported,
+            [
+                r#"<time><template v-if="date">Christmas</template></time>"#,
+                r#"<time><span>{{ date }}</span></time>"#,
+                r#"<time :title="date">Tuesday</time>"#,
+            ]
+        );
     }
 
     #[test]
