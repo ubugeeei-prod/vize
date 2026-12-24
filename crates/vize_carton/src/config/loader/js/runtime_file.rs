@@ -80,9 +80,14 @@ impl NodeRuntimeFile {
 
     pub(in crate::config::loader) fn command(&self, config_path: &Path) -> Command {
         #[cfg(not(target_arch = "wasm32"))]
-        let mut command = crate::js_runtime::JsRuntime::find_or_node().command();
+        let command = crate::js_runtime::JsRuntime::find_or_node().command();
         #[cfg(target_arch = "wasm32")]
-        let mut command = Command::new("node");
+        let command = Command::new("node");
+        self.command_with(command, config_path)
+    }
+
+    /// Adds the evaluator and the config to a command that starts a runtime.
+    fn command_with(&self, mut command: Command, config_path: &Path) -> Command {
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
