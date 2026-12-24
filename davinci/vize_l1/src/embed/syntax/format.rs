@@ -23,6 +23,7 @@ pub const FORMAT_PARSE_OPTIONS: ParseOptions = ParseOptions {
     allow_v8_intrinsics: true,
     preserve_parens: false,
     enable_ident_hashes: false,
+    allow_ambient_module_attributes: false,
 };
 
 /// The parse a JavaScript source type receives under the formatter profile.

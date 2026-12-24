@@ -314,6 +314,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 && import_kind == ImportOrExportKind::Value
                 && specifiers.len() == 1
                 && specifiers[0].name() == "type"
+                // `import source type from 'source'` still has its `from`.
+                && !self.at(Kind::From)
             {
                 return specifiers;
             }
@@ -361,7 +363,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     /// [Import Attributes](https://tc39.es/proposal-import-attributes)
-    fn parse_import_attributes(&mut self) -> Option<WithClause<'a>> {
+    pub(crate) fn parse_import_attributes(&mut self) -> Option<WithClause<'a>> {
         let keyword_kind = self.cur_kind();
         let keyword = match keyword_kind {
             Kind::With => WithClauseKeyword::With,
@@ -995,7 +997,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 let literal = self.parse_literal_string();
                 // ModuleExportName : StringLiteral
                 // It is a Syntax Error if IsStringWellFormedUnicode(the SV of StringLiteral) is false.
-                if literal.lone_surrogates || !literal.is_string_well_formed_unicode() {
+                if literal.lone_surrogates {
                     self.error(diagnostics::export_lone_surrogate(literal.span));
                 }
                 ModuleExportName::StringLiteral(literal)

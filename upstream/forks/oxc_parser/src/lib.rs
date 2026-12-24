@@ -268,6 +268,15 @@ pub struct ParseOptions {
     ///
     /// Default: `true`
     pub enable_ident_hashes: bool,
+
+    /// Read the import attributes of an ambient module (TypeScript 7.1):
+    /// `declare module "*.css" with { type: "css" } {}`.
+    ///
+    /// The AST has no place for them, so only a caller that asks whether the
+    /// source is valid may set this. A printer would lose them.
+    ///
+    /// Default: `false`
+    pub allow_ambient_module_attributes: bool,
 }
 
 impl Default for ParseOptions {
@@ -279,6 +288,7 @@ impl Default for ParseOptions {
             preserve_parens: true,
             allow_v8_intrinsics: false,
             enable_ident_hashes: true,
+            allow_ambient_module_attributes: false,
         }
     }
 }

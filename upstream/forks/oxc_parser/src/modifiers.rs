@@ -582,6 +582,7 @@ impl<C: Config> ParserImpl<'_, C> {
             if (stop_on_start_of_class_static_block && next_kind == Kind::LCurly)
                 || seen_modifier_kinds.contains(ModifierKind::Static)
                 || !Self::can_follow_modifier(next_kind)
+                || self.cur_token().escaped()
             {
                 return None;
             }
@@ -594,7 +595,8 @@ impl<C: Config> ParserImpl<'_, C> {
     }
 
     pub(crate) fn parse_contextual_modifier(&mut self, kind: Kind) -> bool {
-        if self.at(kind) && self.next_token_can_follow_modifier() {
+        // An escaped `get`, `set` or `static` is a name, never a keyword.
+        if self.at(kind) && self.next_token_can_follow_modifier() && !self.cur_token().escaped() {
             self.bump_any();
             true
         } else {
