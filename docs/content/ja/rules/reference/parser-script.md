@@ -22,6 +22,7 @@ Vue SFC では、元の `.vue` ファイル内の位置を示します。JavaScr
 
 `src` による読み込みと、`lang="coffee"` のようなほかの `lang` のブロックは報告しません。
 Flow のファイルと、トップレベルで `return` する CommonJS モジュールも報告しません。
+型注釈のある JavaScript は、`@flow` コメントがなくても Flow とみなし、構文を検査しません。
 
 ## 悪い例
 

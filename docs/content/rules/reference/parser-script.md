@@ -19,7 +19,8 @@ what it declares. Findings that would only follow from that, such as "variable i
 the template, are left out. Rules that do not need the script still run.
 
 A `src` import and a block with another `lang`, such as `lang="coffee"`, are not reported.
-Neither is a Flow file, nor a CommonJS module that returns at its top level.
+Neither is a Flow file, nor a CommonJS module that returns at its top level. JavaScript with type
+annotations counts as Flow even without a `@flow` comment, so its syntax is not checked.
 
 ## Bad
 

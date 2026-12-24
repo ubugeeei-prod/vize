@@ -115,3 +115,12 @@ loop and expression type arguments, plus `Lexer::seat`, `Source::position_at`
 and the `ParserConfig::MARKUP` constant. Carry them on an upstream upgrade
 (#8987). The TSRX grammar itself lives in `vize_l1::markup::tsrx`; see
 `docs/davinci/decisions/2026-11-09-6858-tsrx-markup-hook.md`.
+
+Vize corrects how valid modules are read, so that `vize lint` can report syntax
+errors without reporting valid files. A string export name is refused only for a
+lone surrogate the lexer decoded; the removed second check read the decoded text
+again and panicked on `"\\u"`. `import source type from "x"` keeps its `from`.
+An escaped `get`, `set` or `static` in a class or object is a name.
+`ParseOptions::allow_ambient_module_attributes` reads
+`declare module "*.css" with { type: "css" } {}` of TypeScript 7.1. It is off by
+default because the pinned AST cannot hold the attributes.

@@ -5,6 +5,7 @@
 //! undefined.
 
 use oxc_allocator::Allocator;
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{ParseOptions, ParserReturn};
 use oxc_span::SourceType;
 use vize_atelier_sfc::SfcScriptBlock;
@@ -14,7 +15,8 @@ use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
 use crate::linter::script_rules::parse_module;
-use crate::linter::sfc_scripts::{SfcScripts, lint_language};
+use crate::linter::sfc_scripts::SfcScripts;
+use crate::rules::script::script_source_type;
 
 const SCRIPT_PARSE_RULE: &str = "parser/script";
 
@@ -26,8 +28,11 @@ fn is_broken(parsed: &ParserReturn<'_>) -> bool {
     parsed.panicked || !parsed.diagnostics.is_empty()
 }
 
-/// The syntax error of a script at `offset`, at the parser's own position.
-fn broken_script(parsed: &ParserReturn<'_>, offset: usize, len: usize) -> LintDiagnostic {
+/// The parser's own error and its place in a script of `len` bytes.
+fn syntax_error<'p>(
+    parsed: &'p ParserReturn<'_>,
+    len: usize,
+) -> (Option<&'p OxcDiagnostic>, usize, usize) {
     // The error that stopped the parser is its last one.
     let error = if parsed.panicked {
         parsed.diagnostics.last()
@@ -45,15 +50,7 @@ fn broken_script(parsed: &ParserReturn<'_>, offset: usize, len: usize) -> LintDi
         let start = (label.offset() as usize).min(len);
         (start, start.saturating_add(label.len() as usize).min(len))
     });
-    LintDiagnostic::error(
-        SCRIPT_PARSE_RULE,
-        error.map_or_else(
-            || "Unexpected token".into(),
-            |error| error.message.to_compact_string(),
-        ),
-        (offset + start) as u32,
-        (offset + end) as u32,
-    )
+    (error, start, end)
 }
 
 /// Vize lints this block's own text: it is not an `src` import, and its
@@ -68,6 +65,16 @@ fn is_readable(block: &SfcScriptBlock<'_>) -> bool {
         })
 }
 
+/// The language a block is written in. Without `lang` it is JavaScript.
+fn block_language(lang: Option<&str>) -> SourceType {
+    match lang.map(|lang| lang.trim().to_ascii_lowercase()).as_deref() {
+        Some("ts" | "typescript") => SourceType::ts(),
+        Some("tsx") => SourceType::tsx(),
+        _ => SourceType::jsx(),
+    }
+    .with_module(true)
+}
+
 impl LintResult {
     /// Report the syntax error of a parsed module, if it has one.
     #[inline]
@@ -80,16 +87,18 @@ impl LintResult {
         if is_broken(parsed)
             && let Ok(language) = SourceType::from_path(self.filename.as_str())
         {
-            let language = match (language.is_javascript(), language.is_commonjs()) {
-                (true, true) => language.with_jsx(true),
-                (true, false) => language.with_unambiguous(true).with_jsx(true),
-                (false, _) => language,
-            };
-            self.confirm_broken_script(source, offset, language);
+            let language = language.with_jsx(language.is_javascript() || language.is_jsx());
+            if language.is_javascript() && !language.is_commonjs() {
+                // The name does not say whether this is a script or a module.
+                let languages = [language.with_unambiguous(true), language.with_module(true)];
+                self.confirm_broken_script(source, offset, &languages);
+            } else {
+                self.confirm_broken_script(source, offset, &[language]);
+            }
         }
     }
 
-    /// Report the script if it is also broken in its own `language`.
+    /// Report the script if it is also broken in each of its own `languages`.
     ///
     /// Rules read every script as TypeScript, which refuses valid JSX in a `.js`
     /// file, the bare constants of a `.d.ts` file, and a `for await` loop at the
@@ -99,25 +108,56 @@ impl LintResult {
     /// parser reads past in a `.d.ts` file, such as a second `declare`, is an
     /// error to TypeScript only when it checks libraries.
     #[cold]
-    fn confirm_broken_script(&mut self, source: &str, offset: usize, language: SourceType) {
+    fn confirm_broken_script(&mut self, source: &str, offset: usize, languages: &[SourceType]) {
         let allocator = Allocator::default();
-        let options = ParseOptions {
-            // A `.js` file can be a CommonJS module, whose top level may return.
-            allow_return_outside_function: language.is_javascript() && language.is_unambiguous(),
-            ..ParseOptions::default()
-        };
-        let parsed = parse_module(&allocator, source, language, options);
-        let broken = if language.is_typescript_definition() {
-            parsed.panicked
-        } else {
-            is_broken(&parsed) && !parsed.is_flow_language
-        };
-        if broken {
-            self.diagnostics
-                .push(broken_script(&parsed, offset, source.len()));
-            self.error_count += 1;
+        let mut first = None;
+        for &language in languages {
+            let options = ParseOptions {
+                // A `.js` file can be a CommonJS module, whose top level may return.
+                allow_return_outside_function: language.is_javascript()
+                    && language.is_unambiguous(),
+                allow_ambient_module_attributes: true,
+                ..ParseOptions::default()
+            };
+            let parsed = parse_module(&allocator, source, language, options);
+            let broken = if language.is_typescript_definition() {
+                parsed.panicked
+            } else {
+                is_broken(&parsed) && !parsed.is_flow_language
+            };
+            if !broken {
+                return;
+            }
+            first.get_or_insert((language, parsed));
         }
+        let Some((language, parsed)) = first else {
+            return;
+        };
+        let (error, start, end) = syntax_error(&parsed, source.len());
+        if language.is_javascript() && holds_types(&allocator, source, start) {
+            return;
+        }
+        self.diagnostics.push(LintDiagnostic::error(
+            SCRIPT_PARSE_RULE,
+            error.map_or_else(
+                || "Unexpected token".into(),
+                |error| error.message.to_compact_string(),
+            ),
+            (offset + start) as u32,
+            (offset + end) as u32,
+        ));
+        self.error_count += 1;
     }
+}
+
+/// JavaScript stops at `error` where TypeScript reads on: the file holds types.
+///
+/// Only Flow has types in JavaScript, and its library definitions carry no
+/// `@flow` comment. No parser here can say whether such a file is broken.
+fn holds_types(allocator: &Allocator, source: &str, error: usize) -> bool {
+    let typed = script_source_type().with_jsx(true).with_module(true);
+    let parsed = parse_module(allocator, source, typed, ParseOptions::default());
+    !is_broken(&parsed) || syntax_error(&parsed, source.len()).1 > error
 }
 
 /// Whether a block that something already parsed matches `test`.
@@ -184,8 +224,11 @@ fn append_broken_blocks(result: &mut PendingLintResult, scripts: &SfcScripts<'_>
         if let Some(block) = block.filter(|block| is_readable(block))
             && parsed.is_some_and(is_broken)
         {
-            let language = lint_language(block.lang.as_deref()).with_module(true);
-            found.confirm_broken_script(&block.content, block.loc.start, language);
+            found.confirm_broken_script(
+                &block.content,
+                block.loc.start,
+                &[block_language(block.lang.as_deref())],
+            );
         }
     }
     result.append_rules(found);
