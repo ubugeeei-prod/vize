@@ -67,7 +67,9 @@ export function validatePublishedSnapshot(
   );
   if (measuresBun)
     requireValue(
-      typeof input.versions?.bun === "string" && HASH.test(input.binaries?.bun ?? ""),
+      typeof input.versions?.bun === "string" &&
+        input.versions.bun.trim() &&
+        HASH.test(input.binaries?.bun ?? ""),
       "missing bun version or binary hash",
     );
   requireValue(

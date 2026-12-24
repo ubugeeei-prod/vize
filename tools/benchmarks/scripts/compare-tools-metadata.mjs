@@ -133,6 +133,10 @@ export function buildMetadata({ args, inputDir, files, totalBytes, taskList, opt
       nodeOptions: process.env.NODE_OPTIONS?.trim() || null,
     },
     commands: buildCommands(files.length, options),
-    fairness: buildFairnessNotes(files.length, taskList.includes("vite-dev")),
+    fairness: buildFairnessNotes(
+      files.length,
+      taskList.includes("vite-dev"),
+      process.env.VIZE_TOOL_BENCH_HOSTS_DIR || undefined,
+    ),
   };
 }
