@@ -42,6 +42,7 @@ jobs {
           `sparse-checkout` = """
           /package.json
           /tools/support/compat/github/plan-product-integrations.ts
+          /tools/support/repository-layout.ts
 
           """
         }

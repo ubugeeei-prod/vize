@@ -23,6 +23,7 @@ const runtimeFiles = [
   "tools/support/compat/github/full-qualification-channel.ts",
   "tools/support/compat/github/plan-check-inputs.ts",
   "tools/support/github/opinionated-source-inputs.ts",
+  "tools/support/repository-layout.ts",
 ];
 const plannerPath = "tools/support/compat/github/plan-check-inputs.ts";
 const workflow = parse(readAutomationPrograms(join(root, ".github/workflows/check.yml"), "utf8"));

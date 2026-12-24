@@ -17,7 +17,7 @@ const beforeCheckout =
   ].join("\n") + "\n";
 const afterCheckout = beforeCheckout.replace(
   "/tools/support/github/opinionated-source-inputs.ts",
-  `${helper}\n/tools/support/github/opinionated-source-inputs.ts`,
+  `${helper}\n/tools/support/github/opinionated-source-inputs.ts\n/tools/support/repository-layout.ts`,
 );
 
 /** Authenticate only the reviewed routing fields before the immutable job digests. */

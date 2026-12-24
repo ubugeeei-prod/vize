@@ -49,6 +49,7 @@ const runtimeFiles = [
   "crates/vize_carton/src/config/loader/vite-runtime.mjs",
   comparisonPath,
   sourcePath,
+  "tools/support/repository-layout.ts",
 ].sort();
 
 function git(cwd: string, ...args: string[]) {

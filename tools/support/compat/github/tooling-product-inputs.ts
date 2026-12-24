@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { inRustRoots } from "../../repository-layout.ts";
 
 /**
  * Audited product ownership for the original instance-global CLI campaign.
@@ -53,8 +54,8 @@ const readsNativeProducer = (reference: string): boolean => {
 };
 const changesCliProducer = (file: string): boolean =>
   /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml)$/u.test(file) ||
-  /^(?:\.cargo|\.github|davinci|vendor)\//u.test(file) ||
-  /^crates\/(?!vize_vitrine(?:\/|$))/u.test(file) ||
+  /^(?:\.cargo|\.github|vendor)\//u.test(file) ||
+  (inRustRoots(file) && !/^crates\/vize_vitrine(?:\/|$)/u.test(file)) ||
   /^npm\/cli(?:\/|$)/u.test(file) ||
   /^tests\/fixtures\/typechecker\/undeclared-instance-globals-10617(?:\/|$)/u.test(file) ||
   /^tools\/support\/compat\/github\/(?:source-cli[^/]*|plan-tooling-tests\.mjs|tooling-product-inputs\.ts)$/u.test(

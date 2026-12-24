@@ -11,6 +11,7 @@ import {
   isSharedRustInput,
   isToolingOnlyInput,
 } from "./plan-source-checks.ts";
+import { inJavascriptRoots } from "../../repository-layout.ts";
 
 const packageName = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const contexts = new Set(["pull_request", "merge_group"]);
@@ -122,7 +123,8 @@ export function planAffectedRust(
     }
     // Mixed PRs do not turn an affected crate into a workspace rebuild merely
     // because they also adjust a package wrapper or a tooling unit test.
-    if (/^(?:npm\/|playground\/|examples\/)/.test(path) || isToolingOnlyInput(path)) continue;
+    if (inJavascriptRoots(path) || /^(?:playground|examples)\//.test(path)) continue;
+    if (isToolingOnlyInput(path)) continue;
     // Zed has its own [workspace] and is checked by the editor lane.
     if (path.startsWith("editors/zed/")) {
       excludedPaths.push(path);

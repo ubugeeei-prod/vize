@@ -22,6 +22,7 @@ steps = new Listing {
       /tools/support/compat/github/comparison-base.ts
       /tools/support/compat/github/full-qualification-channel.ts
       /tools/support/github/opinionated-source-inputs.ts
+      /tools/support/repository-layout.ts
 
       """
     }
