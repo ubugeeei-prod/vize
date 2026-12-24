@@ -6,7 +6,7 @@ on:
   # Not a required check, so a queue run gated nothing while it competed with
   # every queue entry for runners. main gets a post-merge run per commit instead.
   push:
-    branches: [ main ]
+    branches: [main]
   schedule:
     - cron: "43 3 * * *"
   workflow_dispatch:
