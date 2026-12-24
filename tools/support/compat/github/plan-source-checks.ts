@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { inJavascriptRoots, inRustRoots } from "../../repository-layout.ts";
 
 const censusScripts = new Set([
   "tools/support/compat/davinci/croquis-consumers.ts",
@@ -116,9 +117,8 @@ export function planSourceChecks(
       continue;
     }
     if (
-      /^(crates\/|davinci\/|upstream\/forks\/|\.cargo\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
-        path,
-      )
+      inRustRoots(path) ||
+      /^(upstream\/forks\/|\.cargo\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(path)
     ) {
       result.rust = true;
       result.js = true;
@@ -130,7 +130,8 @@ export function planSourceChecks(
         result.playground = true;
       }
     } else if (
-      /^(npm\/|tests\/|playground\/|editors\/|package\.json$|pnpm-|tools\/config\/)/.test(path)
+      inJavascriptRoots(path) ||
+      /^(tests\/|playground\/|editors\/|package\.json$|pnpm-|tools\/config\/)/.test(path)
     ) {
       result.js = true;
       if (

@@ -25,7 +25,7 @@ const inputs = job.steps.find((step: { uses?: string }) =>
 ).with;
 const command = job.steps.find((step: { id?: string }) => step.id === "plan").run;
 const planner = "tools/support/compat/github/plan-product-integrations.ts";
-const runtime = ["package.json", planner].sort();
+const runtime = ["package.json", planner, "tools/support/repository-layout.ts"].sort();
 
 function put(cwd: string, file: string, text: string) {
   mkdirSync(dirname(join(cwd, file)), { recursive: true });

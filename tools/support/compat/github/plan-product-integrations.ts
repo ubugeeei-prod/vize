@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { inRustRoots } from "../../repository-layout.ts";
 
 export type ProductIntegrationPlan = {
   nuxt: boolean;
@@ -21,7 +22,7 @@ const ALL: ProductIntegrationPlan = {
 };
 
 const shared =
-  /^(package\.json$|pnpm-(lock|workspace)\.yaml$|patches\/|\.npmrc$|\.node-version$|vite\.config\.ts$|tools\/config\/|tools\/support\/compat\/github\/plan-product-integrations\.ts$|tests\/tooling\/plan-product-integrations\.test\.ts$|\.github\/actions\/(setup-ubuntu-archive|cache-vp-bootstrap)\/)/;
+  /^(package\.json$|pnpm-(lock|workspace)\.yaml$|patches\/|\.npmrc$|\.node-version$|vite\.config\.ts$|tools\/config\/|tools\/support\/compat\/github\/plan-product-integrations\.ts$|tools\/support\/repository-layout\.ts$|tests\/tooling\/plan-product-integrations\.test\.ts$|\.github\/actions\/(setup-ubuntu-archive|cache-vp-bootstrap)\/)/;
 // These regressions replace the Vite and Nuxt JavaScript adapters in pinned
 // published installations. They do not build or exercise candidate Rust.
 const nuxt =
@@ -32,7 +33,7 @@ const musea =
 // Rust's transitive dependencies are deliberately conservative here; unrelated
 // docs, tooling, and other JS integrations never start a native browser build.
 const museaNative =
-  /^(crates\/|davinci\/|upstream\/forks\/|\.cargo\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|npm\/(native|cli)\/|npm\/builder\/(vite|unplugin|shared)\/|tools\/commands\/build\/|tools\/support\/build\/|tools\/support\/command-runtime\.ts$|tools\/support\/github\/build-napi-package\.ts$|\.github\/actions\/setup-rust|tests\/package\.json$)/;
+  /^(upstream\/forks\/|\.cargo\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|npm\/(native|cli)\/|npm\/builder\/(vite|unplugin|shared)\/|tools\/commands\/build\/|tools\/support\/build\/|tools\/support\/command-runtime\.ts$|tools\/support\/github\/build-napi-package\.ts$|\.github\/actions\/setup-rust|tests\/package\.json$)/;
 
 export function planProductIntegrations(paths: readonly string[]): ProductIntegrationPlan {
   const plan = { ...NONE };
@@ -49,7 +50,7 @@ export function planProductIntegrations(paths: readonly string[]): ProductIntegr
     if (shared.test(file)) return { ...ALL };
     if (nuxt.test(file)) plan.nuxt = true;
     if (musea.test(file)) plan["musea-native"] = plan["musea-browser"] = true;
-    if (museaNative.test(file)) plan["musea-native"] = true;
+    if (inRustRoots(file) || museaNative.test(file)) plan["musea-native"] = true;
     if (file === "tools/support/release/public_acceptance/browser_observation.ts") {
       plan["musea-browser"] = true;
     }

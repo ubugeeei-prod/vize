@@ -19,6 +19,9 @@ const under = (roots: readonly string[], file: string): boolean =>
 /** Whether a repository path lies in a folder that holds Rust packages. */
 export const inRustRoots = (file: string): boolean => under(rustRoots, file);
 
+/** Whether a repository path lies in a folder that holds published JavaScript packages. */
+export const inJavascriptRoots = (file: string): boolean => under(javascriptRoots, file);
+
 /** Whether a repository path lies in a folder that holds product code. */
 export const inProductRoots = (file: string): boolean => under(productRoots, file);
 

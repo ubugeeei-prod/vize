@@ -10,6 +10,7 @@ import {
   isSharedRustInput,
   isToolingOnlyInput,
 } from "./plan-source-checks.ts";
+import { inRustRoots } from "../../repository-layout.ts";
 
 export type JsPackage = {
   name: string;
@@ -130,7 +131,7 @@ export function planAffectedJs(
       if (owner.path !== "docs") changed.add(owner.name);
       continue;
     }
-    if (/^(?:crates\/|davinci\/|upstream\/forks\/)/.test(path) && rust) continue;
+    if ((inRustRoots(path) || path.startsWith("upstream/forks/")) && rust) continue;
     if (isToolingOnlyInput(path)) continue;
     if (path.startsWith("editors/")) continue;
     full = true;

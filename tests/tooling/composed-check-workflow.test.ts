@@ -264,7 +264,8 @@ test("the final report retains its required context, dependencies and complete a
     .join("");
   assert.equal(
     report.steps[0].with["sparse-checkout"],
-    before.steps[0].with["sparse-checkout"].replace(key, key + extra),
+    before.steps[0].with["sparse-checkout"].replace(key, key + extra) +
+      "/tools/support/repository-layout.ts\n",
   );
   // Authenticate both sole replacements before the complete historical check.
   report.steps[0].with["sparse-checkout"] = before.steps[0].with["sparse-checkout"];

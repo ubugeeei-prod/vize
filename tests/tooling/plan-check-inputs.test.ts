@@ -228,6 +228,7 @@ await test("changing shared ownership changes the actual scanner and selector to
       planner,
       "tools/support/compat/github/comparison-base.ts",
       "tools/support/compat/github/full-qualification-channel.ts",
+      "tools/support/repository-layout.ts",
     ]) {
       mkdirSync(join(cwd, path, ".."), { recursive: true });
       writeFileSync(join(cwd, path), readFileSync(new URL(`../../${path}`, import.meta.url)));
@@ -346,6 +347,7 @@ await test("changing selector and task definitions exercises every affected cons
     ".github/workflows/check.yml",
     "tools/support/compat/github/plan-check-inputs.ts",
     "tools/support/github/opinionated-source-inputs.ts",
+    "tools/support/repository-layout.ts",
     "tools/config/vite-plus/tasks/check.ts",
   ]) {
     const plan = planCheckInputs([path]);

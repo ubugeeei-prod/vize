@@ -39,6 +39,7 @@ const runtime = [
   ].map((name) => `tools/support/compat/github/${name}.ts`),
   "tools/support/compat/github/canonical-corpus-selection.mjs",
   "tools/support/json-value.ts",
+  "tools/support/repository-layout.ts",
 ].sort();
 const gateArgs = job.steps
   .find((step: { id?: string }) => step.id === "gate")

@@ -32,6 +32,7 @@ const contracts = {
       "tools/support/compat/github/test-report-markdown.ts",
       "tools/support/compat/github/test-areas.ts",
       "tools/support/json-value.ts",
+      "tools/support/repository-layout.ts",
     ],
   },
 } as const;
