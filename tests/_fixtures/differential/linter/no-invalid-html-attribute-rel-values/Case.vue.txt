@@ -1,0 +1,10 @@
+<template>
+  <link rel="me" href="https://social.example/@vize" />
+  <link rel="Shortcut ICON" href="/favicon.ico" />
+  <a href="https://social.example/@vize" rel="me NoOpener">Profile</a>
+  <a href="/privacy" rel="privacy-policy">Privacy</a>
+  <a href="/terms" rel="terms-of-service">Terms</a>
+  <a href="/friend" rel="friend">Friend</a>
+  <a href="/style.css" rel="StyleSheet">Style</a>
+  <form action="/search" rel="privacy-policy"></form>
+</template>
