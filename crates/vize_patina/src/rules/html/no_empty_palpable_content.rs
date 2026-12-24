@@ -36,7 +36,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::html::helpers::{PALPABLE_CONTENT_ELEMENTS, has_palpable_content};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_relief::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "html/no-empty-palpable-content",
@@ -57,12 +57,22 @@ impl NoEmptyPalpableContent {
     }
 }
 
-/// Whether a bind to `name` gives the element a name or its content.
-fn is_content_bind(tag: &str, name: &str) -> bool {
-    matches!(
-        name,
-        "aria-label" | "aria-labelledby" | "innerHTML" | "textContent"
-    ) || (tag == "option" && name == "label")
+/// Whether a bind gives the element a name or its content.
+fn is_content_bind(tag: &str, bind: &DirectiveNode<'_>) -> bool {
+    let Some(ExpressionNode::Simple(arg)) = &bind.arg else {
+        return false;
+    };
+    arg.is_static
+        && match arg.content {
+            "aria-label" | "aria-labelledby" => true,
+            "label" => tag == "option",
+            // `.attr` writes an attribute, which leaves the content alone.
+            "innerHTML" | "textContent" => !bind
+                .modifiers
+                .iter()
+                .any(|modifier| modifier.content == "attr"),
+            _ => false,
+        }
 }
 
 struct ContentDirectives {
@@ -121,11 +131,7 @@ impl Rule for NoEmptyPalpableContent {
                             .as_ref()
                             .is_some_and(|value| !value.content.is_empty()))
             }
-            PropNode::Directive(dir) if dir.name == "bind" => matches!(
-                &dir.arg,
-                Some(ExpressionNode::Simple(arg))
-                    if arg.is_static && is_content_bind(tag, arg.content)
-            ),
+            PropNode::Directive(dir) if dir.name == "bind" => is_content_bind(tag, dir),
             PropNode::Directive(dir) => {
                 dir.name == "html" || dir.name == "text" || dir.name == "t" || dir.name == "slot"
             }
@@ -274,6 +280,8 @@ mod tests {
                 r#"<dt label="One"></dt>"#,
                 r#"<dd :[name]="value"></dd>"#,
                 r#"<figcaption :title="hint"></figcaption>"#,
+                r#"<p :textContent.attr="text"></p>"#,
+                r#"<p :innerHTML.attr="html"></p>"#,
             ]
         );
     }
