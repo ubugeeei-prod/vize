@@ -15,4 +15,8 @@
   <dt label="One"></dt>
   <dd :[name]="value"></dd>
   <figcaption :title="hint"></figcaption>
+  <p :textContent.attr="text"></p>
+  <p :innerHTML.attr="html"></p>
+  <p :aria-label.attr="label"></p>
+  <p :textContent.prop="text"></p>
 </template>
