@@ -137,12 +137,24 @@ async function check(command: string, args: string[], directory: string): Promis
   let output = "";
   child.stdout.setEncoding("utf8").on("data", (chunk: string) => (output += chunk));
   child.stderr.setEncoding("utf8").on("data", (chunk: string) => (output += chunk));
-  const timer = setTimeout(() => child.kill("SIGKILL"), 120_000);
-  const status = await new Promise<number | null>((resolve, reject) => {
-    child.once("error", reject);
-    child.once("close", resolve);
-  });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    child.kill("SIGKILL");
+  }, 120_000);
+  const [status, signal] = await new Promise<[number | null, NodeJS.Signals | null]>(
+    (resolve, reject) => {
+      child.once("error", reject);
+      child.once("close", (code, signal) => resolve([code, signal]));
+    },
+  );
   clearTimeout(timer);
+  // Diagnostics printed before a kill can match, so a run that did not finish fails here.
+  if (timedOut || signal !== null || status === null) {
+    const reason = timedOut ? "timed out" : `ended by ${signal ?? "an unknown signal"}`;
+    const run = `${command} ${args.join(" ")} in ${directory}`;
+    throw new Error(`${run} ${reason}\n${output.slice(0, 2_000)}`);
+  }
   const diagnostics = output
     .split(/\r?\n/u)
     .map((line) => line.trim())
@@ -209,9 +221,9 @@ test("bun check reports the lines that tsc reports", async () => {
       const [typescript, bunReport] = await checkBoth(project);
       lines += typescript.diagnostics.length;
       const label = `${project.name}/${project.config}`;
-      // A checker that stopped early prints no diagnostic line and fails.
+      // A checker exits nonzero exactly when it prints a diagnostic line.
       for (const report of [typescript, bunReport]) {
-        if (report.status !== 0 && report.diagnostics.length === 0) {
+        if ((report.status === 0) !== (report.diagnostics.length === 0)) {
           different.push({ label, status: report.status, output: report.output.slice(0, 2_000) });
         }
       }
