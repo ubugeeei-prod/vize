@@ -103,19 +103,21 @@ export const nativeReleasePlatforms: NativePlatform[] = [
   },
 ];
 
+type NativeBuild = NativePlatform & { part: "addon" | "cli" | "all" };
+
 /**
  * The add-on and the executables each link with fat LTO. On the ARM Linux
  * runners the two in a row take twice as long as any other platform, so the
  * release gives each its own runner there.
  */
-export function nativeBuildMatrix(): (NativePlatform & { part: "addon" | "cli" | "all" })[] {
-  return nativeReleasePlatforms.flatMap((platform) =>
+export function nativeBuildMatrix(): NativeBuild[] {
+  return nativeReleasePlatforms.flatMap<NativeBuild>((platform) =>
     platform.host.endsWith("-arm")
       ? [
-          { ...platform, part: "addon" as const },
-          { ...platform, part: "cli" as const },
+          { ...platform, part: "addon" },
+          { ...platform, part: "cli" },
         ]
-      : [{ ...platform, part: "all" as const }],
+      : [{ ...platform, part: "all" }],
   );
 }
 
