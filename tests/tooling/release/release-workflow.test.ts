@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import "./npm-trusted-publishing.test.ts";
 import { cadenceDecision } from "../../../tools/support/release/release/cadence.ts";
-import { extraReleasePackageJsonPaths } from "../../../tools/support/release/release/preparation.ts";
+import { releasePackageJsonPaths } from "../../../tools/support/release/release/preparation.ts";
 import { stampCargoLock } from "../../../tools/support/release/release/stamp.ts";
 import {
   isUnclaimedVersion,
@@ -366,8 +366,8 @@ test("post-publish product checks follow npm verification and gate nothing", () 
 });
 
 test("the stamp reaches every tracked non-private npm and editor manifest", async () => {
-  const extra = new Set(
-    (await extraReleasePackageJsonPaths()).map((file) => file.replaceAll("\\", "/")),
+  const stamped = new Set(
+    (await releasePackageJsonPaths()).map((file) => file.replaceAll("\\", "/")),
   );
   const tracked = execFileSync("git", ["ls-files", "-z", "--", "editors", "npm"], { cwd: root })
     .toString()
@@ -375,9 +375,8 @@ test("the stamp reaches every tracked non-private npm and editor manifest", asyn
     .filter((file) => file.endsWith("/package.json"));
   for (const file of tracked) {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
-    const flat = /^npm\/[^/]+\/package\.json$/.test(file);
-    if (manifest.private === true) assert.ok(!extra.has(file), `${file} is private`);
-    else if (!flat) assert.ok(extra.has(file), `${file} must be stamped`);
+    if (manifest.private === true) assert.ok(!stamped.has(file), `${file} is private`);
+    else assert.ok(stamped.has(file), `${file} must be stamped`);
   }
 });
 

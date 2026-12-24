@@ -1,13 +1,5 @@
-import {
-  isDir,
-  joinPath,
-  lexicalCompare,
-  moonTrim,
-  pathExists,
-  readDir,
-  readFileToString,
-  replaceFirst,
-} from "../command_runtime.ts";
+import { joinPath, moonTrim, readFileToString, replaceFirst } from "../command_runtime.ts";
+import { javascriptPackageDirectories } from "../../repository-layout.ts";
 import { isGitIgnored } from "./versions.ts";
 
 /** Replaces the first package.json `"version"` field that matches the current release. */
@@ -30,45 +22,26 @@ export function replacePackageJsonVersion(
 }
 
 /**
- * Nested npm group directories (npm/builder, npm/framework, npm/compose,
- * npm/ui, ...) hold their packages one level deeper than the flat
- * npm/<package> layout. Scanning them keeps every new group aligned with the
- * release version without editing a hardcoded list — the release preflight
- * verifies all tracked non-private manifests, so any package this scan
- * misses fails the release before publication.
+ * Every npm package the release stamps. The preflight verifies all tracked
+ * non-private manifests, so any package this scan misses fails the release
+ * before publication; ignored build output and private packages stay out.
  */
-export async function nestedNpmPackageDirs(): Promise<string[]> {
+export async function releasePackageDirs(): Promise<string[]> {
   const packageDirs: string[] = [];
-  for (const groupName of readDir("npm")) {
-    const groupDir = joinPath("npm", groupName);
-    if (!isDir(groupDir)) continue;
-    if (pathExists(joinPath(groupDir, "package.json"))) continue;
-    for (const entryName of readDir(groupDir)) {
-      const packageDir = joinPath(groupDir, entryName);
-      if (!isDir(packageDir)) continue;
-      const packageJsonPath = joinPath(packageDir, "package.json");
-      if (!pathExists(packageJsonPath)) continue;
-      // Mirror the release preflight exactly: it verifies tracked,
-      // non-private manifests, so ignored build output and private
-      // packages stay out of the release version sweep.
-      if (await isGitIgnored(packageJsonPath)) continue;
-      const content = readFileToString(packageJsonPath);
-      if (content === null || content.includes('"private": true')) continue;
-      packageDirs.push(packageDir);
-    }
+  for (const packageDir of javascriptPackageDirectories(".")) {
+    const packageJsonPath = joinPath(packageDir, "package.json");
+    if (await isGitIgnored(packageJsonPath)) continue;
+    const content = readFileToString(packageJsonPath);
+    if (content === null || content.includes('"private": true')) continue;
+    packageDirs.push(packageDir);
   }
-  packageDirs.sort(lexicalCompare);
   return packageDirs;
 }
 
-/**
- * Package manifests that are intentionally outside the npm workspace package
- * globs but still ship release artifacts and must stay aligned with the
- * workspace version.
- */
-export async function extraReleasePackageJsonPaths(): Promise<string[]> {
+/** The manifests of every npm package and editor extension that ships at the workspace version. */
+export async function releasePackageJsonPaths(): Promise<string[]> {
   const paths = ["editors/vscode/package.json", "editors/vscode-art/package.json"];
-  for (const packageDir of await nestedNpmPackageDirs()) {
+  for (const packageDir of await releasePackageDirs()) {
     paths.push(joinPath(packageDir, "package.json"));
   }
   return paths;

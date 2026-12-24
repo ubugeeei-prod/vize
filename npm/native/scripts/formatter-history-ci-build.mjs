@@ -15,6 +15,7 @@ import {
   validateNativeHistoryEnvironment,
   napiToolchain,
 } from "./formatter-history-build.mts";
+import { rustRoots } from "../../../tools/support/repository-layout.ts";
 
 export const ciBuildCommand = [
   "napi",
@@ -63,8 +64,7 @@ export function ciSourceIdentity(nativeDir) {
       "--others",
       "--exclude-standard",
       "--",
-      "davinci",
-      "crates",
+      ...rustRoots,
       "npm/native",
       "npm/builder/vite/src",
       "tests/differential",

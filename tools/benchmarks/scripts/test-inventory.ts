@@ -11,6 +11,7 @@ import { collectRustTests, customRustTestTargets } from "./rust-test-inventory.t
 import type { TestCase, TestGroup } from "./rust-test-inventory.ts";
 import type { CliArgs } from "./script-types.ts";
 import { isRecord } from "./script-types.ts";
+import { inProductRoots, inRustRoots } from "../../support/repository-layout.ts";
 
 type AreaSummary = { area: string; files: number; cases: number };
 type Metric = { covered: number; count: number };
@@ -283,7 +284,7 @@ export function collectInventory(root: string = process.cwd()): TestInventory {
   // Include workspace components with no statically recognized cases.
   for (const absolute of files) {
     const file = normalizePath(root, absolute);
-    if (/^(?:crates|davinci|npm)\/[^/]+\/(?:Cargo\.toml|package\.json)$/.test(file)) {
+    if (inProductRoots(file) && /^[^/]+\/[^/]+\/(?:Cargo\.toml|package\.json)$/.test(file)) {
       const component = componentFor(file);
       components.set(component, { component, files: 0, cases: 0 });
     }
@@ -333,7 +334,7 @@ export function attachSourceCoverage(
     const match = /(?:^|\/)((?:crates|davinci|npm|tests|tools|vendor)\/[^/]+)\//.exec(normalized);
     if (!match) continue;
     const component = match[1];
-    if (!components.has(component) && !/^(?:crates|davinci)\//.test(component)) continue;
+    if (!components.has(component) && !inRustRoots(`${component}/`)) continue;
     const summary = components.get(component) ?? { component, files: 0, cases: 0 };
     const coverage = summary.coverage ?? {
       lines: { covered: 0, count: 0 },

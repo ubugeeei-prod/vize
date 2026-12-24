@@ -37,6 +37,7 @@ import {
   type ModuleDifference,
   type Relocate,
 } from "../../support/levels/ir-normalize.ts";
+import { inRustRoots } from "../../support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -83,13 +84,13 @@ export function relocator(rewrites: PathRewrites): Relocate {
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 
-/** Packages under `crates/` or `davinci/` whose sources the range changes. */
+/** Rust packages whose sources the range changes. */
 export function touchedPackages(root: string, base: string, head: string): string[] {
   const files = git(root, "diff", "--name-only", base, head).split("\n").filter(Boolean);
   const packages = new Set<string>();
   for (const file of files) {
-    const match = /^((?:crates|davinci|examples)\/[^/]+)\/src\//u.exec(file);
-    if (!match) continue;
+    const match = /^(.+?)\/src\//u.exec(file);
+    if (!match || !(inRustRoots(file) || file.startsWith("examples/"))) continue;
     const manifest = path.join(root, match[1], "Cargo.toml");
     if (!fs.existsSync(manifest)) continue;
     const name = /^name\s*=\s*"([^"]+)"/mu.exec(fs.readFileSync(manifest, "utf8"))?.[1];

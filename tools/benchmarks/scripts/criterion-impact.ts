@@ -8,6 +8,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { CRITERION_SUITES } from "./criterion-ab.ts";
 import type { SuiteSelection } from "./criterion-summary.ts";
 import { isRecord, isStringArray } from "./script-types.ts";
+import { inRustRoots } from "../../support/repository-layout.ts";
 
 type ImpactArgs = Record<string, string | true | undefined>;
 type WorkspacePackage = { id: string; name: string; root: string };
@@ -160,14 +161,9 @@ function dependsOnAny(packageId: string, changedIds: Set<string>, graph: Map<str
 }
 
 function isCrateBenchmarkSubjectPath(path: string): boolean {
-  const parts = path.split("/");
-  if ((parts[0] !== "crates" && parts[0] !== "davinci") || parts.length < 3) return false;
-  const cratePath = parts.slice(2).join("/");
   return (
-    cratePath === "Cargo.toml" ||
-    cratePath === "build.rs" ||
-    cratePath.startsWith("src/") ||
-    cratePath.startsWith("benches/")
+    inRustRoots(path) &&
+    /^[^/]+\/(?:[^/]+\/)*?[^/]+\/(?:Cargo\.toml$|build\.rs$|src\/|benches\/)/u.test(path)
   );
 }
 
@@ -228,10 +224,7 @@ export function selectCriterionSuites({
   }
 
   const rustPaths = normalizedPaths.filter(
-    (path) =>
-      path.startsWith("crates/") ||
-      path.startsWith("davinci/") ||
-      path.startsWith("tools/benchmarks/crates/"),
+    (path) => inRustRoots(path) || path.startsWith("tools/benchmarks/crates/"),
   );
   const unknownPaths = rustPaths.filter((path) => ownerForPath(path, packages) == null);
   if (unknownPaths.length > 0) {

@@ -22,6 +22,7 @@ import {
   sha256,
   validateHarnessReports,
 } from "./level-memory-lib.mjs";
+import { rustPackageDirectory } from "../../support/repository-layout.ts";
 
 export function writeJson(file, value) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -178,11 +179,10 @@ export function build(root, target, out) {
   const binaries = suites.map(({ plane, pkg, bench }) => {
     const directory =
       pkg === "davinci_harness"
-        ? "tools/benchmarks/crates"
-        : fs.existsSync(path.join(root, "davinci", pkg))
-          ? "davinci"
-          : "crates";
-    const source = path.join(root, directory, pkg, "benches", `${bench}.rs`);
+        ? "tools/benchmarks/crates/davinci_harness"
+        : rustPackageDirectory(root, pkg);
+    assert.ok(directory, `${pkg} is not a Rust package of this checkout`);
+    const source = path.join(root, directory, "benches", `${bench}.rs`);
     const matches = artifacts.filter((row) => path.resolve(row.target.src_path) === source);
     assert.equal(matches.length, 1, `${pkg}/${bench}: missing or duplicate source-built artifact`);
     const artifact = matches[0];

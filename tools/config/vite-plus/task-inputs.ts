@@ -325,6 +325,7 @@ export const cacheInputs = {
     // by path; a spawned command's imports never enter the test's closure.
     "tools/support/command-runtime.ts",
     "tools/support/command-invocation.ts",
+    "tools/support/repository-layout.ts",
     "tests/tooling/release/**",
     "tests/_fixtures/release/**",
     "docs/release/**",

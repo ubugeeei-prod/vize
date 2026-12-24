@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DEPENDENCY_SECTIONS, object, readJson } from "./manifest.ts";
-import { isFile, writeJsonPretty } from "./process.ts";
+import { writeJsonPretty } from "./process.ts";
+import { isRepositoryRoot, javascriptRoots } from "../../repository-layout.ts";
 
 function owningWorkspace(start: string): string | undefined {
   let current: string;
@@ -13,13 +14,7 @@ function owningWorkspace(start: string): string | undefined {
     current = start;
   }
   for (;;) {
-    if (isFile(path.join(current, "pnpm-workspace.yaml"))) {
-      try {
-        if (fs.statSync(path.join(current, "npm")).isDirectory()) return current;
-      } catch {
-        /* No workspace here. */
-      }
-    }
+    if (isRepositoryRoot(current)) return current;
     const parent = path.dirname(current);
     if (parent === current) return;
     current = parent;
@@ -105,7 +100,8 @@ export function preparePublishManifest(directory: string) {
     if (errors.length) throw new Error(`Cannot prepare ${filename}\n${errors.join("\n")}`);
     return;
   }
-  const workspace = workspaceVersions(path.join(root, "npm"));
+  const workspace = new Map<string, string>();
+  for (const folder of javascriptRoots) workspaceVersions(path.join(root, folder), workspace);
   const catalogs = catalogVersions(fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"));
   const native =
     workspace.get("@vizejs/native") ??

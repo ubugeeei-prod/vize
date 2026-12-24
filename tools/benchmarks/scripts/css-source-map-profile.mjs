@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { rustRoots } from "../../support/repository-layout.ts";
 
 const script = fileURLToPath(import.meta.url);
 const digest = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
@@ -250,7 +251,7 @@ function run(base, head, destination) {
       targetInitiallyEmpty: true,
       command: argv,
       sourceTrees: Object.fromEntries(
-        ["crates", "davinci", "vendor", "npm/native"].map((entry) => [
+        [...rustRoots, "vendor", "npm/native"].map((entry) => [
           entry,
           git(root, "rev-parse", `HEAD:${entry}`),
         ]),

@@ -16,6 +16,7 @@ import { isJsonObject, parseJson, stringMember, type JsonValue } from "../ordere
 import { npmTagForVersion } from "../npm-tag.ts";
 import { npmVersionIsVisible, waitForRegistryVisibility, type NpmPackageInfo } from "./registry.ts";
 import { isStagedPublishError } from "./staged_error.ts";
+import { isRepositoryRoot } from "../../repository-layout.ts";
 
 function normalizeManifestPath(value: string): string | null {
   const manifestPath = moonTrim(value);
@@ -66,12 +67,7 @@ export function validatePublishEntrypoints(directory: string, packageJson: JsonV
 
 function findRepoRoot(start: string): string | null {
   const currentPath = resolvePath(start);
-  if (
-    pathExists(joinPath(currentPath, "pnpm-workspace.yaml")) &&
-    pathExists(joinPath(currentPath, "npm"))
-  ) {
-    return currentPath;
-  }
+  if (isRepositoryRoot(currentPath)) return currentPath;
   const parent = dirnamePath(start);
   return parent === currentPath ? null : findRepoRoot(parent);
 }
