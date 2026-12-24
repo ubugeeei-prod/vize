@@ -1,5 +1,7 @@
 import { readAutomationPrograms } from "../support/automation-source.ts";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { compileFunction } from "node:vm";
 import { parse } from "yaml";
@@ -191,4 +193,38 @@ test("only actual new candidate creation uploads the original producer attestati
   assert.equal(upload.with?.archive, true);
   assert.match(capture.run ?? "", /release-quota-tooling/);
   assert.ok(steps.indexOf(capture) < steps.indexOf(upload));
+});
+
+test("release tooling staged by git archive carries every module it imports", () => {
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const runs = [release, verification].flatMap((workflow) =>
+    Object.values(workflow.jobs).flatMap((job) => (job.steps ?? []).map((step) => step.run ?? "")),
+  );
+  const archives = runs.flatMap((run) =>
+    [...run.matchAll(/git archive "\$GITHUB_SHA" ([^|\n]+) \| tar/gu)].map((match) =>
+      match[1]!.trim().split(/\s+/u),
+    ),
+  );
+  assert.equal(archives.length, 3);
+  for (const staged of archives) {
+    const carried = (file: string) =>
+      staged.some((entry) => file === entry || file.startsWith(`${entry}/`));
+    const seen = new Set<string>();
+    const pending = [
+      "tools/support/release/release/main.ts",
+      "tools/support/release/release/producer_identity.ts",
+      "tests/tooling/release/quota-live-legacy-refusal.ts",
+    ];
+    for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+      if (seen.has(file)) continue;
+      seen.add(file);
+      assert.ok(carried(file), `${file} is imported but not staged`);
+      const source = fs.readFileSync(path.join(root, file), "utf8");
+      for (const [, specifier] of source.matchAll(
+        /(?:\bfrom|\bimport)\s*\(?\s*"(\.{1,2}\/[^"]+)"/gu,
+      ))
+        pending.push(path.posix.join(path.posix.dirname(file), specifier!));
+    }
+    assert.ok(seen.size > 10, "the import walk must reach the release modules");
+  }
 });
