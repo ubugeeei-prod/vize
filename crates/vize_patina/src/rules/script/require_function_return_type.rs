@@ -169,7 +169,8 @@ impl<'a> Visit<'a> for ReturnTypeVisitor<'a, '_, '_> {
     }
 
     fn leave_node(&mut self, _: AstKind<'a>) {
-        debug_assert!(self.ancestors.pop().is_some());
+        let left = self.ancestors.pop();
+        debug_assert!(left.is_some());
     }
 
     fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {

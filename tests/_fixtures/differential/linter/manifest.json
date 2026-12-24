@@ -616,6 +616,38 @@
       }
     },
     {
+      "id": "linter/callback-return-types-after-statements",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "callback-return-types-after-statements",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "fa0efaa5b267f79233ffc5b8b30e857f962451248a035b58c69807fa847ea0d5"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/checker-declaration-kinds-14520",
       "state": "active",
       "targets": [

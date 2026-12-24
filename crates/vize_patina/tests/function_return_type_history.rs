@@ -217,3 +217,18 @@ void options;
         diagnostics,
     );
 }
+
+#[test]
+fn only_declared_functions_are_reported_after_other_statements() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/linter/callback-return-types-after-statements/Case.vue.txt"
+    );
+    let result = linter().lint_sfc(source, "Case.vue");
+    let reported: Vec<&str> = result
+        .diagnostics
+        .iter()
+        .filter_map(|diagnostic| source.get(..diagnostic.start as usize))
+        .filter_map(|before| before.lines().next_back())
+        .collect();
+    assert_eq!(reported, ["const total = ", "  const print = "]);
+}
