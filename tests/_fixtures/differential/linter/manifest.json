@@ -27545,6 +27545,37 @@
       }
     },
     {
+      "id": "linter/require-datetime-dynamic-text",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "require-datetime-dynamic-text",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "e25aecaf2e3ca61019c2320c1daa5b465f9c38f5fea8d7602f3edfcc9c233569"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/require-define-component-setup-companion-14902",
       "state": "active",
       "targets": [
