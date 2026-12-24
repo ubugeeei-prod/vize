@@ -356,6 +356,39 @@ fn unproven_sfc_modules_and_plain_scripts_keep_the_whole_baseline() {
 }
 
 #[test]
+fn a_javascript_sfc_with_jsdoc_typedefs_keeps_the_star() {
+    for (script, code, map) in [
+        ("/** @type {number} */ export default 1;", ERASED, EMPTY_MAP),
+        (
+            "/** @typedef {{ value: number }} Props */ export default {};",
+            BASELINE,
+            BASE_MAP,
+        ),
+        (
+            "/** @callback Listener @returns {void} */ export default {};",
+            BASELINE,
+            BASE_MAP,
+        ),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        fs::write(
+            root.path().join("tsconfig.json"),
+            r#"{"compilerOptions":{"allowJs":true}}"#,
+        )
+        .unwrap();
+        let mut project = project(root.path());
+        register(
+            &mut project,
+            "Panel.vue",
+            &format!("<script>{script}</script><template />"),
+        );
+        register(&mut project, "index.ts", BARREL);
+        project.finalize_module_imports();
+        assert_barrel(&project, "index.ts", code, map);
+    }
+}
+
+#[test]
 fn project_config_routes_and_explicit_modes_do_not_grant_alias_credit() {
     for resolution in ["bundler", "node16", "nodenext"] {
         let root = tempfile::tempdir().unwrap();

@@ -252,9 +252,10 @@ the project's `allowJs`, `checkJs` and `noUnusedLocals` compiler options. Plain 
 `<script>` and `<script setup>` blocks stay unchecked unless `checkJs` is enabled or a block opts in
 with a leading `// @ts-check`; unused-local reporting follows each project's own configuration.
 
-With `allowJs` or `checkJs`, a JavaScript `<script>` is a JavaScript module to TypeScript, as in
-`vue-tsc`: JSDoc types apply to the script, to the template and to files that import the component,
-and `// @ts-nocheck` turns its diagnostics off.
+With `allowJs` or `checkJs`, a JavaScript `<script>` that has a JSDoc tag such as `@type` or
+`@param` is a JavaScript module to TypeScript, as in `vue-tsc`: JSDoc types apply to the script, to
+the template and to files that import the component, and `// @ts-nocheck` turns its diagnostics off.
+A script without a JSDoc tag, or a component inside `node_modules`, keeps its TypeScript module.
 
 Vue checks belong in the selected tsconfig's top-level `vueCompilerOptions`:
 

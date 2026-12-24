@@ -63,8 +63,15 @@ impl super::VirtualProject {
         if let Some(extension @ ("js" | "jsx")) =
             target.virtual_path.extension().and_then(|ext| ext.to_str())
         {
-            return (target.virtual_path == mirror.with_extension(extension))
-                .then_some(star_target);
+            // A JavaScript module also exports its JSDoc typedefs, which the
+            // captured names leave out.
+            let exports_jsdoc_types = self
+                .original_contents
+                .get(&target.virtual_path)
+                .is_none_or(|source| source.contains("@typedef") || source.contains("@callback"));
+            return (!exports_jsdoc_types
+                && target.virtual_path == mirror.with_extension(extension))
+            .then_some(star_target);
         }
         if !owner.virtual_paths.contains(&mirror) {
             return None;

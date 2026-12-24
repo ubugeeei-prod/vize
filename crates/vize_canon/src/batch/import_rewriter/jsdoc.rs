@@ -107,7 +107,7 @@ fn collect_template_tag(
     let bytes = text.as_bytes();
     let mut at = skip_space(bytes, start);
     if bytes.get(at) == Some(&b'{') {
-        let Some(end) = group_end(bytes, at) else {
+        let Some(end) = type_group_end(bytes, at) else {
             return at;
         };
         collect_types(text, at..end, true, base, out);
@@ -115,7 +115,7 @@ fn collect_template_tag(
     }
     loop {
         if bytes.get(at) == Some(&b'[') {
-            let Some(end) = group_end(bytes, at) else {
+            let Some(end) = type_group_end(bytes, at) else {
                 return at;
             };
             collect_types(text, at..end, true, base, out);
@@ -233,6 +233,47 @@ fn group_end(bytes: &[u8], open: usize) -> Option<usize> {
     }
 }
 
+/// The end of the type group opened at `open`, which also ignores brackets in
+/// template literal types outside their `${...}` substitutions.
+fn type_group_end(bytes: &[u8], open: usize) -> Option<usize> {
+    let mut depth = 0usize;
+    let mut at = open;
+    loop {
+        match bytes.get(at)? {
+            b'"' | b'\'' => {
+                at = quoted_end(bytes, at)?;
+                continue;
+            }
+            b'`' => {
+                at = template_literal_end(bytes, at)?;
+                continue;
+            }
+            b'(' | b'{' | b'[' => depth += 1,
+            b')' | b'}' | b']' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    return Some(at + 1);
+                }
+            }
+            _ => {}
+        }
+        at += 1;
+    }
+}
+
+/// The end of the template literal type whose backtick is at `open`.
+fn template_literal_end(bytes: &[u8], open: usize) -> Option<usize> {
+    let mut at = open + 1;
+    loop {
+        match bytes.get(at)? {
+            b'\\' => at += 2,
+            b'`' => return Some(at + 1),
+            b'$' if bytes.get(at + 1) == Some(&b'{') => at = type_group_end(bytes, at + 1)?,
+            _ => at += 1,
+        }
+    }
+}
+
 /// Skip whitespace and the ` * ` that starts a continuation line.
 fn skip_space(bytes: &[u8], mut at: usize) -> usize {
     while bytes
@@ -297,6 +338,14 @@ mod tests {
             ),
             ("@template T see [import('./prose')]", &[]),
             ("@template [T=import('./a').A", &[]),
+            (
+                "@template {`]` | import('./dep.vue').Props} T",
+                &["./dep.vue"],
+            ),
+            (
+                "@template {`a${'}'}b]` | import('./a').A} T, [U=`]${`)`}` | import('./b').B]",
+                &["./a", "./b"],
+            ),
         ] {
             let source = ["/** ", tag, " @typedef {T} X */ void 0;"].concat();
             assert_eq!(specifiers(&source, SourceType::mjs()), expected, "{source}");
