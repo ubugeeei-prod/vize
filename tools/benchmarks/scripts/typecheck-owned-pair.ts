@@ -43,7 +43,7 @@ import { hostCorsaPath } from "./typecheck-corpus-pair-batch.ts";
 import { checkPacket, assertFileCoverage } from "./pr-performance-observation-check.ts";
 import { median } from "./typecheck-corpus-pair-parse.ts";
 import { gate, parseRun } from "./typecheck-scaling-gate.ts";
-import { MAPPER_HOSTS, TYPECHECK_HOSTS_DIR, resolveMapperHosts } from "./typecheck-mapper-hosts.ts";
+import { TYPECHECK_HOSTS_DIR, resolveMapperHosts } from "./typecheck-mapper-hosts.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export const PAIR_LANES = [
@@ -213,7 +213,7 @@ async function main() {
       assertSameInputs(inputs, snapshotInputs(workload.directory));
       const mapper = vue ? "vue" : "vize",
         format = id.startsWith("batch-") ? "json" : "text";
-      const host = MAPPER_HOSTS.find((host) => host.id === (id === "tsrs" ? "tsrs" : "tsc"))!;
+      const host = { id: id === "tsrs" ? "tsrs" : "tsc" } as const;
       const config = probe
         ? `tsconfig.${mapper}-owned-pair-probe.json`
         : `tsconfig.${mapper}-mapper.json`;
