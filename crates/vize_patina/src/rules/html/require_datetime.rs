@@ -60,7 +60,8 @@ impl RequireDatetime {
         }
 
         let mut text_content = String::default();
-        if Self::collect_text(element, &mut text_content) {
+        let only_text = !Self::has_html_descendant(element);
+        if Self::collect_text(element, only_text, &mut text_content) {
             return;
         }
 
@@ -71,16 +72,37 @@ impl RequireDatetime {
         }
     }
 
+    /// Whether `element` renders an HTML element of its own template.
+    fn has_html_descendant(element: &MarkupElement<'_>) -> bool {
+        let mut found = false;
+        element.walk_children(&mut |child| {
+            if let MarkupNode::Element(child) = child {
+                found |= match child.kind() {
+                    MarkupElementKind::Element => true,
+                    MarkupElementKind::Template => Self::has_html_descendant(&child),
+                    MarkupElementKind::Component | MarkupElementKind::Slot => false,
+                };
+            }
+        });
+        found
+    }
+
     /// Append the static text of `element`. Returns whether some of it is dynamic.
-    fn collect_text(element: &MarkupElement<'_>, text_content: &mut String) -> bool {
+    ///
+    /// Slots, components and templates only count when `only_text` is set.
+    fn collect_text(
+        element: &MarkupElement<'_>,
+        only_text: bool,
+        text_content: &mut String,
+    ) -> bool {
         let mut is_dynamic = false;
         element.walk_children(&mut |child| match child {
             MarkupNode::Text(text) => text_content.push_str(text.content()),
             MarkupNode::Interpolation(_) => is_dynamic = true,
-            MarkupNode::Element(child) => match child.kind() {
+            MarkupNode::Element(child) if only_text => match child.kind() {
                 MarkupElementKind::Component | MarkupElementKind::Slot => is_dynamic = true,
                 MarkupElementKind::Template => {
-                    is_dynamic |= Self::collect_text(&child, text_content);
+                    is_dynamic |= Self::collect_text(&child, only_text, text_content);
                 }
                 _ => {}
             },
@@ -95,9 +117,11 @@ impl RequireDatetime {
         element.walk_directives(&mut |directive| {
             found |= match directive.name() {
                 "text" | "html" => true,
+                // `.attr` writes an attribute, which leaves the content alone.
                 "bind" => {
-                    directive.is_static_arg_exact("textContent")
-                        || directive.is_static_arg_exact("innerHTML")
+                    (directive.is_static_arg_exact("textContent")
+                        || directive.is_static_arg_exact("innerHTML"))
+                        && !directive.has_modifier("attr")
                 }
                 _ => false,
             };
@@ -203,6 +227,10 @@ mod tests {
                 r#"<time><template v-if="date">Christmas</template></time>"#,
                 r#"<time><span>{{ date }}</span></time>"#,
                 r#"<time :title="date">Tuesday</time>"#,
+                r#"<time :textContent.attr="date">Tuesday</time>"#,
+                r#"<time><slot /><span>{{ date }}</span></time>"#,
+                r#"<time><template v-if="date">2024-12-25<span /></template></time>"#,
+                r#"<time><template v-if="date"><b>{{ date }}</b></template><FormattedDate /></time>"#,
             ]
         );
     }
