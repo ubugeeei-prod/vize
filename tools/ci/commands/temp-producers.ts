@@ -17,6 +17,7 @@ import path from "node:path";
 
 import { isEntrypoint } from "../../support/command-runtime.ts";
 import { gitTrackedFiles } from "../../support/git-tracked-files.ts";
+import { inProductRoots } from "../../support/repository-layout.ts";
 
 export const inventoryPath = "tools/ci/commands/temp-producers.tsv";
 
@@ -43,7 +44,6 @@ export interface Finding {
   readonly found: number;
 }
 
-const productRoots = ["crates/", "npm/"];
 const excludedSegments = new Set([
   "node_modules",
   "target",
@@ -92,7 +92,7 @@ function byCodePoint(left: string, right: string): number {
 }
 
 export function inScope(file: string): boolean {
-  if (!productRoots.some((root) => file.startsWith(root))) return false;
+  if (!inProductRoots(file)) return false;
   if (!file.endsWith(".rs") && !scriptExtension.test(file)) return false;
   if (file.endsWith("/build.rs") || file.endsWith(".d.ts")) return false;
   if (isTestPath(file) || excludedNames.test(file)) return false;

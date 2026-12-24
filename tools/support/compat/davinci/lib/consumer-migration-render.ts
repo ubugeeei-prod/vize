@@ -6,7 +6,7 @@
 // totals live in the on-demand `--summary` view (consumer-migration-summary.ts).
 
 import { formatTable } from "./markdown.ts";
-import { SURFACES, surfaceNameKind } from "./consumer-migration-scan.ts";
+import { SURFACES, packageDirectory, surfaceNameKind } from "./consumer-migration-scan.ts";
 import type {
   Consumer,
   ConsumerEntry,
@@ -15,6 +15,8 @@ import type {
   SiteMode,
   Surface,
 } from "./consumer-migration-types.ts";
+import { rustPackages } from "../../../repository-layout.ts";
+import { repoRoot } from "./paths.ts";
 
 export const SHARD_DIR_REL = "docs/davinci/plan/consumer-migration-surfaces";
 
@@ -60,15 +62,17 @@ function matchedNamesLabel(surface: Surface): string {
   return rows.join("<br>");
 }
 
-// The crate a scanned file belongs to: every scope entry lives under `crates/<crate>/`.
+const packages = rustPackages(repoRoot);
+
+/** The Rust package a scanned file belongs to. */
 function crateOf(relPath: string): string {
-  const [root, crate] = relPath.split("/");
-  if (root !== "crates" || !crate) throw new Error(`scanned file outside crates/: ${relPath}`);
-  return crate;
+  const owner = packages.find(({ directory }) => `${relPath}/`.startsWith(`${directory}/`));
+  if (!owner) throw new Error(`scanned file outside every Rust package: ${relPath}`);
+  return owner.name;
 }
 
 function entryRoot(entry: ConsumerEntry): string {
-  return entry.crate ? `crates/${entry.crate}` : entry.path!;
+  return entry.crate ? packageDirectory(entry.crate) : entry.path!;
 }
 
 function entryLabel(entry: ConsumerEntry): string {

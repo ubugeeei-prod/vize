@@ -18,8 +18,10 @@ const legacyFiles = [
   "tools/support/compat/davinci/lib/ordering.ts",
   "tools/support/compat/davinci/lib/paths.ts",
   "tools/support/compat/davinci/lib/rust-source.ts",
+  "tools/support/repository-layout.ts",
 ];
 const scannedCrates = [
+  "vize",
   "vize_atelier_core",
   "vize_atelier_dom",
   "vize_atelier_sfc",

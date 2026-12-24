@@ -2,13 +2,8 @@
 // publish call strips dev-dependency sections from its local manifest and
 // restores them immediately after Cargo exits. The temporary manifest can make
 // Cargo refresh the workspace lockfile, so the lockfile is restored too.
-import {
-  joinPath,
-  moonTrim,
-  pathExists,
-  readFileToString,
-  tryWriteStringToFile,
-} from "../command_runtime.ts";
+import { joinPath, moonTrim, readFileToString, tryWriteStringToFile } from "../command_runtime.ts";
+import { rustPackageDirectory } from "../../repository-layout.ts";
 
 const UPSTREAM_FORK_DIRECTORIES: Readonly<Record<string, string>> = {
   vize_oxc_parser: "oxc_parser",
@@ -25,8 +20,9 @@ export function crateManifestPath(crateName: string): string {
   if (upstreamDirectory !== "") {
     return joinPath(joinPath("upstream/forks", upstreamDirectory), "Cargo.toml");
   }
-  const native = joinPath(joinPath("davinci", crateName), "Cargo.toml");
-  return pathExists(native) ? native : joinPath(joinPath("crates", crateName), "Cargo.toml");
+  const directory = rustPackageDirectory(".", crateName);
+  if (directory === undefined) throw new Error(`no Rust package is named ${crateName}`);
+  return joinPath(directory, "Cargo.toml");
 }
 
 function isManifestSectionHeader(trimmed: string): boolean {

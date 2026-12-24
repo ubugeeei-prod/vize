@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { extname, join } from "node:path";
 import { isEntrypoint } from "../../support/command-runtime.ts";
+import { rustPackages } from "../../support/repository-layout.ts";
 
 const baselinePath = "tools/config/skeleton-todos.toml";
 const marker = "expect(clippy::todo";
@@ -42,16 +43,14 @@ function rustFiles(directory: string): string[] {
   });
 }
 
-function countCrates(directory: string): Map<string, number> {
+function countCrates(): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const target = join(directory, entry.name);
-    if (!entry.isDirectory()) continue;
-    const count = rustFiles(target).reduce(
+  for (const { name, directory } of rustPackages(".")) {
+    const count = rustFiles(directory).reduce(
       (total, file) => total + countMarkers(readFileSync(file, "utf8")),
       0,
     );
-    if (count > 0) counts.set(basename(target), count);
+    if (count > 0) counts.set(name, count);
   }
   return counts;
 }
@@ -71,7 +70,7 @@ export function checkSkeletonTodos(arguments_: readonly string[]): number {
   const write = arguments_.includes("--write");
   const baselineText = readFileSync(baselinePath, "utf8");
   const baseline = parseBaseline(baselineText);
-  const counts = new Map([...countCrates("crates"), ...countCrates("davinci")]);
+  const counts = countCrates();
   const problems: string[] = [];
   let raised = false;
   for (const [crate, count] of counts) {

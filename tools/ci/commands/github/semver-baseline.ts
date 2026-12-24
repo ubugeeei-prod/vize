@@ -4,6 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isEntrypoint, runEntrypoint } from "../../../support/command-runtime.ts";
+import {
+  inRustRoots,
+  rustPackageDirectory,
+  rustRoots,
+} from "../../../support/repository-layout.ts";
 
 export const renamedPackages = [
   [
@@ -188,7 +193,7 @@ export function adaptWorkspaceDependency(source: string, oldName: string, newNam
   if (match === null) throw new Error("actual base workspace dependency lookup is missing");
   const details = match[2];
   const dependencyPath = /\bpath\s*=\s*"([^"]+)"/u.exec(details)?.[1];
-  if (![`crates/${oldName}`, `davinci/${oldName}`].includes(dependencyPath ?? "")) {
+  if (!inRustRoots(dependencyPath ?? "") || path.basename(dependencyPath ?? "") !== oldName) {
     throw new Error("actual base workspace dependency path mismatch");
   }
   const packageName = /\bpackage\s*=\s*"([^"]+)"/u.exec(details)?.[1];
@@ -285,7 +290,7 @@ function prepareGitBaseline(
   const verified = capture("git", ["rev-parse", "--verify", `${base}^{commit}`]);
   if (verified.status !== 0) throw new Error("actual Git base is unavailable");
   const sha = verified.stdout.trim();
-  for (const directory of ["crates", "davinci"]) {
+  for (const directory of rustRoots) {
     const current = capture("git", ["show", `${sha}:${directory}/${packageName}/Cargo.toml`]);
     if (current.status === 0) {
       if (stringField(current.stdout, "package", "name") !== packageName) {
@@ -302,10 +307,9 @@ function prepareGitBaseline(
     "cannot archive actual base",
   );
   requireSuccess("tar", ["-xf", archive, "-C", destination], "cannot extract actual Git base");
-  const root = ["crates", "davinci"]
-    .map((directory) => path.join(destination, directory, oldName))
-    .find((candidate) => fs.existsSync(path.join(candidate, "Cargo.toml")));
-  if (root === undefined) throw new Error("actual base package manifest is missing");
+  const directory = rustPackageDirectory(destination, oldName);
+  if (directory === undefined) throw new Error("actual base package manifest is missing");
+  const root = path.join(destination, directory);
   const manifestPath = path.join(root, "Cargo.toml");
   const workspacePath = path.join(destination, "Cargo.toml");
   fs.writeFileSync(
@@ -333,10 +337,9 @@ function run(args: readonly string[]): void {
   const rename = renamedPackages.find(([name]) => name === packageName);
   if (rename === undefined) return;
   const [, oldName, oldVersion, checksum] = rename;
-  const manifestPath = ["crates", "davinci"]
-    .map((directory) => path.join(directory, packageName, "Cargo.toml"))
-    .find((candidate) => fs.existsSync(candidate));
-  if (manifestPath === undefined) throw new Error("current package manifest is missing");
+  const directory = rustPackageDirectory(".", packageName);
+  if (directory === undefined) throw new Error("current package manifest is missing");
+  const manifestPath = path.join(directory, "Cargo.toml");
   const currentManifest = fs.readFileSync(manifestPath, "utf8");
   if (stringField(currentManifest, "package", "name") !== packageName) {
     throw new Error("current package identity mismatch");

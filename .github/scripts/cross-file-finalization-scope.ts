@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { rustRoots } from "../../tools/support/repository-layout.ts";
 
 export const HISTORICAL_FINALIZATION_PATHS = [
   "crates/vize/src/commands/lint/cross_file.rs",
@@ -69,7 +70,7 @@ export function main(
   assert.equal(actualHead, head, "planner must inspect the exact authored source");
   const changed = execFileSync(
     "git",
-    ["diff", "--name-only", "-z", base!, head!, "--", "crates", "davinci"],
+    ["diff", "--name-only", "-z", base!, head!, "--", ...rustRoots],
     { encoding: "utf8" },
   )
     .split("\0")

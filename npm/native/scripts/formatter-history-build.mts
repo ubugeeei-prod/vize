@@ -9,6 +9,7 @@ import {
   type NativeHistoryToolchain,
   validateNativeHistoryToolchain,
 } from "./formatter-history-toolchain.mts";
+import { rustRoots } from "../../../tools/support/repository-layout.ts";
 
 interface CargoArtifact extends Record<string, unknown> {
   target: { name: string; kind: string[]; src_path?: unknown };
@@ -127,8 +128,7 @@ export function nativeHistorySource(nativeDir: string) {
     "--others",
     "--exclude-standard",
     "--",
-    "davinci",
-    "crates",
+    ...rustRoots,
     "npm/native",
     "npm/builder/vite/src",
     "tests/differential",

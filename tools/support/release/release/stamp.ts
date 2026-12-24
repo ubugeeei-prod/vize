@@ -1,16 +1,9 @@
 // Stamps one release version into every versioned manifest of a checkout.
 // The Release workflow commits the result only onto its tag, never onto main.
 import { println, writeStderr } from "../command_io.ts";
+import { pathExists, readFileToString, tryWriteStringToFile } from "../command_runtime.ts";
 import {
-  isDir,
-  joinPath,
-  pathExists,
-  readDir,
-  readFileToString,
-  tryWriteStringToFile,
-} from "../command_runtime.ts";
-import {
-  extraReleasePackageJsonPaths,
+  releasePackageJsonPaths,
   replaceFirstVersionLine,
   replacePackageJsonVersion,
 } from "./preparation.ts";
@@ -58,13 +51,7 @@ async function stampTargets(): Promise<Array<[string, Rewrite, boolean]>> {
     ["editors/zed/extension.toml", replaceFirstVersionLine, false],
     ["editors/zed/Cargo.lock", stampCargoLock, false],
   ];
-  for (const entry of readDir("npm")) {
-    const packageJson = joinPath(joinPath("npm", entry), "package.json");
-    if (isDir(joinPath("npm", entry)) && pathExists(packageJson)) {
-      targets.push([packageJson, replacePackageJsonVersion, false]);
-    }
-  }
-  for (const packageJson of await extraReleasePackageJsonPaths()) {
+  for (const packageJson of await releasePackageJsonPaths()) {
     if (pathExists(packageJson)) targets.push([packageJson, replacePackageJsonVersion, false]);
   }
   for (const readme of await releaseReadmePaths()) {

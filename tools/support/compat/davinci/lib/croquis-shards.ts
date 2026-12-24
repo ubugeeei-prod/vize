@@ -4,8 +4,6 @@
 // also change when unrelated native symbols are added in the same crate; keep
 // those diagnostics in the mandatory --check report and the --summary view.
 
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { repoRoot } from "./paths.ts";
 import { formatTable } from "./markdown.ts";
 import { byKey } from "./ordering.ts";
@@ -15,6 +13,7 @@ import { SUMMARY_COMMAND, groupByCrate, methodLines, productIdsOf } from "./croq
 import type { CrateGroup, ProductId } from "./croquis-render.ts";
 import type { GeneratedFile } from "./artifact-set.ts";
 import { ARTIFACT_REL, REGEN_COMMAND, SHARD_DIR_REL } from "./paths.ts";
+import { rustPackageDirectory } from "../../../repository-layout.ts";
 
 const CHECK_COMMAND = "node tools/support/compat/davinci/croquis-consumers.ts --check";
 
@@ -95,14 +94,15 @@ function renderIndex(
 }
 
 function renderShard(crate: string, group: CrateGroup, productIds: readonly ProductId[]): string {
-  const directory = existsSync(path.join(repoRoot, "davinci", crate)) ? "davinci" : "crates";
+  const directory = rustPackageDirectory(repoRoot, crate);
+  if (directory === undefined) throw new Error(`no Rust package is named ${crate}`);
   const lines = header();
   lines.push("");
   lines.push(`# Croquis consumption: \`${crate}\``);
   lines.push("");
   lines.push(
     `One shard of the [Croquis consumption matrix](../${ARTIFACT_REL.split("/").pop()}):` +
-      ` resolved consumption and non-product imports in \`${directory}/${crate}/src\`.` +
+      ` resolved consumption and non-product imports in \`${directory}/src\`.` +
       " The method and product set live on that page; fresh naive-grep diagnostics" +
       " are printed by `--check` and `--summary`.",
   );

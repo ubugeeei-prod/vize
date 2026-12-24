@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { rustRoots } from "../../repository-layout.ts";
 
 const legacyManifest =
   /^crates\/(?:vize_armature|vize_relief|vize_croquis(?:_cf)?|vize_atelier_[^/]+)\/Cargo\.toml$/;
@@ -163,7 +164,7 @@ export function guardLegacyDeletion({ baseSha, candidateSha, repository }: Guard
     baseSha,
     candidateSha,
     "--",
-    "crates",
+    ...rustRoots,
   ]);
   const removed = removedLegacyManifests(changes);
   const retiredRoutes = retiredLegacyRouteWitnesses(filesAt(baseSha), filesAt(candidateSha));

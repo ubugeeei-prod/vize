@@ -15,7 +15,6 @@ import {
   isDir,
   joinPath,
   moonTrim,
-  pathExists,
   readDir,
   readFileToString,
   replaceEvery,
@@ -31,6 +30,7 @@ import {
   stringifyJson,
   type JsonValue,
 } from "../ordered_json.ts";
+import { isRepositoryRoot, javascriptRoots } from "../../repository-layout.ts";
 
 const DEPENDENCY_SECTIONS = [
   "dependencies",
@@ -64,12 +64,7 @@ function yamlScalar(value: string): string {
 
 function findRepoRoot(start: string): string | null {
   const currentPath = resolvePath(start);
-  if (
-    pathExists(joinPath(currentPath, "pnpm-workspace.yaml")) &&
-    isDir(joinPath(currentPath, "npm"))
-  ) {
-    return currentPath;
-  }
+  if (isRepositoryRoot(currentPath)) return currentPath;
   const parent = dirnamePath(start);
   return parent === currentPath ? null : findRepoRoot(parent);
 }
@@ -259,7 +254,8 @@ export async function prepareNpmPublishManifest(args: readonly string[]): Promis
   }
 
   const workspaceVersions = new Map<string, string>();
-  collectWorkspacePackages(joinPath(repoRoot, "npm"), workspaceVersions);
+  for (const directory of javascriptRoots)
+    collectWorkspacePackages(joinPath(repoRoot, directory), workspaceVersions);
   const workspaceYamlPath = joinPath(repoRoot, "pnpm-workspace.yaml");
   const workspaceYaml = readFileToString(workspaceYamlPath);
   if (workspaceYaml === null) {

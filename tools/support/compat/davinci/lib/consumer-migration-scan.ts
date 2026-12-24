@@ -10,6 +10,7 @@ import path from "node:path";
 import type * as Scan from "./consumer-migration-types.ts";
 import { repoRoot } from "./paths.ts";
 import { stripRust } from "./rust-source.ts";
+import { rustPackageDirectory } from "../../../repository-layout.ts";
 
 function stageSurface(
   id: string,
@@ -205,8 +206,14 @@ function walkFiles(root: string): string[] {
   return files;
 }
 
-function crateFiles(crateDir: string): string[] {
-  const root = path.join(repoRoot, "crates", crateDir);
+export function packageDirectory(name: string): string {
+  const directory = rustPackageDirectory(repoRoot, name);
+  if (directory === undefined) throw new Error(`no Rust package is named ${name}`);
+  return directory;
+}
+
+function crateFiles(name: string): string[] {
+  const root = path.join(repoRoot, packageDirectory(name));
   return [
     path.join(root, "Cargo.toml"),
     ...walkFiles(path.join(root, "src")),

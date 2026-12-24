@@ -14,6 +14,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { rustRoots } from "../../support/repository-layout.ts";
 
 const hash = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const flags = [
@@ -214,8 +215,7 @@ export function verifyColdScaleBuildPair(basePath: string, headPath: string, rep
       base.sourceSha,
       head.sourceSha,
       "--",
-      "crates",
-      "davinci",
+      ...rustRoots,
       "vendor",
       "Cargo.toml",
       "Cargo.lock",

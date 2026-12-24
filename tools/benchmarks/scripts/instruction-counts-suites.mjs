@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { rustPackageDirectory } from "../../support/repository-layout.ts";
 
 export function levelInstructionSuites(root) {
   return [
@@ -23,10 +24,11 @@ export function levelInstructionSuites(root) {
     // Target rename is bijective: probe ids, exact input bytes, windows and caps
     // stay fixed. Support either side until the move-only rename merges.
     if (pkg !== "vize_l1_to_l2") return [pkg, bench];
-    const matches = [bench, "davinci_storage"].filter((name) =>
-      ["crates", "davinci"].some((directory) =>
-        fs.existsSync(path.join(root, directory, pkg, "benches", `${name}.rs`)),
-      ),
+    const directory = rustPackageDirectory(root, pkg);
+    const matches = [bench, "davinci_storage"].filter(
+      (name) =>
+        directory !== undefined &&
+        fs.existsSync(path.join(root, directory, "benches", `${name}.rs`)),
     );
     assert.equal(matches.length, 1, "level storage target rename must be bijective");
     return [pkg, matches[0]];
@@ -41,9 +43,8 @@ export function formatterInstructionSuites() {
 export function instructionSuiteSource(root, [pkg, bench]) {
   const directory =
     pkg === "davinci_harness"
-      ? "tools/benchmarks/crates"
-      : fs.existsSync(path.join(root, "davinci", pkg))
-        ? "davinci"
-        : "crates";
-  return path.join(root, directory, pkg, "benches", `${bench}.rs`);
+      ? "tools/benchmarks/crates/davinci_harness"
+      : rustPackageDirectory(root, pkg);
+  assert.ok(directory, `${pkg} is not a Rust package of this checkout`);
+  return path.join(root, directory, "benches", `${bench}.rs`);
 }

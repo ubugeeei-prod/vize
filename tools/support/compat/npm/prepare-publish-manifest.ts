@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { isRepositoryRoot, javascriptRoots } from "../../repository-layout.ts";
 
 const dependencySections = [
   "dependencies",
@@ -31,12 +32,7 @@ function writeJsonFile(filePath: string, value: unknown): void {
 function findRepoRoot(start: string): string | null {
   let current = path.resolve(start);
   for (;;) {
-    if (
-      fs.existsSync(path.join(current, "pnpm-workspace.yaml")) &&
-      fs.statSync(path.join(current, "npm")).isDirectory()
-    ) {
-      return current;
-    }
+    if (isRepositoryRoot(current)) return current;
 
     const parent = path.dirname(current);
     if (parent === current) return null;
@@ -224,7 +220,9 @@ export function preparePublishManifest(packageDir: string): void {
     return;
   }
 
-  const workspaceVersions = collectWorkspacePackageVersions(path.join(repoRoot, "npm"));
+  const workspaceVersions = new Map<string, string>();
+  for (const directory of javascriptRoots)
+    collectWorkspacePackageVersions(path.join(repoRoot, directory), workspaceVersions);
   const catalogVersions = parseCatalogVersions(
     fs.readFileSync(path.join(repoRoot, "pnpm-workspace.yaml"), "utf8"),
   );

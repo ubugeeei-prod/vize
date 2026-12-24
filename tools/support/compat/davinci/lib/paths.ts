@@ -14,11 +14,9 @@ export const repoRoot = path.resolve(
   "..",
   "..",
 );
-export const CRATES_DIR = path.join(repoRoot, "crates");
-export const CROQUIS_CRATE_DIR = "vize_croquis";
 export const CROQUIS_CRATE_NAME = "vize_croquis";
-export const CROQUIS_RS = path.join(CRATES_DIR, CROQUIS_CRATE_DIR, "src", "croquis.rs");
-export const LIB_RS = path.join(CRATES_DIR, CROQUIS_CRATE_DIR, "src", "lib.rs");
+export const CROQUIS_RS = path.join(repoRoot, "crates/vize_croquis/src/croquis.rs");
+export const LIB_RS = path.join(repoRoot, "crates/vize_croquis/src/lib.rs");
 export const ARTIFACT_REL = "docs/davinci/plan/croquis-consumption.md";
 export const ARTIFACT = path.join(repoRoot, ARTIFACT_REL);
 // One shard per consuming crate; the generator owns this directory outright.

@@ -1,5 +1,5 @@
-import { isDir, joinPath, pathExists, readDir, replaceEvery } from "../command_runtime.ts";
-import { nestedNpmPackageDirs } from "./preparation.ts";
+import { joinPath, pathExists, replaceEvery } from "../command_runtime.ts";
+import { releasePackageDirs } from "./preparation.ts";
 import { isGitIgnored } from "./versions.ts";
 
 /**
@@ -27,10 +27,7 @@ export function replaceReadmeVersionReferences(
 
 /** The root README plus every tracked npm package README. */
 export async function releaseReadmePaths(): Promise<string[]> {
-  const packageDirs = readDir("npm")
-    .map((entry) => joinPath("npm", entry))
-    .filter((dir) => isDir(dir));
-  packageDirs.push(...(await nestedNpmPackageDirs()));
+  const packageDirs = await releasePackageDirs();
   const paths: string[] = [];
   for (const readme of ["README.md", ...packageDirs.map((dir) => joinPath(dir, "README.md"))]) {
     if (pathExists(readme) && !(await isGitIgnored(readme))) paths.push(readme);
