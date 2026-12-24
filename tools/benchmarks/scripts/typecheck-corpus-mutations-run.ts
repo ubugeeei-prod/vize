@@ -38,7 +38,6 @@ import {
 } from "./typecheck-corpus-mutations.ts";
 import {
   CONTENT_MAPPERS,
-  MAPPER_HOSTS,
   TYPECHECK_HOSTS_DIR,
   mapperTsconfigName,
   resolveMapperHosts,
@@ -46,7 +45,7 @@ import {
 
 const repoRoot = resolve(fileURLToPath(import.meta.url), "..", "..", "..", "..");
 const mapper = (id: string) => CONTENT_MAPPERS.find((entry) => entry.id === id)!;
-const tsc = MAPPER_HOSTS.find((host) => host.id === "tsc")!;
+const tsc = { id: "tsc" } as const;
 
 /** The gitlink the driver checkout pins; the set must name the same commit. */
 function checkRevision(set: MutationSet, corpus: Corpus): void {
@@ -146,7 +145,7 @@ function main(): void {
     for (const role of ["base", "head"] as const) {
       const dir = join(work, `${corpus.id}-${role}-mutated`);
       const regions = mutatedProject(dir, corpus, set, builds[role]);
-      for (const host of MAPPER_HOSTS) {
+      for (const host of [tsc, { id: "tsrs" }] as const) {
         const args = hostArgs(host, dir, mapperTsconfigName(mapper("vize")));
         const lane = `${corpus.id}-${host.id}-vize-${role}`;
         vize[role][host.id] = judge(lane, set, regions, check(builds.base[host.id], args, dir));
