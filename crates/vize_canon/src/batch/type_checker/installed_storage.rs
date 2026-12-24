@@ -207,6 +207,20 @@ mod tests {
         std::fs::write(path, content).unwrap();
     }
 
+    /// Claim `storage` after its owner dropped it. A child that another test
+    /// forks holds a copy of the released lock until it execs.
+    fn claim_released(base: &Path, storage: &Path) -> InstalledStorage {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        loop {
+            let next = InstalledStorage::claim(base, KEY).unwrap();
+            if next.path() == storage {
+                return next;
+            }
+            assert!(std::time::Instant::now() < deadline, "still owned");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+
     #[cfg(unix)]
     #[test]
     fn only_build_info_outlives_an_owner_and_earlier_links_are_never_followed() {
@@ -231,8 +245,7 @@ mod tests {
         std::os::unix::fs::symlink(&package, build_info.join("linked.tsbuildinfo")).unwrap();
         drop(first);
 
-        let mut next = InstalledStorage::claim(base.path(), KEY).unwrap();
-        assert_eq!(next.path(), storage);
+        let mut next = claim_released(base.path(), &storage);
         next.reset(&build_info).unwrap();
         assert_eq!(
             files_below(&storage),
@@ -272,9 +285,8 @@ mod tests {
         drop(owner);
         assert!(!storage.exists());
 
-        let mut next = InstalledStorage::claim(base.path(), KEY).unwrap();
+        let mut next = claim_released(base.path(), &storage);
         assert!(matches!(next, InstalledStorage::Stable { .. }));
-        assert_eq!(next.path(), storage);
         next.reset(&build_info).unwrap();
         drop(next);
         assert!(!storage.exists());
@@ -287,12 +299,13 @@ mod tests {
         let private = InstalledStorage::claim(base.path(), KEY).unwrap();
         assert!(matches!(stable, InstalledStorage::Stable { .. }));
         assert!(matches!(private, InstalledStorage::Private(_)));
+        let storage = stable.path().to_path_buf();
         let path = private.path().to_path_buf();
         drop(private);
         assert!(!path.exists());
         drop(stable);
         assert!(matches!(
-            InstalledStorage::claim(base.path(), KEY).unwrap(),
+            claim_released(base.path(), &storage),
             InstalledStorage::Stable { .. }
         ));
     }

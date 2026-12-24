@@ -78,8 +78,17 @@ fn stale_sweep_observation_keeps_retention_armed_before_owner_unlock() {
     session.retain_after_failed_shutdown();
     drop(session);
 
-    // Resume the same sweep after the owner's lifetime lock is released.
-    reaper_lock.try_lock().unwrap();
+    // Resume the same sweep after the owner's lifetime lock is released. A
+    // child that another test forks holds a copy of the lock until it execs.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while let Err(error) = reaper_lock.try_lock() {
+        assert!(
+            matches!(error, std::fs::TryLockError::WouldBlock)
+                && std::time::Instant::now() < deadline,
+            "the owner's lock is still held: {error}"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
     gc.reap_unlocked_session(&root, reaper_lock);
     assert_eq!(std::fs::read_to_string(&file).unwrap(), input);
     assert!(root.join(RETAINED_FAILURE).is_file());
