@@ -18,6 +18,7 @@ mod diagnostic_paths;
 mod file_diagnostics;
 mod global_scope;
 mod import_resolution;
+mod left_modules;
 #[cfg(test)]
 mod lexical_dollar_receipt;
 mod outcome;

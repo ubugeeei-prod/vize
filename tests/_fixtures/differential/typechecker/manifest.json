@@ -66940,6 +66940,47 @@
       }
     },
     {
+      "id": "typechecker/incremental-deleted-module/warm-runs",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_incremental_deleted_module_cli::a_deleted_module_rechecks_the_files_behind_its_re_export",
+      "inputs": [
+        {
+          "file": "src/use.ts",
+          "path": "incremental-deleted-module/use.ts.txt",
+          "role": "unchanged-consumer",
+          "sha256": "dbcef89bc639d9c1f7f07af02f1fba73d572a1d7d8d79028d39413ea397a50a0"
+        },
+        {
+          "file": "src/index.ts",
+          "path": "incremental-deleted-module/index.ts.txt",
+          "role": "unchanged-re-export",
+          "sha256": "d97dbb869c48a82a732559f455aaf621c7d65345e6d7ba17e8a47c74b7c7e546"
+        },
+        {
+          "file": "src/names.ts",
+          "path": "incremental-deleted-module/names.ts.txt",
+          "role": "deleted-and-restored-module",
+          "sha256": "33f9a481b4d522b72872e90ff4ede30a9c98094d1084edd1dc86fa3deaa623e1"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "a_deleted_module_rechecks_the_files_behind_its_re_export; one vize check per step over the same incremental build info: all files, module deleted, unchanged rerun, module restored. Each step reports exactly what a cold run reports."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/incremental-module-augmentation/warm-runs",
       "state": "active",
       "targets": [
