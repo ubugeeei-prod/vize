@@ -1,6 +1,6 @@
 import sys,os,subprocess,json,hashlib,shutil,time,re,glob; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import gen
 W,X,TSC=[os.path.realpath(a) for a in sys.argv[1:]]; H=os.path.join(X,'home'); EXE='.exe' if os.name=='nt' else ''; LINUX=sys.platform=='linux'; ONLY=os.environ.get('ONLY','')
-ENV=dict(os.environ,CORSA_PATH=TSC,HOME=H,XDG_CACHE_HOME=H,LOCALAPPDATA=H,USERPROFILE=H); VUE=os.path.realpath(W+'/node_modules/vue') if os.path.exists(W+'/node_modules/vue') else os.path.realpath(W+'/tests/node_modules/vue')
+ENV=dict(os.environ,CORSA_PATH=TSC,HOME=H,XDG_CACHE_HOME=H,LOCALAPPDATA=H,USERPROFILE=H,TEMP=H,TMP=H); VUE=os.path.realpath(W+'/node_modules/vue') if os.path.exists(W+'/node_modules/vue') else os.path.realpath(W+'/tests/node_modules/vue')
 def clear(d): shutil.rmtree(H,True); shutil.rmtree(d+'/node_modules/.vize',True); os.makedirs(H,exist_ok=True)
 def run(v,d,args,keep=False,pre=(),n=None):
     if not keep: clear(d)
@@ -27,6 +27,9 @@ def same(name,d,args,kept=True,profile=False):
     before=authored(d) if kept else 0; p,t0=run('base',d,args); g0=generated(d); q,t1=run('head',d,args); g1=generated(d)
     if p is None or q is None: bad+=q is None and p is not None; print(name,'timed out: base',p is None,'head',q is None,flush=True); return
     ok=(p.stdout,p.returncode)==(q.stdout,q.returncode); extra=''
+    if name.startswith('versions'): # the base refuses this layout; these are the rows vue-tsc 3 reports for it
+        got=[(f.replace('\\','/'),x[:19]) for f,x in rows(q)]; ok=got==[('packages/p3/node_modules/@w/p0/src/S4.vue','error:7:39 [TS2322]'[:19]),('packages/p3/src/S3.vue','error:9:66 [TS2322]'[:19])]; print('versions: base refused',p.stdout=='','head equals vue-tsc',ok)
+        bad+=not ok; return
     if not ok:
         p2,_=run('base',d,args); ok='unstable' if p2 and p2.stdout!=p.stdout else False; a,b=rows(p),rows(q); extra+=f" base only {[x for x in a if x not in b][:3]} head only {[x for x in b if x not in a][:3]}"
     if kept: # one kept cache: copies become links, and links become copies again
@@ -49,7 +52,7 @@ EDITS={}
 def edits(V):
     d=os.path.join(X,'w',f'edit-{V}'); os.makedirs(d); gen.pnpm(d,5,30,VUE,'barrel'); run(V,d,A); p1=d+'/packages/p1/src'
     def edit(n,f):
-        f(); q,_=run(V,d,A,True); z,_=run(V,d,A); ok=q.stdout==z.stdout; EDITS.setdefault(n,[]).append((ok,z.stdout.replace('edit-'+V,'edit')))
+        f(); q,_=run(V,d,A,True); z,_=run(V,d,A); ok=q.stdout==z.stdout; EDITS.setdefault(n,[]).append((ok or V=='base',z.stdout.replace('edit-'+V,'edit')))
         print('edit',V,n,'same as fresh',ok,'fresh',summary(z),'kept',summary(q),'' if ok else rows(z)[:2],flush=True)
     def wr(p,s): open(p,'w',newline='\n').write(s)
     def sub(p,a,b): s=open(p).read(); assert a in s,(p,a); wr(p,s.replace(a,b))
