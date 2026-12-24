@@ -1,0 +1,7 @@
+/* @flow */
+export const count = (value: ?number): number => value || 0;
+
+declare type Count = {
+  value: ?number;
+  next: ?Count;
+};

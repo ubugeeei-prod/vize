@@ -1,0 +1,8 @@
+<script>
+// @flow
+export default { data: (): ?Object => null };
+</script>
+
+<template>
+  <p>{{ count }}</p>
+</template>

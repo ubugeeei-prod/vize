@@ -31322,6 +31322,64 @@
       }
     },
     {
+      "id": "linter/valid-script-modules",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "valid-script-modules",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "authored-valid-script-modules",
+            "sha256": "1a7d15f43c4a97732072cd0452302d8e3d452613ff1cd3526efecb6424a31fc3"
+          },
+          {
+            "path": "check.js.txt",
+            "role": "authored-valid-script-modules",
+            "sha256": "d3e049546f643e263a60e38dac052592d1e2d538f700cf9461ad53b6baa940ee"
+          },
+          {
+            "path": "css.d.ts.txt",
+            "role": "authored-valid-script-modules",
+            "sha256": "520f5b47ddbf927613a335ab50f603df76789f4f33373dea4e93ca4901ac3fbe"
+          },
+          {
+            "path": "flow-count.js.txt",
+            "role": "authored-valid-script-modules",
+            "sha256": "ce722d16e30974f496461c924ec1506970748f8f5de14252d00e28b6cdcf7e9e"
+          },
+          {
+            "path": "shims.d.ts.txt",
+            "role": "authored-valid-script-modules",
+            "sha256": "44e6d3ba8f5bca12ae550e32353c54a85cc5538078cb6a7185cd8d033411e8ad"
+          },
+          {
+            "path": "wasm.ts.txt",
+            "role": "authored-valid-script-modules",
+            "sha256": "99dcc772b22eaefc6d93a23479e73506c212597800d52dff8613c83c4d385843"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/valid-v-for-slot-fallback",
       "state": "active",
       "targets": [

@@ -1,0 +1,2 @@
+import source type from "./count.wasm";
+export const count: object = type;
