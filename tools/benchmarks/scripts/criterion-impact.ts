@@ -160,11 +160,21 @@ function dependsOnAny(packageId: string, changedIds: Set<string>, graph: Map<str
   return false;
 }
 
+// Package folders that hold no benchmark subject, such as test fixtures with
+// their own nested `src/`.
+const NON_SUBJECT_PACKAGE_FOLDERS = new Set(["tests", "examples", "fixtures", "target"]);
+
 function isCrateBenchmarkSubjectPath(path: string): boolean {
-  return (
-    inRustRoots(path) &&
-    /^[^/]+\/(?:[^/]+\/)*?[^/]+\/(?:Cargo\.toml$|build\.rs$|src\/|benches\/)/u.test(path)
-  );
+  if (!inRustRoots(path)) return false;
+  const parts = path.split("/");
+  // parts[0] is the root and parts[1] the first package or group folder.
+  for (let index = 2; index < parts.length; index++) {
+    const part = parts[index];
+    if (index === parts.length - 1) return part === "Cargo.toml" || part === "build.rs";
+    if (part === "src" || part === "benches") return true;
+    if (NON_SUBJECT_PACKAGE_FOLDERS.has(part)) return false;
+  }
+  return false;
 }
 
 function isRustBenchmarkSubjectPath(path: string): boolean {
