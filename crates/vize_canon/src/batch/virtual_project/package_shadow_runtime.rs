@@ -39,12 +39,12 @@ impl VirtualProject {
             {
                 return Ok(forwarder);
             }
-            // See `enclosing_library_forwarder`: a source module of a library
+            // See `canonical_forwarder`: a source module of a library
             // that contains the project forwards to its one mirror copy, whose
             // own relative imports then resolve beside it.
             if !is_declaration_file(&file.original_path)
                 && self.shadows_an_enclosing_library(shadow_path, &file.original_path)
-                && let Some(forwarder) = enclosing_library_forwarder(file)
+                && let Some(forwarder) = canonical_forwarder(file)
             {
                 return Ok(forwarder);
             }
@@ -107,6 +107,16 @@ impl VirtualProject {
                 "export {{ default }} from \"./{source_name}.tsx\";\nexport * from \"./{source_name}.tsx\";\n"
             ));
         }
+        // TypeScript does not load a JavaScript module from the `node_modules`
+        // that holds this copy, so the copy forwards to the canonical module.
+        if file
+            .virtual_path
+            .extension()
+            .is_some_and(|extension| extension == "js" || extension == "jsx")
+            && let Some(forwarder) = canonical_forwarder(file)
+        {
+            return Ok(forwarder);
+        }
         // A library that contains the checked project (nuxt/ui's `docs/` app)
         // shares its sources with it: the project's own config usually
         // includes them, and from the consumer they resolve to the same files
@@ -115,7 +125,7 @@ impl VirtualProject {
         // module, the identity the checker also reaches through a rooted
         // re-export.
         if self.shadows_an_enclosing_library(shadow_path, &file.original_path)
-            && let Some(forwarder) = enclosing_library_forwarder(file)
+            && let Some(forwarder) = canonical_forwarder(file)
         {
             return Ok(forwarder);
         }
@@ -250,11 +260,11 @@ impl<'a> DependencyLinkScan<'a> {
     }
 }
 
-/// A shadow module that re-exports the one mirror copy of a source of a
-/// library enclosing the project. The library's sources are the project's own
+/// A shadow module that re-exports the one mirror copy of a source. For a
+/// library enclosing the project, the library's sources are the project's own
 /// on disk (its config often includes them), so the checker must reach them
 /// once, as it does the authored files, not once more per importer scope.
-fn enclosing_library_forwarder(file: &super::VirtualFile) -> Option<CompactString> {
+fn canonical_forwarder(file: &super::VirtualFile) -> Option<CompactString> {
     let target = file.virtual_path.to_str()?;
     let vue = file
         .original_path

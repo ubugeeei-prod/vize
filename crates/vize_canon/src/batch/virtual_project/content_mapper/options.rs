@@ -69,8 +69,8 @@ impl ContentMapperTransformOptions {
         self
     }
 
-    /// Transform a JavaScript SFC into a JavaScript module, which TypeScript
-    /// reads JSDoc types in and applies its own JavaScript options to.
+    /// Transform a JavaScript SFC with JSDoc tags into a JavaScript module,
+    /// which TypeScript reads JSDoc types in and applies its own options to.
     #[must_use]
     pub const fn with_allow_javascript(mut self, enabled: bool) -> Self {
         self.allow_javascript = enabled;

@@ -43,10 +43,6 @@ fn options_projection_preserves_plain_and_mixed_runtime_prop_imports() {
             let child_path = root.join("Child.vue");
             let parent_path = root.join("Parent.vue");
             std::fs::write(&child_path, source).unwrap();
-            // Authored twins keep the typed projection under `allowJs`.
-            for twin in ["Child.vue.js", "Parent.vue.js"] {
-                std::fs::write(root.join(twin), "export {}\n").unwrap();
-            }
             let mut reference = configured_project(&root, options, legacy, dialect, true);
             reference
                 .register_path_with_content(&child_path, source)

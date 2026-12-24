@@ -71,6 +71,13 @@ impl GenericCopies {
         self.echoes.iter()
     }
 
+    /// Follow a rewrite of the generated text, which can move an echo in parts.
+    pub(super) fn relocate(&mut self, runs: impl Fn(&Range<usize>) -> Vec<Range<usize>>) {
+        let mut moved: Vec<_> = self.echoes.iter().flat_map(runs).collect();
+        moved.sort_unstable_by_key(|run| run.start);
+        self.echoes = moved;
+    }
+
     pub(in crate::batch::virtual_project) fn shift_generated(&mut self, offset: usize) {
         for echo in &mut self.echoes {
             echo.start += offset;
@@ -120,7 +127,9 @@ fn instantiation(code: &str, open: usize) -> usize {
 mod tests {
     use std::path::Path;
 
-    use crate::batch::generate_vue_content_mapper_transform;
+    use crate::batch::{
+        ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
+    };
     use crate::virtual_ts::generic_parameters::GenericParameters;
 
     use super::GenericCopies;
@@ -133,16 +142,26 @@ mod tests {
         let source = vize_l0::cstr!(
             "<script setup lang=\"ts\" generic=\"{generic}\">\nconst props = defineProps<{{ value: T }}>()\n</script>\n<template>\n{{{{ props.value }}}}\n</template>\n"
         );
+        assert_one_reporter(&source, authored, "value: T", ".tsx");
+    }
+
+    fn assert_one_reporter(source: &str, authored: &str, setup: &str, extension: &str) {
         let original = source.find(authored).expect("authored token");
-        let result = generate_vue_content_mapper_transform(Path::new("App.vue"), &source)
-            .expect("transform");
+        let options = ContentMapperTransformOptions::default().with_allow_javascript(true);
+        let result = generate_vue_content_mapper_transform_with_options(
+            Path::new("App.vue"),
+            source,
+            options,
+        )
+        .expect("transform");
+        assert_eq!(result.extension, extension);
         let echoes: Vec<_> = result
             .diagnostic_directives
             .iter()
             .flat_map(|directives| &directives.directives)
             .map(|directive| directive.0[2]..directive.0[3])
             .collect();
-        let setup = source.find("value: T").expect("setup body");
+        let setup = source.find(setup).expect("setup body");
         let setup_features = result
             .mappings
             .iter()
@@ -179,6 +198,17 @@ mod tests {
             }
         }
         assert_eq!(reporting, 1, "{}", result.text);
+        for span in &result.mappings {
+            let [start, length, ..] = span.0;
+            assert!(
+                echoes
+                    .iter()
+                    .all(|echo| start + length <= echo.start || echo.end <= start),
+                "an ignored range covers {start}..{}:\n{}",
+                start + length,
+                result.text
+            );
+        }
         assert!(!echoes.is_empty());
     }
 
@@ -188,6 +218,22 @@ mod tests {
         assert_one_reporting_copy("T extends string = MissingDefault", "MissingDefault");
         assert_one_reporting_copy("const T extends MissingConst", "MissingConst");
         assert_one_reporting_copy("T extends\n  MissingMulti,\n  U", "MissingMulti");
+    }
+
+    /// The rewrite to JavaScript moves every copy. An ignored range must follow
+    /// its copy and never cover authored code.
+    #[test]
+    fn a_javascript_module_keeps_one_reporting_copy() {
+        for generic in [
+            "T extends MissingType",
+            "T extends string = MissingType",
+            "T extends\n  MissingType,\n  U",
+        ] {
+            let source = vize_l0::cstr!(
+                "<script setup generic=\"{generic}\">\n/** @type {{T | null}} */\nconst value = null\nconst count = 1\nconst rows = [1, 2]\n</script>\n<template>\n<div v-for=\"row in rows\" :key=\"row\">{{{{ count.missing }}}} {{{{ value }}}}</div>\n<div v-for=\"row in rows\" :key=\"row\">{{{{ count.missing }}}}</div>\n</template>\n"
+            );
+            assert_one_reporter(&source, "MissingType", "const value", ".js");
+        }
     }
 
     #[test]

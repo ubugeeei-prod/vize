@@ -439,12 +439,13 @@ pub(super) fn generate_vue_virtual_ts(
                     mapping_meta: &mut mapping_meta,
                     semantic_links: &mut semantic_links,
                     prop_default_key_links: &mut prop_default_key_links,
+                    generic_copies: None,
                     diagnostic_ownership: codegen_options.diagnostic_ownership,
                 },
             )
         );
     }
-    let generic_copies = generic_parameters
+    let mut generic_copies = generic_parameters
         .as_ref()
         .and_then(|plan| generic_attribute::GenericCopies::find(&code, &mappings, plan));
     style_modules::append_style_scoped_classes(
@@ -470,6 +471,7 @@ pub(super) fn generate_vue_virtual_ts(
             mapping_meta: &mut mapping_meta,
             semantic_links: &mut semantic_links,
             prop_default_key_links: &mut prop_default_key_links,
+            generic_copies: generic_copies.as_mut(),
             diagnostic_ownership: codegen_options.diagnostic_ownership,
         },
     );

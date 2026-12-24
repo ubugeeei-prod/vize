@@ -14,7 +14,7 @@ use oxc_span::SourceType;
 use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{String as CompactString, profile};
 
-use super::super::javascript_sfc::{descriptor_is_javascript, descriptor_is_unchecked_javascript};
+use super::super::javascript_sfc::descriptor_is_unchecked_javascript;
 use super::VueCodegenOptions;
 use super::tsx_syntax::{
     Coordinates,
@@ -32,7 +32,7 @@ pub(super) struct JavascriptModule {
     pub(super) syntax: Option<ModuleRewriteSyntax>,
 }
 
-/// Rewrite the module of a JavaScript SFC, where the project admits one.
+/// Rewrite the module of an SFC that is generated as JavaScript.
 pub(super) fn rewrite_component(
     code: &mut CompactString,
     source: &str,
@@ -40,7 +40,7 @@ pub(super) fn rewrite_component(
     options: &VueCodegenOptions<'_>,
     coordinates: Coordinates<'_>,
 ) -> Option<JavascriptModule> {
-    if !options.javascript_module || !descriptor_is_javascript(descriptor) {
+    if !options.javascript_module {
         return None;
     }
     let opts_into_checking =
@@ -60,7 +60,7 @@ fn rewrite(
     source: &str,
     opts_into_checking: bool,
     declaration_key: Option<u32>,
-    coordinates: Coordinates<'_>,
+    mut coordinates: Coordinates<'_>,
 ) -> Option<JavascriptModule> {
     // One syntax error stops the check of the whole program.
     let parses = |code: &str| {
@@ -97,6 +97,7 @@ fn rewrite(
                 mapping_meta: &mut *coordinates.mapping_meta,
                 semantic_links: &mut *coordinates.semantic_links,
                 prop_default_key_links: &mut *coordinates.prop_default_key_links,
+                generic_copies: coordinates.generic_copies.as_deref_mut(),
                 diagnostic_ownership: coordinates.diagnostic_ownership,
             },
         );

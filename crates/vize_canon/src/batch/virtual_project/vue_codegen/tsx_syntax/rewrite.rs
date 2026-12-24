@@ -309,6 +309,7 @@ impl Rewrite {
             mapping_meta,
             semantic_links,
             prop_default_key_links,
+            generic_copies,
             diagnostic_ownership,
         } = coordinates;
         let mut rows = Vec::with_capacity(mappings.len() + self.regions.len() * 5);
@@ -325,6 +326,9 @@ impl Rewrite {
         for link in semantic_links.iter_mut().chain(prop_default_key_links) {
             link.source_range = self.range(&link.source_range).0;
             link.target_range = self.range(&link.target_range).0;
+        }
+        if let Some(copies) = generic_copies {
+            copies.relocate(|echo| self.runs(echo));
         }
         if let Some(collector) = diagnostic_ownership {
             collector

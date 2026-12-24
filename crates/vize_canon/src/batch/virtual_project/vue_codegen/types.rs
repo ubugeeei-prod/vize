@@ -81,8 +81,8 @@ pub(in crate::batch::virtual_project) struct VueCodegenOptions<'a> {
     pub(in crate::batch::virtual_project) omit_vite_client_reference: bool,
     /// The module is parsed as TSX; authored `.ts` syntax is kept valid there.
     pub(in crate::batch::virtual_project) tsx_module: bool,
-    /// Generate a JavaScript SFC as a JavaScript module: the project's options
-    /// admit one.
+    /// Generate a JavaScript module: the project's options admit one and the
+    /// script is JavaScript with JSDoc tags.
     pub(in crate::batch::virtual_project) javascript_module: bool,
     /// Export the private types of a JavaScript module under names with this
     /// key, for a host that writes declaration files.

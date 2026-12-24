@@ -70,11 +70,11 @@ fn declarations_of_javascript_components_pass_a_library_check() {
     for (name, text) in [
         (
             "src/Panel.vue",
-            "<script>\nimport { defineComponent } from 'vue'\nexport default defineComponent({\n  props: { title: { type: String, required: true } },\n  emits: ['close'],\n  data: () => ({ open: true }),\n})\n</script>\n<template><p :title=\"title\">{{ open }}</p></template>\n",
+            "<script>\nimport { defineComponent } from 'vue'\nexport default defineComponent({\n  /** @type {{ title: { type: StringConstructor, required: true } }} */\n  props: { title: { type: String, required: true } },\n  emits: ['close'],\n  data: () => ({ open: true }),\n})\n</script>\n<template><p :title=\"title\">{{ open }}</p></template>\n",
         ),
         (
             "src/Button.vue",
-            "<script setup>\nconst props = defineProps({ size: { type: Number, required: true } })\nconst reset = () => props.size\ndefineExpose({ reset })\n</script>\n<template><button>{{ size }}</button></template>\n",
+            "<script setup>\nconst props = defineProps({ size: { type: Number, required: true } })\n/** @returns {number} */\nconst reset = () => props.size\ndefineExpose({ reset })\n</script>\n<template><button>{{ size }}</button></template>\n",
         ),
         (
             "src/names.ts",

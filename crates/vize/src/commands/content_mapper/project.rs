@@ -43,8 +43,8 @@ pub(super) struct ProjectSettings {
     pub skip_lib_check: bool,
     /// The host emits nothing, so no comment reaches an output file.
     pub no_emit: bool,
-    /// The host can write declaration files.
-    pub emits_declarations: bool,
+    /// A declaration file can name the types of a JavaScript module.
+    pub declares_javascript: bool,
     /// The tsconfig the host opened; imported prop types resolve through it.
     pub type_config: Option<std::path::PathBuf>,
     /// Files outside this scope do not resolve the qualified helper SDK.
@@ -58,7 +58,7 @@ impl ProjectSettings {
         let key = self
             .type_config
             .as_deref()
-            .filter(|_| self.emits_declarations)
+            .filter(|_| self.declares_javascript)
             .map(|config| declaration_key(config, file));
         let options = self.transform_options.with_declaration_key(key);
         match &self.helper_scope {
@@ -332,9 +332,10 @@ fn resolve_in_scope(
         ProjectSettings {
             skip_lib_check: params.compiler_options.get("skipLibCheck") == Some(&Value::Bool(true)),
             no_emit: params.compiler_options.get("noEmit") == Some(&Value::Bool(true)),
-            emits_declarations: ["declaration", "composite"]
-                .iter()
-                .any(|name| params.compiler_options.get(name) == Some(&Value::Bool(true))),
+            declares_javascript: allow_javascript
+                && ["declaration", "composite"]
+                    .iter()
+                    .any(|name| params.compiler_options.get(name) == Some(&Value::Bool(true))),
             type_config: (!params.config_file_name.is_empty())
                 .then(|| std::path::PathBuf::from(params.config_file_name.as_str())),
             helper_scope: shared_helpers.scope,
