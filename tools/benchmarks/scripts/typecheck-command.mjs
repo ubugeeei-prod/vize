@@ -8,9 +8,12 @@ import { stripVTControlCharacters } from "node:util";
 
 let clockTicksPerSecond;
 
-/** `bun check` ends with `✓ No type errors in 5 files [9ms]` or `Found 2 errors in 1 file, checked 5 files [9ms]`. */
+/**
+ * `bun check` ends with `✓ No type errors in 5 files [9ms]` or
+ * `Found 2 errors in 1 file, checked 5 files [9ms]`. Counts from 1,000 on have separators.
+ */
 const BUN_SUMMARY =
-  /^(?:✓ No type errors|Found (\d+) errors? in \d+ files?, checked) (?:in )?\d+ files? \[[\d.]+m?s\]$/u;
+  /^(?:✓ No type errors|Found ([\d,]+) errors? in [\d,]+ files?, checked) (?:in )?[\d,]+ files? \[[\d.]+m?s\]$/u;
 
 /**
  * User+sys CPU of every reaped descendant (cutime + cstime of this process),
@@ -209,7 +212,7 @@ export function normalizeTypecheckResult(result, cwd, format) {
         summaryErrorCount = Number(/^Found (\d+)/u.exec(line)[1]);
         continuation = false;
       } else if (BUN_SUMMARY.test(line)) {
-        summaryErrorCount = Number(BUN_SUMMARY.exec(line)[1] ?? 0);
+        summaryErrorCount = Number((BUN_SUMMARY.exec(line)[1] ?? "0").replaceAll(",", ""));
         continuation = false;
       } else if (
         !line.trim() ||
