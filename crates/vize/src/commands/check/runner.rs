@@ -14,7 +14,7 @@ use super::{
     path_cache::CanonicalPathCache,
     patterns::CheckFileOptions,
     reporting::{JsonFileResult, JsonOutput, JsonProgramResult},
-    tsconfig_inputs::{TsconfigInputCache, partition_program_owned_sources, tsconfig_allows_js},
+    tsconfig_inputs::{TsconfigInputCache, partition_program_owned_sources},
 };
 
 mod collect;
@@ -24,6 +24,7 @@ mod direct;
 mod execution;
 mod global_components;
 mod ignores;
+mod import_discovery;
 mod input_scope;
 mod invocation;
 mod nuxt_tsconfig;
@@ -41,7 +42,6 @@ mod socket_legacy;
 mod tests;
 mod text_style;
 
-use crate::commands::check::imports::LocalImportSession;
 use collect::collect_check_files_with_ignores;
 use default_imports::{
     DefaultRunFileContext, ExplicitAmbientImportContext, LocalImportContext, canonical_file_set,
@@ -59,6 +59,7 @@ use global_components::{
     collect_workspace_global_component_declarations_for_files, dialect_from_features,
     template_syntax_mode,
 };
+use import_discovery::{DiscoveredImports, PreparationCaches, discover_imports};
 use input_scope::{exit_if_default_run_leaves_cwd, report_no_inputs};
 #[cfg(test)]
 use invocation::resolve_nuxt_project_root;
@@ -142,14 +143,9 @@ fn prepare_candidate(
     tsconfig_boundary: Option<&Path>,
     jsx_typecheck: bool,
     settings: &CheckerSettings,
-    cache: &mut TsconfigInputCache,
-    canonical_paths: &mut CanonicalPathCache,
-    package_route_resolver: &mut vize_canon::PackageRouteResolver,
-    import_session: &mut LocalImportSession,
-    (shared, referenced): (
-        &shared_declarations::SharedDeclarations,
-        &vize_l0::FxHashSet<std::path::PathBuf>,
-    ),
+    caches: &mut PreparationCaches<'_>,
+    discovered: Option<DiscoveredImports>,
+    (shared, shares_declarations): (&shared_declarations::SharedDeclarations, bool),
 ) -> Result<ProgramPreparation, vize_l0::String> {
     let initial_root = candidate
         .tsconfig_path
@@ -163,38 +159,40 @@ fn prepare_candidate(
     } else {
         None
     };
-    let import_options = ImportFileOptions {
-        include_js: candidate
-            .tsconfig_path
-            .as_deref()
-            .is_some_and(|path| tsconfig_allows_js(path, cache)),
-        include_jsx: jsx_typecheck,
-    };
+    let import_options = import_discovery::import_options(
+        candidate.tsconfig_path.as_deref(),
+        jsx_typecheck,
+        caches.inputs,
+    );
     let mut import_time = Duration::ZERO;
     let mut authored_imports = Vec::new();
     let mut explicit_program_declarations = Vec::new();
     let mut package_routes = std::mem::take(&mut candidate.package_routes);
-    import_session.begin_program(package_route_resolver);
+    caches.imports.begin_program(caches.package_routes);
     // Validate only the paths requested by the user. Their relative imports
     // may legitimately leave this root and still belong to the TS program.
     validate_inputs_in_root(explicit_input_root, &candidate.inputs, validate_inputs)?;
     if !args.patterns.is_empty() || candidate.rebuild_supporting_files {
-        let import_start = Instant::now();
-        let discovered = register_transitive_local_imports_with_session(
-            &mut candidate.files,
-            LocalImportContext {
+        let discovered = discovered.unwrap_or_else(|| {
+            discover_imports(
+                std::mem::take(&mut candidate.files),
                 cwd,
-                tsconfig_path: candidate.tsconfig_path.as_deref(),
+                candidate.tsconfig_path.as_deref(),
                 import_options,
-            },
-            canonical_paths,
-            package_route_resolver,
-            import_session,
-        );
-        import_time += import_start.elapsed();
+                caches,
+            )
+        });
+        import_time += discovered.time;
+        candidate.files = discovered.files;
         authored_imports = discovered.authored;
         package_routes.extend(discovered.package_routes);
     }
+    let PreparationCaches {
+        inputs: cache,
+        canonical_paths,
+        package_routes: package_route_resolver,
+        imports: import_session,
+    } = caches;
     if args.patterns.is_empty() && candidate.rebuild_supporting_files {
         register_ambient_declaration_files(
             &mut candidate.files,
@@ -342,10 +340,7 @@ fn prepare_candidate(
     sort_package_route_bindings(&mut package_routes);
     let discover_global_component_declarations =
         !args.patterns.is_empty() && program_tsconfig_path.is_none();
-    let emits_declarations = args.declaration
-        || program_tsconfig_path
-            .as_deref()
-            .is_some_and(|config| referenced.contains(config));
+    let emits_declarations = args.declaration || shares_declarations;
     let mut execution = prepare_program(
         ProgramExecutionInput {
             files: &candidate.files,

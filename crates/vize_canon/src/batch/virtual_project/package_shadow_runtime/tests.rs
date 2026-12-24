@@ -168,6 +168,40 @@ fn unbuilt_package_keeps_its_default_export() {
 }
 
 #[test]
+fn package_forwarders_preserve_only_exported_defaults() {
+    let mut file = super::super::VirtualFile {
+        content: "".into(),
+        source_map: crate::batch::source_map::CompositeSourceMap::default(),
+        original_path: PathBuf::from("kit/index.ts"),
+        virtual_path: PathBuf::from("mirror/kit/index.ts"),
+    };
+    for (source, default) in [
+        ("export { default } from './component'", true),
+        ("export /* c */ default 'kit'", true),
+        ("export { component as default } from './component'", true),
+        ("export * as default from './component'", true),
+        ("export { default as Kit } from './component'", false),
+        ("export const text = 'export default'", false),
+    ] {
+        file.content = source.into();
+        for (forwarder, target) in [
+            (super::canonical_forwarder(&file), "mirror/kit/index.ts"),
+            (
+                super::declaration_shadow_forwarder(std::path::Path::new("index.d.ts"), &file),
+                "./index.js",
+            ),
+        ] {
+            let expected = if default {
+                format!("export * from \"{target}\";\nexport {{ default }} from \"{target}\";\n")
+            } else {
+                format!("export * from \"{target}\";\n")
+            };
+            assert_eq!(forwarder.unwrap(), expected, "{source}");
+        }
+    }
+}
+
+#[test]
 fn canonical_forwarder_spells_its_target_as_a_string_literal() {
     let file = super::super::VirtualFile {
         content: "".into(),
