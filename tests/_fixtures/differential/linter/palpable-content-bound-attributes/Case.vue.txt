@@ -1,0 +1,18 @@
+<template>
+  <p :aria-label="label"></p>
+  <p v-bind:aria-labelledby="titleId"></p>
+  <table>
+    <tr>
+      <td :textContent="cell"></td>
+      <td :innerHTML="cell"></td>
+    </tr>
+  </table>
+  <select>
+    <option label="One" value="1"></option>
+    <option :label="name" value="2"></option>
+    <option label="" value="3"></option>
+  </select>
+  <dt label="One"></dt>
+  <dd :[name]="value"></dd>
+  <figcaption :title="hint"></figcaption>
+</template>
