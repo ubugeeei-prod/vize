@@ -163,6 +163,7 @@ mod check_vue_javascript_modes_cli;
 mod check_vue_reexports_cli;
 mod check_with_defaults_boolean_casting_cli;
 mod check_workspace_package_boundary_cli;
+mod check_workspace_package_links_cli;
 mod check_workspace_server_deps_cli;
 mod check_workspace_vue_cli;
 mod config_cache_cli;

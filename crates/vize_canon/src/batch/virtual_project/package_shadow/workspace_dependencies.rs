@@ -26,6 +26,8 @@ pub(super) struct WorkspaceShadowPlan {
     /// this plan and route state that installing shadow owners never changes,
     /// so one rebuild finds them once for every binding of the package.
     dependencies: RefCell<FxHashMap<(PathBuf, PathBuf), Vec<WorkspaceDependency>>>,
+    /// Whether the package at a root is installed for itself.
+    self_installs: RefCell<FxHashMap<PathBuf, bool>>,
 }
 
 fn identity(route: &crate::PackageRoute) -> PackageIdentity {
@@ -96,6 +98,51 @@ impl WorkspaceShadowPlan {
     }
 }
 
+impl WorkspaceShadowPlan {
+    /// The folder a link at `install` leads to, when every importer that looks
+    /// there means this package.
+    pub(super) fn link_target(
+        &self,
+        project: &VirtualProject,
+        route: &crate::PackageRoute,
+        install: &Path,
+    ) -> Option<PathBuf> {
+        let linked = project.linked_package_root(route)?;
+        let expected = identity(route);
+        self.incoming
+            .get(install)
+            .is_none_or(|found| found.iter().all(|other| *other == expected))
+            .then_some(linked)
+    }
+
+    /// Install a linked package for itself where the authored folder is.
+    pub(super) fn link_self_install(
+        &self,
+        project: &VirtualProject,
+        route: &crate::PackageRoute,
+        shadow_root: &Path,
+        topology: &mut PackageShadowTopology,
+    ) {
+        let Some(name) = route.package_name.as_deref() else {
+            return;
+        };
+        let install = shadow_root.join("node_modules").join(name);
+        if self.link_target(project, route, &install).as_deref() != Some(shadow_root) {
+            return;
+        }
+        let root = super::super::canonical_paths::canonical_path(&route.package_root);
+        let known = self.self_installs.borrow().get(&root).copied();
+        let installed = known.unwrap_or_else(|| {
+            let installed = project.package_installs_itself(&root, name);
+            self.self_installs.borrow_mut().insert(root, installed);
+            installed
+        });
+        if installed {
+            topology.link_package(install, shadow_root);
+        }
+    }
+}
+
 impl VirtualProject {
     pub(super) fn workspace_shadow_plan(&self) -> WorkspaceShadowPlan {
         let mut identities = FxHashMap::<String, FxHashSet<_>>::default();
@@ -119,6 +166,7 @@ impl VirtualProject {
             json_modules: Default::default(),
             shared_files: Default::default(),
             dependencies: Default::default(),
+            self_installs: Default::default(),
         };
         for binding in self.package_routes.values() {
             if binding.specifier.starts_with('#') {
@@ -275,6 +323,16 @@ impl VirtualProject {
             let Some((group, tail)) = remaining.split_at_checked(count) else {
                 break;
             };
+            if let Some(linked) = plan.link_target(self, dependency, shadow)
+                && group
+                    .iter()
+                    .all(|(_, route, _)| identity(route) == identity(dependency))
+            {
+                self.collect_route_shadow_topology(dependency, &linked, traversal, topology, plan);
+                topology.link_package(shadow.clone(), &linked);
+                remaining = tail;
+                continue;
+            }
             let shared_target = target.as_ref().filter(|target| {
                 group.iter().all(|(_, route, candidate)| {
                     identity(route) == identity(dependency) && candidate.as_ref() == Some(*target)

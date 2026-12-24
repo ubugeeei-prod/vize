@@ -282,6 +282,8 @@ pub(super) fn prepare_program(
     }
     if input.emits_declarations {
         checker.enable_component_declaration_names();
+    } else {
+        checker.link_workspace_packages();
     }
     let augmentation_imports =
         crate::commands::check::tsconfig_inputs::AugmentationImports::default();
