@@ -17,9 +17,9 @@ Découvrez les tâches où Vize fait gagner du temps et celles où il reste plus
 
 Compilation depuis le commit indiqué. La chaîne de version renvoyée par cette compilation est `vize 0.474.0-dev`.
 
-**Mesuré le:** 2026-12-07T11:12:50.137Z · **Environnement:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Mesures / préchauffages:** 5 / 1.
+**Mesuré le:** 2026-12-24T04:23:48.540Z · **Environnement:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Mesures / préchauffages:** 5 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [Commit source](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON brut](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [Commit source](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON brut](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 Compilation, lint et formatage utilisent les configurations monothread enregistrées. Le lint compare l’API ESLint Vue recommended au CLI Vize ecosystem, avec les exclusions de règles indiquées ; règles et périmètres de démarrage diffèrent. Les builds conservent la configuration mesurée : Vite précompile toutes les entrées en un lot, au lieu des blocs par défaut. L’instantané complet conserve les mesures parallèles et toutes les configurations. La compilation portable utilise une boucle séquentielle monothread pour les deux outils.
 
@@ -30,22 +30,22 @@ Compilation, lint et formatage utilisent les configurations monothread enregistr
 
 | Tâche                                                            | Fichiers | Outil existant         | Existant | Vize    | Comparaison        |
 | ---------------------------------------------------------------- | -------- | ---------------------- | -------- | ------- | ------------------ |
-| Compilation SFC                                                  | 15,000   | @vue/compiler-sfc (1T) | 15.87s   | 3.30s   | 4.8× plus rapide   |
-| Compilation SFC volumineux                                       | 1        | @vue/compiler-sfc (1T) | 172.3ms  | 33.5ms  | 5.1× plus rapide   |
-| Vérification SFC volumineux                                      | 1        | vue-tsc                | 2.83s    | 424.1ms | 6.7× plus rapide   |
-| Lint                                                             | 15,000   | eslint-plugin-vue (1T) | 94.53s   | 6.19s   | 15.3× plus rapide  |
-| Formatage                                                        | 15,000   | Prettier CLI           | 142.99s  | 4.04s   | 35.4× plus rapide  |
-| Vérification des types (tsc 7 + Vize mapper)                     | 15,000   | vue-tsc                | 259.76s  | 2.52s   | 103.0× plus rapide |
-| Build Vite                                                       | 5,000    | @vitejs/plugin-vue     | 6.79s    | 3.16s   | 2.1× plus rapide   |
-| Vite dev : démarrage du serveur                                  | 1,000    | @vitejs/plugin-vue     | 98.9ms   | 110.8ms | 1.1× plus lent     |
-| Vite dev : premier chargement, client                            | 1,000    | @vitejs/plugin-vue     | 893.4ms  | 466.4ms | 1.9× plus rapide   |
-| Vite dev : premier chargement, ssr                               | 1,000    | @vitejs/plugin-vue     | 609.6ms  | 317.7ms | 1.9× plus rapide   |
-| Vite dev : édition d’un composant, hooks de mise à jour à chaud  | 1,000    | @vitejs/plugin-vue     | 6.3ms    | 24.3ms  | 3.9× plus lent     |
-| Vite dev : composant édité resservi, client + ssr                | 1,000    | @vitejs/plugin-vue     | 4.1ms    | 2.4ms   | 1.7× plus rapide   |
-| Vite dev : édition du type partagé, hooks de mise à jour à chaud | 1,000    | @vitejs/plugin-vue     | 3.5ms    | 25.5ms  | 7.4× plus lent     |
-| Vite dev : type partagé édité resservi, client + ssr             | 1,000    | @vitejs/plugin-vue     | 997.6ms  | 447.2ms | 2.2× plus rapide   |
-| Build Nuxt                                                       | 2,000    | Nuxt default compiler  | 7.80s    | 6.75s   | 1.2× plus rapide   |
-| Musea                                                            | 240      | —                      | n/a      | 110.9ms | indisponible       |
+| Compilation SFC                                                  | 15,000   | @vue/compiler-sfc (1T) | 17.52s   | 3.41s   | 5.1× plus rapide   |
+| Compilation SFC volumineux                                       | 1        | @vue/compiler-sfc (1T) | 195.7ms  | 33.8ms  | 5.8× plus rapide   |
+| Vérification SFC volumineux                                      | 1        | vue-tsc                | 3.34s    | 489.2ms | 6.8× plus rapide   |
+| Lint                                                             | 15,000   | eslint-plugin-vue (1T) | 109.34s  | 5.32s   | 20.6× plus rapide  |
+| Formatage                                                        | 15,000   | Prettier CLI           | 159.07s  | 4.33s   | 36.7× plus rapide  |
+| Vérification des types (tsc 7 + Vize mapper)                     | 15,000   | vue-tsc                | 261.99s  | 2.55s   | 102.8× plus rapide |
+| Build Vite                                                       | 5,000    | @vitejs/plugin-vue     | 7.45s    | 3.56s   | 2.1× plus rapide   |
+| Vite dev : démarrage du serveur                                  | 1,000    | @vitejs/plugin-vue     | 99.4ms   | 108.9ms | 1.1× plus lent     |
+| Vite dev : premier chargement, client                            | 1,000    | @vitejs/plugin-vue     | 958.9ms  | 524.9ms | 1.8× plus rapide   |
+| Vite dev : premier chargement, ssr                               | 1,000    | @vitejs/plugin-vue     | 696.2ms  | 374.5ms | 1.9× plus rapide   |
+| Vite dev : édition d’un composant, hooks de mise à jour à chaud  | 1,000    | @vitejs/plugin-vue     | 9.8ms    | 26.9ms  | 2.8× plus lent     |
+| Vite dev : composant édité resservi, client + ssr                | 1,000    | @vitejs/plugin-vue     | 4.1ms    | 2.5ms   | 1.6× plus rapide   |
+| Vite dev : édition du type partagé, hooks de mise à jour à chaud | 1,000    | @vitejs/plugin-vue     | 3.8ms    | 31.1ms  | 8.1× plus lent     |
+| Vite dev : type partagé édité resservi, client + ssr             | 1,000    | @vitejs/plugin-vue     | 1.12s    | 515.8ms | 2.2× plus rapide   |
+| Build Nuxt                                                       | 2,000    | Nuxt default compiler  | 8.83s    | 7.28s   | 1.2× plus rapide   |
+| Musea                                                            | 240      | —                      | n/a      | 127.1ms | indisponible       |
 
 <p class="benchmark-chart">
 <img class="benchmark-chart-light" src="/benchmarks/vite-dev-fr-light.svg" alt="Chaque étape a sa propre échelle de temps. Comparez les barres d’une même étape." width="720">
@@ -69,19 +69,21 @@ Chaque ligne utilise les mêmes SFC générés, les templates stricts et les con
 
 | Commande / mapper           | Configuration                    | Durée p50 | CPU p50 | Pic RSS p50 | Diagnostics |
 | --------------------------- | -------------------------------- | --------- | ------- | ----------- | ----------- |
-| vue-tsc                     | default                          | 259.76s   | 375.11s | 29349 MiB   | 0           |
-| Vize check (1T)             | --servers 1, RAYON_NUM_THREADS=1 | 12.56s    | 87.08s  | 12589 MiB   | 0           |
-| Vize check (max)            | auto servers                     | 7.26s     | 83.51s  | 1685 MiB    | 0           |
-| tsc 7 + Vize mapper         | default                          | 2.52s     | 44.35s  | 4710 MiB    | 0           |
-| tsc 7 + Vue mapper          | default                          | 87.21s    | 215.85s | 9845 MiB    | 0           |
-| tsrs + Vize mapper          | default                          | 1.83s     | 15.82s  | 2503 MiB    | 0           |
-| tsrs + Vize mapper (--fast) | --fast                           | 1.86s     | 15.96s  | 2523 MiB    | 0           |
-| tsrs + Vue mapper           | default                          | 81.01s    | 152.15s | 9417 MiB    | 0           |
-| tsrs + Vue mapper (--fast)  | --fast                           | 78.90s    | 155.15s | 9428 MiB    | 0           |
+| vue-tsc                     | default                          | 261.99s   | 404.54s | 25924 MiB   | 0           |
+| Vize check (1T)             | --servers 1, RAYON_NUM_THREADS=1 | 12.22s    | 85.44s  | 12174 MiB   | 0           |
+| Vize check (max)            | auto servers                     | 8.07s     | 82.59s  | 12363 MiB   | 0           |
+| tsc 7 + Vize mapper         | default                          | 2.55s     | 42.01s  | 4555 MiB    | 0           |
+| tsc 7 + Vue mapper          | default                          | 65.94s    | 188.17s | 14371 MiB   | 0           |
+| bun check + Vize mapper     | default                          | 3.13s     | 19.51s  | 2243 MiB    | 0           |
+| bun check + Vue mapper      | default                          | 55.08s    | 122.78s | 5267 MiB    | 0           |
+| tsrs + Vize mapper          | default                          | 1.77s     | 14.84s  | 2465 MiB    | 0           |
+| tsrs + Vize mapper (--fast) | --fast                           | 1.73s     | 15.34s  | 2479 MiB    | 0           |
+| tsrs + Vue mapper           | default                          | 58.53s    | 95.76s  | 7371 MiB    | 0           |
+| tsrs + Vue mapper (--fast)  | --fast                           | 55.44s    | 98.72s  | 7462 MiB    | 0           |
 
-tsc 7: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, microsoft/TypeScript@715a8bf8d11b)` · @vue/content-mapper: `4.0.0-alpha.17` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
-[Versions exactes des paquets](https://github.com/ubugeeei-prod/vize/tree/f69a5d5a14e232e424ed53f7dfe470403a3ccbda/tools/benchmarks) · [Méthodologie, variantes et échantillons bruts](./architecture/performance-blacksmith.md)
+[Versions exactes des paquets](https://github.com/ubugeeei-prod/vize/tree/8465548a486ad6fdee1bf53b596616346b893600/tools/benchmarks) · [Méthodologie, variantes et échantillons bruts](./architecture/performance-blacksmith.md)
 
 ## Version npm publique : charges portables: Linux · 0.857.0
 
