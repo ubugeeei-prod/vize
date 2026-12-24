@@ -1,0 +1,4 @@
+declare module "*.css" with { type: "css" } {
+  const sheet: object;
+  export default sheet;
+}

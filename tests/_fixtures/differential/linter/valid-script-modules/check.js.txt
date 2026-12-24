@@ -1,0 +1,3 @@
+const files = require("./files");
+if (!files.length) return;
+files.forEach(check);
