@@ -130,6 +130,18 @@ pub(super) fn symlink_package_dir(source: &Path, target: &Path) -> std::io::Resu
     symlink_path(&package_link_source(source), target)
 }
 
+/// Whether this file system and account can create directory links below
+/// `root`. The probe pair is removed again.
+pub(super) fn can_link_directories_below(root: &Path) -> bool {
+    let probe = root.join(vize_carton::cstr!(".vize-link-probe-{}", std::process::id()).as_str());
+    let (target, link) = (probe.join("target"), probe.join("link"));
+    let linked = ensure_dir(&target).is_ok()
+        && symlink_path(&target, &link).is_ok()
+        && std::fs::canonicalize(&link).ok() == std::fs::canonicalize(&target).ok();
+    let _ = remove_path(&probe);
+    linked
+}
+
 fn symlink_path(source: &Path, target: &Path) -> std::io::Result<()> {
     if path_already_is_source(source, target)? {
         return Ok(());

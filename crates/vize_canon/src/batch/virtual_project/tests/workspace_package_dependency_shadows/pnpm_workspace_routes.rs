@@ -5,76 +5,9 @@ use std::{fs, path::Path};
 
 use super::VirtualProject;
 
+use super::routes_support::{SOURCES, copy_tree, fixture, load, load_entry};
+
 mod lifecycle;
-
-const SOURCES: [&str; 5] = [
-    "packages/a/src/index.ts",
-    "packages/b/src/index.ts",
-    "packages/c/src/Btn.vue",
-    "packages/c/src/index.ts",
-    "packages/c/src/util.ts",
-];
-
-fn fixture(pnpm: bool) -> tempfile::TempDir {
-    let temp = tempfile::tempdir().unwrap();
-    let corpus = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/fixtures/typechecker/pnpm-workspace-routes");
-    copy_tree(&corpus, temp.path());
-    let links: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(corpus.join("links.json")).unwrap()).unwrap();
-    for group in if pnpm {
-        &["root", "pnpm"][..]
-    } else {
-        &["root"][..]
-    } {
-        for (path, target) in links[group].as_object().unwrap() {
-            let path = temp.path().join(path);
-            fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::os::unix::fs::symlink(target.as_str().unwrap(), path).unwrap();
-        }
-    }
-    temp
-}
-
-fn copy_tree(source: &Path, target: &Path) {
-    fs::create_dir_all(target).unwrap();
-    for entry in fs::read_dir(source).unwrap() {
-        let entry = entry.unwrap();
-        let path = target.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_tree(&entry.path(), &path);
-        } else {
-            fs::copy(entry.path(), path).unwrap();
-        }
-    }
-}
-
-fn load(root: &Path) -> VirtualProject {
-    load_entry(root, &root.join(SOURCES[0]))
-}
-
-fn load_entry(root: &Path, entry: &Path) -> VirtualProject {
-    let mut project = VirtualProject::new(root).unwrap();
-    project.register_path(entry).unwrap();
-    project.reconcile_package_routes_for_importers(&[entry.to_path_buf()]);
-    project.register_package_route_targets().unwrap();
-    // The bare local walk has no package provider. Reconcile newly reached
-    // importers too, matching the CLI's complete local/package preparation.
-    for round in 0..16 {
-        let before = project.registered_original_paths_sorted();
-        project.register_reachable_dependencies().unwrap();
-        let importers = project.registered_original_paths_sorted();
-        project.reconcile_package_routes_for_importers(&importers);
-        project.register_package_route_targets().unwrap();
-        if project.registered_original_paths_sorted() == before {
-            break;
-        }
-        assert!(round < 15, "bounded fixture preparation must converge");
-    }
-    project.finalize_package_routes().unwrap();
-    project.materialize().unwrap();
-    project
-}
 
 fn fibonacci_workspace(packages: usize) -> tempfile::TempDir {
     let temp = tempfile::tempdir().unwrap();

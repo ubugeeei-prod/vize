@@ -93,8 +93,11 @@ impl VirtualProject {
                 .as_ref()
                 .is_some_and(|options| compiler_option_enabled(options, name))
         };
+        let preserves_symlinks = enabled("preserveSymlinks");
         self.preserve_unused_diagnostics =
             enabled("noUnusedLocals") || enabled("noUnusedParameters");
+        self.package_placement
+            .set_preserves_symlinks(preserves_symlinks);
         self.virtual_ts_check_options
             .no_property_access_from_index_signature =
             enabled("noPropertyAccessFromIndexSignature");

@@ -78,6 +78,7 @@ impl VirtualProject {
     /// [`Self::materialize`] for one CLI check that runs right after it, with
     /// the program roots listed literally (see `write_literal_tsconfig_file`).
     pub(crate) fn materialize_for_cli(&self) -> CorsaResult<()> {
+        self.profile_package_placement();
         let workspace_alias_plan = self.workspace_alias_plan();
         self.materialize_snapshot(
             &FxHashSet::default(),
