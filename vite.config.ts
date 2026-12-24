@@ -3,6 +3,7 @@ import { defineConfig } from "vite-plus";
 import { floatingPromiseTestPatterns } from "./tools/config/vite-plus/task-inputs.ts";
 import { taskCatalog } from "./tools/config/vite-plus/task-groups.ts";
 import { rootBuildTaskPlugin } from "./tools/config/vite-plus/task-helpers.ts";
+import { rustRoots } from "./tools/support/repository-layout.ts";
 
 const localGeneratedIgnorePatterns = [
   ".cache/**",
@@ -43,8 +44,7 @@ const vscodeExtensionLintIgnorePatterns = [
  */
 const formatterSensitiveContentIgnorePatterns = [
   "benchmarks/davinci_harness/fixtures/**",
-  "crates/**/tests/fixtures/**",
-  "davinci/**/tests/fixtures/**",
+  ...rustRoots.map((root) => `${root}/**/tests/fixtures/**`),
   // Registered CLI diagnostics depend on authored source positions and golden bytes.
   "tests/fixtures/typechecker/options-api-computed-setters/**",
   "tests/fixtures/typechecker/options-api-writable-computed/**",

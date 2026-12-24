@@ -1,5 +1,9 @@
 import type { PackagePath, TaskInput } from "./task-helpers.ts";
 import { sourceLibraryPaths } from "../../support/lib/packages.ts";
+import { rustRoots } from "../../support/repository-layout.ts";
+
+/** Every file below a folder that holds Rust packages. */
+const rustSources = rustRoots.map((root) => `${root}/**`);
 
 /**
  * Packages whose TypeScript, Vite, or package-level checks are part of the root
@@ -110,6 +114,7 @@ const taskConfigInputs = [
   "vite.config.ts",
   "tools/config/vite-plus/**",
   "tools/support/lib/packages.ts",
+  "tools/support/repository-layout.ts",
 ];
 const toolingInputs = [
   "package.json",
@@ -125,8 +130,7 @@ const toolingInputs = [
   "tsconfig.json",
   ".config/**",
   ".gitignore",
-  "crates/**",
-  "davinci/**",
+  ...rustSources,
   "tools/**",
   "tests/**",
   "npm/**",
@@ -265,8 +269,7 @@ export const cacheInputs = {
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    "crates/**",
-    "davinci/**",
+    ...rustSources,
     "tests/_fixtures/**",
     "tests/fixtures/**",
     "tools/benchmarks/**",
@@ -315,8 +318,7 @@ export const cacheInputs = {
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    "crates/*/Cargo.toml",
-    "davinci/*/Cargo.toml",
+    ...rustRoots.map((root) => `${root}/*/Cargo.toml`),
     "npm/**/package.json",
     "editors/**/package.json",
     "tools/support/release/**",
@@ -325,7 +327,6 @@ export const cacheInputs = {
     // by path; a spawned command's imports never enter the test's closure.
     "tools/support/command-runtime.ts",
     "tools/support/command-invocation.ts",
-    "tools/support/repository-layout.ts",
     "tests/tooling/release/**",
     "tests/_fixtures/release/**",
     "docs/release/**",
@@ -335,8 +336,7 @@ export const cacheInputs = {
     ...taskConfigInputs,
     "Cargo.toml",
     "Cargo.lock",
-    "crates/**",
-    "davinci/**",
+    ...rustSources,
     "tests/**",
     "tools/**",
   ],

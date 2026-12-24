@@ -11,8 +11,9 @@ import {
   javascriptPackageDirectories,
   rustPackageDirectory,
   rustPackages,
+  rustRoots,
 } from "../../tools/support/repository-layout.ts";
-import { root } from "./support/github-workflows.ts";
+import { readRepoFile, root } from "./support/github-workflows.ts";
 
 test("the layout finds the packages of this checkout by name", () => {
   assert.equal(isRepositoryRoot(root), true);
@@ -48,4 +49,14 @@ test("a package is found at any depth, by its name and not its folder", (t) => {
   ]);
   assert.deepEqual(javascriptPackageDirectories(checkout), ["npm/group/tool"]);
   assert.equal(isRepositoryRoot(checkout), true);
+});
+
+test("workflow filters and scripts agree on the Rust folders", () => {
+  const module = readRepoFile("tools/ci/lib/RepositoryLayout.pkl");
+  const listed = /^rustRoots: List<String> = List\(([^)]*)\)$/mu.exec(module)?.[1];
+  assert.ok(listed);
+  assert.deepEqual(
+    [...listed.matchAll(/"([^"]+)"/gu)].map(([, folder]) => folder),
+    [...rustRoots],
+  );
 });
