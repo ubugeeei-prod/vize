@@ -226,7 +226,7 @@ fn repeated_prop_value_type_is_emitted_once() {
     for hoist in [false, true] {
         let output = generated(script, template, hoist);
         let prop_value_or = if hoist {
-            "import(\"vize:virtual-ts\").$PropValueOr"
+            "__vize_shared.$PropValueOr"
         } else {
             "$PropValueOr"
         };
@@ -251,7 +251,7 @@ fn repeated_prop_value_type_is_emitted_once() {
             output.code
         );
         let callable = if hoist {
-            "import(\"vize:virtual-ts\").$CallableProp<"
+            "__vize_shared.$CallableProp<"
         } else {
             "$CallableProp<"
         };
@@ -368,7 +368,7 @@ fn repeated_emit_resolver_is_emitted_once() {
         assert_eq!(
             output
                 .code
-                .matches("(undefined as unknown as import(\"vize:virtual-ts\").$EmitGateResolver<")
+                .matches("(undefined as unknown as __vize_shared.$EmitGateResolver<")
                 .count(),
             if hoist { 4 } else { 0 },
             "the shared resolver; hoist={hoist}: {}",

@@ -31,7 +31,7 @@ fn repeated_slot_contract_is_emitted_once() {
             output.code
         );
         let declaration = if hoist {
-            "type __KeyPad_slot_contract = import(\"vize:virtual-ts\").$StructuralSlots<typeof KeyPad>;"
+            "type __KeyPad_slot_contract = __vize_shared.$StructuralSlots<typeof KeyPad>;"
         } else {
             "type __KeyPad_slot_contract = $StructuralSlots<typeof KeyPad>;"
         };
@@ -127,7 +127,7 @@ fn repeated_slot_contract_is_emitted_once() {
 
 fn required_slot_declaration(idx: usize, hoist: bool) -> vize_carton::String {
     let helper = if hoist {
-        "import(\"vize:virtual-ts\").$RequiredSlots"
+        "__vize_shared.$RequiredSlots"
     } else {
         "$RequiredSlots"
     };

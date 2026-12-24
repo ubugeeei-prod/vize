@@ -49,6 +49,18 @@ fn exact_line_count(source: &str, expected: &str) -> usize {
 }
 
 #[test]
+fn authored_namespace_text_does_not_import_shared_helpers_in_embedded_output() {
+    let code = generate_template_code("const message = '__vize_shared.'", "{{ message }}", false);
+    assert_eq!(
+        exact_line_count(
+            &code,
+            "import type * as __vize_shared from 'vize:virtual-ts';"
+        ),
+        0,
+    );
+}
+
+#[test]
 fn explicit_ref_literal_types_survive_template_unwrap() {
     let script = r#"import { ref } from 'vue'
 const direction = ref<'rtl'>('rtl')
@@ -75,7 +87,7 @@ const direction = ref<'rtl'>('rtl')
     assert_eq!(
         exact_line_count(
             &editor_code,
-            "    type __U<T> = T extends { value: unknown } ? T extends import('vue').Ref ? import(\"vize:virtual-ts\").$WidenTemplateRef<T['value']> : T : T;",
+            "    type __U<T> = T extends { value: unknown } ? T extends import('vue').Ref ? __vize_shared.$WidenTemplateRef<T['value']> : T : T;",
         ),
         1,
         "editor modules keep the per-file unwrap alias:\n{editor_code}",
@@ -87,7 +99,7 @@ const direction = ref<'rtl'>('rtl')
         ),
         (
             hoisted_code,
-            "    var direction: import(\"vize:virtual-ts\").$TemplateRefUnwrap<__R_direction> = (void 0) as any;",
+            "    var direction: __vize_shared.$TemplateRefUnwrap<__R_direction> = (void 0) as any;",
         ),
         (
             embedded_code,
@@ -126,7 +138,7 @@ const { props, size } = useField()
     assert_eq!(
         exact_line_count(
             &code,
-            "    var props: import(\"vize:virtual-ts\").$TemplateRefUnwrapNarrowed<__R_props> = (void 0) as any;",
+            "    var props: __vize_shared.$TemplateRefUnwrapNarrowed<__R_props> = (void 0) as any;",
         ),
         1,
         "the authored binding must remain the exact template-visible `props`:\n{code}",
@@ -311,7 +323,7 @@ const probe = useTemplateRef('probe')
             "hoisted modules must not redeclare {name}:\n{hoisted}"
         );
     }
-    for (code, prefix) in [(&hoisted, "import(\"vize:virtual-ts\")."), (&embedded, "")] {
+    for (code, prefix) in [(&hoisted, "__vize_shared."), (&embedded, "")] {
         assert_eq!(
             exact_line_count(
                 code,

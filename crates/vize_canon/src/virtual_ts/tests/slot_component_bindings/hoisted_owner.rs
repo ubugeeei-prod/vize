@@ -29,7 +29,7 @@ pub(super) fn assert_selector(code: &str, constructor: &str) {
     let mut selectors = Selectors::default();
     selectors.visit_program(&parsed.program);
     let selectors_expected = ["__vize_slot_host_1"].map(|owner| format!(
-        "const {owner} = (undefined as unknown as import(\"vize:virtual-ts\").$SlotHostSelector<typeof el_badge>)((undefined as unknown as import(\"vize:virtual-ts\").$SlotConstructorInstance<{constructor}, typeof {owner}_instances.withoutArguments, typeof {owner}_instances.withArguments>), (undefined as unknown as import(\"vize:virtual-ts\").$SlotsFactory<typeof el_badge>)(el_badge)({{\n    \"value\": 1,\n  }}));",
+        "const {owner} = (undefined as unknown as __vize_shared.$SlotHostSelector<typeof el_badge>)((undefined as unknown as __vize_shared.$SlotConstructorInstance<{constructor}, typeof {owner}_instances.withoutArguments, typeof {owner}_instances.withArguments>), (undefined as unknown as __vize_shared.$SlotsFactory<typeof el_badge>)(el_badge)({{\n    \"value\": 1,\n  }}));",
     ));
     assert_eq!(
         selectors

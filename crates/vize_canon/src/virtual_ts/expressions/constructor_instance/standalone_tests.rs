@@ -65,11 +65,7 @@ fn standalone_and_shared_props_use_the_actual_constructor_pair() {
         assert_eq!(parsed.diagnostics.len(), 0);
         let mut declarations = Declarations::default();
         declarations.visit_program(&parsed.program);
-        let prefix = if hoisted {
-            "import(\"vize:virtual-ts\")."
-        } else {
-            ""
-        };
+        let prefix = if hoisted { "__vize_shared." } else { "" };
         let pair = cstr!(
             "const __vize_slot_host_1_instances = (undefined as unknown as <__Z, __P>(withoutArguments: __Z, withArguments: __P) => {{ readonly withoutArguments: __Z; readonly withArguments: __P }})(new (undefined as unknown as {prefix}$SlotConstructorWithoutArguments<{prefix}$SlotConstructor<typeof ElBadge>>)(), new (undefined as unknown as {prefix}$SlotConstructorWithArguments<{prefix}$SlotConstructor<typeof ElBadge>>)({{\n    \"value\": 1,\n  }}, ...([] as unknown as {prefix}$SlotConstructorArgs<{prefix}$SlotConstructor<typeof ElBadge>>)));"
         );
@@ -87,7 +83,7 @@ fn standalone_and_shared_props_use_the_actual_constructor_pair() {
             "typeof ElBadge extends {{ readonly __vizeComponentMarker: true }} ? {prefix}$ComponentRawProps<typeof ElBadge> : 0 extends (1 & {selected}) ? {prefix}$ComponentRawProps<typeof ElBadge> : {selected} extends {{ $props: infer __P }} ? unknown extends __P ? Record<string, unknown> : __P : {prefix}$ComponentRawProps<typeof ElBadge>"
         );
         let is_any = if hoisted {
-            "import(\"vize:virtual-ts\").IsAny"
+            "__vize_shared.IsAny"
         } else {
             "$IsAny"
         };

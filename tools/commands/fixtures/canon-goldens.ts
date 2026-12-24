@@ -26,6 +26,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 
+import { beforeSharedNamespace } from "../../../tests/_helpers/shared-namespace-output-transition.ts";
 import { sha256 } from "../../../tests/differential/sha256.ts";
 import { isEntrypoint } from "../../support/command-runtime.ts";
 import { embeddedHunk, lineHunks, replayHunks, type Hunk } from "../../support/fixtures/hunks.ts";
@@ -378,7 +379,7 @@ async function refreshRouter(tree: Tree, capture: string | undefined): Promise<v
       // The session edits only the files it opens; the rest follow the certified edit.
       const row = receiptRows.find(({ current }) => current.file === path.basename(file));
       assert.ok(row, `${receipt}: ${file}`);
-      if (packet) tree.write(file, packet.generated);
+      if (packet) tree.write(file, beforeSharedNamespace(packet.generated));
       else if (certified) {
         const previous = Buffer.from(tree.read(path.join(router, row.previous.file)));
         tree.write(file, certified(previous).toString("utf8"));

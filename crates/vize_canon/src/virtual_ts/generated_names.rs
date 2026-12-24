@@ -486,6 +486,9 @@ pub(crate) fn emit_forwarded_helpers(ts: &mut crate::virtual_ts::TextBuf) {
             }
             append!(*ts, "type {local}<{parameters}> = {helper}<{arguments}>;\n");
         }
+        if projection.shared_helpers {
+            crate::virtual_ts::helpers::shared_types::import_shared_namespace(ts);
+        }
     });
 }
 

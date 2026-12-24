@@ -90,14 +90,16 @@ fn a_computed_is_listener_takes_the_gated_call_in_both_modes() {
     }
     assert_eq!(
         hoisted
-            .matches("const __vize_emit_factory_0 = (undefined as unknown as import(\"vize:virtual-ts\").$EmitGateResolver<")
+            .matches("const __vize_emit_factory_0 = (undefined as unknown as __vize_shared.$EmitGateResolver<")
             .count(),
         1,
         "{hoisted}"
     );
     assert_eq!(
         hoisted
-            .matches("const __vize_emit_props_0 = (undefined as unknown as import(\"vize:virtual-ts\").$EmitGateInput<")
+            .matches(
+                "const __vize_emit_props_0 = (undefined as unknown as __vize_shared.$EmitGateInput<"
+            )
             .count(),
         1,
         "{hoisted}"
@@ -235,7 +237,7 @@ fn line_terminators_follow_typescript() {
 fn aliases_name_the_mode_factory() {
     for (hoisted, factory) in [
         (false, "$EmitPropsFactory<C>"),
-        (true, "import(\"vize:virtual-ts\").$EmitPropsFactory<C>"),
+        (true, "__vize_shared.$EmitPropsFactory<C>"),
     ] {
         let text = GATE_ALIASES.replace(
             "{emit_props_factory}",

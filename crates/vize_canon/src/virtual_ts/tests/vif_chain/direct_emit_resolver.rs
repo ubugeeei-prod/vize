@@ -13,7 +13,7 @@ fn repeated_direct_emit_resolver_is_emitted_once() {
     for hoist in [false, true] {
         let output = generated(script, &template, hoist);
         let factory = if hoist {
-            "import(\"vize:virtual-ts\").$EmitPropsFactory<typeof KeyPad>"
+            "__vize_shared.$EmitPropsFactory<typeof KeyPad>"
         } else {
             "$EmitPropsFactory<typeof KeyPad>"
         };

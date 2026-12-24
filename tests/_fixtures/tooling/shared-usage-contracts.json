@@ -30,13 +30,33 @@
         "sha256": "e0a0fd5873942828bdf62b673bc1ffc442b592efcd98c5b77ff546b9f4a1bdd5"
       },
       "after": {
-        "bytes": 5339,
-        "sha256": "06cf51446307f56a8c0f750c815de42af34952b8a7f2248b0e7cfa98fb74949f"
+        "bytes": 6513,
+        "sha256": "88e8faa68d71bb73563446e21fee91a28323757fcce5be1868ce9f4ac86ec918"
       },
       "hunks": [
         {
-          "before": "    REQUIRED_SLOTS => (\"$RequiredSlots\", \"$RequiredSlots\"),\n    SLOT_CHILDREN => (\"$SlotChildren\", \"$SlotChildren\"),\n",
-          "after": "    REQUIRED_SLOTS => (\"$RequiredSlots\", \"$RequiredSlots\"),\n    NATIVE_SLOT_CONTRACT => (\"$NativeSlotContract\", \"$NativeSlotContract\"),\n    RESOLVED_VUE_TYPE => (\"$ResolvedVueType\", \"$ResolvedVueType\"),\n    SLOT_CHILDREN => (\"$SlotChildren\", \"$SlotChildren\"),\n"
+          "before": "//! the canonical declarations through an ambient external module instead; an\n//! import type expression has no lexical identifier for authored code to\n//! capture. Standalone virtual documents keep their existing local helpers.\n",
+          "after": "//! the canonical declarations through an ambient external module instead, under\n//! one reserved namespace name. Standalone virtual documents keep their\n//! existing local helpers.\n//!\n//! Each `import(\"...\")` type is an import of its own to TypeScript. To print an\n//! inferred type into a declaration, it searches every import of the file for\n//! every name it cannot reach, so hundreds of them made one component take\n//! seconds. A module therefore imports the namespace once.\n"
+        },
+        {
+          "before": "macro_rules! shared_type_refs {\n",
+          "after": "/// The namespace a generated module reaches the shared helpers through.\nconst SHARED_NAMESPACE_REFERENCE: &str = \"__vize_shared.\";\n/// TypeScript writes its quick fixes in the quotes of a file's first import, and\n/// this is the first one of a component that imports nothing.\nconst SHARED_NAMESPACE_IMPORT: &str = \"import type * as __vize_shared from 'vize:virtual-ts';\\n\";\n\n/// Import the shared namespace into a complete module that refers to it.\npub(crate) fn import_shared_namespace(ts: &mut crate::virtual_ts::TextBuf) {\n    if ts.contains(SHARED_NAMESPACE_REFERENCE) {\n        ts.push_str(SHARED_NAMESPACE_IMPORT);\n    }\n}\n\nmacro_rules! shared_type_refs {\n"
+        },
+        {
+          "before": "                hoisted: concat!(\"import(\\\"vize:virtual-ts\\\").\", $exported),\n",
+          "after": "                hoisted: concat!(\"__vize_shared.\", $exported),\n"
+        },
+        {
+          "before": "    SLOT_CHILDREN => (\"$SlotChildren\", \"$SlotChildren\"),\n",
+          "after": "    NATIVE_SLOT_CONTRACT => (\"$NativeSlotContract\", \"$NativeSlotContract\"),\n    RESOLVED_VUE_TYPE => (\"$ResolvedVueType\", \"$ResolvedVueType\"),\n    SLOT_CHILDREN => (\"$SlotChildren\", \"$SlotChildren\"),\n"
+        },
+        {
+          "before": "    EMIT_PROPS => (\"__EmitProps\", \"__EmitProps\"),\n",
+          "after": "    SCOPED_EMIT_PROPS => (\"__EmitProps\", \"__EmitProps\"),\n"
+        },
+        {
+          "before": "    TEMPLATE_REF_UNWRAP_NARROWED => (\"__UN\", \"$TemplateRefUnwrapNarrowed\"),\n}\n",
+          "after": "    TEMPLATE_REF_UNWRAP_NARROWED => (\"__UN\", \"$TemplateRefUnwrapNarrowed\"),\n}\n\n/// `__EmitProps` in a type a published declaration can name: publishing\n/// relocates this import type expression to the package's helper module.\npub(crate) const EMIT_PROPS: SharedTypeRef = SharedTypeRef {\n    embedded: \"__EmitProps\",\n    hoisted: \"import(\\\"vize:virtual-ts\\\").__EmitProps\",\n};\n"
         }
       ]
     },
@@ -47,8 +67,8 @@
         "sha256": "0e0a701b26d2c9754f015b259b24515c59a2dbc95ab76d9a3d726370b3b6659b"
       },
       "after": {
-        "bytes": 29077,
-        "sha256": "4f0e2821f9403be1e075124f72c41a62997fad4436b5752023d2f6429ba3e566"
+        "bytes": 28979,
+        "sha256": "600af7fde06ff72c0d7d41dacffbd3e427bc25dd7a3d1c8ddbc56d6947d9e1ab"
       },
       "hunks": [
         {
@@ -56,20 +76,40 @@
           "after": "use crate::virtual_ts::helpers::{is_component_aria_prop_name, shared_types::RESOLVED_VUE_TYPE};\n"
         },
         {
+          "before": "                \"  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\\\"vize:virtual-ts\\\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };\\n\",\n",
+          "after": "                \"  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof __vize_shared.$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };\\n\",\n"
+        },
+        {
+          "before": "                \"  type $ComponentCheckTail<C> = import(\\\"vize:virtual-ts\\\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs;\\n\",\n",
+          "after": "                \"  type $ComponentCheckTail<C> = __vize_shared.$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs;\\n\",\n"
+        },
+        {
+          "before": "                    \"  type $AllowedFallthroughAttrs<C> = import(\\\"vize:virtual-ts\\\").$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};\\n\",\n",
+          "after": "                    \"  type $AllowedFallthroughAttrs<C> = __vize_shared.$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};\\n\",\n"
+        },
+        {
+          "before": "                \"  type $ComponentCheckTail<C> = import(\\\"vize:virtual-ts\\\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & import(\\\"vize:virtual-ts\\\").ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & import(\\\"vize:virtual-ts\\\").ComponentGlobalHtmlAttrs;\\n\",\n",
+          "after": "                \"  type $ComponentCheckTail<C> = __vize_shared.$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & __vize_shared.ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & __vize_shared.ComponentGlobalHtmlAttrs;\\n\",\n"
+        },
+        {
+          "before": "            \"  type $ComponentCheckTail<C> = import(\\\"vize:virtual-ts\\\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & Record<string, unknown> : Record<string, unknown>;\\n\",\n",
+          "after": "            \"  type $ComponentCheckTail<C> = __vize_shared.$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & Record<string, unknown> : Record<string, unknown>;\\n\",\n"
+        },
+        {
           "before": "fn append_vue_public_component_attrs(ts: &mut crate::virtual_ts::TextBuf) {\n",
           "after": "fn append_vue_public_component_attrs(\n    ts: &mut crate::virtual_ts::TextBuf,\n    hoist_shared_preamble: bool,\n) {\n"
         },
         {
-          "before": "    ts.push_str(\"  type $VueComponentCustomProps = import('vue').ComponentCustomProps;\\n\");\n    ts.push_str(\n",
-          "after": "    ts.push_str(\"  type $VueComponentCustomProps = import('vue').ComponentCustomProps;\\n\");\n    if hoist_shared_preamble {\n        // The probe is one shared alias, so its result is reused across files.\n        ts.push_str(\"  type $PublicComponentAttrs = \");\n        for (index, name) in [\n            \"$VueVNodeProps\",\n            \"$VueAllowedComponentProps\",\n            \"$VueComponentCustomProps\",\n        ]\n        .into_iter()\n        .enumerate()\n        {\n            if index > 0 {\n                ts.push_str(\" & \");\n            }\n            ts.push_str(RESOLVED_VUE_TYPE.select(true));\n            vize_l0::emit_ts!(ts, \"<{name}>\");\n        }\n        ts.push_str(\";\\n\");\n        return;\n    }\n    ts.push_str(\n"
+          "before": "    ts.push_str(\n        \"  type $PublicComponentAttrs = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);\\n\",\n",
+          "after": "    if hoist_shared_preamble {\n        // The probe is one shared alias, so its result is reused across files.\n        ts.push_str(\"  type $PublicComponentAttrs = \");\n        for (index, name) in [\n            \"$VueVNodeProps\",\n            \"$VueAllowedComponentProps\",\n            \"$VueComponentCustomProps\",\n        ]\n        .into_iter()\n        .enumerate()\n        {\n            if index > 0 {\n                ts.push_str(\" & \");\n            }\n            ts.push_str(RESOLVED_VUE_TYPE.select(true));\n            vize_l0::emit_ts!(ts, \"<{name}>\");\n        }\n        ts.push_str(\";\\n\");\n        return;\n    }\n    ts.push_str(\n        \"  type $PublicComponentAttrs = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);\\n\",\n"
         },
         {
           "before": "        append_vue_public_component_attrs(ts);\n",
           "after": "        append_vue_public_component_attrs(ts, true);\n"
         },
         {
-          "before": "    );\n    append_vue_public_component_attrs(ts);\n    if check_unknown_props {\n",
-          "after": "    );\n    append_vue_public_component_attrs(ts, false);\n    if check_unknown_props {\n"
+          "before": "    append_vue_public_component_attrs(ts);\n    if check_unknown_props {\n",
+          "after": "    append_vue_public_component_attrs(ts, false);\n    if check_unknown_props {\n"
         }
       ]
     },

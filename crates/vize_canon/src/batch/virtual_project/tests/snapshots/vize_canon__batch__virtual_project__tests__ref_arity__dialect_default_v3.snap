@@ -48,7 +48,7 @@ const count = ref(0)
   type __R_count = typeof count;
   ;(function __template() {
     // Auto-unwrap Vue refs in template scope
-    var count: import("vize:virtual-ts").$TemplateRefUnwrap<__R_count> = (void 0) as any;
+    var count: __vize_shared.$TemplateRefUnwrap<__R_count> = (void 0) as any;
     // Vue template context (delegates to ComponentPublicInstance)
     // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade template context extras to unchecked, never error.
     type __Ctx = import('vue').ComponentPublicInstance;
@@ -122,4 +122,5 @@ type AppComponent = { readonly __vizeComponentMarker: true; readonly __vizeRawPr
   __isBuiltIn?: boolean;
 };
 declare const __vize_component__: AppComponent;
+import type * as __vize_shared from 'vize:virtual-ts';
 export default __vize_component__;

@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { forwardSharedNamespace } from "../_helpers/shared-namespace-output-transition.ts";
 import { prepareExperimentalRouterProject } from "./support/router-experimental-provider.ts";
 import {
   createExperimentalRouterWorkspace,
@@ -144,7 +145,7 @@ function assertQueries(
   const resolved = normalize(actual.resolved, directory, actual.generated);
   const variant = expected.generated.valid.file.split(".")[0]!;
   if (captureRouterQueries(variant, kind, { generated, requests: packets, resolved })) return;
-  compare(generated, generatedGolden(expected, kind));
+  compare(generated, forwardSharedNamespace(generatedGolden(expected, kind)));
   compare(packets, replaceExpected(expected.requests as unknown as Json, "revision", revision));
   compare(resolved, replaceExpected(expected.resolved, "revision", revision));
 }
