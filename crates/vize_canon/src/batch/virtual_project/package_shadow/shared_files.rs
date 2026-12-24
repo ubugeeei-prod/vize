@@ -252,7 +252,8 @@ impl VirtualProject {
             return known.clone();
         }
         memo.listings.set(memo.listings.get() + 1);
-        let files = list();
+        let mut files = list();
+        files.retain(|path, file| !hides_javascript_module(path, &file.canonical));
         // An unchanged list keeps its owners from earlier rebuilds.
         let list = self
             .package_shadow_groups
@@ -372,6 +373,19 @@ impl VirtualProject {
             }
         }
     }
+}
+
+/// Whether a copy would sit where TypeScript looks first for the JavaScript
+/// module it copies: a specifier ending in `App.vue.js` reaches `App.vue.ts`
+/// before `App.vue.js`, so a copy forwarding there would forward to itself.
+fn hides_javascript_module(path: &Path, canonical: &Path) -> bool {
+    canonical
+        .extension()
+        .is_some_and(|extension| extension == "js" || extension == "jsx")
+        && path
+            .extension()
+            .is_some_and(|extension| extension == "ts" || extension == "tsx")
+        && path.with_extension("") == canonical.with_extension("")
 }
 
 fn add_free(files: &mut FxHashMap<PathBuf, SharedFile>, path: PathBuf, canonical: &Path) {

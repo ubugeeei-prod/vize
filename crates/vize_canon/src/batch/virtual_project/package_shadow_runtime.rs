@@ -63,6 +63,17 @@ impl VirtualProject {
                 .unwrap_or(file.content.as_str());
             return Ok(self.rebase_rooted_shadow_specifiers(authored, &file.original_path));
         }
+        // TypeScript does not load a JavaScript module from the `node_modules`
+        // that holds this copy, so the copy, also a `.d.vue.ts` one, forwards to
+        // the canonical module.
+        if file
+            .virtual_path
+            .extension()
+            .is_some_and(|extension| extension == "js" || extension == "jsx")
+            && let Some(forwarder) = canonical_forwarder(file)
+        {
+            return Ok(forwarder);
+        }
         if shadow_path
             .file_name()
             .and_then(|name| name.to_str())
@@ -106,16 +117,6 @@ impl VirtualProject {
             return Ok(cstr!(
                 "export {{ default }} from \"./{source_name}.tsx\";\nexport * from \"./{source_name}.tsx\";\n"
             ));
-        }
-        // TypeScript does not load a JavaScript module from the `node_modules`
-        // that holds this copy, so the copy forwards to the canonical module.
-        if file
-            .virtual_path
-            .extension()
-            .is_some_and(|extension| extension == "js" || extension == "jsx")
-            && let Some(forwarder) = canonical_forwarder(file)
-        {
-            return Ok(forwarder);
         }
         // A library that contains the checked project (nuxt/ui's `docs/` app)
         // shares its sources with it: the project's own config usually
