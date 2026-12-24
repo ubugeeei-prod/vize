@@ -8,6 +8,9 @@
 //! focus or style the element; list the ones that fill content in the
 //! `contentDirectives` option.
 //!
+//! An `aria-label` or `aria-labelledby`, authored or bound, counts too, as do
+//! a bound `innerHTML` or `textContent` and the `label` of an `<option>`.
+//!
 //! ## Examples
 //!
 //! ### Invalid
@@ -33,7 +36,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::html::helpers::{PALPABLE_CONTENT_ELEMENTS, has_palpable_content};
-use vize_relief::{ElementNode, ElementType, PropNode};
+use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "html/no-empty-palpable-content",
@@ -52,6 +55,14 @@ impl NoEmptyPalpableContent {
     pub fn with_content_directives(names: Vec<vize_l0::String>) -> impl Rule {
         ContentDirectives { names }
     }
+}
+
+/// Whether a bind to `name` gives the element a name or its content.
+fn is_content_bind(tag: &str, name: &str) -> bool {
+    matches!(
+        name,
+        "aria-label" | "aria-labelledby" | "innerHTML" | "textContent"
+    ) || (tag == "option" && name == "label")
 }
 
 struct ContentDirectives {
@@ -101,8 +112,20 @@ impl Rule for NoEmptyPalpableContent {
         // `textContent` as `v-text` does.
         let has_content_source = element.props.iter().any(|prop| match prop {
             PropNode::Attribute(attr) => {
-                attr.name == "aria-label" || attr.name == "aria-labelledby"
+                attr.name == "aria-label"
+                    || attr.name == "aria-labelledby"
+                    || (tag == "option"
+                        && attr.name == "label"
+                        && attr
+                            .value
+                            .as_ref()
+                            .is_some_and(|value| !value.content.is_empty()))
             }
+            PropNode::Directive(dir) if dir.name == "bind" => matches!(
+                &dir.arg,
+                Some(ExpressionNode::Simple(arg))
+                    if arg.is_static && is_content_bind(tag, arg.content)
+            ),
             PropNode::Directive(dir) => {
                 dir.name == "html" || dir.name == "text" || dir.name == "t" || dir.name == "slot"
             }
@@ -229,6 +252,29 @@ mod tests {
         assert_eq!(
             messages,
             ["<p> element is empty but expects visible content"]
+        );
+    }
+
+    #[test]
+    fn pinned_bound_content_attributes_sfc() {
+        let source = include_str!(
+            "../../../../../tests/_fixtures/differential/linter/palpable-content-bound-attributes/Case.vue.txt"
+        );
+        let result = create_linter().lint_sfc(source, "Case.vue");
+        let reported: Vec<&str> = result
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| source.get(diagnostic.start as usize..))
+            .filter_map(|element| element.lines().next())
+            .collect();
+        assert_eq!(
+            reported,
+            [
+                r#"<option label="" value="3"></option>"#,
+                r#"<dt label="One"></dt>"#,
+                r#"<dd :[name]="value"></dd>"#,
+                r#"<figcaption :title="hint"></figcaption>"#,
+            ]
         );
     }
 
