@@ -9,4 +9,8 @@
   <time><template v-if="date">Christmas</template></time>
   <time><span>{{ date }}</span></time>
   <time :title="date">Tuesday</time>
+  <time :textContent.attr="date">Tuesday</time>
+  <time><slot /><span>{{ date }}</span></time>
+  <time><template v-if="date">2024-12-25<span /></template></time>
+  <time><template v-if="date"><b>{{ date }}</b></template><FormattedDate /></time>
 </template>
