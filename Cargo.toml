@@ -281,6 +281,8 @@ panic_in_result_fn = "deny"
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
 wildcard_imports = "deny"
+# Release builds drop the whole argument, so a `pop()` in it never runs.
+debug_assert_with_mut_call = "deny"
 # `with_capacity(0)` reserves nothing and behaves like `new()`.
 with_capacity_zero = "deny"
 # `T::BITS - x.leading_zeros()` is `x.bit_width()`.

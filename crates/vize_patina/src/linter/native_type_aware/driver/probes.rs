@@ -142,6 +142,7 @@ pub(super) fn evaluate(
             push_warning(result, query.diagnostic(batch.script_offset));
         }
     }
-    debug_assert!(probes.next().is_none());
+    let unread = probes.next();
+    debug_assert!(unread.is_none());
     Ok(())
 }
