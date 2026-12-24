@@ -19,4 +19,9 @@
   <p :innerHTML.attr="html"></p>
   <p :aria-label.attr="label"></p>
   <p :textContent.prop="text"></p>
+  <p :aria-label.prop="label"></p>
+  <p .aria-labelledby="titleId"></p>
+  <select>
+    <option :label.prop="name" value="4"></option>
+  </select>
 </template>
