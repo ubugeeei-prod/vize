@@ -249,7 +249,8 @@ void test("rejected optional comparators are accounted for but cannot affect a r
   }
   assert.throws(() => createSurface({ ...input, rejectedVariants: [] }), /missing required/u);
 });
-test("reads the summary that bun check prints", () => {
+
+void test("reads the summary that bun check prints", () => {
   const clean = { status: 0, stdout: "", stderr: "✓ No type errors in 500 files [142.03ms]\n" };
   assert.deepEqual(normalizeTypecheckResult(clean, process.cwd(), "tsc").diagnostics, []);
   const large = { ...clean, stderr: "✓ No type errors in 15,000 files [3.24s]\n" };
@@ -263,4 +264,3 @@ test("reads the summary that bun check prints", () => {
   const miscounted = { ...failed, stderr: failed.stderr.replace("1 error", "2 errors") };
   assert.throws(() => normalizeTypecheckResult(miscounted, process.cwd(), "tsc"));
 });
-
