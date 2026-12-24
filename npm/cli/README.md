@@ -290,7 +290,7 @@ and its declared `allowJs` / `checkJs` / `composite` / `declaration` / `noUnused
 tsconfig), maps `<!-- @vue-expect-error -->` and `<!-- @vue-ignore -->` template comments onto
 the protocol's diagnostic directives, and tags every transform response with the `.tsx` virtual
 extension so both TypeScript and embedded JSX parse correctly (`.js` or `.jsx` for a JavaScript
-`<script>` where the project admits JavaScript). See the
+`<script>` with a JSDoc tag, outside `node_modules`, where the project admits JavaScript). See the
 [Content Mapper guide](https://vizejs.dev/guide/content-mapper) for setup and directive semantics.
 
 ## Compiler and Tool Options

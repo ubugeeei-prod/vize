@@ -5,10 +5,10 @@ use std::path::PathBuf;
 use vize_l0::{String, cstr};
 
 use super::{
-    TSGO_ENV, assert_success, check_project, install_mapper_manifest, output_text, run_tsgo,
-    workspace_root,
+    TSGO_ENV, assert_success, check_project, install_mapper_manifest, install_vue_package,
+    output_text, run_tsgo, workspace_root,
 };
-use crate::support::vue_javascript_modes::{MODES, expected, link_vue, write};
+use crate::support::vue_javascript_modes::{MODES, expected, write};
 
 #[test]
 fn every_mode_reports_what_vue_tsc_reports() {
@@ -23,7 +23,7 @@ fn every_mode_reports_what_vue_tsc_reports() {
         .tempdir_in(cases)
         .unwrap();
     install_mapper_manifest(project.path());
-    link_vue(project.path(), &workspace_root());
+    install_vue_package(project.path());
     for mode in MODES {
         write(
             project.path(),
@@ -63,7 +63,7 @@ fn declarations_of_javascript_components_pass_a_library_check() {
         .tempdir_in(cases)
         .unwrap();
     install_mapper_manifest(project.path());
-    link_vue(project.path(), &workspace_root());
+    install_vue_package(project.path());
     for directory in ["src", "consumer"] {
         std::fs::create_dir_all(project.path().join(directory)).unwrap();
     }

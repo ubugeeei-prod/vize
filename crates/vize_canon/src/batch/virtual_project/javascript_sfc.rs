@@ -147,19 +147,32 @@ pub(super) fn is_jsdoc_javascript(path: &Path, descriptor: &SfcDescriptor) -> bo
 /// string that looks like such a comment counts too, which is only slower.
 fn has_jsdoc_tag(content: &str) -> bool {
     let bytes = content.as_bytes();
-    memchr::memmem::find_iter(bytes, b"/**").any(|start| {
-        let rest = bytes.get(start + 3..).unwrap_or_default();
+    // Each body is read once: the next search starts after its `*/`.
+    let mut from = 0;
+    while let Some(start) = bytes
+        .get(from..)
+        .and_then(|rest| memchr::memmem::find(rest, b"/**"))
+    {
+        let open = from + start + 3;
+        let rest = bytes.get(open..).unwrap_or_default();
+        // `/**/` is an empty comment.
+        if rest.first() == Some(&b'/') {
+            from = open + 1;
+            continue;
+        }
         let end = memchr::memmem::find(rest, b"*/").unwrap_or(rest.len());
         let comment = rest.get(..end).unwrap_or_default();
-        // `/**/` is an empty comment.
-        rest.first() != Some(&b'/')
-            && memchr::memchr_iter(b'@', comment).any(|at| {
-                at.checked_sub(1)
-                    .and_then(|before| comment.get(before))
-                    .is_none_or(|byte| byte.is_ascii_whitespace() || *byte == b'*')
-                    && comment.get(at + 1).is_some_and(u8::is_ascii_alphabetic)
-            })
-    })
+        if memchr::memchr_iter(b'@', comment).any(|at| {
+            at.checked_sub(1)
+                .and_then(|before| comment.get(before))
+                .is_none_or(|byte| byte.is_ascii_whitespace() || *byte == b'*')
+                && comment.get(at + 1).is_some_and(u8::is_ascii_alphabetic)
+        }) {
+            return true;
+        }
+        from = open + end + 2;
+    }
+    false
 }
 
 /// Whether an authored `App.vue.js` or `App.vue.jsx` already owns the path the
@@ -288,7 +301,10 @@ mod tests {
             ("/**@type {A} */ let a", true),
             ("/**\r\n * Text.\r\n * @param {A} a\r\n */", true),
             ("/** One. */ let a\n/** @type {B} */ let b", true),
+            ("/**/ /** @type {A} */ let a", true),
+            ("let s = '/** /** /**'\n/** @type {A} */ let a", true),
             ("/** Text only. */ let a", false),
+            ("let s = '/** /** /** text'", false),
             ("/** Ask me@example.com or {@link a}. */ let a", false),
             ("/** 5 @ 6 */ let a", false),
             ("/* @type {A} */ let a", false),
