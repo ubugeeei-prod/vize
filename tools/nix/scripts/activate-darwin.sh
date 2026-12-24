@@ -3,3 +3,8 @@
 export VIZE_DARWIN_LIBICONV_LIB="@LIBICONV@/lib"
 export LIBRARY_PATH="$VIZE_DARWIN_LIBICONV_LIB${LIBRARY_PATH:+:$LIBRARY_PATH}"
 export RUSTFLAGS="-L native=$VIZE_DARWIN_LIBICONV_LIB${RUSTFLAGS:+ $RUSTFLAGS}"
+# Enter the shell with VIZE_MOLD= to link with Apple's linker.
+export VIZE_MOLD="${VIZE_MOLD-@MOLD@}"
+if [ -n "$VIZE_MOLD" ]; then
+  export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="${CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER:-$VIZE_WORKSPACE_ROOT/tools/support/launchers/mold-clang.sh}"
+fi

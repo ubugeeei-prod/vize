@@ -1,0 +1,13 @@
+amends "../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = null
+
+commands {
+  #"""
+  runHook preInstall
+  install -Dm755 bin/mold $out/bin/mold
+  # Clang selects the Mach-O linker by this name.
+  ln -s mold $out/bin/ld64.mold
+  runHook postInstall
+  """#
+}

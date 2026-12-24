@@ -29,6 +29,7 @@
       darwinEnvironment = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin (
         renderScript ./scripts/activate-darwin.sh {
           LIBICONV = "${pkgs.libiconv}";
+          MOLD = lib.optionalString pkgs.stdenv.hostPlatform.isAarch64 "${config.packages.mold}/bin/ld64.mold";
         }
       );
 
