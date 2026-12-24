@@ -169,7 +169,7 @@ fn declared_canonical_and_alias_follow_their_nearest_hoisted_slot() {
 #[test]
 fn declared_platform_follows_its_hoisted_slot() {
     let temp = TempDir::new().unwrap();
-    let root = temp.path();
+    let root = &temp.path().canonicalize().unwrap();
     let expected = native(root, "7.0.2");
     fs::remove_dir_all(root.join("node_modules/typescript")).unwrap();
     fs::write(root.join("package.json"), r#"{"private":true}"#).unwrap();
