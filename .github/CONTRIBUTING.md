@@ -13,7 +13,9 @@ The Nix shell speeds up Rust builds on the same pinned compiler ([build accelera
 - compiles workspace crates with rustc's parallel frontend (`VIZE_RUSTC_FRONTEND_JOBS`, default 8, the fastest measured count; the Rust CI jobs use 8 too). Dependencies and build-script probes compile as before, and object code is identical.
 - hands the call to [kache](https://github.com/kunobi-ninja/kache) (`VIZE_KACHE`), which shares compiled crates across every worktree and target directory on the machine and clones them on copy-on-write filesystems instead of storing them again.
 
-Enter the shell with `VIZE_RUSTC_FRONTEND_JOBS=1` or `VIZE_KACHE=` to turn either off, for example while measuring compile times. `kache stats` reports hits and the store size; `kache clean` frees space.
+On Apple Silicon the shell also links development builds with [mold](https://github.com/rui314/mold) (`VIZE_MOLD`). Release builds keep Apple's linker.
+
+Enter the shell with `VIZE_RUSTC_FRONTEND_JOBS=1`, `VIZE_KACHE=` or `VIZE_MOLD=` to turn one off, for example while measuring compile times. `kache stats` reports hits and the store size; `kache clean` frees space.
 
 Development builds keep only file and line numbers as debug information, which more than halves the target directory. Set `CARGO_PROFILE_DEV_DEBUG=full` when a debugger has to show variables.
 
