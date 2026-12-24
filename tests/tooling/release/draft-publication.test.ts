@@ -107,25 +107,35 @@ test("publication rejects invalid IDs, unexpected tags and unsuccessful finaliza
 
 test("stable and prerelease assets upload to drafts before publication; published reruns skip writes", () => {
   const workflow = parse(readAutomationPrograms(".github", "workflows", "release.yml"));
-  const steps = workflow.jobs["github-release"].steps;
+  const { steps, outputs } = workflow.jobs["github-release-draft"];
+  const final = workflow.jobs["github-release"];
   const inspect = steps.findIndex((step: { id?: string }) => step.id === "release-state");
   const upload = steps.findIndex((step: { id?: string }) => step.id === "draft-release");
-  const publish = steps.findIndex(
+  const publish = final.steps.find(
     (step: { name?: string }) => step.name === "Publish completed draft release",
   );
-  assert.ok(inspect >= 0 && upload > inspect && publish > upload);
+  assert.ok(inspect >= 0 && upload > inspect && publish);
+  assert.ok(final.needs.includes("github-release-draft"));
+  assert.match(final.if, /needs\.github-release-draft\.result == 'success'/u);
+  assert.deepEqual(outputs, {
+    published: "${{ steps.release-state.outputs.published }}",
+    id: "${{ steps.draft-release.outputs.id }}",
+  });
+  // Only the final job, which waits for npm, may make the release public.
+  assert.ok(
+    !steps.some((step: { run?: string }) => /publication\.ts.*publish/u.test(step.run ?? "")),
+  );
   assert.match(steps[upload].run, /\$VIZE_CI_FILES\/upload-assets\.ts/u);
   assert.equal(steps[upload].env.RELEASE_PRERELEASE, "${{ needs.version.outputs.prerelease }}");
   assert.equal(steps[upload].env.RELEASE_NOTES_PATH, "${{ runner.temp }}/release-notes.md");
   assert.match(steps[upload].env.RELEASE_ASSET_FILES, /cli-artifacts\/\*\.tar\.gz/u);
-  assert.equal(steps[publish].env.RELEASE_ID, "${{ steps.draft-release.outputs.id }}");
-  assert.equal(steps[publish].env.RELEASE_MAKE_LATEST, "${{ needs.version.outputs.make_latest }}");
-  for (const step of [steps[upload], steps[publish]]) {
-    assert.equal(step.if, "steps.release-state.outputs.published != 'true'");
-  }
+  assert.equal(publish.env.RELEASE_ID, "${{ needs.github-release-draft.outputs.id }}");
+  assert.equal(publish.env.RELEASE_MAKE_LATEST, "${{ needs.version.outputs.make_latest }}");
+  assert.equal(steps[upload].if, "steps.release-state.outputs.published != 'true'");
+  assert.equal(publish.if, "needs.github-release-draft.outputs.published != 'true'");
   // The staged driver survives a checkout of a historical npm-resume tag.
   assert.match(steps[inspect].run, /\$VIZE_CI_FILES\/publication\.ts.*inspect/u);
-  assert.match(steps[publish].run, /\$VIZE_CI_FILES\/publication\.ts.*publish/u);
+  assert.match(publish.run, /\$VIZE_CI_FILES\/publication\.ts.*publish/u);
 });
 
 test("draft retries reuse all 101 verified assets across pagination without replacement writes", async () => {
@@ -288,7 +298,7 @@ test("the workflow publishes only the prepared body for the release tag commit",
   const workflow = parse(
     readFileSync(new URL("../../../.github/workflows/release.yml", import.meta.url), "utf8"),
   ) as { jobs: Record<string, Job> };
-  const job = workflow.jobs["github-release"];
+  const job = workflow.jobs["github-release-draft"];
   const steps = job.steps ?? [];
   const node = steps.findIndex((step) => step.uses?.startsWith("actions/setup-node@"));
   const notes = steps.findIndex((step) => step.name === "Generate release notes");

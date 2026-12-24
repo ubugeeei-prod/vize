@@ -91,7 +91,7 @@ test("platform providers publish after their packages without gating the release
     assert.match(publisher.steps.at(-1).run, /"editor-extensions\/\$VSIX_SOURCE_PATH"/);
   }
   assert.deepEqual(release.jobs["publication-quota"].needs, ["version", "tag", "dependency-audit"]);
-  const githubRelease = release.jobs["github-release"];
+  const githubRelease = release.jobs["github-release-draft"];
   assert.ok(githubRelease.needs.includes("build-editor-platforms"));
   assert.match(githubRelease.if, /always\(\)/);
   assert.doesNotMatch(githubRelease.if, /build-editor-platforms/);

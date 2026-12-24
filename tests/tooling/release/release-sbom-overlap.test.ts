@@ -74,9 +74,17 @@ test("SBOM scanning overlaps npm publication after all immutable artifacts and a
 test("GitHub publication still waits for successful npm publication and complete SBOMs", () => {
   assert.ok(dependencies("github-release").includes("publish-npm"));
   assert.ok(dependencies("github-release").includes("release-sbom"));
+  assert.ok(dependencies("github-release").includes("github-release-draft"));
+  assert.ok(!dependencies("github-release-draft").includes("publish-npm"));
   for (const resume of ["", "47141774945"]) {
     assert.equal(ready("github-release", {}, resume), true);
-    for (const dependency of ["publish-npm", "release-sbom", "publication-quota", "version"])
+    for (const dependency of [
+      "publish-npm",
+      "github-release-draft",
+      "release-sbom",
+      "publication-quota",
+      "version",
+    ])
       for (const result of ["in_progress", "failure", "skipped", "cancelled"] as const)
         assert.equal(ready("github-release", { [dependency]: result }, resume), false);
   }

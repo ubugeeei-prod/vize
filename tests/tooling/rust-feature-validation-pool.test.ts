@@ -27,14 +27,10 @@ const current = read(owner).toString("utf8");
 const linuxLogical = "blacksmith-32vcpu-ubuntu-2404";
 const linuxActual = "blacksmith-16vcpu-ubuntu-2404";
 const windows = "blacksmith-32vcpu-windows-2025";
-const windowsActual = "windows-2025";
 const windowsRow = "windows-project-paths";
 const selector =
-  "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}";
-const buildJobs =
-  "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && '4' || '24' }}";
-const buildAfter = `      CARGO_BUILD_JOBS: "${buildJobs}"\n`;
-const buildBefore = '      CARGO_BUILD_JOBS: "24"\n';
+  "${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}";
+const buildJobs = '      CARGO_BUILD_JOBS: "24"\n';
 const after = `    runs-on: ${selector}\n`;
 const before = "    runs-on: ${{ matrix.runner }}\n";
 const featureHeader = "  rust-feature-tests:\n";
@@ -77,12 +73,9 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
     "the complete original report remains frozen",
   );
   // Retiring the final report also removed its one blank-line separator.
-  assert.equal(job.split(buildAfter).length, 2, "one exact hosted build-concurrency selector");
+  assert.equal(job.split(buildJobs).length, 2, "one exact build concurrency");
   const original =
-    live.slice(0, start) +
-    job.replace(after, before).replace(buildAfter, buildBefore) +
-    "\n" +
-    priorReport.toString("utf8");
+    live.slice(0, start) + job.replace(after, before) + "\n" + priorReport.toString("utf8");
   assert.equal(
     digest(Buffer.from(original)),
     "00ad9881c85c59b013c2424c854ce8e72dcb521def563cf538ff031d9fd78647",
@@ -91,17 +84,16 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
   return (parse(source) as { jobs: Record<string, FeatureJob> }).jobs["rust-feature-tests"]!;
 }
 
-const actualResource = (expression: string, logicalRunner: unknown, rows: unknown): unknown =>
+const actualRunner = (
+  expression: string,
+  logicalRunner: unknown,
+  rows: unknown = "other",
+): unknown =>
   runInNewContext(
     expression.slice(3, -2),
     { matrix: { runner: logicalRunner, rows } },
     { timeout: 100 },
   );
-const actualRunner = (
-  expression: string,
-  logicalRunner: unknown,
-  rows: unknown = "other",
-): unknown => actualResource(expression, logicalRunner, rows);
 
 void test("source feature rows use exact reviewed hosts and build concurrency with original job bytes preserved", () => {
   const job = requireFeaturePoolSuccessor(current);
@@ -112,7 +104,7 @@ void test("source feature rows use exact reviewed hosts and build concurrency wi
     matrix: "${{ fromJSON(inputs.rust-plan).featureMatrix }}",
   });
   assert.deepEqual(job.env, {
-    CARGO_BUILD_JOBS: buildJobs,
+    CARGO_BUILD_JOBS: "24",
     CARGO_INCREMENTAL: "0",
     NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169",
     ROWS: "${{ matrix.rows }}",
@@ -129,12 +121,7 @@ void test("source feature rows use exact reviewed hosts and build concurrency wi
     assert.equal(runner, platforms[0] ? windows : linuxActual, rows);
     assert.equal(
       actualRunner(job["runs-on"], runner, rows),
-      platforms[0] ? windowsActual : linuxActual,
-      rows,
-    );
-    assert.equal(
-      actualResource(job.env.CARGO_BUILD_JOBS!, runner, rows),
-      platforms[0] ? "4" : "24",
+      platforms[0] ? windows : linuxActual,
       rows,
     );
   }
@@ -143,7 +130,7 @@ void test("source feature rows use exact reviewed hosts and build concurrency wi
   assert.deepEqual(selectRustFeatureRows([owner], []), original, "this CI edit selects every row");
 });
 
-void test("only the exact logical Linux32 label and named Windows source row move", () => {
+void test("only the exact logical Linux32 label moves", () => {
   const job = requireFeaturePoolSuccessor(current);
   for (const label of [
     linuxActual,
@@ -158,73 +145,33 @@ void test("only the exact logical Linux32 label and named Windows source row mov
     assert.equal(actualRunner(job["runs-on"], label), label);
 });
 
-void test("hosted Windows routing requires both the exact logical host and unbatched row", () => {
-  const job = requireFeaturePoolSuccessor(current);
-  for (const rows of [windowsRow, "other", "", null, undefined, `${windowsRow}, other`]) {
-    for (const runner of [windows, windowsActual, linuxLogical, linuxActual, "unknown", null]) {
-      const selected = rows === windowsRow && runner === windows;
-      assert.equal(
-        actualRunner(job["runs-on"], runner, rows),
-        selected ? windowsActual : runner === linuxLogical ? linuxActual : runner,
-      );
-      assert.equal(actualResource(job.env.CARGO_BUILD_JOBS!, runner, rows), selected ? "4" : "24");
-    }
-  }
-});
-
-const fullFeatureRunner =
-  "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner }}";
 const fullFeatureCurrent = read(".github/workflows/01-rust-feature-tests.yml").toString("utf8");
 const fullFeatureHistoricalDigest =
   "ffee982e91d45f8d070cdad5d90bed419cb46639dc0dec0ccbb9e5bf72057ecd";
 
-/** Authenticate both exact fields before the complete historical producer check. */
-function fullFeatureBefore(source: string): string {
-  const start = featureStart(source);
-  const job = source.slice(start);
-  const runnerAfter = `    runs-on: ${fullFeatureRunner}\n`;
-  assert.equal(job.split(runnerAfter).length, 2, "one exact FULL Windows runner selector");
-  assert.equal(job.split(buildAfter).length, 2, "one exact FULL Windows concurrency selector");
-  return source.slice(0, start) + job.replace(runnerAfter, before).replace(buildAfter, buildBefore);
-}
-
 void test("scheduled and manual full feature qualification retain their complete original workflow bytes", () => {
-  assert.equal(
-    digest(Buffer.from(fullFeatureBefore(fullFeatureCurrent))),
-    fullFeatureHistoricalDigest,
-  );
+  assert.equal(digest(Buffer.from(fullFeatureCurrent)), fullFeatureHistoricalDigest);
 });
 
-void test("the FULL producer uses the PR-qualified Windows host only for its exact logical row", () => {
+void test("the FULL producer runs every row, Windows included, on its planned host", () => {
   const job = (parse(fullFeatureCurrent) as { jobs: Record<string, FeatureJob> }).jobs[
     "rust-feature-tests"
   ]!;
-  assert.equal(job["runs-on"], fullFeatureRunner);
-  assert.equal(job.env.CARGO_BUILD_JOBS, buildJobs);
-  for (const rows of [windowsRow, "other", `${windowsRow}, other`, "", null, undefined]) {
-    for (const runner of [windows, windowsActual, linuxLogical, linuxActual, "unknown", null]) {
-      const selected = rows === windowsRow && runner === windows;
-      assert.equal(actualResource(job["runs-on"], runner, rows), selected ? windowsActual : runner);
-      assert.equal(actualResource(job.env.CARGO_BUILD_JOBS!, runner, rows), selected ? "4" : "24");
-    }
-  }
+  assert.equal(job.env.CARGO_BUILD_JOBS, "24");
+  for (const rows of [windowsRow, "other", "", null])
+    for (const runner of [windows, linuxLogical, linuxActual, "unknown", null])
+      assert.equal(actualRunner(job["runs-on"], runner, rows), runner);
 });
 
 void test("FULL producer custody rejects incomplete selectors and every unrelated execution mutation", () => {
-  const runnerAfter = `    runs-on: ${fullFeatureRunner}\n`;
   const mutations: Array<[string, string]> = [
     [featureHeader, "  missing-feature-job:\n"],
-    [runnerAfter, ""],
-    [runnerAfter, runnerAfter + runnerAfter],
-    [buildAfter, ""],
-    [buildAfter, buildAfter + buildAfter],
-    [fullFeatureRunner, fullFeatureRunner.replace(`matrix.rows == '${windowsRow}' && `, "")],
-    [fullFeatureRunner, fullFeatureRunner.replace(`matrix.runner == '${windows}' && `, "")],
-    [fullFeatureRunner, fullFeatureRunner.replace("&& 'windows-2025'", "&& 'windows-2022'")],
-    [fullFeatureRunner, fullFeatureRunner.replace(windows, "blacksmith-32vcpu-windows-2022")],
-    [buildJobs, buildJobs.replace(`matrix.rows == '${windowsRow}' && `, "")],
-    [buildJobs, buildJobs.replace("'4'", "'8'")],
-    [buildJobs, buildJobs.replace(`matrix.runner == '${windows}' && `, "")],
+    [before, ""],
+    [before, before + before],
+    [before, "    runs-on: windows-2025\n"],
+    [buildJobs, ""],
+    [buildJobs, buildJobs + buildJobs],
+    [buildJobs, buildJobs.replace("24", "4")],
     ["timeout-minutes: 45", "timeout-minutes: 90"],
     ["fail-fast: false", "fail-fast: true"],
     ["fromJSON(needs.rust-feature-plan.outputs.matrix)", "fromJSON(needs.other.outputs.matrix)"],
@@ -240,8 +187,7 @@ void test("FULL producer custody rejects incomplete selectors and every unrelate
     const changed = fullFeatureCurrent.replace(from, to);
     assert.notEqual(changed, fullFeatureCurrent, from);
     assert.throws(
-      () =>
-        assert.equal(digest(Buffer.from(fullFeatureBefore(changed))), fullFeatureHistoricalDigest),
+      () => assert.equal(digest(Buffer.from(changed)), fullFeatureHistoricalDigest),
       assert.AssertionError,
       from,
     );
@@ -251,8 +197,7 @@ void test("FULL producer custody rejects incomplete selectors and every unrelate
     fullFeatureCurrent + fullFeatureCurrent,
   ])
     assert.throws(
-      () =>
-        assert.equal(digest(Buffer.from(fullFeatureBefore(changed))), fullFeatureHistoricalDigest),
+      () => assert.equal(digest(Buffer.from(changed)), fullFeatureHistoricalDigest),
       assert.AssertionError,
     );
 });
@@ -288,23 +233,11 @@ const replacements: Array<[string, string, string, boolean?]> = [
     "    timeout-minutes: 45\n    continue-on-error: true\n",
   ],
   ["changed timeout", "    timeout-minutes: 45\n", "    timeout-minutes: 44\n"],
-  ["changed build jobs", buildAfter, '      CARGO_BUILD_JOBS: "12"\n'],
-  ["unconditional hosted build jobs", buildAfter, '      CARGO_BUILD_JOBS: "4"\n'],
-  ["wrong Windows row", selector, selector.replace(windowsRow, "versioned-fixes")],
+  ["changed build jobs", buildJobs, '      CARGO_BUILD_JOBS: "12"\n'],
   [
-    "unrestricted Windows host",
+    "hosted Windows row",
     selector,
-    selector.replace(`matrix.rows == '${windowsRow}' && `, ""),
-  ],
-  [
-    "wrong hosted Windows image",
-    selector,
-    selector.replace("&& 'windows-2025'", "&& 'windows-2022'"),
-  ],
-  [
-    "unrestricted build concurrency",
-    buildJobs,
-    buildJobs.replace(`matrix.rows == '${windowsRow}' && `, ""),
+    selector.replace("${{ ", `\${{ matrix.rows == '${windowsRow}' && 'windows-2025' || `),
   ],
   [
     "changed matrix",

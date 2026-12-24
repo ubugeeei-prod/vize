@@ -187,6 +187,7 @@ test("the release cannot tag before the GNU artifacts ran on old glibc", () => {
   assert.match(smoke, /needs: \[version, build-packages, build-native, build-cli\]/);
   assert.match(smoke, /uses: \.\/\.github\/actions\/smoke-glibc-floor-containers/);
   assert.match(smoke, /cli: \.artifacts\/cli\/vize/);
+  assert.match(smoke, /part: \[packages, cli\]|part:\s+- packages\s+- cli/);
   assert.match(workflowJobBody(release, "tag"), /smoke-glibc-floor/);
 
   const containers = readAutomationPrograms(

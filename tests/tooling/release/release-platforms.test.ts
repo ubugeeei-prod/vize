@@ -5,6 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+
+import {
+  nativeBuildMatrix,
+  nativeReleasePlatforms,
+} from "../../../tools/support/github/release-platforms.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const toolPath = path.join(root, "tools", "support", "github", "release-platforms.ts");
@@ -84,6 +90,23 @@ test("release platform plan links GNU native packages through zigbuild on native
     target: "aarch64-unknown-linux-gnu",
     cross_compile: true,
   });
+});
+
+test("the release builds every native target whole, on two runners for ARM Linux", () => {
+  const parts = new Map<string, string[]>();
+  for (const { part, ...platform } of nativeBuildMatrix()) {
+    assert.ok(nativeReleasePlatforms.some((row) => isDeepStrictEqual(row, platform)));
+    parts.set(platform.target, [...(parts.get(platform.target) ?? []), part]);
+  }
+  assert.deepEqual(
+    Object.fromEntries(parts),
+    Object.fromEntries(
+      nativeReleasePlatforms.map(({ target }) => [
+        target,
+        target.startsWith("aarch64-unknown-linux-") ? ["addon", "cli"] : ["all"],
+      ]),
+    ),
+  );
 });
 
 test("release platform cadence preserves native manifest entries when all platforms are included", () => {

@@ -19,6 +19,10 @@ inputs:
     }
   upload-artifacts:
     { required: false, default: "true", description: Upload artifacts from this checkout }
+  part:
+    required: false
+    description: addon (the Node bindings), cli (the vize executables) or all
+    default: all
 runs:
   using: composite
   steps:
@@ -82,6 +86,7 @@ runs:
       shell: bash
       run: node tools/support/github/clean-node-binaries.ts npm/native npm/fresco-native
     - name: Build vize-native
+      if: inputs.part != 'cli'
       shell: bash
       env:
         RELEASE_TARGET: ${{ inputs.target }}
@@ -90,9 +95,11 @@ runs:
         VIZE_NATIVE_BUILD_RECEIPT: .artifacts/vize-native/build-receipt.${{ inputs.target }}.json
       run: . "$GITHUB_ACTION_PATH/scripts/build-vize-native.sh"
     - name: Collect vize-native artifact
+      if: inputs.part != 'cli'
       shell: bash
       run: node tools/support/github/collect-native-artifacts.ts npm/native .artifacts/vize-native vize-native
     - name: Build the platform package's vize executable
+      if: inputs.part != 'addon'
       shell: bash
       env:
         RELEASE_TARGET: ${{ inputs.target }}
@@ -103,7 +110,7 @@ runs:
       if: inputs.upload-artifacts == 'true'
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: bindings-${{ inputs.target }}
+        name: bindings-${{ inputs.target }}${{ inputs.part == 'cli' && '-cli' || '' }}
         path: |
           .artifacts/vize-native/*.node
           .artifacts/vize-native/build-receipt.*.json
@@ -112,6 +119,7 @@ runs:
         if-no-files-found: error
         compression-level: 0
     - name: Build fresco-native
+      if: inputs.part != 'cli'
       shell: bash
       env:
         RELEASE_TARGET: ${{ inputs.target }}
@@ -119,10 +127,11 @@ runs:
         VIZE_RELEASE_VERSION: ${{ inputs.release-version }}
       run: . "$GITHUB_ACTION_PATH/scripts/build-fresco-native.sh"
     - name: Collect fresco-native artifact
+      if: inputs.part != 'cli'
       shell: bash
       run: node tools/support/github/collect-native-artifacts.ts npm/fresco-native .artifacts/fresco-native fresco-native
     - name: Upload fresco-native artifact
-      if: inputs.upload-artifacts == 'true'
+      if: inputs.upload-artifacts == 'true' && inputs.part != 'cli'
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
         name: fresco-bindings-${{ inputs.target }}

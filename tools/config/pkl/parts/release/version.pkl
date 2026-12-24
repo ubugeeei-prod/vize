@@ -19,7 +19,7 @@ outputs {
   publish_tag = "${{ steps.resume.outputs.publish_tag }}"
   allow_newer_tag = "${{ steps.resume.outputs.allow_newer_tag }}"
   cli_matrix = "${{ steps.platforms.outputs.cli_matrix }}"
-  native_matrix = "${{ steps.platforms.outputs.native_matrix }}"
+  native_build_matrix = "${{ steps.platforms.outputs.native_build_matrix }}"
   editor_matrix = "${{ steps.platforms.outputs.editor_matrix }}"
   editor_platform_artifacts = "${{ steps.resume.outputs.editor_platform_artifacts }}"
 }

@@ -26,6 +26,12 @@ inputs {
     ["default"] = "true"
     description = "Upload artifacts from this checkout"
   }
+  // The release builds the two parts on two runners where one takes too long.
+  part {
+    required = false
+    ["default"] = "all"
+    description = "addon (the Node bindings), cli (the vize executables) or all"
+  }
 }
 runs {
   using = "composite"
@@ -115,6 +121,7 @@ runs {
     }
     new Dynamic {
       name = "Build vize-native"
+      `if` = "inputs.part != 'cli'"
       shell = "bash"
       env {
         RELEASE_TARGET = "${{ inputs.target }}"
@@ -126,6 +133,7 @@ runs {
     }
     new Dynamic {
       name = "Collect vize-native artifact"
+      `if` = "inputs.part != 'cli'"
       shell = "bash"
       run = "node tools/support/github/collect-native-artifacts.ts npm/native .artifacts/vize-native vize-native"
     }
@@ -134,6 +142,7 @@ runs {
     // and Vize features as the addon above (tools/support/github/native-cli.ts).
     new Dynamic {
       name = "Build the platform package's vize executable"
+      `if` = "inputs.part != 'addon'"
       shell = "bash"
       env {
         RELEASE_TARGET = "${{ inputs.target }}"
@@ -147,7 +156,7 @@ runs {
       `if` = "inputs.upload-artifacts == 'true'"
       uses = ci.uploadArtifact
       with {
-        name = "bindings-${{ inputs.target }}"
+        name = "bindings-${{ inputs.target }}${{ inputs.part == 'cli' && '-cli' || '' }}"
         path = """
         .artifacts/vize-native/*.node
         .artifacts/vize-native/build-receipt.*.json
@@ -161,6 +170,7 @@ runs {
     }
     new Dynamic {
       name = "Build fresco-native"
+      `if` = "inputs.part != 'cli'"
       shell = "bash"
       env {
         RELEASE_TARGET = "${{ inputs.target }}"
@@ -171,12 +181,13 @@ runs {
     }
     new Dynamic {
       name = "Collect fresco-native artifact"
+      `if` = "inputs.part != 'cli'"
       shell = "bash"
       run = "node tools/support/github/collect-native-artifacts.ts npm/fresco-native .artifacts/fresco-native fresco-native"
     }
     new Dynamic {
       name = "Upload fresco-native artifact"
-      `if` = "inputs.upload-artifacts == 'true'"
+      `if` = "inputs.upload-artifacts == 'true' && inputs.part != 'cli'"
       uses = ci.uploadArtifact
       with {
         name = "fresco-bindings-${{ inputs.target }}"
