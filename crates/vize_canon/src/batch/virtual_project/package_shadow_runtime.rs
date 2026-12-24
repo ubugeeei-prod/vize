@@ -265,14 +265,22 @@ impl<'a> DependencyLinkScan<'a> {
 /// on disk (its config often includes them), so the checker must reach them
 /// once, as it does the authored files, not once more per importer scope.
 fn canonical_forwarder(file: &super::VirtualFile) -> Option<CompactString> {
+    // A specifier is a string literal: a Windows separator would read as an
+    // escape there, so it becomes `/` and the rest is escaped.
     let target = file.virtual_path.to_str()?;
+    let target = if cfg!(windows) {
+        target.replace('\\', "/")
+    } else {
+        target.to_owned()
+    };
+    let target = serde_json::to_string(&target).ok()?;
     let vue = file
         .original_path
         .extension()
         .is_some_and(|extension| extension == "vue");
-    let mut forwarder = cstr!("export * from \"{target}\";\n");
+    let mut forwarder = cstr!("export * from {target};\n");
     if vue || has_default_export(&file.content) {
-        forwarder.push_str(&cstr!("export {{ default }} from \"{target}\";\n"));
+        forwarder.push_str(&cstr!("export {{ default }} from {target};\n"));
     }
     Some(forwarder)
 }
