@@ -287,6 +287,9 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
     document.push_str(&imports);
     if ctx.jsx_children {
         document.push_str(super::operations::jsx_children::RUNTIME);
+        document.push_str(super::operations::jsx_children::runtime_end(
+            ctx.returns_jsx_nodes,
+        ));
     }
     document.push_spanned(&template_code);
     if !delegate_code.is_empty() {

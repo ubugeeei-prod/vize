@@ -233,11 +233,16 @@ fn transform_for_node_with_options<'a>(
 
     // Refs on the loop root and all descendants belong to this loop body.
     ctx.for_depth += 1;
+    let outer_text_alias = ctx.jsx_text_alias;
+    if for_node.parse_result.match_scope {
+        ctx.jsx_text_alias = value.as_ref().map(|value| value.content);
+    }
     let render = super::transform_children_with_keys(
         ctx,
         &for_node.children,
         for_node.parse_result.match_scope,
     );
+    ctx.jsx_text_alias = outer_text_alias;
     ctx.for_depth -= 1;
 
     // Upstream wraps a `<template v-for>` row unless it is one plain element.

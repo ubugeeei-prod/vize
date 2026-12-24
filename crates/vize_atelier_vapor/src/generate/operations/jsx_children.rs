@@ -26,7 +26,16 @@ pub(super) fn generate(ctx: &mut GenerateContext<'_>, children: &SetJsxChildrenI
         .get(&text.element)
         .cloned()
         .unwrap_or_else(|| cstr!("n{}", text.element));
-    let mut call = EmitDocument::plain("_vizeJsxChildren(");
+    let mut call = EmitDocument::default();
+    if children.returned {
+        // The block returns the live node list, so removing or moving the
+        // block follows whatever the values render by then.
+        ctx.returns_jsx_nodes = true;
+        call.push_str("const ");
+        call.push_str(&ctx.next_text_node(text.element));
+        call.push_str(" = ");
+    }
+    call.push_str("_vizeJsxChildren(");
     call.push_str(&anchor);
     call.push_str(", [");
     for (index, value) in text.values.iter().enumerate() {
@@ -139,5 +148,14 @@ function _vizeJsxChildren(anchor, values, once = false) {
     else update();
   }
   if (anchor.parentNode) _insert(nodes, anchor.parentNode, anchor);
-}
 "#;
+
+/// The end of `_vizeJsxChildren`, which hands its nodes to the blocks that
+/// return them.
+pub(in crate::generate) const fn runtime_end(returns_nodes: bool) -> &'static str {
+    if returns_nodes {
+        "  return nodes;\n}\n"
+    } else {
+        "}\n"
+    }
+}

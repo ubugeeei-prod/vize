@@ -122,6 +122,9 @@ pub(super) fn single_node_rows(
     templates: &FxHashMap<usize, usize>,
 ) -> bool {
     matches!(block.returns.as_slice(), [id] if templates.contains_key(id))
+        && !block.operation.iter().any(|operation| matches!(
+            operation, OperationNode::SetJsxChildren(children) if children.returned
+        ))
         || matches!(sole_operation(block), Some(OperationNode::CreateComponent(node))
             if matches!(node.kind, ComponentKind::PlainElement(_)))
 }

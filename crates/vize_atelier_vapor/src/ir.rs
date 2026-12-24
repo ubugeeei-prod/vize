@@ -195,6 +195,9 @@ pub struct SetTextIRNode<'a> {
 pub struct SetJsxChildrenIRNode<'a> {
     pub text: SetTextIRNode<'a>,
     pub once: bool,
+    /// The run is a block's own output, not an element's child: the block
+    /// returns the nodes it renders in place of the anchor.
+    pub returned: bool,
 }
 
 /// Set event operation

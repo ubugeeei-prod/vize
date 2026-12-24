@@ -6,7 +6,7 @@
 //! child. `&&` over a value that is not provably boolean waits for `ui.and`:
 //! the shipped output spells its falsy `left` as text or a comment, which the
 //! level emitter's `left && …` does not reproduce. A ternary arm that is a
-//! value, not markup, renders as text, as the template's interpolation does.
+//! value, not markup, is a JSX child value like any other.
 
 use oxc_ast::ast::{
     CallExpression, ConditionalExpression, Expression, FormalParameters, LogicalExpression,
@@ -19,7 +19,7 @@ use vize_l2::expr::ExprRef;
 use vize_l2::op::{ForBinding, ForOp, IfBranch, IfOp, InterpolationOp, Op, Region};
 use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
 
-use super::children::{contains_jsx, element};
+use super::children::{contains_jsx, element, value_child};
 use super::{Cx, Depth, JsxRefusal, span};
 
 /// Lower an expression child at `at` (its container, or the expression itself
@@ -192,8 +192,23 @@ fn branch_region<'a>(
     value_arm(cx, inner)
 }
 
-/// A value arm as text. Kept out of line: element arms, the common case,
-/// never reach it.
+/// Whether a ternary arm is a literal that renders the same as text and as a
+/// JSX child. Text keeps the block's optimized children, which a child value
+/// gives up.
+#[must_use]
+pub fn arm_is_text(value: &Expression<'_>) -> bool {
+    match value {
+        Expression::StringLiteral(_)
+        | Expression::NumericLiteral(_)
+        | Expression::TemplateLiteral(_)
+        | Expression::NullLiteral(_) => true,
+        Expression::Identifier(identifier) => identifier.name == "undefined",
+        _ => false,
+    }
+}
+
+/// A value arm. Kept out of line: element arms, the common case, never reach
+/// it.
 #[inline(never)]
 fn value_arm<'a>(
     cx: &mut Cx<'a, '_, impl super::syntax::SyntaxSink>,
@@ -201,6 +216,10 @@ fn value_arm<'a>(
 ) -> Result<Region<'a>, JsxRefusal> {
     if contains_jsx(value) {
         return Err(JsxRefusal::Child);
+    }
+    if !arm_is_text(value) {
+        let child = value_child(cx, value, value.span())?;
+        return Ok(single(cx, child));
     }
     cx.mint();
     let text = Op::Interpolation(Box::new_in(

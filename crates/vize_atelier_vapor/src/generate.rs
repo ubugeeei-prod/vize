@@ -260,7 +260,14 @@ fn generate_block_guarded<'b, 'a>(
         let returns = block
             .returns
             .iter()
-            .map(|r| ["n", &r.to_compact_string()].concat())
+            .map(|r| {
+                let owner = if ctx.returns_jsx_nodes && returns_jsx_nodes(block, *r) {
+                    "x"
+                } else {
+                    "n"
+                };
+                [owner, &r.to_compact_string()].concat()
+            })
             .collect::<Vec<_>>()
             .join(", ");
 
@@ -270,6 +277,15 @@ fn generate_block_guarded<'b, 'a>(
             ctx.push_line(&["return [", &returns, "]"].concat());
         }
     }
+}
+
+/// Whether the returned `id` is a JSX child run, whose `x` names its nodes.
+#[cold]
+fn returns_jsx_nodes(block: &BlockIRNode<'_>, id: usize) -> bool {
+    block.operation.iter().any(|op| {
+        matches!(op, OperationNode::SetJsxChildren(children)
+            if children.returned && children.text.element == id)
+    })
 }
 
 #[cold]

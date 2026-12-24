@@ -17,6 +17,9 @@ pub(crate) struct TransformContext<'a> {
     pub(crate) jsx_closure: bool,
     /// A JSX producer explicitly owns intrinsic node-value normalization.
     pub(crate) jsx_children: bool,
+    /// The alias of the innermost JSX `&&` scope. Its falsy branch renders the
+    /// alias only as a number, string or bigint, so display text is exact.
+    pub(crate) jsx_text_alias: Option<&'a str>,
     /// Atoms for the names lowering computes rather than slices out of the
     /// source (camelized prop keys, builtin directive names).
     pub(crate) interner: Interner<'a>,
@@ -56,6 +59,7 @@ impl<'a> TransformContext<'a> {
             scope_id: None,
             jsx_closure: false,
             jsx_children: false,
+            jsx_text_alias: None,
             interner: Interner::new(allocator),
             temp_id: 0,
             templates: Vec::new_in(&allocator),

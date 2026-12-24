@@ -73,9 +73,45 @@ pub(crate) fn transform_interpolation<'a>(
         values,
     };
 
-    ctx.push_dynamic_operation(block, OperationNode::SetText(set_text));
+    push_block_text(ctx, set_text, block);
+}
 
-    block.returns.push(element_id);
+/// Write a block's own text run and return it: JSX values as the nodes they
+/// render, template interpolations as display text.
+pub(super) fn push_block_text<'a>(
+    ctx: &mut TransformContext<'a>,
+    text: SetTextIRNode<'a>,
+    block: &mut BlockIRNode<'a>,
+) {
+    block.returns.push(text.element);
+    let nodes = ctx.jsx_children
+        && !text.values.iter().all(|value| {
+            value.is_static
+                || Some(value.content) == ctx.jsx_text_alias
+                || is_text_literal(value.content)
+        });
+    if nodes {
+        block
+            .operation
+            .push(OperationNode::SetJsxChildren(SetJsxChildrenIRNode {
+                text,
+                once: ctx.is_non_reactive(),
+                returned: true,
+            }));
+    } else {
+        ctx.push_dynamic_operation(block, OperationNode::SetText(text));
+    }
+}
+
+/// A literal that renders the same as display text and as a JSX child.
+fn is_text_literal(content: &str) -> bool {
+    match content.as_bytes() {
+        b"null" | b"undefined" => true,
+        [quote @ (b'"' | b'\''), inner @ .., end] => {
+            quote == end && !inner.iter().any(|byte| byte == quote)
+        }
+        digits => !digits.is_empty() && digits.iter().all(u8::is_ascii_digit),
+    }
 }
 
 /// Transform text children (combined text and interpolations)
@@ -247,6 +283,7 @@ fn flush_text_run<'a>(
                 .push(OperationNode::SetJsxChildren(SetJsxChildrenIRNode {
                     text,
                     once: ctx.is_non_reactive(),
+                    returned: false,
                 }));
         } else {
             ctx.push_dynamic_operation(block, OperationNode::SetText(text));

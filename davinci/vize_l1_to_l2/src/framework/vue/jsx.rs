@@ -25,6 +25,7 @@ mod tests;
 
 pub use boolean::BooleanBindings;
 pub use children::clean_text;
+pub use control_flow::arm_is_text;
 pub use module::{
     EnteredFunction, FunctionNode, JsxModule, ModuleOptions, ModuleRoot, ModuleVisitor,
     PrologueIssue, RootContext, lower_module, walk_module,

@@ -239,7 +239,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         TemplateChildNode::CompoundExpression(self.boxed(compound))
     }
 
-    /// Slot return values use the same renderer normalization as JSX children.
+    /// Slot return values and ternary arms use the same renderer normalization
+    /// as JSX children.
     pub(super) fn slot_body_value(&mut self, expr: &Expression<'_>) -> TemplateChildNode<'a> {
         if let Expression::StringLiteral(string) = expr {
             return TemplateChildNode::Text(Box::new_in(

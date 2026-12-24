@@ -23,6 +23,7 @@ use vize_relief::{
 };
 
 use super::{Lowerer, boxed_in};
+use vize_l1_to_l2::framework::vue::jsx::arm_is_text;
 
 pub(crate) fn root_profile_is_supported(
     root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
@@ -396,8 +397,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     /// Lower a conditional arm into a single child. JSX becomes an element
     /// child; a `&&` / `.map(...)` arm recurses into nested control flow (so an
     /// arm like `cond && <X/>` or `items.map(...)` renders correctly instead of
-    /// being sliced into an invalid interpolation expression); anything else
-    /// reuses the interpolation path so non-JSX value arms stay correct text.
+    /// being sliced into an invalid interpolation expression); a literal arm is
+    /// text, and any other value is a JSX child value.
     fn lower_branch_child(&mut self, expr: &Expression<'_>) -> TemplateChildNode<'a> {
         let inner = unwrap_parens(expr);
         match inner {
@@ -407,16 +408,13 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             | Expression::ConditionalExpression(_)
             | Expression::CallExpression(_) => self
                 .lower_control_flow_expr(inner, inner.span())
-                .unwrap_or_else(|| {
-                    self.retain_nested_typecheck_roots(inner);
-                    let content = self.dyn_expr(inner.span());
-                    self.interpolation_child(content, inner.span())
-                }),
-            other => {
+                .unwrap_or_else(|| self.slot_body_value(inner)),
+            other if arm_is_text(other) => {
                 self.retain_nested_typecheck_roots(other);
                 let content = self.dyn_expr(other.span());
                 self.interpolation_child(content, other.span())
             }
+            other => self.slot_body_value(other),
         }
     }
 

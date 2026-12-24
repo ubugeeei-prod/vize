@@ -85,6 +85,8 @@ pub(crate) struct GenerateContext<'a> {
     pub(crate) is_ts: bool,
     /// Emit the scoped JSX DOM/block normalizer only when a child operation uses it.
     pub(crate) jsx_children: bool,
+    /// A block returns the nodes of a JSX child run.
+    pub(crate) returns_jsx_nodes: bool,
     /// Current SFC component name for experimental `<Self>` resolution.
     pub(crate) component_name: Option<&'a str>,
     /// Treat the reserved `<Self>` tag as a reference to the current SFC.
@@ -132,6 +134,7 @@ impl<'a> GenerateContext<'a> {
             invalid_expression: Cell::new(false),
             is_ts: false,
             jsx_children: false,
+            returns_jsx_nodes: false,
             component_name: None,
             experimental_self_component: false,
             spans: None,

@@ -237,7 +237,7 @@ pub(super) fn transform_combined_block_text<'a>(
     children: &[TemplateChildNode<'a>],
     block: &mut BlockIRNode<'a>,
 ) {
-    use crate::ir::{OperationNode, SetTextIRNode};
+    use crate::ir::SetTextIRNode;
     use vize_atelier_core::{ExpressionNode, SimpleExpressionNode};
     use vize_carton::{Box, Vec};
 
@@ -280,8 +280,7 @@ pub(super) fn transform_combined_block_text<'a>(
         is_element: false,
         values,
     };
-    ctx.push_dynamic_operation(block, OperationNode::SetText(set_text));
-    block.returns.push(element_id);
+    text::push_block_text(ctx, set_text, block);
 }
 
 #[cfg(test)]
