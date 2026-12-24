@@ -21,6 +21,7 @@ impl Linter {
         filename: &str,
         result: &mut PendingLintResult,
         shared_descriptor: Option<&SfcDescriptor<'_>>,
+        shared_scripts: Option<&crate::linter::sfc_scripts::SfcScripts<'_>>,
     ) {
         if !filename.ends_with(".art.vue") || !source_has_block(source, b"<art") {
             return;
@@ -35,19 +36,32 @@ impl Linter {
             };
             &parsed
         };
+        if let Some(scripts) = shared_scripts {
+            self.append_art_variants(filename, result, descriptor, scripts);
+        } else {
+            let allocator = oxc_allocator::Allocator::default();
+            let scripts = crate::linter::sfc_scripts::lint_scripts(&allocator, descriptor);
+            self.append_art_variants(filename, result, descriptor, &scripts);
+        }
+    }
+
+    fn append_art_variants(
+        &self,
+        filename: &str,
+        result: &mut PendingLintResult,
+        descriptor: &SfcDescriptor<'_>,
+        scripts: &crate::linter::sfc_scripts::SfcScripts<'_>,
+    ) {
         let source = descriptor.source.as_ref();
-        let script_allocator = oxc_allocator::Allocator::default();
-        let scripts = crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor);
         let mut summary = self
             .has_active_semantic_template_rules()
-            .then(|| analysis::script_summary(self, filename, descriptor, &scripts));
+            .then(|| analysis::script_summary(self, filename, descriptor, scripts));
         let mut extra: PendingLintResult = empty_lint_result(filename).into();
         for (start, end) in art_variant_ranges(source, descriptor) {
             let Some(inner) = source.get(start..end) else {
                 continue;
             };
-            let one =
-                self.lint_art_variant(inner, filename, descriptor, &scripts, summary.as_mut());
+            let one = self.lint_art_variant(inner, filename, descriptor, scripts, summary.as_mut());
             extra = Self::merge_pending_results(extra, one);
         }
         if self.has_unused_bindings_demand()
@@ -56,6 +70,7 @@ impl Linter {
             let one = analysis::report_unused(self, filename, descriptor, summary);
             extra = Self::merge_pending_results(extra, one);
         }
+        Self::drop_absence_findings(&mut extra, scripts);
         if extra.diagnostics.is_empty() {
             return;
         }

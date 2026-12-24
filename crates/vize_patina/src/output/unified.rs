@@ -27,7 +27,7 @@ use crate::rule_contracts::contract_for;
 
 /// Template parse errors, reported by the lint engine without a witness.
 static PARSER_TEMPLATE: Exemption = Exemption::new("vize_patina", "parser/template");
-/// SFC parse errors, reported by the lint engine without a witness.
+/// SFC and script parse errors, reported by the lint engine without a witness.
 static PARSER_SFC: Exemption = Exemption::new("vize_patina", "parser/sfc");
 /// Errors that exist because configuration raised a warning-default rule to
 /// error: the rule's own row is not in the inventory (its default claims no
@@ -56,7 +56,7 @@ pub enum UnifiedError {
 /// # Errors
 ///
 /// [`UnifiedError::UnknownRule`] for a rule name outside
-/// [`RULE_CONTRACTS`](crate::rule_contracts::RULE_CONTRACTS) and the two
+/// [`RULE_CONTRACTS`](crate::rule_contracts::RULE_CONTRACTS) and the three
 /// parsers; [`UnifiedError::SpanOutsideSource`] for the first range that is
 /// not a span of `source`.
 pub fn to_unified(
@@ -66,7 +66,9 @@ pub fn to_unified(
     let rule = diagnostic.rule_name;
     let (stage, exemption, severity) = match rule {
         "parser/template" => (Stage::Surface, &PARSER_TEMPLATE, unified(diagnostic)),
-        "parser/sfc" => (Stage::Surface, &PARSER_SFC, unified(diagnostic)),
+        // Both are parser errors without rule evidence, so they share one
+        // exemption. The reader still sees the rule name of the finding.
+        "parser/sfc" | "parser/script" => (Stage::Surface, &PARSER_SFC, unified(diagnostic)),
         _ => {
             let entry = contract_for(rule).ok_or(UnifiedError::UnknownRule { rule })?;
             let severity = entry.contract.clamp(unified(diagnostic));

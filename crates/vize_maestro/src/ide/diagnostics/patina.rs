@@ -99,6 +99,8 @@ impl DiagnosticService {
         result
             .diagnostics
             .into_iter()
+            // The editor reports script syntax errors from its own parse.
+            .filter(|lint_diag| lint_diag.rule_name != "parser/script")
             .map(|lint_diag| {
                 // Convert byte offsets directly in the SFC. vize_patina::lint_sfc
                 // already maps template diagnostics back to source coordinates.

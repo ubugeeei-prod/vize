@@ -2,6 +2,7 @@
 export const operationalDiagnosticPages = [
   ["parser/template", "parser-template"],
   ["parser/sfc", "parser-sfc"],
+  ["parser/script", "parser-script"],
   ["parser/jsx", "parser-jsx"],
   ["parser/tsrx", "parser-tsrx"],
   ["type/project-configuration", "type-project-configuration"],

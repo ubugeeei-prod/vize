@@ -16,7 +16,7 @@ use vize_atelier_sfc::croquis::SfcScriptParses;
 pub(crate) type SfcScripts<'a> = SfcScriptParses<'a, 'a>;
 
 /// Lint reads JSX in every block except `lang="ts"` (#9222).
-fn lint_language(lang: Option<&str>) -> SourceType {
+pub(crate) fn lint_language(lang: Option<&str>) -> SourceType {
     crate::rules::script::script_source_type().with_jsx(matches!(
         lang.map(str::trim),
         None | Some("js" | "javascript" | "jsx" | "tsx")
