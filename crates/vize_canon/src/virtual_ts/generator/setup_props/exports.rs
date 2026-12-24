@@ -1,3 +1,4 @@
+use super::super::setup_helpers::{nullable_prop_keys, nullable_prop_shape};
 use super::{OptionsApiPropsSource, SetupPropsPlan, append_default_props};
 use crate::virtual_ts::generated_names as names;
 use vize_carton::{append, cstr};
@@ -45,7 +46,17 @@ impl SetupPropsPlan {
             };
             let setup = names::setup_return("");
             let shape = names::program_helper("$OptionsPropShape", &["Record<string, any>"]);
-            append!(*ts, "{head} = {shape}<{setup}[\"__vize_options_props\"]>");
+            let shape = cstr!("{shape}<{setup}[\"__vize_options_props\"]>");
+            let nullable = source
+                .deferred_object_source()
+                .map(nullable_prop_keys)
+                .unwrap_or_default();
+            if nullable.is_empty() {
+                append!(*ts, "{head} = {shape}");
+            } else {
+                let shape = nullable_prop_shape(&shape, &nullable);
+                append!(*ts, "{head} = {shape}");
+            }
             append_default_props(ts, source);
             ts.push_str(";\n");
             if !self.module_scope_declares_props {

@@ -1,0 +1,20 @@
+<script setup lang="ts">
+import Options from "./Options.vue";
+import Setup from "./Setup.vue";
+</script>
+
+<template>
+  <Options :user="null" :label="null" plain="a" />
+  <Options :user="null" :label="1" plain="a" />
+  <Options :user="null" :plain="null" />
+  <Setup
+    :user="null"
+    :label="null"
+    :size="null"
+    :open="null"
+    :nothing="null"
+    :anything="1"
+    :asserted="{ name: 'a' }"
+    plain="a"
+  />
+</template>

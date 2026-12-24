@@ -16,6 +16,9 @@ mod emit_navigation;
 pub use emit_navigation::owned_emit_navigation_source_ranges;
 mod macro_results;
 mod runtime_null_props;
+pub(super) use runtime_null_props::{
+    nullable_keys as nullable_prop_keys, nullable_shape as nullable_prop_shape,
+};
 mod script_jsx_refs;
 pub(super) use declarations::SetupHelperPlan;
 mod template_ref_registry;

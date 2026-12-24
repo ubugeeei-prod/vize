@@ -73544,6 +73544,50 @@
       }
     },
     {
+      "id": "typechecker/regression/nullable-runtime-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "nullable-runtime-props/src/Options.vue.txt",
+          "sha256": "f97664d0bb5642382d687cedc3bd29c8bfe00bf2cd3fe132dc5184f113653cd3",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nullable-runtime-props/src/Parent.vue.txt",
+          "sha256": "0cadc69d824bd8edec28fafd4a8ac6a084a60cea17b6b359295e6e5d9b250769",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nullable-runtime-props/src/Setup.vue.txt",
+          "sha256": "3c5039c659834c75d3cf682f201952e05f704b87eb2865b0c05dcb6853edecc7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nullable-runtime-props/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_inline_runtime_props_cli::null_beside_constructors_stays_in_the_prop_type; script setup and Options API props that list null beside their constructors, with a parent that passes null. vue-tsc 3.3.9 reports the same three errors."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/nuxt-generated-config-rewrite-12871",
       "state": "active",
       "targets": [

@@ -26,7 +26,7 @@ pub(crate) struct SetupHelperPlan {
     pub(super) with_defaults_docs: bool,
     /// Hoisted editor modules keep their own `__DefineProps` owner alias.
     module_local_props: bool,
-    runtime_null_props: Option<CompactString>,
+    runtime_null_props: Option<super::runtime_null_props::NullPropKeys>,
 }
 
 impl SetupHelperPlan {

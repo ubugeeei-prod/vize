@@ -1,0 +1,38 @@
+<script setup lang="ts">
+import type { PropType } from "vue";
+
+type Expect<T extends true> = T;
+type Same<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+interface User {
+  name: string;
+}
+
+const props = defineProps({
+  user: { type: [Object, null], required: true },
+  label: [String, null],
+  size: { type: [String, Number, null], default: null },
+  open: { type: [Boolean, null], required: true },
+  nothing: { type: [null], required: true },
+  anything: { type: null, required: true },
+  asserted: { type: Object as PropType<User>, required: true },
+  plain: { type: [String, Number], required: true },
+});
+type Props = typeof props;
+export type Checks = [
+  Expect<Same<Props["user"], Record<string, any> | null>>,
+  Expect<Same<Props["label"], string | null | undefined>>,
+  Expect<Same<Props["size"], string | number | null>>,
+  Expect<Same<Props["open"], boolean | null>>,
+  Expect<Same<Props["nothing"], null>>,
+  Expect<Same<Props["anything"], any>>,
+  Expect<Same<Props["asserted"], User>>,
+  Expect<Same<Props["plain"], string | number>>,
+];
+const user: Record<string, any> = props.user;
+void user;
+</script>
+
+<template>
+  <p>{{ props.label }}</p>
+</template>
