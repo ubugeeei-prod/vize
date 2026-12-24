@@ -30,7 +30,8 @@ struct TestEnvOverrideGuard;
 impl Drop for TestEnvOverrideGuard {
     fn drop(&mut self) {
         TEST_ENV_OVERRIDE_STACK.with(|stack| {
-            debug_assert!(stack.borrow_mut().pop().is_some());
+            let removed = stack.borrow_mut().pop();
+            debug_assert!(removed.is_some());
         });
     }
 }
