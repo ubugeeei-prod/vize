@@ -19,12 +19,8 @@ fn runtime_command_has_no_console() {
     // Stand in for node.exe with this test process so the exact production
     // command can observe its own console without loading a native Node addon.
     let project = tempfile::tempdir().unwrap();
-    fs::copy(env::current_exe().unwrap(), project.path().join("node.exe")).unwrap();
-    let path = env::var_os("PATH").unwrap_or_default();
-    let path = env::join_paths(
-        std::iter::once(project.path().to_path_buf()).chain(env::split_paths(&path)),
-    )
-    .unwrap();
+    let node = project.path().join("node.exe");
+    fs::copy(env::current_exe().unwrap(), &node).unwrap();
     let runtime = NodeRuntimeFile {
         path: PathBuf::from("--exact"),
         _lease: None,
@@ -37,9 +33,8 @@ fn runtime_command_has_no_console() {
         .1;
     let marker = project.path().join("console-result");
     let output = runtime
-        .command(Path::new(test_name))
+        .command_with(std::process::Command::new(node), Path::new(test_name))
         .current_dir(project.path())
-        .env("PATH", path)
         .env(CHILD, &marker)
         .output()
         .unwrap();
