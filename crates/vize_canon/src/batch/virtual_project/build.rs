@@ -34,6 +34,7 @@ use super::VirtualFile;
 use super::diagnostics::collect_sfc_block_ranges;
 use super::javascript_sfc::{
     descriptor_is_javascript, descriptor_is_unchecked_javascript, has_authored_javascript_twin,
+    is_jsdoc_javascript,
 };
 pub(super) use super::javascript_sfc::{descriptor_uses_jsx_script, prepare_script_blocks};
 use super::jsx_build::build_jsx_registered_file;
@@ -171,6 +172,7 @@ pub(super) fn build_vue_registered_file(
             || descriptor_is_unchecked_javascript(&descriptor));
     let javascript_module = context.source_policy.allows_javascript()
         && context.editor_document_options.is_none()
+        && is_jsdoc_javascript(context.canonical_path.unwrap_or(path), &descriptor)
         && !has_authored_javascript_twin(path, context.canonical_path);
     let generated = profile!(
         "canon.vue.virtual_ts",
@@ -200,8 +202,7 @@ pub(super) fn build_vue_registered_file(
                     .is_some_and(|options| options.preserve_event_navigation),
                 // A JavaScript module spells these as JSDoc, which costs more to
                 // parse, and only an editor asks for them.
-                omit_navigation_references: javascript_module
-                    && descriptor_is_javascript(&descriptor),
+                omit_navigation_references: javascript_module,
                 legacy_vue2: context.legacy_vue2,
                 dialect: context.dialect,
                 template_syntax: context.template_syntax,

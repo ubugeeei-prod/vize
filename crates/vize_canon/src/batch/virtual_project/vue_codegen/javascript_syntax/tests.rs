@@ -174,6 +174,7 @@ fn authored_import_tags_move_to_module_scope() {
                 mapping_meta: &mut Vec::new(),
                 semantic_links: &mut [],
                 prop_default_key_links: &mut [],
+                generic_copies: None,
                 diagnostic_ownership: None,
             },
         )
@@ -232,6 +233,7 @@ fn authored_text_is_copied_and_its_rows_follow_it() {
                 mapping_meta: &mut meta,
                 semantic_links: &mut [],
                 prop_default_key_links: &mut [],
+                generic_copies: None,
                 diagnostic_ownership: None,
             },
         )
@@ -269,6 +271,7 @@ fn a_declaration_key_exports_private_types_under_their_own_names() {
                 mapping_meta: &mut Vec::new(),
                 semantic_links: &mut [],
                 prop_default_key_links: &mut [],
+                generic_copies: None,
                 diagnostic_ownership: None,
             },
         )

@@ -37,7 +37,9 @@ use component_name::content_mapper_component_name;
 use super::art_usage::apply_musea_art_globals;
 use super::build::{descriptor_uses_jsx_script, prepend_vue_jsx_reference};
 use super::diagnostics::invalid_sfc_fallback_virtual_ts;
-use super::javascript_sfc::{descriptor_is_unchecked_javascript, prepare_script_blocks};
+use super::javascript_sfc::{
+    descriptor_is_unchecked_javascript, is_jsdoc_javascript, prepare_script_blocks,
+};
 use super::vue_codegen::{GeneratedVueFile, VueCodegenOptions, generate_vue_virtual_ts};
 
 mod component_export;
@@ -209,7 +211,8 @@ fn transform_with_shared_sources(
             inline_auto_import_stubs: true,
             omit_vite_client_reference: true,
             tsx_module: true,
-            javascript_module: transform_options.allow_javascript,
+            javascript_module: transform_options.allow_javascript
+                && is_jsdoc_javascript(path, &descriptor),
             declaration_key: transform_options.declaration_key,
             runtime_prop_resolve_cache: type_sources,
         },

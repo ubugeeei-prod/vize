@@ -16,6 +16,18 @@ impl Rewrite {
         Some(places)
     }
 
+    /// Every new run that holds bytes of `range`.
+    pub(super) fn runs(&self, range: &Range<usize>) -> Vec<Range<usize>> {
+        self.pieces
+            .iter()
+            .chain(&self.copies)
+            .filter_map(|piece| {
+                let part = piece.old.start.max(range.start)..piece.old.end.min(range.end);
+                (part.start < part.end).then(|| piece.place(&part))
+            })
+            .collect()
+    }
+
     /// The new range of a range copied as one run.
     pub(super) fn exact(&self, range: &Range<usize>) -> Option<Range<usize>> {
         let piece = self.piece_at(range.start)?;

@@ -114,16 +114,23 @@ fn javascript_sfc_language_and_configuration_refresh_retire_only_the_old_project
     project
         .register_path_with_content(&path, javascript)
         .unwrap();
-    let javascript = typed.with_extension("js");
+    assert_eq!(project.find_by_original(&path).unwrap().virtual_path, typed);
+    assert!(!project.virtual_files.contains_key(&denied));
+    assert_eq!(project.unchecked_javascript_files.get(&typed), Some(&typed));
+
+    // A JSDoc tag makes the same component a JavaScript module.
+    let tagged = javascript.replace("const index", "/** @type {number} */ const index");
+    project.register_path_with_content(&path, &tagged).unwrap();
+    let module = typed.with_extension("js");
     assert_eq!(
         project.find_by_original(&path).unwrap().virtual_path,
-        javascript
+        module
     );
-    assert!(!project.virtual_files.contains_key(&denied));
     assert!(!project.virtual_files.contains_key(&typed));
+    assert_eq!(project.unchecked_javascript_files.get(&typed), None);
     assert_eq!(
-        project.unchecked_javascript_files.get(&javascript),
-        Some(&javascript)
+        project.unchecked_javascript_files.get(&module),
+        Some(&module)
     );
     assert_eq!(project.original_index.len(), 1);
     assert_eq!(project.source_artifacts.len(), 1);
@@ -141,7 +148,9 @@ fn an_authored_twin_never_replaces_a_registered_javascript_module() {
         .unwrap();
         let sfc = root.join("Child.vue");
         let twin = root.join(vize_carton::cstr!("Child.vue.{script}").as_str());
-        let source = vize_carton::cstr!("<script setup{language}>const index = 1;</script>");
+        let source = vize_carton::cstr!(
+            "<script setup{language}>/** @type {{number}} */ const index = 1;</script>"
+        );
         std::fs::write(&sfc, source.as_str()).unwrap();
         let mut project = VirtualProject::new(&root).unwrap();
         project.register_path(&sfc).unwrap();
@@ -188,7 +197,11 @@ fn a_linked_sfc_leaves_the_module_path_to_the_twin_of_its_real_file() {
     std::fs::create_dir(root.join("real")).unwrap();
     let sfc = root.join("real/Child.vue");
     let twin = root.join("real/Child.vue.js");
-    std::fs::write(&sfc, "<script setup>const index = 1;</script>").unwrap();
+    std::fs::write(
+        &sfc,
+        "<script setup>/** @type {number} */ const index = 1;</script>",
+    )
+    .unwrap();
     std::fs::write(&twin, "export const owned = 1;\n").unwrap();
     let mut project = VirtualProject::new(&root).unwrap();
     let alias = root.join("alias.vue");

@@ -39,23 +39,28 @@ fn checked(root: &Path, corsa: &str) -> Vec<String> {
     rows
 }
 
-#[test]
-fn every_mode_reports_what_vue_tsc_reports() {
+/// An empty project beside the workspace's other test projects, and a checker.
+fn project(name: &str) -> Option<(tempfile::TempDir, std::string::String)> {
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(2)
         .unwrap();
-    let Some(corsa) = corsa_requirement::required_or_skip(corsa_path::resolve(workspace)) else {
-        return;
-    };
+    let corsa = corsa_requirement::required_or_skip(corsa_path::resolve(workspace))?;
     let cases = workspace.join("target/vize-tests/tests");
     std::fs::create_dir_all(&cases).unwrap();
     let project = tempfile::Builder::new()
-        .prefix("check-vue-javascript-modes-")
+        .prefix(name)
         .tempdir_in(cases)
         .unwrap();
     link_vue(project.path(), workspace);
+    Some((project, corsa))
+}
 
+#[test]
+fn every_mode_reports_what_vue_tsc_reports() {
+    let Some((project, corsa)) = project("check-vue-javascript-modes-") else {
+        return;
+    };
     for mode in MODES {
         write(project.path(), mode, "");
         assert_eq!(
@@ -65,4 +70,52 @@ fn every_mode_reports_what_vue_tsc_reports() {
             mode.name
         );
     }
+}
+
+/// TypeScript does not load JavaScript from `node_modules`, so a component of a
+/// linked workspace package must be read from its own place.
+#[test]
+fn a_workspace_package_component_keeps_its_jsdoc_types() {
+    let Some((project, corsa)) = project("check-vue-javascript-package-") else {
+        return;
+    };
+    let root = project.path();
+    for directory in ["src", "packages/ui/src", "node_modules/@w"] {
+        std::fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    for (name, text) in [
+        (
+            "packages/ui/package.json",
+            r#"{ "name": "@w/ui", "version": "1.0.0", "type": "module", "exports": { "./*": "./src/*" } }"#,
+        ),
+        (
+            "packages/ui/src/Field.vue",
+            "<script>\nimport { defineComponent } from 'vue'\n/** @type {number} */\nexport const limit = 1\n/** @param {string} name */\nexport const greet = (name) => name\nexport default defineComponent({ props: { size: { type: Number, required: true } } })\n</script>\n<template><p>{{ size }}</p></template>\n",
+        ),
+        (
+            "src/main.ts",
+            "import Field, { greet, limit } from '@w/ui/Field.vue'\nexport const text: string = limit\nexport const upper: number = greet('a')\nexport const size: string = new Field({ size: 1 }).size\n",
+        ),
+        (
+            "tsconfig.json",
+            r#"{ "compilerOptions": { "allowJs": true, "strict": true, "target": "ES2022", "module": "ESNext",
+"moduleResolution": "bundler", "types": [], "noEmit": true }, "include": ["src/**/*"] }"#,
+        ),
+    ] {
+        std::fs::write(root.join(name), text).unwrap();
+    }
+    let (package, link) = (root.join("packages/ui"), root.join("node_modules/@w/ui"));
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(package, link).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(package, link).unwrap();
+
+    assert_eq!(
+        checked(root, &corsa),
+        [
+            "src/main.ts:2:14 TS2322: Type 'number' is not assignable to type 'string'.",
+            "src/main.ts:3:14 TS2322: Type 'string' is not assignable to type 'number'.",
+            "src/main.ts:4:14 TS2322: Type 'number' is not assignable to type 'string'.",
+        ]
+    );
 }

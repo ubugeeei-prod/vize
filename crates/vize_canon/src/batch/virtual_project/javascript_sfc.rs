@@ -1,10 +1,11 @@
 //! Script-language classification for `.vue` files, and the `checkJs` gate
 //! that decides whether a JavaScript SFC is type-checked at all.
 //!
-//! Where the project admits JavaScript, a JavaScript SFC is generated as a
-//! JavaScript module (see `vue_codegen::javascript_syntax`) and TypeScript
-//! applies its own rules. Elsewhere Vize generates a `.vue.ts` virtual module,
-//! even when the SFC's script block is plain JavaScript. TypeScript itself never checks a `.js` file
+//! Where the project admits JavaScript, a JavaScript SFC with JSDoc tags is
+//! generated as a JavaScript module (see `vue_codegen::javascript_syntax`) and
+//! TypeScript applies its own rules. TypeScript is slower on such a module, so
+//! every other SFC gets a `.vue.ts` virtual module, even when its script block
+//! is plain JavaScript. TypeScript itself never checks a `.js` file
 //! unless `checkJs` is on (`@vue/language-core` gives a `lang="js"` SFC a
 //! `.js` virtual extension for exactly that reason), so generating `.ts`
 //! unconditionally made `vize check` report `noImplicitAny` and `never[]`
@@ -128,6 +129,39 @@ pub(super) fn descriptor_is_javascript(descriptor: &SfcDescriptor) -> bool {
     has_script
 }
 
+/// Whether a project that admits JavaScript gets a JavaScript module for this
+/// SFC: its script is JavaScript, and it has a JSDoc tag for TypeScript to read.
+/// TypeScript does not load a JavaScript module from `node_modules`.
+pub(super) fn is_jsdoc_javascript(path: &Path, descriptor: &SfcDescriptor) -> bool {
+    descriptor_is_javascript(descriptor)
+        && [descriptor.script.as_ref(), descriptor.script_setup.as_ref()]
+            .into_iter()
+            .flatten()
+            .any(|block| has_jsdoc_tag(&block.content))
+        && !path
+            .components()
+            .any(|component| component.as_os_str() == "node_modules")
+}
+
+/// Whether a `/** */` comment has a tag. A comment without one has no type. A
+/// string that looks like such a comment counts too, which is only slower.
+fn has_jsdoc_tag(content: &str) -> bool {
+    let bytes = content.as_bytes();
+    memchr::memmem::find_iter(bytes, b"/**").any(|start| {
+        let rest = bytes.get(start + 3..).unwrap_or_default();
+        let end = memchr::memmem::find(rest, b"*/").unwrap_or(rest.len());
+        let comment = rest.get(..end).unwrap_or_default();
+        // `/**/` is an empty comment.
+        rest.first() != Some(&b'/')
+            && memchr::memchr_iter(b'@', comment).any(|at| {
+                at.checked_sub(1)
+                    .and_then(|before| comment.get(before))
+                    .is_none_or(|byte| byte.is_ascii_whitespace() || *byte == b'*')
+                    && comment.get(at + 1).is_some_and(u8::is_ascii_alphabetic)
+            })
+    })
+}
+
 /// Whether an authored `App.vue.js` or `App.vue.jsx` already owns the path the
 /// JavaScript module of `App.vue` would take. That path follows `canonical`,
 /// or the real file of `path` when the caller has not resolved it.
@@ -204,7 +238,11 @@ fn opts_into_type_checking(content: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{descriptor_is_unchecked_javascript, opts_into_type_checking};
+    use super::{
+        descriptor_is_unchecked_javascript, has_jsdoc_tag, is_jsdoc_javascript,
+        opts_into_type_checking,
+    };
+    use std::path::Path;
     use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 
     fn descriptor_for(source: &str) -> vize_atelier_sfc::SfcDescriptor<'_> {
@@ -241,6 +279,45 @@ mod tests {
     fn ts_check_pragma_opts_a_javascript_block_back_in() {
         let descriptor = descriptor_for("<script setup>\n// @ts-check\nconst a = 1\n</script>\n");
         assert!(!descriptor_is_unchecked_javascript(&descriptor));
+    }
+
+    #[test]
+    fn a_jsdoc_tag_is_found_only_in_a_documentation_comment() {
+        for (content, expected) in [
+            ("/** @type {A} */ let a", true),
+            ("/**@type {A} */ let a", true),
+            ("/**\r\n * Text.\r\n * @param {A} a\r\n */", true),
+            ("/** One. */ let a\n/** @type {B} */ let b", true),
+            ("/** Text only. */ let a", false),
+            ("/** Ask me@example.com or {@link a}. */ let a", false),
+            ("/** 5 @ 6 */ let a", false),
+            ("/* @type {A} */ let a", false),
+            ("// @type {A}\nlet a", false),
+            ("/**/ @decorated class A {} /* */", false),
+            ("/** Text. */ @decorated class A {}", false),
+            ("let a = '@type'", false),
+            ("", false),
+        ] {
+            assert_eq!(has_jsdoc_tag(content), expected, "{content}");
+        }
+    }
+
+    #[test]
+    fn only_a_javascript_script_with_a_tag_outside_node_modules_is_a_javascript_module() {
+        for (path, language, expected) in [
+            ("/a/src/App.vue", "", true),
+            ("/a/src/App.vue", " lang=\"jsx\"", true),
+            ("/a/src/App.vue", " lang=\"ts\"", false),
+            ("/a/node_modules/b/App.vue", "", false),
+        ] {
+            let source =
+                vize_carton::cstr!("<script{language}>\n/** @type {{A}} */ let a\n</script>\n");
+            assert_eq!(
+                is_jsdoc_javascript(Path::new(path), &descriptor_for(&source)),
+                expected,
+                "{path}{language}"
+            );
+        }
     }
 
     #[test]

@@ -233,7 +233,7 @@ fn an_authored_twin_of_a_javascript_sfc_can_come_and_go() {
         "incremental-javascript-sfc-twin",
         &[(
             "src/App.vue",
-            "<script setup>\nconst count = 1\ncount = 2\n</script>\n",
+            "<script setup>\n/** @type {number} */\nconst count = 1\ncount = 2\n</script>\n",
         )],
     );
     std::fs::write(

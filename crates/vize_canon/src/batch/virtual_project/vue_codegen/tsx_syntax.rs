@@ -16,6 +16,7 @@ use oxc_span::{GetSpan, SourceType, Span};
 use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::String as CompactString;
 
+use super::generic_attribute::GenericCopies;
 use crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector;
 use crate::virtual_ts::{ProjectionMeta, VizeMapping, VizeSemanticLink};
 
@@ -28,6 +29,7 @@ pub(super) struct Coordinates<'a> {
     pub(super) mapping_meta: &'a mut Vec<ProjectionMeta>,
     pub(super) semantic_links: &'a mut [VizeSemanticLink],
     pub(super) prop_default_key_links: &'a mut [VizeSemanticLink],
+    pub(super) generic_copies: Option<&'a mut GenericCopies>,
     pub(super) diagnostic_ownership: Option<&'a DiagnosticOwnershipCollector>,
 }
 
