@@ -309,6 +309,11 @@ incremental = false
 [profile.release.package.vize]
 strip = "symbols"
 
+# Backtraces keep file and line. Full debug info more than doubles the target
+# directory; set CARGO_PROFILE_DEV_DEBUG=full when a debugger needs variables.
+[profile.dev]
+debug = "line-tables-only"
+
 # Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.
 [profile.dev.package.sha2]
 opt-level = 3
