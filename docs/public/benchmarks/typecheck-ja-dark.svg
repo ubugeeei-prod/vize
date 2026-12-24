@@ -1,33 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" role="img" aria-labelledby="title desc">
 <title id="title">型検査 · 15,000 SFC</title><desc id="desc">かかった時間です。短いほど高速です。同じファイルで、どのツールもエラーは 0 件です。</desc>
-<rect width="720" height="330" rx="6" fill="#161616"/>
+<rect width="720" height="378" rx="6" fill="#161616"/>
 <g transform="translate(24 24)">
 <text x="0.0" y="18.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="17" font-weight="600" fill="#e8e4dc">型検査 · 15,000 SFC</text>
 <text x="0.0" y="40.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#a19e96">かかった時間です。短いほど高速です。同じファイルで、どのツールもエラーは 0 件です。</text>
 <text x="0.0" y="74.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsc 7 + Vize mapper</text>
 <rect x="200" y="65" width="3.8" height="10" fill="#e8e4dc"/>
-<text x="211.8" y="74.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">2.52s</text>
-<text x="0.0" y="98.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsrs + Vize mapper</text>
-<rect x="200" y="89" width="2.7" height="10" fill="#e8e4dc"/>
-<text x="210.7" y="98.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">1.83s</text>
-<text x="0.0" y="122.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">vize check</text>
-<rect x="200" y="113" width="10.8" height="10" fill="#e8e4dc"/>
-<text x="218.8" y="122.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">7.26s</text>
-<text x="0.0" y="146.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsc 7 + Vue mapper</text>
-<rect x="200" y="137" width="130.3" height="10" fill="#6d6a63"/>
-<text x="338.3" y="146.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">87.21s</text>
-<text x="0.0" y="170.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsrs + Vue mapper</text>
-<rect x="200" y="161" width="121.0" height="10" fill="#6d6a63"/>
-<text x="329.0" y="170.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">81.01s</text>
-<text x="0.0" y="194.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">Golar</text>
-<rect x="200" y="185" width="71.9" height="10" fill="#6d6a63"/>
-<text x="279.9" y="194.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">48.13s</text>
-<text x="0.0" y="218.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">verter</text>
-<rect x="200" y="209" width="273.7" height="10" fill="#6d6a63"/>
-<text x="481.7" y="218.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">183.24s</text>
-<text x="0.0" y="242.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">vue-tsc</text>
-<rect x="200" y="233" width="388.0" height="10" fill="#6d6a63"/>
-<text x="596.0" y="242.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">259.76s</text>
-<text x="0.0" y="276.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="12" fill="#a19e96">blacksmith-32vcpu-ubuntu-2404 · 2026-12-07 · p50 × 5</text>
+<text x="211.8" y="74.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">2.55s</text>
+<text x="0.0" y="98.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">bun check + Vize mapper</text>
+<rect x="200" y="89" width="4.6" height="10" fill="#e8e4dc"/>
+<text x="212.6" y="98.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">3.13s</text>
+<text x="0.0" y="122.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsrs + Vize mapper</text>
+<rect x="200" y="113" width="2.6" height="10" fill="#e8e4dc"/>
+<text x="210.6" y="122.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">1.77s</text>
+<text x="0.0" y="146.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">vize check</text>
+<rect x="200" y="137" width="12.0" height="10" fill="#e8e4dc"/>
+<text x="220.0" y="146.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">8.07s</text>
+<text x="0.0" y="170.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsc 7 + Vue mapper</text>
+<rect x="200" y="161" width="97.7" height="10" fill="#6d6a63"/>
+<text x="305.7" y="170.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">65.94s</text>
+<text x="0.0" y="194.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">bun check + Vue mapper</text>
+<rect x="200" y="185" width="81.6" height="10" fill="#6d6a63"/>
+<text x="289.6" y="194.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">55.08s</text>
+<text x="0.0" y="218.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">tsrs + Vue mapper</text>
+<rect x="200" y="209" width="86.7" height="10" fill="#6d6a63"/>
+<text x="294.7" y="218.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">58.53s</text>
+<text x="0.0" y="242.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">Golar</text>
+<rect x="200" y="233" width="70.7" height="10" fill="#6d6a63"/>
+<text x="278.7" y="242.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">47.71s</text>
+<text x="0.0" y="266.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">verter</text>
+<rect x="200" y="257" width="265.0" height="10" fill="#6d6a63"/>
+<text x="473.0" y="266.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">178.92s</text>
+<text x="0.0" y="290.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">vue-tsc</text>
+<rect x="200" y="281" width="388.0" height="10" fill="#6d6a63"/>
+<text x="596.0" y="290.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#e8e4dc">261.99s</text>
+<text x="0.0" y="324.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="12" fill="#a19e96">blacksmith-32vcpu-ubuntu-2404 · 2026-12-24 · p50 × 5</text>
 </g>
 </svg>

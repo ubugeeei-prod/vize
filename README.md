@@ -71,7 +71,7 @@ workloads and conditions; the [support status](https://vizejs.dev/stability) des
   <img src="./docs/public/benchmarks/typecheck-en-light.svg" alt="Type check · 15,000 SFCs" width="720" />
 </picture>
 
-Generated Vue components on a 32-core Linux machine: medians of 5 runs, built from [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) on 2026-12-07. Compile, lint and format use one thread each. With each tool's parallel mode on all 32 cores, from the existing tool to Vize: SFC compile 5.70s → 350.1ms, Lint 24.75s → 432.1ms, Format 142.99s → 1.10s (Prettier has no parallel mode).
+Generated Vue components on a 32-core Linux machine: medians of 5 runs, built from [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) on 2026-12-24. Compile, lint and format use one thread each. With each tool's parallel mode on all 32 cores, from the existing tool to Vize: SFC compile 4.89s → 383.3ms, Lint 20.85s → 417.7ms, Format 159.07s → 1.21s (Prettier has no parallel mode).
 
 Your project will differ. The lint rule sets are similar, not equal, and vue-tsc runs the JavaScript version of TypeScript while the other checkers are native.
 
@@ -169,24 +169,26 @@ Details are in the [type checking guide](https://vizejs.dev/guide/type-checking)
 
 <!-- benchmark:native-checking:start -->
 
-Type checking the same 15,000 generated Vue SFCs with strict templates. Median of 5 runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-07:
+Type checking the same 15,000 generated Vue SFCs with strict templates. Median of 5 runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-24:
 
 | Command / mapper          | Elapsed p50 | Diagnostics |
 | ------------------------- | ----------- | ----------- |
-| tsc 7 + Vize mapper       | 2.52s       | 0           |
-| tsrs + Vize mapper        | 1.83s       | 0           |
-| tsrs --fast + Vize mapper | 1.86s       | 0           |
-| vize check                | 7.26s       | 0           |
-| tsc 7 + Vue mapper        | 87.21s      | 0           |
-| tsrs + Vue mapper         | 81.01s      | 0           |
-| tsrs --fast + Vue mapper  | 78.90s      | 0           |
-| Golar                     | 48.13s      | 0           |
-| verter                    | 183.24s     | 0           |
-| vue-tsc                   | 259.76s     | 0           |
+| tsc 7 + Vize mapper       | 2.55s       | 0           |
+| bun check + Vize mapper   | 3.13s       | 0           |
+| tsrs + Vize mapper        | 1.77s       | 0           |
+| tsrs --fast + Vize mapper | 1.73s       | 0           |
+| vize check                | 8.07s       | 0           |
+| tsc 7 + Vue mapper        | 65.94s      | 0           |
+| bun check + Vue mapper    | 55.08s      | 0           |
+| tsrs + Vue mapper         | 58.53s      | 0           |
+| tsrs --fast + Vue mapper  | 55.44s      | 0           |
+| Golar                     | 47.71s      | 0           |
+| verter                    | 178.92s     | 0           |
+| vue-tsc                   | 261.99s     | 0           |
 
 Every row reports the same 0 diagnostics with the same exit status, so the timings compare the same checked work. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies. vue-tsc exhausts Node's default heap on this corpus, so every Node process in the type-check job ran with `NODE_OPTIONS=--max-old-space-size=65536`; native checkers are unaffected.
 
-[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/f69a5d5a14e232e424ed53f7dfe470403a3ccbda/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213).
+[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/8465548a486ad6fdee1bf53b596616346b893600/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382).
 
 <!-- benchmark:native-checking:end -->
 

@@ -7,45 +7,45 @@
 <text x="0.0" y="78.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">SFC 编译<tspan dx="8" font-weight="400" fill="#66635c">15,000 个文件</tspan></text>
 <text x="0.0" y="100.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">@vue/compiler-sfc (1T)</text>
 <rect x="200" y="91" width="388.0" height="10" fill="#a5a196"/>
-<text x="596.0" y="100.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">15.87s</text>
+<text x="596.0" y="100.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">17.52s</text>
 <text x="0.0" y="124.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">Vize (1T)</text>
-<rect x="200" y="115" width="80.7" height="10" fill="#1f1f1d"/>
-<text x="288.7" y="124.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">3.30s</text>
+<rect x="200" y="115" width="75.6" height="10" fill="#1f1f1d"/>
+<text x="283.6" y="124.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">3.41s</text>
 <text x="0.0" y="158.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">Lint<tspan dx="8" font-weight="400" fill="#66635c">15,000 个文件</tspan></text>
 <text x="0.0" y="180.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">eslint-plugin-vue (1T)</text>
 <rect x="200" y="171" width="388.0" height="10" fill="#a5a196"/>
-<text x="596.0" y="180.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">94.53s</text>
+<text x="596.0" y="180.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">109.34s</text>
 <text x="0.0" y="204.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">Vize lint (1T)</text>
-<rect x="200" y="195" width="25.4" height="10" fill="#1f1f1d"/>
-<text x="233.4" y="204.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">6.19s</text>
+<rect x="200" y="195" width="18.9" height="10" fill="#1f1f1d"/>
+<text x="226.9" y="204.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">5.32s</text>
 <text x="0.0" y="238.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">格式化<tspan dx="8" font-weight="400" fill="#66635c">15,000 个文件</tspan></text>
 <text x="0.0" y="260.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">Prettier CLI</text>
 <rect x="200" y="251" width="388.0" height="10" fill="#a5a196"/>
-<text x="596.0" y="260.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">142.99s</text>
+<text x="596.0" y="260.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">159.07s</text>
 <text x="0.0" y="284.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">Vize fmt (1T)</text>
-<rect x="200" y="275" width="11.0" height="10" fill="#1f1f1d"/>
-<text x="219.0" y="284.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">4.04s</text>
+<rect x="200" y="275" width="10.6" height="10" fill="#1f1f1d"/>
+<text x="218.6" y="284.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">4.33s</text>
 <text x="0.0" y="318.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">类型检查<tspan dx="8" font-weight="400" fill="#66635c">15,000 个文件</tspan></text>
 <text x="0.0" y="340.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">vue-tsc</text>
 <rect x="200" y="331" width="388.0" height="10" fill="#a5a196"/>
-<text x="596.0" y="340.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">259.76s</text>
+<text x="596.0" y="340.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">261.99s</text>
 <text x="0.0" y="364.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">tsc 7 + Vize mapper</text>
 <rect x="200" y="355" width="3.8" height="10" fill="#1f1f1d"/>
-<text x="211.8" y="364.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">2.52s</text>
+<text x="211.8" y="364.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">2.55s</text>
 <text x="0.0" y="398.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">Vite 构建<tspan dx="8" font-weight="400" fill="#66635c">5,000 个文件</tspan></text>
 <text x="0.0" y="420.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">@vitejs/plugin-vue</text>
 <rect x="200" y="411" width="388.0" height="10" fill="#a5a196"/>
-<text x="596.0" y="420.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">6.79s</text>
+<text x="596.0" y="420.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">7.45s</text>
 <text x="0.0" y="444.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">@vizejs/vite-plugin</text>
-<rect x="200" y="435" width="180.5" height="10" fill="#1f1f1d"/>
-<text x="388.5" y="444.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">3.16s</text>
+<rect x="200" y="435" width="185.3" height="10" fill="#1f1f1d"/>
+<text x="393.3" y="444.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">3.56s</text>
 <text x="0.0" y="478.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="600" fill="#1f1f1d">Nuxt 构建<tspan dx="8" font-weight="400" fill="#66635c">2,000 个文件</tspan></text>
 <text x="0.0" y="500.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">Nuxt default compiler</text>
 <rect x="200" y="491" width="388.0" height="10" fill="#a5a196"/>
-<text x="596.0" y="500.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">7.80s</text>
+<text x="596.0" y="500.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">8.83s</text>
 <text x="0.0" y="524.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">@vizejs/nuxt</text>
-<rect x="200" y="515" width="336.1" height="10" fill="#1f1f1d"/>
-<text x="544.1" y="524.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">6.75s</text>
-<text x="0.0" y="558.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="12" fill="#66635c">blacksmith-32vcpu-ubuntu-2404 · 2026-12-07 · p50 × 5</text>
+<rect x="200" y="515" width="319.7" height="10" fill="#1f1f1d"/>
+<text x="527.7" y="524.5" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="13" fill="#1f1f1d">7.28s</text>
+<text x="0.0" y="558.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="12" fill="#66635c">blacksmith-32vcpu-ubuntu-2404 · 2026-12-24 · p50 × 5</text>
 </g>
 </svg>
