@@ -1,4 +1,5 @@
 import "../../../../ci/lib/Actions.pkl" as ci
+import "../../../../ci/lib/RepositoryLayout.pkl" as layout
 
 name = "Seed PR Rust target"
 // Trusted writer of the sticky disks that PR and merge-queue Rust jobs mount
@@ -14,8 +15,9 @@ on {
       "Cargo.lock"
       "rust-toolchain.toml"
       ".cargo/**"
-      "crates/**"
-      "davinci/**"
+      for (sources in layout.rustSources) {
+        sources
+      }
       "upstream/forks/**"
       "tools/benchmarks/crates/**"
       "tests/davinci_test_support/**"

@@ -1,4 +1,5 @@
 import "../../lib/Actions.pkl" as ci
+import "../../lib/RepositoryLayout.pkl" as layout
 
 name = "Nuxt 3 module build"
 // Off the PR tier: merge candidates call it and main runs it per commit.
@@ -58,8 +59,9 @@ on {
       "tests/tooling/vue-config-nuxt-host-context.test.ts"
       "tests/_fixtures/differential/config/nuxt-elk-host-options/**"
       "npm/native/**"
-      "crates/**"
-      "davinci/**"
+      for (sources in layout.rustSources) {
+        sources
+      }
       "Cargo.toml"
       "Cargo.lock"
       ".cargo/**"

@@ -1,4 +1,5 @@
 import "../../lib/Actions.pkl" as ci
+import "../../lib/RepositoryLayout.pkl" as layout
 
 name = "Void build"
 on {
@@ -23,7 +24,9 @@ on {
       "tools/support/compat/nuxt/source-binding*"
       "npm/builder/vite/**"
       "npm/native/**"
-      "crates/**"
+      for (sources in layout.rustSources) {
+        sources
+      }
       "Cargo.toml"
       "Cargo.lock"
     }

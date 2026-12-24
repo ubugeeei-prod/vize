@@ -1,4 +1,5 @@
 import "../../../../ci/lib/Actions.pkl" as ci
+import "../../../../ci/lib/RepositoryLayout.pkl" as layout
 
 name = "Parcel transformer"
 
@@ -11,8 +12,9 @@ on {
       "npm/builder/parcel/**"
       "npm/builder/parcel-native/**"
       "npm/native/**"
-      "crates/**"
-      "davinci/**"
+      for (sources in layout.rustSources) {
+        sources
+      }
       "Cargo.toml"
       "Cargo.lock"
       "tools/support/compat/parcel/**"
