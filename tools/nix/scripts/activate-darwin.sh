@@ -6,5 +6,9 @@ export RUSTFLAGS="-L native=$VIZE_DARWIN_LIBICONV_LIB${RUSTFLAGS:+ $RUSTFLAGS}"
 # Enter the shell with VIZE_MOLD= to link with Apple's linker.
 export VIZE_MOLD="${VIZE_MOLD-@MOLD@}"
 if [ -n "$VIZE_MOLD" ]; then
-  export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="${CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER:-$VIZE_WORKSPACE_ROOT/tools/support/launchers/mold-clang.sh}"
+  # Replace a launcher inherited from another worktree; keep any other linker.
+  case "${CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER:-}" in
+    '' | */tools/support/launchers/mold-clang.sh)
+      export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="$VIZE_WORKSPACE_ROOT/tools/support/launchers/mold-clang.sh" ;;
+  esac
 fi
