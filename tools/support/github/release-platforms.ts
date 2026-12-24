@@ -103,6 +103,22 @@ export const nativeReleasePlatforms: NativePlatform[] = [
   },
 ];
 
+/**
+ * The add-on and the executables each link with fat LTO. On the ARM Linux
+ * runners the two in a row take twice as long as any other platform, so the
+ * release gives each its own runner there.
+ */
+export function nativeBuildMatrix(): (NativePlatform & { part: "addon" | "cli" | "all" })[] {
+  return nativeReleasePlatforms.flatMap((platform) =>
+    platform.host.endsWith("-arm")
+      ? [
+          { ...platform, part: "addon" as const },
+          { ...platform, part: "cli" as const },
+        ]
+      : [{ ...platform, part: "all" as const }],
+  );
+}
+
 export function parseReleaseVersion(refName: string): ReleaseVersion {
   const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/.exec(refName);
   if (!match)
@@ -154,6 +170,7 @@ export function main(args: readonly string[]): number {
         `release_minor=${plan.version.minor}`,
         `cli_matrix=${JSON.stringify(plan.cliMatrix)}`,
         `native_matrix=${JSON.stringify(plan.nativeMatrix)}`,
+        `native_build_matrix=${JSON.stringify(nativeBuildMatrix())}`,
         `editor_matrix=${JSON.stringify(plan.editorMatrix)}`,
         "",
       ].join("\n"),

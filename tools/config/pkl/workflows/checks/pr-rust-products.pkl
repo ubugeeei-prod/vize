@@ -278,10 +278,10 @@ jobs {
   )) {
     // Preserve the logical matrix and every feature command. The deterministic
     // Windows path row uses the hosted Windows 2025 source-validation pool.
-    `runs-on` = "${{ matrix.rows == 'windows-project-paths' && matrix.runner == '\(ci.windows)' && 'windows-2025' || matrix.runner == '\(ci.linux)' && '\(ci.linuxValidation)' || matrix.runner }}"
+    `runs-on` = "${{ matrix.runner == '\(ci.linux)' && '\(ci.linuxValidation)' || matrix.runner }}"
     env {
       // Public hosted Windows runners have four CPUs and 16 GB of memory.
-      CARGO_BUILD_JOBS = "${{ matrix.rows == 'windows-project-paths' && matrix.runner == '\(ci.windows)' && '4' || '24' }}"
+      CARGO_BUILD_JOBS = "24"
     }
   }
 

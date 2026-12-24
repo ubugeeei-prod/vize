@@ -49,21 +49,7 @@ function producerBefore(name: string, id: string, producer: Record<string, unkno
     }
     return original;
   }
-  if (name !== "pr-rust-products.yml" || id !== "rust-feature-tests") return producer;
-  const original = structuredClone(producer);
-  assert.equal(
-    original["runs-on"],
-    "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}",
-  );
-  const env = original.env as Record<string, unknown>;
-  assert.equal(
-    env.CARGO_BUILD_JOBS,
-    "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && '4' || '24' }}",
-  );
-  original["runs-on"] =
-    "${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}";
-  env.CARGO_BUILD_JOBS = "24";
-  return original;
+  return producer;
 }
 
 test("report consolidation retains every complete producer and workflow input contract", () => {
@@ -247,15 +233,11 @@ test("resource restoration refuses unreviewed selectors and retains unrelated pr
   const name = "pr-rust-products.yml";
   const id = "rust-feature-tests";
   const live = workflow(name).jobs[id];
-  for (const key of ["runner", "concurrency"] as const) {
+  for (const key of ["runner", "concurrency", "condition", "command"] as const) {
     const changed = structuredClone(live);
     if (key === "runner") changed["runs-on"] = "windows-2025";
-    else changed.env.CARGO_BUILD_JOBS = "4";
-    assert.throws(() => producerBefore(name, id, changed), assert.AssertionError);
-  }
-  for (const key of ["condition", "command"] as const) {
-    const changed = structuredClone(live);
-    if (key === "condition") changed.if = "${{ false }}";
+    else if (key === "concurrency") changed.env.CARGO_BUILD_JOBS = "4";
+    else if (key === "condition") changed.if = "${{ false }}";
     else changed.steps.at(-1).run += " --unreviewed";
     assert.notEqual(
       hash(producerBefore(name, id, changed)),

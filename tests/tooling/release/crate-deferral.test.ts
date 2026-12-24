@@ -189,7 +189,7 @@ test("release notes state a deferral and stay unchanged when crates publish", ()
     ["defer", `${reason}\n## injected`],
   ] as const)
     assert.throws(() => cratePublicationNote(`v${target}`, crates, why), /crate publication/);
-  const notes = release.jobs["github-release"]!.steps!.find(
+  const notes = release.jobs["github-release-draft"]!.steps!.find(
     (s) => s.name === "Generate release notes",
   );
   assert.equal(notes?.env?.CRATES_PUBLICATION, "${{ needs.publication-quota.outputs.crates }}");
@@ -299,6 +299,7 @@ test("a deferral skips only the crate publisher; every other channel and the rel
   );
   assert.deepEqual(downstream.sort(), [
     "github-release",
+    "github-release-draft",
     "publish-crates",
     "publish-npm",
     "publish-open-vsx",

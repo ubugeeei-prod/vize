@@ -131,7 +131,7 @@ test("release is dispatched on main with an optional exact version or npm resume
 
 test("npm resume preserves the trusted workflow and restores only the selected run artifacts", () => {
   const npm = workflow.jobs["publish-npm"];
-  const release = workflow.jobs["github-release"];
+  const release = workflow.jobs["github-release-draft"];
   assert.equal(npm.environment, "npm");
   assert.deepEqual(npm.permissions, { actions: "read", contents: "read", "id-token": "write" });
   assert.match(String((npm as Job & { if?: string }).if), /inputs\.npm_resume_run/);

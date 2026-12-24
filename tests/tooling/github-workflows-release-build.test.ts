@@ -166,7 +166,11 @@ test("every produced native artifact is guarded against missing output", () => {
     );
     assert.equal(uploads.length, name === "build-release-cli" ? 1 : 2);
     for (const step of uploads) {
-      assert.equal(step.if, "inputs.upload-artifacts == 'true'");
+      const fresco = String(step.with?.name).startsWith("fresco-");
+      assert.equal(
+        step.if,
+        `inputs.upload-artifacts == 'true'${fresco ? " && inputs.part != 'cli'" : ""}`,
+      );
       assert.equal(step.with?.["if-no-files-found"], "error");
       assert.equal(step.with?.["compression-level"], 0);
     }

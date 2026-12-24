@@ -33,6 +33,7 @@ const publishers = [
   "publish-open-vsx",
   "publish-vscode-platforms",
   "publish-open-vsx-platforms",
+  "github-release-draft",
   "github-release",
 ];
 
