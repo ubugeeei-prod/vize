@@ -32,6 +32,7 @@ type MapperHost = {
   /** The subcommand and the flag for one plain line per diagnostic. */
   command: string[];
   plain: string[];
+  env?: Record<string, string>;
   settings: Setting[];
 };
 export type MapperHosts = {
@@ -78,6 +79,8 @@ export const MAPPER_HOSTS: MapperHost[] = [
     // `--no-script` keeps a project's own `check` script out of the measurement.
     command: ["check", "--no-script"],
     plain: ["--no-pretty", "--all"],
+    // On GitHub Actions, Bun prints every error a second time as a workflow command.
+    env: { GITHUB_ACTIONS: "" },
     settings: [DEFAULT_SETTING],
   },
   {
@@ -278,7 +281,7 @@ export function createMapperLanes<Result>({
             "-p",
             join(cwd, mapperTsconfigName(mapper)),
           ],
-          { cwd },
+          { cwd, env: host.env },
         ),
     };
   }
