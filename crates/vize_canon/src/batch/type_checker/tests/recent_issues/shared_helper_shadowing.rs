@@ -197,8 +197,14 @@ fn authored_module_types_cannot_capture_batch_helpers() {
     ];
     let mut activated = Vec::with_capacity(members.len());
     for member in members {
-        let direct_reference = format!("import(\"vize:virtual-ts\").{member}");
-        let direct_count = exact_qualified_count(generated, direct_reference.as_str());
+        let direct_reference = format!("__vize_shared.{member}");
+        let mut direct_count = exact_qualified_count(generated, direct_reference.as_str());
+        if member == "__EmitProps" {
+            // The one name a published declaration spells keeps its import type.
+            direct_count += generated
+                .matches("import(\"vize:virtual-ts\").__EmitProps<")
+                .count();
+        }
         let total_count = exact_identifier_count(generated, member);
         assert_eq!(
             total_count,

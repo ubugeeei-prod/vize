@@ -70,7 +70,7 @@ fn hoisted_listeners_use_the_program_argument_relation() {
     assert_eq!(
         output
             .code
-            .matches("import(\"vize:virtual-ts\").$ListenerContract<")
+            .matches("__vize_shared.$ListenerContract<")
             .count(),
         2,
         "{}",
@@ -132,7 +132,7 @@ fn hoisted_listeners_use_the_program_argument_relation() {
         assert_eq!(
             fallback
                 .code
-                .matches("import(\"vize:virtual-ts\").$ListenerArgs<")
+                .matches("__vize_shared.$ListenerArgs<")
                 .count(),
             0,
             "{}",

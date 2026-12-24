@@ -61,7 +61,7 @@ pub(super) fn push_event_surface(
 
 fn fallthrough_props(hoist_shared_preamble: bool) -> &'static str {
     if hoist_shared_preamble {
-        "import(\"vize:virtual-ts\").$FallthroughProps"
+        "__vize_shared.$FallthroughProps"
     } else {
         "$FallthroughProps"
     }

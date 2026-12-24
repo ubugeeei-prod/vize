@@ -408,12 +408,12 @@ fn hoisted_slot_constructor_branches_keep_the_component_owner() {
     )
     .code;
 
-    let constructor = "import(\"vize:virtual-ts\").$SlotConstructor<typeof el_badge>";
+    let constructor = "__vize_shared.$SlotConstructor<typeof el_badge>";
     for helper in [
         "$SlotConstructorWithoutArguments",
         "$SlotConstructorWithArguments",
     ] {
-        let reference = format!("import(\"vize:virtual-ts\").{helper}<{constructor}>");
+        let reference = format!("__vize_shared.{helper}<{constructor}>");
         assert_eq!(
             code.matches(&reference).count(),
             1,

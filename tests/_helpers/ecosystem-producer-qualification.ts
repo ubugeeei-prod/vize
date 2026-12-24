@@ -14,6 +14,7 @@ import {
 import { beforeNativeFunctionSlotNames } from "./native-function-slot-navigation-transition.ts";
 import { beforeNativeSlotContractAliases } from "./native-slot-contract-alias-transition.ts";
 import { beforeSharedOptionsHelpers } from "./shared-options-helpers-output-transition.ts";
+import { beforeSharedNamespace } from "./shared-namespace-output-transition.ts";
 import { beforeSharedUsageContracts } from "./shared-usage-contracts-output-transition.ts";
 import {
   runVizeCheckJsonWithReceipt,
@@ -295,7 +296,9 @@ function assertRun(
             beforeAuthoredPropTypes(
               beforeComponentDisplayNames(
                 beforeSharedOptionsHelpers(
-                  beforeNativeSlotContractAliases(beforeSharedUsageContracts(file.virtualTs ?? "")),
+                  beforeNativeSlotContractAliases(
+                    beforeSharedUsageContracts(beforeSharedNamespace(file.virtualTs ?? "")),
+                  ),
                 ),
               ),
             ),

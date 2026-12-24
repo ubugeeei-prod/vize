@@ -143,9 +143,8 @@ fn check_template_ref_enum_comparisons_keep_declared_ref_value_type() {
         );
     }
     for name in ["modalWindowState", "shallowModalWindowState"] {
-        let shadow = format!(
-            "var {name}: import(\"vize:virtual-ts\").$TemplateRefUnwrap<__R_{name}> = (void 0) as any;"
-        );
+        let shadow =
+            format!("var {name}: __vize_shared.$TemplateRefUnwrap<__R_{name}> = (void 0) as any;");
         // Each SFC that reads the binding shadows it once.
         assert_ne!(
             virtual_ts.matches(&shadow).count(),

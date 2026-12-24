@@ -3,7 +3,7 @@ use std::fs;
 use super::{VirtualProject, snapshot_text, unique_case_dir};
 
 /// Hoisted modern shadows name the program-wide unwrap alias directly.
-const MODERN_REF_UNWRAP_REFERENCE: &str = "import(\"vize:virtual-ts\").$TemplateRefUnwrap<__R_";
+const MODERN_REF_UNWRAP_REFERENCE: &str = "__vize_shared.$TemplateRefUnwrap<__R_";
 const LEGACY_REF_UNWRAP_HELPER: &str = "type __U<T> = T extends { value: infer __V } ? __V : T;";
 
 #[test]
@@ -63,7 +63,7 @@ const count = ref(0)
     insta::assert_snapshot!("dialect_v2", snapshot_text(v2_content.as_str()));
     assert_eq!(
         default_content
-            .matches("var count: import(\"vize:virtual-ts\").$TemplateRefUnwrap<__R_count> = (void 0) as any;")
+            .matches("var count: __vize_shared.$TemplateRefUnwrap<__R_count> = (void 0) as any;")
             .count(),
         1
     );
@@ -219,7 +219,7 @@ const MODULE_LOCAL_VUE_PUBLIC_ATTRS: &[&str] = &[
     "type $VueVNodeProps = import('vue').VNodeProps;",
     "type $VueAllowedComponentProps = import('vue').AllowedComponentProps;",
     "type $VueComponentCustomProps = import('vue').ComponentCustomProps;",
-    "type $PublicComponentAttrs = import(\"vize:virtual-ts\").$ResolvedVueType<$VueVNodeProps> & import(\"vize:virtual-ts\").$ResolvedVueType<$VueAllowedComponentProps> & import(\"vize:virtual-ts\").$ResolvedVueType<$VueComponentCustomProps>;",
+    "type $PublicComponentAttrs = __vize_shared.$ResolvedVueType<$VueVNodeProps> & __vize_shared.$ResolvedVueType<$VueAllowedComponentProps> & __vize_shared.$ResolvedVueType<$VueComponentCustomProps>;",
 ];
 const MODULE_LOCAL_EXPOSED_UNWRAP: &str = "type $ShallowUnwrapRef<T> = { [K in keyof T]: T[K] extends import('vue').Ref<infer __V> ? __V : T[K] };";
 

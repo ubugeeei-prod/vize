@@ -1,6 +1,6 @@
 use vize_croquis::{Croquis, ScopeData};
 
-use crate::virtual_ts::helpers::shared_types::EMIT_PROPS;
+use crate::virtual_ts::helpers::shared_types::SCOPED_EMIT_PROPS;
 
 /// Resolve emitted payloads from the props written at this call site. Generated
 /// components expose their own/public keys separately from inherited root keys;
@@ -36,7 +36,7 @@ pub(crate) fn emit_event_inference_helpers(
     if needed && (!hoist_shared_preamble || legacy_vue2) {
         if legacy_vue2 {
             ts.push_str(LEGACY_EMIT_INFERENCE_HELPERS_PREFIX);
-            ts.push_str(EMIT_PROPS.select(hoist_shared_preamble));
+            ts.push_str(SCOPED_EMIT_PROPS.select(hoist_shared_preamble));
             ts.push_str(LEGACY_EMIT_INFERENCE_HELPERS_SUFFIX);
         } else {
             crate::virtual_ts::helpers::hygiene::emit_inference_helpers(
@@ -59,11 +59,11 @@ mod tests {
             (
                 false,
                 ") => __EmitProps<E>;",
-                ") => import(\"vize:virtual-ts\").__EmitProps<E>;",
+                ") => __vize_shared.__EmitProps<E>;",
             ),
             (
                 true,
-                ") => import(\"vize:virtual-ts\").__EmitProps<E>;",
+                ") => __vize_shared.__EmitProps<E>;",
                 ") => __EmitProps<E>;",
             ),
         ] {

@@ -154,9 +154,9 @@ pub(super) fn append_args(
     if !bound {
         return (String::default(), String::default());
     }
-    use crate::virtual_ts::helpers::shared_types::{EMIT_PROPS, LISTENER_ARGS};
+    use crate::virtual_ts::helpers::shared_types::{LISTENER_ARGS, SCOPED_EMIT_PROPS};
     let (indent, hoisted) = (ctx.indent, ctx.hoist_shared_preamble);
-    let emit_props = EMIT_PROPS.select(hoisted);
+    let emit_props = SCOPED_EMIT_PROPS.select(hoisted);
     let listener = if hoisted {
         LISTENER_ARGS.select(true)
     } else {

@@ -20,10 +20,10 @@ fn append_hoisted_component_check_policy(
     if check_unknown_props {
         if strict_component_attrs {
             ts.push_str(
-                "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\"vize:virtual-ts\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };\n",
+                "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof __vize_shared.$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };\n",
             );
             ts.push_str(
-                "  type $ComponentCheckTail<C> = import(\"vize:virtual-ts\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs;\n",
+                "  type $ComponentCheckTail<C> = __vize_shared.$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs;\n",
             );
         } else {
             // The shared key walk is cached once per child component for the
@@ -38,16 +38,16 @@ fn append_hoisted_component_check_policy(
                 );
             } else {
                 ts.push_str(
-                    "  type $AllowedFallthroughAttrs<C> = import(\"vize:virtual-ts\").$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};\n",
+                    "  type $AllowedFallthroughAttrs<C> = __vize_shared.$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};\n",
                 );
             }
             ts.push_str(
-                "  type $ComponentCheckTail<C> = import(\"vize:virtual-ts\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs;\n",
+                "  type $ComponentCheckTail<C> = __vize_shared.$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & __vize_shared.ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & __vize_shared.ComponentGlobalHtmlAttrs;\n",
             );
         }
     } else {
         ts.push_str(
-            "  type $ComponentCheckTail<C> = import(\"vize:virtual-ts\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & Record<string, unknown> : Record<string, unknown>;\n",
+            "  type $ComponentCheckTail<C> = __vize_shared.$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & Record<string, unknown> : Record<string, unknown>;\n",
         );
     }
 }
