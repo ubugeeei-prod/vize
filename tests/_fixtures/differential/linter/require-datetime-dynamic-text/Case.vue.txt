@@ -1,0 +1,12 @@
+<template>
+  <time v-text="date"></time>
+  <time v-html="date"></time>
+  <time :textContent="date"></time>
+  <time><slot /></time>
+  <time><FormattedDate :value="date" /></time>
+  <time><template v-if="date">{{ date }}</template></time>
+  <time><template v-if="date">2024-12-25</template></time>
+  <time><template v-if="date">Christmas</template></time>
+  <time><span>{{ date }}</span></time>
+  <time :title="date">Tuesday</time>
+</template>
