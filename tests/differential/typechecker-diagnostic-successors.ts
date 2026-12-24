@@ -123,6 +123,34 @@ function applyPublicSlots(
   references.push(publicSlotRecord);
 }
 
+type CheckerDisplay = {
+  schema: string;
+  checker: string;
+  rows: { cases: string[]; edits: { before: string; after: string; count: number }[] }[];
+};
+const checkerDisplay = JSON.parse(
+  fs.readFileSync(
+    path.join(repositoryRoot, "tests/_fixtures/tooling/checker-display-7-1-2.json"),
+    "utf8",
+  ),
+) as CheckerDisplay;
+assert.equal(checkerDisplay.schema, "vize.checkerDisplay.v1");
+
+// The workspace checker shortens some type names that the records spell out.
+// The Rust fixture driver applies the same edits, after every other successor.
+function applyCheckerDisplay(fixture: TypecheckerCase, diagnostics: Diagnostic[]) {
+  const name = `${fixture.pack}/${fixture.case}`;
+  const row = checkerDisplay.rows.find((row) => row.cases.includes(name));
+  for (const { before, after, count } of row?.edits ?? []) {
+    let found = 0;
+    for (const diagnostic of diagnostics) {
+      found += diagnostic.message.split(before).length - 1;
+      diagnostic.message = diagnostic.message.replaceAll(before, () => after);
+    }
+    assert.equal(found, count, `${name}: original occurrences of ${before}`);
+  }
+}
+
 /** No observed output enters this projection; every other diagnostic field stays exact. */
 export function recordedDiagnosticSuccessors(
   fixture: TypecheckerCase,
@@ -170,5 +198,6 @@ export function recordedDiagnosticSuccessors(
   if (fixture.pack === "public-instance-contract-alignment-6027") {
     applyPublicSlots(authorityRoot, fixture, diagnostics, references);
   }
+  applyCheckerDisplay(fixture, diagnostics);
   return { diagnostics, references, qualificationCredit: false as const };
 }

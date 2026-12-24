@@ -1,0 +1,194 @@
+{
+  "schema": "vize.checkerDisplay.v1",
+  "checker": "7.1.2",
+  "rows": [
+    {
+      "cases": [
+        "content-mapper-musea-art-10186/bound-component-props",
+        "check-unknown-props-config-4918/inherited-check-unknown-props-reports-unknown-extras",
+        "check-unknown-props-config-4918/strict-templates-keeps-native-root-fallthrough-open",
+        "generic-component-global-attrs/closed-generic-unknown-attrs-rejected",
+        "tsx-sfc-component-props-5962/tsx-union-component-wrong-alpha-type"
+      ],
+      "edits": [
+        {
+          "before": " & { ...; }",
+          "after": " & ...",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cases": [
+        "required-default-props/required-props-without-default-stay-required"
+      ],
+      "edits": [
+        {
+          "before": " & { ...; }",
+          "after": " & ...",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "cases": [
+        "strict-html-fallthrough-literal-dedup-4992/unknown-attr-stays-strict-invalid",
+        "misskey-generated-inference-9516/authored-unknown-prop-control"
+      ],
+      "edits": [
+        {
+          "before": " & { ...; }",
+          "after": " & ...",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "art-variant-implicit-component-9854/implicit-and-explicit-props"
+      ],
+      "edits": [
+        {
+          "before": " & { ...; }",
+          "after": " & ...",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "cases": [
+        "setup-custom-properties/options-api-slot-loop-unknown-name"
+      ],
+      "edits": [
+        {
+          "before": "..., {}>",
+          "after": "..., ...>",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cases": [
+        "nuxt2-setup-spread-instance-global-3698/vue-typed-no-spread-dollar-fetch",
+        "options-api-method-body-anchors-3596/options-method-missing-member-below-long-template",
+        "options-unknown-template-instance-3903/options-unknown-name-on-instance",
+        "options-unknown-template-instance-3903/script-declared-namespace-unknown-name",
+        "options-setup-spread-bindings-2005/setup-spread-binding-misspelled"
+      ],
+      "edits": [
+        {
+          "before": "..., {}>",
+          "after": "..., ...>",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "options-template-literal-bindings-3086/setup-spread-template-literals",
+        "options-template-literal-bindings-3086/setup-spread-literal-member-error"
+      ],
+      "edits": [
+        {
+          "before": "..., {}>",
+          "after": "..., ...>",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cases": [
+        "ast-prop-interface-fields-1394/comment-decoy-field-is-not-a-prop"
+      ],
+      "edits": [
+        {
+          "before": "<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined) => WatchStopHandle",
+          "after": "...",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "define-model-props-emits-1133/parent-missing-required-model"
+      ],
+      "edits": [
+        {
+          "before": "((value: number) => any)",
+          "after": "...",
+          "count": 2
+        },
+        {
+          "before": "((value: string) => any) | un...",
+          "after": "... | undefined; } & VNodeProps & AllowedComponent...",
+          "count": 1
+        },
+        {
+          "before": "((value: string) => a...",
+          "after": "... | undefined; }",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "imported-intersection-template-props-941/undeclared-template-name"
+      ],
+      "edits": [
+        {
+          "before": " & {} & { ...; }",
+          "after": " & ... & ...",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "required-camel-case-props-3791/wide-props-missing-required-title",
+        "whole-props-checker-bounds-3634/wide-props-missing-required-title"
+      ],
+      "edits": [
+        {
+          "before": "readonly { ...; }[]",
+          "after": "...",
+          "count": 2
+        },
+        {
+          "before": "(() => any)",
+          "after": "...",
+          "count": 2
+        },
+        {
+          "before": " & AllowedComp...",
+          "after": " & AllowedComponentProps & ComponentCu...",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "with-defaults-macro-inference-5763/reka-generic-vmodel-unsuppressed"
+      ],
+      "edits": [
+        {
+          "before": "{ readonly [K in \"defaultOpen\" | ... 4 more ... | Extract<...>]-?: ...; }",
+          "after": "...",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cases": [
+        "required-props-edges/complete-attribute-boundaries",
+        "whole-props-checker-bounds-3634/attribute-only-required-props-edges"
+      ],
+      "edits": [
+        {
+          "before": "((_value: string) => any)",
+          "after": "...",
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
