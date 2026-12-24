@@ -1,0 +1,14 @@
+/// Where packages live, for workflow path filters and cache keys. The scripts
+/// ask `tools/support/repository-layout.ts`; a test keeps the two equal.
+module vize.ci.RepositoryLayout
+
+/// Top folders that hold Rust packages of the product.
+rustRoots: List<String> = List("crates", "davinci")
+
+/// Every file below a Rust root.
+rustSources: List<String> = rustRoots.map((root) -> "\(root)/**")
+
+/// `hashFiles` arguments for the sources and manifests of every Rust package.
+rustHashInputs: String =
+  (rustRoots.map((root) -> "'\(root)/**/*.rs'") + rustRoots.map((root) -> "'\(root)/**/Cargo.toml'"))
+    .join(", ")

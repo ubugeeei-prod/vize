@@ -22,6 +22,7 @@ on:
       - npm/builder/vite/**
       - npm/native/**
       - crates/**
+      - davinci/**
       - Cargo.toml
       - Cargo.lock
   workflow_dispatch:

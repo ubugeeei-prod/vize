@@ -1,4 +1,5 @@
 import "../../../../ci/lib/Actions.pkl" as ci
+import "../../../../ci/lib/RepositoryLayout.pkl" as layout
 
 `runs-on` = ci.linux
 `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
@@ -28,7 +29,7 @@ steps = new Listing {
     uses = ci.cache
     with {
       path = "playground/src/wasm/vize_vitrine*"  // outputs only; tests/tooling/github-wasm-cache.test.ts
-      key = "${{ runner.os }}-wasm-v2-${{ hashFiles('crates/**/*.rs', 'davinci/**/*.rs', 'crates/**/Cargo.toml', 'davinci/**/Cargo.toml', 'Cargo.toml', 'Cargo.lock', 'tools/support/github/build-vitrine-wasm.ts', 'tools/support/tasks/build-vitrine-wasm.ts', 'tools/support/command-runtime.ts') }}"
+      key = "${{ runner.os }}-wasm-v2-${{ hashFiles(\(layout.rustHashInputs), 'Cargo.toml', 'Cargo.lock', 'tools/support/github/build-vitrine-wasm.ts', 'tools/support/tasks/build-vitrine-wasm.ts', 'tools/support/command-runtime.ts') }}"
     }
   }
   new Dynamic {

@@ -1,4 +1,5 @@
 import "../../lib/Actions.pkl" as ci
+import "../../lib/RepositoryLayout.pkl" as layout
 
 name = "App E2E"
 
@@ -77,8 +78,7 @@ jobs {
             - 'package.json'
             - 'Cargo.lock'
             - 'Cargo.toml'
-            - 'crates/**'
-            - 'davinci/**'
+            \(layout.rustSources.map((sources) -> "- '\(sources)'").join("\n  "))
             - 'npm/native/**'
             - 'npm/cli/**'
             - 'npm/builder/vite/**'
