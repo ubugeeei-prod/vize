@@ -166,7 +166,7 @@ await test("the hosted package check installs frozen tooling before importing ya
 await test("the hosted package check runs a fresh Bun preview over the public tool graph", () => {
   const steps = workflow("jsr-package.yml").jobs.package?.steps ?? [];
   const bun = steps.find((step) => step.uses?.startsWith("oven-sh/setup-bun@"));
-  assert.equal(bun?.with?.["bun-version"], "1.3.14");
+  assert.equal(bun?.with?.["bun-version"], "1.5.0");
   const preview = steps.find(
     (step) => step.name === "Resolve the latest immutable public preview version",
   );
