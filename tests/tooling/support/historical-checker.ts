@@ -18,3 +18,9 @@ export function historicalChecker(root: string) {
   fs.accessSync(executable, fs.constants.X_OK);
   return { directory, executable, manifest };
 }
+
+/** `tsc --version` output expected from `runtime`: 7.0.2 when the historical checker alias was explicitly selected, else the shared checker. */
+export function expectedRuntimeVersion(runtime: string): string {
+  const alias = `${path.sep}historical-checker-${process.platform}-${process.arch}${path.sep}`;
+  return runtime.includes(alias) ? "Version 7.0.2" : "Version 7.1.2";
+}
