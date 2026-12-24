@@ -62,15 +62,18 @@ fn is_content_bind(tag: &str, bind: &DirectiveNode<'_>) -> bool {
     let Some(ExpressionNode::Simple(arg)) = &bind.arg else {
         return false;
     };
+    let has_modifier = |name: &str| {
+        bind.modifiers
+            .iter()
+            .any(|modifier| modifier.content == name)
+    };
     arg.is_static
         && match arg.content {
-            "aria-label" | "aria-labelledby" => true,
+            // `.prop` writes a property of that name, which is not the ARIA attribute.
+            "aria-label" | "aria-labelledby" => !has_modifier("prop"),
             "label" => tag == "option",
             // `.attr` writes an attribute, which leaves the content alone.
-            "innerHTML" | "textContent" => !bind
-                .modifiers
-                .iter()
-                .any(|modifier| modifier.content == "attr"),
+            "innerHTML" | "textContent" => !has_modifier("attr"),
             _ => false,
         }
 }
@@ -282,6 +285,8 @@ mod tests {
                 r#"<figcaption :title="hint"></figcaption>"#,
                 r#"<p :textContent.attr="text"></p>"#,
                 r#"<p :innerHTML.attr="html"></p>"#,
+                r#"<p :aria-label.prop="label"></p>"#,
+                r#"<p .aria-labelledby="titleId"></p>"#,
             ]
         );
     }
