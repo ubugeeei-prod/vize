@@ -10,7 +10,8 @@
 //! Corsa 7.0.2 also keeps unchanged files' recorded diagnostics when a file
 //! that declares a module augmentation joins the program, changes or leaves
 //! it, and when a file that affects the global scope does (see
-//! [`super::global_scope`]). The run then repeats without the build info. The
+//! [`super::global_scope`]), or when a module is deleted that an unchanged file
+//! imports (see [`super::left_modules`]). The run then repeats without the build info. The
 //! receipt records which program files augment (see [`augmentations`]), so a
 //! run that removes an augmentation is recognized as well.
 
@@ -22,6 +23,7 @@ use sha2::{Digest, Sha256};
 use vize_carton::String;
 
 use super::global_scope::{global_scope_changed, program_files};
+use super::left_modules::unchanged_importer_lost_a_module;
 use crate::batch::VirtualProject;
 use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::error::io_error_at;
@@ -90,7 +92,8 @@ impl BuildInfoReceipt {
     }
 
     /// Whether the run reused diagnostics computed without a program-wide
-    /// declaration that has since joined, changed or left the program. Records
+    /// declaration that has since joined, changed or left the program, or with
+    /// an imported module that has left it. Records
     /// the receipt for the next run; Corsa leaves the build info untouched
     /// when nothing changed, and so does this.
     pub(super) fn reused_stale_diagnostics(
@@ -118,16 +121,18 @@ impl BuildInfoReceipt {
         let previous = self
             .recorded
             .as_ref()
-            .map(|recorded| (program_files(&recorded.bytes), &recorded.augmentations));
+            .map(|recorded| (program_files(&recorded.bytes), recorded));
         let (stale, augmentations) = match previous {
             None => (false, augmentations::cold(&files, &sources)),
             // Unreadable recorded state cannot vouch for the reused diagnostics.
             Some((None, _)) => (true, augmentations::cold(&files, &sources)),
             Some((Some(previous), recorded)) => {
                 let (changed, augmentations) =
-                    augmentations::changed(&previous, &files, recorded, &sources);
+                    augmentations::changed(&previous, &files, &recorded.augmentations, &sources);
                 (
-                    changed || global_scope_changed(&previous, &files),
+                    changed
+                        || global_scope_changed(&previous, &files)
+                        || unchanged_importer_lost_a_module(&recorded.bytes, &previous, &files),
                     augmentations,
                 )
             }

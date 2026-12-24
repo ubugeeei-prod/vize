@@ -1,0 +1,2 @@
+import { label } from './index';
+export const count: number = label;

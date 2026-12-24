@@ -64,6 +64,7 @@ mod check_imported_props_unlisted_spread_cli;
 mod check_imported_raw_callback_cli;
 mod check_importer_scoped_package_cli;
 mod check_incremental_augmentation_cli;
+mod check_incremental_deleted_module_cli;
 mod check_inline_runtime_props_cli;
 mod check_instance_props_cli;
 mod check_intersected_wrapper_props_cli;
