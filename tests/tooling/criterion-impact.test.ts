@@ -285,6 +285,21 @@ test("hosted fallback smoke-runs Criterion infrastructure-only changes", () => {
   assert.match(result.reason, /Criterion infrastructure changed without Rust benchmark subjects/);
 });
 
+test("hosted fallback ignores nested src folders of test fixtures", () => {
+  const result = selectCriterionSuites({
+    changedPaths: [
+      "tools/benchmarks/scripts/criterion-ab.ts",
+      "crates/vize/tests/fixtures/component_api_hover/src/types.ts",
+    ],
+    metadata: metadata(),
+    repoDir,
+    hostedFallback: true,
+  });
+
+  assert.equal(result.mode, "hosted-smoke");
+  assert.deepEqual(result.selected, ["vize_glyph"]);
+});
+
 test("hosted fallback preserves full Criterion coverage for Rust benchmark subjects", () => {
   const result = selectCriterionSuites({
     changedPaths: ["Cargo.lock", "tools/benchmarks/scripts/criterion-ab.ts"],

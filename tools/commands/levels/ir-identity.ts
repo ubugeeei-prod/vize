@@ -84,7 +84,10 @@ export function relocator(rewrites: PathRewrites): Relocate {
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 
-/** Rust packages whose sources the range changes. */
+/**
+ * Rust packages whose sources the range changes. Packages that declare their
+ * own `[workspace]` are left out: `cargo rustc -p` from the root cannot build them.
+ */
 export function touchedPackages(root: string, base: string, head: string): string[] {
   const files = git(root, "diff", "--name-only", base, head).split("\n").filter(Boolean);
   const packages = new Set<string>();
@@ -93,7 +96,9 @@ export function touchedPackages(root: string, base: string, head: string): strin
     if (!match || !(inRustRoots(file) || file.startsWith("examples/"))) continue;
     const manifest = path.join(root, match[1], "Cargo.toml");
     if (!fs.existsSync(manifest)) continue;
-    const name = /^name\s*=\s*"([^"]+)"/mu.exec(fs.readFileSync(manifest, "utf8"))?.[1];
+    const source = fs.readFileSync(manifest, "utf8");
+    if (/^\s*\[workspace\]/mu.test(source)) continue;
+    const name = /^name\s*=\s*"([^"]+)"/mu.exec(source)?.[1];
     if (name) packages.add(name);
   }
   return [...packages].sort();
