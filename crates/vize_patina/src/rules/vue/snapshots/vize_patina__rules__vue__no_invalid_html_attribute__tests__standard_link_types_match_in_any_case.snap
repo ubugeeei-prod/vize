@@ -1,0 +1,9 @@
+---
+source: crates/vize_patina/src/rules/vue/no_invalid_html_attribute.rs
+expression: messages
+---
+[
+    "`friend` is not a valid `rel` value",
+    "`StyleSheet` is not a valid `rel` value on `<a>`",
+    "`privacy-policy` is not a valid `rel` value on `<form>`",
+]
