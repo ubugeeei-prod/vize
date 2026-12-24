@@ -25,7 +25,7 @@ test(
         .trimEnd()
         .split("\n");
     const mold = "/nix/store/mold/bin/ld64.mold";
-    const output = (profile: string) => ["a b.o", "-o", `/work/target/${profile}/vize`];
+    const output = (profile: string) => ["a b.o", "-o", `/work/release/target/${profile}/vize`];
     const responseFile = (profile: string) => {
       const file = path.join(root, `${profile}-arguments`);
       fs.writeFileSync(file, output(profile).join("\n"));
@@ -36,11 +36,19 @@ test(
       output("ci"),
       responseFile("debug"),
       ["-install_name", "@rpath/libvize.dylib", ...output("debug")],
+      ["-o", "/work/target/debug/build/release-1/build_script_build-1"],
     ]) {
       assert.deepEqual(link(args, mold), [`-fuse-ld=${mold}`, ...args]);
       assert.deepEqual(link(args, ""), args);
     }
-    for (const args of [output("release"), output("ci-opt"), responseFile("release")])
+    for (const args of [
+      output("release"),
+      output("ci-opt"),
+      responseFile("release"),
+      ["-o", "/work/target/release/deps/vize-1"],
+      ["-o", "/work/target/aarch64-apple-darwin/ci-opt/examples/demo-1"],
+      ["-o", "/work/target/release/build/vize-1/build_script_build-1"],
+    ])
       assert.deepEqual(link(args, mold), args);
   },
 );

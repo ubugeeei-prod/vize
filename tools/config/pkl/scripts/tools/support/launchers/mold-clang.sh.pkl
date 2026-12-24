@@ -9,13 +9,15 @@ commands {
   # Cargo runs: mold-clang.sh <clang arguments>
   # rustc picks the argument style from the name, so it has to end in `-clang`.
   # Mold's macOS support is beta: optimized builds keep Apple's linker.
+  # Cargo links into <profile>, <profile>/deps, <profile>/examples or <profile>/build/<unit>.
+  optimized='/(release|ci-opt)/((deps|examples|build/[^/]+)/)?[^/]+$'
   linker="${VIZE_MOLD:-}"
   previous=
   for argument in "$@"; do
     case "$previous $argument" in
-      "-o "*/release/* | "-o "*/ci-opt/*) linker= ;;
+      "-o "*) if [[ $argument =~ $optimized ]]; then linker=; fi ;;
       # rustc moves a long command line into a file.
-      *" @"*) if [ -f "${argument#@}" ] && grep -qE '/(release|ci-opt)/' "${argument#@}"; then linker=; fi ;;
+      *" @"*) if [ -f "${argument#@}" ] && grep -A1 -xF -- -o "${argument#@}" | grep -qE "$optimized"; then linker=; fi ;;
     esac
     previous="$argument"
   done
