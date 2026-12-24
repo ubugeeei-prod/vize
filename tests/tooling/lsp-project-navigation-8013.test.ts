@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { LspWire } from "../differential/lsp-wire.ts";
 import { resolveVizeLaunchCommand } from "./support/lsp/launch.ts";
 import { root } from "./support/lsp/paths.ts";
+import { expectedRuntimeVersion } from "./support/historical-checker.ts";
 import {
   requireTypecheckDependency,
   resolveTypecheckRuntime,
@@ -97,7 +98,7 @@ test(
     });
     const version = spawnSync(runtime, ["--version"]);
     assert.equal(version.status, 0);
-    assert.equal(version.stdout.toString().trim(), "Version 7.1.2");
+    assert.equal(version.stdout.toString().trim(), expectedRuntimeVersion(runtime));
     save("runtime", {
       sourceSha: process.env.SOURCE_SHA,
       binary,
