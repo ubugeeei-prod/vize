@@ -260,6 +260,7 @@ pub const fn format_parse_options() -> ParseOptions {
         // The formatter does not use `Ident` hashes, but `detect_code_removal` runs semantic
         // analysis on this AST, and semantic requires hashed `Ident`s.
         enable_ident_hashes: cfg!(feature = "detect_code_removal"),
+        allow_ambient_module_attributes: false,
     }
 }
 

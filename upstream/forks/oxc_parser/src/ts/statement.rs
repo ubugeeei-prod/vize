@@ -409,6 +409,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         modifiers: &Modifiers,
     ) -> ArenaBox<'a, TSModuleDeclaration<'a>> {
         let id = TSModuleDeclarationName::StringLiteral(self.parse_literal_string());
+        if self.options.allow_ambient_module_attributes {
+            // `declare module "*.css" with { type: "css" } {}`
+            self.parse_import_attributes();
+        }
         let body = if self.at(Kind::LCurly) {
             // External module body (`declare module "x" {}`); `import`/`export` are allowed here.
             let block = self.parse_ts_module_block(/* in_ts_namespace_body */ false);

@@ -45,6 +45,7 @@ fn a_block_that_is_not_this_files_javascript_is_not_reported() {
         "<script src=\"./count.js\">const = ;</script>",
         "<script setup lang=\"ts\">\nconst count = 1;\nconst label = \"\";\n</script>",
         "<script setup lang=\"ts\">\nfor await (const label of count) use(label);\n</script>",
+        "<script>\n// @flow\nexport default { data: (): ?Object => null };\n</script>",
     ] {
         let source = [script, TEMPLATE].concat();
         let broken: Vec<_> = rows(&linter, &source, "App.vue")
@@ -91,6 +92,42 @@ fn a_module_that_is_valid_in_its_own_language_is_not_reported() {
             "import { nextTick } from \"vue\";\nexport declare const tick: typeof nextTick;\nexport const count: number;\n",
             "count.d.ts",
         ),
+        (
+            "declare module \"*.vue\" {\n  declare const component: object;\n  export default component;\n}\n",
+            "shims.d.ts",
+        ),
+        (
+            "const files = require(\"./files\");\nif (!files.length) return;\nfiles.forEach(check);\n",
+            "check.js",
+        ),
+        (
+            "/* @flow */\nexport const count = (value: ?number): number => value || 0;\n",
+            "count.js",
+        ),
+        (
+            "declare type Count = {\n  value: ?number;\n  next: ?Count;\n};\n",
+            "flow-count.js",
+        ),
+        (
+            "declare module \"*.css\" with { type: \"css\" } {\n  const sheet: object;\n  export default sheet;\n}\n",
+            "css.d.ts",
+        ),
+        (
+            "import source type from \"./count.wasm\";\nexport const count: object = type;\n",
+            "wasm.ts",
+        ),
+        (
+            "const [first] = await [load()];\nfor (const count of await [first]) use(count);\n",
+            "await.js",
+        ),
+        (
+            "class Count {\n  g\\u0065t\n  value() {}\n  \\u0073tatic\n  *each() {}\n}\n",
+            "escaped.js",
+        ),
+        (
+            "const count = 1;\nexport { count as \"\\\\u\", count as \"\\\\uD800\" };\n",
+            "names.js",
+        ),
     ] {
         let broken: Vec<_> = rows(&linter, source, filename)
             .into_iter()
@@ -98,4 +135,48 @@ fn a_module_that_is_valid_in_its_own_language_is_not_reported() {
             .collect();
         assert_eq!(broken, [], "{filename}");
     }
+}
+
+#[test]
+fn a_broken_javascript_module_is_reported_at_its_own_error() {
+    let linter = Linter::with_preset(LintPreset::Opinionated);
+    for (source, broken) in [
+        (
+            "export const App = () => <p>{count}</p>;\nconst count = ;\n",
+            ";\n",
+        ),
+        ("const [first] = await [load()];\nconst count = ;\n", ";\n"),
+        ("class Count {\n  g\\u0065t value() {}\n}\n", "value"),
+        (
+            "const count = 1;\nexport { count as \"\\uD800\" };\n",
+            "\"\\uD800",
+        ),
+    ] {
+        let start = source.rfind(broken).unwrap() as u32;
+        let found: Vec<_> = rows(&linter, source, "count.js")
+            .into_iter()
+            .filter(|row| row.0 == "parser/script")
+            .map(|row| row.1)
+            .collect();
+        assert_eq!(found, [start], "{source}");
+    }
+}
+
+#[test]
+fn a_script_that_no_enabled_rule_reads_reports_its_syntax_error() {
+    let linter = Linter::with_preset(LintPreset::Incremental);
+    let module = "export const count: number = ;\n";
+    assert_eq!(
+        rows(&linter, module, "count.ts"),
+        [("parser/script", at(module, ";"), at(module, ";") + 1)]
+    );
+    let source = [
+        "<script setup lang=\"ts\">\nconst count: number = ;\n</script>",
+        TEMPLATE,
+    ]
+    .concat();
+    assert_eq!(
+        rows(&linter, &source, "App.vue"),
+        [("parser/script", at(&source, ";"), at(&source, ";") + 1)]
+    );
 }

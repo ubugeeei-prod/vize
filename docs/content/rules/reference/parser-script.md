@@ -12,13 +12,15 @@ It is an operational diagnostic outside the preset rule catalogue. There is no a
 
 There is one error for each broken script, at the position the parser reports.
 In a Vue SFC, the location points into the original `.vue` file. JavaScript and TypeScript modules
-are covered when an enabled rule reads them.
+are covered too. The error does not depend on which rules are enabled.
 
 When the parser cannot read on, script rules cannot check that script, and the linter does not know
 what it declares. Findings that would only follow from that, such as "variable is not defined" in
 the template, are left out. Rules that do not need the script still run.
 
 A `src` import and a block with another `lang`, such as `lang="coffee"`, are not reported.
+Neither is a Flow file, nor a CommonJS module that returns at its top level. JavaScript with type
+annotations counts as Flow even without a `@flow` comment, so its syntax is not checked.
 
 ## Bad
 
