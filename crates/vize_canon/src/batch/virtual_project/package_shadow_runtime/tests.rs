@@ -166,3 +166,22 @@ fn unbuilt_package_keeps_its_default_export() {
         ["export * from \"./index.js\";\nexport { default } from \"./index.js\";\n"]
     );
 }
+
+#[test]
+fn canonical_forwarder_spells_its_target_as_a_string_literal() {
+    let file = super::super::VirtualFile {
+        content: "".into(),
+        source_map: crate::batch::source_map::CompositeSourceMap::default(),
+        original_path: PathBuf::from("ui/Child.vue"),
+        virtual_path: PathBuf::from(r#"mirror\ui\"Child".vue.js"#),
+    };
+    let target = if cfg!(windows) {
+        r#"mirror/ui/\"Child\".vue.js"#
+    } else {
+        r#"mirror\\ui\\\"Child\".vue.js"#
+    };
+    assert_eq!(
+        super::canonical_forwarder(&file).unwrap(),
+        format!("export * from \"{target}\";\nexport {{ default }} from \"{target}\";\n")
+    );
+}

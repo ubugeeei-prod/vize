@@ -232,14 +232,17 @@ impl<'a> Visit<'a> for Collector<'_> {
             .as_deref()
             .filter(|annotation| !self.is_authored(annotation.span))
         {
-            self.insert(
-                it.span.start,
-                vec![
-                    Part::text("/** @type {"),
-                    Part::Type(range(annotation.type_annotation.span())),
-                    Part::text(if it.optional { "=} */ " } else { "} */ " }),
-                ],
-            );
+            // The signature's comment names an optional one.
+            if !it.optional {
+                self.insert(
+                    it.span.start,
+                    vec![
+                        Part::text("/** @type {"),
+                        Part::Type(range(annotation.type_annotation.span())),
+                        Part::text("} */ "),
+                    ],
+                );
+            }
             self.visit_binding_pattern(&it.pattern);
             self.replace(it.pattern.span().end, annotation.span.end, Vec::new());
         } else {

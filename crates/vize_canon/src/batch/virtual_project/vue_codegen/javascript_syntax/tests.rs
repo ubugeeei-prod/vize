@@ -43,7 +43,11 @@ fn every_generated_type_moves_into_a_comment() {
         ),
         (
             "a = <const T extends A, U = B>(x: T, y?: U, ...z: C[]): D => x;",
-            "a = /** @template {A} const T @template [U=B] @returns {D} */ (/** @type {T} */ x, /** @type {U=} */ y, /** @type {C[]} */ ...z) => x;",
+            "a = /** @template {A} const T @template [U=B] @param {U} [y] @returns {D} */ (/** @type {T} */ x, y, /** @type {C[]} */ ...z) => x;",
+        ),
+        (
+            "function f(a?: A, b?: B) {}",
+            "/** @param {A} [a] @param {B} [b] */ function f(a, b) {}",
         ),
         (
             "function f(this: A, b: B) { return this }",
@@ -145,6 +149,8 @@ fn syntax_without_a_comment_form_keeps_the_module_typescript() {
         "export type A = '*/';",
         "export type A = `a\nb`;",
         "export type A = {\n  a: `${B}\r\n`;\n};",
+        "export type A = 'a\\\nb';",
+        "function f<T extends 'a\\\r\nb'>(x: T) {}",
         "const a = ;",
     ] {
         assert_eq!(generated_text(typescript), None, "{typescript}");

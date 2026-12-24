@@ -3,8 +3,9 @@
 use std::ops::Range;
 
 use oxc_ast::ast::{
-    Expression, FormalParameters, Function, Program, TSThisParameter, TSTypeAliasDeclaration,
-    TSTypeAnnotation, TSTypeParameterDeclaration, TSTypeParameterInstantiation,
+    BindingPattern, Expression, FormalParameters, Function, Program, TSThisParameter,
+    TSTypeAliasDeclaration, TSTypeAnnotation, TSTypeParameterDeclaration,
+    TSTypeParameterInstantiation,
 };
 use oxc_ast_visit::Visit;
 use oxc_span::{GetSpan, Span};
@@ -223,7 +224,25 @@ impl<'s> Collector<'s> {
         let type_parameters = type_parameters.filter(|it| !self.is_authored(it.span));
         let this = this.filter(|it| !self.is_authored(it.span));
         let returns = returns.filter(|it| !self.is_authored(it.span));
-        if type_parameters.is_none() && this.is_none() && returns.is_none() {
+        // An inline `@type {T=}` does not make its argument optional, so an
+        // optional parameter is named in a bracketed `@param` instead.
+        let mut optional = Vec::new();
+        for parameter in &params.items {
+            let Some(annotation) = parameter
+                .type_annotation
+                .as_deref()
+                .filter(|annotation| parameter.optional && !self.is_authored(annotation.span))
+            else {
+                continue;
+            };
+            match &parameter.pattern {
+                BindingPattern::BindingIdentifier(id) => {
+                    optional.push((id.name.as_str(), annotation))
+                }
+                _ => self.unsupported = true,
+            }
+        }
+        if type_parameters.is_none() && this.is_none() && returns.is_none() && optional.is_empty() {
             return;
         }
         let mut parts = vec![Part::text("/** ")];
@@ -232,6 +251,11 @@ impl<'s> Collector<'s> {
             parts.push(Part::text("@this {"));
             parts.push(Part::Type(range(annotation.type_annotation.span())));
             parts.push(Part::text("} "));
+        }
+        for (name, annotation) in optional {
+            parts.push(Part::text("@param {"));
+            parts.push(Part::Type(range(annotation.type_annotation.span())));
+            parts.push(Part::Text(cstr!("}} [{name}] ")));
         }
         if let Some(returns) = returns {
             parts.push(Part::text("@returns {"));
