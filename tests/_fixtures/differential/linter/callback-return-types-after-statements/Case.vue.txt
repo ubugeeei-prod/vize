@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+
+const names = ref<string[]>([]);
+const total = () => names.value.length;
+
+onMounted(() => {
+  names.value.push("a");
+});
+names.value.forEach((name) => {
+  const print = () => console.log(name);
+  print();
+});
+setTimeout(function () {
+  names.value = [];
+}, 100);
+</script>
+
+<template>
+  <p>{{ total() }}</p>
+</template>
