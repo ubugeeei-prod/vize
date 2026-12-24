@@ -2,6 +2,9 @@
 //!
 //! Disallow invalid static HTML attribute values. The first supported attribute
 //! is `rel`, matching the default scope of `react/no-invalid-html-attribute`.
+//!
+//! Link types come from the HTML standard, plus `me` from the microformats
+//! registry the standard defers to. They compare ASCII case-insensitively.
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
@@ -32,6 +35,7 @@ const REL_VALUES: &[(&str, &[&str])] = &[
     ("license", &["a", "area", "form", "link"]),
     ("manifest", &["link"]),
     ("mask-icon", &["link"]),
+    ("me", &["a", "area", "link"]),
     ("modulepreload", &["link"]),
     ("next", &["a", "area", "form", "link"]),
     ("nofollow", &["a", "area", "form"]),
@@ -44,10 +48,12 @@ const REL_VALUES: &[(&str, &[&str])] = &[
     ("preload", &["link"]),
     ("prerender", &["link"]),
     ("prev", &["a", "area", "form", "link"]),
+    ("privacy-policy", &["a", "area", "link"]),
     ("search", &["a", "area", "form", "link"]),
     ("shortcut", &["link"]),
     ("stylesheet", &["link"]),
     ("tag", &["a", "area"]),
+    ("terms-of-service", &["a", "area", "link"]),
 ];
 
 /// Implements the `vue/no-invalid-html-attribute` lint rule.
@@ -115,7 +121,11 @@ fn check_element(ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
         if !tags.contains(&tag) {
             report_invalid_for_tag(ctx, token, tag, element);
         }
-        if token == "shortcut" && tokens.get(index + 1).copied() != Some("icon") {
+        if token.eq_ignore_ascii_case("shortcut")
+            && !tokens
+                .get(index + 1)
+                .is_some_and(|next| next.eq_ignore_ascii_case("icon"))
+        {
             ctx.warn_at_with_help(
                 ctx.t("vue/no-invalid-html-attribute.shortcut"),
                 element.range(),
@@ -128,7 +138,7 @@ fn check_element(ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
 fn rel_allowed_tags(value: &str) -> Option<&'static [&'static str]> {
     REL_VALUES
         .iter()
-        .find_map(|(candidate, tags)| (*candidate == value).then_some(*tags))
+        .find_map(|(candidate, tags)| candidate.eq_ignore_ascii_case(value).then_some(*tags))
 }
 
 fn report_empty(ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
@@ -183,6 +193,20 @@ mod tests {
             "App.vue",
         );
         assert_eq!(result.warning_count, 0);
+    }
+
+    #[test]
+    fn standard_link_types_match_in_any_case() {
+        let source = include_str!(
+            "../../../../../tests/_fixtures/differential/linter/no-invalid-html-attribute-rel-values/Case.vue.txt"
+        );
+        let result = create_linter().lint_sfc(source, "Case.vue");
+        let messages: Vec<&str> = result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.message.as_str())
+            .collect();
+        insta::assert_debug_snapshot!(messages);
     }
 
     #[test]
