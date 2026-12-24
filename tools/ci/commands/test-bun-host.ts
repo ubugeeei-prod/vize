@@ -7,7 +7,8 @@ import path from "node:path";
 
 const root = process.cwd();
 const packageRoot = path.join(root, "npm/builder/unplugin");
-const expected = "1.3.14";
+const expected = process.env.VIZE_BUN_HOST_VERSION;
+assert.ok(expected, "VIZE_BUN_HOST_VERSION must name the pinned Bun");
 const output = path.join(process.env.RUNNER_TEMP!, "vize-bun-host-" + expected);
 assert.equal(fs.existsSync(output), false, "retain one fresh host packet");
 fs.mkdirSync(output);

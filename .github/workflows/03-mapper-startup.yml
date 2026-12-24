@@ -16,6 +16,10 @@ on:
       - crates/vize/src/main.rs
       - crates/vize/src/cli.rs
       - crates/vize/src/commands/content_mapper.rs
+      - npm/cli/bin/vize-content-mapper
+      - npm/cli/launcher/**
+      - tools/support/github/native-cli.ts
+      - tests/bun-host/**
 permissions:
   contents: read
 concurrency:
@@ -24,6 +28,40 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
+  windows-bun:
+    name: Bun and tsc through the Windows mapper entry
+    runs-on: blacksmith-32vcpu-windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: stable
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: mapper-startup-windows
+          cache-workspace-crates: true
+      - name: Build the mapper
+        run: cargo build --locked --profile ci -p vize --bin vize-content-mapper
+      - name: Build its Windows entry
+        run: node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe
+      - name: Install the pinned checker and Vue
+        working-directory: tests/bun-host
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.5.0
+      - name: Compare bun check with tsc through the Windows entry
+        env:
+          VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun.outputs.bun-path }}
+          VIZE_BUN_HOST_BINARIES: ${{ github.workspace }}/target/ci
+          VIZE_BUN_HOST_PROJECTS: few
+        run: node --test tests/bun-host/check-parity.test.ts
   compare:
     runs-on: blacksmith-12vcpu-macos-15
     timeout-minutes: 60

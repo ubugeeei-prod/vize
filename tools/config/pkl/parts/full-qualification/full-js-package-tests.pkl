@@ -21,7 +21,7 @@ steps = new Listing {
     with { partition = "${{ matrix.group }}" }
   }
   new Dynamic {
-    name = "Test the pinned Bun 1.3 host"
+    name = "Test the oldest and newest pinned Bun hosts"
     `if` = "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
     uses = "./.github/actions/test-bun-host"
   }

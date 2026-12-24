@@ -93,6 +93,13 @@ steps = new Listing {
     run = #". "$GITHUB_ACTION_PATH/scripts/test-bun-without-node.sh""#
   }
   new Dynamic {
+    name = "Compare bun check with tsc on every pinned content-mapper project"
+    `if` = "${{ !cancelled() }}"
+    shell = "bash"
+    env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-host.outputs.bun-path }}" }
+    run = #". "$GITHUB_ACTION_PATH/scripts/test-bun-check-parity.sh""#
+  }
+  new Dynamic {
     name = "Preserve actual native inputs and responses"
     `if` = "${{ always() }}"
     uses = ci.uploadArtifact

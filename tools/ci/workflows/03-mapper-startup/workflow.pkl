@@ -16,6 +16,10 @@ on {
       "crates/vize/src/main.rs"
       "crates/vize/src/cli.rs"
       "crates/vize/src/commands/content_mapper.rs"
+      "npm/cli/bin/vize-content-mapper"
+      "npm/cli/launcher/**"
+      "tools/support/github/native-cli.ts"
+      "tests/bun-host/**"
     }
   }
 }
@@ -26,6 +30,50 @@ concurrency {
 }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
+  `windows-bun` {
+    name = "Bun and tsc through the Windows mapper entry"
+    `runs-on` = ci.windows
+    `timeout-minutes` = 45
+    steps = new Listing {
+      ci.use(ci.checkout)
+      ci.rust("stable")
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version-file` = "package.json"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
+        uses = "Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32"
+        with {
+          `shared-key` = "mapper-startup-windows"
+          `cache-workspace-crates` = true
+        }
+      }
+      ci.command("Build the mapper", "cargo build --locked --profile ci -p vize --bin vize-content-mapper")
+      ci.command("Build its Windows entry", "node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe")
+      new Dynamic {
+        name = "Install the pinned checker and Vue"
+        `working-directory` = "tests/bun-host"
+        run = "npm ci --ignore-scripts --no-audit --no-fund"
+      }
+      new Dynamic {
+        id = "bun"
+        uses = ci.setupBun
+        with { `bun-version` = "1.5.0" }
+      }
+      new Dynamic {
+        name = "Compare bun check with tsc through the Windows entry"
+        env {
+          VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun.outputs.bun-path }}"
+          VIZE_BUN_HOST_BINARIES = "${{ github.workspace }}/target/ci"
+          VIZE_BUN_HOST_PROJECTS = "few"
+        }
+        run = "node --test tests/bun-host/check-parity.test.ts"
+      }
+    }
+  }
   compare {
     `runs-on` = ci.macos
     `timeout-minutes` = 60

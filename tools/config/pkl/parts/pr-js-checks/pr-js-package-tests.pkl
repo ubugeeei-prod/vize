@@ -61,7 +61,7 @@ steps = new Listing {
   new Dynamic {
     uses = ci.setupBun
     `if` = "${{ inputs.run-js && matrix.group == 'builders' }}"
-    with { `bun-version` = "1.3.14" }
+    with { `bun-version` = "1.5.0" }
   }
   new Dynamic {
     name = "Install JS dependencies"
@@ -98,7 +98,7 @@ steps = new Listing {
     }
   }
   new Dynamic {
-    name = "Test the pinned Bun 1.3 host"
+    name = "Test the oldest and newest pinned Bun hosts"
     `if` = "${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
     uses = "./.github/actions/test-bun-host"
   }
