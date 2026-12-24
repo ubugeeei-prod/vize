@@ -15,6 +15,8 @@ The Nix shell speeds up Rust builds on the same pinned compiler ([build accelera
 
 Enter the shell with `VIZE_RUSTC_FRONTEND_JOBS=1` or `VIZE_KACHE=` to turn either off, for example while measuring compile times. `kache stats` reports hits and the store size; `kache clean` frees space.
 
+Development builds keep only file and line numbers as debug information, which more than halves the target directory. Set `CARGO_PROFILE_DEV_DEBUG=full` when a debugger has to show variables.
+
 Install dependencies from the workspace root:
 
 ```sh
