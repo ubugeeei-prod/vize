@@ -5,13 +5,15 @@ use std::{
     time::Instant,
 };
 
+use super::import_discovery::{Importers, PreparationCaches};
 use super::{
-    CanonicalPathCache, CheckArgs, CheckerSettings, LocalImportSession, TsconfigInputCache,
-    build_virtual_ts_options, collect_roots, exit_after_execution_error, explicit_input_root,
+    CanonicalPathCache, CheckArgs, CheckerSettings, TsconfigInputCache, build_virtual_ts_options,
+    collect_roots, exit_after_execution_error, explicit_input_root,
     external_input_tsconfig_boundary, finish_executions, prepare_candidate, report_no_inputs,
     resolve_from_config_dir, resolve_invocation_program, split_program_candidates,
     template_syntax_mode, validate_corsa_server_count, warn_for_disabled_legacy,
 };
+use crate::commands::check::imports::LocalImportSession;
 
 /// Run type checking directly with materialized Corsa projects.
 pub(crate) fn run_direct(args: &CheckArgs) {
@@ -161,6 +163,11 @@ pub(crate) fn run_direct(args: &CheckArgs) {
         (candidates, Default::default())
     };
     let mut shared = super::shared_declarations::SharedDeclarations::default();
+    let mut importers = if referenced.is_empty() {
+        Importers::default()
+    } else {
+        Importers::new(&candidates, &mut tsconfig_input_cache)
+    };
     // Referenced programs of one shell reach mostly the same packages.
     let mut import_session = LocalImportSession::default();
     let program_concurrency = vize_canon::BatchTypeChecker::program_concurrency_limit(
@@ -177,6 +184,17 @@ pub(crate) fn run_direct(args: &CheckArgs) {
         |candidate, program_concurrency| {
             let mut settings = settings.clone();
             settings.program_concurrency = program_concurrency;
+            let mut caches = PreparationCaches {
+                inputs: &mut tsconfig_input_cache,
+                canonical_paths: &mut canonical_paths,
+                package_routes: &mut package_route_resolver,
+                imports: &mut import_session,
+            };
+            let discovered = importers.begin(candidate.tsconfig_path.as_deref());
+            let shares_declarations = candidate.tsconfig_path.as_deref().is_some_and(|config| {
+                referenced.contains(config)
+                    && importers.read(config, &cwd, jsx_typecheck, &mut caches)
+            });
             let prepared = prepare_candidate(
                 args,
                 candidate,
@@ -187,11 +205,9 @@ pub(crate) fn run_direct(args: &CheckArgs) {
                 tsconfig_boundary.as_deref(),
                 jsx_typecheck,
                 &settings,
-                &mut tsconfig_input_cache,
-                &mut canonical_paths,
-                &mut package_route_resolver,
-                &mut import_session,
-                (&shared, &referenced),
+                &mut caches,
+                discovered,
+                (&shared, shares_declarations),
             )?;
             only_excluded_explicit_inputs &= prepared.excluded_explicit_inputs;
             let Some(pending) = prepared.execution else {
@@ -199,7 +215,7 @@ pub(crate) fn run_direct(args: &CheckArgs) {
             };
             if let Some(config) = pending
                 .tsconfig_path()
-                .filter(|config| referenced.contains(*config))
+                .filter(|_| shares_declarations)
                 .map(std::path::Path::to_path_buf)
             {
                 let out_dir = shared.next_out_dir()?;

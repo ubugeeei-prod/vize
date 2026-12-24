@@ -2,6 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
 use vize_carton::{FxHashMap, FxHashSet, String as CompactString, cstr};
 
 use crate::batch::declaration_path::is_declaration_file;
@@ -35,15 +39,18 @@ impl VirtualProject {
             .is_none_or(|extension| extension != "vue")
         {
             if !is_declaration_file(&file.original_path)
-                && let Some(forwarder) = declaration_shadow_forwarder(shadow_path, &file.content)
+                && let Some(forwarder) = declaration_shadow_forwarder(shadow_path, file)
             {
                 return Ok(forwarder);
             }
             // See `canonical_forwarder`: a source module of a library
             // that contains the project forwards to its one mirror copy, whose
             // own relative imports then resolve beside it.
+            // So does a source of a referenced program: the declarations of
+            // the modules it imports are mirrored there and nowhere else.
             if !is_declaration_file(&file.original_path)
-                && self.shadows_an_enclosing_library(shadow_path, &file.original_path)
+                && (self.is_foreign_source(&file.original_path)
+                    || self.shadows_an_enclosing_library(shadow_path, &file.original_path))
                 && let Some(forwarder) = canonical_forwarder(file)
             {
                 return Ok(forwarder);
@@ -280,7 +287,7 @@ fn canonical_forwarder(file: &super::VirtualFile) -> Option<CompactString> {
         .extension()
         .is_some_and(|extension| extension == "vue");
     let mut forwarder = cstr!("export * from {target};\n");
-    if vue || has_default_export(&file.content) {
+    if vue || has_default_export(file) {
         forwarder.push_str(&cstr!("export {{ default }} from {target};\n"));
     }
     Some(forwarder)
@@ -288,12 +295,30 @@ fn canonical_forwarder(file: &super::VirtualFile) -> Option<CompactString> {
 
 /// Whether a TypeScript module declares a default export. A forwarder may
 /// only name `default` when the target has one.
-fn has_default_export(content: &str) -> bool {
-    content.contains("export default") || content.contains(" as default")
+fn has_default_export(file: &super::VirtualFile) -> bool {
+    let allocator = Allocator::default();
+    let source_type =
+        SourceType::from_path(&file.original_path).unwrap_or_else(|_| SourceType::ts());
+    let parsed = Parser::new(&allocator, &file.content, source_type).parse();
+    parsed.program.body.iter().any(|statement| match statement {
+        Statement::ExportDefaultDeclaration(_) => true,
+        Statement::ExportNamedDeclaration(export) => export
+            .specifiers
+            .iter()
+            .any(|specifier| specifier.exported.name().as_str() == "default"),
+        Statement::ExportAllDeclaration(export) => export
+            .exported
+            .as_ref()
+            .is_some_and(|name| name.name().as_str() == "default"),
+        _ => false,
+    })
 }
 
 /// The declaration a package names but has not built, answered by its source.
-fn declaration_shadow_forwarder(shadow_path: &Path, source: &str) -> Option<CompactString> {
+fn declaration_shadow_forwarder(
+    shadow_path: &Path,
+    source: &super::VirtualFile,
+) -> Option<CompactString> {
     let name = shadow_path.file_name()?.to_str()?;
     let target = if let Some(stem) = name.strip_suffix(".d.mts") {
         cstr!("{stem}.mjs")

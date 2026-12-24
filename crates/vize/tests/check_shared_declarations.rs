@@ -95,6 +95,11 @@ fn create_solution(name: &str) -> std::path::PathBuf {
 }
 
 fn check(root: &Path, corsa: &str, share: bool) -> Vec<(String, u64, String)> {
+    run(root, corsa, share).0
+}
+
+/// The diagnostics, and how many programs emitted declarations for the others.
+fn run(root: &Path, corsa: &str, share: bool) -> (Vec<(String, u64, String)>, usize) {
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
         .env("CORSA_PATH", corsa)
@@ -105,6 +110,7 @@ fn check(root: &Path, corsa: &str, share: bool) -> Vec<(String, u64, String)> {
         .args([
             "check",
             "--quiet",
+            "--profile",
             "--format",
             "json",
             "--tsconfig",
@@ -117,6 +123,12 @@ fn check(root: &Path, corsa: &str, share: bool) -> Vec<(String, u64, String)> {
     assert_eq!(output.status.code(), Some(1), "{stdout}\n{stderr}");
     let report: Value =
         serde_json::from_str(stdout).unwrap_or_else(|error| panic!("{error}: {stdout}\n{stderr}"));
+    let emits = stderr
+        .lines()
+        .find_map(|line| line.split_once("canon.corsa.emit_dts"))
+        .map_or(0, |(_, columns)| {
+            columns.split_whitespace().next().unwrap().parse().unwrap()
+        });
     let mut diagnostics: Vec<(String, u64, String)> = report["files"]
         .as_array()
         .unwrap()
@@ -143,7 +155,7 @@ fn check(root: &Path, corsa: &str, share: bool) -> Vec<(String, u64, String)> {
         })
         .collect();
     diagnostics.sort();
-    diagnostics
+    (diagnostics, emits)
 }
 
 #[test]
@@ -163,5 +175,76 @@ fn shared_declarations_report_the_same_errors_once_per_owner() {
         "{shared:?}"
     );
     assert_eq!(shared, sources);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn only_a_program_another_one_imports_emits_declarations() {
+    let Some(corsa) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let root = create_solution("check-unread-declarations");
+    assert_eq!(run(&root, &corsa, true).1, 1);
+    // `app` still references `kit`, but imports nothing from it.
+    write(
+        &root,
+        "packages/app/src/App.vue",
+        "<template><p>no kit</p></template>\n",
+    );
+    assert_eq!(
+        run(&root, &corsa, true),
+        (
+            vec![("kit/src/KitPanel.vue".to_owned(), 4, "TS2322".to_owned())],
+            0
+        )
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// The entry module of a package that is not built is answered by its source,
+/// whose own imports exist here only as the owner's declarations.
+#[test]
+fn an_unbuilt_package_keeps_the_names_its_entry_re_exports() {
+    let Some(corsa) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let root = create_solution("check-shared-unbuilt-package");
+    write(
+        &root,
+        "packages/kit/package.json",
+        r#"{"name":"@fixture/kit","version":"1.0.0","exports":{".":{"types":"./dist/index.d.ts","import":"./dist/index.mjs"}}}"#,
+    );
+    write(
+        &root,
+        "packages/kit/src/index.ts",
+        "export * from './paths'\nexport { default } from './paths'\n",
+    );
+    write(
+        &root,
+        "packages/kit/src/paths.ts",
+        "export const output: string = 'dist'\nconst root: string = '/'\nexport default root\n",
+    );
+    write(
+        &root,
+        "packages/app/src/build.ts",
+        "import root, { output } from '@fixture/kit'\nexport const wrong: number = output\nexport const wrongRoot: number = root\n",
+    );
+    let scope = root.join("packages/app/node_modules/@fixture");
+    std::fs::create_dir_all(&scope).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(root.join("packages/kit"), scope.join("kit")).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(root.join("packages/kit"), scope.join("kit")).unwrap();
+    let shared = check(&root, &corsa, true);
+    assert_eq!(
+        shared,
+        vec![
+            ("app/src/App.vue".to_owned(), 5, "TS2322".to_owned()),
+            ("app/src/build.ts".to_owned(), 2, "TS2322".to_owned()),
+            ("app/src/build.ts".to_owned(), 3, "TS2322".to_owned()),
+            ("kit/src/KitPanel.vue".to_owned(), 4, "TS2322".to_owned()),
+        ]
+    );
+    assert_eq!(shared, check(&root, &corsa, false));
     let _ = std::fs::remove_dir_all(&root);
 }
