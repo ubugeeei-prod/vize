@@ -1,14 +1,76 @@
 //! Keep proven literal-null prop types on the setup macro's actual result.
 //! The shared helper ABI and all other runtime constructor paths stay intact.
+use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey, TSType,
+    ArrayExpression, ArrayExpressionElement, CallExpression, Expression, ObjectExpression,
+    ObjectPropertyKind, Program, PropertyKey, TSType,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+use oxc_parser::Parser;
+use oxc_span::{GetSpan, SourceType};
 use vize_carton::{CompactString, FxHashSet, append};
 use vize_croquis::Croquis;
 
-pub(super) fn keys(program: &Program<'_>, summary: &Croquis) -> Option<CompactString> {
+/// Prop names, as unions of string literals, whose runtime type spells `null`.
+#[derive(Default)]
+pub(super) struct NullPropKeys {
+    /// `type: null` accepts any value.
+    any: CompactString,
+    /// `type: [null]` accepts only `null`.
+    only_null: CompactString,
+    /// `type: [String, null]` accepts `null` beside its constructors.
+    nullable: CompactString,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum NullType {
+    Any,
+    OnlyNull,
+    Nullable,
+}
+
+impl NullPropKeys {
+    fn new(names: Vec<(CompactString, NullType)>) -> Option<Self> {
+        if names.is_empty() {
+            return None;
+        }
+        let mut keys = Self::default();
+        for (name, null_type) in names {
+            let union = match null_type {
+                NullType::Any => &mut keys.any,
+                NullType::OnlyNull => &mut keys.only_null,
+                NullType::Nullable => &mut keys.nullable,
+            };
+            let key = serde_json::to_string(name.as_str()).ok()?;
+            if !union.is_empty() {
+                union.push_str(" | ");
+            }
+            union.push_str(&key);
+        }
+        Some(keys)
+    }
+}
+
+/// The props of an Options API `props` value that accept `null` beside their constructors.
+pub(in crate::virtual_ts::generator) fn nullable_keys(source: &str) -> CompactString {
+    if !source.contains("null") {
+        return CompactString::default();
+    }
+    let allocator = Allocator::default();
+    Parser::new(&allocator, source, SourceType::ts())
+        .parse_expression()
+        .ok()
+        .and_then(|value| NullPropKeys::new(owned_null_keys(object(&value)?)))
+        .map(|keys| keys.nullable)
+        .unwrap_or_default()
+}
+
+/// `shape` with `null` added to the props named by `keys`.
+pub(in crate::virtual_ts::generator) fn nullable_shape(shape: &str, keys: &str) -> CompactString {
+    vize_carton::cstr!("{{ [K in keyof {shape}]: {shape}[K] | (K extends {keys} ? null : never) }}")
+}
+
+pub(super) fn keys(program: &Program<'_>, summary: &Croquis) -> Option<NullPropKeys> {
     let call = summary.macros.define_props()?;
     if call.type_args.is_some() || !call.runtime_args.as_deref()?.contains("null") {
         return None;
@@ -24,21 +86,13 @@ pub(super) fn keys(program: &Program<'_>, summary: &Croquis) -> Option<CompactSt
             visitor.visit_statement(statement);
         }
     }
-    let mut keys = CompactString::default();
-    for name in visitor.names {
-        let key = serde_json::to_string(name.as_str()).ok()?;
-        if !keys.is_empty() {
-            keys.push_str(" | ");
-        }
-        keys.push_str(&key);
-    }
-    (!keys.is_empty()).then_some(keys)
+    NullPropKeys::new(visitor.names)
 }
 
 struct NullProps {
     start: u32,
     end: u32,
-    names: Vec<CompactString>,
+    names: Vec<(CompactString, NullType)>,
 }
 impl<'a> Visit<'a> for NullProps {
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
@@ -100,27 +154,52 @@ fn null(value: &Expression<'_>) -> bool {
         _ => false,
     }
 }
-fn null_option(value: &Expression<'_>) -> bool {
-    if null(value) {
-        return true;
+fn array<'a, 'b>(value: &'b Expression<'a>) -> Option<&'b ArrayExpression<'a>> {
+    match value {
+        Expression::ArrayExpression(array) => Some(array),
+        Expression::ParenthesizedExpression(inner) => array(&inner.expression),
+        Expression::TSAsExpression(inner) if is_const(&inner.type_annotation) => {
+            array(&inner.expression)
+        }
+        Expression::TSSatisfiesExpression(inner) => array(&inner.expression),
+        _ => None,
     }
-    let Some(options) = object(value) else {
-        return false;
+}
+/// How the constructors of one prop spell `null`. An asserted `PropType` owns its type.
+fn null_type(value: &Expression<'_>) -> Option<NullType> {
+    if null(value) {
+        return Some(NullType::Any);
+    }
+    let elements = &array(value)?.elements;
+    let is_null = |element: &ArrayExpressionElement<'_>| {
+        element
+            .as_expression()
+            .is_some_and(|value| matches!(value.without_parentheses(), Expression::NullLiteral(_)))
     };
+    if !elements.iter().any(is_null) {
+        None
+    } else if elements.iter().all(is_null) {
+        Some(NullType::OnlyNull)
+    } else {
+        Some(NullType::Nullable)
+    }
+}
+fn null_option(value: &Expression<'_>) -> Option<NullType> {
+    if let Some(null_type) = null_type(value) {
+        return Some(null_type);
+    }
+    let options = object(value)?;
     for item in options.properties.iter().rev() {
         let ObjectPropertyKind::ObjectProperty(prop) = item else {
-            return false;
+            return None;
         };
-        let Some(key) = name(&prop.key, prop.computed) else {
-            return false;
-        };
-        if key == "type" {
-            return null(&prop.value);
+        if name(&prop.key, prop.computed)? == "type" {
+            return null_type(&prop.value);
         }
     }
-    false
+    None
 }
-fn owned_null_keys(object: &ObjectExpression<'_>) -> Vec<CompactString> {
+fn owned_null_keys(object: &ObjectExpression<'_>) -> Vec<(CompactString, NullType)> {
     let mut seen = FxHashSet::default();
     let mut keys = Vec::new();
     for item in object.properties.iter().rev() {
@@ -130,15 +209,22 @@ fn owned_null_keys(object: &ObjectExpression<'_>) -> Vec<CompactString> {
         let Some(key) = name(&prop.key, prop.computed) else {
             break;
         };
-        if seen.insert(key) && null_option(&prop.value) {
-            keys.push(key.into());
+        if seen.insert(key)
+            && let Some(null_type) = null_option(&prop.value)
+        {
+            keys.push((key.into(), null_type));
         }
     }
     keys.reverse();
     keys
 }
 
-pub(super) fn emit(ts: &mut crate::virtual_ts::TextBuf, keys: &str, hoisted: bool, generic: bool) {
+pub(super) fn emit(
+    ts: &mut crate::virtual_ts::TextBuf,
+    keys: &NullPropKeys,
+    hoisted: bool,
+    generic: bool,
+) {
     let boolean_keys = if generic {
         "$DefinePropsBooleanKeys"
     } else {
@@ -149,9 +235,20 @@ pub(super) fn emit(ts: &mut crate::virtual_ts::TextBuf, keys: &str, hoisted: boo
     let typed = vize_carton::cstr!(
         "__DefineProps<__LooseRequired<_T>, {extract}<{boolean_keys}<_T>, keyof __LooseRequired<_T>>>"
     );
-    let runtime = vize_carton::cstr!(
-        "__RuntimePropShape<_T> & {{ readonly [K in keyof _T & ({keys})]: any }}"
-    );
+    let shape = "__RuntimePropShape<_T>";
+    let mut runtime = if keys.nullable.is_empty() {
+        CompactString::new(shape)
+    } else {
+        nullable_shape(shape, &keys.nullable)
+    };
+    for (names, value) in [(&keys.any, "any"), (&keys.only_null, "null")] {
+        if !names.is_empty() {
+            append!(
+                runtime,
+                " & {{ readonly [K in keyof _T & ({names})]: {value} }}"
+            );
+        }
+    }
     if hoisted {
         append!(
             *ts,
@@ -168,10 +265,7 @@ pub(super) fn emit(ts: &mut crate::virtual_ts::TextBuf, keys: &str, hoisted: boo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use oxc_allocator::Allocator;
     use oxc_ast::ast::Statement;
-    use oxc_parser::Parser;
-    use oxc_span::SourceType;
 
     #[test]
     fn only_final_literal_null_owners_override_a_runtime_prop_type() {
@@ -209,7 +303,6 @@ mod tests {
                 "{ target: { type: null as unknown as import('vue').PropType<number> } }",
                 vec![],
             ),
-            ("{ target: { type: [String, null] } }", vec![]),
         ] {
             let source = format!("const props = ({input});");
             let allocator = Allocator::default();
@@ -220,7 +313,11 @@ mod tests {
                 panic!("variable fixture");
             };
             let expression = declaration.declarations[0].init.as_ref().unwrap();
-            let names = owned_null_keys(object(expression).unwrap());
+            let names = owned_null_keys(object(expression).unwrap())
+                .into_iter()
+                .filter(|(_, null_type)| *null_type == NullType::Any)
+                .map(|(name, _)| name)
+                .collect::<Vec<_>>();
             assert_eq!(
                 names,
                 expected
@@ -229,6 +326,47 @@ mod tests {
                     .collect::<Vec<_>>(),
                 "{input}"
             );
+        }
+    }
+
+    #[test]
+    fn a_null_beside_constructors_is_not_any() {
+        for (input, expected) in [
+            ("{ target: [String, null] }", Some(NullType::Nullable)),
+            (
+                "{ target: { type: [String, null] } }",
+                Some(NullType::Nullable),
+            ),
+            (
+                "{ target: { type: [String, (null)] as const } }",
+                Some(NullType::Nullable),
+            ),
+            (
+                "{ target: { type: [...shared, null] } }",
+                Some(NullType::Nullable),
+            ),
+            ("{ target: { type: [null] } }", Some(NullType::OnlyNull)),
+            ("{ target: { type: [String, Number] } }", None),
+            ("{ target: { type: [] } }", None),
+            ("{ target: { type: String, default: null } }", None),
+            (
+                "{ target: { type: [Object, null] as PropType<User> } }",
+                None,
+            ),
+            ("{ target: { type: [String, null], ...options } }", None),
+        ] {
+            let source = format!("const props = ({input});");
+            let allocator = Allocator::default();
+            let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
+            assert!(parsed.diagnostics.is_empty(), "{input}");
+            let Some(Statement::VariableDeclaration(declaration)) = parsed.program.body.first()
+            else {
+                panic!("variable fixture");
+            };
+            let expression = declaration.declarations[0].init.as_ref().unwrap();
+            let actual = owned_null_keys(object(expression).unwrap());
+            let expected = expected.map(|null_type| (CompactString::new("target"), null_type));
+            assert_eq!(actual, Vec::from_iter(expected), "{input}");
         }
     }
 }
