@@ -92,7 +92,7 @@ void test("task cache is opt-in and only checks cache without restoring outputs"
       return cache.input;
     };
     const common = [{ auto: true }, "!**/node_modules", "!**/node_modules/**", "!**/.vize/**"];
-    assert.deepEqual(lockfileInputs("bun@1.3.14"), [
+    assert.deepEqual(lockfileInputs("bun@1.5.0"), [
       ...common,
       "bun.lock",
       "bun.lockb",
@@ -162,7 +162,7 @@ void test("task commands run on the runtime that evaluated the config", () => {
     return task.command;
   };
   assert.match(command(), /^node "?\S*vite-plus-task\S*"? test$/);
-  Object.defineProperty(process.versions, "bun", { value: "1.3.14", configurable: true });
+  Object.defineProperty(process.versions, "bun", { value: "1.5.0", configurable: true });
   try {
     assert.match(command(), /^bun "?\S*vite-plus-task\S*"? test$/);
   } finally {

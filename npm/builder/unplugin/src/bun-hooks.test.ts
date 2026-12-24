@@ -10,7 +10,7 @@ type BunHooks = {
 function bunHooks(options: VizeUnpluginOptions): BunHooks {
   const plugin = vizeUnplugin.raw(options, {
     framework: "bun",
-    versions: { bun: "1.3.14", unplugin: "3.4.0" },
+    versions: { bun: "1.5.0", unplugin: "3.4.0" },
   });
   if (!plugin.bun) throw new Error("expected Bun hook object");
   return plugin.bun as BunHooks;

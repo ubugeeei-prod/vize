@@ -294,6 +294,12 @@ runs:
       env:
         VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun-host.outputs.bun-path }}
       run: . "$GITHUB_ACTION_PATH/scripts/test-bun-without-node.sh"
+    - name: Compare bun check with tsc on every pinned content-mapper project
+      if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (!cancelled()) }}
+      shell: bash
+      env:
+        VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun-host.outputs.bun-path }}
+      run: . "$GITHUB_ACTION_PATH/scripts/test-bun-check-parity.sh"
     - name: Preserve actual native inputs and responses
       if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (always()) }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

@@ -43,6 +43,7 @@ const added = new Map([
   ["Test the stable TypeScript 7.1.2 mapper CLI and editor contracts", "beta-editor"],
   ["Install the pinned Bun host", "beta-editor"],
   ["Run Vize on a machine with Bun and without Node.js", "beta-editor"],
+  ["Compare bun check with tsc on every pinned content-mapper project", "beta-editor"],
   ["Check TypeScript 7.1.2 snapshot identity and diagnostic exits", "snapshots"],
 ]);
 

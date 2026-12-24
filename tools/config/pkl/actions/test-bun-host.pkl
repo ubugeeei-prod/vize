@@ -1,31 +1,40 @@
 import "../../../ci/lib/Actions.pkl" as ci
 
-name = "Test the exact Bun 1.3 compatibility host"
-description = "Run the unchanged unplugin suite on setup-bun's physical executable as well as the existing ambient package gate."
+name = "Test the oldest and newest pinned Bun hosts"
+description = "Run the unchanged unplugin suite on setup-bun's physical executables as well as the existing ambient package gate."
 runs {
   using = "composite"
   steps = new Listing {
-    new Dynamic {
-      name = "Install the pinned Bun host"
-      id = "host"
-      uses = ci.setupBun
-      with { `bun-version` = "1.3.14" }
-    }
-    new Dynamic {
-      name = "Verify the physical Bun and source addon, then run every unplugin test"
-      shell = "bash"
-      env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.host.outputs.bun-path }}" }
-      run = "node tools/ci/commands/test-bun-host.ts"
-    }
-    new Dynamic {
-      name = "Retain exact host, addon and complete compatibility results"
-      `if` = "${{ always() }}"
-      uses = ci.uploadArtifact
-      with {
-        name = "bun-host-1.3.14-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}"
-        path = "${{ runner.temp }}/vize-bun-host-1.3.14/**"
-        `if-no-files-found` = "error"
-        `retention-days` = 30
+    // setup-bun installs every version at one path, so each suite runs before
+    // the next install. The newest version stays on PATH for later steps.
+    for (version in new Listing { "1.3.14"; "1.5.0" }) {
+      new Dynamic {
+        name = "Install the pinned Bun \(version) host"
+        id = "bun-\(version.replaceAll(".", "-"))"
+        `if` = "${{ !cancelled() }}"
+        uses = ci.setupBun
+        with { `bun-version` = version }
+      }
+      new Dynamic {
+        name = "Verify the physical Bun \(version) and source addon, then run every unplugin test"
+        `if` = "${{ !cancelled() }}"
+        shell = "bash"
+        env {
+          VIZE_BUN_HOST_VERSION = version
+          VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-\(version.replaceAll(".", "-")).outputs.bun-path }}"
+        }
+        run = "node tools/ci/commands/test-bun-host.ts"
+      }
+      new Dynamic {
+        name = "Retain exact Bun \(version) host, addon and complete compatibility results"
+        `if` = "${{ always() }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "bun-host-\(version)-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}"
+          path = "${{ runner.temp }}/vize-bun-host-\(version)/**"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
       }
     }
   }

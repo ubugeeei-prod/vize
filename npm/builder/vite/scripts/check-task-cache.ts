@@ -69,7 +69,7 @@ try {
         name: "task-cache-consumer",
         private: true,
         type: "module",
-        packageManager: installer === "bun" ? "bun@1.3.14" : "npm@11.11.0",
+        packageManager: installer === "bun" ? "bun@1.5.0" : "npm@11.11.0",
         scripts: { check: "node --version" },
         dependencies: {
           "vite-plus": provider,

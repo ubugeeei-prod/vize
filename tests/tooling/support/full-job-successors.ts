@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 /** Verify the later host addition before restoring the complete original job. */
 export function restoreBeforePinnedBunHost(job: { steps: unknown[] }): void {
   assert.deepEqual(job.steps.pop(), {
-    name: "Test the pinned Bun 1.3 host",
+    name: "Test the oldest and newest pinned Bun hosts",
     if: "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}",
     uses: "./.github/actions/test-bun-host",
   });
