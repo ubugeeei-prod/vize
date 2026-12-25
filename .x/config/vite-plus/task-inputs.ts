@@ -175,6 +175,7 @@ export const canonCheckCrates = [
   "inspector/core",
   "shared/carton",
   "shared/corsa",
+  "shared/i18n/core",
   "shared/lib",
   "shared/lib_derive",
   "tui/core",

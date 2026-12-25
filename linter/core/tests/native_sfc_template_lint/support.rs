@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use vize_carton::i18n::translator;
+use vize_i18n::translator;
 use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
 use vize_shared_lib::String;
 

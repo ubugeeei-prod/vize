@@ -1,6 +1,6 @@
 //! Observation support only; original-owner and canonical timings stay separate.
 use serde_json::{Value, json};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_linter::native::NativeLintFinding;
 use vize_shared_lib::String;
 use vize_shared_lib::diag::{PartKind, Stage};

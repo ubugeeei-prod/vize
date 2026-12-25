@@ -23,7 +23,7 @@ metadata.vize.stability = "alpha-supported"
 _legacy = []
 
 [dependencies]
-vize_carton.workspace = true
+vize_i18n.workspace = true
 vize_shared_lib = { workspace = true }
 # The unified diagnostic channel compiler errors adapt onto (P4-14b).
 

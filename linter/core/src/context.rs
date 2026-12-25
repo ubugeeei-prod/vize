@@ -25,8 +25,8 @@ pub(crate) use template_directives::TemplateCommentDirectives;
 
 use crate::diagnostic::{HelpLevel, LintDiagnostic, Severity};
 use std::{borrow::Cow, cell::OnceCell};
-use vize_carton::i18n::{Locale, t, t_fmt};
 use vize_compiler_sfc::SfcDescriptor;
+use vize_i18n::{Locale, t, t_fmt};
 use vize_semantic::Croquis;
 use vize_shared_lib::{
     Allocator, CompactString, FxHashMap, FxHashSet, dialect::VueDialect,

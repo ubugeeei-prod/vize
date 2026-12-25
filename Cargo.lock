@@ -4487,6 +4487,7 @@ dependencies = [
  "vize_formatter",
  "vize_formatter_cli",
  "vize_gallery",
+ "vize_i18n",
  "vize_inspector",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
@@ -4517,7 +4518,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
- "vize_carton",
+ "vize_i18n",
  "vize_shared_lib",
 ]
 
@@ -4603,6 +4604,7 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_sfc",
+ "vize_i18n",
  "vize_inspector",
  "vize_ir_l1",
  "vize_semantic_project",
@@ -4930,6 +4932,7 @@ dependencies = [
  "vize_content_mapper_typechecker",
  "vize_formatter",
  "vize_gallery",
+ "vize_i18n",
  "vize_inspector",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
@@ -5003,6 +5006,16 @@ dependencies = [
  "thiserror 2.0.21",
  "vize_ir_l1",
  "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_i18n"
+version = "0.474.0"
+dependencies = [
+ "once_cell",
+ "rustc-hash",
+ "tempfile",
  "vize_shared_lib",
 ]
 
@@ -5267,6 +5280,7 @@ dependencies = [
  "vize_compiler_sfc",
  "vize_corsa",
  "vize_formatter",
+ "vize_i18n",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
@@ -5302,6 +5316,7 @@ dependencies = [
  "vize_carton",
  "vize_cli_shared",
  "vize_compiler_sfc",
+ "vize_i18n",
  "vize_inspector",
  "vize_ir_l1",
  "vize_linter",
@@ -5608,6 +5623,7 @@ dependencies = [
  "vize_compiler_sfc",
  "vize_content_mapper_typechecker",
  "vize_corsa",
+ "vize_i18n",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",

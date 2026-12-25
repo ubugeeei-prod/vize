@@ -2,7 +2,7 @@
 //! both fix styles.
 
 use super::{Case, Produced, after, diagnostic, fix, help, nth, primary, secondary, span, tr};
-use vize_carton::i18n::Locale;
+use vize_i18n::Locale;
 use vize_shared_lib::Span;
 use vize_shared_lib::diag::Severity;
 

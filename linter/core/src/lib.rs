@@ -194,8 +194,8 @@ pub use telegraph::{
     Emitter, FormatEmitter, JsonEmitter, LintTransmission, LspDiagnostic, LspEmitter, Telegraph,
     TextEmitter,
 };
-pub use vize_carton::i18n::Locale;
 pub use vize_compiler_jsx::JsxLang;
+pub use vize_i18n::Locale;
 
 /// Lint a Vue template source with default rules
 ///

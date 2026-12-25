@@ -599,6 +599,7 @@ fn collect_targets(root: &Path, default_tree: bool) -> Result<Vec<Target>, Strin
 const PRODUCT_ROOTS: &[&str] = &[
     "shared/carton",
     "shared/corsa",
+    "shared/i18n/core",
     "shared/incremental",
     "shared/lib",
     "shared/lib_derive",
@@ -634,7 +635,7 @@ const PRODUCT_ROOTS: &[&str] = &[
 fn is_in_crate_folder(rel: &str, folder: &str) -> bool {
     let parts = rel.split('/').collect::<Vec<_>>();
     // `compiler/template/parser` and `linter/entry/cli` lie one folder deeper than `linter/core`.
-    let nested = parts.len() > 2 && matches!(parts[1], "legacy" | "template" | "entry");
+    let nested = parts.len() > 2 && matches!(parts[1], "entry" | "i18n" | "legacy" | "template");
     let depth = if nested { 3 } else { 2 };
     parts.len() >= depth + 2
         && PRODUCT_ROOTS

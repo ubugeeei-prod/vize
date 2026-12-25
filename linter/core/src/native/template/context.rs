@@ -6,7 +6,7 @@ use super::{
     NativeTemplateOptionValue, NativeTemplateOwnerProfile,
 };
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
-use vize_carton::i18n::{Locale, t, t_fmt};
+use vize_i18n::{Locale, t, t_fmt};
 use vize_ir_l1::markup::ComponentTagAnalysis;
 use vize_shared_lib::{SmallVec, Span, String, config::VueVersion};
 

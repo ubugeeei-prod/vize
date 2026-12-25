@@ -11,7 +11,7 @@
 )]
 
 use napi_derive::napi;
-use vize_carton::i18n::{Locale, has_catalog, install_catalog};
+use vize_i18n::{Locale, has_catalog, install_catalog};
 
 /// Install a locale's flat JSON catalog (`@vizejs/locale-<code>/messages.json`)
 /// for the rest of the process. Returns `true` when this call installed it;

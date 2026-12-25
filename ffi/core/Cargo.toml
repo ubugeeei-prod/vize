@@ -39,6 +39,7 @@ wasm = ["dep:wasm-bindgen", "dep:serde-wasm-bindgen", "dep:js-sys", "dep:web-sys
 
 [dependencies]
 vize_carton.workspace = true
+vize_i18n.workspace = true
 vize_shared_lib = { workspace = true }
 vize_ast = { workspace = true }
 vize_atelier_core = { workspace = true }

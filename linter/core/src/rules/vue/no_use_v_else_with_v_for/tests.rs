@@ -6,7 +6,7 @@ use crate::diagnostic::Severity;
 use crate::linter::Linter;
 use crate::preset::LintPreset;
 use crate::rule::{Rule, RuleRegistry};
-use vize_carton::i18n::Translator;
+use vize_i18n::Translator;
 use vize_shared_lib::String;
 
 const RULE: &str = "vue/no-use-v-else-with-v-for";

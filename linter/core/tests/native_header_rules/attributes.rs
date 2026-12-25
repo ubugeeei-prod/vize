@@ -1,5 +1,5 @@
 use super::support::{HeaderRule, LOCALES, expected, native, parity, selected, span, warning};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_linter::native::NativeSyntaxLint;
 use vize_shared_lib::{Allocator, cstr};
 

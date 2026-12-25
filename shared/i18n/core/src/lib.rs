@@ -23,7 +23,7 @@
 //! ## Usage
 //!
 //! ```rust,ignore
-//! use vize_carton::i18n::{Locale, Translator};
+//! use vize_i18n::{Locale, Translator};
 //!
 //! let translator = Translator::new();
 //!
@@ -45,6 +45,7 @@ use vize_shared_lib::diag::MessageLookup;
 mod catalog;
 #[cfg(not(target_arch = "wasm32"))]
 mod discover;
+mod english;
 mod install;
 mod load;
 pub use catalog::LocaleMessages;
@@ -268,7 +269,7 @@ impl Translator {
 
         let mut result = template.into_owned();
         for (name, value) in vars {
-            let placeholder = crate::cstr!("{{{}}}", name);
+            let placeholder = vize_shared_lib::cstr!("{{{}}}", name);
             result = result.replace(placeholder.as_str(), value);
         }
         result
@@ -320,16 +321,18 @@ impl Default for Translator {
 static GLOBAL_TRANSLATOR: Lazy<Translator> = Lazy::new(|| {
     // English: the JSON catalog plus the Rust-side `(key, en)` tables.
     let mut english = MessageMap::default();
-    load_json(&mut english, include_str!("i18n/en.json"), |text| text);
-    crate::i18n_supplemental::register(&mut english);
+    load_json(&mut english, include_str!("../locales/en.json"), |text| {
+        text
+    });
+    english::register(&mut english);
     let translator = Translator {
         english,
         localized: Default::default(),
     };
     #[cfg(feature = "embedded-locales")]
     {
-        translator.install(Locale::Ja, include_str!("i18n/ja.json"));
-        translator.install(Locale::Zh, include_str!("i18n/zh.json"));
+        translator.install(Locale::Ja, include_str!("../locales/ja.json"));
+        translator.install(Locale::Zh, include_str!("../locales/zh.json"));
     }
     translator
 });

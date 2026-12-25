@@ -76,6 +76,7 @@ vize_typechecker_resolver = { workspace = true, optional = true }
 # The project's own configuration and the packages it reaches.
 vize_typechecker_config.workspace = true
 vize_carton.workspace = true
+vize_i18n.workspace = true
 # One running native checker, started and closed.
 vize_typechecker_client = { workspace = true, optional = true }
 vize_corsa = { workspace = true, optional = true }

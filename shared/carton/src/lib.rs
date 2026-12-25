@@ -8,32 +8,6 @@ pub mod fact;
 pub use vize_shared_lib::{is_dom_event_prop as is_native_on, is_platform_tag as is_native_tag};
 
 pub mod config;
-#[expect(
-    clippy::disallowed_types,
-    clippy::disallowed_methods,
-    reason = "host translation parsing retains its existing std string and unknown-key contract"
-)]
-pub mod i18n;
-mod i18n_compiler;
-mod i18n_compiler_directive;
-mod i18n_compiler_template;
-mod i18n_croquis;
-mod i18n_croquis_last;
-mod i18n_croquis_more;
-mod i18n_croquis_rest;
-mod i18n_explain;
-mod i18n_l3;
-mod i18n_render;
-mod i18n_rules_ecosystem;
-mod i18n_rules_markup;
-mod i18n_rules_markup_compatibility;
-mod i18n_rules_script;
-mod i18n_rules_script_more;
-mod i18n_rules_type_aware;
-mod i18n_supplemental;
-mod i18n_supplemental_extra;
-mod i18n_supplemental_extra2;
-mod i18n_supplemental_html;
 
 pub mod profile_allocator;
 pub mod profile_export;

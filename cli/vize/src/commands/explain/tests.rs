@@ -16,7 +16,7 @@ use super::catalog::LocaleCatalog;
 use super::page;
 use super::subjects::{self, Subject};
 use super::{all_pages, distance, nearest};
-use vize_carton::i18n::Locale;
+use vize_i18n::Locale;
 mod tailwind_modules;
 use tailwind_modules::standalone_tailwind_conflict_domain;
 

@@ -2,8 +2,8 @@
 //! around a code's catalogued description, its contract and its help.
 //!
 //! The severity words and `help` come from the renderer vocabulary
-//! ([`crate::i18n_render`]), so a page and a rendered diagnostic say them
-//! the same way. Registered by [`crate::i18n_render`].
+//! ([`super::render`]), so a page and a rendered diagnostic say them
+//! the same way. Registered by [`super::render`].
 
 use rustc_hash::FxHashMap;
 

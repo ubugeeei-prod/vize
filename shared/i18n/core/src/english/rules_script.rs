@@ -1,6 +1,6 @@
 //! `<rule>.description` for script rules, `script/component-options-name-casing`
 //! through `script/no-reserved-props`. Registered by
-//! [`crate::i18n_rules_markup`], whose module docs state the contract.
+//! [`super::rules_markup`], whose module docs state the contract.
 
 /// `(key, en)`.
 pub(crate) static ENTRIES: &[(&str, &str)] = &[

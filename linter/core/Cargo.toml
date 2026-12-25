@@ -32,6 +32,7 @@ davinci-differential = ["legacy-differential"]
 [dependencies]
 vize_compiler_emitter = { workspace = true }
 vize_carton.workspace = true
+vize_i18n.workspace = true
 vize_corsa.workspace = true
 # Internal crates
 vize_ast.workspace = true
@@ -101,7 +102,7 @@ rustix = { workspace = true, features = ["process"] }
 [dev-dependencies]
 insta.workspace = true
 # Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
-vize_carton = { workspace = true, features = ["embedded-locales"] }
+vize_i18n = { workspace = true, features = ["embedded-locales"] }
 vize_formatter.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]

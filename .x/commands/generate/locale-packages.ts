@@ -3,7 +3,7 @@
  *
  * Usage: node .x/commands/generate/locale-packages.ts [--check]
  *
- * `shared/carton/src/i18n/<code>.json` is the single source of every
+ * `shared/i18n/core/locales/<code>.json` is the single source of every
  * Japanese and Chinese message. The Rust crate embeds it only under its
  * `embedded-locales` test feature; shipped binaries load it at runtime from
  * `@vizejs/locale-<code>/messages.json`, which must be a byte-identical copy.
@@ -24,7 +24,7 @@ export const OPT_IN_LOCALES = ["ja", "zh"] as const;
 export type OptInLocale = (typeof OPT_IN_LOCALES)[number];
 
 /** The canonical catalog of `code`, relative to the repository root. */
-export const catalogSource = (code: OptInLocale): string => `shared/carton/src/i18n/${code}.json`;
+export const catalogSource = (code: OptInLocale): string => `shared/i18n/core/locales/${code}.json`;
 
 /** The catalog an npm package ships, relative to the repository root. */
 export const catalogPackageCopy = (code: OptInLocale): string =>

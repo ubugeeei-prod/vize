@@ -22,7 +22,7 @@ pub(crate) fn register(messages: &mut MessageMap) {
     for &(key, en) in ENTRIES {
         messages.insert(key, en);
     }
-    crate::i18n_explain::register(messages);
+    super::explain::register(messages);
 }
 
 /// `(key, en)`.

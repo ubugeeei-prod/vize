@@ -1,6 +1,6 @@
 //! Compiler codes for slot placement, `v-model`, `v-show`, expressions,
 //! compiler modes and the extended codes. Registered by
-//! [`crate::i18n_compiler`].
+//! [`super::compiler`].
 
 /// `(key, en)`.
 pub(crate) static ENTRIES: &[(&str, &str)] = &[

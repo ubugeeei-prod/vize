@@ -1,6 +1,6 @@
 //! `<rule>.description` for script rules `script/no-restricted-globals`
 //! onward, and the type-aware rules. Registered by
-//! [`crate::i18n_rules_markup`], whose module docs state the contract.
+//! [`super::rules_markup`], whose module docs state the contract.
 
 /// `(key, en)`.
 pub(crate) static ENTRIES: &[(&str, &str)] = &[

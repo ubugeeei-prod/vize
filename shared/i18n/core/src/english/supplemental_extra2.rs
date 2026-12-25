@@ -9,12 +9,12 @@ pub(crate) fn register(messages: &mut MessageMap) {
     for &(key, en) in ENTRIES {
         messages.insert(key, en);
     }
-    crate::i18n_supplemental_html::register(messages);
-    crate::i18n_render::register(messages);
-    crate::i18n_compiler::register(messages);
-    crate::i18n_l3::register(messages);
-    crate::i18n_croquis::register(messages);
-    crate::i18n_rules_markup::register(messages);
+    super::supplemental_html::register(messages);
+    super::render::register(messages);
+    super::compiler::register(messages);
+    super::l3::register(messages);
+    super::croquis::register(messages);
+    super::rules_markup::register(messages);
 }
 
 /// Extra supplemental translation entries: `(key, en)`.

@@ -8,6 +8,7 @@ import path from "node:path";
 export const rustRoots: readonly string[] = [
   "shared/carton",
   "shared/corsa",
+  "shared/i18n/core",
   "shared/incremental",
   "shared/lib",
   "shared/lib_derive",

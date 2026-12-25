@@ -1,6 +1,6 @@
 //! Compiler codes for Vue template syntax: end tags, interpolation, directive
 //! syntax, and the structural directives (`v-if`, `v-for`, `v-bind`, `v-on`,
-//! `v-slot`). Registered by [`crate::i18n_compiler`].
+//! `v-slot`). Registered by [`super::compiler`].
 
 /// `(key, en)`.
 pub(crate) static ENTRIES: &[(&str, &str)] = &[

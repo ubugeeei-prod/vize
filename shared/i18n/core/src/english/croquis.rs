@@ -11,9 +11,9 @@ type MessageMap = FxHashMap<&'static str, &'static str>;
 pub(crate) fn register(messages: &mut MessageMap) {
     for table in [
         ENTRIES,
-        crate::i18n_croquis_more::ENTRIES,
-        crate::i18n_croquis_rest::ENTRIES,
-        crate::i18n_croquis_last::ENTRIES,
+        super::croquis_more::ENTRIES,
+        super::croquis_rest::ENTRIES,
+        super::croquis_last::ENTRIES,
     ] {
         for &(key, en) in table {
             messages.insert(key, en);

@@ -63,6 +63,7 @@ vize_formatter_cli = { workspace = true, optional = true }
 vize_linter_cli.workspace = true
 vize_typechecker_cli.workspace = true
 vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_i18n.workspace = true
 # Vize crates (re-exported for unified documentation)
 vize_shared_lib = { workspace = true }
 vize_ast = { workspace = true }
@@ -136,7 +137,7 @@ similar.workspace = true
 vize_content_mapper_typechecker.workspace = true
 davinci_harness.workspace = true
 # Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
-vize_carton = { workspace = true, features = ["embedded-locales"] }
+vize_i18n = { workspace = true, features = ["embedded-locales"] }
 vize_corsa.workspace = true
 corsa.workspace = true
 corsa_lsp.workspace = true

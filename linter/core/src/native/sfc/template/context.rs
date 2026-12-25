@@ -5,7 +5,7 @@ use crate::native::template::{
     NativeTemplateAttribute, NativeTemplateAttributeKind, NativeTemplateLintRefusal as Refusal,
 };
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
-use vize_carton::i18n::{Locale, t, t_fmt};
+use vize_i18n::{Locale, t, t_fmt};
 use vize_shared_lib::{String, config::VueVersion};
 
 #[cfg(test)]

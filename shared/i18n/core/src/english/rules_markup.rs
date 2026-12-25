@@ -1,7 +1,7 @@
 //! `<rule>.description` for the lint rules that had none in any locale
 //! (P4-14b): accessibility, CSS, HTML, Musea, Vapor and Vue template rules
 //! here; script and type rules use dedicated modules; ecosystem and Nuxt rules in
-//! [`crate::i18n_rules_ecosystem`].
+//! [`super::rules_ecosystem`].
 //!
 //! The `en` column is the rule's own `RuleMeta` description, byte for byte —
 //! `tests/tooling/davinci-diagnostic-catalog.test.ts` reads both from source
@@ -18,11 +18,11 @@ type MessageMap = FxHashMap<&'static str, &'static str>;
 pub(crate) fn register(messages: &mut MessageMap) {
     let tables = [
         ENTRIES,
-        crate::i18n_rules_script::ENTRIES,
-        crate::i18n_rules_script_more::ENTRIES,
-        crate::i18n_rules_ecosystem::ENTRIES,
-        crate::i18n_rules_markup_compatibility::ENTRIES,
-        crate::i18n_rules_type_aware::ENTRIES,
+        super::rules_script::ENTRIES,
+        super::rules_script_more::ENTRIES,
+        super::rules_ecosystem::ENTRIES,
+        super::rules_markup_compatibility::ENTRIES,
+        super::rules_type_aware::ENTRIES,
     ];
     for &(key, en) in tables.into_iter().flatten() {
         messages.insert(key, en);

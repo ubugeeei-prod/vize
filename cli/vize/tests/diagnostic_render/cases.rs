@@ -11,7 +11,7 @@ mod markup;
 mod text;
 mod witness;
 
-use vize_carton::i18n::Locale;
+use vize_i18n::Locale;
 use vize_shared_lib::Span;
 use vize_shared_lib::diag::{
     Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind, Severity, Stage,

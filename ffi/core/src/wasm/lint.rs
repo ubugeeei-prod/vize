@@ -78,7 +78,7 @@ pub fn lint_template_wasm(source: &str, options: JsValue) -> Result<JsValue, JsV
 /// Lint Vue SFC file (full SFC including script)
 #[wasm_bindgen(js_name = "lintSfc")]
 pub fn lint_sfc_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-    use vize_carton::i18n::{Locale as TranslationLocale, t_fmt};
+    use vize_i18n::{Locale as TranslationLocale, t_fmt};
     use vize_linter::{Locale, LspEmitter};
 
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
@@ -176,7 +176,7 @@ pub fn get_locales_wasm() -> Result<JsValue, JsValue> {
 /// lint messages are English. Returns `true` when this call installed it.
 #[wasm_bindgen(js_name = "registerLocale")]
 pub fn register_locale_wasm(code: &str, messages_json: &str) -> bool {
-    use vize_carton::i18n::{Locale as CatalogLocale, install_catalog};
+    use vize_i18n::{Locale as CatalogLocale, install_catalog};
     CatalogLocale::parse(code).is_some_and(|locale| install_catalog(locale, messages_json))
 }
 
@@ -184,6 +184,6 @@ pub fn register_locale_wasm(code: &str, messages_json: &str) -> bool {
 /// and `zh` once registered.
 #[wasm_bindgen(js_name = "isLocaleRegistered")]
 pub fn is_locale_registered_wasm(code: &str) -> bool {
-    use vize_carton::i18n::{Locale as CatalogLocale, has_catalog};
+    use vize_i18n::{Locale as CatalogLocale, has_catalog};
     CatalogLocale::parse(code).is_some_and(has_catalog)
 }

@@ -12,8 +12,8 @@
 use std::borrow::Cow;
 use std::io::IsTerminal;
 
-use vize_carton::i18n::{Locale, Translator, translator};
 use vize_cli_shared::render::{Catalog, EnglishCatalog, Phrase, Renderer, SourceFile};
+use vize_i18n::{Locale, Translator, translator};
 use vize_linter::output::unified::{UnifiedError, to_unified};
 use vize_linter::{HelpRenderTarget, LintDiagnostic, LintResult, OutputFormat, render_help};
 use vize_shared_lib::diag::{Diagnostic, DiagnosticPart, PartKind};
@@ -219,7 +219,7 @@ pub(crate) fn unify(lint: &LintDiagnostic, source: &str) -> Result<Diagnostic, U
 #[cfg(test)]
 mod tests {
     use super::{LocaleCatalog, refused, unify};
-    use vize_carton::i18n::Locale;
+    use vize_i18n::Locale;
     use vize_linter::LintDiagnostic;
     use vize_linter::output::unified::UnifiedError;
     use vize_shared_lib::{Span, String};

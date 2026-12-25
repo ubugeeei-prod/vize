@@ -39,6 +39,7 @@ const definitions: Record<RustTestCohortId, Definition> = {
       "vize_ast",
       "vize_carton",
       "vize_corsa",
+      "vize_i18n",
       "vize_semantic",
       "vize_atelier_core",
       "vize_compiler_vdom",

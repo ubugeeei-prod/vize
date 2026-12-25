@@ -11,6 +11,7 @@ publish = false
 [dependencies]
 vize_ast.workspace = true
 vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_i18n.workspace = true
 vize_cli_shared.workspace = true
 vize_inspector.workspace = true
 vize_ir_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
@@ -33,7 +34,7 @@ rayon.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-vize_carton = { workspace = true, features = ["embedded-locales"] }
+vize_i18n = { workspace = true, features = ["embedded-locales"] }
 davinci_test_support = { workspace = true, features = [
   "vue-fixtures",
   "formatter",

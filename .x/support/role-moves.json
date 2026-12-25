@@ -674,7 +674,7 @@
     "linter/core/examples/image_alt_measurement/mod.rs": {
       "from": "crates/vize_patina/examples/image_alt_measurement/mod.rs",
       "before": "3558666380d54df89243cb2aa5f54069869dfd7d50f54c6e35afc21ec12c822b",
-      "after": "27ff7f6d09cc5f40e4f7394768f630b15af1fdc6ea8e05133837ad535089f325"
+      "after": "5a37c0b3da77dbbc4ae13869f6320aa567e262ab8e94083437fa4f4d80feedea"
     },
     "linter/core/src/attribute_policy/img_alt.rs": {
       "from": "crates/vize_patina/src/attribute_policy/img_alt.rs",
@@ -1204,7 +1204,7 @@
     "typechecker/core/Cargo.toml": {
       "from": "crates/vize_canon/Cargo.toml",
       "before": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed",
-      "after": "5dc0c7045ecc806ac02f2309969e2cc63910b7f0c75919b875112e841c2f274b"
+      "after": "2d70bebd7b0aa189076c9f68f881304fd75dad1fc6ebfe5f8f1dec32a207ef3a"
     },
     "typechecker/core/src/batch/executor/session/lexical_dollar_receipt.rs": {
       "from": "crates/vize_canon/src/batch/executor/session/lexical_dollar_receipt.rs",
@@ -1229,7 +1229,7 @@
     "typechecker/core/src/lib.rs": {
       "from": "crates/vize_canon/src/lib.rs",
       "before": "f4b82a043691df5995400deb33682c9cf1760d830b9895f7ebaf17b4daa0c133",
-      "after": "9512aa91cfede28392444e769284b35e9b60d46193b16eeb4daf453e6db0d3de"
+      "after": "e02ab41029f56c565a85d72cb839709f0494226e4db19c95c5f35955ae87a43d"
     },
     "typechecker/core/src/projection/expr.rs": {
       "from": "crates/vize_canon/src/projection/expr.rs",

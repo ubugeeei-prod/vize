@@ -1,5 +1,5 @@
 use super::support::{jsx, options};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_ir_l1_to_l2::native_file::lower_sfc_native;
 use vize_ir_l2::lang::js::{JsxL2IrProducer, JsxMarkupIssueKind};
 use vize_linter::native::canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal};

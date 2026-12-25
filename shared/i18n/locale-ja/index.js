@@ -2,7 +2,7 @@
 
 // Vize ships English only. This package carries the Japanese catalog: one
 // flat `{ "key": "text" }` object in messages.json, generated from
-// shared/carton/src/i18n/ja.json. The vize CLI and @vizejs/native find
+// shared/i18n/core/locales/ja.json. The vize CLI and @vizejs/native find
 // it on their own; browser hosts import messages.json and pass it to
 // `registerLocale("ja", text)` of @vizejs/wasm.
 
