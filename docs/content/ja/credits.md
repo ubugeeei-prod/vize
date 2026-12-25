@@ -13,7 +13,7 @@ Vize の改善は、実際のアプリケーションや関連ツールで使い
 特に、以下の方々に感謝します。
 
 - [Blacksmith](https://www.blacksmith.sh/): 高性能な CI/CD ランナーと Testbox の提供。実際のプロジェクトで、ベンチマークと互換性の検証を繰り返し実行できるよう支援してくださっています。
-- [Mates Inc.](https://eng.mates.education/): 同社の技術サイトのビルドへの Vize の採用。
+- [Mates Inc.](https://eng.mates.education/): 従業員である ubugeeei の生活を支える十分な収入と安定、そして同社の技術サイトのビルドへの Vize の採用。
 - Anthropic: [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss) を通じた、Vize の継続的な OSS 開発への支援。
 - [OpenAI Codex for Open Source](https://openai.com/form/codex-for-oss/): Vize の OSS 開発への過去の支援。この支援は 2026 年 9 月に終了しました。
 - [dmnlk](https://github.com/dmnlk): Canon の型検査の高速化をはじめとする、継続的なコードの貢献と改善。Vize のコミッターとしてリポジトリへの Write 権限を付与しています。開発と保守を共に進めてくださっていることに感謝します。
