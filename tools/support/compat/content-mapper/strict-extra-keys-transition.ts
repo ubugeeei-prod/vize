@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeInstanceInputKeys } from "./instance-input-keys-transition.ts";
 import { beforeSharedTemplateRefUnwrapSource } from "./shared-template-ref-unwrap-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const strictExtraKeysPath = "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt";
 export const strictExtraKeysBeforeSha256 =
@@ -11,14 +12,12 @@ export const strictExtraKeysBeforeSha256 =
 export const strictExtraKeysAfterSha256 =
   "3eca9ffe508f656bf244960c7c9a2da73993dc073e6a5262778fbc4e99c10c6d";
 
-const recordUrl = new URL(
-  "../../../../crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs",
-  import.meta.url,
+const recordUrl = recordedSource(
+  "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs",
 );
-const recordSha256 = "479c505218ce0adf9efd475433e3ec8f45cfdc341ba6516ec7b98b01d4bd74bc";
-const canonLeftoversUrl = new URL(
-  "../../../../crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/canon_leftovers_11499.json",
-  import.meta.url,
+const recordSha256 = "5373e11ee65fbb9c8b4332f759a1f6c53c79d65f47ef7d302dbd619f5b2a836c";
+const canonLeftoversUrl = recordedSource(
+  "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/canon_leftovers_11499.json",
 );
 export const canonLeftoversSha256 =
   "250e01138d163f77a5d98b20bc97f562a663ebb924c17c810b9d9cf02280128e";

@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { certifiedTransition } from "./canonical-helper-transition.ts";
 import { beforeLibTypeQualification } from "./lib-type-qualification-transition.ts";
 import { beforeSharedKebabCaseSource } from "./shared-kebab-case-transition.ts";
 import { beforeCanonLeftovers, canonLeftoversSha256 } from "./strict-extra-keys-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const emitOverloadsPath =
   "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt";
@@ -39,8 +40,8 @@ export function certifyEmitOverloadAssets(
   headRoot: string,
   sources?: SourcePair,
 ) {
-  const before = readFileSync(path.join(baseRoot, emitOverloadsPath));
-  const after = readFileSync(path.join(headRoot, emitOverloadsPath));
+  const before = readFileSync(recordedSource(emitOverloadsPath, pathToFileURL(`${baseRoot}/`)));
+  const after = readFileSync(recordedSource(emitOverloadsPath, pathToFileURL(`${headRoot}/`)));
   if (before.equals(after) && !sources) return;
   assert.ok(sources, "changed emit helper requires selected source revisions");
   for (const revision of [sources.base, sources.head])
@@ -82,8 +83,8 @@ export function certifyEmitOverloadAssets(
   } else {
     assert.deepEqual(before, historicalAfter, "canon leftovers predecessor emit helper");
   }
-  const baseOwner = readFileSync(path.join(baseRoot, ownerPath));
-  const headOwner = readFileSync(path.join(headRoot, ownerPath));
+  const baseOwner = readFileSync(recordedSource(ownerPath, pathToFileURL(`${baseRoot}/`)));
+  const headOwner = readFileSync(recordedSource(ownerPath, pathToFileURL(`${headRoot}/`)));
   assert.equal(
     digest(baseOwner),
     previousOwnerHash,
@@ -123,7 +124,7 @@ export function certifyEmitOverloadAssets(
       const certified = Buffer.from(beforeLibTypeQualification(file, beforeKebabCase));
       assert.equal(digest(certified), expectedHash, `uncertified emit producer source: ${file}`);
       assert.deepEqual(
-        readFileSync(path.join(root, file)),
+        readFileSync(recordedSource(file, pathToFileURL(`${root}/`))),
         source,
         `emit producer image differs from selected source: ${file}`,
       );

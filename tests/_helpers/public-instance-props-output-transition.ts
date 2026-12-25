@@ -5,12 +5,13 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { beforeLazyPublicReturn } from "../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
 import { beforeLazyConstructorReturn } from "./lazy-constructor-return-output-transition.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 type Edit = { start: number; end: number };
 const sourcePath = "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
 const producer = beforeLazyPublicReturn(
   sourcePath,
-  readFileSync(new URL(`../../${sourcePath}`, import.meta.url), "utf8"),
+  readFileSync(recordedSource(sourcePath), "utf8"),
 );
 assert.equal(
   createHash("sha256").update(producer).digest("hex"),

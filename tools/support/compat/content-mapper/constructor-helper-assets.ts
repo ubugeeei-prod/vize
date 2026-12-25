@@ -2,10 +2,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { certifyCanonicalAssets } from "./canonical-helper-transition.ts";
 import { beforeNativeAttributeNames } from "./native-attribute-names-transition.ts";
 import { certifyEmitOverloadAssets, type SourcePair } from "./owned-emit-overload-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const canonicalPaths = [
   "crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
@@ -25,15 +26,19 @@ export const currentNativeAttributeAliases = [
   "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string> }[$ComponentNativeElementNames];",
 ].join("\n");
 export function readAssets(baseRoot: string, headRoot: string, sources?: SourcePair) {
-  const baseBytes = canonicalPaths.map((file) => readFileSync(path.join(baseRoot, file)));
-  const headBytes = canonicalPaths.map((file) => readFileSync(path.join(headRoot, file)));
+  const baseBytes = canonicalPaths.map((file) =>
+    readFileSync(recordedSource(file, pathToFileURL(`${baseRoot}/`))),
+  );
+  const headBytes = canonicalPaths.map((file) =>
+    readFileSync(recordedSource(file, pathToFileURL(`${headRoot}/`))),
+  );
   certifyCanonicalAssets(canonicalPaths, baseBytes, headBytes);
   // Later layers are peeled first; this transition certifies its own bytes.
   const nativeAttributes = (root: string) =>
     Buffer.from(
       beforeNativeAttributeNames(
         nativeAttributesPath,
-        readFileSync(path.join(root, nativeAttributesPath), "utf8"),
+        readFileSync(recordedSource(nativeAttributesPath, pathToFileURL(`${root}/`)), "utf8"),
       ),
     );
   const baseNativeAttributes = nativeAttributes(baseRoot);
@@ -79,8 +84,8 @@ export function readAssets(baseRoot: string, headRoot: string, sources?: SourceP
       '} from "vize/content-mapper-helpers";',
       "",
     ].join("\n");
-  const baseImported = readFileSync(path.join(baseRoot, importPath));
-  const imported = readFileSync(path.join(headRoot, importPath));
+  const baseImported = readFileSync(recordedSource(importPath, pathToFileURL(`${baseRoot}/`)));
+  const imported = readFileSync(recordedSource(importPath, pathToFileURL(`${headRoot}/`)));
   assert.equal(
     baseImported.toString(),
     imports(baseNames),

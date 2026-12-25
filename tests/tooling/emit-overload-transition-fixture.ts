@@ -10,6 +10,7 @@ import {
 } from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
 import { beforeCanonLeftovers } from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
 import { beforeSharedKebabCaseSource } from "../../tools/support/compat/content-mapper/shared-kebab-case-transition.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 export const emitPath =
@@ -29,8 +30,8 @@ export function sourcePair() {
   const before = readFileSync(
     path.join(root, "tests/tooling/fixtures/emit-overload-transition/before.d.ts.txt"),
   );
-  const after = readFileSync(path.join(root, emitPath));
-  const afterOwner = readFileSync(path.join(root, ownerPath));
+  const after = readFileSync(recordedSource(emitPath));
+  const afterOwner = readFileSync(recordedSource(ownerPath));
   const beforeOwner = Buffer.from(beforeCanonLeftovers(ownerPath, afterOwner.toString()));
   for (const destination of [base, head]) {
     for (const file of [
@@ -42,13 +43,13 @@ export function sourcePair() {
       ...producerPaths,
     ]) {
       mkdirSync(path.dirname(path.join(destination, file)), { recursive: true });
-      writeFileSync(path.join(destination, file), readFileSync(path.join(root, file)));
+      writeFileSync(path.join(destination, file), readFileSync(recordedSource(file)));
     }
     writeFileSync(path.join(destination, emitPath), before);
     writeFileSync(path.join(destination, ownerPath), beforeOwner);
   }
   const currentPreamble = Buffer.from(
-    beforeSharedKebabCaseSource(preamblePath, readFileSync(path.join(root, preamblePath), "utf8")),
+    beforeSharedKebabCaseSource(preamblePath, readFileSync(recordedSource(preamblePath), "utf8")),
   );
   const listenerInclude =
     '            include_str!("declarations/shared-listener-args.d.ts.txt"),\n';

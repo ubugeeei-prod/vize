@@ -11,6 +11,7 @@ import {
   relocatePacket,
   relocateVirtualPacket,
 } from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const previous =
@@ -19,7 +20,7 @@ const current =
   "type __RuntimePropValue<T> = T extends (...args: any[]) => infer V ? V : T extends abstract new (...args: any[]) => infer V ? V : never;";
 const corePath = canonicalPaths[0];
 assert.ok(corePath);
-const currentCore = readFileSync(path.join(root, corePath), "utf8");
+const currentCore = readFileSync(recordedSource(corePath), "utf8");
 assert.equal(currentCore.split(current).length, 2);
 const previousCore = currentCore.replace(current, previous);
 

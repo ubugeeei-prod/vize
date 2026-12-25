@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeUnownedOwnedKeys } from "./unowned-owned-keys-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const instanceInputKeysRecord = "tests/_fixtures/tooling/instance-input-keys-11654.json";
 export const instanceInputKeysRecordSha256 =
@@ -29,10 +30,7 @@ const identity = (text: string): Identity => ({
 let record: Transition | undefined;
 function load(): Transition {
   if (record) return record;
-  const raw = readFileSync(
-    new URL(`../../../../${instanceInputKeysRecord}`, import.meta.url),
-    "utf8",
-  );
+  const raw = readFileSync(recordedSource(instanceInputKeysRecord), "utf8");
   assert.equal(
     identity(raw).sha256,
     instanceInputKeysRecordSha256,

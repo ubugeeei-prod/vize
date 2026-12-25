@@ -22,6 +22,7 @@ import {
   currentDefaultNativeType,
   previousDefaultNativeType,
 } from "./with-defaults-undefined-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export type CallbackSourceReader = (path: string) => string;
 type Edit = { start: number; end: number; replacement: Buffer };
@@ -36,8 +37,7 @@ const emitOverloadTransitionSource =
   "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/emit_overload_window.rs";
 const integratedSourceTransition =
   "tests/_fixtures/differential/typechecker/tsx-single-required-exact-keys/integrated-source-transition-11964.json";
-const root = new URL("../../../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root), "utf8");
+const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 function template(source: string) {
   const match = source.match(/"(\{indent\}type \{inferred_args\} = (?:[^"\\]|\\.)*;\\n)"/u);
@@ -545,7 +545,7 @@ export function currentCallbackSourceEdits(
   const overloadTransition = readSource(emitOverloadTransitionSource);
   assert.equal(
     digest(overloadTransition),
-    "67ca2fa6a21ffca699f866ed4abe54d2721d1210314ca1556e02a0dcaaec5910",
+    "512372b62e891b2f26a978d95272c865ebf2940fdc5a731b7dd056933e480c7d",
     "certified emit-overload window transition",
   );
   const overloadAsset = (name: string): string => {

@@ -5,10 +5,13 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { beforeLazyPublicReturn } from "../../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
 import { readBeforeComponentDisplayNamesBytes } from "../../../tools/support/compat/content-mapper/component-display-names-transition.ts";
-import { reviewedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
+import {
+  recordedSource,
+  reviewedSource,
+} from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 const root = new URL("../../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root));
+const read = (path: string) => readFileSync(recordedSource(path));
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const directory = "tests/_fixtures/tooling/lazy-constructor-return-output/";
 const manifest = JSON.parse(read(directory + "manifest.json").toString("utf8"));

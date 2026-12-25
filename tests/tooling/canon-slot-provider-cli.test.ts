@@ -91,6 +91,7 @@ import {
   applyGenericSlotPayloadIn,
   beforeGenericSlotPayloadIn,
 } from "../../tools/support/compat/content-mapper/generic-slot-payload-transition.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 test("quiet CLI debug output retains exact helper/file bytes and refuses unrelated stderr", () => {
   const record = JSON.parse(
@@ -113,7 +114,9 @@ test("quiet CLI debug output retains exact helper/file bytes and refuses unrelat
     .find((line) => line.startsWith("type $OverloadUnionRecursive<"));
   const currentAlias = fs
     .readFileSync(
-      "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
+      recordedSource(
+        "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
+      ),
       "utf8",
     )
     .split("\n")[1];
@@ -183,7 +186,10 @@ test("quiet CLI debug output retains exact helper/file bytes and refuses unrelat
   );
   const successorPreamble = applyCurrentSlotPreamble(previousPreamble);
   assert.equal(
-    beforeGenericEventPreamble((file) => fs.readFileSync(file, "utf8"), successorPreamble),
+    beforeGenericEventPreamble(
+      (file) => fs.readFileSync(recordedSource(file), "utf8"),
+      successorPreamble,
+    ),
     currentPreamble,
   );
   const overloadPreamble = applyCurrentOverloadPreamble(successorPreamble);
@@ -199,8 +205,8 @@ test("quiet CLI debug output retains exact helper/file bytes and refuses unrelat
             file === changed
               ? mutation === "missing"
                 ? ""
-                : fs.readFileSync(file, "utf8") + "\n"
-              : fs.readFileSync(file, "utf8"),
+                : fs.readFileSync(recordedSource(file), "utf8") + "\n"
+              : fs.readFileSync(recordedSource(file), "utf8"),
           ),
         /authenticated preamble asset/u,
       );
@@ -269,8 +275,8 @@ test("quiet CLI debug output retains exact helper/file bytes and refuses unrelat
           file === changed
             ? mutation === "missing"
               ? ""
-              : fs.readFileSync(file, "utf8") + "\n"
-            : fs.readFileSync(file, "utf8"),
+              : fs.readFileSync(recordedSource(file), "utf8") + "\n"
+            : fs.readFileSync(recordedSource(file), "utf8"),
         ),
       );
     }

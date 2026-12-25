@@ -1,19 +1,21 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { emitInferenceExports } from "../../npm/cli/scripts/emit-inference-exports.ts";
 import { beforeGenericEventSpecialization } from "./support/generic-event-specialization-source.ts";
 import { beforeSharedListenerRelationSource } from "./support/listener-relation-source-transition.ts";
 import { beforeCanonLeftoversSource } from "./support/canon-leftovers-output-transition.ts";
-import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import {
+  recordedSource,
+  reviewedSource,
+} from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const files = ["ts", "mts", "cts"].map((extension) => `npm/cli/virtual-ts.d.${extension}`);
 const leaf = "npm/cli/virtual-ts-emits.d.ts";
-const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
+const read = (file: string) => fs.readFileSync(recordedSource(file), "utf8");
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 
 void test("all public emit factories exactly follow the canonical producer", async () => {

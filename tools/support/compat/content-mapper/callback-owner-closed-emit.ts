@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { beforeClosedEmitFactory } from "./closed-emit-factory-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 type Edit = { start: number; end: number; replacement: Buffer };
 export const closedEmitGatePath =
@@ -36,10 +37,7 @@ export function renderedGateBlock(source: string, hoisted: boolean): string {
 let blocks: Array<{ before: string; after: string }> | undefined;
 function gateBlocks(): Array<{ before: string; after: string }> {
   if (blocks) return blocks;
-  const current = readFileSync(
-    new URL(`../../../../${closedEmitGatePath}`, import.meta.url),
-    "utf8",
-  );
+  const current = readFileSync(recordedSource(closedEmitGatePath), "utf8");
   const previous = beforeClosedEmitFactory(closedEmitGatePath, current);
   assert.notEqual(previous, current, "the closed emit factory record owns the gate source");
   blocks = [false, true].map((hoisted) => ({

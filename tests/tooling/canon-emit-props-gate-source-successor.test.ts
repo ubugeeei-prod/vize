@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
 import { emitGateOracle } from "./support/emit-props-gate-oracle.ts";
 
-const repo = new URL("../../", import.meta.url);
-const read = (path: string) => fs.readFileSync(new URL(path, repo), "utf8");
+const read = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
 const oracle = emitGateOracle(read);
 
 void test("the current resolver source successor preserves frozen proof and refuses changed source, closure or repins", () => {

@@ -18,6 +18,7 @@ import { beforeInstanceInputKeys } from "../../tools/support/compat/content-mapp
 import { beforeJsxRequiredKeys } from "../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
 import { beforeJsxUnionSpread } from "../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
 import { beforeUnownedOwnedKeys } from "../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 type Edit = { start: number; end: number; replacement: Buffer };
 const VT = 'import("vize/virtual-ts").';
@@ -73,7 +74,7 @@ test("a gated line never overlaps another certified edit", () => {
 
 test("each landed helper predecessor is certified once, before the current image", () => {
   const path = "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt";
-  const current = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  const current = readFileSync(recordedSource(path), "utf8");
   const propValues = beforeComponentListenerKeys(path, current);
   const inputKeys = beforeInstanceInputKeys(path, propValues);
   const ownedKeys = beforeUnownedOwnedKeys(path, propValues);
@@ -177,7 +178,7 @@ test("verbatim setup lines (#12481) land as two-byte deletions inside the setup 
 });
 
 test("#12622: a gate block gaining the closed-SFC route is one certified edit", () => {
-  const current = readFileSync(new URL(`../../${closedEmitGatePath}`, import.meta.url), "utf8");
+  const current = readFileSync(recordedSource(closedEmitGatePath), "utf8");
   const previous = beforeClosedEmitFactory(closedEmitGatePath, current);
   for (const hoisted of [false, true]) {
     const old = renderedGateBlock(previous, hoisted);

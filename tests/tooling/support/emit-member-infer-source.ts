@@ -1,5 +1,6 @@
 /** Authenticate the member-inferred emit factory change before older SDK history. */
 import assert from "node:assert/strict";
+import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { beforeProjectionTextBuffer } from "../../../tools/support/compat/content-mapper/projection-text-buffer-transition.ts";
@@ -19,8 +20,7 @@ interface Record {
 export const emitMemberInferRecordPath =
   "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/emit-member-infer-update-20261108.json";
 const recordSha256 = "4b155209430258da65b41f472c84e3583d1ae5f4e551d01640f624fe20473424";
-const root = new URL("../../../", import.meta.url);
-export const readRepository = (path: string) => fs.readFileSync(new URL(path, root), "utf8");
+export const readRepository = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 function authenticate(text: string, identity: Identity) {
   assert.deepEqual(

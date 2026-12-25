@@ -129,7 +129,7 @@ function historicalProducer(
     const source = read(overloadTransition);
     assert.equal(
       sha256(source),
-      "67ca2fa6a21ffca699f866ed4abe54d2721d1210314ca1556e02a0dcaaec5910",
+      "512372b62e891b2f26a978d95272c865ebf2940fdc5a731b7dd056933e480c7d",
       "selected emit overload source transition",
     );
     const value = (name: string): string => {

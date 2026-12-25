@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 import { beforeNamedComponent } from "./named-component-transition.ts";
-import { reviewedSource } from "./reviewed-source.ts";
+import { recordedSource, reviewedSource } from "./reviewed-source.ts";
 
 export const constructorExportSource =
   "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
@@ -30,8 +30,7 @@ const sha = (source: string) => createHash("sha256").update(source).digest("hex"
 export function beforeLazyPublicReturn(path: string, current: string): string {
   if (path !== constructorExportSource) return current;
   current = beforeComponentDisplayNames(path, current);
-  const read = (name: string) =>
-    readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
+  const read = (name: string) => readFileSync(recordedSource(name), "utf8");
   const raw = read("tests/_fixtures/tooling/lazy-constructor-return-public-props.json");
   assert.equal(sha(raw), "0566cacffe4965f3615f0fb92a1ca0581c3f52e4c7d24ee09e4f8737d7750d7d");
   const record = JSON.parse(raw) as {
@@ -56,8 +55,7 @@ export function beforeLazyPublicReturn(path: string, current: string): string {
 
 function beforeLazyReturn(path: string, current: string): string {
   if (path !== constructorExportSource) return current;
-  const read = (name: string) =>
-    readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
+  const read = (name: string) => readFileSync(recordedSource(name), "utf8");
   const raw = read("tests/_fixtures/tooling/lazy-constructor-return.json");
   assert.equal(sha(raw), "a0a6eb09cbb5baa763e7f46d8e2ae4fd7f5a71a31d5a1c14b94e0f3f6f6fbe29");
   const record = JSON.parse(raw) as {
@@ -82,8 +80,7 @@ function beforeLazyReturn(path: string, current: string): string {
 
 function beforePublicProps(path: string, current: string): string {
   if (path !== constructorExportSource) return current;
-  const read = (name: string) =>
-    readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
+  const read = (name: string) => readFileSync(recordedSource(name), "utf8");
   const raw = read("tests/_fixtures/tooling/public-instance-props.json");
   assert.equal(sha(raw), "d6055ff67dc8ce14c6e50877395e6c890c0f404276f882f7af416706525ebd4b");
   const record = JSON.parse(raw) as {

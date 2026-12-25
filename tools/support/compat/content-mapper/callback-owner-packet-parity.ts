@@ -1,4 +1,5 @@
 import { beforeMetadataPacket, hasMetadataExport } from "./component-metadata-packet.ts";
+import { recordedSource } from "./reviewed-source.ts";
 import type { Packet } from "./constructor-projection-parity.ts";
 /** Exact observed embedded callback scaffolding; shared references require separate evidence. */
 import assert from "node:assert/strict";
@@ -48,7 +49,7 @@ export function assertCallbackNativeAttributeSource(asset: Buffer) {
 const nativeAttributeSource = Buffer.from(
   beforeNativeAttributeNames(
     nativeAttributesPath,
-    readFileSync(new URL(`../../../../${nativeAttributesPath}`, import.meta.url), "utf8"),
+    readFileSync(recordedSource(nativeAttributesPath), "utf8"),
   ),
 );
 assertCallbackNativeAttributeSource(nativeAttributeSource);

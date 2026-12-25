@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -12,7 +13,7 @@ import { beforeLazyPublicReturn } from "../../tools/support/compat/content-mappe
 import { readBeforeComponentDisplayNamesBytes } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
 
 const root = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root));
+const read = (path: string) => readFileSync(recordedSource(path));
 const sha = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
 test("lazy return composes exactly with the full readonly public-prop producer", () => {

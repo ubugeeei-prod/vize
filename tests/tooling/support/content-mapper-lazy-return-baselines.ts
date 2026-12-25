@@ -1,11 +1,12 @@
 /** Exact diagnostic successors for the already-landed lazy constructor return. */
 import assert from "node:assert/strict";
+import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readBeforeComponentDisplayNamesBytes } from "../../../tools/support/compat/content-mapper/component-display-names-transition.ts";
 
 const root = new URL("../../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root));
+const read = (path: string) => readFileSync(recordedSource(path));
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const directory = "tests/_fixtures/tooling/content-mapper-lazy-return-baselines/";
 const recordSha256 = "27647958b50ef960cc990973feb09591dad4f3f3b8eafc92fc17b8656991c361";
