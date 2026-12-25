@@ -12,6 +12,7 @@ node --test --test-concurrency=1 \
   tests/tooling/lsp-pending-virtual-source.test.ts \
   tests/tooling/lsp-vue-language-tools-oracles.test.ts \
   tests/tooling/lsp-editor-feature-isolation.test.ts \
+  tests/tooling/lsp-jsdoc-twin-watch.test.ts \
   tests/tooling/lsp-local-completion-resolve.test.ts \
   tests/tooling/lsp-local-completion-ownership.test.ts \
   tests/tooling/lsp-preprocessor-colors.test.ts \

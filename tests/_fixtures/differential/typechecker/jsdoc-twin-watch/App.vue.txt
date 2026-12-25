@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import { format } from "./Child.vue"
+format("wrong")
+format(42)
+</script>

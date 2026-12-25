@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "lsp/regression/jsdoc-twin-watch-present",
+  "provenance": {
+    "fixCommit": "d2f52794a64ab83d39f37825b1377cfdedde5b83",
+    "witnessPath": "tests/tooling/lsp-jsdoc-twin-watch.test.ts",
+    "witnessTest": "closed JSDoc dependency switches projection on JavaScript twin watches",
+    "inputOrigin": "Minimal open importer and closed JSDoc dependency; twin creation and deletion are replayed by the dedicated native watch test.",
+    "contractOrigin": "Exact types and diagnostics from separately selected fresh module projections. The generic adapter captures initial state only."
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "9de680e38329881ba4677046d85e4166d33bba4064db53903748efe34d934321"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "Child.vue",
+      "sha256": "beb8c760a22e6bd5dac4d827c06f706c6cea078af6dbb1cce865d97c47acba7f"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "12a0c8fb81515aa3ffc26fae89a33ea6ccaa23a51332cf7c6dbbbdeb77ffb315"
+    },
+    {
+      "source": "twin.js.txt",
+      "runtimePath": "Child.vue.js",
+      "sha256": "20c6e0d58a6a98f03ee798833c0a230d19d592ce32e5c640b55885b790f3d825"
+    }
+  ],
+  "entry": "App.vue",
+  "expected": {
+    "source": "response-present.json",
+    "sha256": "07cab01928519a329aab6d39b83764ca22174c5abdbf0dcb3ca163e8f4aeb657"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "hover": true,
+    "ecosystem": false
+  },
+  "initialDiagnostics": []
+}

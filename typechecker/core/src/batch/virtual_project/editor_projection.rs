@@ -344,11 +344,25 @@ mod jsdoc_tests {
         project.set_editor_document_options(Default::default());
         project.register_path(&host).unwrap();
         project.register_path(&twin).unwrap();
+        let probes = project.javascript_twin_resolution_inputs();
+        assert_eq!(probes, [twin.clone(), root.join("App.vue.jsx")]);
         let document = project.editor_vue_document(&host).unwrap();
         assert_eq!(document.1.virtual_suffix, ".ts");
         assert_eq!(
             project.find_by_original(&twin).unwrap().content,
             "export const owned = true;"
         );
+    }
+    #[cfg(unix)]
+    #[test]
+    fn missing_link_target_is_an_editor_resolution_input() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
+        let twin = root.join("App.vue.js");
+        let target = root.join("missing.js");
+        std::os::unix::fs::symlink("missing.js", &twin).unwrap();
+        let mut probes = Vec::new();
+        include_javascript_twin_probes(twin.clone(), &mut probes);
+        assert_eq!(probes, [twin, target]);
     }
 }

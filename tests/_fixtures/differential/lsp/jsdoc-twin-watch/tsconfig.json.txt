@@ -1,0 +1,1 @@
+{"compilerOptions":{"allowJs":true,"checkJs":true,"strict":true,"target":"ESNext","module":"ESNext","moduleResolution":"Bundler","noEmit":true,"types":[]},"include":["*.vue","*.ts","*.js","*.jsx"]}

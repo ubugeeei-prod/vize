@@ -1,0 +1,4 @@
+<script>
+/** @param {number} amount */
+export const format = (amount) => amount.toFixed(2)
+</script>
