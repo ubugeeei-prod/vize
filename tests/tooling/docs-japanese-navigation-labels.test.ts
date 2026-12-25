@@ -19,7 +19,7 @@ void test("every existing Japanese blog navigation label follows its authored pa
   const routes = Object.keys(locales.en.labels).filter((route) =>
     /^\/blog\/(notes|releases)\//.test(route),
   );
-  assert.equal(routes.length, 14);
+  assert.equal(routes.length, 15);
   for (const route of routes) {
     const page = readFileSync(resolve(root, `docs/content/ja${route}.md`), "utf8");
     const heading = /^# (.+)$/m.exec(page)?.[1].replaceAll("`", "");
