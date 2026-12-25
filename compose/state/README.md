@@ -1,10 +1,14 @@
 # @vizejs/state
 
-> Experimental: the reducer, persistence, and generated metadata contract may change during the
-> Vize alpha line.
+Typed stores for Vue applications, with undo, saved state and server rendering.
 
-This package is currently workspace-only and has not been published to npm. The example below
-requires the Vize repository workspace.
+> [!CAUTION]
+> **Please do not use this in an application yet.** It is not published to npm yet,
+> and the reducers, saved state and generated metadata change without notice.
+> The Vize v1 stability promise does not cover it.
+
+For an application today, please use [Pinia](https://pinia.vuejs.org/). The example
+below works only inside this repository.
 
 `@vizejs/state` provides typed reducer-store foundations for Vize applications. It is SSR-safe:
 stores keep state per instance, snapshots are serializable, and persistence hydration validates the

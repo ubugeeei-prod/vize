@@ -1,16 +1,17 @@
 # @vizejs/ui
 
-> **Experimental.** This package can change in any release. See the
-> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers).
+Accessible Vue components with optional, plain CSS. There is no Tailwind, no
+CSS-in-JS runtime and no plugin to set up, and you can take over the source of any
+component.
 
-Accessible Vue SFCs with headless behavior, optional native CSS, and an escape
-hatch to source ownership. The package does not require Tailwind, a CSS-in-JS
-runtime, or a component plugin.
+> [!CAUTION]
+> **Please do not use this in an application yet.** The components are early
+> drafts. Names, props, markup and styles change without notice, in any release.
+> The Vize v1 stability promise does not cover it.
 
-> `@vizejs/ui` is under active development. The catalogue is broad, but the
-> component-unit architecture described below is being adopted incrementally.
-> Check each generated reference page's maturity and quality gates before
-> choosing it for a production boundary.
+The rest of this page shows where the package is going. The catalogue is broad,
+but many components do not follow the design below yet. The reference page of a
+component lists what has been checked.
 
 ## Install
 

@@ -1,9 +1,16 @@
 # @vizejs/data
 
-Typed SSR data resource foundations for Vize applications.
+Loads typed data for Vue applications, and carries it from the server to the
+browser.
 
-> This package is released on npm as `@vizejs/data`; its resource and adapter contracts remain
-> experimental throughout the Vize alpha line.
+> [!CAUTION]
+> **Please do not use this in an application yet.** Resources, adapters and
+> snapshots change without notice, in any release.
+> The Vize v1 stability promise does not cover it.
+
+For an application today, please use a library such as
+[Pinia Colada](https://pinia-colada.esm.dev/) or
+[TanStack Query](https://tanstack.com/query/latest/docs/framework/vue/overview).
 
 ```vue
 <script setup lang="ts">

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { recordedPath } from "../../../../.x/support/role-move-source.ts";
 import type { WatcherContext } from "./stable-watcher-boundary.ts";
 import { verifyBetaSemanticRoute, semanticMethods } from "./semantic-route.ts";
 import type { Receipt } from "./audit-wire-types.ts";
@@ -22,9 +21,6 @@ export const storageObserverSha256 =
   "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40";
 export const commonObserverSha256 =
   "d9536f635416aad557eba637a33de9ddad7779612b1f20ed624beb7872dce3d6";
-/** The common observer as a before role places it: at its recorded path, naming the recorded crates. */
-export const recordedCommonObserverSha256 =
-  "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61";
 export const compiledInputPath =
   "tests/_fixtures/differential/typechecker/logical-workspace-overlay-revision-11145/input.json";
 export const compiledInputSha256 =
@@ -92,23 +88,18 @@ export function verifyObserverDependencies(
   compiledObserver: unknown,
   preparedObserver: unknown,
 ) {
+  assert.equal(compiledObserver, commonObserverSha256);
   const observer = closed(preparedObserver, ["path", "sha256"]);
-  const commonObserverPath = storageObserverPath.replace(
-    "/native_beta/storage_authority.rs",
-    "/native_beta.rs",
+  assert.equal(
+    observer.path,
+    storageObserverPath.replace("/native_beta/storage_authority.rs", "/native_beta.rs"),
   );
-  // A before role builds a commit from before the role folders.
-  const before = observer.path === recordedPath(commonObserverPath);
-  const placed = before ? recordedPath : (file: string): string => file;
-  const observerSha256 = before ? recordedCommonObserverSha256 : commonObserverSha256;
-  assert.equal(compiledObserver, observerSha256);
-  assert.equal(observer.path, placed(commonObserverPath));
-  assert.equal(observer.sha256, observerSha256);
+  assert.equal(observer.sha256, commonObserverSha256);
   assert.ok(Array.isArray(compiled) && Array.isArray(prepared));
   assert.equal(compiled.length, 1, "exactly one separately hashed common observer helper");
   assert.deepEqual(compiled, prepared, "compiled and copied observer dependency bytes differ");
   const row = closed(compiled[0], ["path", "sha256"]);
-  assert.equal(row.path, placed(storageObserverPath));
+  assert.equal(row.path, storageObserverPath);
   assert.equal(row.sha256, storageObserverSha256);
 }
 /** Actual compiled fixture bytes are separate from the sole Rust helper identity. */
