@@ -44,7 +44,7 @@ function relativeInsideAliasedReleaseSmokeRoot(root: string, target: string): st
   const targetParts = target.split("/");
   const rootPartsLower = rootParts.map((part) => part.toLowerCase());
   const targetPartsLower = targetParts.map((part) => part.toLowerCase());
-  const markerIndex = rootPartsLower.findIndex((part) => part.startsWith("vize-release-smoke-"));
+  const markerIndex = rootPartsLower.findIndex((part) => part.startsWith("vz-"));
   if (markerIndex === -1 || rootPartsLower[markerIndex + 1] !== "fresh") return null;
 
   const suffix = rootPartsLower.slice(markerIndex);
