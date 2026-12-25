@@ -28742,6 +28742,36 @@
       }
     },
     {
+      "id": "linter/snapshot-default-type-rendering",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "snapshot-default-type-rendering",
+        "files": [
+          {
+            "path": "entry.ts.txt",
+            "sha256": "4749c66b3ac7def00890c3a74e085a4032f051b1030136a3460e547b98423886",
+            "role": "regression-reproduction"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/ssr-browser-globals-options-members",
       "state": "active",
       "targets": [

@@ -15,17 +15,7 @@ pub(super) async fn literal_value(
         if let Some(value) = cache.booleans.get(&ty.id) {
             return Ok(Some(json!(*value)));
         }
-        let text = session
-            .client()
-            .type_to_string(
-                session.snapshot().handle.clone(),
-                session.project_handle(),
-                ty.id.clone(),
-                None,
-                None,
-            )
-            .await
-            .unwrap_or_default();
+        let text = session.default_type_text(&ty.id).await.unwrap_or_default();
         let value = text.trim() == "true";
         cache.booleans.insert(ty.id.clone(), value);
         return Ok(Some(json!(value)));

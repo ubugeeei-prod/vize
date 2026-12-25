@@ -141,3 +141,95 @@ fn documents_of_one_snapshot_ask_about_a_shared_type_once() {
     assert_eq!(refreshed, cold);
     session.close();
 }
+
+#[test]
+fn default_type_rendering_is_shared_without_replacing_response_texts() {
+    use crate::linter::corsa_session::checker_memo::CheckerMemo;
+
+    let Some(corsa_path) = retained_document_corsa_path() else {
+        return;
+    };
+    let root = tempfile::tempdir().unwrap();
+    let root = root.path().canonicalize().unwrap();
+    std::fs::write(root.join("package.json"), "{}").unwrap();
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/snapshot-default-type-rendering/entry.ts.txt"
+    ));
+    let names = ["First.ts", "Second.ts"].map(|name| root.join(name));
+    let [first, second] = [0, 1].map(|index| names[index].to_str().unwrap());
+    let requests = Arc::new(Requests::default());
+    let mut session =
+        CorsaTypeAwareSession::new_with_configure(first, Some(&corsa_path), None, |config| {
+            config.with_profiler(requests.clone())
+        })
+        .unwrap();
+    session
+        .open_virtual_projects(&[(source, first), (source, second)])
+        .unwrap();
+
+    let read = |name: &str| {
+        let document = session.document_query(name).unwrap();
+        block_on(session.session.get_type_at_position(
+            document.virtual_file_wire.as_str(),
+            source.rfind("literal").unwrap() as u32,
+        ))
+        .unwrap()
+        .unwrap()
+    };
+    let mut first_type = read(first);
+    let second_type = read(second);
+    assert_eq!(first_type.id, second_type.id);
+    let raw = block_on(
+        session
+            .session
+            .type_to_string(first_type.id.clone(), None, None),
+    )
+    .unwrap();
+    assert_eq!(raw, "true");
+    requests.restart(&session);
+    let first_memo = CheckerMemo::new(&session.session, &session.answers);
+    let second_memo = CheckerMemo::new(&session.session, &session.answers);
+    first_type.texts.clear();
+    assert_eq!(
+        block_on(first_memo.render_type_texts(&first_type)).unwrap(),
+        [raw.as_str()],
+    );
+    assert_eq!(
+        block_on(second_memo.default_type_text(&second_type.id)).unwrap(),
+        raw.as_str(),
+    );
+    assert_eq!(requests.take(), ["typeToString"]);
+
+    // Texts already supplied by the checker take precedence over its raw printer.
+    let answers = crate::linter::corsa_session::snapshot_answers::SnapshotAnswers::default();
+    let memo = CheckerMemo::new(&session.session, &answers);
+    first_type.texts = vec![" alternate ".into(), "alternate".into(), " ".into()];
+    assert_eq!(
+        block_on(memo.default_type_text(&first_type.id)).unwrap(),
+        "true"
+    );
+    assert_eq!(
+        block_on(memo.render_type_texts(&first_type)).unwrap(),
+        ["alternate"],
+    );
+    assert_eq!(requests.take(), ["typeToString"]);
+
+    let edited = source.replace("literal: true", "literal: false");
+    session.open_virtual_projects(&[(&edited, second)]).unwrap();
+    let document = session.document_query(second).unwrap();
+    let updated = block_on(session.session.get_type_at_position(
+        document.virtual_file_wire.as_str(),
+        edited.rfind("literal").unwrap() as u32,
+    ))
+    .unwrap()
+    .unwrap();
+    requests.restart(&session);
+    let memo = CheckerMemo::new(&session.session, &session.answers);
+    assert_eq!(
+        block_on(memo.default_type_text(&updated.id)).unwrap(),
+        "false"
+    );
+    assert_eq!(requests.take(), ["typeToString"]);
+    session.close();
+}
