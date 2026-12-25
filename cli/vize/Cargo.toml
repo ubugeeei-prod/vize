@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Vize - High-performance Vue.js toolchain"
+description = "Vize - High-performance Vue.js toolchain in Rust"
 publish = false
 autotests = false
 
