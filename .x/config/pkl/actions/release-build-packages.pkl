@@ -19,7 +19,7 @@ runs {
     new Dynamic {
       name = "Install package build dependencies"
       shell = "bash"
-      run = "node .x/support/github/vp-install.ts --filter 'vize-workspace' --filter './cli/npm/vize...' --filter './tui/create...' --filter './builders/vite...' --filter './linter/adapters/oxlint...' --filter './builders/unplugin...' --filter './tui/fresco...' --filter './gallery/mcp...' --filter './gallery/adapters/vite-plugin...' --filter './builders/rspack...' --filter './gallery/adapters/nuxt...' --filter './linter/adapters/nuxt-lint-config...' --filter './builders/nuxt...' --filter './compose/core...' --filter './compose/router...' --filter './compose/data...' --filter './ui/core...' --filter './builders/babel...' --filter './ui/lib/*' --filter './tools...'"
+      run = "node .x/support/github/vp-install.ts --filter 'vize-workspace' --filter './cli/npm/vize...' --filter './tui/create...' --filter './builders/vite...' --filter './linter/adapters/oxlint...' --filter './builders/unplugin...' --filter './tui/fresco...' --filter './gallery/mcp...' --filter './gallery/adapters/vite-plugin...' --filter './builders/rspack...' --filter './gallery/adapters/nuxt...' --filter './linter/adapters/nuxt-lint-config...' --filter './builders/nuxt...' --filter './compose/core...' --filter './compose/router...' --filter './compose/data...' --filter './ui/core...' --filter './builders/babel...' --filter './ui/lib/*' --filter '@vize/tools...'"
     }
     new Dynamic {
       name = "Build release npm packages"
