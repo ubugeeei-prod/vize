@@ -128,6 +128,8 @@ impl RuleRegistry {
     /// Ranks, in registry order, of the rules named in `names` that expose
     /// a [`MarkupRule`] projection. Only rule identity decides it, so the
     /// answer for a lint-run-long name list is computed once.
+    ///
+    /// [`MarkupRule`]: vize_linter_rule::markup::MarkupRule
     pub(crate) fn markup_ranks_named(&self, names: &'static [&'static str]) -> Cow<'_, [usize]> {
         let compute = || {
             self.rules
@@ -169,6 +171,8 @@ impl RuleRegistry {
     }
 
     /// Whether any registered rule exposes a [`MarkupRule`] projection.
+    ///
+    /// [`MarkupRule`]: vize_linter_rule::markup::MarkupRule
     pub fn has_markup_rules(&self) -> bool {
         self.rules
             .iter()
