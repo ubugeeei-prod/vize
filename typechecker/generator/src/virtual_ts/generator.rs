@@ -630,6 +630,7 @@ pub fn generate_virtual_ts_with_shared_parses(
                 options,
                 &global_components,
                 &syntactic_type_only_imported_names,
+                template_ref_unwraps.setup_spread_bindings(),
             );
             ts.push_str("  })();\n");
         });

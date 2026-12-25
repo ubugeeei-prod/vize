@@ -1,0 +1,11 @@
+<template><div>{{ 'x' as Size }}</div></template>
+<script lang="ts">
+import { defineComponent } from 'vue'
+type Size = string
+const unused = 42
+export default defineComponent({
+  setup() {
+    return { Size: 'small' }
+  },
+})
+</script>
