@@ -41,11 +41,11 @@ test("a package is found at any depth, by its name and not its folder", (t) => {
   assert.deepEqual(rustPackages(checkout), []);
   write("next/reader/Cargo.toml", '[package]\nname = "reader_crate"\n');
   write("next/reader/tests/fixture/Cargo.toml", '[package]\nname = "fixture"\n');
-  write("integrations/group/tool/package.json", "{}");
-  write("integrations/group/tool/npm/linux/package.json", "{}");
+  write("builders/group/tool/package.json", "{}");
+  write("builders/group/tool/npm/linux/package.json", "{}");
   write("pnpm-workspace.yaml", "");
   assert.deepEqual(rustPackages(checkout), [{ name: "reader_crate", directory: "next/reader" }]);
-  assert.deepEqual(javascriptPackageDirectories(checkout), ["integrations/group/tool"]);
+  assert.deepEqual(javascriptPackageDirectories(checkout), ["builders/group/tool"]);
   assert.equal(isRepositoryRoot(checkout), true);
 });
 

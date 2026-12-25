@@ -162,11 +162,11 @@ test("release install smoke prepares workspace dependencies without MoonBit", ()
       path.join(repoDir, "pnpm-workspace.yaml"),
       ["packages:", '  - "builders/*"', ""].join("\n"),
     );
-    const dependencyDir = writePackage(repoDir, "integrations/dependency", {
+    const dependencyDir = writePackage(repoDir, "builders/dependency", {
       name: "@vizejs/smoke-dependency",
       version: "1.2.3",
     });
-    const packageDir = writePackage(repoDir, "integrations/package", {
+    const packageDir = writePackage(repoDir, "builders/package", {
       dependencies: {
         "@vizejs/smoke-dependency": "workspace:*",
       },

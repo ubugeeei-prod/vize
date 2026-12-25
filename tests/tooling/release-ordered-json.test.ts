@@ -65,7 +65,7 @@ test("prepared manifests are written in the original byte format", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "release-ordered-json-"));
   try {
     fs.mkdirSync(path.join(root, "ffi/node"), { recursive: true });
-    fs.mkdirSync(path.join(root, "integrations/pkg"), { recursive: true });
+    fs.mkdirSync(path.join(root, "builders/pkg"), { recursive: true });
     fs.writeFileSync(
       path.join(root, "pnpm-workspace.yaml"),
       'catalogs:\n  tools:\n    tinyglobby: "0.2.16"\n',
@@ -74,7 +74,7 @@ test("prepared manifests are written in the original byte format", () => {
       path.join(root, "ffi/node/package.json"),
       '{"name":"@vizejs/native","version":"0.57.0"}',
     );
-    const manifest = path.join(root, "integrations/pkg/package.json");
+    const manifest = path.join(root, "builders/pkg/package.json");
     fs.writeFileSync(
       manifest,
       '{"name": "x", "version": "1.0.0", "2": "two", "1": "one",\n' +

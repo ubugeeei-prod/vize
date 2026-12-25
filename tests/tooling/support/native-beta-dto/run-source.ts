@@ -55,7 +55,7 @@ const artifacts = fs
   .filter(
     (row) =>
       row.reason === "compiler-artifact" &&
-      row.target.name === "vize_typechecker_client" &&
+      row.target.name === process.env.VIZE_NATIVE_DTO_PACKAGE &&
       row.profile.test &&
       row.executable,
   );

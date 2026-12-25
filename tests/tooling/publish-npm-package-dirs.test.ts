@@ -133,8 +133,8 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
       ["b", manifest("@vizejs/b")],
       ["a", manifest("@vizejs/a", { "@vizejs/b": "workspace:*" })],
     ]) {
-      fs.mkdirSync(path.join(root, "integrations", dir), { recursive: true });
-      fs.writeFileSync(path.join(root, "integrations", dir, "package.json"), json);
+      fs.mkdirSync(path.join(root, "builders", dir), { recursive: true });
+      fs.writeFileSync(path.join(root, "builders", dir, "package.json"), json);
     }
     writeFakeNpmRegistry(bin);
     // Publishing b rewrites its manifest non-atomically, like napi's prepublishOnly.
@@ -148,8 +148,8 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
     const result = runReleaseCommand(
       "publish_npm_package_dirs",
       [
-        path.join(root, "integrations/b"),
-        path.join(root, "integrations/a"),
+        path.join(root, "builders/b"),
+        path.join(root, "builders/a"),
         "--concurrency",
         "1",
         "--no-wait",
@@ -166,7 +166,7 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
     );
     assert.equal(result.status, 0, `${result.stderr}\n${result.stdout}`);
     const published = JSON.parse(
-      fs.readFileSync(path.join(root, "integrations/a/package.json"), "utf8"),
+      fs.readFileSync(path.join(root, "builders/a/package.json"), "utf8"),
     );
     assert.deepEqual(published.dependencies, { "@vizejs/b": "1.0.0" });
   } finally {

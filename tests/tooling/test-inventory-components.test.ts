@@ -20,15 +20,15 @@ test("component inventory separates static declarations from measured execution"
     write("compiler/formatter/Cargo.toml", '[package]\nname = "formatter"\n');
     write("compiler/formatter/src/lib.rs", "#[test]\nfn preserves_input() {}\n");
     write("compiler/lsp/Cargo.toml", '[package]\nname = "lsp"\n');
-    write("integrations/editor/package.json", '{"name":"editor"}');
-    write("integrations/editor/provider.test.ts", 'test("opens document", () => {});');
+    write("builders/editor/package.json", '{"name":"editor"}');
+    write("builders/editor/provider.test.ts", 'test("opens document", () => {});');
     write("tests/tooling/workspace.test.ts", 'test("cross component", () => {});');
     write("node_modules/external/fake.test.ts", 'test("ignored", () => {});');
     const inventory = collectInventory(root);
     assert.deepEqual(inventory.components, [
+      { component: "builders/editor", files: 1, cases: 1 },
       { component: "compiler/formatter", files: 1, cases: 1 },
       { component: "compiler/lsp", files: 0, cases: 0 },
-      { component: "integrations/editor", files: 1, cases: 1 },
       { component: "tests/tooling", files: 1, cases: 1 },
     ]);
     assert.equal(inventory.totalCases, 3);
@@ -60,11 +60,11 @@ test("component inventory separates static declarations from measured execution"
       "a".repeat(40),
     );
     assert.equal(inventory.totalCases, 3, "instrumentation must not become static cases");
-    assert.deepEqual(inventory.components[0].coverage?.lines, { count: 10, covered: 1 });
+    assert.deepEqual(inventory.components[1].coverage?.lines, { count: 10, covered: 1 });
     const markdown = renderInventoryMarkdown(inventory);
     assert.match(markdown, /1\/10 \(10\.00%\)/, "weight totals instead of averaging files");
     assert.match(markdown, /compiler\/lsp \| 0 \| 0 \| 0\/5 \(0\.00%\)/);
-    assert.match(markdown, /integrations\/editor \| 1 \| 1 \| unmeasured/);
+    assert.match(markdown, /builders\/editor \| 1 \| 1 \| unmeasured/);
     assert.match(markdown, /compiler\/removed_component \| 0 \| 0 \| 1\/2/);
     assert.match(markdown, /tests\/tooling \| 1 \| 1 \| 1\/2/);
     assert.match(markdown, /coverage describes this separate commit/);
