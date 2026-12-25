@@ -14,7 +14,7 @@ import {
   readCheckoutTree,
   readGitTree,
   withRoleFolders,
-} from "./css-hover-checkout-source.mjs";
+} from "./css-hover-checkout-source.ts";
 import { rustRoots } from "../../../../.x/support/repository-layout.ts";
 export { assertExactCssTree };
 

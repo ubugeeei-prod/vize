@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -6,21 +7,26 @@ import {
   recordedPath,
   roleFolderPath,
 } from "../../../../.x/support/role-move-source.ts";
+import type { SourceTreeEntry } from "./css-hover-foreground-source.ts";
 
 // The contract names every source as before the packages moved into folders
 // named after their roles. The checkout is read at both places, and a source
 // still as the move left it counts with its bytes from before the move.
-export const withRoleFolders = (names) => [
+export const withRoleFolders = (names: readonly string[]): string[] => [
   ...new Set(names.flatMap((name) => [name, roleFolderPath(name)])),
 ];
-export function readCheckoutSource(repoRoot, revision, name) {
-  const show = (file) =>
+export function readCheckoutSource(
+  repoRoot: string,
+  revision: string,
+  name: string,
+): { readonly bytes: Buffer; readonly moved: boolean } {
+  const show = (file: string): Buffer =>
     execFileSync("git", ["show", `${revision}:${file}`], {
       cwd: repoRoot,
       maxBuffer: 32 * 1024 * 1024,
       stdio: ["ignore", "pipe", "ignore"],
     });
-  let bytes;
+  let bytes: Buffer;
   try {
     bytes = show(roleFolderPath(name));
   } catch {
@@ -33,7 +39,11 @@ export function readCheckoutSource(repoRoot, revision, name) {
     moved: true,
   };
 }
-export function readCheckoutTree(repoRoot, revision, paths) {
+export function readCheckoutTree(
+  repoRoot: string,
+  revision: string,
+  paths: readonly string[],
+): SourceTreeEntry[] {
   return readGitTree(repoRoot, revision, withRoleFolders(paths)).map((entry) => {
     const name = recordedPath(entry.path);
     if (name === entry.path) return entry;
@@ -44,7 +54,12 @@ export function readCheckoutTree(repoRoot, revision, paths) {
   });
 }
 
-export function readGitTree(repoRoot, revision, paths, recursive = true) {
+export function readGitTree(
+  repoRoot: string,
+  revision: string,
+  paths: readonly string[],
+  recursive = true,
+): SourceTreeEntry[] {
   return execFileSync(
     "git",
     ["ls-tree", ...(recursive ? ["-r"] : []), "-z", revision, "--", ...paths],
