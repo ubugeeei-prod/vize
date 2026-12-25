@@ -30,10 +30,14 @@ const valid = (): ResumePolicyInput => ({
 });
 
 test("npm resume finds the newer releases that hold the same npm tag", () => {
-  const released = ["0.504.0", "0.507.0", "0.506.0", "1.0.0-alpha.2", "1.0.0-beta.1", "0.506.0-rc"];
+  const released = ["0.504.0", "0.507.0", "0.506.0", "1.1.0-alpha.2", "1.1.0-beta.1", "0.506.0-rc"];
   assert.deepEqual(higherReleasesOnSameTag("0.505.0", released), ["0.506.0", "0.507.0"]);
-  assert.deepEqual(higherReleasesOnSameTag("1.0.0-alpha.1", released), ["1.0.0-alpha.2"]);
-  assert.deepEqual(higherReleasesOnSameTag("1.0.0-alpha.2", released), []);
+  assert.deepEqual(higherReleasesOnSameTag("1.1.0-alpha.1", released), ["1.1.0-alpha.2"]);
+  assert.deepEqual(higherReleasesOnSameTag("1.1.0-alpha.2", released), []);
+  // The prereleases of 1.0.0 hold `latest`, so an older stable release must not take it back.
+  const v1 = ["1.0.0-alpha.2", "1.0.0-beta.0"];
+  assert.deepEqual(higherReleasesOnSameTag("0.935.0", v1), v1);
+  assert.deepEqual(higherReleasesOnSameTag("1.0.0-alpha.2", v1), ["1.0.0-beta.0"]);
   assert.deepEqual(higherReleasesOnSameTag("latest", released), []);
   assert.equal(backfillTag("0.505.0"), "backfill-0-505-0");
   assert.equal(backfillTag("1.0.0-alpha.1"), "backfill-1-0-0-alpha-1");
