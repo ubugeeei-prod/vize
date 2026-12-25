@@ -58,7 +58,7 @@ use vize_linter_rule::markup::{
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_linter_rule::url::is_unsafe_url;
-use vize_shared_lib::is_platform_tag;
+use vize_shared_lib::{String, is_platform_tag};
 
 mod fixed_prefix;
 
@@ -128,14 +128,20 @@ fn check_expression(
         return false;
     }
 
+    // Inside parentheses a trailing comment belongs to the expression.
+    let mut wrapped = String::with_capacity(source.len() + 3);
+    wrapped.push('(');
+    wrapped.push_str(source);
+    wrapped.push_str("\n)");
+
     let allocator = Allocator::default();
     let source_type = SourceType::default().with_typescript(true);
-    let Ok(parsed) = Parser::new(&allocator, source, source_type).parse_expression() else {
+    let Ok(parsed) = Parser::new(&allocator, &wrapped, source_type).parse_expression() else {
         return false;
     };
-    source
-        .get(parsed.span().end as usize..)
-        .is_some_and(|rest| rest.trim().is_empty())
+    // Anything else than one pair around it all means the source closed ours.
+    matches!(parsed, Expression::ParenthesizedExpression(_))
+        && parsed.span().end as usize == wrapped.len()
         && check(&parsed)
 }
 
